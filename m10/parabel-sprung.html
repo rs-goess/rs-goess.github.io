@@ -44,6 +44,7 @@ svg text{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:11px;fil
 .los{flex:1;color:#fff;background:linear-gradient(135deg,#3B4BA8,#1F5FC4)}
 .los:disabled{opacity:.6}
 .tippk{background:var(--blau-hell);color:var(--blau-text)}
+.vz{min-width:3.2em;font-size:20px!important}
 .tipp{display:none;border-radius:14px;background:var(--blau-hell);padding:11px 13px;margin-top:10px;font-size:15.5px;line-height:1.45}
 .tipp.auf{display:block}
 .rueck{border-radius:14px;padding:11px 13px;margin-top:10px;font-size:16px;line-height:1.45;display:none}
@@ -80,7 +81,7 @@ svg text{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:11px;fil
     <p class="auftrag" id="auftrag"></p>
     <svg class="feld" id="feld" xmlns="http://www.w3.org/2000/svg" aria-label="Spielfeld"></svg>
     <div class="gleichung" id="gleichung"></div>
-    <div class="knoepfe"><button class="tippk" id="btnTipp">Tipp</button><button class="los" id="btnLos">Los!</button></div>
+    <div class="knoepfe"><button class="tippk" id="btnTipp">Tipp</button><button class="tippk vz" id="btnVz" type="button" aria-label="Vorzeichen umdrehen">±</button><button class="los" id="btnLos">Los!</button></div>
     <div class="tipp" id="tipp"></div>
     <div class="rueck" id="rueck"></div>
     <button class="weiter" id="btnWeiter">Nächstes Level</button>
@@ -152,7 +153,7 @@ svg text{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:11px;fil
     $('liste').querySelectorAll('button').forEach(b=>b.onclick=()=>{ if(!b.classList.contains('zu')) starte(+b.dataset.i); });
   }
 
-  let akt=0, versuche=0, laeuft=false;
+  let akt=0, versuche=0, laeuft=false, letztes=null;
   function feld(fn, ballX){
     const l=L[akt];
     let s='';
@@ -186,7 +187,9 @@ svg text{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:11px;fil
     if(l.typ==='s') h=`${tex('y=')} ${inp('a','a')} ${tex('\\cdot\\,(x\\;-')} ${inp('d','x_S')} ${tex(')^2\\;+')} ${inp('e','y_S')}`;
     else h=`${tex('y=')} ${inp('a','a')} ${tex('x^2\\;+')} ${inp('b','b')} ${tex('x\\;+')} ${inp('c','c')}`;
     $('gleichung').innerHTML=h;
-    $('gleichung').querySelectorAll('input:not(.fest)').forEach(e=>e.addEventListener('keydown',ev=>{if(ev.key==='Enter') los();}));
+    $('gleichung').querySelectorAll('input:not(.fest)').forEach(e=>{e.addEventListener('keydown',ev=>{if(ev.key==='Enter') los();});
+      e.addEventListener('focus',()=>{letztes=e;});});
+    letztes=null;
   }
 
   function starte(i){
@@ -255,6 +258,14 @@ svg text{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:11px;fil
   }
 
   $('btnLos').onclick=los;
+  // Vorzeichen-Taste: Die Zahlentastatur am iPhone hat kein Minus.
+  $('btnVz').addEventListener('pointerdown',ev=>ev.preventDefault());
+  $('btnVz').onclick=()=>{
+    const e=letztes||$('gleichung').querySelector('input:not(.fest)'); if(!e) return;
+    const v=e.value.trim();
+    e.value = /^[-−]/.test(v) ? v.replace(/^[-−]\s*/,'') : '−'+v;
+    e.focus();
+  };
   $('btnTipp').onclick=()=>$('tipp').classList.toggle('auf');
   $('btnWeiter').onclick=()=>starte(akt+1);
   $('btnMenue').onclick=()=>{ $('spiel').hidden=true; $('menue').hidden=false; liste(); };
