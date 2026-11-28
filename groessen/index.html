@@ -22,7 +22,7 @@ a{color:inherit}
 #app{position:absolute;inset:0;overflow:hidden;user-select:none;-webkit-user-select:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 sub{font-size:.66em;line-height:0;vertical-align:-.28em;font-style:normal}
-i.gs{font-style:italic}
+i.gs{font-style:italic;font-family:Georgia,'Times New Roman',serif;font-weight:700}
 
 /* ---------- HUD ---------- */
 .hud{position:absolute;left:0;right:0;top:0;padding:max(10px,env(safe-area-inset-top)) 10px 0;pointer-events:none;display:flex;flex-direction:column;align-items:center}
@@ -173,6 +173,82 @@ details.mehr summary{cursor:pointer;font-weight:900;margin-top:12px;min-height:4
 .rangliste li.leer{display:block;color:var(--text2);text-align:center;background:none}
 .rangliste li.luecke{display:block;text-align:center;background:none;color:var(--text2)}
 
+/* Version 6 */
+.chip .t i.gs,.prompt i.gs{font-style:italic}
+.prompt .gl.wort{font-size:.92em}
+#spuren.weg{visibility:hidden;height:0;padding:0;overflow:hidden}
+#sortinfo{display:flex;align-items:center;justify-content:center;gap:12px;height:64px;margin:6px 0 8px;border-radius:14px;border:2px solid rgba(255,179,107,.6);background:rgba(44,24,8,.94);font-weight:900;font-size:18px}
+#sortinfo b{color:var(--gelb)}
+#sortinfo .punkte3{display:flex;gap:6px}
+#sortinfo .punkte3 i{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,179,107,.8)}
+#sortinfo .punkte3 i.an{background:var(--ok);border-color:var(--ok)}
+#unten.unsichtbar{visibility:hidden}
+.effekte .joker{pointer-events:auto;display:grid;place-items:center;min-width:34px;height:34px;padding:0 9px;border-radius:12px;background:rgba(255,154,208,.18);border:1.5px solid #FF9AD0;font-size:14px;font-weight:900;color:#fff}
+.krist{color:#9FE8FF!important}
+.knopf small{font-size:13px;opacity:.75;font-weight:800}
+.startbild{display:block;width:100%;height:96px;border-radius:16px;margin:14px 0 4px;border:1px solid var(--rand)}
+.startinfo{font-size:13px;color:var(--text2);text-align:center;min-height:1.2em}
+.abz{grid-template-columns:repeat(8,1fr)}
+.abz button.preis{box-shadow:inset 0 0 0 1.5px rgba(255,201,60,.5)}
+.belohnung{color:var(--gelb);font-weight:800}
+.kristende{text-align:center;font-weight:800;font-size:16px;margin:4px 0 2px;color:#BFF2FF}
+.kristende small{color:var(--text2);font-weight:700}
+.panel.breit{max-width:640px}
+.kristpill{margin-left:auto;white-space:nowrap;background:rgba(127,227,255,.12);border:1px solid rgba(127,227,255,.5);border-radius:999px;padding:4px 12px;font-weight:900;color:#BFF2FF}
+#hangar .reiter button,#album .reiter button{min-height:42px;font-size:15px}
+.hliste{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:8px}
+.hliste.boni{grid-template-columns:1fr}
+.ding{border-radius:16px;border:1.5px solid var(--rand);background:rgba(255,255,255,.04);padding:8px;display:flex;flex-direction:column;gap:6px}
+.ding.aktiv{border-color:var(--ok);box-shadow:0 0 0 2px rgba(47,208,127,.25)}
+.ding canvas{width:100%;height:80px;border-radius:10px;display:block}
+.ding.gesperrt canvas{filter:saturate(.6) brightness(.8)}
+.dname{font-weight:900;font-size:14.5px;text-align:center}
+.dknopf{min-height:42px;border-radius:12px;font-weight:900;font-size:15px;background:rgba(255,255,255,.08);border:1px solid var(--rand);line-height:1.15;padding:4px 8px}
+.dknopf:disabled{opacity:.55;cursor:default}
+.dknopf.kauf{background:rgba(127,227,255,.14);border-color:rgba(127,227,255,.55);color:#DFF8FF}
+.dknopf.kauf:disabled{opacity:.4}
+.dknopf.frage{background:var(--gelb);color:#2A1C00;border-color:var(--gelb)}
+.dknopf.abz{font-size:13px;opacity:.85}
+.dknopf.abz small{font-size:12px;font-weight:800}
+.ding.aktiv .dknopf{color:var(--ok);opacity:1}
+.bonus{display:grid;grid-template-columns:44px 1fr 118px;gap:10px;align-items:center;border-radius:16px;border:1.5px solid var(--rand);background:rgba(255,255,255,.04);padding:10px}
+.bonus.an{border-color:var(--ok);background:rgba(47,208,127,.08)}
+.bonus .bi{font-size:28px;text-align:center}
+.bonus .bt b{display:block;font-size:15.5px}
+.bonus .bt small{display:block;color:var(--text2);font-size:13px;line-height:1.3}
+.aliste{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin-top:10px}
+.sk{border-radius:14px;border:1.5px dashed rgba(255,255,255,.18);background:rgba(255,255,255,.03);padding:8px 6px;text-align:center;min-height:132px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.sk.fertig{border:1.5px solid rgba(185,166,255,.6);background:linear-gradient(160deg,rgba(185,166,255,.14),rgba(63,208,212,.08))}
+.skn{font-weight:900;font-size:13.5px;line-height:1.15;hyphens:manual}
+.sks{font-size:30px;font-weight:900;line-height:1.1}
+.ske{font-size:18px;font-weight:900}
+.skz{font-size:11.5px;color:var(--text2)}
+.skb{font-size:12px;color:var(--gelb);font-weight:800}
+.skfrage{font-size:34px;font-weight:900;color:rgba(255,255,255,.25)}
+.skbar{height:6px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;margin:4px 6px 0}
+.skbar i{display:block;height:100%;background:linear-gradient(90deg,#B9A6FF,#7FE3E6)}
+#puzzle{background:rgba(7,11,26,.72);align-items:center}
+.pzpanel{max-width:520px}
+.pzneu{text-align:center;color:var(--gelb)!important;font-weight:800;min-height:0;margin:2px 0 4px!important}
+.pzneu:empty{display:none}
+#pzZeit{margin:8px 0 10px;height:7px}
+.pzfeld{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pz{min-height:76px;border-radius:14px;border:2px solid var(--rand);background:rgba(255,255,255,.05);font-weight:900;font-size:18px;line-height:1.15;padding:6px;display:grid;place-items:center;text-align:center;hyphens:manual;transition:background .15s,border-color .15s,transform .15s}
+.pz span{display:block;max-width:100%}
+.pz.k-groesse{color:#CFC2FF}.pz.k-symbol{color:#9FF0F2;font-size:26px}.pz.k-angabe{color:#FFD86B}
+.pz.wahl{border-color:#fff;background:rgba(255,255,255,.16);transform:scale(.97)}
+.pz.fertig,.pz.loesung{color:#fff;cursor:default}
+.pz.f0{background:rgba(47,208,127,.32);border-color:#2FD07F}.pz.f1{background:rgba(63,150,255,.32);border-color:#5AA9FF}.pz.f2{background:rgba(255,154,208,.3);border-color:#FF9AD0}
+.pz.loesung{opacity:.85;border-style:dashed}
+.pz.wackel{animation:wackel .4s;border-color:var(--no);background:rgba(255,92,108,.25)}
+@keyframes wackel{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.pzergebnis{text-align:center;font-weight:900;margin-top:10px;min-height:0}
+.pzergebnis .sterne{font-size:40px;letter-spacing:6px;line-height:1.1}
+.pzergebnis .sterne span{color:rgba(255,255,255,.18)}.pzergebnis .sterne span.an{color:var(--gelb);text-shadow:0 0 14px rgba(255,201,60,.6)}
+.pzergebnis .zeitum{color:var(--orange)}
+.panel.breit .oben h2{white-space:nowrap;font-size:clamp(16px,4.8vw,20px)}
+#hangar .reiter button{white-space:nowrap;padding:0 4px}
+@media (max-width:420px){ #hangar .reiter button{font-size:13px} .abz{grid-template-columns:repeat(6,1fr)} .bonus{grid-template-columns:36px 1fr 100px;gap:8px} .pz{font-size:15.5px;min-height:70px} .pz.k-symbol{font-size:23px} }
 @media (min-width:700px){
   .anweisung{font-size:26px}
   .prompt{font-size:32px}
@@ -207,6 +283,7 @@ details.mehr summary{cursor:pointer;font-weight:900;margin-top:12px;min-height:4
       <button class="chip" data-l="1"><span class="t"></span></button>
       <button class="chip" data-l="2"><span class="pf">▶</span><span class="t"></span></button>
     </div>
+    <div id="sortinfo" class="hidden" aria-live="polite"></div>
     <div class="karte" id="karte">
       <div class="anweisung" id="anweisung">&nbsp;</div>
       <div class="prompt" id="prompt"></div>
@@ -219,35 +296,42 @@ details.mehr summary{cursor:pointer;font-weight:900;margin-top:12px;min-height:4
     <div class="panel">
       <div class="oben"><a class="rund" id="zurueck1" href="../" aria-label="Zurück zur Klassenseite"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4l-6 6 6 6"/></svg></a><span class="ober" id="klassenName">Physik</span></div>
       <h1>Größen-Runner</h1>
-      <p>Steuere deinen Gleiter durch das Tor mit der richtigen Antwort. Je länger du durchhältst, desto schneller wird es.</p>
-      <div class="bsp" aria-label="Beispiel: Die Kraft beträgt 35 N">
-        <div class="gl" style="font-size:24px">Die <span class="k4">Kraft</span> beträgt <span class="k2">35</span> <span class="k5">N</span>.</div>
+      <p>Unten steht <b>ein</b> Begriff – steuere durch das Tor mit dem, was dazu passt.</p>
+      <canvas id="startBild" class="startbild" aria-hidden="true"></canvas>
+      <div class="startinfo" id="startInfo"></div>
+      <div class="bestwert"><span>Bestwert auf diesem Gerät</span><b id="bestStart">0</b></div>
+      <div class="bestwert"><span>Deine Kristalle</span><b class="krist">💎 <span id="kristStart">0</span></b></div>
+      <button class="knopf" id="losKnopf">Los geht's</button>
+      <div class="zeile">
+        <button class="knopf zweit" id="hangarKnopf">🛠 Hangar</button>
+        <button class="knopf zweit" id="albumKnopf">📖 Album <small id="albumZahl"></small></button>
+      </div>
+      <details class="mehr" id="anleitung"><summary>So funktioniert's</summary>
+      <div class="bsp" aria-label="Beispiel: Kraft, F, 35 N">
+        <div class="gl"><span class="k4">Kraft</span> · <i class="gs k1">F</i> · <span class="k2">35</span>&#8239;<span class="k5">N</span></div>
         <dl>
           <dt class="k4">Größe</dt><dd>Kraft – was gemessen wird</dd>
-          <dt class="k2">Zahlenwert</dt><dd>35 – wie viel</dd>
+          <dt class="k1">Größensymbol</dt><dd><i class="gs">F</i> – Abkürzung in Formeln (kursiv)</dd>
+          <dt class="k2">Angabe</dt><dd>35 N = Zahlenwert + Einheit</dd>
           <dt class="k5">Einheit</dt><dd>N (Newton) – worin gemessen wird</dd>
         </dl>
       </div>
       <div class="steuer">
         <div><b>Antwort antippen</b>unten – oder Spur antippen bzw. wischen</div>
-        <div><b>💣 Bombe antippen</b>bevor die Zündschnur abgebrannt ist</div>
-        <div><b>Tastatur</b>◀ ▶ lenken, 1 2 3 Antwort</div>
+        <div><b>💣 Bomben antippen</b>alle passenden, bevor die Zündschnur abbrennt</div>
+        <div><b>Tastatur</b>◀ ▶ lenken, 1–6 Antwort/Bombe</div>
       </div>
       <ul class="regeln">
-        <li>Ordne zu: <b>Größe ↔ Einheit</b> – und erkenne Größe, Zahlenwert und Einheit im Satz.</li>
-        <li>❤️ 3 Leben · richtige Antworten in Serie geben ×2 bis ×5 · alle 8 in Serie ein Herz zurück</li>
-        <li>💣 Ab Stufe 2 schweben Bomben über der Fahrbahn: die richtige abschießen, bevor sie explodiert. Unten kannst du dabei ⚡ und Power-ups einsammeln (🛡 Schild · ✂️ 50:50 · ⏳ Zeitlupe).</li>
-        <li>🚨 Einheiten-Polizei: die falsch geschriebene Einheit abschießen · 🎯 jede Runde eine Mission</li>
-        <li>Pause verdeckt die Frage und kostet die Serie.</li>
+        <li>Stufe für Stufe kommt Neues dazu: Einheiten, Größensymbole, Vorsätze (kN, hPa), ausgeschriebene Einheiten …</li>
+        <li>❤️ 3 Leben · Serie gibt ×2 bis ×5 · alle 8 in Serie ein Herz zurück</li>
+        <li>💣 Ab Stufe 2: „Schieß alle Größensymbole ab“ – aber nur die! · 🚨 Einheiten-Polizei: die falsch geschriebene Einheit abschießen</li>
+        <li>🧩 Bei jedem Stufenwechsel: Drillings-Puzzle (Größe · Größensymbol · Angabe) – für Sterne und 💎</li>
+        <li>💎 Kristalle gibt es für richtige Antworten, Puzzles, Missionen und Abzeichen – damit kaufst du im Hangar Fahrzeuge, Welten und Boni.</li>
       </ul>
-      <div class="bestwert"><span>Bestwert auf diesem Gerät</span><b id="bestStart">0</b></div>
-      <button class="knopf" id="losKnopf">Los geht's</button>
-      <h3 class="ab">Dein Gleiter</h3>
-      <div class="skins" id="skins"></div>
-      <div class="skinname" id="skinName"></div>
+      </details>
       <h3 class="ab">Abzeichen <span class="klein" id="abzZahl"></span></h3>
       <div class="abz" id="abzeichen"></div>
-      <div class="abztext" id="abzText">Tippe auf ein Abzeichen.</div>
+      <div class="abztext" id="abzText">Tippe auf ein Abzeichen. 🎁 = schaltet etwas im Hangar frei.</div>
       <div class="zeile">
         <button class="knopf zweit" id="tonKnopf" aria-pressed="false">🔇 Ton aus</button>
         <button class="knopf zweit" id="listeKnopf">🏆 Bestenliste</button>
@@ -278,11 +362,46 @@ details.mehr summary{cursor:pointer;font-weight:900;margin-top:12px;min-height:4
         <div><b id="wSerie">0</b>beste Serie</div>
         <div><b id="wStufe">1</b>Stufe</div>
       </div>
+      <div class="kristende" id="kristEnde"></div>
       <div id="neuPlatz"></div>
       <div id="merkPlatz"></div>
       <div id="bestenPlatz"></div>
       <button class="knopf" id="nochmalKnopf">Nochmal</button>
+      <button class="knopf zweit" id="endeHangar">🛠 Zum Hangar</button>
       <a class="knopf zweit" id="zurueck2" href="../" style="text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center">Zur Klassenseite</a>
+    </div>
+  </div>
+
+  <!-- Hangar -->
+  <div class="schirm hidden" id="hangar">
+    <div class="panel breit">
+      <div class="oben"><button class="rund" id="hangarZurueck" aria-label="Zurück"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4l-6 6 6 6"/></svg></button><h2 style="margin:0">🛠 Hangar</h2><span class="kristpill">💎 <b id="hKrist">0</b></span></div>
+      <div class="reiter" role="tablist"><button type="button" data-r="fahrzeuge">🚀 Fahrzeuge</button><button type="button" data-r="welten">🌌 Welten</button><button type="button" data-r="boni">✨ Boni</button></div>
+      <p class="klein" id="hHinweis"></p>
+      <div class="hliste" id="hListe"></div>
+    </div>
+  </div>
+
+  <!-- Album -->
+  <div class="schirm hidden" id="album">
+    <div class="panel breit">
+      <div class="oben"><button class="rund" id="albumZurueck" aria-label="Zurück"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4l-6 6 6 6"/></svg></button><h2 style="margin:0">📖 Sammelalbum</h2><span class="kristpill" id="aZahl"></span></div>
+      <p class="klein">Jede richtige Antwort zu einer Größe zählt. Nach <span id="aZiel">5</span> richtigen ist ihre Karte fertig – mit Größe, <span class="b-gsym">Größensymbol</span> und <span class="b-einheit">Einheit</span>. Volles Album = 🎁 Tarnkappe.</p>
+      <div class="aliste" id="aListe"></div>
+    </div>
+  </div>
+
+  <!-- Drillings-Puzzle -->
+  <div class="schirm hidden" id="puzzle">
+    <div class="panel pzpanel">
+      <div class="ober" style="text-align:center" id="pzStufe">Stufe geschafft!</div>
+      <h2 style="text-align:center;margin:4px 0 2px">🧩 Finde die 3 Drillinge</h2>
+      <p class="pzneu" id="pzNeu"></p>
+      <p class="klein" id="pzText" style="text-align:center">Tippe je eine <span class="b-groesse">Größe</span>, ein <span class="b-gsym">Größensymbol</span> und eine <span class="b-zahl">Angabe</span>, die zusammengehören.</p>
+      <div class="zeitbalken" id="pzZeit"><i id="pzZeitI"></i></div>
+      <div class="pzfeld" id="pzFeld"></div>
+      <div class="pzergebnis" id="pzErgebnis"></div>
+      <button class="knopf hidden" id="pzWeiter">Weiter</button>
     </div>
   </div>
 </div>
@@ -295,52 +414,48 @@ details.mehr summary{cursor:pointer;font-weight:900;margin-top:12px;min-height:4
    ---------------------------------------------------------------------
    GROESSEN: alle Größen mit Größensymbol, Einheit und Einheitensymbol.
      sym/es: _G = tiefgestellt, _{pot} = mehrere Zeichen tiefgestellt.
-     altEs/altEin: weitere RICHTIGE Einheiten – werden nie als falsche Antwort angeboten.
+     altEs/altEin: weitere RICHTIGE Einheiten (Vorsätze usw.).
+     ang:  Zahlenwerte für Angaben in der Haupteinheit (z. B. 35 → „35 N“).
+     plus: Angaben mit Vorsatz/anderer Einheit für höhere Stufen ([Zahl, Einheit]).
      fallenSym/fallenEs/fallenEin: typische Verwechslungen (werden gern als falsche Antwort genommen).
-     nieSym/nieEs/nieName: darf nie als falsche Antwort auftauchen (wäre mehrdeutig).
-     fam: Familie (z. B. alle Kräfte) – innerhalb der Familie wird nicht gegeneinander gefragt.
-     wert: Beispielwert für „Was ist das Unterstrichene?“ – [Zahl, Einheitensymbol, Einheit ausgeschrieben].
+     fam: Familie (z. B. alle Kräfte) – erst ab Stufe 6 gegeneinander, dann entscheidet das Größensymbol.
+   Ob eine Antwort passt, rechnet das Spiel selbst über die Einheiten aus (keine Doppeldeutigkeit möglich).
    KLASSEN: welche Größen eine Klasse kennt (?k=p9 usw.) und welche Bestenliste sie nutzt.
    ===================================================================== */
 var GROESSEN = [
   // Jgst. 7 – Mechanik
-  { id:'s',   name:'Weg',      nom:'Der Weg',      sym:'s',   ein:'Meter',     es:'m',  altEs:['km','cm','mm','dm'], altEin:['Kilometer','Zentimeter','Millimeter'], fam:'laenge', wert:['120','m','Meter'], fallenSym:['w','W'] },
-  { id:'h',   name:'Höhe',     nom:'Die Höhe',     sym:'h',   ein:'Meter',     es:'m',  altEs:['km','cm','mm','dm'], altEin:['Kilometer','Zentimeter','Millimeter'], fam:'laenge', wert:['12','m','Meter'], nieSym:['s'], fallenSym:['H'] },
-  { id:'t',   name:'Zeit',     nom:'Die Zeit',     sym:'t',   ein:'Sekunde',   es:'s',  altEs:['min','h','ms'], altEin:['Minute','Stunde'], wert:['45','s','Sekunden'], fallenSym:['z','Z'], fallenEin:['Meter'] },
-  { id:'v',   name:'Geschwindigkeit', nom:'Die Geschwindigkeit', sym:'v', ein:'Meter pro Sekunde', es:'m/s', altEs:['km/h'], altEin:['Kilometer pro Stunde'], wert:['12','m/s','Meter pro Sekunde'], fallenSym:['g','G'], fallenEs:['m·s','s/m'] },
-  { id:'F',   name:'Kraft',    nom:'Die Kraft',    sym:'F',   ein:'Newton',    es:'N',  altEs:['kN'], altEin:['Kilonewton'], fam:'kraft', wert:['35','N','Newton'], fallenSym:['K','k'], fallenEin:['Kilogramm'] },
-  { id:'FG',  name:'Gewichtskraft', nom:'Die Gewichtskraft', sym:'F_G', ein:'Newton', es:'N', altEs:['kN'], altEin:['Kilonewton'], fam:'kraft', wert:['680','N','Newton'], fallenSym:['G','m'], fallenEs:['kg'], fallenEin:['Kilogramm'] },
-  { id:'m',   name:'Masse',    nom:'Die Masse',    sym:'m',   ein:'Kilogramm', es:'kg', altEs:['g','t','mg'], altEin:['Gramm','Tonne','Milligramm'], wert:['3,5','kg','Kilogramm'], fallenSym:['M'], fallenEs:['N'], fallenEin:['Newton'] },
-  { id:'g',   name:'Ortsfaktor', nom:'Der Ortsfaktor', sym:'g', ein:'Newton pro Kilogramm', es:'N/kg', altEs:['m/s²'], wert:['9,81','N/kg','Newton pro Kilogramm'], fallenSym:['O','o'], fallenEs:['kg/N','N·kg'], fallenEin:['Kilogramm pro Newton'] },
-  { id:'D',   name:'Federhärte', nom:'Die Federhärte', sym:'D', ein:'Newton pro Meter', es:'N/m', altEs:['N/cm'], altEin:['Newton pro Zentimeter'], wert:['40','N/m','Newton pro Meter'], fallenSym:['F','H'], fallenEs:['N·m','m/N'], fallenEin:['Newtonmeter'] },
-  { id:'V',   name:'Volumen',  nom:'Das Volumen',  sym:'V',   ein:'Kubikmeter', es:'m³', altEs:['l','cm³','dm³','ml'], altEin:['Liter','Kubikzentimeter','Kubikdezimeter'], wert:['0,25','m³','Kubikmeter'], fallenEs:['m²'], fallenEin:['Quadratmeter'] },
-  { id:'rho', name:'Dichte',   nom:'Die Dichte',   sym:'ρ',   ein:'Kilogramm pro Kubikmeter', es:'kg/m³', altEs:['g/cm³','kg/dm³','g/l','kg/l'], altEin:['Gramm pro Kubikzentimeter'], wert:['1000','kg/m³','Kilogramm pro Kubikmeter'], fallenSym:['D','d'], fallenEs:['m³/kg','kg·m³'], fallenEin:['Kubikmeter pro Kilogramm'] },
+  { id:'s',   name:'Weg',      sym:'s',   ein:'Meter',     es:'m',  altEs:['km','cm','mm','dm'], altEin:['Kilometer','Zentimeter','Millimeter'], fam:'laenge', ang:['120','45','2,5'], plus:[['3,2','km'],['80','cm']], fallenSym:['w','W'] },
+  { id:'h',   name:'Höhe',     sym:'h',   ein:'Meter',     es:'m',  altEs:['km','cm','mm','dm'], altEin:['Kilometer','Zentimeter','Millimeter'], fam:'laenge', ang:['12','1,8','350'], plus:[['40','cm'],['1,2','km']], fallenSym:['H'] },
+  { id:'t',   name:'Zeit',     sym:'t',   ein:'Sekunde',   es:'s',  altEs:['min','h','ms'], altEin:['Minute','Stunde'], ang:['45','12','90'], plus:[['3','min'],['2,5','h']], fallenSym:['z','Z'], fallenEin:['Meter'] },
+  { id:'v',   name:'Geschwindigkeit', sym:'v', ein:'Meter pro Sekunde', es:'m/s', altEs:['km/h'], altEin:['Kilometer pro Stunde'], ang:['12','3,5','25'], plus:[['50','km/h'],['120','km/h']], fallenSym:['g','G'], fallenEs:['m·s','s/m'], fallenEin:['Sekunde pro Meter'] },
+  { id:'F',   name:'Kraft',    sym:'F',   ein:'Newton',    es:'N',  altEs:['kN'], altEin:['Kilonewton'], fam:'kraft', ang:['35','10','250'], plus:[['2,5','kN']], fallenSym:['K','k'], fallenEs:['kg'], fallenEin:['Kilogramm'] },
+  { id:'FG',  name:'Gewichtskraft', sym:'F_G', ein:'Newton', es:'N', altEs:['kN'], altEin:['Kilonewton'], fam:'kraft', ang:['680','49','9,8'], plus:[['1,2','kN']], fallenSym:['G','m'], fallenEs:['kg'], fallenEin:['Kilogramm'] },
+  { id:'m',   name:'Masse',    sym:'m',   ein:'Kilogramm', es:'kg', altEs:['g','t','mg'], altEin:['Gramm','Tonne','Milligramm'], ang:['3,5','70','0,5'], plus:[['250','g'],['1,5','t']], fallenSym:['M'], fallenEs:['N'], fallenEin:['Newton'] },
+  { id:'g',   name:'Ortsfaktor', sym:'g', ein:'Newton pro Kilogramm', es:'N/kg', altEs:['m/s²'], ang:['9,81','1,62','3,7'], plus:[], fallenSym:['O','o'], fallenEs:['kg/N','N·kg'], fallenEin:['Kilogramm pro Newton'] },
+  { id:'D',   name:'Federhärte', sym:'D', ein:'Newton pro Meter', es:'N/m', altEs:['N/cm'], altEin:['Newton pro Zentimeter'], ang:['40','250','15'], plus:[['2,5','N/cm']], fallenSym:['F','H'], fallenEs:['N·m','m/N'], fallenEin:['Newtonmeter'] },
+  { id:'V',   name:'Volumen',  sym:'V',   ein:'Kubikmeter', es:'m³', altEs:['l','cm³','dm³','ml'], altEin:['Liter','Kubikzentimeter','Kubikdezimeter','Milliliter'], ang:['0,25','2','0,004'], plus:[['1,5','l'],['250','cm³'],['3','dm³']], fallenEs:['m²'], fallenEin:['Quadratmeter'] },
+  { id:'rho', name:'Dichte',   sym:'ρ',   ein:'Kilogramm pro Kubikmeter', es:'kg/m³', altEs:['g/cm³','kg/dm³','g/l','kg/l'], altEin:['Gramm pro Kubikzentimeter'], ang:['1000','2700','800'], plus:[['7,9','g/cm³'],['1,29','g/l']], fallenSym:['D','d'], fallenEs:['m³/kg','kg·m³'], fallenEin:['Kubikmeter pro Kilogramm'] },
   // Jgst. 8
-  { id:'W',   name:'Arbeit',   nom:'Die Arbeit',   sym:'W',   ein:'Joule',     es:'J',  altEs:['kJ','Nm','Ws','kWh','MJ'], altEin:['Kilojoule','Newtonmeter','Wattsekunde','Kilowattstunde'], fam:'energie', wert:['600','J','Joule'], fallenSym:['A','a'], fallenEs:['W'], fallenEin:['Watt'] },
-  { id:'E',   name:'Energie',  nom:'Die Energie',  sym:'E',   ein:'Joule',     es:'J',  altEs:['kJ','Nm','Ws','kWh','MJ'], altEin:['Kilojoule','Newtonmeter','Wattsekunde','Kilowattstunde'], fam:'energie', wert:['2400','J','Joule'], fallenEs:['W'], fallenEin:['Watt'] },
-  { id:'Epot',name:'Lageenergie', nom:'Die Lageenergie', sym:'E_{pot}', ein:'Joule', es:'J', altEs:['kJ','Nm','Ws','kWh','MJ'], altEin:['Kilojoule','Newtonmeter','Wattsekunde','Kilowattstunde'], fam:'energie', wert:['150','J','Joule'], fallenSym:['L'], fallenEs:['W'] },
-  { id:'Ekin',name:'Bewegungsenergie', nom:'Die Bewegungsenergie', sym:'E_{kin}', ein:'Joule', es:'J', altEs:['kJ','Nm','Ws','kWh','MJ'], altEin:['Kilojoule','Newtonmeter','Wattsekunde','Kilowattstunde'], fam:'energie', wert:['90','J','Joule'], fallenSym:['B'], fallenEs:['W'] },
-  { id:'P',   name:'Leistung', nom:'Die Leistung', sym:'P',   ein:'Watt',      es:'W',  altEs:['kW','MW','J/s'], altEin:['Kilowatt','Megawatt','Joule pro Sekunde'], wert:['600','W','Watt'], fallenSym:['L','p'], fallenEs:['J','P'], fallenEin:['Joule'] },
-  { id:'eta', name:'Wirkungsgrad', nom:'Der Wirkungsgrad', sym:'η', ein:null, es:null, keineEinheit:true, fallenSym:['W','n'] },
-  { id:'th',  name:'Temperatur', nom:'Die Temperatur', sym:'ϑ', ein:'Grad Celsius', es:'°C', fam:'temp', wert:['21','°C','Grad Celsius'], nieSym:['T'], nieEs:['K'], nieEin:['Kelvin'], fallenSym:['t'], fallenEs:['C'] },
-  { id:'I',   name:'Stromstärke', nom:'Die Stromstärke', sym:'I', ein:'Ampere', es:'A', altEs:['mA'], altEin:['Milliampere'], wert:['0,5','A','Ampere'], fallenSym:['S','A'], fallenEs:['I'] },
-  { id:'Q',   name:'Ladung',   nom:'Die Ladung',   sym:'Q',   ein:'Coulomb',   es:'C',  altEs:['As'], altEin:['Amperesekunde'], wert:['2','C','Coulomb'], fallenSym:['L'], fallenEs:['Q'] },
+  { id:'W',   name:'Arbeit',   sym:'W',   ein:'Joule',     es:'J',  altEs:['kJ','Nm','Ws','kWh','MJ'], altEin:['Kilojoule','Newtonmeter','Wattsekunde','Kilowattstunde'], fam:'energie', ang:['600','1500','80'], plus:[['2,4','kJ'],['50','Nm']], fallenSym:['A','a'], fallenEs:['W'], fallenEin:['Watt'] },
+  { id:'E',   name:'Energie',  sym:'E',   ein:'Joule',     es:'J',  altEs:['kJ','Nm','Ws','kWh','MJ'], altEin:['Kilojoule','Newtonmeter','Wattsekunde','Kilowattstunde'], fam:'energie', ang:['2400','90','5000'], plus:[['3,6','MJ'],['12','kWh']], fallenEs:['W'], fallenEin:['Watt'] },
+  { id:'Epot',name:'Lageenergie', sym:'E_{pot}', ein:'Joule', es:'J', altEs:['kJ','Nm','Ws','kWh','MJ'], altEin:['Kilojoule','Newtonmeter','Wattsekunde','Kilowattstunde'], fam:'energie', ang:['150','980'], plus:[['1,5','kJ']], fallenSym:['L'], fallenEs:['W'] },
+  { id:'Ekin',name:'Bewegungsenergie', sym:'E_{kin}', ein:'Joule', es:'J', altEs:['kJ','Nm','Ws','kWh','MJ'], altEin:['Kilojoule','Newtonmeter','Wattsekunde','Kilowattstunde'], fam:'energie', ang:['90','450'], plus:[['2','kJ']], fallenSym:['B'], fallenEs:['W'] },
+  { id:'P',   name:'Leistung', sym:'P',   ein:'Watt',      es:'W',  altEs:['kW','MW','J/s'], altEin:['Kilowatt','Megawatt','Joule pro Sekunde'], ang:['600','60','2000'], plus:[['1,5','kW'],['3','MW']], fallenSym:['L','p'], fallenEs:['J'], fallenEin:['Joule'] },
+  { id:'eta', name:'Wirkungsgrad', sym:'η', ein:null, es:null, keineEinheit:true, ang:['0,85','0,30','75 %','40 %'], fallenSym:['W','n'] },
+  { id:'th',  name:'Temperatur', sym:'ϑ', ein:'Grad Celsius', es:'°C', fam:'temp', ang:['21','−5','100'], plus:[], fallenSym:['t'], fallenEs:['C'] },
+  { id:'I',   name:'Stromstärke', sym:'I', ein:'Ampere', es:'A', altEs:['mA'], altEin:['Milliampere'], ang:['0,5','2','16'], plus:[['300','mA']], fallenSym:['S','A'], fallenEs:['I'] },
+  { id:'Q',   name:'Ladung',   sym:'Q',   ein:'Coulomb',   es:'C',  altEs:['As'], altEin:['Amperesekunde'], ang:['2','0,05'], plus:[['3','As']], fallenSym:['L'], fallenEs:['Q'] },
   // Jgst. 9 – Mechanik der Flüssigkeiten und Gase, Wärmelehre
-  { id:'p',   name:'Druck',    nom:'Der Druck',    sym:'p',   ein:'Pascal',    es:'Pa', altEs:['bar','hPa','mbar','N/m²','kPa'], altEin:['Bar','Hektopascal','Millibar','Kilopascal'], wert:['2500','Pa','Pascal'], fallenSym:['P','D'], fallenEs:['N','P'], fallenEin:['Newton'] },
-  { id:'A',   name:'Fläche',   nom:'Die Fläche',   sym:'A',   ein:'Quadratmeter', es:'m²', altEs:['cm²','dm²','km²','mm²'], altEin:['Quadratzentimeter','Quadratdezimeter'], wert:['0,8','m²','Quadratmeter'], fallenSym:['F','f'], fallenEs:['m³'], fallenEin:['Kubikmeter'] },
-  { id:'FA',  name:'Auftriebskraft', nom:'Die Auftriebskraft', sym:'F_A', ein:'Newton', es:'N', altEs:['kN'], altEin:['Kilonewton'], fam:'kraft', wert:['4,9','N','Newton'], fallenSym:['A'], fallenEs:['kg'] },
-  { id:'T',   name:'absolute Temperatur', nom:'Die absolute Temperatur', sym:'T', ein:'Kelvin', es:'K', fam:'temp', wert:['293','K','Kelvin'], fallenSym:['t','K'], fallenEs:['°C','°K'], fallenEin:['Grad Celsius','Grad Kelvin'] },
-  { id:'dth', name:'Temperaturänderung', nom:'Die Temperaturänderung', sym:'Δϑ', ein:'Grad Celsius', es:'°C', altEs:['K'], altEin:['Kelvin'], fam:'temp', wert:['25','°C','Grad Celsius'], fallenSym:['ϑ','t'], fallenEs:['C'] },
-  { id:'c',   name:'spezifische Wärmekapazität', nom:'Die spezifische Wärmekapazität', sym:'c', ein:null, es:'kJ/(kg·°C)', altEs:['J/(kg·K)','kJ/(kg·K)','J/(kg·°C)'], wert:['4,19','kJ/(kg·°C)',null], fallenSym:['C','W'], fallenEs:['kJ/kg','kJ·kg·°C'] },
-  { id:'Wth', nieSym:['Q'], name:'Wärme',    nom:'Die Wärme',    sym:'W_{th}', ein:'Joule',  es:'J',  altEs:['kJ','Nm','Ws','kWh','MJ'], altEin:['Kilojoule','Newtonmeter','Wattsekunde','Kilowattstunde'], fam:'energie', wert:['84','kJ','Kilojoule'], fallenSym:['T','th'], fallenEs:['°C','W'], fallenEin:['Grad Celsius','Watt'] }
+  { id:'p',   name:'Druck',    sym:'p',   ein:'Pascal',    es:'Pa', altEs:['bar','hPa','mbar','N/m²','kPa'], altEin:['Bar','Hektopascal','Millibar','Kilopascal'], ang:['2500','800','5000'], plus:[['1013','hPa'],['2,5','bar'],['950','mbar']], fallenSym:['P','D'], fallenEs:['N','P'], fallenEin:['Newton'] },
+  { id:'A',   name:'Fläche',   sym:'A',   ein:'Quadratmeter', es:'m²', altEs:['cm²','dm²','km²','mm²'], altEin:['Quadratzentimeter','Quadratdezimeter'], ang:['0,8','12','2,5'], plus:[['40','cm²']], fallenSym:['F','f'], fallenEs:['m³'], fallenEin:['Kubikmeter'] },
+  { id:'FA',  name:'Auftriebskraft', sym:'F_A', ein:'Newton', es:'N', altEs:['kN'], altEin:['Kilonewton'], fam:'kraft', ang:['4,9','0,8','12'], plus:[['1,5','kN']], fallenSym:['A'], fallenEs:['kg'] },
+  { id:'T',   name:'absolute Temperatur', sym:'T', ein:'Kelvin', es:'K', fam:'temp', ang:['293','273','373'], plus:[], fallenSym:['t','K'], fallenEs:['°C','°K'], fallenEin:['Grad Celsius','Grad Kelvin'] },
+  { id:'dth', name:'Temperaturänderung', sym:'Δϑ', ein:'Grad Celsius', es:'°C', altEs:['K'], altEin:['Kelvin'], fam:'temp', ang:['25','15','80'], plus:[['25','K'],['60','K']], fallenSym:['ϑ','t'], fallenEs:['C'] },
+  { id:'c',   name:'spezifische Wärmekapazität', sym:'c', ein:null, es:'kJ/(kg·°C)', altEs:['J/(kg·K)','kJ/(kg·K)','J/(kg·°C)'], ang:['4,19','0,90','0,45'], plus:[['4190','J/(kg·K)']], fallenSym:['C','W'], fallenEs:['kJ/kg','kJ·kg·°C'] },
+  { id:'Wth', name:'Wärme',    sym:'W_{th}', ein:'Joule',  es:'J',  altEs:['kJ','Nm','Ws','kWh','MJ'], altEin:['Kilojoule','Newtonmeter','Wattsekunde','Kilowattstunde'], fam:'energie', ang:['8400','500'], plus:[['84','kJ'],['250','kJ']], fallenSym:['T','Q'], fallenEs:['°C','W'], fallenEin:['Grad Celsius','Watt'] }
 ];
-
-/* Einheiten: Verwechslungen beim Schreiben des Einheitensymbols (Groß-/Kleinschreibung, °K …) */
-var EINHEIT_FALLEN = {
-  'm':['M','mt'], 's':['S','sec'], 'kg':['Kg','KG'], 'N':['n','Nw'], 'J':['j','Jl'], 'W':['w','Wt'], 'Pa':['pa','PA'],
-  'K':['°K','k'], '°C':['C','°c'], 'A':['a','Am'], 'C':['c','Co'], 'm³':['m²','qm'], 'm²':['m³','2m'],
-  'm/s':['m·s','s/m'], 'N/kg':['kg/N','N·kg'], 'N/m':['N·m','m/N'], 'kg/m³':['m³/kg','kg·m³']
-};
+/* Einheiten, die als Frage „nur die Einheit“ vorkommen dürfen (Rest ist zu exotisch) */
+var EINHEIT_FRAGBAR = ['km','cm','min','h','km/h','kN','g','t','N/cm','l','cm³','dm³','g/cm³','kJ','kWh','kW','mA','bar','hPa','mbar','cm²','K'];
 
 var KLASSEN = {
   p9: { titel:'Physik 9b', zurueck:'../p9/', game:'p9-runner', klasse:'9b',
@@ -350,24 +465,51 @@ var KLASSEN = {
   p8: { titel:'Physik 8b', zurueck:'../p8/', game:'p8-runner', klasse:'8b', ids:['s','t','v','F','FG','m','g','D'] }
 };
 
-/* Fragearten und wie oft sie kommen (Gewicht) */
+/* Fragearten: ab welcher Stufe, wie oft (Gewicht). Gesucht ← gegeben.
+   Neue Fragearten kommen in ihrer ersten Stufe öfter dran. */
 var ARTEN = [
-  { typ:'einheit', w:44 },   // Nenne die Einheit zur Größe …
-  { typ:'groesse', w:38 },   // Nenne die Größe zur Einheit …
-  { typ:'begriff', w:18 }    // Was ist das Unterstrichene? – Größe / Einheit / Zahlenwert
+  { typ:'ang2g',    ab:1, w:30 },   // Angabe 10 N        → Größe
+  { typ:'g2ang',    ab:1, w:30 },   // Größe Auftriebskraft → Angabe
+  { typ:'es2g',     ab:2, w:18 },   // nur Einheit N/kg   → Größe
+  { typ:'g2es',     ab:2, w:18 },   // Größe              → Einheit
+  { typ:'sym2g',    ab:3, w:16 },   // Größensymbol ρ     → Größe
+  { typ:'g2sym',    ab:3, w:16 },   // Größe              → Größensymbol
+  { typ:'sym2ang',  ab:4, w:12 },   // Größensymbol       → Angabe
+  { typ:'ang2sym',  ab:4, w:12 },   // Angabe 300 hPa     → Größensymbol
+  { typ:'ein2g',    ab:5, w:9 },    // Einheit ausgeschrieben → Größe
+  { typ:'g2ein',    ab:5, w:9 },    // Größe              → Einheit ausgeschrieben
+  { typ:'symang2g', ab:6, w:12 },   // F_A = 4,9 N        → Auftriebskraft / Gewichtskraft / Kraft
+  { typ:'g2symang', ab:6, w:9 }     // Gewichtskraft      → F_G = 680 N / F_A = 680 N / F = 680 N
 ];
+var STUFEN_NEU = { 2:'💣 Bomben-Runden und Einheiten ohne Zahl', 3:'🔣 Jetzt kommen Größensymbole', 4:'🔎 Angaben mit Vorsätzen (kN, hPa, cm³ …)',
+                   5:'✍️ Einheiten ausgeschrieben', 6:'🧠 Profi: gleiche Einheit – das Größensymbol entscheidet' };
 
-var SPIEL = { V0:8.5, VPLUS:0.3, VMAX:14, ZFERN:70, ZP:5, CAMH:1.4, LEBEN:3, HERZ_SERIE:8,
+var SPIEL = { V0:8.5, VPLUS:0.3, VMAX:14, ZFERN:70, ZP:5, CAMH:1.4, LEBEN:3, HERZ_SERIE:8, PRO_STUFE:6,
   BOMBE_AB:2, BOMBE_ALLE:3, PROFI_AB:6, BOMBE_ALLE_PROFI:2,   // ab Stufe 2 jede 3. Aufgabe eine Bomben-Runde, ab Stufe 6 jede 2.
-  ZUENDER:9, ZUENDER_MIN:6,                                   // Sekunden bis die Bomben explodieren
-  KUGEL_CHANCE:0.35, GOLD_CHANCE:0.15 };
+  ZUENDER:9, ZUENDER_MIN:6,                                   // Einheiten-Polizei: Sekunden bis die Bomben explodieren
+  SORT_ZEIT:4.5, SORT_JE_ZIEL:2.5, SORT_MIN:7,                // Sortier-Bomben: Grundzeit + je Ziel, mindestens
+  PUZZLE_AB:2, PUZZLE_ZEIT:30,                                // Drillings-Puzzle bei jedem Stufenwechsel ab Stufe 2
+  KUGEL_CHANCE:0.35, GOLD_CHANCE:0.15,
+  ALBUM_ZIEL:5,                                               // so oft richtig, dann ist die Sammelkarte einer Größe fertig
+  KRISTALL_JE_RICHTIG:0.5, KRISTALL_MISSION:5, KRISTALL_ABZEICHEN:10, KRISTALL_TAG:10,
+  PREISFAKTOR:1 };                                            // alle Preise im Hangar mal diesen Faktor
 
-/* Frage als Satz: „Nenne die Einheit / zur Größe Druck“ – [gesucht, gegeben] */
-var ANW = { einheit:['Einheit','Größe'], groesse:['Größe','Einheit'] };
+/* Frage als Satz: „Nenne die Größe / zur Angabe 10 N“ */
 var BEGRIFF = {
-  'Größe':   { art:'die', zu:'zur', cls:'b-groesse' },
-  'Einheit': { art:'die', zu:'zur', cls:'b-einheit' }
+  'Größe':        { art:'die', zu:'zur', cls:'b-groesse' },
+  'Größensymbol': { art:'das', zu:'zum', cls:'b-gsym' },
+  'Einheit':      { art:'die', zu:'zur', cls:'b-einheit' },
+  'Angabe':       { art:'die', zu:'zur', cls:'b-zahl' }
 };
+
+/* Sortier-Bomben: „Schieß alle … ab“ */
+var KATEGORIEN = {
+  groesse: { mehr:'Größen',        cls:'b-groesse', ein:'eine Größe' },
+  symbol:  { mehr:'Größensymbole', cls:'b-gsym',    ein:'ein Größensymbol' },
+  einheit: { mehr:'Einheiten',     cls:'b-einheit', ein:'eine Einheit' }
+};
+var SORT_EXTRA_EINHEITEN = ['kN','hPa','kJ','km/h','cm³','kWh','g/cm³','bar','kW'];
+var NIE_IN_BOMBE = ['C','c','V'];     // zu leicht verwechselbar (Coulomb/c, Volt)
 
 /* Einheiten-Polizei: richtig und falsch geschriebene Einheitensymbole (zu = zugehörige richtige Einheit) */
 var POLIZEI = {
@@ -378,43 +520,74 @@ var POLIZEI = {
     {t:'KJ',zu:'kJ'}, {t:'Std',zu:'h'}, {t:'Min',zu:'min'}, {t:'gr',zu:'g'}, {t:'Bar',zu:'bar'}, {t:'hpa',zu:'hPa'}, {t:'ccm',zu:'cm³'}, {t:'KW',zu:'kW'} ]
 };
 
-/* Gleiter-Farben: werden mit dem Bestwert freigeschaltet */
-var SKINS = [
-  { id:'rot',    name:'Feuerrot', ab:0,    c:['#FF7A84','#E4464E','#8E1F36'], f:'#6E1A33' },
-  { id:'petrol', name:'Petrol',   ab:300,  c:['#7FF0EE','#15A0A2','#0B5566'], f:'#0B3B47' },
-  { id:'lila',   name:'Ultraviolett', ab:600, c:['#D7A6FF','#8E3BA6','#4A1F6E'], f:'#3A1656' },
-  { id:'gold',   name:'Gold',     ab:1000, c:['#FFF1A8','#F2B417','#9A6A00'], f:'#6E4A00' },
-  { id:'neon',   name:'Neon',     ab:1500, c:['#B8FFD6','#2FD07F','#0E6B3E'], f:'#0B4A2C' },
-  { id:'nacht',  name:'Tarnkappe', ab:2500, c:['#9AA4BF','#3B435C','#151A2B'], f:'#0B0E18' }
+/* HANGAR – Fahrzeuge, Welten und Boni. preis in 💎 Kristallen, abz = nur über dieses Abzeichen */
+var FAHRZEUGE = [
+  { id:'rot',    name:'Gleiter Feuerrot', form:'gleiter', preis:0,   c:['#FF7A84','#E4464E','#8E1F36'], f:'#6E1A33' },
+  { id:'petrol', name:'Gleiter Petrol',   form:'gleiter', preis:25,  c:['#7FF0EE','#15A0A2','#0B5566'], f:'#0B3B47' },
+  { id:'blitz',  name:'Blitz-Pfeil',      form:'pfeil',   preis:50,  c:['#BFE3FF','#3A8DFF','#1A3E8C'], f:'#13285A' },
+  { id:'ufo',    name:'Ufo',              form:'ufo',     preis:75,  c:['#E6C8FF','#9B4FC0','#4A1F6E'], f:'#3A1656' },
+  { id:'rakete', name:'Rakete',           form:'rakete',  preis:100, c:['#FFFFFF','#D8DEE9','#7A8399'], f:'#E4464E' },
+  { id:'manta',  name:'Manta',            form:'manta',   preis:130, c:['#B8FFD6','#2FD07F','#0E6B3E'], f:'#0B4A2C' },
+  { id:'gold',   name:'Gold-Gleiter',     form:'gleiter', abz:'legende', c:['#FFF1A8','#F2B417','#9A6A00'], f:'#6E4A00' },
+  { id:'neon',   name:'Neon-Pfeil',       form:'pfeil',   abz:'serie25', c:['#FFC2F2','#FF3DCB','#7A0E66'], f:'#4A0A40' },
+  { id:'nacht',  name:'Tarnkappe',        form:'manta',   abz:'album',   c:['#9AA4BF','#3B435C','#151A2B'], f:'#0B0E18' }
 ];
+var WELTEN = [
+  { id:'stadt',  name:'Neon-Stadt', preis:0, himmel:['#060918','#170C2C','#4A1236','#8E2240'], sonne:'streifen', sonneF:['#FFE08A','#FF8A5C','#E4464E'], skyline:'stadt', silh:'#14091F', licht:'255,179,107',
+    horizont:'255,92,122', boden:['#1A0B24','#0D0B1E','#070915'], gitter:'228,70,78', bahn:['30,40,80','22,30,62'], rand:'255,92,122', akzent:'63,208,212', sterne:1 },
+  { id:'polar',  name:'Polarlicht', preis:40, himmel:['#020814','#06182E','#0B3550','#1D6B78'], sonne:'mond', sonneF:['#F4F8FF','#C9D6EA','#8EA3C2'], polarlicht:true, skyline:'berge', silh:'#0B2034', licht:'210,240,255',
+    horizont:'127,240,220', boden:['#06202A','#051419','#03090D'], gitter:'63,208,212', bahn:['20,60,80','12,40,56'], rand:'127,240,220', akzent:'190,140,255', sterne:1.4 },
+  { id:'tiefsee',name:'Tiefsee', preis:70, himmel:['#010A18','#022238','#04466A','#0A7A9A'], sonne:'strahlen', sonneF:['#BFF4FF','#5ACDEB','#0A7A9A'], skyline:'korallen', silh:'#031A2A', licht:'255,140,180', blasen:true,
+    horizont:'90,220,255', boden:['#03202E','#02141E','#010A10'], gitter:'40,170,220', bahn:['10,60,90','6,40,64'], rand:'90,220,255', akzent:'255,160,200', sterne:0 },
+  { id:'mars',   name:'Mars', preis:100, himmel:['#1A0A06','#4A1A0C','#9A3A16','#E07A3A'], sonne:'klein', sonneF:['#FFF6E0','#FFD9A0','#E07A3A'], skyline:'duenen', silh:'#3A1208', licht:'255,200,140',
+    horizont:'255,170,90', boden:['#3A140A','#220C06','#120604'], gitter:'255,120,60', bahn:['80,36,20','56,24,14'], rand:'255,170,90', akzent:'255,220,120', sterne:0.5 },
+  { id:'saturn', name:'Saturn-Orbit', preis:130, himmel:['#000005','#05051A','#0E0A30','#2A1650'], sonne:'planet', sonneF:['#FFE6B0','#D9A066','#8A5A34'], skyline:'keine', silh:'#000', licht:'255,255,255',
+    horizont:'200,160,255', boden:['#120A26','#0A0618','#04030C'], gitter:'150,110,255', bahn:['40,30,90','26,20,64'], rand:'200,160,255', akzent:'255,210,120', sterne:2.2 },
+  { id:'gewitter', name:'Gewitter', abz:'puzzle10', himmel:['#05060C','#10131F','#1E2335','#353C55'], sonne:'keine', skyline:'stadt', silh:'#0A0C16', licht:'255,230,140', blitze:true,
+    horizont:'255,230,120', boden:['#12141F','#0B0D16','#05060B'], gitter:'255,210,80', bahn:['40,44,64','28,30,46'], rand:'255,230,120', akzent:'127,200,255', sterne:0.2 }
+];
+var BONI = [
+  { id:'schild',  i:'🛡',  name:'Start-Schild',     preis:60, text:'Du startest jede Runde mit einem Schild.' },
+  { id:'zuender', i:'🧨', name:'Lange Zündschnur',  preis:40, text:'Bomben explodieren 1 Sekunde später.' },
+  { id:'joker',   i:'✂️', name:'50:50-Joker',       preis:50, text:'Einmal pro Runde eine falsche Antwort streichen (✂️ oben antippen).' },
+  { id:'retter',  i:'🔥', name:'Serien-Retter',     preis:40, text:'Der erste Fehler einer Runde kostet die Serie nicht (aber ein Herz).' },
+  { id:'magnet',  i:'🧲', name:'⚡-Magnet',          preis:30, text:'Sammelt ⚡ auch auf der Spur daneben ein.' },
+  { id:'puzzle',  i:'⏳', name:'Puzzle-Zeit',       preis:30, text:'8 Sekunden mehr beim Drillings-Puzzle.' }
+];
+var PLATZ_PREIS = 80;    // zweiter Ausrüstungsplatz (mehr als 2 Boni gibt es nicht)
 
-/* Abzeichen (bleiben auf dem Gerät gespeichert) */
+/* Abzeichen (bleiben auf dem Gerät gespeichert); belohnung = schaltet etwas im Hangar frei */
 var ABZEICHEN = [
-  { id:'start',    i:'🚀', name:'Erster Start',     text:'Spiele deine erste Runde.' },
-  { id:'kelvin',   i:'🌡️', name:'Kelvin-Kenner',    text:'5 Fragen zu Temperaturen in einer Runde richtig.' },
-  { id:'einheit',  i:'📏', name:'Einheiten-Profi',  text:'10× die richtige Einheit in einer Runde.' },
-  { id:'schuetze', i:'💣', name:'Bombenentschärfer', text:'5 Bomben in einer Runde richtig getroffen.' },
-  { id:'polizei',  i:'🚨', name:'Polizei-Chef',     text:'3 falsch geschriebene Einheiten in einer Runde erwischt.' },
-  { id:'serie',    i:'🔥', name:'Unaufhaltsam',     text:'Eine 15er-Serie.' },
-  { id:'profi',    i:'🧠', name:'Profi',            text:'Stufe 6 erreichen.' },
-  { id:'tausend',  i:'💯', name:'Tausender',        text:'1000 Punkte in einer Runde.' },
-  { id:'perfekt',  i:'✨', name:'Perfekte Reihe',   text:'Eine ⚡-Reihe komplett einsammeln.' },
-  { id:'mission',  i:'🏅', name:'Missionar',        text:'5 Missionen schaffen (insgesamt).' }
+  { id:'start',    i:'🚀', name:'Erster Start',      text:'Spiele deine erste Runde.' },
+  { id:'kelvin',   i:'🌡️', name:'Kelvin-Kenner',     text:'5 Aufgaben zu Temperaturen in einer Runde richtig.' },
+  { id:'symbol',   i:'🔣', name:'Symbol-Profi',      text:'8 Aufgaben mit Größensymbolen in einer Runde richtig.' },
+  { id:'schuetze', i:'💣', name:'Bombenentschärfer', text:'10 Bomben in einer Runde richtig getroffen.' },
+  { id:'polizei',  i:'🚨', name:'Polizei-Chef',      text:'3 falsch geschriebene Einheiten in einer Runde erwischt.' },
+  { id:'serie',    i:'🔥', name:'Unaufhaltsam',      text:'Eine 15er-Serie.' },
+  { id:'profi',    i:'🧠', name:'Profi',             text:'Stufe 6 erreichen.' },
+  { id:'tausend',  i:'💯', name:'Tausender',         text:'1000 Punkte in einer Runde.' },
+  { id:'perfekt',  i:'✨', name:'Perfekte Reihe',    text:'Eine ⚡-Reihe komplett einsammeln.' },
+  { id:'mission',  i:'🏅', name:'Missionar',         text:'5 Missionen schaffen (insgesamt).' },
+  { id:'puzzle',   i:'🧩', name:'Drillings-Detektiv', text:'Ein Drillings-Puzzle mit 3 Sternen.' },
+  { id:'sammler',  i:'📖', name:'Sammler',           text:'10 Sammelkarten im Album.' },
+  { id:'legende',  i:'👑', name:'Legende',           text:'Stufe 10 erreichen.', belohnung:'Gold-Gleiter' },
+  { id:'serie25',  i:'⚡', name:'Blitzlicht',        text:'Eine 25er-Serie.', belohnung:'Neon-Pfeil' },
+  { id:'album',    i:'🗂️', name:'Vollständig',       text:'Alle Sammelkarten im Album.', belohnung:'Tarnkappe' },
+  { id:'puzzle10', i:'⛈️', name:'Puzzle-Meister',    text:'10 Puzzles mit 3 Sternen (insgesamt).', belohnung:'Welt Gewitter' }
 ];
 
-/* Missionen: zu Beginn jeder Runde wird eine gezogen */
+/* Missionen: zu Beginn jeder Runde wird eine gezogen (ab = erst, wenn man schon so weit kam) */
 var MISSIONEN = [
-  { id:'energie', text:'Sammle 15 ⚡',                       ziel:15 },
-  { id:'einheit', text:'6× die richtige Einheit',            ziel:6 },
-  { id:'groesse', text:'6× die richtige Größe',              ziel:6 },
-  { id:'begriff', text:'3× „Was ist das Unterstrichene?“ richtig', ziel:3 },
-  { id:'serie',   text:'Schaffe eine 8er-Serie',             ziel:8 },
-  { id:'fehlerfrei', text:'Erreiche Stufe 3 ohne Fehler',    ziel:3 },
-  { id:'bombe',   text:'Triff 3 Bomben richtig',             ziel:3 },
-  { id:'kugel',   text:'Sammle 2 Power-ups',                 ziel:2 },
-  { id:'gold',    text:'Sammle ein Gold-⚡',                 ziel:1 }
+  { id:'energie', text:'Sammle 15 ⚡',                   ziel:15 },
+  { id:'angabe',  text:'6× Angabe ↔ Größe richtig',      ziel:6 },
+  { id:'symbol',  text:'5× mit Größensymbol richtig',    ziel:5, ab:3 },
+  { id:'serie',   text:'Schaffe eine 8er-Serie',         ziel:8 },
+  { id:'fehlerfrei', text:'Erreiche Stufe 3 ohne Fehler', ziel:3 },
+  { id:'bombe',   text:'Triff 6 Bomben richtig',         ziel:6, ab:2 },
+  { id:'puzzle',  text:'Ein Puzzle mit 3 Sternen',       ziel:1, ab:2 },
+  { id:'kugel',   text:'Sammle 2 Power-ups',             ziel:2, ab:2 },
+  { id:'gold',    text:'Sammle ein Gold-⚡',             ziel:1, ab:2 }
 ];
-
 /* ===================================================================== */
 var K = (function(){ var m=/[?&]k=([a-z0-9]+)/i.exec(location.search); var k=m&&m[1].toLowerCase(); return KLASSEN[k]?k:'p9'; })();
 var KL = KLASSEN[K];
@@ -461,187 +634,256 @@ function plain(t){ return teile(t).map(function(s){ return s.s; }).join(''); }
 
 /* =====================================================================
    FRAGEN
+   Jede Antwort ist ein „Baustein“ (Größe, Größensymbol, Einheit, Angabe, Einheit ausgeschrieben).
+   refs(b) = zu welchen Größen der Klasse der Baustein passt. Eine falsche Antwort darf mit der
+   Frage KEINE gemeinsame Größe haben – so kann keine Frage doppeldeutig werden.
    ===================================================================== */
-function famVon(g){ return g.fam ? POOL.filter(function(o){ return o.fam===g.fam; }) : [g]; }
-function hatEinheit(g){ return !!g.es; }
-
-// zwei falsche Antworten: bevorzugt eine typische Falle, dazu eine andere
-function falsche(richtig, fallen, pool, verboten){
-  var verb={}; verboten.concat([richtig]).forEach(function(x){ if(x!=null) verb[plain(x)]=1; });
-  var ok=function(x){ return x!=null && x!=='' && !verb[plain(x)]; };
-  var f=mischen(uniq(fallen.filter(ok))), p=mischen(uniq(pool.filter(ok)));
-  var wahl=[];
-  if(f.length && Math.random()<0.85) wahl.push(f.shift());
-  var rest=mischen(p.concat(f));
-  while(wahl.length<2 && rest.length){ var x=rest.shift(); if(wahl.map(plain).indexOf(plain(x))<0) wahl.push(x); }
-  return wahl.length===2 ? wahl : null;
-}
-function bauFrage(typ,g,tag,prompt,richtig,falscheAntw,merk){
-  if(!falscheAntw) return null;
-  var antw=mischen([richtig].concat(falscheAntw));
-  return { typ:typ, gid:g.id, tag:tag, prompt:prompt, antw:antw, ok:antw.indexOf(richtig), merk:merk };
-}
-function merkG(g){
-  if(g.keineEinheit) return '<b>'+esc(g.name)+'</b> hat keine Einheit.';
-  return '<b>'+esc(g.name)+'</b>: Einheit '+html(g.es)+(g.ein?' ('+esc(g.ein)+')':'');
-}
-/* Einheiten: Fallen nur aus Einheiten, nicht aus Größensymbolen */
-var ALLE_EINHEITEN=(function(){ var s={}; GROESSEN.forEach(function(g){ if(g.es) s[g.es]=1; (g.altEs||[]).forEach(function(e){ s[e]=1; }); }); return s; })();
+function einheiten(g){ return g.es ? [g.es].concat(g.altEs||[]) : []; }
+function einheitNamen(g){ return g.ein ? [g.ein].concat(g.altEin||[]) : []; }
+function idv(g){ return g.id; }
+var ALLE_EINHEITEN=(function(){ var s={}; GROESSEN.forEach(function(g){ einheiten(g).forEach(function(e){ s[e]=1; }); }); return s; })();
 var ALLE_SYMBOLE=(function(){ var s={}; GROESSEN.forEach(function(g){ s[plain(g.sym)]=1; }); return s; })();
-function nurEinheiten(liste){ return (liste||[]).filter(function(e){ return ALLE_EINHEITEN[e] || !ALLE_SYMBOLE[e]; }); }
-function einheitText(g){ return g.es; }
-var andere=function(g){ return POOL.filter(function(o){ return o!==g; }); };
+function istSymbolText(e){ return !!ALLE_SYMBOLE[plain(e)] && !ALLE_EINHEITEN[e]; }
 
-var MACHER = {
-  einheit: function(g){
-    if(g.keineEinheit){
-      return bauFrage('einheit',g,'',esc(g.name),'keine Einheit',mischen(['J','W','N','Pa']).slice(0,2),merkG(g));
-    }
-    var verb=(g.altEs||[]).concat(g.nieEs||[]);
-    return bauFrage('einheit',g,'',esc(g.name),g.es,
-      falsche(g.es,nurEinheiten(g.fallenEs),andere(g).filter(hatEinheit).map(function(o){ return o.es; }),verb),merkG(g));
-  },
-  groesse: function(g){
-    if(!g.es) return null;
-    var E=g.es;
-    var treffer=POOL.filter(function(o){ return o.es===E || (o.altEs||[]).indexOf(E)>=0; });
-    var verb=[]; treffer.forEach(function(o){ famVon(o).forEach(function(x){ verb.push(x.name); }); verb=verb.concat(o.nieName||[]); });
-    if(treffer.some(function(o){ return o.fam==='temp'; })) verb.push('Temperatur','absolute Temperatur','Temperaturänderung');
-    var fallen=POOL.filter(function(o){ return o.sym===E || o.sym.toLowerCase()===E.toLowerCase(); }).map(function(o){ return o.name; });
-    var prompt='<span class="gl es">'+html(E)+'</span>'+(g.ein?' <span class="zu">('+esc(g.ein)+')</span>':'');
-    return bauFrage('groesse',g,'',prompt,g.name,
-      falsche(g.name,fallen,POOL.map(function(o){ return o.name; }),verb),
-      html(E)+(g.ein?' ('+esc(g.ein)+')':'')+' ist die Einheit '+(treffer.length>1?'z. B. ':'')+'der Größe <b>'+esc(g.name)+'</b>.');
-  },
-  begriffNeu: function(g){
-    if(!g.wert) return null;
-    var z=g.wert[0], es=g.wert[1], ein=g.wert[2];
-    var nom=g.nom.split(' '), art=nom[0], nm=nom.slice(1).join(' ');
-    var formen=[
-      { w:3, p:esc(art)+' <mark>'+esc(nm)+'</mark> beträgt '+esc(z)+'\u202F'+html(es)+'.', r:'Größe', teil:nm, text:g.nom+' beträgt '+z+' '+es+'.' },
-      { w:2, p:esc(g.nom)+' beträgt <mark>'+esc(z)+'</mark>\u202F'+html(es)+'.', r:'Zahlenwert', teil:z, text:g.nom+' beträgt '+z+' '+es+'.' },
-      { w:3, p:esc(g.nom)+' beträgt '+esc(z)+'\u202F<mark>'+html(es)+'</mark>.', r:'Einheit', teil:es, text:g.nom+' beträgt '+z+' '+es+'.' }
-    ];
-    if(ein) formen.push({ w:2, p:esc(g.nom)+' beträgt '+esc(z)+' <mark>'+esc(ein)+'</mark>.', r:'Einheit', teil:ein, text:g.nom+' beträgt '+z+' '+ein+'.' });
-    var summe=formen.reduce(function(s,x){ return s+x.w; },0), r=Math.random()*summe, f=formen[0];
-    for(var i=0;i<formen.length;i++){ r-=formen[i].w; if(r<=0){ f=formen[i]; break; } }
-    var art2={ 'Größe':'die Größe','Einheit':'die Einheit','Zahlenwert':'der Zahlenwert' };
-    var antw=mischen(['Größe','Einheit','Zahlenwert']);
-    return { typ:'begriff', gid:g.id, tag:'', prompt:'<span class="satz">'+f.p+'</span>', antw:antw, ok:antw.indexOf(f.r), merk:'In „'+esc(f.text)+'“ ist „'+esc(f.teil)+'“ '+art2[f.r]+'.' };
-  },
-  g2sym: function(g){
-    var verb=(g.nieSym||[]).concat(famVon(g).map(function(o){ return o.sym; }));
-    var fallen=(g.fallenSym||[]).concat(g.es && g.es!==g.sym ? [g.es] : []);
-    return bauFrage('g2sym',g,'Größe → Größensymbol',esc(g.name),g.sym,
-      falsche(g.sym,fallen,andere(g).map(function(o){ return o.sym; }),verb),merkG(g));
-  },
-  sym2g: function(g){
-    var verb=(g.nieName||[]).concat(famVon(g).map(function(o){ return o.name; }));
-    if(g.id==='th') verb.push('absolute Temperatur','Temperaturänderung');
-    var fallen=andere(g).filter(function(o){
-      return (o.es && o.es.toLowerCase()===g.sym.toLowerCase()) || o.sym.toLowerCase()===g.sym.toLowerCase() || (g.id==='D'&&o.id==='rho') || (g.id==='rho'&&o.id==='D');
-    }).map(function(o){ return o.name; });
-    return bauFrage('sym2g',g,'Größensymbol → Größe','<span class="gl">'+html(g.sym,true)+'</span>',g.name,
-      falsche(g.name,fallen,andere(g).map(function(o){ return o.name; }),verb),merkG(g));
-  },
-  g2es: function(g){
-    if(g.keineEinheit){
-      return bauFrage('g2es',g,'Größe → Einheitensymbol',esc(g.name)+' '+html(g.sym,true),'keine Einheit',
-        mischen(['J','W','N','Pa']).slice(0,2),merkG(g));
-    }
-    var verb=(g.altEs||[]).concat(g.nieEs||[]);
-    var fallen=(g.fallenEs||[]).concat(g.sym!==g.es ? [g.sym] : []);
-    return bauFrage('g2es',g,'Größe → Einheitensymbol',esc(g.name),g.es,
-      falsche(g.es,fallen,andere(g).filter(hatEinheit).map(function(o){ return o.es; }),verb),merkG(g));
-  },
-  g2ein: function(g){
-    if(g.keineEinheit){
-      return bauFrage('g2ein',g,'Größe → Einheit',esc(g.name)+' '+html(g.sym,true),'keine Einheit',
-        mischen(['Joule','Watt','Newton']).slice(0,2),merkG(g));
-    }
-    if(!g.ein) return null;
-    var verb=(g.altEin||[]).concat(g.nieEin||[]);
-    return bauFrage('g2ein',g,'Größe → Einheit',esc(g.name),g.ein,
-      falsche(g.ein,g.fallenEin||[],andere(g).filter(function(o){ return o.ein; }).map(function(o){ return o.ein; }),verb),merkG(g));
-  },
-  es2ein: function(g){
-    if(!g.es || !g.ein) return null;
-    var gleiche=POOL.filter(function(o){ return o.es===g.es; });
-    var fallen=[pick(gleiche).name].concat(POOL.filter(function(o){ return o.sym===g.es; }).map(function(o){ return o.name; }));
-    var pool=POOL.filter(function(o){ return o.ein && o.es!==g.es; }).map(function(o){ return o.ein; });
-    return bauFrage('es2ein',g,'Einheitensymbol → Einheit','<span class="gl es">'+html(g.es)+'</span>',g.ein,
-      falsche(g.ein,fallen,pool,g.altEin||[]),'<b>'+html(g.es)+'</b> steht für '+esc(g.ein)+' – z. B. bei der Größe '+esc(g.name)+'.');
-  },
-  ein2es: function(g){
-    if(!g.es || !g.ein) return null;
-    var syms=POOL.filter(function(o){ return o.es===g.es && o.sym!==g.es; }).map(function(o){ return o.sym; });
-    var fallen=(syms.length?[pick(syms)]:[]).concat(EINHEIT_FALLEN[g.es]||[]);
-    var pool=POOL.filter(function(o){ return o.es && o.es!==g.es; }).map(function(o){ return o.es; });
-    return bauFrage('ein2es',g,'Einheit → Einheitensymbol',esc(g.ein),g.es,
-      falsche(g.es,fallen,pool,g.altEs||[]),'<b>'+esc(g.ein)+'</b> kürzt man mit '+html(g.es)+' ab.');
-  },
-  es2g: function(g){
-    if(!g.es) return null;
-    var E=g.es;
-    var treffer=POOL.filter(function(o){ return o.es===E || (o.altEs||[]).indexOf(E)>=0; });
-    var verb=[]; treffer.forEach(function(o){ famVon(o).forEach(function(x){ verb.push(x.name); }); verb=verb.concat(o.nieName||[]); });
-    if(treffer.some(function(o){ return o.fam==='temp'; })) verb.push('Temperatur','absolute Temperatur','Temperaturänderung');
-    var fallen=POOL.filter(function(o){ return o.sym===E || o.sym.toLowerCase()===E.toLowerCase(); }).map(function(o){ return o.name; });
-    return bauFrage('es2g',g,'Einheitensymbol → Größe','<span class="gl es">'+html(E)+'</span>',g.name,
-      falsche(g.name,fallen,POOL.map(function(o){ return o.name; }),verb),
-      'Zu '+html(E)+' passt '+(treffer.length>1?'z. B. ':'')+'die Größe '+esc(g.name)+'.');
-  },
-  begriff: function(g){
-    if(!g.wert) return null;
-    var z=g.wert[0], es=g.wert[1], ein=g.wert[2];
-    var formen=[];
-    var gl=function(mark){
-      var a=html(g.sym,true), b=esc(z), c=html(es);
-      if(mark==='sym') a='<mark>'+a+'</mark>'; if(mark==='z') b='<mark>'+b+'</mark>'; if(mark==='es') c='<mark>'+c+'</mark>';
-      return '<span class="gl">'+a+' = '+b+' '+c+'</span>';
-    };
-    var plainGl=plain(g.sym)+' = '+z+' '+es;
-    formen.push({p:gl('sym'),r:'Größensymbol',teil:plain(g.sym),text:plainGl});
-    formen.push({p:gl('es'), r:'Einheitensymbol',teil:es,text:plainGl});
-    formen.push({p:gl('z'),  r:'Zahlenwert',teil:z,text:plainGl});
-    var nom=g.nom.split(' '), art=nom[0], nm=nom.slice(1).join(' ');
-    formen.push({p:'<span class="satz">'+esc(art)+' <mark>'+esc(nm)+'</mark> beträgt '+esc(z)+' '+html(es)+'.</span>',r:'Größe',teil:nm,text:g.nom+' beträgt '+z+' '+es+'.'});
-    if(ein){
-      formen.push({p:'<span class="satz">'+esc(g.nom)+' beträgt '+esc(z)+' <mark>'+esc(ein)+'</mark>.</span>',r:'Einheit',teil:ein,text:g.nom+' beträgt '+z+' '+ein+'.'});
-      formen.push({p:'<span class="satz">'+esc(g.nom)+' beträgt '+esc(z)+' <mark>'+html(es)+'</mark>.</span>',r:'Einheitensymbol',teil:es,text:g.nom+' beträgt '+z+' '+es+'.'});
-    }
-    var f=pick(formen);
-    var PARTNER={ 'Größe':['Größensymbol','Einheit'], 'Größensymbol':['Einheitensymbol','Größe'], 'Einheit':['Einheitensymbol','Größe'],
-                  'Einheitensymbol':['Einheit','Größensymbol'], 'Zahlenwert':['Einheit','Größensymbol'] };
-    var alle=['Größe','Größensymbol','Einheit','Einheitensymbol','Zahlenwert'];
-    var art2={ 'Größe':'die Größe','Größensymbol':'das Größensymbol','Einheit':'die Einheit','Einheitensymbol':'das Einheitensymbol','Zahlenwert':'der Zahlenwert' };
-    var fa=falsche(f.r,PARTNER[f.r],alle,[]);
-    var q=bauFrage('begriff',g,'Was ist das Unterstrichene?',f.p,f.r,fa,'In „'+esc(f.text)+'“ ist „'+esc(f.teil)+'“ '+art2[f.r]+'.');
-    if(q) q.antw=q.antw.map(function(a){ return a.replace('Größensymbol','Größen|symbol').replace('Einheitensymbol','Einheiten|symbol'); });
-    return q;
+function refs(b){
+  if(b.k==='name'||b.k==='sym') return b.gid?[b.gid]:[];
+  if(b.k==='unit'){
+    if(b.u==='keine Einheit') return POOL.filter(function(g){ return g.keineEinheit; }).map(idv);
+    return POOL.filter(function(g){ return einheiten(g).indexOf(b.u)>=0; }).map(idv);
   }
+  if(b.k==='ein') return POOL.filter(function(g){ return einheitNamen(g).indexOf(b.e)>=0; }).map(idv);
+  if(b.k==='ang'){
+    var r=POOL.filter(function(g){ return b.u==null ? !!g.keineEinheit : einheiten(g).indexOf(b.u)>=0; });
+    if(b.symG) r=r.filter(function(g){ return g.id===b.symG; });
+    return r.map(idv);
+  }
+  return [];
+}
+function schnitt(a,b){ for(var i=0;i<a.length;i++) if(b.indexOf(a[i])>=0) return true; return false; }
+
+/* Text für Tore/Bomben (mit _ für tiefgestellt, | = Trennstelle) und HTML für Tasten/Karte */
+var TRENN=['Temperatur|änderung','Bewegungs|energie','Lage|energie','Auftriebs|kraft','Gewichts|kraft','Wirkungs|grad','Wärme|kapazität','Geschwin|digkeit','Strom|stärke','Feder|härte',
+  'Kilo|gramm','Kubik|meter','Quadrat|meter','Orts|faktor','Kilo|joule','Kilo|newton','Kilo|watt','Hekto|pascal','Kilo|meter','Zenti|meter','Milli|ampere','Ampere|sekunde','Watt|sekunde','Newton|meter','Tempe|ratur'];
+function trennText(t){ TRENN.forEach(function(w){ var o=w.replace('|',''); if(t.indexOf(o)>=0 && t.indexOf('|')<0) t=t.split(o).join(w); }); return t; }
+function weich(h){ TRENN.forEach(function(w){ h=h.split(w.replace('|','')).join(w.replace('|','&shy;')); }); return h; }
+
+function bName(g){ return { k:'name', gid:g.id, t:trennText(g.name), h:esc(g.name) }; }
+function bSym(g){ return { k:'sym', gid:g.id, t:g.sym, h:html(g.sym,true), kursiv:true }; }
+function bSymText(s){ var o=POOL.filter(function(g){ return plain(g.sym)===plain(s); })[0]; return o?bSym(o):{ k:'sym', gid:null, t:s, h:html(s,true), kursiv:true }; }
+function bUnit(u){ return { k:'unit', u:u, t:u, h:u==='keine Einheit'?'keine Einheit':html(u) }; }
+function bEin(e){ return { k:'ein', e:e, t:trennText(e), h:esc(e) }; }
+function bAng(z,u,symGr){
+  var t=(symGr?symGr.sym+' = ':'')+z+(u?' '+u:'');
+  var h=(symGr?html(symGr.sym,true)+' = ':'')+esc(z)+(u?' '+html(u):'');
+  return { k:'ang', z:z, u:u, symG:symGr?symGr.id:null, t:t, h:h };
+}
+/* eine Angabe zu einer Größe; ab Stufe 4 auch mit Vorsatz */
+function angVon(g,vorsatz,symGr){
+  if(g.keineEinheit) return bAng(pick(g.ang),null,symGr);
+  if(vorsatz && g.plus && g.plus.length && Math.random()<0.45){ var p=pick(g.plus); return bAng(p[0],p[1],symGr); }
+  return bAng(pick(g.ang),g.es,symGr);
+}
+function tokens(u){ return u ? String(u).split(/[\/·()²³ ]+/).filter(function(x){ return x && x!=='k'; }) : []; }
+/* typische Verwechslung? – wird bevorzugt als falsche Antwort genommen */
+function falle(b,g){
+  var o=b.gid&&GM[b.gid];
+  if(o && o!==g && o.fam && o.fam===g.fam) return true;
+  if(b.k==='sym' && (g.fallenSym||[]).indexOf(b.t)>=0) return true;
+  if((b.k==='unit'||b.k==='ang') && (g.fallenEs||[]).indexOf(b.u)>=0) return true;
+  if(b.k==='ein' && (g.fallenEin||[]).indexOf(b.e)>=0) return true;
+  var meine=[]; einheiten(g).forEach(function(e){ meine=meine.concat(tokens(e)); });
+  if((b.k==='unit'||b.k==='ang') && schnitt(tokens(b.u),meine)) return true;
+  if(o && o!==g){
+    var seine=[]; einheiten(o).forEach(function(e){ seine=seine.concat(tokens(e)); });
+    if(schnitt(seine,meine)) return true;
+    if(g.es && plain(o.sym)===g.es) return true;           // z. B. W: Einheit Watt ↔ Symbol der Arbeit
+    if(o.es && plain(g.sym)===o.es) return true;
+    if(plain(o.sym).toLowerCase()===plain(g.sym).toLowerCase()) return true;
+  }
+  return false;
+}
+function waehle(korrekt,kand,prR,g){
+  var gesehen={}; gesehen[plain(korrekt.t)]=1;
+  var ok=kand.filter(function(b){
+    if(!b) return false;
+    var p=plain(b.t); if(!p||gesehen[p]) return false;
+    if(schnitt(refs(b),prR)) return false;
+    gesehen[p]=1; return true;
+  });
+  var fallen=mischen(ok.filter(function(b){ return falle(b,g); })), rest=mischen(ok.filter(function(b){ return !falle(b,g); }));
+  var wahl=[];
+  if(fallen.length && Math.random()<0.8) wahl.push(fallen.shift());
+  var alle=mischen(fallen.concat(rest));
+  while(wahl.length<2 && alle.length) wahl.push(alle.shift());
+  return wahl.length===2?wahl:null;
+}
+function andere(g){ return POOL.filter(function(o){ return o!==g; }); }
+function hatPartner(g){ return POOL.some(function(o){ return o!==g && ((o.fam&&o.fam===g.fam) || schnitt(einheiten(o),einheiten(g))); }); }
+function merkG(g){
+  return '<b class="b-groesse">'+esc(g.name)+'</b> · <span class="b-gsym">'+html(g.sym,true)+'</span> · '+
+    (g.keineEinheit?'<span class="b-einheit">keine Einheit</span> (z. B. 0,85 oder 85 %)':'<span class="b-einheit">'+html(g.es)+'</span>'+(g.ein?' ('+esc(g.ein)+')':''));
+}
+function einheitAus(g,stf){
+  var alt=(g.altEs||[]).filter(function(e){ return EINHEIT_FRAGBAR.indexOf(e)>=0; });
+  return (stf>=4 && alt.length && Math.random()<0.35) ? pick(alt) : g.es;
+}
+
+/* Bauplan je Frageart: prompt (gegeben), richtig (gesucht), kand (mögliche falsche Antworten) */
+var TYPEN = {
+  ang2g:   { gesucht:'Größe', gegeben:'Angabe',
+             prompt:function(g,s){ return angVon(g,s>=4); }, richtig:bName,
+             kand:function(g){ return andere(g).map(bName); } },
+  g2ang:   { gesucht:'Angabe', gegeben:'Größe',
+             prompt:bName, richtig:function(g,s){ return angVon(g,s>=4); },
+             kand:function(g,s,korr){
+               var k=andere(g).map(function(o){ return angVon(o,s>=4); });
+               if(s>=3 && Math.random()<0.5){   // gleiche Zahl, andere Einheit: nur die Einheit entscheidet
+                 k=andere(g).filter(function(o){ return o.es; }).map(function(o){ return bAng(korr.z,o.es); });
+                 k=k.concat(andere(g).filter(function(o){ return o.keineEinheit; }).map(function(){ return bAng(korr.z,null); }));
+               }
+               if(s>=5) (g.fallenEs||[]).forEach(function(e){ if(!istSymbolText(e)) k.push(bAng(korr.z,e)); });
+               return k; } },
+  es2g:    { gesucht:'Größe', gegeben:'Einheit', geht:function(g){ return !!g.es; },
+             prompt:function(g,s){ return bUnit(einheitAus(g,s)); }, richtig:bName,
+             kand:function(g){ return andere(g).map(bName); } },
+  g2es:    { gesucht:'Einheit', gegeben:'Größe',
+             prompt:bName, richtig:function(g){ return bUnit(g.keineEinheit?'keine Einheit':g.es); },
+             kand:function(g,s){
+               var k=andere(g).filter(function(o){ return o.es; }).map(function(o){ return bUnit(o.es); });
+               (g.fallenEs||[]).forEach(function(e){ if(!istSymbolText(e) && (s>=4 || ALLE_EINHEITEN[e])) k.push(bUnit(e)); });
+               if(g.keineEinheit) k=k.concat(['J','W','N','Pa'].map(bUnit));
+               return k; } },
+  sym2g:   { gesucht:'Größe', gegeben:'Größensymbol',
+             prompt:bSym, richtig:bName, kand:function(g){ return andere(g).map(bName); } },
+  g2sym:   { gesucht:'Größensymbol', gegeben:'Größe',
+             prompt:bName, richtig:bSym,
+             kand:function(g){ return andere(g).map(bSym).concat((g.fallenSym||[]).map(bSymText)); } },
+  sym2ang: { gesucht:'Angabe', gegeben:'Größensymbol',
+             prompt:bSym, richtig:function(g,s){ return angVon(g,s>=4); },
+             kand:function(g,s,korr){
+               var k=andere(g).map(function(o){ return angVon(o,s>=4); });
+               if(s>=5 && Math.random()<0.5) k=andere(g).filter(function(o){ return o.es; }).map(function(o){ return bAng(korr.z,o.es); });
+               return k; } },
+  ang2sym: { gesucht:'Größensymbol', gegeben:'Angabe',
+             prompt:function(g,s){ return angVon(g,s>=4); }, richtig:bSym,
+             kand:function(g){ return andere(g).map(bSym).concat((g.fallenSym||[]).map(bSymText)); } },
+  ein2g:   { gesucht:'Größe', gegeben:'Einheit', geht:function(g){ return !!g.ein; },
+             prompt:function(g){ var a=(g.altEin||[]); return bEin(a.length && Math.random()<0.3 ? pick(a) : g.ein); }, richtig:bName,
+             kand:function(g){ return andere(g).map(bName); } },
+  g2ein:   { gesucht:'Einheit', gegeben:'Größe', geht:function(g){ return !!g.ein; },
+             prompt:bName, richtig:function(g){ return bEin(g.ein); },
+             kand:function(g){ return andere(g).filter(function(o){ return o.ein; }).map(function(o){ return bEin(o.ein); }).concat((g.fallenEin||[]).map(bEin)); } },
+  symang2g:{ gesucht:'Größe', gegeben:'Angabe', geht:hatPartner,
+             prompt:function(g,s){ return angVon(g,s>=4,g); }, richtig:bName,
+             kand:function(g){ return andere(g).map(bName); } },
+  g2symang:{ gesucht:'Angabe', gegeben:'Größe', geht:hatPartner,
+             prompt:bName, richtig:function(g,s){ return angVon(g,s>=4,g); },
+             kand:function(g,s,korr){
+               var nah=andere(g).filter(function(o){ return (o.fam&&o.fam===g.fam) || schnitt(einheiten(o),einheiten(g)); });
+               var k=nah.map(function(o){ return bAng(korr.z,korr.u,o); });
+               if(k.length<2) k=k.concat(andere(g).filter(function(o){ return nah.indexOf(o)<0; }).map(function(o){ return bAng(korr.z,korr.u,o); }));
+               return k; } }
 };
+var SYMBOL_TYPEN=['sym2g','g2sym','sym2ang','ang2sym','symang2g','g2symang'];
+
+function baueFrage(typ,g,stf){
+  var T=TYPEN[typ]; if(!T||!g) return null;
+  if(T.geht && !T.geht(g)) return null;
+  var pr=T.prompt(g,stf); if(!pr) return null;
+  var korr=T.richtig(g,stf); if(!korr) return null;
+  var prR=refs(pr);
+  if(!schnitt(refs(korr),prR)) return null;
+  if(plain(korr.t)===plain(pr.t)) return null;
+  var f=waehle(korr,T.kand(g,stf,korr),prR,g); if(!f) return null;
+  var bs=mischen([korr].concat(f));
+  var promptH=pr.h, ein='';
+  if(pr.k==='unit' && stf<=3){ var o=POOL.filter(function(x){ return x.es===pr.u && x.ein; })[0]; if(o) ein=o.ein; }
+  return { typ:typ, gid:g.id, gesucht:T.gesucht, gegeben:T.gegeben, pr:pr,
+           prompt:'<span class="gl'+(pr.k==='name'||pr.k==='ein'?' wort':'')+'">'+weich(promptH)+'</span>'+(ein?' <span class="zu">('+esc(ein)+')</span>':''),
+           bs:bs, antw:bs.map(function(b){ return b.t; }), ok:bs.indexOf(korr), merk:merkG(g) };
+}
 
 var verlauf=[], wiederholen=[];
+function artenFuer(stf){ return ARTEN.filter(function(a){ return a.ab<=stf; }).map(function(a){ return { typ:a.typ, w:a.w*(a.ab===stf&&stf>1?1.6:1) }; }); }
+function gewicht(g){
+  var w=1;
+  if((daten.album[g.id]||0)<SPIEL.ALBUM_ZIEL) w+=0.5;     // fehlende Sammelkarten etwas öfter
+  if(st && st.fehlerG && st.fehlerG[g.id]) w+=1;
+  return w;
+}
+function ziehe(liste){ var s=0; liste.forEach(function(x){ s+=x.w; }); var r=Math.random()*s; for(var i=0;i<liste.length;i++){ r-=liste[i].w; if(r<=0) return liste[i]; } return liste[liste.length-1]; }
 function neueFrage(){
+  var stf=stufe();
   // falsch Beantwortetes kommt nach ein paar Toren wieder
   for(var i=0;i<wiederholen.length;i++){
     var d=wiederholen[i]; d.n--;
-    if(d.n<=0){ wiederholen.splice(i,1); var mk=MACHER[d.typ==='begriff'?'begriffNeu':d.typ]||MACHER.einheit; var q0=mk(GM[d.gid]) || MACHER.einheit(GM[d.gid]) || MACHER.groesse(GM[d.gid]); if(q0){ merkVerlauf(q0.gid); return q0; } break; }
+    if(d.n<=0){
+      wiederholen.splice(i,1);
+      var q0=baueFrage(d.typ,GM[d.gid],stf)||baueFrage('ang2g',GM[d.gid],stf)||baueFrage('g2es',GM[d.gid],stf);
+      if(q0){ merkVerlauf(q0.gid); return q0; }
+      break;
+    }
   }
-  var summe=ARTEN.reduce(function(s,a){ return s+a.w; },0);
-  for(var v=0; v<60; v++){
-    var r=Math.random()*summe, typ=ARTEN[0].typ;
-    for(var j=0;j<ARTEN.length;j++){ r-=ARTEN[j].w; if(r<=0){ typ=ARTEN[j].typ; break; } }
+  var arten=artenFuer(stf);
+  for(var v=0; v<80; v++){
+    var typ=ziehe(arten).typ;
     var kand=POOL.filter(function(g){ return verlauf.indexOf(g.id)<0; });
     if(!kand.length) kand=POOL;
-    var g=pick(kand), q=null;
-    try{ q=MACHER[typ==='begriff'?'begriffNeu':typ](g); }catch(e){ q=null; }
+    var g=ziehe(kand.map(function(x){ return { g:x, w:gewicht(x) }; })).g, q=null;
+    try{ q=baueFrage(typ,g,stf); }catch(e){ q=null; }
     if(q && q.ok>=0 && q.antw.length===3){ merkVerlauf(q.gid); return q; }
   }
-  return MACHER.einheit(POOL[0]);
+  return baueFrage('g2es',POOL[0],1);
 }
 function merkVerlauf(id){ verlauf.push(id); var max=Math.min(6,Math.max(1,POOL.length-3)); while(verlauf.length>max) verlauf.shift(); }
+
+/* ---------- Sortier-Bomben: „Schieß alle Größensymbole ab“ ---------- */
+var VERWECHSELBAR=(function(){ var s={}; NIE_IN_BOMBE.forEach(function(x){ s[x]=1; });
+  GROESSEN.forEach(function(g){ var p=plain(g.sym); if(ALLE_EINHEITEN[p]) s[p]=1; }); return s; })();
+function sortElemente(kat){
+  if(kat==='groesse') return POOL.filter(function(g){ return g.name.length<=15; }).map(function(g){ return { t:trennText(g.name), kat:kat, gid:g.id, h:esc(g.name) }; });
+  if(kat==='symbol') return POOL.filter(function(g){ return !VERWECHSELBAR[plain(g.sym)]; }).map(function(g){ return { t:g.sym, kat:kat, gid:g.id, kursiv:true, h:html(g.sym,true) }; });
+  var e=uniq(POOL.filter(function(g){ return g.es; }).map(function(g){ return g.es; }).concat(SORT_EXTRA_EINHEITEN.filter(function(x){ return POOL.some(function(g){ return einheiten(g).indexOf(x)>=0; }); })));
+  return e.filter(function(x){ return !VERWECHSELBAR[x] && x.length<=6; }).map(function(x){ return { t:x, kat:'einheit', h:html(x) }; });
+}
+function sortFrage(stf){
+  var n=stf>=6?6:(stf>=4?5:4), k=stf>=6?3:(stf>=4?(Math.random()<0.5?2:3):2);
+  var kats=['groesse','symbol','einheit'];
+  var ziel=(st&&st.letzteSortKat)?pick(kats.filter(function(x){ return x!==st.letzteSortKat; })):pick(kats);
+  if(st) st.letzteSortKat=ziel;
+  var gesehen={}, items=[];
+  var nimm=function(liste,anz){ mischen(liste).forEach(function(x){ var p=plain(x.t); if(anz>0 && !gesehen[p]){ gesehen[p]=1; items.push(x); anz--; } }); };
+  nimm(sortElemente(ziel),k);
+  var rest=kats.filter(function(x){ return x!==ziel; }), m=n-k, a=Math.ceil(m/2);
+  if(Math.random()<0.5) rest.reverse();
+  nimm(sortElemente(rest[0]),a); nimm(sortElemente(rest[1]),m-a);
+  if(items.length<n) nimm(sortElemente(rest[0]).concat(sortElemente(rest[1])),n-items.length);
+  items=mischen(items);
+  return { typ:'sort', kat:ziel, items:items, ziele:items.filter(function(x){ return x.kat===ziel; }).length, gid:null };
+}
+function sortErklaerung(x){
+  var g=x.gid&&GM[x.gid];
+  if(x.kat==='symbol') return '<span class="b-gsym">'+x.h+'</span> ist das <span class="b-gsym">Größensymbol</span> der Größe '+esc(g.name)+'.';
+  if(x.kat==='groesse') return '<span class="b-groesse">'+x.h+'</span> ist eine <span class="b-groesse">Größe</span> (Symbol '+html(g.sym,true)+(g.es?', Einheit '+html(g.es):'')+').';
+  var o=POOL.filter(function(gg){ return einheiten(gg).indexOf(x.t)>=0; })[0];
+  return '<span class="b-einheit">'+x.h+'</span> ist eine <span class="b-einheit">Einheit</span>'+(o?' (z. B. von '+esc(o.name)+')':'')+'.';
+}
+
+/* ---------- Drillings-Puzzle: Größe · Größensymbol · Angabe ---------- */
+function puzzleGroessen(){
+  for(var v=0; v<200; v++){
+    var wahl=[], kand=mischen(POOL);
+    for(var i=0;i<kand.length && wahl.length<3;i++){
+      var g=kand[i];
+      var passt=wahl.every(function(o){
+        return !schnitt(einheiten(o),einheiten(g)) && !(o.keineEinheit&&g.keineEinheit) && plain(o.sym)!==plain(g.sym) && !(o.fam&&o.fam===g.fam);
+      });
+      if(passt && (Math.random()<0.5 || gewicht(g)>1 || kand.length-i<=3-wahl.length)) wahl.push(g);
+    }
+    if(wahl.length===3) return wahl;
+  }
+  return null;
+}
 
 /* =====================================================================
    SPIELZUSTAND
@@ -654,28 +896,48 @@ var SPEICHER='groessen-runner.v1.'+K;
 var daten=(function(){ try{ return JSON.parse(lsGet(SPEICHER))||{}; }catch(e){ return {}; } })();
 if(!daten.abz||typeof daten.abz!=='object') daten.abz={};
 daten.missionen=+daten.missionen||0;
+/* Version 6: Kristalle, Hangar, Album. Wer schon gespielt hat, bekommt seinen alten Bestwert als Startguthaben. */
+if(daten.v!==6){
+  var altBest=+daten.best||0;
+  daten.kristalle=(+daten.kristalle||0)+Math.floor(altBest/10);
+  daten.besitz={ rot:1, stadt:1 }; if(altBest>=300) daten.besitz.petrol=1;
+  if(!daten.besitz[daten.skin]) daten.skin='rot';
+  daten.welt='stadt'; daten.boni={}; daten.aktiv=[]; daten.plaetze=1; daten.album={}; daten.puzzle3=0; daten.maxStufe=0;
+  daten.v=6;
+}
+['besitz','boni','album'].forEach(function(k){ if(!daten[k]||typeof daten[k]!=='object') daten[k]={}; });
+if(!Array.isArray(daten.aktiv)) daten.aktiv=[];
+daten.kristalle=Math.max(0,Math.floor(+daten.kristalle||0)); daten.plaetze=Math.min(2,Math.max(1,+daten.plaetze||1));
+daten.besitz.rot=1; daten.besitz.stadt=1;
 function speichern(){ lsSet(SPEICHER,JSON.stringify(daten)); }
 var tonAn=!!daten.ton;
 var TOUCH=!!(window.matchMedia && window.matchMedia('(pointer:coarse)').matches);
 var HINWEIS_LENKEN=TOUCH?'⬇ Tippe unten auf die richtige Antwort':'⬇ Antwort unten anklicken oder ◀ ▶ drücken';
-var HINWEIS_BOMBE=TOUCH?'💣 Tippe die richtige Bombe an, bevor sie explodiert':'💣 Richtige Bombe anklicken oder Taste 1 / 2 / 3';
+var HINWEIS_BOMBE=TOUCH?'💣 Tippe die falsch geschriebene Einheit an':'💣 Bombe anklicken oder Taste 1 / 2 / 3';
+var HINWEIS_SORT=TOUCH?'💣 Tippe ALLE passenden Bomben an – sonst nichts!':'💣 Alle passenden Bomben anklicken (Tasten 1–6)';
 var kartenUnten=0;
 
-function skinAktuell(){ var s=SKINS.filter(function(x){ return x.id===daten.skin; })[0]; if(!s||(daten.best||0)<s.ab) s=SKINS[0]; return s; }
+function preis(x){ return Math.round((x.preis||0)*SPIEL.PREISFAKTOR); }
+function frei(x){ return !!daten.besitz[x.id] || (x.abz && !!daten.abz[x.abz]); }
+function fahrzeug(){ var s=FAHRZEUGE.filter(function(x){ return x.id===daten.skin; })[0]; return (s&&frei(s))?s:FAHRZEUGE[0]; }
+function welt(){ var w=WELTEN.filter(function(x){ return x.id===daten.welt; })[0]; return (w&&frei(w))?w:WELTEN[0]; }
+function bonus(id){ return daten.aktiv.indexOf(id)>=0 && !!daten.boni[id]; }
+function albumZahl(){ return POOL.filter(function(g){ return (daten.album[g.id]||0)>=SPIEL.ALBUM_ZIEL; }).length; }
 
 function neueRunde(){
   verlauf=[]; wiederholen=[];
-  var ms=MISSIONEN.filter(function(m){ return m.id!==daten.letzteMission; }), m=pick(ms);
+  var ms=MISSIONEN.filter(function(m){ return m.id!==daten.letzteMission && (daten.maxStufe||1)>=(m.ab||1); }), m=pick(ms);
   daten.letzteMission=m.id; speichern();
   st={ punkte:0, leben:SPIEL.LEBEN, serie:0, besteSerie:0, richtig:0, falsch:0, v:SPIEL.V0, weg:0, spur:0, px:0,
        tore:[], energie:[], kugeln:[], fahnen:[], teilchen:[], popups:[], laser:null, bombeWeg:null,
-       aufgabe:null, naechste:0.8, wackeln:0, fehler:[], vorbeiNach:0,
-       schild:false, fifty:false, zeitlupe:0, nr:0, seitBombe:0, bombenNr:0, reihen:{}, reihenNr:0, bombenHinweis:false,
-       zaehl:{ energie:0, einheit:0, groesse:0, begriff:0, kugel:0, gold:0, temp:0, bombe:0, polizei:0 },
+       aufgabe:null, naechste:0.8, wackeln:0, fehler:[], fehlerG:{}, vorbeiNach:0,
+       schild:bonus('schild'), fifty:false, zeitlupe:0, nr:0, seitBombe:0, bombenNr:0, reihen:{}, reihenNr:0, bombenHinweis:false, sortHinweis:false,
+       joker:bonus('joker'), retter:bonus('retter'), kristalle:0, puzzleFaellig:false, puzzles:[], neueKarten:[],
+       zaehl:{ energie:0, angabe:0, symbol:0, kugel:0, gold:0, temp:0, bombe:0, polizei:0, puzzle:0 },
        mission:{ def:m, stand:0, fertig:false, vorbei:false },
        rekordAlt:daten.best||0, rekordGeknackt:false, neueAbz:[], stufeAlt:1, spurGold:0 };
 }
-function stufe(){ return 1+Math.floor((st?st.richtig:0)/6); }
+function stufe(){ return 1+Math.floor((st?st.richtig:0)/SPIEL.PRO_STUFE); }
 function multi(){ return 1+Math.min(4,Math.floor(st.serie/4)); }
 
 /* ---------- Geometrie ---------- */
@@ -709,34 +971,115 @@ function groesse(){
 function P(x,y,z){ return [cx+x*FX/z, yh+(SPIEL.CAMH*FY)/z - y*FX/z]; }
 function bodenY(z){ return yh+(SPIEL.CAMH*FY)/z; }
 
-/* ---------- Hintergrund (einmal pro Größe gezeichnet) ---------- */
+/* ---------- Welt (Hintergrund) – einmal pro Größe gezeichnet, auch für die Vorschau im Hangar ---------- */
+var WA=WELTEN[0];   // aktuelle Welt
+function maleWelt(c,W,yh,cx,w){
+  var g=c.createLinearGradient(0,0,0,yh);
+  g.addColorStop(0,w.himmel[0]); g.addColorStop(0.55,w.himmel[1]); g.addColorStop(0.85,w.himmel[2]); g.addColorStop(1,w.himmel[3]);
+  c.fillStyle=g; c.fillRect(0,0,W,yh+4);
+  var seed=7; function zf(){ seed=(seed*9301+49297)%233280; return seed/233280; }
+  var ns=Math.round(W*yh/2600*(w.sterne||0));
+  for(var i=0;i<ns;i++){ c.fillStyle='rgba(255,255,255,'+(0.25+zf()*0.6).toFixed(2)+')'; var s=zf()<0.12?1.8:1; c.fillRect(zf()*W,zf()*yh*0.75,s,s); }
+  if(w.polarlicht){
+    ['127,240,180','90,220,255','190,140,255'].forEach(function(farbe,b){
+      var y0=yh*(0.16+b*0.12), amp=yh*0.05;
+      var gr=c.createLinearGradient(0,y0-amp*2,0,y0+amp*3.5); gr.addColorStop(0,'rgba('+farbe+',0)'); gr.addColorStop(0.45,'rgba('+farbe+',.30)'); gr.addColorStop(1,'rgba('+farbe+',0)');
+      c.fillStyle=gr; c.beginPath(); c.moveTo(0,y0+amp*3);
+      for(var x=0;x<=W+1;x+=W/30) c.lineTo(x,y0+Math.sin(x/W*Math.PI*3+b*1.7)*amp);
+      for(x=W;x>=-1;x-=W/30) c.lineTo(x,y0+amp*3.2+Math.sin(x/W*Math.PI*2+b)*amp*0.7);
+      c.closePath(); c.fill();
+    });
+  }
+  var R=Math.min(W*0.2,yh*0.42), sy=yh-R*0.25, f=w.sonneF||['#fff','#fff','#fff'];
+  if(w.sonne==='streifen'){
+    var gs=c.createLinearGradient(0,sy-R,0,sy+R*0.3); gs.addColorStop(0,f[0]); gs.addColorStop(0.5,f[1]); gs.addColorStop(1,f[2]);
+    c.save(); c.beginPath(); c.arc(cx,sy,R,0,Math.PI*2); c.clip();
+    c.fillStyle=gs; c.fillRect(cx-R,sy-R,2*R,2*R);
+    c.fillStyle=w.himmel[2];
+    for(var k=0;k<7;k++){ var yy=sy-R*0.05+k*R*0.16, hh=1.5+k*1.6; c.fillRect(cx-R,yy,2*R,hh); }
+    c.restore();
+    var glow=c.createRadialGradient(cx,sy,R*0.6,cx,sy,R*2.2); glow.addColorStop(0,'rgba(255,120,110,.22)'); glow.addColorStop(1,'rgba(255,120,110,0)');
+    c.fillStyle=glow; c.fillRect(0,0,W,yh);
+  } else if(w.sonne==='mond'){
+    var mr=R*0.42, mx=cx+W*0.24, my=yh*0.32;
+    var mg=c.createRadialGradient(mx,my,mr*0.5,mx,my,mr*3); mg.addColorStop(0,'rgba(220,235,255,.25)'); mg.addColorStop(1,'rgba(220,235,255,0)');
+    c.fillStyle=mg; c.fillRect(0,0,W,yh);
+    var mk=c.createRadialGradient(mx-mr*0.3,my-mr*0.3,mr*0.1,mx,my,mr); mk.addColorStop(0,f[0]); mk.addColorStop(0.7,f[1]); mk.addColorStop(1,f[2]);
+    c.fillStyle=mk; c.beginPath(); c.arc(mx,my,mr,0,Math.PI*2); c.fill();
+    c.fillStyle='rgba(120,140,170,.35)'; [[-0.3,0.1,0.18],[0.25,-0.2,0.12],[0.1,0.35,0.1]].forEach(function(k){ c.beginPath(); c.arc(mx+k[0]*mr,my+k[1]*mr,k[2]*mr,0,Math.PI*2); c.fill(); });
+  } else if(w.sonne==='klein'){
+    var kr=R*0.22, ky=yh*0.5;
+    var kg=c.createRadialGradient(cx,ky,kr*0.3,cx,ky,kr*7); kg.addColorStop(0,'rgba(255,230,190,.45)'); kg.addColorStop(1,'rgba(255,200,150,0)');
+    c.fillStyle=kg; c.fillRect(0,0,W,yh);
+    c.fillStyle=f[0]; c.beginPath(); c.arc(cx,ky,kr,0,Math.PI*2); c.fill();
+  } else if(w.sonne==='planet'){
+    var pr=R*0.8, px=cx+W*0.2, py=yh*0.48;
+    var ring=function(vorne){ c.save(); c.translate(px,py); c.rotate(-0.32); c.beginPath(); c.ellipse(0,0,pr*1.9,pr*0.42,0,vorne?0:Math.PI,vorne?Math.PI:Math.PI*2);
+      c.strokeStyle='rgba(255,220,170,.55)'; c.lineWidth=Math.max(2,pr*0.12); c.stroke(); c.strokeStyle='rgba(255,240,210,.35)'; c.lineWidth=Math.max(1,pr*0.04); c.stroke(); c.restore(); };
+    ring(false);
+    var pg=c.createRadialGradient(px-pr*0.35,py-pr*0.35,pr*0.1,px,py,pr); pg.addColorStop(0,f[0]); pg.addColorStop(0.6,f[1]); pg.addColorStop(1,f[2]);
+    c.save(); c.beginPath(); c.arc(px,py,pr,0,Math.PI*2); c.fillStyle=pg; c.fill(); c.clip();
+    c.fillStyle='rgba(120,70,40,.18)'; for(var b=0;b<5;b++) c.fillRect(px-pr,py-pr*0.6+b*pr*0.3,2*pr,pr*0.1);
+    c.restore();
+    ring(true);
+  } else if(w.sonne==='strahlen'){
+    for(var r=0;r<7;r++){
+      var x0=cx+(r-3)*W*0.09;
+      c.fillStyle='rgba(190,240,255,'+(0.04+0.02*(r%2)).toFixed(3)+')';
+      c.beginPath(); c.moveTo(x0-W*0.015,0); c.lineTo(x0+W*0.015,0); c.lineTo(x0+W*0.07+(r-3)*W*0.04,yh); c.lineTo(x0-W*0.03+(r-3)*W*0.04,yh); c.closePath(); c.fill();
+    }
+  }
+  seed=3; var x=0;
+  if(w.skyline==='stadt'){
+    while(x<W){
+      var bw=14+zf()*38, bh=(0.08+zf()*0.22)*yh*(w.sonne==='streifen'&&Math.abs(x+bw/2-cx)<R*1.1?0.45:1);
+      c.fillStyle=w.silh; c.fillRect(x,yh-bh,bw,bh+2);
+      c.fillStyle='rgba('+w.licht+',.55)';
+      for(var wy=yh-bh+5; wy<yh-6; wy+=7) for(var wx=x+3; wx<x+bw-4; wx+=6) if(zf()<0.13) c.fillRect(wx,wy,2,3);
+      x+=bw+1+zf()*6;
+    }
+  } else if(w.skyline==='berge'){
+    c.fillStyle=w.silh; c.beginPath(); c.moveTo(0,yh+2);
+    var hoehen=[]; while(x<=W+40){ var hb=(0.1+zf()*0.22)*yh; hoehen.push([x,hb]); c.lineTo(x,yh-hb); x+=30+zf()*60; }
+    c.lineTo(W,yh+2); c.closePath(); c.fill();
+    c.fillStyle='rgba(220,240,255,.28)';
+    hoehen.forEach(function(p){ if(p[1]>yh*0.2){ var s=p[1]*0.18; c.beginPath(); c.moveTo(p[0],yh-p[1]); c.lineTo(p[0]-s*0.9,yh-p[1]+s); c.lineTo(p[0]+s*0.9,yh-p[1]+s); c.closePath(); c.fill(); } });
+  } else if(w.skyline==='duenen'){
+    [[0.16,'rgba(90,30,14,.9)',1.3],[0.09,w.silh,2.1]].forEach(function(l){
+      c.fillStyle=l[1]; c.beginPath(); c.moveTo(0,yh+2);
+      for(var xx=0;xx<=W;xx+=W/40) c.lineTo(xx,yh-yh*l[0]*(0.55+0.45*Math.sin(xx/W*Math.PI*l[2]+l[0]*20)));
+      c.lineTo(W,yh+2); c.closePath(); c.fill();
+    });
+  } else if(w.skyline==='korallen'){
+    while(x<W){
+      var hk=(0.06+zf()*0.16)*yh, bk=10+zf()*26; c.fillStyle=w.silh;
+      c.beginPath(); c.ellipse(x+bk/2,yh,bk/2,hk,0,Math.PI,0); c.fill();
+      if(zf()<0.5){ c.strokeStyle=w.silh; c.lineWidth=3; c.beginPath(); c.moveTo(x+bk/2,yh-hk*0.8); c.lineTo(x+bk/2+(zf()-0.5)*20,yh-hk*1.5); c.stroke(); }
+      c.fillStyle='rgba('+w.licht+',.5)'; if(zf()<0.4){ c.beginPath(); c.arc(x+bk*zf(),yh-hk*zf()*0.8,1.6,0,Math.PI*2); c.fill(); }
+      x+=bk*0.8+zf()*12;
+    }
+  }
+  c.fillStyle='rgba('+w.horizont+',.75)'; c.fillRect(0,yh-1.5,W,1.5);
+}
 function baueHintergrund(){
+  WA=welt();
   hintergrund=document.createElement('canvas');
   hintergrund.width=cv.width; hintergrund.height=Math.ceil((yh+4)*DPR);
   var c=hintergrund.getContext('2d'); c.setTransform(DPR,0,0,DPR,0,0);
-  var g=c.createLinearGradient(0,0,0,yh);
-  g.addColorStop(0,'#060918'); g.addColorStop(0.55,'#170C2C'); g.addColorStop(0.85,'#4A1236'); g.addColorStop(1,'#8E2240');
-  c.fillStyle=g; c.fillRect(0,0,W,yh+4);
-  var seed=7; function zf(){ seed=(seed*9301+49297)%233280; return seed/233280; }
-  for(var i=0;i<Math.round(W*yh/2600);i++){ c.fillStyle='rgba(255,255,255,'+(0.25+zf()*0.6).toFixed(2)+')'; var s=zf()<0.12?1.8:1; c.fillRect(zf()*W,zf()*yh*0.75,s,s); }
-  var R=Math.min(W*0.2,yh*0.42), sy=yh-R*0.25;
-  var gs=c.createLinearGradient(0,sy-R,0,sy+R*0.3); gs.addColorStop(0,'#FFE08A'); gs.addColorStop(0.5,'#FF8A5C'); gs.addColorStop(1,'#E4464E');
-  c.save(); c.beginPath(); c.arc(cx,sy,R,0,Math.PI*2); c.clip();
-  c.fillStyle=gs; c.fillRect(cx-R,sy-R,2*R,2*R);
-  c.fillStyle='#4A1236';
-  for(var k=0;k<7;k++){ var yy=sy-R*0.05+k*R*0.16, hh=1.5+k*1.6; c.fillRect(cx-R,yy,2*R,hh); }
-  c.restore();
-  var glow=c.createRadialGradient(cx,sy,R*0.6,cx,sy,R*2.2); glow.addColorStop(0,'rgba(255,120,110,.22)'); glow.addColorStop(1,'rgba(255,120,110,0)');
-  c.fillStyle=glow; c.fillRect(0,0,W,yh);
-  seed=3; var x=0;
-  while(x<W){
-    var bw=14+zf()*38, bh=(0.08+zf()*0.22)*yh*(Math.abs(x+bw/2-cx)<R*1.1?0.45:1);
-    c.fillStyle='#14091F'; c.fillRect(x,yh-bh,bw,bh+2);
-    c.fillStyle='rgba(255,179,107,.55)';
-    for(var wy=yh-bh+5; wy<yh-6; wy+=7) for(var wx=x+3; wx<x+bw-4; wx+=6) if(zf()<0.13) c.fillRect(wx,wy,2,3);
-    x+=bw+1+zf()*6;
-  }
-  c.fillStyle='rgba(255,92,122,.75)'; c.fillRect(0,yh-1.5,W,1.5);
+  maleWelt(c,W,yh,cx,WA);
+}
+/* Vorschau für den Hangar: Himmel + einfache Fahrbahn */
+function weltVorschau(cnv,w){
+  var d=Math.min(2,window.devicePixelRatio||1), bw=cnv.clientWidth||140, bh=cnv.clientHeight||80;
+  cnv.width=Math.round(bw*d); cnv.height=Math.round(bh*d);
+  var c=cnv.getContext('2d'); c.setTransform(d,0,0,d,0,0);
+  var h=bh*0.58; maleWelt(c,bw,h,bw/2,w);
+  var gb=c.createLinearGradient(0,h,0,bh); gb.addColorStop(0,w.boden[0]); gb.addColorStop(1,w.boden[2]); c.fillStyle=gb; c.fillRect(0,h,bw,bh-h);
+  c.fillStyle='rgba('+w.bahn[1]+',.95)'; c.beginPath(); c.moveTo(bw/2-3,h); c.lineTo(bw/2+3,h); c.lineTo(bw*0.82,bh); c.lineTo(bw*0.18,bh); c.closePath(); c.fill();
+  c.strokeStyle='rgb('+w.rand+')'; c.lineWidth=1.5;
+  c.beginPath(); c.moveTo(bw/2-3,h); c.lineTo(bw*0.18,bh); c.moveTo(bw/2+3,h); c.lineTo(bw*0.82,bh); c.stroke();
+  c.strokeStyle='rgba('+w.akzent+',.8)'; c.setLineDash([4,5]);
+  c.beginPath(); c.moveTo(bw/2-1,h); c.lineTo(bw*0.39,bh); c.moveTo(bw/2+1,h); c.lineTo(bw*0.61,bh); c.stroke(); c.setLineDash([]);
 }
 
 /* =====================================================================
@@ -747,27 +1090,27 @@ function sichtbar(z){ return Math.max(0,Math.min(1,(SPIEL.ZFERN+6-z)/14)); }
 function rundRechteck(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r); ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h); ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r); ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y); ctx.closePath(); }
 
 function zeichneBoden(){
-  var g=ctx.createLinearGradient(0,yh,0,H); g.addColorStop(0,'#1A0B24'); g.addColorStop(0.25,'#0D0B1E'); g.addColorStop(1,'#070915');
+  var g=ctx.createLinearGradient(0,yh,0,H); g.addColorStop(0,WA.boden[0]); g.addColorStop(0.25,WA.boden[1]); g.addColorStop(1,WA.boden[2]);
   ctx.fillStyle=g; ctx.fillRect(0,yh,W,H-yh);
   var weg=st?st.weg:zeit*6;
   var abst=4, off=weg%abst;
   for(var n=1;n<26;n++){
     var z=n*abst-off; if(z<0.8) continue;
     var y=bodenY(z), a=Math.max(0,Math.min(1,(80-z)/60))*0.5;
-    linie(0,y,W,y,'rgba(228,70,78,'+a.toFixed(3)+')',z<8?1.5:1);
+    linie(0,y,W,y,'rgba('+WA.gitter+','+a.toFixed(3)+')',z<8?1.5:1);
   }
   var xs=[-2.4,-3.6,-5,-7,-9.5,-13,-18,2.4,3.6,5,7,9.5,13,18];
-  for(var i=0;i<xs.length;i++){ var a1=P(xs[i],0,0.9), a2=P(xs[i],0,90); linie(a1[0],a1[1],a2[0],a2[1],'rgba(228,70,78,.28)',1); }
+  for(var i=0;i<xs.length;i++){ var a1=P(xs[i],0,0.9), a2=P(xs[i],0,90); linie(a1[0],a1[1],a2[0],a2[1],'rgba('+WA.gitter+',.28)',1); }
   var l1=P(-1.5,0,0.9), r1=P(1.5,0,0.9), l2=P(-1.5,0,90), r2=P(1.5,0,90);
-  var gb=ctx.createLinearGradient(0,yh,0,H); gb.addColorStop(0,'rgba(30,40,80,.5)'); gb.addColorStop(1,'rgba(22,30,62,.92)');
+  var gb=ctx.createLinearGradient(0,yh,0,H); gb.addColorStop(0,'rgba('+WA.bahn[0]+',.5)'); gb.addColorStop(1,'rgba('+WA.bahn[1]+',.92)');
   ctx.fillStyle=gb; ctx.beginPath(); ctx.moveTo(l1[0],l1[1]); ctx.lineTo(l2[0],l2[1]); ctx.lineTo(r2[0],r2[1]); ctx.lineTo(r1[0],r1[1]); ctx.closePath(); ctx.fill();
-  var rand=(st && st.serie>=10)?'255,201,60':'255,92,122';
+  var rand=(st && st.serie>=10)?'255,201,60':WA.rand;
   [-1.5,1.5].forEach(function(e){ var a=P(e,0,0.9), b=P(e,0,90);
     linie(a[0],a[1],b[0],b[1],'rgba('+rand+',.25)',7); linie(a[0],a[1],b[0],b[1],'rgb('+rand+')',2.2); });
   var d=3, o=weg%d;
   for(var m=0;m<30;m++){
     var z1=m*d-o+1.2, z2=z1+1.3; if(z2<1) continue; if(z1<1) z1=1;
-    [-0.5,0.5].forEach(function(xx){ var p1=P(xx,0,z1), p2=P(xx,0,z2); linie(p1[0],p1[1],p2[0],p2[1],'rgba(63,208,212,'+(0.85*Math.min(1,(75-z1)/40)).toFixed(3)+')',Math.max(1,6/z1*1.5)); });
+    [-0.5,0.5].forEach(function(xx){ var p1=P(xx,0,z1), p2=P(xx,0,z2); linie(p1[0],p1[1],p2[0],p2[1],'rgba('+WA.akzent+','+(0.85*Math.min(1,(75-z1)/40)).toFixed(3)+')',Math.max(1,6/z1*1.5)); });
   }
   var mo=weg%8;
   for(var q=12;q>=0;q--){
@@ -775,22 +1118,47 @@ function zeichneBoden(){
     [-2.1,2.1].forEach(function(xx){
       var f=P(xx,0,zz), k=P(xx,1.5,zz), a=sichtbar(zz);
       linie(f[0],f[1],k[0],k[1],'rgba(140,150,190,'+(0.6*a).toFixed(3)+')',Math.max(1,FX/zz*0.04));
-      ctx.fillStyle='rgba(63,208,212,'+(0.95*a).toFixed(3)+')';
+      ctx.fillStyle='rgba('+WA.akzent+','+(0.95*a).toFixed(3)+')';
       ctx.beginPath(); ctx.arc(k[0],k[1],Math.max(1.2,FX/zz*0.07),0,Math.PI*2); ctx.fill();
-      ctx.fillStyle='rgba(63,208,212,'+(0.18*a).toFixed(3)+')';
+      ctx.fillStyle='rgba('+WA.akzent+','+(0.18*a).toFixed(3)+')';
       ctx.beginPath(); ctx.arc(k[0],k[1],Math.max(3,FX/zz*0.22),0,Math.PI*2); ctx.fill();
     });
   }
 }
+/* Besondere Welten: Blasen (Tiefsee) und Blitze (Gewitter) */
+var blitz={ t:4, l:0, x:0 };
+function zeichneWeltEffekte(dt){
+  if(WA.blasen){
+    for(var i=0;i<16;i++){
+      var x=(i*137.5)%W, y=yh-((zeit*(14+i%5*4)+i*61)%(yh*0.95)), r=1.2+(i%4)*0.8;
+      ctx.strokeStyle='rgba(190,240,255,.35)'; ctx.lineWidth=1; ctx.beginPath(); ctx.arc(x+Math.sin(zeit*2+i)*4,y,r,0,Math.PI*2); ctx.stroke();
+    }
+  }
+  if(WA.blitze){
+    blitz.t-=dt;
+    if(blitz.t<=0){ blitz.t=4+Math.random()*6; blitz.l=0.35; blitz.x=W*(0.15+Math.random()*0.7); blitz.s=Math.random()*1000; }
+    if(blitz.l>0){
+      blitz.l-=dt; var a=Math.max(0,blitz.l/0.35);
+      ctx.fillStyle='rgba(220,230,255,'+(0.18*a).toFixed(3)+')'; ctx.fillRect(0,0,W,yh);
+      var sd=blitz.s; var zf=function(){ sd=(sd*9301+49297)%233280; return sd/233280; };
+      ctx.strokeStyle='rgba(255,250,220,'+a.toFixed(3)+')'; ctx.lineWidth=2.2; ctx.beginPath();
+      var bx=blitz.x, by=0; ctx.moveTo(bx,by);
+      while(by<yh*0.85){ bx+=(zf()-0.5)*30; by+=yh*0.08+zf()*yh*0.05; ctx.lineTo(bx,by); }
+      ctx.stroke();
+    }
+  }
+}
 
 /* Text auf Toren und Zielen: kleiner werden, bei Bedarf zweizeilig */
+var kursivAn=false;   // Größensymbole kursiv (wie im Heft)
+function schrift(px,sub){ return kursivAn ? 'italic 700 '+(px*1.06).toFixed(1)+'px Georgia, "Times New Roman", serif' : '800 '+px.toFixed(1)+'px Nunito, sans-serif'; }
 function textBreite(t,px){
-  var w=0; teile(t).forEach(function(s){ ctx.font='800 '+(s.sub?px*0.66:px).toFixed(1)+'px Nunito, sans-serif'; w+=ctx.measureText(s.s).width; }); return w;
+  var w=0; teile(t).forEach(function(s){ ctx.font=schrift(s.sub?px*0.66:px,s.sub); w+=ctx.measureText(s.s).width; }); return w;
 }
 function textZeile(t,x,y,px){
   var w=textBreite(t,px), xx=x-w/2;
   teile(t).forEach(function(s){
-    var sz=s.sub?px*0.66:px; ctx.font='800 '+sz.toFixed(1)+'px Nunito, sans-serif';
+    var sz=s.sub?px*0.66:px; ctx.font=schrift(sz,s.sub);
     ctx.fillText(s.s,xx,y+(s.sub?px*0.22:0)); xx+=ctx.measureText(s.s).width;
   });
 }
@@ -802,7 +1170,10 @@ function zeilenVarianten(t){
   if(best>0) v.push([s.slice(0,best),s.slice(best+1)]);
   return v;
 }
-function textImRahmen(t,x,y,bw,bh){
+function textImRahmen(t,x,y,bw,bh,kursiv){
+  kursivAn=!!kursiv; textImRahmen0(t,x,y,bw,bh); kursivAn=false;
+}
+function textImRahmen0(t,x,y,bw,bh){
   var basis=Math.min(bh*0.42,bw*0.32), beste=null;
   zeilenVarianten(t).forEach(function(z){
     var px=basis/(z.length===1?1:1.25);
@@ -838,7 +1209,7 @@ function zeichneTor(tor){
     ctx.strokeStyle='rgba('+farbe+','+(a*0.35).toFixed(3)+')'; ctx.lineWidth=lw*3.2; ctx.strokeRect(bx,by,bw,bh);
     ctx.strokeStyle='rgba('+farbe+','+a.toFixed(3)+')'; ctx.lineWidth=lw; ctx.strokeRect(bx,by,bw,bh);
     ctx.fillStyle='rgba('+farbe+','+(a*0.07).toFixed(3)+')'; ctx.fillRect(fl[0],ul[1],fr[0]-fl[0],fl[1]-ul[1]);
-    if(bh>9){ ctx.fillStyle='rgba(255,255,255,'+(a*ta).toFixed(3)+')'; textImRahmen(tor.q.antw[i],bx+bw/2,by+bh/2,bw,bh); }
+    if(bh>9){ ctx.fillStyle='rgba(255,255,255,'+(a*ta).toFixed(3)+')'; textImRahmen(tor.q.antw[i],bx+bw/2,by+bh/2,bw,bh,tor.q.bs&&tor.q.bs[i].kursiv); }
     if(i===tor.aus && !tor.erledigt){ linie(bx+bw*0.15,by+bh*0.15,bx+bw*0.85,by+bh*0.85,'rgba(255,92,108,'+(a*0.8).toFixed(3)+')',lw*1.5); linie(bx+bw*0.85,by+bh*0.15,bx+bw*0.15,by+bh*0.85,'rgba(255,92,108,'+(a*0.8).toFixed(3)+')',lw*1.5); }
   }
 }
@@ -850,26 +1221,32 @@ function zeichneBomben(){
   if(bw && bw!==a) zeichneBombenSatz(bw);
 }
 function zeichneBombenSatz(a){
-  var anteil=a.rest/a.zeit, knapp=anteil<0.3, blink=knapp && Math.floor(zeit*8)%2===0;
-  for(var i=0;i<3;i++){
-    var b=bombenPlatz(i), x=b.x, y=b.y, r=b.r;
+  var n=a.n||3, anteil=a.rest/a.zeit, knapp=anteil<0.3, blink=knapp && !a.erledigt && Math.floor(zeit*8)%2===0;
+  var sort=a.q.typ==='sort';
+  for(var i=0;i<n;i++){
+    var b=bombenPlatz(i,n), x=b.x, y=b.y, r=b.r;
+    if(a.treffer && a.treffer[i]){
+      // getroffen: grüner Ring geht auf, dann ist die Bombe weg
+      var tt=a.trefferT[i]||0;
+      if(tt>0){ var w0=1-tt/0.5; ctx.strokeStyle='rgba(47,208,127,'+(0.9*(1-w0)).toFixed(3)+')'; ctx.lineWidth=Math.max(2,r*0.22*(1-w0)); ctx.beginPath(); ctx.arc(x,y,r*(0.8+w0*1.1),0,Math.PI*2); ctx.stroke(); }
+      continue;
+    }
+    var ziel=sort ? a.q.items[i].kat===a.q.kat : i===a.q.ok;
+    var label=sort ? a.q.items[i].t : a.q.antw[i], kursiv=sort && a.q.items[i].kursiv;
     if(a.erledigt){
       var fade=Math.max(0,(a.boom||0.6)/0.6);
       if(a.explodiert || i===a.gewaehlt){
-        // Explosion: Ring, der aufgeht
-        var w=1-Math.max(0,a.boom||0)/0.7;
-        ctx.strokeStyle='rgba(255,'+(a.explodiert?150:(i===a.q.ok?230:120))+',80,'+(0.8*(1-w)).toFixed(3)+')';
+        var w=Math.max(0,Math.min(1,1-(a.boom||0)/0.7));
+        ctx.strokeStyle='rgba(255,'+(a.explodiert?150:(ziel?230:120))+',80,'+(0.8*(1-w)).toFixed(3)+')';
         ctx.lineWidth=Math.max(2,r*0.25*(1-w)); ctx.beginPath(); ctx.arc(x,y,r*(0.8+w*1.2),0,Math.PI*2); ctx.stroke();
         continue;
       }
-      ctx.globalAlpha=Math.max(0.15,fade*0.6);
+      ctx.globalAlpha=Math.max(0.15,fade*(ziel?0.9:0.45));
     }
     var aus=i===a.aus;
     if(aus) ctx.globalAlpha=0.3;
-    // Schein
     var schein=a.variante==='polizei'?'90,169,255':'255,140,60';
     ctx.fillStyle='rgba('+schein+',.16)'; ctx.beginPath(); ctx.arc(x,y,r*1.32,0,Math.PI*2); ctx.fill();
-    // Zündschnur oben rechts
     var zx=x+r*0.55, zy=y-r*0.62;
     ctx.strokeStyle='#6B5A48'; ctx.lineWidth=Math.max(2,r*0.08); ctx.lineCap='round';
     ctx.beginPath(); ctx.moveTo(zx,zy); ctx.quadraticCurveTo(zx+r*0.25,zy-r*0.35,zx+r*0.05,zy-r*0.55); ctx.stroke(); ctx.lineCap='butt';
@@ -878,24 +1255,21 @@ function zeichneBombenSatz(a){
       ctx.fillStyle='rgba(255,220,120,.95)'; ctx.beginPath(); ctx.arc(fx,fy,fs,0,Math.PI*2); ctx.fill();
       ctx.fillStyle='rgba(255,120,40,.5)'; ctx.beginPath(); ctx.arc(fx,fy,fs*2,0,Math.PI*2); ctx.fill();
     }
-    // Kappe
     ctx.fillStyle='#2A3048'; rundRechteck(x+r*0.32,y-r*0.86,r*0.42,r*0.3,r*0.06); ctx.fill();
-    // Körper
     var g=ctx.createRadialGradient(x-r*0.35,y-r*0.35,r*0.1,x,y,r);
     g.addColorStop(0,blink?'#5A2230':'#3B4466'); g.addColorStop(1,blink?'#2A0A14':'#141A2E');
     ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
-    // Zeitring
     ctx.strokeStyle='rgba(255,255,255,.12)'; ctx.lineWidth=Math.max(3,r*0.1);
     ctx.beginPath(); ctx.arc(x,y,r*0.9,0,Math.PI*2); ctx.stroke();
     if(!a.erledigt){
       ctx.strokeStyle=knapp?'#FF5C6C':(anteil<0.6?'#FFB36B':'#3FD0D4');
       ctx.beginPath(); ctx.arc(x,y,r*0.9,-Math.PI/2,-Math.PI/2+Math.PI*2*anteil); ctx.stroke();
     }
-    // Rand
-    ctx.strokeStyle=a.variante==='polizei'?'rgba(90,169,255,.9)':'rgba(255,179,107,.9)'; ctx.lineWidth=Math.max(1.5,r*0.04);
+    ctx.strokeStyle=(a.erledigt&&ziel)?'rgba(47,208,127,.95)':(a.variante==='polizei'?'rgba(90,169,255,.9)':'rgba(255,179,107,.9)');
+    ctx.lineWidth=Math.max(1.5,r*((a.erledigt&&ziel)?0.09:0.04));
     ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.stroke();
-    // Beschriftung
-    ctx.fillStyle='#fff'; textImRahmen(a.q.antw[i],x,y,r*1.5,r*1.05);
+    ctx.fillStyle='#fff'; textImRahmen(label,x,y,r*1.5,r*1.05,kursiv);
+    if(!TOUCH && sort && !a.erledigt){ ctx.fillStyle='rgba(255,255,255,.45)'; ctx.font='800 '+Math.round(r*0.24)+'px Nunito, sans-serif'; ctx.textAlign='center'; ctx.fillText(String(i+1),x,y+r*0.72); ctx.textAlign='left'; }
     if(aus){ linie(x-r*0.6,y-r*0.6,x+r*0.6,y+r*0.6,'rgba(255,92,108,.9)',3); linie(x+r*0.6,y-r*0.6,x-r*0.6,y+r*0.6,'rgba(255,92,108,.9)',3); }
     ctx.globalAlpha=1;
   }
@@ -943,41 +1317,99 @@ function zeichneFahne(f){
   ctx.fillStyle='rgba(255,230,150,'+a.toFixed(3)+')'; textImRahmen('★ NEUER REKORD ★',(lt[0]+rt[0])/2,(lt[1]+bu[1])/2,rt[0]-lt[0],bu[1]-lt[1]);
 }
 
+/* ---------- Fahrzeuge: Gleiter, Pfeil, Ufo, Rakete, Manta (von hinten gesehen, Ursprung = Mitte unten) ---------- */
+function flamme(c,x,y,r,t){
+  var fl=0.7+0.3*Math.sin(t*40+x);
+  var fg=c.createRadialGradient(x,y,1,x,y,r*fl);
+  fg.addColorStop(0,'rgba(220,255,255,.95)'); fg.addColorStop(0.4,'rgba(63,208,212,.7)'); fg.addColorStop(1,'rgba(63,208,212,0)');
+  c.fillStyle=fg; c.beginPath(); c.arc(x,y,r*fl,0,Math.PI*2); c.fill();
+}
+function koerperVerlauf(c,sk,y0,y1){ var g=c.createLinearGradient(0,y0,0,y1); g.addColorStop(0,sk.c[0]); g.addColorStop(0.5,sk.c[1]); g.addColorStop(1,sk.c[2]); return g; }
+function kanzel(c,x,y,rx,ry){ var kg=c.createLinearGradient(0,y-ry,0,y+ry); kg.addColorStop(0,'#D8FDFF'); kg.addColorStop(1,'#2BA9B8'); c.fillStyle=kg; c.beginPath(); c.ellipse(x,y,rx,ry,0,0,Math.PI*2); c.fill(); }
+function zeichneFahrzeug(c,sk,w,h,t){
+  var f=sk.form||'gleiter';
+  if(f==='gleiter'){
+    [-0.28,0.28].forEach(function(dx){ flamme(c,dx*w,h*0.05,w*0.22,t); });
+    c.fillStyle=sk.f;
+    c.beginPath(); c.moveTo(-w*0.5,-h*0.25); c.lineTo(-w*0.78,h*0.05); c.lineTo(-w*0.45,h*0.05); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(w*0.5,-h*0.25); c.lineTo(w*0.78,h*0.05); c.lineTo(w*0.45,h*0.05); c.closePath(); c.fill();
+    c.fillStyle=koerperVerlauf(c,sk,-h*1.1,h*0.1);
+    c.beginPath();
+    c.moveTo(-w*0.5,0); c.lineTo(-w*0.42,-h*0.7); c.quadraticCurveTo(-w*0.36,-h*1.05,-w*0.18,-h*1.08);
+    c.lineTo(w*0.18,-h*1.08); c.quadraticCurveTo(w*0.36,-h*1.05,w*0.42,-h*0.7); c.lineTo(w*0.5,0); c.closePath(); c.fill();
+    kanzel(c,0,-h*0.78,w*0.22,h*0.24);
+    c.fillStyle='#FFD23F'; c.fillRect(-w*0.44,-h*0.38,w*0.14,h*0.1); c.fillRect(w*0.30,-h*0.38,w*0.14,h*0.1);
+    c.fillStyle='rgba(255,255,255,.35)'; c.fillRect(-w*0.06,-h*0.5,w*0.12,h*0.45);
+    c.fillStyle='#1B1E33'; [-0.28,0.28].forEach(function(dx){ c.beginPath(); c.ellipse(dx*w,-h*0.02,w*0.1,h*0.1,0,0,Math.PI*2); c.fill(); });
+  } else if(f==='pfeil'){
+    [-0.16,0.16].forEach(function(dx){ flamme(c,dx*w,-h*0.05,w*0.2,t); });
+    c.fillStyle=koerperVerlauf(c,sk,-h*0.8,h*0.1);
+    c.beginPath(); c.moveTo(-w*0.9,h*0.02); c.lineTo(-w*0.1,-h*0.62); c.lineTo(w*0.1,-h*0.62); c.lineTo(w*0.9,h*0.02); c.lineTo(w*0.3,h*0.02); c.lineTo(0,-h*0.2); c.lineTo(-w*0.3,h*0.02); c.closePath(); c.fill();
+    c.fillStyle=sk.f; c.beginPath(); c.moveTo(-w*0.06,-h*0.55); c.lineTo(0,-h*1.45); c.lineTo(w*0.06,-h*0.55); c.closePath(); c.fill();
+    c.fillStyle=koerperVerlauf(c,sk,-h*1.0,0);
+    c.beginPath(); c.moveTo(-w*0.24,0); c.lineTo(-w*0.16,-h*0.75); c.quadraticCurveTo(0,-h*1.05,w*0.16,-h*0.75); c.lineTo(w*0.24,0); c.closePath(); c.fill();
+    kanzel(c,0,-h*0.72,w*0.11,h*0.17);
+    c.fillStyle='#1B1E33'; [-0.16,0.16].forEach(function(dx){ c.beginPath(); c.arc(dx*w,-h*0.08,w*0.07,0,Math.PI*2); c.fill(); });
+    c.fillStyle='#FFD23F'; c.fillRect(-w*0.86,-h*0.04,w*0.12,h*0.07); c.fillRect(w*0.74,-h*0.04,w*0.12,h*0.07);
+  } else if(f==='ufo'){
+    flamme(c,0,h*0.08,w*0.34,t);
+    c.fillStyle='rgba(255,255,255,.15)'; c.beginPath(); c.ellipse(0,-h*0.62,w*0.3,h*0.42,0,Math.PI,0); c.fill();
+    kanzel(c,0,-h*0.62,w*0.27,h*0.36);
+    c.fillStyle=koerperVerlauf(c,sk,-h*0.6,h*0.05);
+    c.beginPath(); c.ellipse(0,-h*0.3,w*0.8,h*0.3,0,0,Math.PI*2); c.fill();
+    c.fillStyle=sk.f; c.beginPath(); c.ellipse(0,-h*0.2,w*0.5,h*0.13,0,0,Math.PI); c.fill();
+    for(var i=0;i<7;i++){ var a=(i/6)*Math.PI, lx=-Math.cos(a)*w*0.66, ly=-h*0.28+Math.sin(a)*h*0.12;
+      c.fillStyle=(Math.floor(t*6+i)%3===0)?'#FFF3A0':'#FFD23F'; c.beginPath(); c.arc(lx,ly,Math.max(1.2,w*0.035),0,Math.PI*2); c.fill(); }
+  } else if(f==='rakete'){
+    flamme(c,0,-h*0.45,w*0.4,t);
+    c.fillStyle=sk.f;
+    c.beginPath(); c.moveTo(-w*0.28,-h*0.5); c.lineTo(-w*0.68,h*0.08); c.lineTo(-w*0.22,-h*0.15); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(w*0.28,-h*0.5); c.lineTo(w*0.68,h*0.08); c.lineTo(w*0.22,-h*0.15); c.closePath(); c.fill();
+    c.beginPath(); c.moveTo(-w*0.08,-h*0.95); c.lineTo(0,-h*1.6); c.lineTo(w*0.08,-h*0.95); c.closePath(); c.fill();
+    var rg=c.createRadialGradient(-w*0.1,-h*0.65,w*0.04,0,-h*0.5,w*0.36); rg.addColorStop(0,sk.c[0]); rg.addColorStop(0.6,sk.c[1]); rg.addColorStop(1,sk.c[2]);
+    c.fillStyle=rg; c.beginPath(); c.arc(0,-h*0.5,w*0.34,0,Math.PI*2); c.fill();
+    c.strokeStyle=sk.f; c.lineWidth=Math.max(1.5,w*0.04); c.beginPath(); c.arc(0,-h*0.5,w*0.3,0,Math.PI*2); c.stroke();
+    c.fillStyle='#1B1E33'; c.beginPath(); c.arc(0,-h*0.5,w*0.16,0,Math.PI*2); c.fill();
+    flamme(c,0,-h*0.5,w*0.15,t);
+  } else if(f==='manta'){
+    [-0.2,0.2].forEach(function(dx){ flamme(c,dx*w,-h*0.02,w*0.17,t); });
+    c.fillStyle=koerperVerlauf(c,sk,-h*0.9,h*0.1);
+    c.beginPath(); c.moveTo(-w*0.98,-h*0.05);
+    c.quadraticCurveTo(-w*0.55,-h*1.0,0,-h*0.78); c.quadraticCurveTo(w*0.55,-h*1.0,w*0.98,-h*0.05);
+    c.quadraticCurveTo(w*0.45,h*0.12,0,h*0.02); c.quadraticCurveTo(-w*0.45,h*0.12,-w*0.98,-h*0.05); c.closePath(); c.fill();
+    c.strokeStyle=sk.f; c.lineWidth=Math.max(1.5,w*0.03);
+    c.beginPath(); c.moveTo(-w*0.7,-h*0.3); c.quadraticCurveTo(-w*0.35,-h*0.55,0,-h*0.5); c.quadraticCurveTo(w*0.35,-h*0.55,w*0.7,-h*0.3); c.stroke();
+    kanzel(c,0,-h*0.62,w*0.13,h*0.15);
+    c.fillStyle='#1B1E33'; [-0.2,0.2].forEach(function(dx){ c.beginPath(); c.arc(dx*w,-h*0.05,w*0.06,0,Math.PI*2); c.fill(); });
+    c.fillStyle='#FFD23F'; c.beginPath(); c.arc(-w*0.9,-h*0.07,w*0.03,0,Math.PI*2); c.fill(); c.beginPath(); c.arc(w*0.9,-h*0.07,w*0.03,0,Math.PI*2); c.fill();
+  }
+}
 function zeichneGleiter(){
-  var px=st?st.px:Math.sin(zeit*0.8)*0.35, spur=st?st.spur:0, sk=skinAktuell();
+  var px=st?st.px:Math.sin(zeit*0.8)*0.35, spur=st?st.spur:0, sk=fahrzeug();
   var u=FX/SPIEL.ZP, schweb=0.16+0.035*Math.sin(zeit*5.5);
   var bo=P(px,0,SPIEL.ZP), p=P(px,schweb,SPIEL.ZP);
   var schild=st&&st.schild;
   var sg=ctx.createRadialGradient(bo[0],bo[1],1,bo[0],bo[1],u*0.5);
-  sg.addColorStop(0,'rgba(63,208,212,.55)'); sg.addColorStop(1,'rgba(63,208,212,0)');
+  sg.addColorStop(0,'rgba('+WA.akzent+',.55)'); sg.addColorStop(1,'rgba('+WA.akzent+',0)');
   ctx.fillStyle=sg; ctx.beginPath(); ctx.ellipse(bo[0],bo[1],u*0.48,u*0.12,0,0,Math.PI*2); ctx.fill();
   ctx.save(); ctx.translate(p[0],p[1]); ctx.rotate((spur-px)*0.32);
   var w=u*0.62, h=u*0.3;
-  var fl=0.7+0.3*Math.sin(zeit*40);
-  [-0.28,0.28].forEach(function(dx){
-    var fg=ctx.createRadialGradient(dx*w,h*0.05,1,dx*w,h*0.05,w*0.22*fl);
-    fg.addColorStop(0,'rgba(220,255,255,.95)'); fg.addColorStop(0.4,'rgba(63,208,212,.7)'); fg.addColorStop(1,'rgba(63,208,212,0)');
-    ctx.fillStyle=fg; ctx.beginPath(); ctx.arc(dx*w,h*0.05,w*0.22*fl,0,Math.PI*2); ctx.fill();
-  });
-  ctx.fillStyle=sk.f;
-  ctx.beginPath(); ctx.moveTo(-w*0.5,-h*0.25); ctx.lineTo(-w*0.78,h*0.05); ctx.lineTo(-w*0.45,h*0.05); ctx.closePath(); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(w*0.5,-h*0.25); ctx.lineTo(w*0.78,h*0.05); ctx.lineTo(w*0.45,h*0.05); ctx.closePath(); ctx.fill();
-  var rg=ctx.createLinearGradient(0,-h*1.1,0,h*0.1); rg.addColorStop(0,sk.c[0]); rg.addColorStop(0.5,sk.c[1]); rg.addColorStop(1,sk.c[2]);
-  ctx.fillStyle=rg;
-  ctx.beginPath();
-  ctx.moveTo(-w*0.5,0); ctx.lineTo(-w*0.42,-h*0.7); ctx.quadraticCurveTo(-w*0.36,-h*1.05,-w*0.18,-h*1.08);
-  ctx.lineTo(w*0.18,-h*1.08); ctx.quadraticCurveTo(w*0.36,-h*1.05,w*0.42,-h*0.7); ctx.lineTo(w*0.5,0); ctx.closePath(); ctx.fill();
-  var kg=ctx.createLinearGradient(0,-h*1.05,0,-h*0.55); kg.addColorStop(0,'#D8FDFF'); kg.addColorStop(1,'#2BA9B8');
-  ctx.fillStyle=kg; ctx.beginPath(); ctx.ellipse(0,-h*0.78,w*0.22,h*0.24,0,0,Math.PI*2); ctx.fill();
-  ctx.fillStyle='#FFD23F'; ctx.fillRect(-w*0.44,-h*0.38,w*0.14,h*0.1); ctx.fillRect(w*0.30,-h*0.38,w*0.14,h*0.1);
-  ctx.fillStyle='rgba(255,255,255,.35)'; ctx.fillRect(-w*0.06,-h*0.5,w*0.12,h*0.45);
-  ctx.fillStyle='#1B1E33'; [-0.28,0.28].forEach(function(dx){ ctx.beginPath(); ctx.ellipse(dx*w,-h*0.02,w*0.1,h*0.1,0,0,Math.PI*2); ctx.fill(); });
+  zeichneFahrzeug(ctx,sk,w,h,zeit);
   if(schild){
     ctx.strokeStyle='rgba(127,182,255,'+(0.55+0.25*Math.sin(zeit*6)).toFixed(3)+')'; ctx.lineWidth=Math.max(2,w*0.05);
-    ctx.beginPath(); ctx.ellipse(0,-h*0.45,w*0.72,h*1.05,0,0,Math.PI*2); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(0,-h*0.45,w*0.95,h*1.15,0,0,Math.PI*2); ctx.stroke();
     ctx.fillStyle='rgba(127,182,255,.10)'; ctx.fill();
   }
   ctx.restore();
+}
+/* Vorschau im Hangar */
+function fahrzeugVorschau(cnv,sk){
+  var d=Math.min(2,window.devicePixelRatio||1), bw=cnv.clientWidth||140, bh=cnv.clientHeight||80;
+  cnv.width=Math.round(bw*d); cnv.height=Math.round(bh*d);
+  var c=cnv.getContext('2d'); c.setTransform(d,0,0,d,0,0);
+  var g=c.createLinearGradient(0,0,0,bh); g.addColorStop(0,'#141A33'); g.addColorStop(1,'#0A0D1E'); c.fillStyle=g; c.fillRect(0,0,bw,bh);
+  c.fillStyle='rgba(63,208,212,.25)'; c.beginPath(); c.ellipse(bw/2,bh*0.8,bw*0.3,bh*0.06,0,0,Math.PI*2); c.fill();
+  c.save(); c.translate(bw/2,bh*0.72); var w=Math.min(bw*0.42,bh*0.95); zeichneFahrzeug(c,sk,w,w*0.48,1.3); c.restore();
 }
 
 function zeichneTeilchen(dt){
@@ -1010,6 +1442,7 @@ function zeichne(dt){
   if(st && st.wackeln>0){ wx=(Math.random()-0.5)*10*st.wackeln; wy=(Math.random()-0.5)*8*st.wackeln; }
   ctx.translate(wx,wy);
   if(hintergrund) ctx.drawImage(hintergrund,0,0,W,hintergrund.height/DPR);
+  zeichneWeltEffekte(dt);
   zeichneBoden();
   if(st){
     var o=[];
@@ -1036,12 +1469,17 @@ function zeichne(dt){
 /* =====================================================================
    AUFGABEN
    Tor: Antwort unten antippen bzw. Spur wählen und durchfahren.
-   Bombe: drei Bomben schweben über der Fahrbahn – die richtige antippen, bevor die Zündschnur abbrennt.
-          Unten läuft die Fahrbahn weiter, nur jetzt gibt es ⚡ und Power-ups zum Einsammeln.
+   Sortier-Bomben: 4–6 Bomben schweben über der Fahrbahn – ALLE der gesuchten Sorte abschießen.
+   Einheiten-Polizei: drei Bomben, die falsch geschriebene Einheit abschießen.
+   Während der Bomben läuft unten die Fahrbahn weiter, jetzt mit ⚡ und Power-ups zum Einsammeln.
    ===================================================================== */
 function einheitBekannt(e){ return POOL.some(function(g){ return g.es===e || (g.altEs||[]).indexOf(e)>=0; }); }
 function polizeiListen(){
   return { r:POLIZEI.richtig.filter(einheitBekannt), f:POLIZEI.falsch.filter(function(x){ return einheitBekannt(x.zu); }) };
+}
+function falscheIndex(a){
+  if(a.q.typ==='sort') return a.q.items.map(function(x,i){ return x.kat!==a.q.kat?i:-1; }).filter(function(i){ return i>=0 && i!==a.aus; });
+  return [0,1,2].filter(function(i){ return i!==a.q.ok; });
 }
 function macheTor(q,z,aid){
   var t={ aid:aid, z:z, q:q, ok:q.ok, erledigt:false, gewaehlt:-1, aus:-1 };
@@ -1052,20 +1490,21 @@ function starteTor(){
   var q=neueFrage(), a={ art:'tor', aid:++aidZaehler, q:q };
   a.tor=macheTor(q,SPIEL.ZFERN,a.aid); st.tore.push(a.tor); return a;
 }
-function zuenderZeit(){ return Math.max(SPIEL.ZUENDER_MIN, SPIEL.ZUENDER-0.4*(stufe()-SPIEL.BOMBE_AB)); }
+function zuenderZeit(){ return Math.max(SPIEL.ZUENDER_MIN, SPIEL.ZUENDER-0.4*(stufe()-SPIEL.BOMBE_AB))+(bonus('zuender')?1:0); }
+function sortZeit(ziele){ return Math.max(SPIEL.SORT_MIN, SPIEL.SORT_ZEIT+SPIEL.SORT_JE_ZIEL*ziele-0.3*(stufe()-SPIEL.BOMBE_AB))+(bonus('zuender')?1:0); }
 function starteBombe(variante){
-  var a={ art:'bombe', aid:++aidZaehler, variante:variante, erledigt:false, gewaehlt:-1, aus:-1, explodiert:false };
+  var a={ art:'bombe', aid:++aidZaehler, variante:variante, erledigt:false, gewaehlt:-1, aus:-1, explodiert:false, n:3, treffer:{}, trefferT:{}, getroffen:0 };
   if(variante==='polizei'){
     var L=polizeiListen(); if(L.r.length<2||!L.f.length) return null;
     var f=pick(L.f), r=mischen(L.r.filter(function(x){ return x!==f.zu; })).slice(0,2);
     var antw=mischen([f.t].concat(r));
-    a.q={ typ:'polizei', gid:null, antw:antw, ok:antw.indexOf(f.t), merk:'Nicht „'+esc(f.t)+'“, sondern <b>'+esc(f.zu)+'</b>.', falsch:f };
+    a.q={ typ:'polizei', gid:null, antw:antw, ok:antw.indexOf(f.t), merk:'Nicht „'+esc(f.t)+'“, sondern <b class="b-einheit">'+esc(f.zu)+'</b>.', falsch:f };
+    a.zeit=zuenderZeit();
   } else {
-    a.q=neueFrage();
+    a.q=sortFrage(stufe()); a.n=a.q.items.length; a.zeit=sortZeit(a.q.ziele);
   }
-  a.zeit=zuenderZeit(); a.rest=a.zeit;
-  if(st.fifty && variante!=='polizei'){ a.aus=pick([0,1,2].filter(function(i){ return i!==a.q.ok; })); st.fifty=false; effekteZeigen(); }
-  // Fahrbahn zum Einsammeln: zwei ⚡-Reihen und vielleicht ein Power-up
+  a.rest=a.zeit;
+  if(st.fifty){ a.aus=pick(falscheIndex(a)); st.fifty=false; effekteZeigen(); }
   energieReihe(SPIEL.ZFERN*0.55); energieReihe(SPIEL.ZFERN+4);
   if(Math.random()<SPIEL.KUGEL_CHANCE) kugelSetzen(SPIEL.ZFERN*0.85);
   return a;
@@ -1080,34 +1519,43 @@ function kugelSetzen(z){
   if(typen.length) st.kugeln.push({ z:z, spur:rnd(3)-1, typ:pick(typen), weg:false });
 }
 function neueAufgabe(){
+  if(st.puzzleFaellig){ st.puzzleFaellig=false; if(puzzleStarten()) return; }
   st.nr++; var stf=stufe(), a=null, art=naechsteArt; naechsteArt=null;
   var alle=stf>=SPIEL.PROFI_AB?SPIEL.BOMBE_ALLE_PROFI:SPIEL.BOMBE_ALLE;
-  var bombe=art==='bombe'||art==='polizei'||(!art && stf>=SPIEL.BOMBE_AB && st.seitBombe>=alle-1);
+  var bombe=art==='sort'||art==='polizei'||(!art && stf>=SPIEL.BOMBE_AB && st.seitBombe>=alle-1);
   if(bombe){
     st.bombenNr++;
-    a=starteBombe(art==='polizei'||(art!=='bombe' && st.bombenNr%2===0)?'polizei':'zuordnung');
+    a=starteBombe(art==='polizei'||(art!=='sort' && st.bombenNr%3===0)?'polizei':'sort');
   }
   if(!a) a=starteTor();
   if(a.art==='bombe') st.seitBombe=0; else st.seitBombe++;
   st.aufgabe=a; zeigeKarte(a);
 }
 
-/* Bomben: feste Plätze über der Fahrbahn, immer gleich groß */
-function bombenPlatz(i){
-  var r=Math.max(30,Math.min(W*0.135,62,(yp-yh)*0.2));
-  var y=Math.max(kartenUnten+r+16, yh+(yp-yh)*0.2);
-  var abst=Math.min(W*0.31,r*3.1);
-  return { x:W/2+(i-1)*abst, y:y+Math.sin(zeit*2.2+i*1.7)*4, r:r };
+/* Bomben: feste Plätze über der Fahrbahn, 3 in einer Reihe oder 4–6 in zwei Reihen */
+function bombenPlatz(i,n){
+  n=n||3;
+  var reihen=n<=3?[n]:(n===4?[2,2]:(n===5?[3,2]:[3,3]));
+  var oben=kartenUnten+12, unten=yp-FX/SPIEL.ZP*0.45-34;
+  var platz=Math.max(60,unten-oben);
+  var r=Math.min(W*0.135,62,(yp-yh)*0.2);
+  r=Math.min(r, platz/(reihen.length>1?4.9:2.5), W*0.31/2.75);   // passt senkrecht und waagrecht
+  r=Math.max(22,r);
+  var abst=Math.min(W*0.31,r*3.0);
+  var reihe=0, k=i; while(k>=reihen[reihe]){ k-=reihen[reihe]; reihe++; }
+  var anz=reihen[reihe];
+  var y0=Math.max(oben+r*1.3, reihen.length>1?oben+r*1.3:yh+(yp-yh)*0.2);
+  var y=y0+reihe*r*2.45;
+  var x=W/2+(k-(anz-1)/2)*abst;
+  return { x:x, y:y+Math.sin(zeit*2.2+i*1.7)*3, r:r };
 }
 function bombeBeiPunkt(x,y){
   var a=st&&st.aufgabe; if(!a||a.art!=='bombe'||a.erledigt) return -1;
-  for(var i=0;i<3;i++){ var b=bombenPlatz(i); if(Math.hypot(x-b.x,y-b.y)<=b.r*1.35) return i; }
-  return -1;
+  var beste=-1, bd=1e9;
+  for(var i=0;i<a.n;i++){ if(a.treffer[i]) continue; var b=bombenPlatz(i,a.n), d=Math.hypot(x-b.x,y-b.y); if(d<=b.r*1.3 && d<bd){ bd=d; beste=i; } }
+  return beste;
 }
 /* ---------- Karte oben ---------- */
-var TRENN=['Temperatur|änderung','Bewegungs|energie','Lage|energie','Auftriebs|kraft','Gewichts|kraft','Wirkungs|grad','Wärme|kapazität','Geschwin|digkeit','Strom|stärke','Feder|härte',
-  'Kilo|gramm','Kubik|meter','Quadrat|meter','Orts|faktor','Kilo|joule'];
-function weich(h){ TRENN.forEach(function(w){ h=h.split(w.replace('|','')).join(w.replace('|','&shy;')); }); return h; }
 function passeChips(){
   Array.prototype.forEach.call(document.querySelectorAll('.chip'),function(c){
     var t=c.querySelector('.t'); t.style.fontSize='';
@@ -1129,33 +1577,45 @@ function setzeChips(q,aus){
   for(var i=0;i<3;i++){
     var n=plain(q.antw[i]).length;
     chips[i].className='chip'+(n>17?' lang':n>11?' mittel':n<=4?' kurz':'')+(i===aus?' aus':'');
-    chips[i].querySelector('.t').innerHTML=weich(html(q.antw[i]));
+    chips[i].querySelector('.t').innerHTML=q.bs?weich(q.bs[i].h):weich(html(q.antw[i]));
   }
 }
 function begriffHTML(b){ var x=BEGRIFF[b]; return '<span class="'+x.cls+'">'+b+'</span>'; }
-function frageZeile(gesucht,gegeben,wert,verb){
+function frageZeile(gesucht,gegeben,wert){
   var g=BEGRIFF[gesucht], h=BEGRIFF[gegeben];
-  $('anweisung').innerHTML=(verb==='Schieß'?'💣 Schieß ':'Nenne ')+g.art+' '+begriffHTML(gesucht)+(verb==='Schieß'?' ab':'');
+  $('anweisung').innerHTML='Nenne '+g.art+' '+begriffHTML(gesucht);
   $('prompt').innerHTML='<span class="zu">'+h.zu+' '+begriffHTML(gegeben)+'</span><span>'+wert+'</span>';
 }
+function sortInfo(a){
+  var q=a.q, K=KATEGORIEN[q.kat], h='';
+  for(var i=0;i<q.ziele;i++) h+='<i class="'+(i<a.getroffen?'an':'')+'"></i>';
+  var rest=q.ziele-a.getroffen;
+  $('sortinfo').innerHTML='<span class="punkte3">'+h+'</span><span>'+(rest>0?'Noch <b>'+rest+'</b> '+(rest===1?K.ein.replace(/^(eine|ein) /,''):K.mehr):'Alle erwischt!')+'</span>';
+}
 function zeigeKarte(a){
-  var k=$('karte'), sp=$('spuren'), bombe=a.art==='bombe';
-  k.className='karte'+(bombe?' bombe':'');
-  sp.className=bombe?'bombe':'';
+  var k=$('karte'), sp=$('spuren'), bombe=a.art==='bombe', sort=bombe&&a.variante==='sort';
+  k.className='karte'+(bombe?' bombe':'')+(a.variante==='polizei'?' polizei':'');
+  sp.className=bombe?(sort?'bombe weg':'polizei'):'';
+  $('sortinfo').classList.toggle('hidden',!sort);
   var q=a.q;
-  if(bombe && a.variante==='polizei'){
+  if(a.variante==='polizei'){
     $('anweisung').innerHTML='🚨 Schieß die <span class="b-esym">falsch geschriebene</span> Einheit ab';
     $('prompt').innerHTML='<span class="zu">Zwei sind richtig geschrieben.</span>';
-  } else if(ANW[q.typ]){
-    frageZeile(ANW[q.typ][0],ANW[q.typ][1],q.prompt,bombe?'Schieß':'Nenne');
+  } else if(sort){
+    var K=KATEGORIEN[q.kat];
+    $('anweisung').innerHTML='💣 Schieß alle <span class="'+K.cls+'">'+K.mehr+'</span> ab';
+    $('prompt').innerHTML='<span class="zu">Nur die – jede falsche Bombe kostet ein Herz.</span>';
+    sortInfo(a);
   } else {
-    $('anweisung').innerHTML=(bombe?'💣 ':'')+'Was ist das <span class="b-zahl">Unterstrichene</span>?'; $('prompt').innerHTML=q.prompt;
+    frageZeile(q.gesucht,q.gegeben,q.prompt);
   }
-  setzeChips(q,bombe?a.aus:a.tor.aus);
+  if(!bombe) versteckeHinweis('bombe');
+  if(!sort) setzeChips(q,bombe?a.aus:a.tor.aus);
   $('stufe').textContent='Stufe '+stufe();
-  if(bombe && !st.bombenHinweis){ st.bombenHinweis=true; zeigeHinweis(HINWEIS_BOMBE,'bombe'); }
+  if(sort && !st.sortHinweis){ st.sortHinweis=true; zeigeHinweis(HINWEIS_SORT,'bombe'); }
+  else if(a.variante==='polizei' && !st.bombenHinweis){ st.bombenHinweis=true; zeigeHinweis(HINWEIS_BOMBE,'bombe'); }
   markiereSpur(); passeChips(); toast('');
-  zeitbalken(1);
+  zeitbalken(1); effekteZeigen();
 }
 function markiereSpur(){
   var a=st&&st.aufgabe; if(!a||a.art!=='tor'||a.tor.erledigt) return;
@@ -1177,12 +1637,20 @@ function punkteDazu(n){
 }
 function zaehleRichtig(q){
   var t=q.typ;
-  if(t==='einheit') st.zaehl.einheit++;
-  if(t==='groesse') st.zaehl.groesse++;
-  if(t==='begriff') st.zaehl.begriff++;
+  if(t==='ang2g'||t==='g2ang') st.zaehl.angabe++;
+  if(SYMBOL_TYPEN.indexOf(t)>=0) st.zaehl.symbol++;
   var g=q.gid&&GM[q.gid]; if(g && g.fam==='temp') st.zaehl.temp++;
+  if(g) albumPlus(g);
   if(st.zaehl.temp>=5) gib('kelvin');
-  if(st.zaehl.einheit>=10) gib('einheit');
+  if(st.zaehl.symbol>=8) gib('symbol');
+}
+/* Sammelalbum: jede richtige Antwort zu einer Größe zählt; bei ALBUM_ZIEL ist die Karte fertig */
+function albumPlus(g){
+  var n=(daten.album[g.id]||0)+1; daten.album[g.id]=n;
+  if(n===SPIEL.ALBUM_ZIEL){
+    st.neueKarten.push(g.id); popup('📖 Neue Karte: '+g.name,'185,166,255',true);
+    var z=albumZahl(); if(z>=10) gib('sammler'); if(z>=POOL.length) gib('album');
+  }
 }
 function missionPruefen(){
   var m=st.mission; if(m.fertig||m.vorbei){ missionZeigen(); return; }
@@ -1192,7 +1660,7 @@ function missionPruefen(){
   else m.stand=z[id]||0;
   if(m.stand>=m.def.ziel){
     m.fertig=true; m.stand=m.def.ziel; daten.missionen++; speichern();
-    punkteDazu(50); popup('🎯 Mission +50','140,255,190',true); ton(784,0.1); setTimeout(function(){ ton(1046,0.14); },90);
+    punkteDazu(50); st.kristalle+=SPIEL.KRISTALL_MISSION; popup('🎯 Mission +50 · +'+SPIEL.KRISTALL_MISSION+' 💎','140,255,190',true); ton(784,0.1); setTimeout(function(){ ton(1046,0.14); },90);
     if(daten.missionen>=5) gib('mission');
   }
   missionZeigen();
@@ -1219,18 +1687,21 @@ function richtigGeantwortet(q,extra){
   var SER={5:'5er-Serie! ×2',10:'🔥 Unaufhaltsam!',15:'🔥 15er-Serie!',20:'⚡ Physik-Legende!',25:'👑 25 in Serie!',30:'👑 Unglaublich!'};
   if(SER[st.serie]) msg=SER[st.serie];
   if(st.serie>=15) gib('serie');
+  if(st.serie>=25) gib('serie25');
   if(st.serie>0 && st.serie%SPIEL.HERZ_SERIE===0 && st.leben<SPIEL.LEBEN){ st.leben++; msg='❤️ Herz zurück – '+st.serie+' in Serie!'; }
   toast(msg); ton(660,0.09); setTimeout(function(){ ton(990,0.09); },70);
   return plus;
 }
 function falschGeantwortet(q,text){
-  st.serie=0; st.falsch++;
+  var retten=st.retter && !st.retterBenutzt && st.serie>0;
+  if(retten) st.retterBenutzt=true; else st.serie=0;
+  st.falsch++;
   var rettung=st.schild;
   if(rettung) st.schild=false; else { st.leben--; st.wackeln=0.35; }
   $('karte').className='karte no';
-  toast((rettung?'🛡 Schild hat dich gerettet! ':'')+text);
+  toast((rettung?'🛡 Schild hat dich gerettet! ':'')+(retten?'🔥 Serie gerettet! ':'')+text);
   fehlerMerk(q.merk);
-  if(q.gid) wiederholen.push({ gid:q.gid, typ:q.typ, n:3 });
+  if(q.gid){ wiederholen.push({ gid:q.gid, typ:q.typ, n:3 }); st.fehlerG[q.gid]=1; }
   ton(180,0.22,'sawtooth'); try{ if(!rettung && navigator.vibrate) navigator.vibrate(120); }catch(e){}
   if(st.leben<=0) st.vorbeiNach=1.4;
 }
@@ -1240,8 +1711,11 @@ function nachAntwort(ok){
   var s=stufe();
   if(s>st.stufeAlt){
     st.stufeAlt=s; popup('Stufe '+s,'185,230,255',true);
-    if(s===SPIEL.BOMBE_AB) toast('💣 Ab jetzt kommen auch Bomben!');
-    if(s===SPIEL.PROFI_AB){ gib('profi'); toast('🧠 Profi-Stufe! Bomben kommen öfter.'); }
+    if(s>(daten.maxStufe||0)){ daten.maxStufe=s; speichern(); }
+    if(s>=SPIEL.PUZZLE_AB && st.leben>0) st.puzzleFaellig=true;
+    else if(STUFEN_NEU[s]) toast(STUFEN_NEU[s]);
+    if(s>=SPIEL.PROFI_AB) gib('profi');
+    if(s>=10) gib('legende');
   }
   effekteZeigen(); hudWerte(); missionPruefen();
 }
@@ -1250,7 +1724,7 @@ function torAuswerten(t){
   var a=st.aufgabe, aktiv=a && a.aid===t.aid, ok=t.gewaehlt===t.ok, p=P(st.px,0.9,SPIEL.ZP);
   if(aktiv) faerbeChips(t.ok,t.gewaehlt);
   if(ok){ var plus=richtigGeantwortet(t.q); popup('+'+plus,'140,255,190'); funken(p[0],p[1],'47,208,127',18); }
-  else { falschGeantwortet(t.q,'Richtig wäre: '+html(t.q.antw[t.ok])); funken(p[0],p[1],'255,92,108',14); }
+  else { falschGeantwortet(t.q,'Richtig wäre: '+t.q.bs[t.ok].h); funken(p[0],p[1],'255,92,108',14); }
   if(aktiv) nachAntwort(ok);
   else { effekteZeigen(); hudWerte(); }
 }
@@ -1259,41 +1733,85 @@ function fehlerMerk(m){ if(m && st.fehler.indexOf(m)<0) st.fehler.push(m); }
 function schiesseBombe(i){
   var a=st&&st.aufgabe;
   if(modus!=='lauf'||!a||a.art!=='bombe'||a.erledigt||st.vorbeiNach>0) return;
-  if(i===a.aus) return;
-  a.erledigt=true; a.gewaehlt=i;
-  var b=bombenPlatz(i), g=P(st.px,0.5,SPIEL.ZP);
+  if(i<0||i>=a.n||i===a.aus||a.treffer[i]) return;
+  var b=bombenPlatz(i,a.n), g=P(st.px,0.5,SPIEL.ZP);
   st.laser={ x1:g[0], y1:g[1]-FX/SPIEL.ZP*0.25, x2:b.x, y2:b.y, l:0.18 };
   ton(880,0.05,'square'); versteckeHinweis('bombe');
+  if(a.variante==='sort'){
+    var x=a.q.items[i], K=KATEGORIEN[a.q.kat];
+    if(x.kat===a.q.kat){
+      a.treffer[i]=true; a.trefferT[i]=0.5; a.getroffen++; st.zaehl.bombe++;
+      if(st.zaehl.bombe>=10) gib('schuetze');
+      var p=3*multi(); punkteDazu(p); funken(b.x,b.y,'47,208,127',22); ton(1046,0.06);
+      if(x.gid && x.kat!=='einheit') albumPlus(GM[x.gid]);
+      sortInfo(a);
+      if(a.getroffen>=a.q.ziele){
+        a.erledigt=true; a.boom=0.6; st.bombeWeg=a;
+        var plus=richtigGeantwortet(a.q,Math.round(10*a.rest/a.zeit));
+        popup('💣 Alle erwischt! +'+(plus+p),'140,255,190',true);
+        nachAntwort(true);
+      } else popup('+'+p,'140,255,190');
+      missionPruefen();
+    } else {
+      a.erledigt=true; a.gewaehlt=i; a.boom=1.3; st.bombeWeg=a;
+      funken(b.x,b.y,'255,92,108',30);
+      a.q.merk=sortErklaerung(x);
+      falschGeantwortet(a.q,'Daneben! '+sortErklaerung(x)+' Grün umrandet: die '+K.mehr+'.');
+      nachAntwort(false);
+    }
+    return;
+  }
+  // Einheiten-Polizei
+  a.erledigt=true; a.gewaehlt=i;
   var ok=i===a.q.ok;
   faerbeChips(a.q.ok,i);
   funken(b.x,b.y,ok?'47,208,127':'255,92,108',30);
   if(ok){
-    var bonus=Math.round(10*a.rest/a.zeit);
-    var plus=richtigGeantwortet(a.q,bonus); st.zaehl.bombe++;
-    if(a.variante==='polizei'){ st.zaehl.polizei++; if(st.zaehl.polizei>=3) gib('polizei'); toast('🚨 Erwischt! Richtig heißt es '+esc(a.q.falsch.zu)+'.'); }
-    if(st.zaehl.bombe>=5) gib('schuetze');
-    popup('💣 +'+plus,'140,255,190',true);
+    var plus2=richtigGeantwortet(a.q,Math.round(10*a.rest/a.zeit)); st.zaehl.bombe++; st.zaehl.polizei++;
+    if(st.zaehl.polizei>=3) gib('polizei'); if(st.zaehl.bombe>=10) gib('schuetze');
+    toast('🚨 Erwischt! Richtig heißt es '+esc(a.q.falsch.zu)+'.');
+    popup('💣 +'+plus2,'140,255,190',true);
   } else {
-    falschGeantwortet(a.q,a.variante==='polizei'?'„'+esc(a.q.antw[i])+'“ war richtig geschrieben – falsch ist „'+esc(a.q.antw[a.q.ok])+'“.':'Daneben – richtig wäre: '+html(a.q.antw[a.q.ok]));
+    falschGeantwortet(a.q,'„'+esc(a.q.antw[i])+'“ war richtig geschrieben – falsch ist „'+esc(a.q.antw[a.q.ok])+'“.');
     a.boom=0.5;
   }
   nachAntwort(ok);
 }
 function bombenExplosion(a){
   a.erledigt=true; a.explodiert=true; a.boom=0.7;
-  faerbeChips(a.q.ok,-1);
-  for(var i=0;i<3;i++){ var b=bombenPlatz(i); funken(b.x,b.y,'255,140,60',26); }
+  for(var i=0;i<a.n;i++){ if(a.treffer[i]) continue; var b=bombenPlatz(i,a.n); funken(b.x,b.y,'255,140,60',22); }
   st.wackeln=0.5; ton(110,0.4,'sawtooth');
-  falschGeantwortet(a.q,'💥 Zu langsam! Richtig wäre: '+html(a.q.antw[a.q.ok]));
+  if(a.variante==='sort'){
+    var fehlt=a.q.items.filter(function(x,i){ return x.kat===a.q.kat && !a.treffer[i]; });
+    a.q.merk=sortErklaerung(fehlt[0]);
+    falschGeantwortet(a.q,'💥 Zu langsam! Es fehlte: '+fehlt.map(function(x){ return x.h; }).join(', '));
+  } else {
+    faerbeChips(a.q.ok,-1);
+    falschGeantwortet(a.q,'💥 Zu langsam! Falsch geschrieben war: '+esc(a.q.antw[a.q.ok]));
+  }
   nachAntwort(false);
 }
 function kugelNehmen(k){
   k.weg=true; st.zaehl.kugel++;
   if(k.typ==='schild'){ st.schild=true; popup('🛡 Schild!','127,182,255',true); }
-  else if(k.typ==='fifty'){ st.fifty=true; popup('✂️ 50:50 für die nächste Frage','255,154,208',true); }
+  else if(k.typ==='fifty'){ st.fifty=true; popup('✂️ 50:50 für die nächste Aufgabe','255,154,208',true); }
   else { st.zeitlupe=3; popup('⏳ Zeitlupe!','185,166,255',true); }
   var p=P(k.spur,0.5,SPIEL.ZP); funken(p[0],p[1],KUGEL_FARBE[k.typ],16); ton(988,0.08); setTimeout(function(){ ton(1318,0.1); },60);
   effekteZeigen(); missionPruefen();
+}
+/* Bonus „50:50-Joker“: einmal pro Runde eine falsche Antwort streichen */
+function jokerNutzen(){
+  var a=st&&st.aufgabe;
+  if(modus!=='lauf'||!st.joker||!a) return;
+  if(a.art==='tor'){
+    if(a.tor.erledigt||a.tor.aus>=0) return;
+    a.tor.aus=pick([0,1,2].filter(function(i){ return i!==a.q.ok; })); setzeChips(a.q,a.tor.aus); markiereSpur();
+  } else {
+    if(a.erledigt||a.aus>=0) return;
+    var f=falscheIndex(a); if(!f.length) return;
+    a.aus=pick(f); if(a.variante==='polizei') setzeChips(a.q,a.aus);
+  }
+  st.joker=false; ton(988,0.08); toast('✂️ Joker: eine falsche Antwort ist gestrichen.'); effekteZeigen();
 }
 
 /* ---------- Ablauf je Bild ---------- */
@@ -1316,7 +1834,7 @@ function update(dt){
     var z0=e.z; e.z-=d;
     if(z0>SPIEL.ZP && e.z<=SPIEL.ZP && lauf){
       var r=st.reihen[e.reihe];
-      if(e.spur===st.spur){
+      if(e.spur===st.spur || (bonus('magnet') && Math.abs(e.spur-st.spur)===1)){
         e.weg=true; st.zaehl.energie++; if(r) r.got++;
         if(e.gold){ st.zaehl.gold++; punkteDazu(10); popup('Gold +10','255,236,140',true); ton(1568,0.08); }
         else { punkteDazu(2); ton(1320,0.05); }
@@ -1336,6 +1854,7 @@ function update(dt){
       st.teilchen.push({ x:p[0]+(Math.random()-0.5)*u*0.35, y:p[1], vx:(Math.random()-0.5)*30, vy:70+Math.random()*60, l:0.45, l0:0.45, s:3, f:'255,201,60', g:0 }); }
   }
   if(st.bombeWeg){ st.bombeWeg.boom-=dt; if(st.bombeWeg.boom<=0) st.bombeWeg=null; }
+  [st.aufgabe,st.bombeWeg].forEach(function(b){ if(b&&b.trefferT) for(var k in b.trefferT) if(b.trefferT[k]>0) b.trefferT[k]-=dt; });
   if(lauf){
     var a=st.aufgabe;
     if(a && a.art==='bombe' && !a.erledigt){
@@ -1376,7 +1895,9 @@ function effekteZeigen(){
   if(st.schild) h+='<span class="schild" title="Schild">🛡</span>';
   if(st.fifty) h+='<span class="fifty" title="50:50">✂️</span>';
   if(st.zeitlupe>0) h+='<span class="zeit" title="Zeitlupe">⏳'+st.zeitlupe+'</span>';
+  if(st.joker) h+='<button class="joker" id="jokerKnopf" aria-label="50:50-Joker einsetzen">✂️ Joker</button>';
   $('effekte').innerHTML=h;
+  var j=$('jokerKnopf'); if(j) j.addEventListener('pointerdown',function(e){ e.preventDefault(); e.stopPropagation(); jokerNutzen(); });
 }
 function toast(t){ var e=$('toast'); if(!t){ e.classList.remove('an'); return; } e.innerHTML=t; e.classList.add('an'); }
 
@@ -1396,7 +1917,8 @@ document.addEventListener('keydown',function(e){
   if(modus==='lauf'){
     if(k==='ArrowLeft'||k==='a'||k==='A'){ lenke(-1); e.preventDefault(); }
     else if(k==='ArrowRight'||k==='d'||k==='D'){ lenke(1); e.preventDefault(); }
-    else if(k==='1'||k==='2'||k==='3'){ antwortTaste(+k-1); }
+    else if(/^[1-6]$/.test(k)){ var ak=st.aufgabe; if(ak&&ak.art==='bombe'&&!ak.erledigt) schiesseBombe(+k-1); else if(+k<=3) setzeSpur(+k-1); }
+    else if(k==='j'||k==='J'){ jokerNutzen(); }
     else if(k==='Escape'||k==='p'||k==='P'){ pausieren(); e.preventDefault(); }
     else if(k===' ') e.preventDefault();
   } else if(modus==='countdown'){ if(k==='Escape'||k==='p'||k==='P') pausieren(); if(k===' ') e.preventDefault(); }
@@ -1450,38 +1972,200 @@ function ton(f,d,art){
 function tonKnopf(){ var b=$('tonKnopf'); b.textContent=tonAn?'🔊 Ton an':'🔇 Ton aus'; b.setAttribute('aria-pressed',tonAn?'true':'false'); }
 $('tonKnopf').onclick=function(){ tonAn=!tonAn; daten.ton=tonAn; speichern(); tonKnopf(); ton(660,0.08); };
 
-/* ---------- Startseite: Gleiter und Abzeichen ---------- */
-function zeigeSkins(){
-  var box=$('skins'), best=daten.best||0, akt=skinAktuell(); box.innerHTML='';
-  SKINS.forEach(function(s){
-    var b=document.createElement('button'), frei=best>=s.ab;
-    b.className='skin'+(s.id===akt.id?' an':'')+(frei?'':' zu');
-    b.style.background='linear-gradient(160deg,'+s.c[0]+','+s.c[1]+' 55%,'+s.c[2]+')';
-    b.setAttribute('aria-label',s.name+(frei?'':' – ab '+s.ab+' Punkten'));
-    b.onclick=function(){
-      if(!frei){ $('skinName').textContent='🔒 '+s.name+': ab '+s.ab+' Punkten Bestwert'; return; }
-      daten.skin=s.id; speichern(); zeigeSkins();
-    };
-    box.appendChild(b);
-  });
-  $('skinName').textContent='Aktiv: '+akt.name;
-}
+/* ---------- Startseite ---------- */
 function zeigeAbzeichen(){
   var box=$('abzeichen'); box.innerHTML=''; var n=0;
   ABZEICHEN.forEach(function(a){
     var b=document.createElement('button'), hat=!!daten.abz[a.id]; if(hat) n++;
-    b.className=hat?'':'zu'; b.textContent=a.i; b.setAttribute('aria-label',a.name);
-    b.onclick=function(){ $('abzText').textContent=(hat?a.i+' ':'🔒 ')+a.name+': '+a.text; };
+    b.className=(hat?'':'zu')+(a.belohnung?' preis':''); b.textContent=a.i; b.setAttribute('aria-label',a.name);
+    b.onclick=function(){ $('abzText').innerHTML=(hat?a.i+' ':'🔒 ')+'<b>'+esc(a.name)+'</b>: '+esc(a.text)+(a.belohnung?' <span class="belohnung">🎁 '+esc(a.belohnung)+'</span>':''); };
     box.appendChild(b);
   });
   $('abzZahl').textContent=n+' von '+ABZEICHEN.length;
 }
+function startVorschau(){
+  var cnv=$('startBild'); if(!cnv||!cnv.clientWidth) return;
+  weltVorschau(cnv,welt());
+  var c=cnv.getContext('2d'), bw=cnv.clientWidth, bh=cnv.clientHeight;
+  c.save(); c.translate(bw/2,bh*0.86); var w=Math.min(bw*0.2,bh*0.5); zeichneFahrzeug(c,fahrzeug(),w,w*0.48,1.3); c.restore();
+}
+function startseite(){
+  if(!daten.abz.start) $('anleitung').open=true;
+  $('bestStart').textContent=daten.best||0;
+  $('kristStart').textContent=daten.kristalle;
+  $('albumZahl').textContent=albumZahl()+'/'+POOL.length;
+  var ak=daten.aktiv.filter(function(id){ return daten.boni[id]; }).map(function(id){ var b=BONI.filter(function(x){ return x.id===id; })[0]; return b?b.i+' '+b.name:''; });
+  $('startInfo').textContent=fahrzeug().name+' · '+welt().name+(ak.length?' · '+ak.join(' · '):'');
+  zeigeAbzeichen(); startVorschau();
+}
+
+/* ---------- Hangar: Fahrzeuge, Welten, Boni ---------- */
+var hangarReiter='fahrzeuge', kaufFrage=null;
+function hangarZeigen(){ zeige('hangar'); hangarRendern(); }
+function kaufen(x,art,knopf){
+  var p=art==='platz'?Math.round(PLATZ_PREIS*SPIEL.PREISFAKTOR):preis(x);
+  if(daten.kristalle<p) return;
+  if(kaufFrage!==knopf){ kaufFrage=knopf; knopf.textContent='Wirklich? 💎 '+p; knopf.classList.add('frage'); setTimeout(function(){ if(kaufFrage===knopf){ kaufFrage=null; hangarRendern(); } },3000); return; }
+  kaufFrage=null; daten.kristalle-=p;
+  if(art==='platz') daten.plaetze=2;
+  else if(art==='bonus'){ daten.boni[x.id]=1; if(daten.aktiv.length<daten.plaetze) daten.aktiv.push(x.id); }
+  else { daten.besitz[x.id]=1; if(art==='fahrzeug') daten.skin=x.id; else daten.welt=x.id; }
+  speichern(); ton(784,0.1); setTimeout(function(){ ton(1175,0.14); },90);
+  if(art==='welt') baueHintergrund();
+  hangarRendern();
+}
+function dingKarte(x,art){
+  var d=document.createElement('div'), hat=frei(x), aktiv=(art==='fahrzeug'?fahrzeug():welt()).id===x.id;
+  d.className='ding'+(aktiv?' aktiv':'')+(hat?'':' gesperrt');
+  d.innerHTML='<canvas></canvas><div class="dname">'+esc(x.name)+'</div><button type="button" class="dknopf"></button>';
+  var k=d.querySelector('button');
+  if(aktiv){ k.textContent='Aktiv ✓'; k.disabled=true; }
+  else if(hat){ k.textContent='Auswählen'; k.onclick=function(){ if(art==='fahrzeug') daten.skin=x.id; else { daten.welt=x.id; baueHintergrund(); } speichern(); ton(660,0.06); hangarRendern(); }; }
+  else if(x.abz){ var a=ABZEICHEN.filter(function(z){ return z.id===x.abz; })[0]; k.innerHTML='🔒 Abzeichen<br><small>'+esc(a?a.i+' '+a.name:'')+'</small>'; k.disabled=true; k.className='dknopf abz'; }
+  else { var p=preis(x); k.textContent='💎 '+p; k.disabled=daten.kristalle<p; k.className='dknopf kauf'; k.onclick=function(){ kaufen(x,art,k); }; }
+  return d;
+}
+function hangarRendern(){
+  $('hKrist').textContent=daten.kristalle;
+  Array.prototype.forEach.call(document.querySelectorAll('#hangar .reiter button'),function(b){ b.setAttribute('aria-selected',b.getAttribute('data-r')===hangarReiter); });
+  var box=$('hListe'); box.innerHTML=''; box.className='hliste'+(hangarReiter==='boni'?' boni':'');
+  if(hangarReiter==='fahrzeuge'||hangarReiter==='welten'){
+    var liste=hangarReiter==='fahrzeuge'?FAHRZEUGE:WELTEN, art=hangarReiter==='fahrzeuge'?'fahrzeug':'welt';
+    liste.forEach(function(x){ box.appendChild(dingKarte(x,art)); });
+    Array.prototype.forEach.call(box.querySelectorAll('canvas'),function(c,i){ if(art==='fahrzeug') fahrzeugVorschau(c,liste[i]); else weltVorschau(c,liste[i]); });
+    $('hHinweis').textContent=hangarReiter==='fahrzeuge'?'Mit Kristallen kaufen – die mit 🔒 gibt es nur über ein Abzeichen.':'Die Welt ändert Himmel und Fahrbahn.';
+    return;
+  }
+  var belegt=daten.aktiv.filter(function(id){ return daten.boni[id]; }).length;
+  $('hHinweis').innerHTML='Ausgerüstet: <b>'+belegt+' von '+daten.plaetze+'</b> Plätzen. Boni machen es etwas leichter – aber nicht viel.';
+  BONI.forEach(function(x){
+    var d=document.createElement('div'), hat=!!daten.boni[x.id], an=bonus(x.id);
+    d.className='bonus'+(an?' an':'');
+    d.innerHTML='<span class="bi">'+x.i+'</span><span class="bt"><b>'+esc(x.name)+'</b><small>'+esc(x.text)+'</small></span><button type="button" class="dknopf"></button>';
+    var k=d.querySelector('button');
+    if(!hat){ var p=preis(x); k.textContent='💎 '+p; k.className='dknopf kauf'; k.disabled=daten.kristalle<p; k.onclick=function(){ kaufen(x,'bonus',k); }; }
+    else if(an){ k.textContent='Ablegen'; k.onclick=function(){ daten.aktiv=daten.aktiv.filter(function(id){ return id!==x.id; }); speichern(); hangarRendern(); }; }
+    else { k.textContent='Ausrüsten'; k.onclick=function(){
+      daten.aktiv=daten.aktiv.filter(function(id){ return daten.boni[id]; });
+      if(daten.aktiv.length>=daten.plaetze){ $('hHinweis').innerHTML='<b>Alle Plätze belegt</b> – lege erst einen Bonus ab.'; return; }
+      daten.aktiv.push(x.id); speichern(); ton(660,0.06); hangarRendern(); }; }
+    box.appendChild(d);
+  });
+  if(daten.plaetze<2){
+    var d=document.createElement('div'); d.className='bonus platz';
+    d.innerHTML='<span class="bi">➕</span><span class="bt"><b>Zweiter Ausrüstungsplatz</b><small>Zwei Boni gleichzeitig (mehr gibt es nicht).</small></span><button type="button" class="dknopf kauf"></button>';
+    var k=d.querySelector('button'), p=Math.round(PLATZ_PREIS*SPIEL.PREISFAKTOR); k.textContent='💎 '+p; k.disabled=daten.kristalle<p; k.onclick=function(){ kaufen(null,'platz',k); };
+    box.appendChild(d);
+  }
+}
+
+/* ---------- Sammelalbum ---------- */
+function albumZeigen(){
+  zeige('album');
+  var box=$('aListe'); box.innerHTML='';
+  $('aZahl').textContent=albumZahl()+' von '+POOL.length; $('aZiel').textContent=SPIEL.ALBUM_ZIEL;
+  POOL.forEach(function(g){
+    var n=Math.min(SPIEL.ALBUM_ZIEL,daten.album[g.id]||0), fertig=n>=SPIEL.ALBUM_ZIEL, d=document.createElement('div');
+    d.className='sk'+(fertig?' fertig':'');
+    if(fertig){
+      var bsp=g.keineEinheit?g.ang[0]:g.ang[0]+' '+html(g.es);
+      d.innerHTML='<div class="skn b-groesse">'+weich(esc(g.name))+'</div><div class="sks b-gsym">'+html(g.sym,true)+'</div>'+
+        '<div class="ske b-einheit">'+(g.keineEinheit?'keine Einheit':html(g.es))+'</div><div class="skz">'+(g.ein?esc(g.ein):'')+'</div><div class="skb">z. B. '+bsp+'</div>';
+    } else {
+      d.innerHTML='<div class="skfrage">?</div><div class="skn">'+(n>0?weich(esc(g.name)):'&nbsp;')+'</div><div class="skbar"><i style="width:'+Math.round(n/SPIEL.ALBUM_ZIEL*100)+'%"></i></div><div class="skz">'+n+'/'+SPIEL.ALBUM_ZIEL+'</div>';
+    }
+    box.appendChild(d);
+  });
+}
+
+/* ---------- Drillings-Puzzle (bei jedem Stufenwechsel) ---------- */
+var PZ=null, pzAuto=null;
+function puzzleStarten(){
+  var drei=puzzleGroessen(); if(!drei) return false;
+  var vors=stufe()>=4, kach=[];
+  drei.forEach(function(g){
+    kach.push({ gid:g.id, kat:'groesse', h:weich(esc(g.name)) }, { gid:g.id, kat:'symbol', h:html(g.sym,true) }, { gid:g.id, kat:'angabe', h:angVon(g,vors).h });
+  });
+  var z=SPIEL.PUZZLE_ZEIT+(bonus('puzzle')?8:0);
+  PZ={ drei:drei, kacheln:mischen(kach), zeit:z, rest:z, fertig:[], wahl:[], vorbei:false, wackel:-1 };
+  modus='puzzle'; toast(''); versteckeHinweis(); $('unten').classList.add('unsichtbar');
+  var s=stufe();
+  $('pzStufe').textContent='Stufe '+s+' geschafft!';
+  $('pzNeu').innerHTML=STUFEN_NEU[s]?'<b>Neu ab jetzt:</b> '+STUFEN_NEU[s]:'';
+  $('pzErgebnis').innerHTML=''; $('pzWeiter').classList.add('hidden'); $('pzText').classList.remove('hidden');
+  puzzleRendern(); zeige('puzzle');
+  ton(660,0.08); setTimeout(function(){ ton(880,0.1); },90);
+  return true;
+}
+function puzzleRendern(){
+  var box=$('pzFeld'); box.innerHTML='';
+  PZ.kacheln.forEach(function(k,i){
+    var b=document.createElement('button'), f=PZ.fertig.indexOf(k.gid), di=PZ.drei.map(idv).indexOf(k.gid);
+    b.type='button';
+    b.className='pz k-'+k.kat+(PZ.wahl.indexOf(i)>=0?' wahl':'')+(f>=0?' fertig f'+f:'')+(PZ.vorbei&&f<0?' loesung f'+di:'')+(PZ.wackel===i?' wackel':'');
+    b.innerHTML='<span>'+k.h+'</span>';
+    b.addEventListener('pointerdown',function(e){ e.preventDefault(); pzTipp(i); });
+    b.addEventListener('click',function(e){ if(e.detail===0) pzTipp(i); });
+    box.appendChild(b);
+  });
+  puzzleZeit();
+}
+function puzzleZeit(){ var f=Math.max(0,PZ.rest/PZ.zeit); $('pzZeitI').style.transform='scaleX('+f.toFixed(3)+')'; $('pzZeit').classList.toggle('knapp',f<0.3); }
+function pzTipp(i){
+  if(!PZ||PZ.vorbei||PZ.sperre) return;
+  var k=PZ.kacheln[i]; if(PZ.fertig.indexOf(k.gid)>=0) return;
+  var j=PZ.wahl.indexOf(i);
+  if(j>=0){ PZ.wahl.splice(j,1); puzzleRendern(); return; }
+  PZ.wahl=PZ.wahl.filter(function(x){ return PZ.kacheln[x].kat!==k.kat; });   // pro Sorte nur eine Kachel
+  PZ.wahl.push(i); ton(520,0.03);
+  if(PZ.wahl.length===3){
+    var ids=PZ.wahl.map(function(x){ return PZ.kacheln[x].gid; });
+    if(ids[0]===ids[1] && ids[1]===ids[2]){
+      PZ.fertig.push(ids[0]); PZ.wahl=[]; ton(784,0.08); setTimeout(function(){ ton(1046,0.1); },70);
+      if(PZ.fertig.length===3){ puzzleRendern(); puzzleEnde(true); return; }
+    } else {
+      PZ.rest=Math.max(0.1,PZ.rest-2); PZ.sperre=true; PZ.wackel=i; ton(180,0.15,'sawtooth');
+      setTimeout(function(){ if(!PZ) return; PZ.wahl=[]; PZ.sperre=false; PZ.wackel=-1; if(!PZ.vorbei) puzzleRendern(); },450);
+    }
+  }
+  puzzleRendern();
+}
+function puzzleTick(dt){
+  if(!PZ||PZ.vorbei) return;
+  PZ.rest-=dt; puzzleZeit();
+  if(PZ.rest<=0){ PZ.rest=0; puzzleEnde(false); }
+}
+function puzzleEnde(geschafft){
+  PZ.vorbei=true; PZ.wahl=[];
+  var sterne=0;
+  if(geschafft){ var f=PZ.rest/PZ.zeit; sterne=f>=0.5?3:(f>=0.25?2:1); }
+  else PZ.drei.forEach(function(g){ if(PZ.fertig.indexOf(g.id)<0){ fehlerMerk(merkG(g)); st.fehlerG[g.id]=1; } });
+  if(sterne){ punkteDazu(sterne*10); st.kristalle+=sterne; }
+  if(sterne===3){ st.zaehl.puzzle++; daten.puzzle3=(daten.puzzle3||0)+1; speichern(); gib('puzzle'); if(daten.puzzle3>=10) gib('puzzle10'); }
+  st.puzzles.push(sterne); missionPruefen();
+  var stern=''; for(var i=0;i<3;i++) stern+='<span class="'+(i<sterne?'an':'')+'">★</span>';
+  $('pzErgebnis').innerHTML=geschafft?'<div class="sterne">'+stern+'</div><div>+'+(sterne*10)+' Punkte · +'+sterne+' 💎</div>':'<div class="zeitum">⏱ Zeit um – so gehören sie zusammen:</div>';
+  $('pzText').classList.add('hidden'); $('pzWeiter').classList.remove('hidden');
+  puzzleRendern();
+  clearTimeout(pzAuto); pzAuto=setTimeout(puzzleWeiter,geschafft?4000:7000);
+}
+function puzzleWeiter(){
+  clearTimeout(pzAuto);
+  if(modus!=='puzzle') return;
+  PZ=null; zeige(null); $('unten').classList.remove('unsichtbar');
+  modus='countdown'; countdown=2; letzte=0;
+  $('karte').className='karte'; $('spuren').className=''; $('sortinfo').classList.add('hidden');
+  $('anweisung').textContent='Gleich geht es weiter …'; $('prompt').innerHTML='&nbsp;'; zeitbalken(0);
+  Array.prototype.forEach.call(document.querySelectorAll('.chip'),function(c){ c.className='chip'; c.querySelector('.t').innerHTML='&nbsp;'; });
+  st.naechste=0.2; passeAnweisung();
+}
 
 /* ---------- Bildschirme ---------- */
-function zeige(id){ ['start','pause','ende'].forEach(function(s){ $(s).classList.toggle('hidden',s!==id); }); }
+function zeige(id){ ['start','pause','ende','hangar','album','puzzle'].forEach(function(s){ $(s).classList.toggle('hidden',s!==id); }); }
 function start(){
   neueRunde(); modus='lauf'; zeige(null);
-  $('hud').classList.remove('hidden'); $('hinweis').classList.remove('hidden'); $('unten').classList.remove('hidden'); $('spuren').className='';
+  $('hud').classList.remove('hidden'); $('hinweis').classList.remove('hidden'); $('unten').classList.remove('hidden'); $('unten').classList.remove('unsichtbar');
+  $('spuren').className=''; $('sortinfo').classList.add('hidden');
   zeigeHinweis(HINWEIS_LENKEN,'lenken');
   $('karte').className='karte'; $('anweisung').textContent='Mach dich bereit …'; $('prompt').innerHTML='&nbsp;'; zbAlt=-1; zeitbalken(1);
   Array.prototype.forEach.call(document.querySelectorAll('.chip'),function(c){ c.className='chip'; c.querySelector('.t').innerHTML='&nbsp;'; });
@@ -1504,7 +2188,7 @@ function abbrechenAufgabe(){
 function pausieren(){
   if(modus!=='lauf' && modus!=='countdown') return;
   if(modus==='lauf' && st.vorbeiNach<=0) abbrechenAufgabe();
-  modus='pause'; $('karte').classList.add('verdeckt'); $('spuren').classList.add('verdeckt'); toast(''); zeige('pause');
+  modus='pause'; $('karte').classList.add('verdeckt'); $('spuren').classList.add('verdeckt'); $('sortinfo').classList.add('hidden'); toast(''); zeige('pause');
 }
 function fortsetzen(){
   if(modus!=='pause') return;
@@ -1513,8 +2197,9 @@ function fortsetzen(){
   $('karte').className='karte'; $('spuren').className=''; $('anweisung').textContent='Gleich geht es weiter …';
   $('prompt').innerHTML='<span class="zu">Neue Frage · Serie wieder ×1</span>'; zeitbalken(0);
   Array.prototype.forEach.call(document.querySelectorAll('.chip'),function(c){ c.className='chip'; c.querySelector('.t').innerHTML='&nbsp;'; });
-  passeAnweisung();
+  passeAnweisung(); effekteZeigen();
 }
+function heute(){ var d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
 function rundeEnde(){
   modus='vorbei';
   setTimeout(function(){
@@ -1522,14 +2207,21 @@ function rundeEnde(){
     gib('start');
     $('hud').classList.add('hidden'); $('hinweis').classList.add('hidden'); $('unten').classList.add('hidden'); toast('');
     var alt=daten.best||0, neu=st.punkte>alt;
-    if(neu){ daten.best=st.punkte; speichern(); }
+    if(neu) daten.best=st.punkte;
+    // Kristalle dieser Runde
+    var kr=st.kristalle+Math.floor(st.richtig*SPIEL.KRISTALL_JE_RICHTIG)+st.neueAbz.length*SPIEL.KRISTALL_ABZEICHEN, tag=0;
+    if(daten.tag!==heute() && st.richtig>=5){ daten.tag=heute(); tag=SPIEL.KRISTALL_TAG; kr+=tag; }
+    daten.kristalle+=kr; speichern();
     $('endPunkte').textContent=st.punkte;
     $('rekord').textContent=neu&&st.punkte>0?'★ Neuer Bestwert auf diesem Gerät!':'Bestwert auf diesem Gerät: '+(daten.best||0);
     $('wRichtig').textContent=st.richtig; $('wSerie').textContent=st.besteSerie; $('wStufe').textContent=stufe();
+    $('kristEnde').innerHTML='💎 <b>+'+kr+'</b> Kristalle'+(tag?' <small>(davon '+tag+' Tagesbonus)</small>':'')+' · jetzt '+daten.kristalle;
     var neuL=[];
     var m=st.mission; neuL.push((m.fertig?'🎯 Mission geschafft: ':'🎯 Mission nicht geschafft: ')+esc(m.def.text));
-    st.neueAbz.forEach(function(id){ var a=ABZEICHEN.filter(function(x){ return x.id===id; })[0]; if(a) neuL.push(a.i+' Neues Abzeichen: '+esc(a.name)); });
-    SKINS.forEach(function(s){ if(s.ab>alt && s.ab<=(daten.best||0)) neuL.push('🚀 Neuer Gleiter freigeschaltet: '+esc(s.name)); });
+    st.neueAbz.forEach(function(id){ var a=ABZEICHEN.filter(function(x){ return x.id===id; })[0]; if(a) neuL.push(a.i+' Neues Abzeichen: '+esc(a.name)+(a.belohnung?' – 🎁 '+esc(a.belohnung)+' im Hangar frei!':'')); });
+    st.neueKarten.forEach(function(id){ neuL.push('📖 Neue Sammelkarte: '+esc(GM[id].name)); });
+    var leisten=FAHRZEUGE.concat(WELTEN,BONI).filter(function(x){ return !x.abz && !frei(x) && !daten.boni[x.id] && preis(x)>0 && preis(x)<=daten.kristalle; });
+    if(leisten.length) neuL.push('🛠 Im Hangar kannst du dir jetzt etwas leisten (z. B. '+esc(leisten[0].name)+').');
     $('neuPlatz').innerHTML='<ul class="neu-liste">'+neuL.map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ul>';
     var mp=$('merkPlatz');
     mp.innerHTML=st.fehler.length?'<details class="mehr" open><summary>Das nimmst du mit ('+st.fehler.length+')</summary><ul class="merke">'+st.fehler.slice(0,10).map(function(f){ return '<li>'+f+'</li>'; }).join('')+'</ul></details>':'';
@@ -1537,13 +2229,20 @@ function rundeEnde(){
     zeige('ende'); groesse();
   },300);
 }
-function zurStartseite(){ $('bestStart').textContent=daten.best||0; zeigeSkins(); zeigeAbzeichen(); }
+function zurStartseite(){ zeige('start'); startseite(); }
 $('losKnopf').onclick=start;
-$('nochmalKnopf').onclick=function(){ zurStartseite(); start(); };
+$('nochmalKnopf').onclick=function(){ startseite(); start(); };
+$('endeHangar').onclick=function(){ hangarZeigen(); };
 $('pauseKnopf').onclick=pausieren;
 $('weiterKnopf').onclick=fortsetzen;
 $('abbruchKnopf').onclick=function(){ if(modus!=='pause') return; zeige(null); modus='lauf'; st.leben=0; st.vorbeiNach=0.01; };
 $('listeKnopf').onclick=function(){ var p=$('listePlatz'); if(p.firstChild){ p.innerHTML=''; return; } p.appendChild(bestenBox(false)); };
+$('hangarKnopf').onclick=hangarZeigen;
+$('albumKnopf').onclick=albumZeigen;
+$('hangarZurueck').onclick=zurStartseite;
+$('albumZurueck').onclick=zurStartseite;
+$('pzWeiter').onclick=puzzleWeiter;
+Array.prototype.forEach.call(document.querySelectorAll('#hangar .reiter button'),function(b){ b.onclick=function(){ hangarReiter=b.getAttribute('data-r'); kaufFrage=null; hangarRendern(); }; });
 document.addEventListener('visibilitychange',function(){ if(document.hidden) pausieren(); });
 window.addEventListener('blur',function(){ pausieren(); });
 
@@ -1650,7 +2349,8 @@ function schleife(t){
   zeit+=dt;
   try{
     if(modus==='countdown'){ countdown-=dt; if(countdown<=0){ countdown=0; modus='lauf'; } }
-    if(modus!=='pause') update(dt);
+    if(modus==='puzzle') puzzleTick(dt);
+    else if(modus!=='pause') update(dt);
     zeichne(modus==='pause'?0:dt);
   }catch(e){ if(window.console) console.error(e); }
   requestAnimationFrame(schleife);
@@ -1668,8 +2368,12 @@ if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){
 requestAnimationFrame(schleife);
 
 /* nur zum Testen */
-window.__runner={ spurBeiPunkt:spurBeiPunkt, geo:function(){ return {W:W,H:H,yh:yh,yp:yp,FX:FX,FY:FY,cx:cx}; }, P:P, neueFrage:neueFrage, MACHER:MACHER, POOL:POOL, plain:plain, update:update, setzeSpur:setzeSpur, schiesseBombe:schiesseBombe, antwortTaste:antwortTaste, bombenPlatz:bombenPlatz,
-  pausieren:pausieren, fortsetzen:fortsetzen, erzwinge:function(a){ naechsteArt=a; },
+window.__runner={ spurBeiPunkt:spurBeiPunkt, geo:function(){ return {W:W,H:H,yh:yh,yp:yp,FX:FX,FY:FY,cx:cx,kartenUnten:kartenUnten}; }, P:P,
+  neueFrage:neueFrage, baueFrage:baueFrage, refs:refs, sortFrage:sortFrage, puzzleGroessen:puzzleGroessen, ARTEN:ARTEN, TYPEN:TYPEN, POOL:POOL, GM:GM, plain:plain,
+  update:update, setzeSpur:setzeSpur, schiesseBombe:schiesseBombe, antwortTaste:antwortTaste, bombenPlatz:bombenPlatz, jokerNutzen:jokerNutzen,
+  pausieren:pausieren, fortsetzen:fortsetzen, erzwinge:function(a){ naechsteArt=a; }, setzeRichtig:function(n){ st.richtig=n; st.stufeAlt=stufe(); },
+  puzzleStarten:puzzleStarten, pzTipp:pzTipp, puzzle:function(){ return PZ; }, puzzleWeiter:puzzleWeiter,
+  daten:function(){ return daten; }, speichern:speichern, startseite:startseite, hangarZeigen:hangarZeigen, albumZeigen:albumZeigen, baueHintergrund:baueHintergrund,
   zustand:function(){ return { modus:modus, st:st, countdown:countdown }; }, countdownTick:function(dt){ if(modus==='countdown'){ countdown-=dt; if(countdown<=0){ countdown=0; modus='lauf'; } } } };
 })();
 </script>
