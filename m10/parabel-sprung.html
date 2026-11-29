@@ -24,6 +24,10 @@
 .levelwahl button.zu{opacity:.45;cursor:not-allowed}
 .gruppe{font-size:13px;font-weight:800;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin:14px 2px 8px}
 .gruppe:first-child{margin-top:0}
+.gruppe .ab{text-transform:none;letter-spacing:0;font-weight:700}
+.vzwahl{font:inherit;font-weight:800;font-size:22px;width:2.2em;height:1.75em;border:2px solid var(--bahn);border-radius:12px;background:var(--bg);color:var(--bahn);cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
+.vzwahl.gewaehlt{background:var(--bahn);color:#fff}
+@media (max-width:420px){.vzwahl{font-size:18px;width:1.9em}}
 .kopfzeile{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
 .kopfzeile h2{font-size:19px;margin:0}
 .kopfzeile .vers{font-size:14px;color:var(--text2);white-space:nowrap}
@@ -69,8 +73,7 @@ svg text{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:11px;fil
 
 <div id="menue">
   <div class="karte">
-    <p class="regeln"><b>So geht's:</b> Wähle ein Level (1–3 Scheitel verschieben, 4–6 Gleichung aufstellen, 7–9 Parabel durch zwei Punkte), trage die fehlenden Zahlen ein und tippe auf <b>Los!</b>
-    Der Ball fliegt dann genau auf deiner Parabel. Triffst du alle Münzen im ersten Versuch, gibt es ★★★.</p>
+    <p class="regeln" id="regeln"><b>So geht's:</b> Wähle ein Level, trage die fehlenden Zahlen ein und tippe auf <b>Los!</b> Der Ball fliegt dann genau auf deiner Parabel. Triffst du alle Münzen im ersten Versuch, gibt es ★★★.</p>
   </div>
   <div class="karte" id="liste"></div>
 </div>
@@ -100,41 +103,69 @@ svg text{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:11px;fil
 
   // ---------- Level ----------
   // typ 's': Scheitelpunktsform y = a(x−xs)²+ys, fest = Liste fester Werte; typ 'a': allgemeine Form y = ax²+bx+c
-  const L=[
-    {g:'Scheitel verschieben', titel:'Level 1', typ:'s', fest:{a:-1}, m:[[3,4],[2,3],[4,3]],
+  // st = Stufe; typ 'n': Normalparabel y = ±(x−xs)²+ys · 's': Scheitelpunktsform y = a(x−xs)²+ys · 'a': y = ax²+bx+c
+  const STUFEN={
+    1:{name:'Stufe 1 · Normalparabel', ab:null},
+    2:{name:'Stufe 2 · Gestreckt und gestaucht', ab:'2026-12-01T07:00', abText:'ab Di 1.12.'},
+    3:{name:'Stufe 3 · Parabel durch zwei Punkte', ab:'2026-12-04T07:00', abText:'ab Fr 4.12.'}
+  };
+  const ALLE=[
+    {id:'n1', st:1, typ:'n', fest:{}, m:[[2,4],[3,5],[4,4]],
+     auftrag:'Eine Normalparabel: Wähle $+$ oder $-$ vor der Klammer und trage den Scheitelpunkt ein.',
+     tipp:'Die Münzen bilden einen Berg – die Parabel ist nach unten geöffnet, also $-$. Die oberste Münze ist der Scheitelpunkt $S$.'},
+    {id:'n2', st:1, typ:'n', fest:{}, m:[[3,2],[4,1],[5,2]],
+     auftrag:'Jetzt rollt der Ball durch ein Tal.',
+     tipp:'Tal → nach oben geöffnet → $+$. Die tiefste Münze ist der Scheitelpunkt $S$.'},
+    {id:'n3', st:1, typ:'n', fest:{}, m:[[0,7],[1,6],[2,3]],
+     auftrag:'Der Scheitel liegt genau auf der $y$-Achse.',
+     tipp:'$S(0\,|\,7)$: Bei $x_S=0$ steht in der Klammer nur $x$ – trage $0$ ein.'},
+    {id:'n4', st:1, typ:'n', fest:{}, m:[[1,0],[3,0],[4,3]],
+     auftrag:'Diesmal liegt der Scheitel unter der $x$-Achse.',
+     tipp:'$(1\,|\,0)$ und $(3\,|\,0)$ sind gleich hoch – der Scheitel liegt genau dazwischen bei $x=2$. Vom Scheitel 1 zur Seite geht es 1 hoch, also $y_S=-1$. Das Minus bekommst du mit der Taste ±.'},
+    {id:'n5', st:1, typ:'n', fest:{}, m:[[3,7],[4,4],[6,4]],
+     auftrag:'Keine Münze liegt im Scheitel. Findest du ihn trotzdem?',
+     tipp:'$(4\,|\,4)$ und $(6\,|\,4)$ sind gleich hoch, der Scheitel liegt bei $x=5$. Normalparabel: vom Scheitel 1 zur Seite → 1 hoch, also $y_S=3$.'},
+    {id:'n6', st:1, typ:'n', fest:{}, m:[[5,2],[6,5],[9,2]],
+     auftrag:'Der große Normalparabel-Sprung.',
+     tipp:'$(5\,|\,2)$ und $(9\,|\,2)$ liegen symmetrisch → Scheitel bei $x=7$. Von dort 1 zur Seite geht es 1 runter: $(6\,|\,5)$, also $y_S=6$.'},
+    {id:'s1', st:2, typ:'s', fest:{a:-1}, m:[[3,4],[2,3],[4,3]],
      auftrag:'Die Form ist vorgegeben ($a=-1$). Verschiebe die Parabel so, dass der Ball alle Münzen trifft.',
      tipp:'Die oberste Münze ist der Scheitelpunkt $S$. Lies seine Koordinaten ab: $x_S$ und $y_S$.'},
-    {g:'Scheitel verschieben', titel:'Level 2', typ:'s', fest:{a:-0.5}, m:[[5,6],[3,4],[7,4]],
+    {id:'s2', st:2, typ:'s', fest:{a:-0.5}, m:[[5,6],[3,4],[7,4]],
      auftrag:'Jetzt ist die Parabel weiter ($a=-0{,}5$). Wo muss der Scheitel liegen?',
      tipp:'Höchster Punkt = Scheitelpunkt. Die Münzen links und rechts liegen symmetrisch dazu.'},
-    {g:'Scheitel verschieben', titel:'Level 3', typ:'s', fest:{a:-2}, m:[[6,7],[5,5],[7,5]],
+    {id:'s3', st:2, typ:'s', fest:{a:-2}, m:[[6,7],[5,5],[7,5]],
      auftrag:'Eine schmale Parabel ($a=-2$). Bring den Ball ganz nach oben rechts.',
      tipp:'Probe: Vom Scheitel 1 nach rechts geht es bei $a=-2$ genau 2 nach unten.'},
-    {g:'Gleichung aufstellen', titel:'Level 4', typ:'s', fest:{}, m:[[4,6],[2,4],[6,4]],
+    {id:'s4', st:2, typ:'s', fest:{}, m:[[4,6],[2,4],[6,4]],
      auftrag:'Jetzt fehlt auch $a$. Stelle die Gleichung in Scheitelpunktsform auf.',
-     tipp:'$S(4\\,|\\,6)$ einsetzen, dann $P(6\\,|\\,4)$: $4=a\\cdot(6-4)^2+6$, also $-2=4a$.'},
-    {g:'Gleichung aufstellen', titel:'Level 5', typ:'s', fest:{}, m:[[5,7],[1,3],[9,3]],
+     tipp:'$S(4\,|\,6)$ einsetzen, dann $P(6\,|\,4)$: $4=a\cdot(6-4)^2+6$, also $-2=4a$.'},
+    {id:'s5', st:2, typ:'s', fest:{}, m:[[5,7],[1,3],[9,3]],
      auftrag:'Ein weiter Sprung über das ganze Feld.',
-     tipp:'$S(5\\,|\\,7)$ und $P(9\\,|\\,3)$: $3=a\\cdot 4^2+7$.'},
-    {g:'Gleichung aufstellen', titel:'Level 6', typ:'s', fest:{}, m:[[5,1],[3,3],[7,3]],
+     tipp:'$S(5\,|\,7)$ und $P(9\,|\,3)$: $3=a\cdot 4^2+7$.'},
+    {id:'s6', st:2, typ:'s', fest:{}, m:[[5,1],[3,3],[7,3]],
      auftrag:'Achtung, Tal statt Berg: Der Ball rollt durch eine Mulde.',
      tipp:'Die tiefste Münze ist jetzt der Scheitelpunkt – die Parabel ist nach oben geöffnet, also $a>0$.'},
-    {g:'Parabel durch zwei Punkte', titel:'Level 7', typ:'a', fest:{a:-0.5}, m:[[0,2],[4,6]],
+    {id:'z1', st:3, typ:'a', fest:{a:-0.5}, m:[[0,2],[4,6]],
      auftrag:'Allgemeine Form mit $a=-0{,}5$. Bestimme $b$ und $c$ so, dass beide Münzen getroffen werden.',
-     tipp:'Die Münze $(0\\,|\\,2)$ liegt auf der $y$-Achse – dann ist $c$ sofort klar. Danach $(4\\,|\\,6)$ einsetzen.'},
-    {g:'Parabel durch zwei Punkte', titel:'Level 8', typ:'a', fest:{a:-1}, m:[[1,3],[4,6]],
+     tipp:'Die Münze $(0\,|\,2)$ liegt auf der $y$-Achse – dann ist $c$ sofort klar. Danach $(4\,|\,6)$ einsetzen.'},
+    {id:'z2', st:3, typ:'a', fest:{a:-1}, m:[[1,3],[4,6]],
      auftrag:'Allgemeine Form mit $a=-1$. Zwei Münzen, zwei Unbekannte.',
      tipp:'(I) $3=-1+b+c$, (II) $6=-16+4b+c$. Rechne (II) − (I), dann fällt $c$ weg.'},
-    {g:'Parabel durch zwei Punkte', titel:'Level 9', typ:'a', fest:{a:0.5}, m:[[2,1],[6,5]],
+    {id:'z3', st:3, typ:'a', fest:{a:0.5}, m:[[2,1],[6,5]],
      auftrag:'Allgemeine Form mit $a=0{,}5$ – diesmal ein Tal.',
      tipp:'(I) $1=2+2b+c$, (II) $5=18+6b+c$. Rechne (II) − (I).'}
   ];
+  const STUFE=(()=>{try{const v=+new URLSearchParams(location.search).get('stufe'); return STUFEN[v]?v:0;}catch(e){return 0;}})();
+  const L=ALLE.filter(l=>!STUFE||l.st===STUFE);
+  L.forEach(l=>{ l.g=STUFEN[l.st].name; l.titel='Level '+(ALLE.filter(k=>k.st===l.st).indexOf(l)+1); });
+  const stufeOffen=st=>{const ab=STUFEN[st].ab; return !ab||new Date()>=new Date(ab);};
   const XMIN=-1, XMAX=10, YMIN=-1, YMAX=8, U=30, PAD=14;
   const W=(XMAX-XMIN)*U+2*PAD, H=(YMAX-YMIN)*U+2*PAD;
   const X=x=>PAD+(x-XMIN)*U, Y=y=>PAD+(YMAX-y)*U;
 
   // ---------- Fortschritt ----------
-  const KEY='m10-parabel-sprung';
+  const KEY='m10-parabel-sprung-2';
   let sterne={};
   try{ sterne=JSON.parse(localStorage.getItem(KEY)||'{}')||{}; }catch(e){ sterne={}; }
   const speichern=()=>{try{localStorage.setItem(KEY,JSON.stringify(sterne))}catch(e){}};
@@ -145,9 +176,11 @@ svg text{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:11px;fil
   function liste(){
     let h='', grp='';
     L.forEach((l,i)=>{
-      if(l.g!==grp){ if(grp) h+='</div>'; grp=l.g; h+=`<div class="gruppe">${grp}</div><div class="levelwahl">`; }
-      const s=sterne[i]||0, offen=true;
-      h+=`<button data-i="${i}" class="${offen?'':'zu'}" ${offen?'':'aria-disabled="true"'}><b>${i+1}</b><span class="st">${'★'.repeat(s)}${'☆'.repeat(3-s)}</span><small>${s?'geschafft':'offen'}</small></button>`;
+      const offen=stufeOffen(l.st);
+      if(l.g!==grp){ if(grp) h+='</div>'; grp=l.g;
+        h+=`<div class="gruppe">${grp}${offen?'':` <span class="ab">· ${STUFEN[l.st].abText}</span>`}</div><div class="levelwahl">`; }
+      const s=sterne[l.id]||0;
+      h+=`<button data-i="${i}" class="${offen?'':'zu'}" ${offen?'':'aria-disabled="true"'}><b>${l.titel.replace('Level ','')}</b><span class="st">${'★'.repeat(s)}${'☆'.repeat(3-s)}</span><small>${offen?(s?'geschafft':'offen'):'noch gesperrt'}</small></button>`;
     });
     $('liste').innerHTML=h+'</div>';
     $('liste').querySelectorAll('button').forEach(b=>b.onclick=()=>{ if(!b.classList.contains('zu')) starte(+b.dataset.i); });
@@ -184,12 +217,14 @@ svg text{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:11px;fil
     const inp=(n,lab)=> n in fx ? `<span class="lab"><input class="fest" id="i_${n}" value="${fmt(fx[n])}" disabled><small>${tex(lab)}</small></span>`
                                  : `<span class="lab"><input id="i_${n}" inputmode="decimal" autocomplete="off" placeholder="?" aria-label="${lab}"><small>${tex(lab)}</small></span>`;
     let h='';
-    if(l.typ==='s') h=`${tex('y=')} ${inp('a','a')} ${tex('\\cdot\\,(x\\;-')} ${inp('d','x_S')} ${tex(')^2\\;+')} ${inp('e','y_S')}`;
+    if(l.typ==='n') h=`${tex('y=')} <span class="lab"><button class="vzwahl" id="i_vz" type="button" aria-label="Vorzeichen vor der Klammer">?</button><small>+ oder −</small></span> ${tex('(x\\;-')} ${inp('d','x_S')} ${tex(')^2\\;+')} ${inp('e','y_S')}`;
+    else if(l.typ==='s') h=`${tex('y=')} ${inp('a','a')} ${tex('\\cdot\\,(x\\;-')} ${inp('d','x_S')} ${tex(')^2\\;+')} ${inp('e','y_S')}`;
     else h=`${tex('y=')} ${inp('a','a')} ${tex('x^2\\;+')} ${inp('b','b')} ${tex('x\\;+')} ${inp('c','c')}`;
     $('gleichung').innerHTML=h;
     $('gleichung').querySelectorAll('input:not(.fest)').forEach(e=>{e.addEventListener('keydown',ev=>{if(ev.key==='Enter') los();});
       e.addEventListener('focus',()=>{letztes=e;});});
     letztes=null;
+    const vz=$('i_vz'); if(vz) vz.onclick=()=>{ vz.textContent = vz.textContent==='+' ? '−' : '+'; vz.classList.add('gewaehlt'); };
   }
 
   function starte(i){
@@ -206,16 +241,18 @@ svg text{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:11px;fil
 
   function werte(){
     const l=L[akt], v={};
-    for(const n of (l.typ==='s'?['a','d','e']:['a','b','c'])){ v[n]= n in l.fest ? l.fest[n] : zahl($('i_'+n).value); if(!isFinite(v[n])) return null; }
+    if(l.typ==='n'){ const z=$('i_vz').textContent; if(z==='?') return 'vz'; v.a = z==='+'?1:-1; }
+    for(const n of (l.typ==='n'?['d','e']:l.typ==='s'?['a','d','e']:['a','b','c'])){ v[n]= n in l.fest ? l.fest[n] : zahl($('i_'+n).value); if(!isFinite(v[n])) return null; }
     return v;
   }
 
   function los(){
     if(laeuft) return;
     const l=L[akt], v=werte();
+    if(v==='vz'){ $('rueck').className='rueck no'; $('rueck').innerHTML='<b>Plus oder Minus?</b>Tippe auf das Feld vor der Klammer: $+$ heißt nach oben geöffnet, $-$ nach unten.'.replace(/\$([^$]+)\$/g,(m,t)=>tex(t)); return; }
     if(!v){ $('rueck').className='rueck no'; $('rueck').innerHTML='<b>Da fehlt noch etwas.</b>Trage in jedes Feld eine Zahl ein (Komma oder Punkt).'; return; }
     if(v.a===0){ $('rueck').className='rueck no'; $('rueck').innerHTML='<b>Mit a = 0 gibt es keine Parabel.</b>Dann wäre es eine Gerade.'; return; }
-    const fn = l.typ==='s' ? (x=>v.a*(x-v.d)**2+v.e) : (x=>v.a*x*x+v.b*x+v.c);
+    const fn = l.typ!=='a' ? (x=>v.a*(x-v.d)**2+v.e) : (x=>v.a*x*x+v.b*x+v.c);
     versuche++; $('vers').textContent=`Versuch ${versuche}`;
     laeuft=true; $('btnLos').disabled=true; $('rueck').className='rueck';
     const t0=performance.now(), dauer=1900;
@@ -230,7 +267,7 @@ svg text{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:11px;fil
   function gleichungTex(v){
     const l=L[akt], z=n=>fmt(n).replace('−','-').replace(',','{,}');
     const k=a=>a===1?'':a===-1?'-':z(a)+'\\cdot ';
-    if(l.typ==='s'){ const d=v.d===0?'x':(v.d>0?`(x-${z(v.d)})`:`(x+${z(-v.d)})`); const e=v.e===0?'':(v.e>0?`+${z(v.e)}`:`-${z(-v.e)}`);
+    if(l.typ!=='a'){ const d=v.d===0?'x':(v.d>0?`(x-${z(v.d)})`:`(x+${z(-v.d)})`); const e=v.e===0?'':(v.e>0?`+${z(v.e)}`:`-${z(-v.e)}`);
       return `y=${k(v.a)}${d}^2${e}`; }
     const b=v.b===0?'':(v.b>0?`+${v.b===1?'':z(v.b)}x`:`-${v.b===-1?'':z(-v.b)}x`), c=v.c===0?'':(v.c>0?`+${z(v.c)}`:`-${z(-v.c)}`);
     return `y=${v.a===1?'':v.a===-1?'-':z(v.a)}x^2${b}${c}`;
@@ -243,11 +280,11 @@ svg text{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:11px;fil
     const gl=tex(gleichungTex(v));
     if(!fehl.length){
       const s=versuche===1?3:versuche<=3?2:1;
-      sterne[akt]=Math.max(sterne[akt]||0,s); speichern();
+      sterne[l.id]=Math.max(sterne[l.id]||0,s); speichern();
       $('rueck').className='rueck ok';
       $('rueck').innerHTML=`<b>Alle Münzen! ${'★'.repeat(s)}${'☆'.repeat(3-s)}</b>${gl}`;
-      $('btnWeiter').style.display= akt<L.length-1 ? 'block' : 'none';
-      if(akt===L.length-1) $('rueck').innerHTML+='<br>Du hast alle Level geschafft – stark!';
+      const nx=L[akt+1]; $('btnWeiter').style.display= nx&&stufeOffen(nx.st) ? 'block' : 'none';
+      if(!L[akt+1]||L[akt+1].st!==l.st) $('rueck').innerHTML+=`<br>${STUFEN[l.st].name.split(' · ')[0]} geschafft – stark!`;
     } else {
       const m=fehl[0], y=fn(m[0]);
       $('rueck').className='rueck no';
@@ -269,6 +306,8 @@ svg text{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:11px;fil
   $('btnTipp').onclick=()=>$('tipp').classList.toggle('auf');
   $('btnWeiter').onclick=()=>starte(akt+1);
   $('btnMenue').onclick=()=>{ $('spiel').hidden=true; $('menue').hidden=false; liste(); };
+  if(STUFE){ $('regeln').innerHTML='<b>'+STUFEN[STUFE].name+'.</b> '+$('regeln').innerHTML.replace('<b>So geht\'s:</b> ','');
+    if(STUFE===1) $('regeln').innerHTML+=' Tippe auf das Feld vor der Klammer, um $+$ oder $-$ zu wählen.'.replace(/\$([^$]+)\$/g,(m,t)=>tex(t)); }
   liste();
 })();
 </script>
