@@ -33,14 +33,14 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .kopf p{margin:0;color:var(--text2);max-width:38em}
 
 /* Stationen */
-.stationen{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.stationen{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:10px}
 .st{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px 9px;border-radius:16px;background:var(--karte);
   border:2px solid var(--linie);min-height:44px;font-weight:800;font-size:14px;line-height:1.15;text-align:center}
 .st .nr{width:26px;height:26px;border-radius:50%;background:var(--linie);color:var(--text2);display:grid;place-items:center;font-size:14px}
 .st small{font-weight:600;font-size:12px;color:var(--text2)}
 .st[aria-pressed="true"]{border-color:var(--magenta);background:var(--magenta-hell)}
 .st[aria-pressed="true"] .nr{background:var(--magenta);color:#fff}
-@media (max-width:480px){.st{font-size:12.5px}.st small{display:none}}
+@media (max-width:480px){.stationen{gap:5px}.st{font-size:11.5px;padding:8px 2px 7px;border-radius:13px}.st small{display:none}}
 
 /* Bühne */
 .buehne{position:relative;border-radius:var(--r) var(--r) 0 0;overflow:hidden;height:clamp(300px,52vw,430px);background:#CDEBFF;
@@ -116,7 +116,7 @@ details[open] summary{color:var(--akzent)}
 <header class="kopf">
   <div class="ober" id="ober">Physik 7a · Wechselwirkungsprinzip</div>
   <h1>Wechselwirkungs-Labor</h1>
-  <p>Wer schubst hier eigentlich wen? Probiere die vier Stationen aus, schalte die Kraftpfeile ein und vergleiche: Was passiert mit <b>beiden</b> Körpern?</p>
+  <p>Wer schubst hier eigentlich wen? Probiere die fünf Stationen aus, schalte die Kraftpfeile ein und vergleiche: Was passiert mit <b>beiden</b> Körpern?</p>
 </header>
 
 <div class="stationen" id="stationen" role="group" aria-label="Station wählen"></div>
@@ -135,7 +135,7 @@ details[open] summary{color:var(--akzent)}
   <button id="bPfeil" class="an" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12H3M6 9l-3 3 3 3"/><path d="M14 12h7M18 9l3 3-3 3"/></svg>Kraftpfeile</button>
   <button id="bLupe" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>Zeitlupe</button>
 </div>
-<p class="tasten">Am PC: Leertaste = Start · N = neu · 1–4 = Station wechseln</p>
+<p class="tasten">Am PC: Leertaste = Start · N = neu · 1–5 = Station wechseln</p>
 
 <section class="karte auftrag" id="auftrag"></section>
 
@@ -164,7 +164,7 @@ details[open] summary{color:var(--akzent)}
 
 <section class="karte">
   <h2>So rechnet die Simulation</h2>
-  <p class="hinweis">Beim Abstoßen wirken beide Kräfte gleich lang (0,3 s; beim Auto 0,2 s). Die Kraftpfeile sind maßstäblich – in jeder Station gilt derselbe Maßstab für beide Pfeile. Das Skateboard rollt mit sehr wenig Reibung aus, das Boot wird vom Wasser langsam abgebremst, Bürostühle und Brett rollen fast ohne Reibung. Ole und Lena wiegen 40 bzw. 50 kg, Anna und Ben kannst du einstellen. Wie schnell sich ein Körper danach bewegt, hängt von seiner Masse ab – das schauen wir uns bei der Trägheit noch genauer an.</p>
+  <p class="hinweis">Beim Abstoßen wirken beide Kräfte gleich lang (0,3 s; beim Auto 0,2 s). Die Kraftpfeile sind maßstäblich – in jeder Station gilt derselbe Maßstab für beide Pfeile. Das Skateboard rollt mit sehr wenig Reibung aus, das Boot wird vom Wasser langsam abgebremst, Bürostühle und Brett rollen fast ohne Reibung. Ole und Lena wiegen 40 bzw. 50 kg, Anna und Ben kannst du einstellen. Bei den Magnetwagen wird die Anziehung umso stärker, je näher sich Magnet und Eisen kommen; die Bewegung läuft dort langsamer ab als in echt (sonst wäre sie nach einer Drittelsekunde vorbei). Wie schnell sich ein Körper danach bewegt, hängt von seiner Masse ab – das schauen wir uns bei der Trägheit noch genauer an.</p>
 </section>
 </div>
 
@@ -257,6 +257,24 @@ var STATIONEN = [
        'Genauso: Die Reifen drücken die Straße nach hinten, die Straße drückt das Auto nach vorne. Die Straße ist mit der riesigen Erde verbunden – deshalb sieht man nicht, dass auch sie geschoben wird.'],
       ['Warum kommt das Auto auf Glatteis kaum vom Fleck?',
        'Auf Eis rutschen die Reifen durch. Sie können kaum auf die Straße drücken – also drückt auch die Straße kaum auf das Auto zurück.']
+    ] },
+  { id:'magnet', name:'Magnetwagen', kurz:'Laborwagen-Duell', knopf:'Loslassen!',
+    titel:'Wagen A trägt einen Magneten, Wagen B ein Eisenstück',
+    optionen:[
+      { id:'last', label:'Wagen B trägt', werte:[ { id:'eisen', t:'nur Eisen', s:'B: 600 g', m:0.6 }, { id:'extra', t:'Eisen + Massestück', s:'B: 1,2 kg', m:1.2 } ], std:'eisen' },
+      { id:'halt', label:'Wagen A', werte:[ { id:'frei', t:'rollt frei', s:'A: 600 g' }, { id:'fest', t:'festgehalten', s:'mit der Hand', fest:true } ], std:'frei' } ],
+    auftrag:['Lass beide Wagen gleichzeitig los (Wagen B nur mit Eisen). Beobachte beide Wagen und die Kraftpfeile.',
+             'Lege das Massestück auf Wagen B und lass noch einmal los. Wo treffen sich die Wagen jetzt?',
+             'Halte Wagen A mit der Hand fest. Was passiert?'],
+    fragen:[
+      ['Der Magnet zieht das Eisen an. Warum rollt auch der Wagen mit dem Magneten los?',
+       'Das Eisen zieht genauso stark am Magneten wie der Magnet am Eisen. Die beiden Kräfte sind gleich groß, zeigen in entgegengesetzte Richtungen und wirken auf verschiedene Wagen – deshalb rollen beide Wagen aufeinander zu.'],
+      ['Warum werden die Kraftpfeile immer länger?',
+       'Je näher sich Magnet und Eisen kommen, desto stärker ziehen sie sich an. Aber in jedem Augenblick sind beide Kräfte gleich groß – die beiden Pfeile wachsen gemeinsam.'],
+      ['Mit Massestück: Warum treffen sich die Wagen nicht mehr in der Mitte?',
+       'Auf beide Wagen wirkt dieselbe Kraft. Wagen B ist jetzt doppelt so schwer und lässt sich schwerer in Bewegung setzen: Er rollt nur halb so weit wie Wagen A.'],
+      ['Wagen A wird festgehalten. Wirkt trotzdem eine Kraft auf ihn?',
+       'Ja! Das Eisen zieht weiterhin am Magneten – deine Hand spürt den Zug und hält dagegen. Deshalb bewegt sich nur Wagen B.']
     ] }
 ];
 var ST = {}; STATIONEN.forEach(function(s){ ST[s.id] = s; });
@@ -320,13 +338,14 @@ window.addEventListener('keydown', function(e){
   if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
   if (e.code === 'Space'){ e.preventDefault(); start(); }
   else if (e.key === 'n' || e.key === 'N') neu();
-  else if (/^[1-4]$/.test(e.key)) waehleStation(STATIONEN[+e.key - 1].id);
+  else if (/^[1-5]$/.test(e.key)) waehleStation(STATIONEN[+e.key - 1].id);
 });
 var wertEl = document.getElementById('wert');
 function zeige(html){ wertEl.innerHTML = html; wertEl.classList.add('an'); }
-function kraefte(f, t1, t2){
-  document.getElementById('f1Wert').textContent = f == null ? '–' : N(f);
-  document.getElementById('f2Wert').textContent = f == null ? '–' : N(f);
+function kraefte(f, t1, t2, fmt){
+  var tx = f == null ? '–' : (fmt || N)(f);
+  document.getElementById('f1Wert').textContent = tx;
+  document.getElementById('f2Wert').textContent = tx;
   document.getElementById('f1Text').textContent = t1; document.getElementById('f2Text').textContent = t2;
 }
 function ergebnis(t){ document.getElementById('ergebnis').textContent = t; }
@@ -356,6 +375,9 @@ function neu(){
   } else if (s === 'seil'){
     sim.mA = wert('seil', 'anna').m; sim.mB = wert('seil', 'ben').m; sim.wer = wert('seil', 'wer');
     sim.xA = -2.0; sim.xB = 2.0; sim.vA = 0; sim.vB = 0;
+  } else if (s === 'magnet'){
+    sim.mA = 0.6; sim.mB = wert('magnet', 'last').m; sim.festA = !!wert('magnet', 'halt').fest; sim.lastB = wert('magnet', 'last');
+    sim.xA = -0.17; sim.xB = 0.17; sim.vA = 0; sim.vB = 0; sim.F = fMag(0.10);
   } else {
     var br = wert('auto', 'brett');
     sim.br = br; sim.mC = 0.5; sim.xBrett = 0; sim.xRel = -0.35; sim.vC = 0; sim.vBr = 0;
@@ -364,6 +386,11 @@ function neu(){
   kraefte(null, 'Starte den Versuch.', 'Starte den Versuch.'); ergebnis('');
   bLos.disabled = false;
 }
+/* Magnetwagen: Anziehung wird mit kleinerem Abstand stärker (0,5 N bei 10 cm, gut 9 N kurz vor der Berührung) */
+var HALB = 0.12;                                   // halbe Wagenlänge in m
+function fMag(d){ d = Math.max(0, d); return 0.0085 / ((d + 0.03) * (d + 0.03)); }
+function spalt(){ return (sim.xB - HALB) - (sim.xA + HALB); }
+function N1(f){ return z(f, 1) + ' N'; }
 function start(){
   if (!sim || sim.phase !== 'bereit'){ neu(); }
   var s = station.id; sim.phase = 'stoss'; sim.t = 0; bLos.disabled = true;
@@ -389,6 +416,9 @@ function start(){
     var spiel = 4.0 - 1.3;
     sim.wegA = spiel * sim.mB / (sim.mA + sim.mB); sim.wegB = spiel * sim.mA / (sim.mA + sim.mB);
     kraefte(sim.F, 'Kraft auf Anna (vom Seil, also von Ben)', 'Kraft auf Ben (vom Seil, also von Anna)');
+  } else if (s === 'magnet'){
+    sim.F = fMag(spalt()); sim.F0 = sim.F;
+    kraefte(sim.F, 'Kraft vom Magneten auf das Eisen (Wagen B)', 'Kraft vom Eisen auf den Magneten (Wagen A)', N1);
   } else {
     var br = sim.br, u2 = 0.6, mC = sim.mC;
     sim.vCZiel = br.fest ? u2 : u2 * br.m / (mC + br.m);
@@ -402,7 +432,7 @@ function start(){
 /* ---------- Physik: Schritt ---------- */
 function schritt(dt){
   if (!sim || sim.phase === 'bereit' || sim.phase === 'fertig') return;
-  if (standbild > 0){ standbild -= dt; return; }
+  if (standbild > 0){ standbild -= (sim.station === 'magnet' ? dt / 0.25 : dt); return; }
   sim.t += dt;
   var s = sim.station;
   if (s === 'wurf'){
@@ -451,6 +481,17 @@ function schritt(dt){
       sim.xA -= ueber * sim.mB / summe; sim.xB += ueber * sim.mA / summe;
       sim.vA = 0; sim.vB = 0; fertigSeil();
     }
+  } else if (s === 'magnet'){
+    var d = spalt(); sim.F = fMag(d);
+    var aA = sim.festA ? 0 : sim.F / sim.mA, aB2 = sim.F / sim.mB;
+    sim.vA += aA * dt; sim.vB -= aB2 * dt; sim.xA += sim.vA * dt; sim.xB += sim.vB * dt;
+    if (!sim.kAnz || Math.abs(sim.kAnz - sim.F) > 0.05){ sim.kAnz = sim.F; kraefte(sim.F, 'Kraft vom Magneten auf das Eisen (Wagen B)', 'Kraft vom Eisen auf den Magneten (Wagen A)', N1); }
+    pruefeStandbild(d <= 0.02 ? 1 : 0);
+    if (spalt() <= 0){
+      var ueb = -spalt(), sum = sim.festA ? sim.mB : sim.mA + sim.mB;
+      if (sim.festA) sim.xB += ueb; else { sim.xA -= ueb * sim.mB / sum; sim.xB += ueb * sim.mA / sum; }
+      sim.vA = 0; sim.vB = 0; fertigMagnet();
+    }
   } else {
     if (sim.phase === 'stoss'){
       var f3 = Math.min(1, sim.t / sim.stossDauer);
@@ -494,6 +535,13 @@ function fertigAuto(){
   zeige(br.fest ? 'Brett bleibt stehen' : 'Brett rollt zurück'); ergebnis(txt + '.');
   eintragen(['4 Spielzeugauto', br.t + (br.s ? ' (' + br.s + ')' : ''), z(sim.F, 1) + ' N', txt]);
 }
+function fertigMagnet(){
+  fertig(); sim.F = fMag(0); kraefte(sim.F, 'Kraft vom Magneten auf das Eisen (Wagen B)', 'Kraft vom Eisen auf den Magneten (Wagen A)', N1);
+  var wA = Math.abs(sim.xA + 0.17), wB = Math.abs(sim.xB - 0.17);
+  var txt = sim.festA ? 'Wagen A wird festgehalten, Wagen B rollt ' + weg(wB) : 'Wagen A rollt ' + weg(wA) + ', Wagen B rollt ' + weg(wB);
+  zeige('Klack – die Wagen hängen zusammen'); ergebnis(txt + '. Beim Start ziehen sich beide mit ' + N1(sim.F0) + ' an, kurz vor dem Zusammenstoß mit gut ' + z(Math.floor(sim.F), 0) + ' N.');
+  eintragen(['5 Magnetwagen', 'B ' + sim.lastB.t + ' (' + sim.lastB.s.replace('B: ', '') + ')' + (sim.festA ? ', A festgehalten' : ''), N1(sim.F0) + ' → ' + z(Math.floor(sim.F), 0) + ' N', txt]);
+}
 
 /* ---------- Zeichnen ---------- */
 var cv = document.getElementById('cv'), ctx = cv.getContext('2d'), buehne = document.getElementById('buehne');
@@ -504,8 +552,8 @@ function groesse(){
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
 }
 window.addEventListener('resize', groesse);
-var ANSICHT = { wurf:[-3.6, 5.6, 2.6, 0], boot:[-5.2, 3.2, 3.0, -0.9], seil:[-3.0, 3.0, 2.1, 0], auto:[-1.15, 0.95, 0.42, 0] };
-var ANSICHT_HANDY = { wurf:[-2.0, 2.6, 2.4, 0], boot:[-3.4, 2.4, 3.0, -0.9], seil:[-2.7, 2.7, 2.1, 0], auto:[-1.1, 0.8, 0.42, 0] };
+var ANSICHT = { wurf:[-3.6, 5.6, 2.6, 0], boot:[-5.2, 3.2, 3.0, -0.9], seil:[-3.0, 3.0, 2.1, 0], auto:[-1.15, 0.95, 0.42, 0], magnet:[-0.46, 0.46, 0.36, 0] };
+var ANSICHT_HANDY = { wurf:[-2.0, 2.6, 2.4, 0], boot:[-3.4, 2.4, 3.0, -0.9], seil:[-2.7, 2.7, 2.1, 0], auto:[-1.1, 0.8, 0.42, 0], magnet:[-0.4, 0.4, 0.36, 0] };
 function kamera(){
   var a = (W < 560 ? ANSICHT_HANDY : ANSICHT)[station.id], nutzH = H - BODEN - 46;
   cam.s = Math.min(W / (a[1] - a[0]), nutzH / a[2]); cam.cx = (a[0] + a[1]) / 2; cam.y0 = a[3];
@@ -769,13 +817,66 @@ function zeichneAuto(){
   }
 }
 
+function wagen(x, farbe, name){
+  var x0 = sx(x - HALB), w = 2 * HALB * cam.s, top = sy(0.095), h = 0.06 * cam.s;
+  rr(x0, top, w, h, 6, farbe);
+  ctx.fillStyle = '#1F2937';
+  [-0.08, 0.08].forEach(function(o){ ctx.beginPath(); ctx.arc(sx(x + o), sy(0.02), 0.02 * cam.s, 0, 7); ctx.fill();
+    ctx.fillStyle = '#9CA3AF'; ctx.beginPath(); ctx.arc(sx(x + o), sy(0.02), 0.007 * cam.s, 0, 7); ctx.fill(); ctx.fillStyle = '#1F2937'; });
+  ctx.fillStyle = '#fff'; ctx.font = '800 ' + Math.round(Math.max(11, Math.min(15, h * 0.42))) + 'px "Plus Jakarta Sans",system-ui,sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(name, sx(x) + (name === 'Wagen A' ? -0.03 : 0.03) * cam.s, top + h / 2); ctx.textAlign = 'left';
+}
+function zeichneMagnet(){
+  hintergrund(true);
+  var gB = H - BODEN;
+  fussboden('#C9B79C', '#A8957A');
+  ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.font = '700 12px system-ui'; ctx.textAlign = 'center';
+  for (var c = -30; c <= 30; c += 10){ ctx.fillRect(sx(c / 100) - 1, gB + 5, 2, 10); ctx.fillText(z(c, 0) + ' cm', sx(c / 100), gB + 30); }
+  ctx.textAlign = 'left';
+  // Startmarken
+  ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.5;
+  [-0.17, 0.17].forEach(function(x){ ctx.beginPath(); ctx.moveTo(sx(x), gB); ctx.lineTo(sx(x), sy(0.3)); ctx.stroke(); });
+  ctx.setLineDash([]);
+  var xA = sim.xA, xB = sim.xB;
+  // Hand hält Wagen A fest
+  if (sim.festA){
+    rr(sx(xA - HALB) - 0.09 * cam.s, sy(0.085), 0.1 * cam.s, 0.045 * cam.s, 10, '#F2C9A0', '#C99A6E');
+    rr(sx(xA - HALB) - 0.3 * cam.s, sy(0.08), 0.22 * cam.s, 0.035 * cam.s, 8, '#7A9CC6');
+    schild('Hand', sx(xA - HALB) - 0.12 * cam.s, sy(0.13), 'rgba(10,14,24,.6)');
+  }
+  wagen(xA, '#5B86C9', 'Wagen A'); wagen(xB, '#D9577F', 'Wagen B');
+  // Magnet auf Wagen A (N zeigt zu Wagen B)
+  var mx1 = xA + HALB, mx0 = mx1 - 0.1, my = 0.095, mh = 0.035;
+  ctx.fillStyle = '#2F5FB3'; ctx.fillRect(sx(mx0), sy(my + mh), 0.05 * cam.s, mh * cam.s);
+  ctx.fillStyle = '#E11D48'; ctx.fillRect(sx(mx0 + 0.05), sy(my + mh), 0.05 * cam.s, mh * cam.s);
+  ctx.fillStyle = '#fff'; ctx.font = '800 ' + Math.round(Math.max(10, Math.min(14, mh * cam.s * 0.75))) + 'px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('S', sx(mx0 + 0.025), sy(my + mh / 2)); ctx.fillText('N', sx(mx0 + 0.075), sy(my + mh / 2));
+  // Eisen auf Wagen B
+  var ex0 = xB - HALB;
+  rr(sx(ex0), sy(my + 0.04), 0.06 * cam.s, 0.04 * cam.s, 3, '#5F6B78');
+  if (sim.lastB.m > 1){ rr(sx(xB + 0.015), sy(my + 0.05), 0.07 * cam.s, 0.05 * cam.s, 4, '#B7791F');
+    ctx.fillStyle = '#fff'; ctx.font = '800 ' + Math.round(Math.max(9, Math.min(13, 0.05 * cam.s * 0.5))) + 'px system-ui'; ctx.fillText('600 g', sx(xB + 0.05), sy(my + 0.025)); }
+  ctx.textAlign = 'left';
+  if (spalt() > (W < 560 ? 0.07 : 0.035)){ schild('Magnet', sx(mx0 + 0.05), sy(0.165), 'rgba(10,14,24,.6)'); schild('Eisen', sx(ex0 + 0.03), sy(0.165), 'rgba(10,14,24,.6)'); }
+  if (zeigePfeile()){
+    var Lp = pfeilLaenge(sim.F, 6);
+    pfeil(xA, 0.29, 1, Lp, BLAU, kurz('auf Wagen A ', 'A ') + N1(sim.F));
+    pfeil(xB, 0.235, -1, Lp, ROT, kurz('auf Wagen B ', 'B ') + N1(sim.F), true);
+  }
+  if (sim.phase === 'fertig'){
+    ctx.setLineDash([6, 5]); ctx.lineWidth = 2.5;
+    if (!sim.festA){ ctx.strokeStyle = BLAU; ctx.beginPath(); ctx.moveTo(sx(-0.17), gB - 8); ctx.lineTo(sx(xA), gB - 8); ctx.stroke(); }
+    ctx.strokeStyle = ROT; ctx.beginPath(); ctx.moveTo(sx(0.17), gB - 8); ctx.lineTo(sx(xB), gB - 8); ctx.stroke(); ctx.setLineDash([]);
+  }
+}
+
 function zeichne(){
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.clearRect(0, 0, W, H);
   if (!sim) return;
   kamera();
   var s = sim.station;
-  if (s === 'wurf') zeichneWurf(); else if (s === 'boot') zeichneBoot(); else if (s === 'seil') zeichneSeil(); else zeichneAuto();
+  if (s === 'wurf') zeichneWurf(); else if (s === 'boot') zeichneBoot(); else if (s === 'seil') zeichneSeil(); else if (s === 'magnet') zeichneMagnet(); else zeichneAuto();
   if (standbild > 0){ schild(kurz('Standbild: Beide Kräfte wirken gleichzeitig', 'Standbild: beide Kräfte gleichzeitig'), W / 2, 62, '#7A2E8E'); }
 }
 
@@ -783,7 +884,7 @@ function zeichne(){
 var letzte = performance.now();
 function loop(jetzt){
   var dtReal = Math.min(0.05, (jetzt - letzte) / 1000); letzte = jetzt;
-  var dt = dtReal * (lupe ? 0.2 : 1), n = 4;
+  var dt = dtReal * (lupe ? 0.2 : 1) * (sim && sim.station === 'magnet' ? 0.25 : 1), n = 4;
   for (var i = 0; i < n; i++) schritt(dt / n);
   zeichne();
   requestAnimationFrame(loop);
