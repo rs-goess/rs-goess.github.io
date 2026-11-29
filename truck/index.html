@@ -98,16 +98,13 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .auftrag ol{margin:4px 0 0;padding-left:22px}
 .auftrag li{margin:3px 0}
 .versteckt{display:none}
-.optionen{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
-@media (max-width:560px){.optionen{grid-template-columns:1fr}}
-.opt{display:flex;align-items:center;gap:10px;text-align:left;min-height:56px;border-radius:16px;border:2px solid var(--linie);padding:8px 12px;font-weight:700;background:var(--bg)}
-.opt .bu{flex:none;width:30px;height:30px;border-radius:50%;background:var(--linie);color:var(--text2);display:grid;place-items:center;font-weight:800}
-.opt[aria-pressed="true"]{border-color:var(--orange);background:var(--orange-hell)}
-.opt[aria-pressed="true"] .bu{background:var(--orange);color:#fff}
-.opt[disabled]{cursor:default}
 .breit{width:100%;min-height:52px;border-radius:16px;background:linear-gradient(135deg,#F59E0B,#E8740C);color:#fff;font-weight:800;font-size:17px}
 .breit[disabled]{opacity:.45;cursor:default}
+.codezeile{display:flex;gap:8px;margin-top:10px}
+.codezeile input{flex:1;min-width:0;min-height:52px;border-radius:16px;border:2px solid var(--linie);background:var(--bg);color:var(--text);font:inherit;font-weight:800;font-size:18px;padding:0 14px;letter-spacing:.08em;text-transform:uppercase}
+.codezeile .breit{width:auto;padding:0 20px}
 .meldung{border-radius:14px;padding:10px 12px;background:var(--gruen-hell);color:var(--gruen);font-weight:700;margin-top:10px}
+.meldung.falsch{background:#FDE8E8;color:#B42318}
 .merk{border:2px solid var(--orange);background:var(--orange-hell);border-radius:16px;padding:12px 14px;margin-top:10px}
 .merk ol{margin:0 0 8px;padding-left:22px}
 .merk li{margin:4px 0}
@@ -159,12 +156,11 @@ details[open] summary{color:var(--akzent)}
 
 <section class="karte auftrag" id="auftrag"></section>
 
-<section class="karte versteckt" id="vermutung">
-  <h2>Deine Vermutung</h2>
-  <h3>Der Truck kracht mit voller Fahrt gegen den Felsen. Was müsste mit den Eiskugeln auf der Ladefläche in echt passieren?</h3>
-  <div class="optionen" id="optionen"></div>
-  <button class="breit" id="bVermutung" disabled>Vermutung abgeben</button>
-  <div id="vermutungMeldung"></div>
+<section class="karte versteckt" id="freigabe">
+  <h2>Stufe 3 freischalten</h2>
+  <h3>Stufe 3 „Echte Physik“ wird im Unterricht freigegeben. Gib das Codewort ein, das dir deine Lehrkraft zeigt.</h3>
+  <div class="codezeile"><input id="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Codewort" aria-label="Codewort"><button class="breit" id="bCode">Freischalten</button></div>
+  <div id="freigabeMeldung"></div>
 </section>
 
 <section class="karte versteckt" id="aufloesung"></section>
@@ -207,7 +203,8 @@ document.getElementById('zurueck').href = KLASSEN[k].link;
 document.getElementById('zurueckText').textContent = KLASSEN[k].name;
 document.getElementById('ober').textContent = KLASSEN[k].name + ' · Spielphysik';
 var SPEICHER = 'truck-' + k;
-var stand = { crash:false, vermutung:null, real:false, mess:{}, best:{} };
+var stand = { crash:false, frei:false, vermutung:null, real:false, mess:{}, best:{} };
+var CODEWORT = 'KUGEL';
 try { var gs = JSON.parse(localStorage.getItem(SPEICHER) || 'null'); if (gs && typeof gs === 'object') for (var key in stand) if (gs[key] != null) stand[key] = gs[key]; } catch(e){}
 function speichern(){ try { localStorage.setItem(SPEICHER, JSON.stringify(stand)); } catch(e){} }
 function $(id){ return document.getElementById(id); }
@@ -221,16 +218,11 @@ var TEMPI = [30, 50, 80];
 var STUFEN = [ {nr:1, name:'Von der Seite', klein:'2 Spuren', ansicht:'seite', echt:false},
                {nr:2, name:'Von oben', klein:'3 Spuren', ansicht:'oben', echt:false},
                {nr:3, name:'Echte Physik', klein:'mit Trägheit', ansicht:'seite', echt:true} ];
-var OPTIONEN = [ {id:'a', t:'Sie bleiben auf der Ladefläche liegen – so wie im Spiel.'},
-                 {id:'b', t:'Sie bewegen sich nach vorne weiter und fliegen vom Truck.'},
-                 {id:'c', t:'Sie fliegen nach hinten vom Truck herunter.'},
-                 {id:'d', t:'Sie springen gerade nach oben und landen wieder auf der Ladefläche.'} ];
-
 var stufe = STUFEN[0], ansicht = 'seite', tempo = 50, pfeile = false, lupe = false;
 var cv = $('cv'), cx = cv.getContext('2d'), W = 600, H = 400, DPR = 1, VIEW = 26, PPM = 20, TX = 3.4;
 var s = null;   // Spielzustand
 
-function frei3(){ return FREI || !!stand.vermutung; }
+function frei3(){ return FREI || !!stand.frei || !!stand.vermutung; }
 function spuren(){ return ansicht === 'oben' ? 3 : 2; }
 
 /* ---------- Aufbau der Seite ---------- */
@@ -249,30 +241,19 @@ function aufbauen(){
   }
   $('einst').innerHTML = e;
   var a = '<h2>Dein Auftrag</h2>';
-  if (!stufe.echt) a += '<ol><li>Fahre los und weiche den Felsen aus. Wie weit kommst du?</li><li>Lass den Truck dann einmal <b>absichtlich</b> gegen einen Felsen fahren und beobachte genau den Truck und die Eiskugeln.</li><li>Überlege: <b>Wie könnte die Spielphysik noch realistischer werden?</b>' + (frei3() ? '' : ' Gib unten deine Vermutung ab – dann wird Stufe 3 freigeschaltet.') + '</li></ol>';
+  if (!stufe.echt) a += '<ol><li>Fahre los und weiche den Felsen aus. Wie weit kommst du?</li><li>Lass den Truck dann einmal <b>absichtlich</b> gegen einen Felsen fahren und beobachte genau den Truck und die Eiskugeln.</li><li><b>Was ist an der Spielphysik nicht realistisch?</b> Merke dir deine Beobachtung – ihr besprecht sie gemeinsam im Unterricht.</li></ol>';
   else a += '<ol><li>Fahre gegen einen Felsen. Was passiert jetzt mit den Eiskugeln? Schalte dazu die <b>Zeitlupe</b> und die <b>Bewegungspfeile</b> ein.</li><li>Wiederhole den Aufprall mit 30, 50 und 80 km/h. Die Flugweiten landen unten in der Tabelle.</li><li>Erkläre deiner Nachbarin oder deinem Nachbarn in zwei Sätzen, warum die Kugeln nach vorne fliegen.</li></ol>';
   $('auftrag').innerHTML = a;
-  $('vermutung').classList.toggle('versteckt', !(stand.crash || stand.vermutung) || FREI && !stand.vermutung);
+  $('freigabe').classList.toggle('versteckt', !stand.crash || frei3());
   ['messung','fragen','rechnet'].forEach(function(id){ $(id).classList.toggle('versteckt', !stand.real); });
-  optionen(); aufloesung(); tabelle(); hud();
-}
-var gewaehlt = null;
-function optionen(){
-  var fest = !!stand.vermutung, akt = fest ? stand.vermutung : gewaehlt, h = '';
-  OPTIONEN.forEach(function(o, i){ h += '<button class="opt" data-id="' + o.id + '" aria-pressed="' + (o.id === akt) + '"' + (fest ? ' disabled' : '') + '><span class="bu">' + 'ABCD'[i] + '</span>' + o.t + '</button>'; });
-  $('optionen').innerHTML = h;
-  $('bVermutung').disabled = fest || !gewaehlt;
-  $('bVermutung').style.display = fest ? 'none' : '';
-  $('vermutungMeldung').innerHTML = fest ? '<div class="meldung">Vermutung gespeichert. Stufe 3 ist frei – probiere aus, ob du recht hast!</div>' + (stufe.echt ? '' : '<button class="breit" id="bZu3" style="margin-top:10px">Weiter zu Stufe 3</button>') : '';
+  aufloesung(); tabelle(); hud();
 }
 function aufloesung(){
   var el = $('aufloesung');
   el.classList.toggle('versteckt', !stand.real);
   if (!stand.real) return;
-  var v = stand.vermutung, h = '<h2>Auflösung</h2>';
-  if (v === 'b') h += '<h3>Deine Vermutung war richtig: Die Kugeln bewegen sich nach vorne weiter.</h3>';
-  else if (v) h += '<h3>Du hattest etwas anderes vermutet – jetzt hast du es gesehen: Die Kugeln bewegen sich nach vorne weiter.</h3>';
-  else h += '<h3>Die Kugeln bewegen sich nach vorne weiter.</h3>';
+  var h = '<h2>Auflösung</h2>';
+  h += '<h3>Die Kugeln bewegen sich nach vorne weiter.</h3>';
   h += '<div class="merk"><ol><li>Vor dem Aufprall fahren Truck und Eiskugeln gleich schnell.</li><li>Der Felsen übt eine Kraft auf den Truck aus: Der Truck wird gebremst.</li><li>Auf die Eiskugeln wirkt keine bremsende Kraft: Sie bewegen sich mit ihrem Tempo weiter.</li><li>Erst die Gewichtskraft zieht sie nach unten auf die Straße.</li></ol><p><b>Trägheit:</b> Ein Körper behält seine Bewegung bei, solange keine Kraft auf ihn wirkt.</p></div>';
   el.innerHTML = h;
 }
@@ -601,9 +582,9 @@ function loop(t){
 function stufeWaehlen(nr){
   var st = STUFEN[nr - 1]; if (!st) return;
   if (st.echt && !frei3()){
-    $('vermutung').classList.remove('versteckt');
-    $('vermutungMeldung').innerHTML = '<div class="meldung">Stufe 3 wird frei, sobald du einmal gecrasht bist und deine Vermutung abgegeben hast.</div>';
-    $('vermutung').scrollIntoView({ behavior:'smooth', block:'center' });
+    $('freigabe').classList.remove('versteckt');
+    $('freigabeMeldung').innerHTML = '<div class="meldung">Stufe 3 wird im Unterricht freigegeben – dann bekommst du das Codewort.</div>';
+    $('freigabe').scrollIntoView({ behavior:'smooth', block:'center' });
     return;
   }
   stufe = st; ansicht = st.ansicht;
@@ -633,9 +614,13 @@ cv.addEventListener('pointerdown', function(e){
   if (s.phase !== 'faehrt') return;
   var r = cv.getBoundingClientRect(); spurwechsel((e.clientY - r.top) < spurY(s.spurPos) - (ansicht === 'oben' ? 0 : PPM) ? -1 : 1);
 });
-$('optionen').addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b || stand.vermutung) return; gewaehlt = b.dataset.id; optionen(); });
-$('bVermutung').addEventListener('click', function(){ if (!gewaehlt) return; stand.vermutung = gewaehlt; speichern(); aufbauen(); });
-$('vermutungMeldung').addEventListener('click', function(e){ if (e.target.closest('#bZu3')){ stufeWaehlen(3); $('buehne').scrollIntoView({ behavior:'smooth', block:'center' }); } });
+function freischalten(){
+  var c = ($('code').value || '').trim().toUpperCase();
+  if (c === CODEWORT){ stand.frei = true; speichern(); stufeWaehlen(3); $('buehne').scrollIntoView({ behavior:'smooth', block:'center' }); }
+  else { $('freigabeMeldung').innerHTML = '<div class="meldung falsch">Das Codewort stimmt noch nicht.</div>'; }
+}
+$('bCode').addEventListener('click', freischalten);
+$('code').addEventListener('keydown', function(e){ e.stopPropagation(); if (e.key === 'Enter') freischalten(); });
 $('bLeeren').addEventListener('click', function(){ stand.mess = {}; speichern(); tabelle(); });
 document.addEventListener('keydown', function(e){
   if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
