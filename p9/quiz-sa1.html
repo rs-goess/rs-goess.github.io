@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3B47">
+<title>Großes Quiz zur 1. Schulaufgabe – Physik 9b</title>
+<link href="../assets/schriften/schriften.css" rel="stylesheet">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<script src="../assets/katex/katex.min.js"></script>
+<style>
+  /* Physik 9b · Großes Quiz zur 1. Schulaufgabe (29.11.2026) – Petrol-Design wie die Lernpfade */
+  :root{--petrol:#0B3B47;--petrol2:#0E7490;--hell:#BFE3EA;--tinte:#111827;--grau:#F2F2F2;--rand:#D5DDE3;
+        --gelb:#FFC83D;--gruen:#1F7A4D;--gruen-hell:#E3F4EA;--rot:#C62828;--rot-hell:#FDE8E8;--orange:#C2410C;
+        --orange-hell:#FFF1E8;--lila:#6A2C9E}
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--petrol);color:var(--tinte);font-family:Nunito,system-ui,"Segoe UI",Roboto,Arial,sans-serif;
+       font-size:17.5px;line-height:1.45;min-height:100vh;padding-bottom:40px;-webkit-tap-highlight-color:transparent}
+  header{max-width:640px;margin:0 auto;padding:12px 16px 6px;color:#fff}
+  .zurStart{display:inline-block;margin:0 0 6px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.18);
+            color:#fff;font-size:14px;font-weight:700;text-decoration:none}
+  header small{display:block;color:var(--hell);font-size:13.5px;font-weight:700}
+  header h1{font-family:Unbounded,Nunito,sans-serif;font-weight:700;font-size:21px;line-height:1.25;margin:4px 0 10px}
+  .fortschritt{display:flex;gap:5px;margin:4px 0 2px}
+  .fortschritt span{flex:1;height:9px;border-radius:999px;background:rgba(255,255,255,.2)}
+  .fortschritt span.jetzt{background:var(--gelb)}
+  .fortschritt span.r{background:#5CC08A}
+  .fortschritt span.f{background:#F07B7B}
+  main{max-width:640px;margin:0 auto;padding:6px 12px}
+  .karte{background:#fff;border-radius:18px;padding:18px 16px 16px;box-shadow:0 6px 18px rgba(0,0,0,.25);animation:rein .25s ease}
+  @keyframes rein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .nr{display:inline-flex;align-items:center;gap:8px;font-weight:800;color:var(--petrol2);font-size:14px;letter-spacing:.04em;text-transform:uppercase}
+  .nr b{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;
+        background:var(--petrol2);color:#fff;font-size:15px;letter-spacing:0}
+  .art{font-weight:700;color:#6b7780;text-transform:none;letter-spacing:0}
+  .frage{font-size:19px;font-weight:700;margin:10px 0 12px}
+  .frage .klein{display:block;font-weight:500;font-size:15.5px;color:#4b5563;margin-top:4px}
+  .ctab{width:100%;border-collapse:collapse;font-size:14.5px;margin:2px 0 12px}
+  .ctab th,.ctab td{border:1px solid var(--rand);padding:4px 5px;text-align:center}
+  .ctab th{background:var(--grau);font-weight:700}
+  .mc{list-style:none;margin:0;padding:0}
+  .mc li{margin:8px 0}
+  .mc button{width:100%;min-height:52px;text-align:left;display:flex;gap:12px;align-items:center;border:2px solid var(--rand);
+             background:#fff;border-radius:14px;padding:10px 12px;font:inherit;font-size:17px;color:var(--tinte);cursor:pointer}
+  .mc button .bu{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid #9aa8b2;display:inline-flex;
+                 align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#4b5563}
+  .mc button:not(:disabled):hover{border-color:var(--petrol2);background:#F2FAFC}
+  .mc button.r{border-color:var(--gruen);background:var(--gruen-hell)}
+  .mc button.r .bu{background:var(--gruen);border-color:var(--gruen);color:#fff}
+  .mc button.f{border-color:var(--rot);background:var(--rot-hell)}
+  .mc button.f .bu{background:var(--rot);border-color:var(--rot);color:#fff}
+  .mc button:disabled{cursor:default}
+  .mc button.blass{opacity:.55}
+  .mc .katex{font-size:1.12em}
+  .fx{display:inline-block;white-space:nowrap}
+  .mc button.r .bu::after{content:'✓'} .mc button.f .bu::after{content:'✗'}
+  .rueck{margin:12px 0 0;border-radius:12px;padding:10px 12px;font-size:16px;animation:rein .25s ease}
+  .rueck.gut{background:var(--gruen-hell);border-left:5px solid var(--gruen)}
+  .rueck.schlecht{background:var(--orange-hell);border-left:5px solid var(--orange)}
+  .rueck b.t{display:block;margin-bottom:2px}
+  .rueck.gut b.t{color:var(--gruen)} .rueck.schlecht b.t{color:var(--orange)}
+  .weiter{display:block;width:100%;margin-top:14px;border:0;border-radius:14px;min-height:56px;font:inherit;font-size:18px;
+          font-weight:800;background:var(--gelb);color:#222;cursor:pointer;box-shadow:0 3px 0 #D9A21E}
+  .start ul{margin:8px 0 14px;padding-left:22px} .start li{margin:5px 0}
+  .diagramm{display:block;margin:0 auto 10px;width:100%;max-width:360px;height:auto}
+  /* Ergebnisbildschirm zum Hochhalten */
+  .ergebnis{text-align:center;color:#fff;border-radius:22px;padding:22px 16px 18px;box-shadow:0 6px 18px rgba(0,0,0,.3);animation:rein .3s ease}
+  .ergebnis.gruen{background:#1F7A4D} .ergebnis.gelb{background:#B7791F} .ergebnis.rot{background:#B42318}
+  .ergebnis .kopf{font-weight:800;font-size:15px;letter-spacing:.05em;text-transform:uppercase;opacity:.9}
+  .ergebnis .punkte{font-family:Unbounded,Nunito,sans-serif;font-weight:700;font-size:86px;line-height:1;margin:10px 0 4px}
+  .ergebnis .punkte small{font-size:38px;opacity:.85}
+  .ergebnis .urteil{font-size:22px;font-weight:800;margin:4px 0 12px}
+  .haken{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:360px;margin:0 auto 12px}
+  .haken span{background:rgba(255,255,255,.18);border-radius:10px;padding:5px 0;font-weight:800;font-size:15px}
+  .haken span.r{background:#fff;color:#1F7A4D} .haken span.f{background:rgba(0,0,0,.28);color:#fff}
+  .ergebnis .meta{font-size:15px;opacity:.95}
+  .ergebnis .meta b{font-size:17px}
+  .ergebnis .meta .versuch2{display:inline-block;background:#fff;color:#B42318;border-radius:999px;padding:1px 10px;font-weight:800}
+  .zeigen{display:inline-block;margin-top:10px;background:rgba(255,255,255,.2);border-radius:999px;padding:6px 14px;font-weight:800}
+  .knoepfe{display:flex;gap:10px;margin-top:14px}
+  .knoepfe button{flex:1;border:0;border-radius:14px;min-height:50px;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
+  .k-fehler{background:#fff;color:var(--petrol)} .k-nochmal{background:rgba(255,255,255,.2);color:#fff}
+  .fehlerliste{margin-top:14px}
+  .fehlerliste .karte{margin-top:10px}
+  .fehlerliste h3{margin:0 0 4px;font-size:16px;color:var(--petrol2)}
+  .fehlerliste p{margin:4px 0}
+  .ok{color:var(--gruen);font-weight:800}
+  @media (max-width:420px){ .ergebnis .punkte{font-size:72px} .frage{font-size:18px} }
+</style>
+<style>
+  .fehlerliste .klein{display:block;color:#4b5563;font-size:15px;margin-top:2px}
+  .themen{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 6px}
+  .thema{border:2px solid var(--rand);background:#fff;border-radius:16px;padding:12px 12px 10px;text-align:left;font:inherit;
+         color:var(--tinte);cursor:pointer;display:flex;flex-direction:column;gap:3px;min-height:96px}
+  .thema:hover{border-color:var(--petrol2);background:#F2FAFC}
+  .thema .ic{font-size:24px;line-height:1}
+  .thema b{font-size:16.5px;line-height:1.2}
+  .thema small{color:#5b6670;font-size:13.5px;line-height:1.3}
+  .thema .best{margin-top:auto;font-size:13px;font-weight:800;color:var(--petrol2)}
+  .thema .best.voll{color:var(--gruen)}
+  .thema.alle{grid-column:1/-1;background:var(--petrol2);border-color:var(--petrol2);color:#fff;min-height:0;flex-direction:row;align-items:center;gap:12px}
+  .thema.alle small,.thema.alle .best{color:#DDF3F7}
+  .thema.alle:hover{background:#0B5E74}
+  .hinweis{font-size:14.5px;color:#4b5563;margin:4px 0 0}
+  .mtab{border-collapse:collapse;font-size:14.5px;margin:8px 0 4px;width:100%}
+  .mtab th,.mtab td{border:1px solid var(--rand);padding:4px 6px;text-align:center}
+  .mtab th{background:var(--grau)}
+  .bilanz{background:rgba(255,255,255,.16);border-radius:12px;padding:8px 10px;margin:4px auto 12px;max-width:380px;text-align:left;font-size:15px}
+  .bilanz div{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
+  .bilanz b{white-space:nowrap}
+  .haken.lang{grid-template-columns:repeat(10,1fr)}
+  .haken.lang span{font-size:12.5px;padding:4px 0}
+  @media (max-width:420px){ .themen{grid-template-columns:1fr} .haken.lang{grid-template-columns:repeat(5,1fr)} }
+</style>
+</head>
+<body>
+<header>
+  <a class="zurStart" href="material.html">‹ Material</a>
+  <small>Physik 9b · Fit für die 1. Schulaufgabe (Mi 2.12.)</small>
+  <h1 id="titel">Großes Quiz: Druck, Gase, Wärme</h1>
+  <div class="fortschritt" id="fortschritt" aria-hidden="true"></div>
+</header>
+<main id="main"></main>
+
+<script>
+/* =====================================================================
+   Physik 9b · Großes Quiz zur 1. Schulaufgabe (29.11.2026)
+   6 Themen (je 8–9 Fragen) oder „Alles gemischt“ (20 Fragen, aus jedem Thema einige).
+   Verständnis- und Logikfragen, ein paar kurze Rechnungen (Taschenrechner erlaubt).
+   Gewertet wird nur der erste Klick, danach Erklärung. Gespeichert wird nur das beste Ergebnis
+   je Thema auf diesem Gerät (localStorage) – es werden keine Daten gesendet.
+   Bewusst andere Beispiele als in der Schulaufgabe.
+   ===================================================================== */
+var C = '\\,{}^{\\circ}\\mathrm{C}';
+var W = 'W_{\\mathrm{th}}';
+var DT = '\\Delta\\vartheta';
+var CU = '\\,\\tfrac{\\mathrm{kJ}}{\\mathrm{kg}\\cdot{}^{\\circ}\\mathrm{C}}';
+var U = function (e) { return '\\,\\mathrm{' + e + '}'; };
+
+function tex(x) {
+  if (window.katex) { try { return katex.renderToString(x, { throwOnError: false, strict: 'ignore' }); } catch (e) {} }
+  return x;
+}
+function fmt(s) { return (s || '').replace(/\$([^$]+)\$/g, function (_, x) { return '<span class="fx">' + tex(x) + '</span>'; }); }
+function fett(s) { return s.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>'); }
+function mischen(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function tab(kopf, zeilen) {
+  return '<table class="mtab"><tr>' + kopf.map(function (k) { return '<th>' + k + '</th>'; }).join('') + '</tr>' +
+    zeilen.map(function (z) { return '<tr>' + z.map(function (k) { return '<td>' + k + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>';
+}
+
+/* r = Index der richtigen Antwort in a (vor dem Mischen) */
+var THEMEN = [
+  { id: 'druck', ic: '🗜️', titel: 'Druck', text: 'Kolbendruck, Hydraulik, Schweredruck, Luftdruck', fragen: [
+    { art: 'Verstehen', f: 'Du drückst mit derselben Kraft auf eine Reißzwecke: einmal auf die Spitze, einmal auf den breiten Kopf.<span class="klein">Wo ist der Druck größer?</span>',
+      a: ['An der Spitze – dort ist die Fläche viel kleiner.', 'Am Kopf – dort ist die Fläche größer.', 'Überall gleich – die Kraft ist ja gleich.', 'Das hängt vom Material der Reißzwecke ab.'], r: 0,
+      e: '$p = \\dfrac{F}{A}$: Gleiche Kraft auf eine **kleinere Fläche** ergibt einen **größeren Druck**.' },
+    { art: 'Verstehen', f: 'Ein Kolben drückt auf eine eingeschlossene Flüssigkeit.<span class="klein">Wie breitet sich der Druck in der Flüssigkeit aus?</span>',
+      a: ['In alle Richtungen gleich stark.', 'Nur in die Richtung, in die der Kolben drückt.', 'Nur nach unten.', 'Nach oben stärker als zur Seite.'], r: 0,
+      e: 'Der Kolbendruck ist in einer eingeschlossenen Flüssigkeit **überall gleich groß** und wirkt in alle Richtungen. Darauf beruht jede Hydraulik.' },
+    { art: 'Rechnen', f: 'Bei einer Hebebühne drückt der kleine Kolben ($5\\,\\mathrm{cm^2}$) mit $100\\,\\mathrm{N}$ auf das Öl. Der große Kolben hat $500\\,\\mathrm{cm^2}$.<span class="klein">Welche Kraft wirkt auf den großen Kolben?</span>',
+      a: ['$10\\,000\\,\\mathrm{N}$', '$1000\\,\\mathrm{N}$', '$100\\,\\mathrm{N}$', '$1\\,\\mathrm{N}$'], r: 0,
+      e: 'Der Druck ist überall gleich. Die große Fläche ist **100-mal** so groß, also ist auch die Kraft 100-mal so groß: $100\\,\\mathrm{N} \\cdot 100 = 10\\,000\\,\\mathrm{N}$.' },
+    { art: 'Logik', f: 'Bei einer Hebebühne: Wo ist der Druck im Öl größer?',
+      a: ['Er ist an beiden Kolben gleich groß.', 'Am kleinen Kolben.', 'Am großen Kolben.', 'Dort, wo das Öl schneller fließt.'], r: 0,
+      e: 'Der Druck ist gleich – verschieden sind die **Kräfte**, weil die Flächen verschieden groß sind.' },
+    { art: 'Verstehen', f: 'Wovon hängt der Schweredruck in einer Flüssigkeit **nicht** ab?',
+      a: ['von der Form des Gefäßes', 'von der Tiefe', 'von der Dichte der Flüssigkeit', 'vom Ortsfaktor $g$'], r: 0,
+      e: '$p = \\rho \\cdot g \\cdot h$ – die Form des Gefäßes kommt nicht vor. Ein schmales Rohr und ein breiter See haben in 2 m Tiefe denselben Schweredruck.' },
+    { art: 'Überschlag', f: 'Um wie viel steigt der Schweredruck ungefähr, wenn ein Taucher 10&nbsp;m tiefer taucht?',
+      a: ['um etwa 1 bar', 'um etwa 0,1 bar', 'um etwa 10 bar', 'um etwa 100 bar'], r: 0,
+      e: '$p = 1000\\,\\tfrac{\\mathrm{kg}}{\\mathrm{m^3}} \\cdot 9{,}81\\,\\tfrac{\\mathrm{N}}{\\mathrm{kg}} \\cdot 10\\,\\mathrm{m}$<br>$p \\approx 98\\,000\\,\\mathrm{Pa} \\approx 1\\,\\mathrm{bar}$<br>Merkregel: **10 m Wasser ≈ 1 bar**.' },
+    { art: 'Alltag', f: 'Eine Staumauer ist unten viel dicker als oben.<span class="klein">Warum?</span>',
+      a: ['Der Schweredruck des Wassers nimmt mit der Tiefe zu.', 'Unten liegt mehr Wasser hinter der Mauer, weil der See unten breiter ist.', 'Damit die Mauer bei Wind nicht umkippt.', 'Kaltes Wasser sinkt nach unten und drückt stärker.'], r: 0,
+      e: 'Je tiefer, desto größer der Schweredruck ($p \\sim h$). Ganz unten drückt das Wasser am stärksten – dort muss die Mauer am stabilsten sein. Wie breit der See ist, spielt keine Rolle.' },
+    { art: 'Alltag', f: 'Bei einer Fahrt mit der Seilbahn auf einen hohen Berg „knacken“ die Ohren.<span class="klein">Was ist die Ursache?</span>',
+      a: ['Der Luftdruck außen wird kleiner – die Luft im Ohr drückt stärker von innen gegen das Trommelfell.', 'Der Luftdruck außen wird größer und drückt das Trommelfell nach innen.', 'Es wird kälter, dadurch zieht sich das Trommelfell zusammen.', 'Oben ist die Luft dichter.'], r: 0,
+      e: 'Mit der Höhe nimmt der **Luftdruck ab** (über dir liegt weniger Luft). Im Mittelohr ist noch Luft mit dem alten, größeren Druck – bis der Druck über die Ohrtrompete ausgeglichen wird: Knack!' }
+  ] },
+
+  { id: 'auftrieb', ic: '🛟', titel: 'Auftrieb', text: 'Auftriebskraft, Schwimmen, Sinken, Steigen', fragen: [
+    { art: 'Verstehen', f: 'Wovon hängt die Auftriebskraft auf einen Körper ab?',
+      a: ['von der Dichte der Flüssigkeit und vom eingetauchten Volumen', 'von der Masse des Körpers', 'von der Tiefe, in der sich der Körper befindet', 'vom Material des Körpers'], r: 0,
+      e: '$F_{\\mathrm{A}} = \\rho_{\\mathrm{Fl}} \\cdot g \\cdot V$ – Dichte der **Flüssigkeit**, Ortsfaktor und **eingetauchtes Volumen**. Masse, Material und Tiefe kommen nicht vor.' },
+    { art: 'Logik', f: 'Ein Holzklotz und ein gleich großer Stein werden ganz unter Wasser gehalten.<span class="klein">Auf welchen wirkt die größere Auftriebskraft?</span>',
+      a: ['Auf beide gleich viel.', 'Auf den Holzklotz – Holz schwimmt ja.', 'Auf den Stein – er ist schwerer.', 'Auf den, der tiefer ist.'], r: 0,
+      e: 'Gleiches Volumen, gleiche Flüssigkeit → **gleiche Auftriebskraft**. Der Stein sinkt trotzdem, weil seine **Gewichtskraft** größer ist.' },
+    { art: 'Verstehen', f: 'Ein Körper ist ganz eingetaucht. Es gilt: $F_{\\mathrm{A}} = 3{,}0\\,\\mathrm{N}$ und $F_{\\mathrm{G}} = 2{,}0\\,\\mathrm{N}$.<span class="klein">Was passiert?</span>',
+      a: ['Er steigt auf und schwimmt dann an der Oberfläche.', 'Er sinkt auf den Boden.', 'Er schwebt an der Stelle.', 'Er sinkt langsam, weil die Kräfte fast gleich sind.'], r: 0,
+      e: '$F_{\\mathrm{A}} > F_{\\mathrm{G}}$ → der Körper **steigt**. Oben taucht er so weit auf, bis $F_{\\mathrm{A}} = F_{\\mathrm{G}}$ ist – dann schwimmt er.' },
+    { art: 'Logik', f: 'Ein Holzbrett schwimmt ruhig auf einem See.<span class="klein">Wie groß ist die Auftriebskraft?</span>',
+      a: ['Genau so groß wie die Gewichtskraft des Bretts.', 'Größer als die Gewichtskraft.', 'Kleiner als die Gewichtskraft.', 'Null – das Brett liegt ja nur auf dem Wasser.'], r: 0,
+      e: 'Schwimmt ein Körper in Ruhe, sind die Kräfte im Gleichgewicht: $F_{\\mathrm{A}} = F_{\\mathrm{G}}$.' },
+    { art: 'Alltag', f: 'Ein Ei sinkt in Leitungswasser. In sehr salzigem Wasser schwimmt es.<span class="klein">Warum?</span>',
+      a: ['Salzwasser hat eine größere Dichte – die Auftriebskraft wird größer.', 'Das Salz macht das Ei leichter.', 'Salzwasser hat eine kleinere Dichte.', 'Das Ei saugt sich mit Salz voll und wird größer.'], r: 0,
+      e: '$F_{\\mathrm{A}} \\sim \\rho_{\\mathrm{Fl}}$: Größere Dichte der Flüssigkeit → größere Auftriebskraft. Die Gewichtskraft des Eis bleibt gleich.' },
+    { art: 'Überschlag', f: 'Ein Körper mit $V = 50\\,\\mathrm{cm^3}$ ist ganz in Wasser eingetaucht.<span class="klein">Wie groß ist die Auftriebskraft ungefähr? (Rechne mit $g \\approx 10\\,\\tfrac{\\mathrm{N}}{\\mathrm{kg}}$.)</span>',
+      a: ['$0{,}5\\,\\mathrm{N}$', '$5\\,\\mathrm{N}$', '$50\\,\\mathrm{N}$', '$0{,}05\\,\\mathrm{N}$'], r: 0,
+      e: '50 cm³ Wasser haben die Masse 50 g = 0,05 kg. Deren Gewichtskraft ist $0{,}05\\,\\mathrm{kg} \\cdot 10\\,\\tfrac{\\mathrm{N}}{\\mathrm{kg}} = 0{,}5\\,\\mathrm{N}$ – genau so groß ist die Auftriebskraft.' },
+    { art: 'Alltag', f: 'Ein U-Boot will auftauchen.<span class="klein">Was macht es?</span>',
+      a: ['Es drückt mit Pressluft Wasser aus seinen Tauchtanks – seine Gewichtskraft wird kleiner.', 'Es pumpt Wasser in seine Tauchtanks.', 'Es macht sich kleiner, damit weniger Wasser drückt.', 'Es fährt schneller nach vorne.'], r: 0,
+      e: 'Das Volumen des U-Boots bleibt gleich, also auch die Auftriebskraft. Mit weniger Wasser in den Tanks wird $F_{\\mathrm{G}} < F_{\\mathrm{A}}$ – das Boot steigt.' },
+    { art: 'Logik', f: 'Ein Heliumballon steigt in der Luft nach oben.<span class="klein">Was gilt?</span>',
+      a: ['Seine mittlere Dichte ist kleiner als die Dichte der Luft.', 'Seine mittlere Dichte ist größer als die Dichte der Luft.', 'Helium hat keine Gewichtskraft.', 'Auftrieb gibt es nur im Wasser – er wird vom Wind getragen.'], r: 0,
+      e: 'Auch in Luft gibt es Auftrieb. Ist die **mittlere Dichte** (Hülle + Helium) kleiner als die Dichte der Luft, ist $F_{\\mathrm{A}} > F_{\\mathrm{G}}$ – der Ballon steigt.' }
+  ] },
+
+  { id: 'teilchen', ic: '🌡️', titel: 'Gase und Kelvin', text: 'Zustandsgrößen, Teilchenmodell, absoluter Nullpunkt', fragen: [
+    { art: 'Wissen', f: 'Mit welchen drei Größen beschreibt man den Zustand einer eingeschlossenen Gasmenge?',
+      a: ['Druck, Volumen, Temperatur', 'Masse, Dichte, Kraft', 'Druck, Kraft, Fläche', 'Temperatur, Wärme, Energie'], r: 0,
+      e: 'Die drei **Zustandsgrößen** eines Gases sind Druck $p$, Volumen $V$ und Temperatur $T$.' },
+    { art: 'Verstehen', f: 'Wie erklärt das Teilchenmodell den Druck eines Gases?',
+      a: ['Die Teilchen prallen ständig gegen die Wände des Behälters.', 'Die Teilchen sind schwer und drücken nach unten.', 'Die Teilchen stoßen sich gegenseitig ab, ohne sich zu bewegen.', 'Die Teilchen ruhen und füllen den ganzen Raum aus.'], r: 0,
+      e: 'Die Teilchen sind ständig in Bewegung. Jeder Stoß gegen die Wand drückt ein bisschen – alle Stöße zusammen ergeben den **Druck**.' },
+    { art: 'Umrechnen', f: 'Im Gefrierfach sind es $-18' + C + '$.<span class="klein">Wie viel ist das in Kelvin?</span>',
+      a: ['$255\\,\\mathrm{K}$', '$-255\\,\\mathrm{K}$', '$291\\,\\mathrm{K}$', '$18\\,\\mathrm{K}$'], r: 0,
+      e: '$T = (-18 + 273)\\,\\mathrm{K} = 255\\,\\mathrm{K}$. Auch bei Minusgraden zählst du 273 dazu. Negative Kelvin gibt es nicht.' },
+    { art: 'Verstehen', f: 'Was gilt am absoluten Nullpunkt ($0\\,\\mathrm{K} \\approx -273' + C + '$)?',
+      a: ['Die Teilchen bewegen sich (fast) nicht mehr – kälter geht es nicht.', 'Dort gefriert Wasser.', 'Dort haben Gase ihren größten Druck.', 'Es ist die kälteste Temperatur, die je in der Antarktis gemessen wurde.'], r: 0,
+      e: 'Am absoluten Nullpunkt ist die Bewegung der Teilchen am kleinsten. Weniger geht nicht – deshalb gibt es keine tiefere Temperatur.' },
+    { art: 'Logik', f: 'Ein Gas wird von $20' + C + '$ auf $50' + C + '$ erwärmt.<span class="klein">Um wie viel Kelvin steigt seine Temperatur?</span>',
+      a: ['um $30\\,\\mathrm{K}$', 'um $303\\,\\mathrm{K}$', 'um $323\\,\\mathrm{K}$', 'um $576\\,\\mathrm{K}$'], r: 0,
+      e: 'Ein Grad Celsius Unterschied ist genau so groß wie ein Kelvin Unterschied: $293\\,\\mathrm{K} \\rightarrow 323\\,\\mathrm{K}$ sind **30 K**.' },
+    { art: 'Fachbegriff', f: 'Ein Gas wird zusammengedrückt, seine Temperatur bleibt dabei gleich.<span class="klein">Wie nennt man diese Zustandsänderung?</span>',
+      a: ['isotherm', 'isochor', 'isobar', 'isotop'], r: 0,
+      e: '**iso**therm = gleiche **Temperatur**. isochor = gleiches Volumen, isobar = gleicher Druck. (Isotope haben mit Gasen nichts zu tun.)' },
+    { art: 'Logik', f: 'Die Luft in einer fest verschlossenen, starren Metalldose wird erwärmt.<span class="klein">Welche Größe ändert sich dabei <b>nicht</b>?</span>',
+      a: ['das Volumen', 'der Druck', 'die Temperatur', 'die Geschwindigkeit der Teilchen'], r: 0,
+      e: 'Die Dose ist starr – das **Volumen bleibt gleich** (isochor). Temperatur und Teilchengeschwindigkeit steigen, deshalb steigt auch der Druck.' },
+    { art: 'Diagramm', f: 'Bei gleichem Druck wird das Volumen eines Gases gegen die Temperatur <b>in Kelvin</b> aufgetragen. Die Messpunkte liegen auf einer Geraden.<span class="klein">Wo trifft die verlängerte Gerade die Temperaturachse?</span>',
+      a: ['im Ursprung, bei $0\\,\\mathrm{K}$', 'bei $273\\,\\mathrm{K}$', 'bei $-273\\,\\mathrm{K}$', 'Sie trifft die Achse nie.'], r: 0,
+      e: 'In Kelvin gilt $V \\sim T$ – das ist eine **Ursprungsgerade**. Bei 0 K (= −273 °C) wäre das Volumen null. In einem Diagramm mit °C liegt derselbe Punkt bei −273 °C.' }
+  ] },
+
+  { id: 'gasgesetze', ic: '🎈', titel: 'Gasgesetze', text: 'Was bleibt gleich? Proportionalität, Umstellen, Überschlag', fragen: [
+    { art: 'Logik', f: 'Du hältst eine Luftpumpe vorne zu und drückst die Luft auf ein Drittel ihres Volumens zusammen. Die Temperatur bleibt gleich.<span class="klein">Wie groß ist jetzt der Druck?</span>',
+      a: ['dreimal so groß', 'ein Drittel so groß', 'neunmal so groß', 'genau gleich groß'], r: 0,
+      e: 'Bei gleicher Temperatur bleibt $p \\cdot V$ gleich. Ein Drittel des Volumens → **dreifacher Druck**.' },
+    { art: 'Logik', f: 'Ein Gas wird bei gleichem Druck von $300\\,\\mathrm{K}$ auf $600\\,\\mathrm{K}$ erwärmt.<span class="klein">Was passiert mit seinem Volumen?</span>',
+      a: ['Es verdoppelt sich.', 'Es halbiert sich.', 'Es bleibt gleich.', 'Es wird viermal so groß.'], r: 0,
+      e: 'Bei gleichem Druck gilt $V \\sim T$ (in Kelvin). Doppelte absolute Temperatur → **doppeltes Volumen**.' },
+    { art: 'Logik', f: 'Luft in einem starren Behälter wird von $0' + C + '$ auf $273' + C + '$ erhitzt.<span class="klein">Was passiert mit dem Druck?</span>',
+      a: ['Er verdoppelt sich.', 'Er wird 273-mal so groß.', 'Er bleibt gleich.', 'Das kann man ohne Messung nicht sagen.'], r: 0,
+      e: 'In Kelvin: $273\\,\\mathrm{K} \\rightarrow 546\\,\\mathrm{K}$ – das ist das **Doppelte**. Bei gleichem Volumen gilt $p \\sim T$, also verdoppelt sich der Druck. In °C (0 → 273) kann man nicht vergleichen.' },
+    { art: 'Fehler finden', f: 'Lisa rechnet mit $\\dfrac{V_1}{T_1} = \\dfrac{V_2}{T_2}$ und setzt $T_1 = 10$ und $T_2 = 20$ ein. Sie erhält das doppelte Volumen.<span class="klein">Was ist falsch?</span>',
+      a: ['Sie hat die Temperaturen in °C statt in Kelvin eingesetzt.', 'Sie hat falsch umgestellt.', 'Sie hätte auch den Druck einsetzen müssen.', 'Nichts – das Volumen verdoppelt sich wirklich.'], r: 0,
+      e: 'Richtig wäre $283\\,\\mathrm{K}$ und $293\\,\\mathrm{K}$. Das Volumen wächst dann nur um etwa 3,5 % – längst nicht aufs Doppelte.' },
+    { art: 'Welche Formel?', f: 'Ein Wetterballon steigt auf. Dabei sinken der Luftdruck <b>und</b> die Temperatur.<span class="klein">Mit welcher Gleichung berechnest du sein neues Volumen?</span>',
+      a: ['$\\dfrac{p_1 \\cdot V_1}{T_1} = \\dfrac{p_2 \\cdot V_2}{T_2}$', '$p_1 \\cdot V_1 = p_2 \\cdot V_2$', '$\\dfrac{V_1}{T_1} = \\dfrac{V_2}{T_2}$', '$' + W + ' = m \\cdot c \\cdot ' + DT + '$'], r: 0,
+      e: 'Es ändern sich **drei** Größen: Druck, Volumen und Temperatur. Dann brauchst du die allgemeine Zustandsgleichung. Die anderen Gesetze gelten nur, wenn eine Größe gleich bleibt.' },
+    { art: 'Umstellen', f: 'Stelle $p_1 \\cdot V_1 = p_2 \\cdot V_2$ nach $V_1$ um.',
+      a: ['$V_1 = \\dfrac{p_2 \\cdot V_2}{p_1}$', '$V_1 = \\dfrac{p_1}{p_2 \\cdot V_2}$', '$V_1 = p_1 \\cdot p_2 \\cdot V_2$', '$V_1 = \\dfrac{p_1 \\cdot V_2}{p_2}$'], r: 0,
+      e: '$p_1 \\cdot V_1 = p_2 \\cdot V_2 \\quad | : p_1$<br>$V_1 = \\dfrac{p_2 \\cdot V_2}{p_1}$' },
+    { art: 'Überschlag', f: 'In einer Deodose herrscht bei $20' + C + '$ ein Druck von $3{,}0\\,\\mathrm{bar}$. In der Sonne wird sie $60' + C + '$ heiß.<span class="klein">Welcher Druck stellt sich ungefähr ein?</span>',
+      a: ['etwa $3{,}4\\,\\mathrm{bar}$', 'etwa $9{,}0\\,\\mathrm{bar}$', 'genau $3{,}0\\,\\mathrm{bar}$', 'etwa $1{,}0\\,\\mathrm{bar}$'], r: 0,
+      e: '$p_2 = \\dfrac{p_1 \\cdot T_2}{T_1}$<br>$p_2 = \\dfrac{3{,}0\\,\\mathrm{bar} \\cdot 333\\,\\mathrm{K}}{293\\,\\mathrm{K}} \\approx 3{,}4\\,\\mathrm{bar}$<br>9,0 bar käme heraus, wenn man mit °C rechnet – ein typischer Fehler.' },
+    { art: 'Alltag', f: 'Warum darf man Sprühdosen nicht ins Feuer werfen – auch wenn sie leer aussehen?',
+      a: ['Mit der Temperatur steigt der Druck in der Dose stark – sie kann platzen.', 'Das Volumen der Dose wird größer, der Druck sinkt.', 'Das Gas in der Dose kühlt dabei ab.', 'Der Luftdruck außen steigt im Feuer.'], r: 0,
+      e: 'Die Dose ist starr, in ihr ist immer noch Gas. Bei gleichem Volumen gilt $p \\sim T$: Je heißer, desto größer der Druck – bis die Dose platzt.' },
+    { art: 'Runden', f: 'Gegeben: 2,5&nbsp;l; 1,0&nbsp;bar; 23&nbsp;°C. Dein Taschenrechner zeigt 0,83333 (in Liter).<span class="klein">Wie gibst du das Ergebnis sinnvoll an?</span>',
+      a: ['0,83&nbsp;l', '0,8&nbsp;l', '0,8333&nbsp;l', '1&nbsp;l'], r: 0,
+      e: 'Die ungenauesten Angaben haben **2 Ziffern** (2,5 l und 1,0 bar). Also 2 Ziffern: 0,83 l. (Die Null vorne zählt nicht.)' }
+  ] },
+
+  { id: 'waerme', ic: '🔥', titel: 'Erwärmungsgesetz', text: 'Masse, Temperaturänderung, Stoff, kWh', fragen: [
+    { art: 'Verstehen', f: 'Wasser hat $c = 4{,}19' + CU + '$.<span class="klein">Was bedeutet das?</span>',
+      a: ['Um 1 kg Wasser um 1 °C zu erwärmen, braucht man 4,19 kJ.', '1 kg Wasser enthält 4,19 kJ Wärme.', '4,19 kJ erwärmen 1 g Wasser um 1 °C.', 'Wasser kann höchstens 4,19 kJ Wärme aufnehmen.'], r: 0,
+      e: 'Die spezifische Wärmekapazität gibt an, wie viel Wärme **1 kg** eines Stoffes für **1 °C** Temperaturerhöhung braucht.' },
+    { art: 'Logik', f: 'Du nimmst die doppelte Masse Wasser <b>und</b> willst es um doppelt so viele Grad erwärmen.<span class="klein">Wie viel Wärme brauchst du?</span>',
+      a: ['viermal so viel', 'doppelt so viel', 'gleich viel', 'achtmal so viel'], r: 0,
+      e: '$' + W + ' = m \\cdot c \\cdot ' + DT + '$: Masse ×2 und $' + DT + '$ ×2 ergibt $2 \\cdot 2 = 4$ – die **vierfache** Wärme.' },
+    { art: 'Δϑ', f: 'Wasser wird von $15' + C + '$ auf $65' + C + '$ erwärmt.<span class="klein">Welches $' + DT + '$ setzt du ein?</span>',
+      a: ['$50' + C + '$', '$65' + C + '$', '$80' + C + '$', '$15' + C + '$'], r: 0,
+      e: '$' + DT + ' = 65' + C + ' - 15' + C + ' = 50' + C + '$. Es zählt der **Unterschied**, nicht die Endtemperatur – und nie die Summe.' },
+    { art: 'Alltag', f: 'Ein Apfelstrudel kommt aus dem Ofen. Teig und Apfelfüllung sind gleich heiß. Trotzdem verbrennt man sich eher an der Füllung.<span class="klein">Woran liegt das vor allem?</span>',
+      a: ['Die Füllung enthält viel Wasser. Wasser hat ein großes $c$ und gibt beim Abkühlen viel Wärme ab.', 'Der Teig hat das größere $c$.', 'Die Füllung ist in Wirklichkeit heißer als der Teig.', 'Teig enthält Luft und kühlt deshalb nicht ab.'], r: 0,
+      e: 'Bei gleicher Temperatur speichert ein Stoff mit **großer spezifischer Wärmekapazität** (Wasser) viel mehr Wärme. Diese Wärme gibt die Füllung an die Zunge ab.' },
+    { art: 'Umrechnen', f: 'Wie viele kWh sind $7200\\,\\mathrm{kJ}$? ($1\\,\\mathrm{kWh} = 3600\\,\\mathrm{kJ}$)',
+      a: ['$2\\,\\mathrm{kWh}$', '$0{,}5\\,\\mathrm{kWh}$', '$20\\,\\mathrm{kWh}$', '$72\\,\\mathrm{kWh}$'], r: 0,
+      e: '$\\dfrac{7200\\,\\mathrm{kJ}}{3600\\,\\mathrm{kJ}} \\cdot 1\\,\\mathrm{kWh} = 2\\,\\mathrm{kWh}$' },
+    { art: 'Umstellen', f: 'Du sollst ausrechnen, um wie viel Grad sich ein Stoff erwärmt.<span class="klein">Welche Formel ist richtig?</span>',
+      a: ['$' + DT + ' = \\dfrac{' + W + '}{m \\cdot c}$', '$' + DT + ' = ' + W + ' \\cdot m \\cdot c$', '$' + DT + ' = \\dfrac{m \\cdot c}{' + W + '}$', '$' + DT + ' = \\dfrac{' + W + ' \\cdot c}{m}$'], r: 0,
+      e: '$' + W + ' = m \\cdot c \\cdot ' + DT + '\\quad | : (m \\cdot c)$<br>$' + DT + ' = \\dfrac{' + W + '}{m \\cdot c}$' },
+    { art: 'Überschlag', f: '$0{,}5\\,\\mathrm{kg}$ Wasser werden von $20' + C + '$ auf $100' + C + '$ erhitzt.<span class="klein">Wie viel Wärme braucht man ungefähr? (Rechne mit $c \\approx 4{,}2' + CU + '$.)</span>',
+      a: ['$168\\,\\mathrm{kJ}$', '$210\\,\\mathrm{kJ}$', '$42\\,\\mathrm{kJ}$', '$1680\\,\\mathrm{kJ}$'], r: 0,
+      e: '$' + W + ' = 0{,}5\\,\\mathrm{kg} \\cdot 4{,}2' + CU + ' \\cdot 80' + C + '$<br>$' + W + ' = 168\\,\\mathrm{kJ}$<br>210 kJ kommt heraus, wenn man mit 100 °C statt mit $' + DT + ' = 80' + C + '$ rechnet.' },
+    { art: 'Kosten', f: 'Für eine Kanne Tee braucht der Wasserkocher $0{,}1\\,\\mathrm{kWh}$. Strom kostet $0{,}35\\,€$ pro kWh.<span class="klein">Was kostet das?</span>',
+      a: ['3,5 Cent', '35 Cent', '0,35 Cent', '3,50 €'], r: 0,
+      e: '$K = 0{,}1\\,\\mathrm{kWh} \\cdot 0{,}35\\,\\tfrac{€}{\\mathrm{kWh}}$<br>$K = 0{,}035\\,€ = 3{,}5\\,\\mathrm{Cent}$' }
+  ] },
+
+  { id: 'versuche', ic: '🔬', titel: 'Versuche und Aussagen prüfen', text: 'Messreihen auswerten, Diagramme, wer hat recht?', fragen: [
+    { art: 'Versuch', f: 'Wovon hängt der Schweredruck ab? Vier Messungen:' +
+        tab(['Messung', 'Flüssigkeit', 'Tiefe', 'Gefäß'], [['A', 'Wasser', '10 cm', 'Glas'], ['B', 'Salzwasser', '10 cm', 'Glas'], ['C', 'Salzwasser', '20 cm', 'Schüssel'], ['D', 'Wasser', '20 cm', 'Glas']]) +
+        '<span class="klein">Mit welchen zwei Messungen prüfst du, ob der Druck von der Flüssigkeit abhängt?</span>',
+      a: ['A und B', 'A und C', 'B und D', 'C und D'], r: 0,
+      e: 'Bei A und B ist **nur die Flüssigkeit** verschieden – Tiefe und Gefäß sind gleich. Bei den anderen Paaren ändern sich mehrere Größen gleichzeitig.' },
+    { art: 'Versuch', f: 'Was ist bei zwei Versuchen ein fairer Vergleich?',
+      a: ['Nur eine Größe wird verändert, alle anderen bleiben gleich.', 'Möglichst viele Größen werden gleichzeitig verändert.', 'Jeder Versuch wird von einer anderen Person gemacht.', 'Man nimmt immer die größten Messwerte.'], r: 0,
+      e: 'Nur wenn sich **genau eine** Größe ändert, weißt du, dass sie für den Unterschied verantwortlich ist.' },
+    { art: 'Messreihe', f: 'Eine Gasmenge mit gleichem Volumen wird erwärmt:' +
+        tab(['$T$ in K', '300', '450'], [['$p$ in bar', '1,2', '?']]) + '<span class="klein">Welcher Druck ist bei 450 K zu erwarten?</span>',
+      a: ['$1{,}8\\,\\mathrm{bar}$', '$1{,}5\\,\\mathrm{bar}$', '$2{,}4\\,\\mathrm{bar}$', '$0{,}8\\,\\mathrm{bar}$'], r: 0,
+      e: '450 K sind das **1,5-fache** von 300 K. Bei gleichem Volumen gilt $p \\sim T$: $1{,}2\\,\\mathrm{bar} \\cdot 1{,}5 = 1{,}8\\,\\mathrm{bar}$.' },
+    { art: 'Diagramm', f: 'Im $p$-$T$-Diagramm (Temperatur in Kelvin) liegen die Messpunkte auf einer Geraden durch den Ursprung.<span class="klein">Was bedeutet das?</span>',
+      a: ['Druck und Temperatur sind proportional.', 'Je größer die Temperatur, desto kleiner der Druck.', 'Der Druck hängt nicht von der Temperatur ab.', 'Druck und Temperatur sind umgekehrt proportional.'], r: 0,
+      e: 'Eine **Ursprungsgerade** bedeutet: doppeltes $T$ → doppeltes $p$. Also $p \\sim T$.' },
+    { art: 'Wer hat recht?', f: 'Tim behauptet: „Um 2&nbsp;l Wasser um 10&nbsp;°C zu erwärmen, braucht man doppelt so viel Wärme wie für 1&nbsp;l um 20&nbsp;°C.“',
+      a: ['Tim hat nicht recht – man braucht beide Male gleich viel Wärme.', 'Tim hat recht – doppelte Masse, doppelte Wärme.', 'Tim hat nicht recht – für die 2 l braucht man nur die Hälfte.', 'Das kann man ohne die Anfangstemperatur nicht sagen.'], r: 0,
+      e: 'Es zählt $m \\cdot ' + DT + '$: $2\\,\\mathrm{kg} \\cdot 10' + C + ' = 1\\,\\mathrm{kg} \\cdot 20' + C + '$. Beide Male ist die Wärme **gleich**. Die Anfangstemperatur spielt keine Rolle – nur der Unterschied.' },
+    { art: 'Wer hat recht?', f: 'Jan misst: 1 kg Wasser braucht für 10 °C mehr genau 42 kJ. Er sagt: „Für 1 kg Speiseöl braucht man dann auch 42 kJ.“<span class="klein">Was stimmt?</span>',
+      a: ['Jan irrt sich: Öl hat eine andere spezifische Wärmekapazität, also braucht es eine andere Wärme.', 'Jan hat recht: gleiche Masse, gleiche Temperaturänderung.', 'Jan irrt sich: Öl braucht mehr Wärme, weil es dickflüssiger ist.', 'Jan hätte die Zeit messen müssen, nicht die Wärme.'], r: 0,
+      e: 'Die Wärme hängt auch vom **Stoff** ab ($c$). Öl hat $c \\approx 2{,}0' + CU + '$ – es braucht nur etwa 20 kJ.' },
+    { art: 'Plausibel?', f: 'Ein Mitschüler rechnet aus, dass sich 1&nbsp;l Tee mit der Wärme aus dem Wasserkocher um $2500' + C + '$ erwärmt.<span class="klein">Was sagst du?</span>',
+      a: ['Unmöglich – vermutlich ein Rechenfehler, z. B. g statt kg oder mal statt geteilt.', 'Kann stimmen – Wasserkocher sind sehr stark.', 'Stimmt, wenn der Tee vorher kalt war.', 'Das kann man nicht beurteilen.'], r: 0,
+      e: 'Wasser siedet bei 100 °C. Ein Ergebnis von 2500 °C ist unmöglich. **Prüfe Ergebnisse immer auf Plausibilität** – dann findest du Fehler noch in der Probe.' },
+    { art: 'Diagramm', f: 'Zwei verschiedene Gasmengen werden bei gleichem Druck erwärmt. Im $V$-$\\vartheta$-Diagramm sind ihre Geraden verschieden steil.<span class="klein">Wo treffen die verlängerten Geraden die Temperaturachse?</span>',
+      a: ['beide bei etwa $-273' + C + '$', 'beide bei $0' + C + '$', 'an verschiedenen Stellen, je nach Steigung', 'gar nicht – sie laufen parallel'], r: 0,
+      e: 'Für jedes Gas wäre das Volumen beim **absoluten Nullpunkt** null. Deshalb treffen alle Geraden die Achse bei etwa −273 °C – egal, wie steil sie sind.' }
+  ] }
+];
+
+var main = document.getElementById('main');
+var leiste = document.getElementById('fortschritt');
+var titelEl = document.getElementById('titel');
+var runde = null;   /* { id, name, fragen:[{q, thema}], nr, antworten } */
+var KEY = 'p9-quiz-sa1-best';
+
+function bestLesen() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
+function bestSpeichern(id, p, n) {
+  try { var b = bestLesen(); if (!b[id] || p / n > b[id][0] / b[id][1] || (p / n === b[id][0] / b[id][1] && n > b[id][1])) { b[id] = [p, n]; localStorage.setItem(KEY, JSON.stringify(b)); } } catch (e) {}
+}
+
+function zeichneLeiste() {
+  if (!runde) { leiste.innerHTML = ''; return; }
+  leiste.innerHTML = runde.fragen.map(function (_, i) {
+    var a = runde.antworten[i];
+    return '<span class="' + (a === undefined ? (i === runde.nr ? 'jetzt' : '') : (a ? 'r' : 'f')) + '"></span>';
+  }).join('');
+}
+
+function start() {
+  runde = null; zeichneLeiste();
+  titelEl.textContent = 'Großes Quiz: Druck, Gase, Wärme';
+  var best = bestLesen(), alle = 0;
+  THEMEN.forEach(function (t) { alle += t.fragen.length; });
+  function bestTxt(id) {
+    var b = best[id]; if (!b) return '<span class="best">noch nicht gespielt</span>';
+    return '<span class="best' + (b[0] === b[1] ? ' voll' : '') + '">Bestes Ergebnis: ' + b[0] + ' / ' + b[1] + (b[0] === b[1] ? ' ★' : '') + '</span>';
+  }
+  main.innerHTML = '<section class="karte start">' +
+    '<div class="nr"><b>' + alle + '</b> Fragen · 6 Themen</div>' +
+    '<p class="frage">Teste dein Wissen für die Schulaufgabe<span class="klein">Wähle ein Thema – oder alles gemischt. Taschenrechner und Formelsammlung dürfen neben dir liegen, die meisten Fragen gehen aber im Kopf.</span></p>' +
+    '<div class="themen">' +
+    '<button class="thema alle" type="button" data-id="alle"><span class="ic">🎯</span><span><b>Alles gemischt</b><br><small>20 Fragen aus allen Themen – wie eine Generalprobe</small><br>' + bestTxt('alle') + '</span></button>' +
+    THEMEN.map(function (t) {
+      return '<button class="thema" type="button" data-id="' + t.id + '"><span class="ic">' + t.ic + '</span><b>' + t.titel + '</b><small>' + t.text + ' · ' + t.fragen.length + ' Fragen</small>' + bestTxt(t.id) + '</button>';
+    }).join('') + '</div>' +
+    '<p class="hinweis">Es zählt nur dein <b>erster</b> Klick. Nach jeder Frage bekommst du eine Erklärung. Dein bestes Ergebnis wird nur auf diesem Gerät gespeichert.</p>' +
+    '<p class="hinweis">Noch Lücken? <a href="wdh-sa1.html" style="color:var(--petrol2);font-weight:800">Lernpfad zum Wiederholungsblatt</a></p></section>';
+  main.querySelectorAll('.thema').forEach(function (b) { b.onclick = function () { neueRunde(b.dataset.id); }; });
+  window.scrollTo(0, 0);
+}
+
+function neueRunde(id) {
+  var fragen = [], name;
+  if (id === 'alle') {
+    name = 'Alles gemischt';
+    var anz = [4, 3, 3, 4, 3, 3];   /* 20 Fragen */
+    THEMEN.forEach(function (t, i) { mischen(t.fragen).slice(0, anz[i]).forEach(function (q) { fragen.push({ q: q, thema: t }); }); });
+    fragen = mischen(fragen);
+  } else {
+    var t = THEMEN.filter(function (x) { return x.id === id; })[0];
+    name = t.titel;
+    fragen = mischen(t.fragen).map(function (q) { return { q: q, thema: t }; });
+  }
+  runde = { id: id, name: name, fragen: fragen, nr: 0, antworten: [] };
+  titelEl.textContent = 'Quiz: ' + name;
+  zeigeFrage();
+}
+
+function zeigeFrage() {
+  var item = runde.fragen[runde.nr], q = item.q, n = runde.fragen.length;
+  zeichneLeiste();
+  var opts = mischen(q.a.map(function (t, i) { return { t: t, ok: i === q.r }; }));
+  main.innerHTML = '<section class="karte">' +
+    '<div class="nr"><b>' + (runde.nr + 1) + '</b> von ' + n + ' <span class="art">· ' + (runde.id === 'alle' ? item.thema.ic + ' ' + item.thema.titel + ' · ' : '') + q.art + '</span></div>' +
+    '<div class="frage">' + fett(fmt(q.f)) + '</div>' +
+    '<ul class="mc">' + opts.map(function (o, i) {
+      return '<li><button type="button" data-i="' + i + '"><span class="bu"></span><span>' + fmt(o.t) + '</span></button></li>';
+    }).join('') + '</ul><div id="rueck"></div></section>';
+  window.scrollTo(0, 0);
+  var knoepfe = main.querySelectorAll('.mc button');
+  knoepfe.forEach(function (b) {
+    b.onclick = function () {
+      var i = +b.dataset.i, richtig = opts[i].ok;
+      runde.antworten[runde.nr] = richtig;
+      knoepfe.forEach(function (k, j) {
+        k.disabled = true;
+        if (opts[j].ok) k.classList.add('r');
+        else if (j === i) k.classList.add('f');
+        else k.classList.add('blass');
+      });
+      zeichneLeiste();
+      var letzte = runde.nr === n - 1;
+      document.getElementById('rueck').innerHTML =
+        '<div class="rueck ' + (richtig ? 'gut' : 'schlecht') + '"><b class="t">' + (richtig ? 'Richtig!' : 'Leider nicht – so geht’s:') + '</b>' + fett(fmt(q.e)) + '</div>' +
+        '<button class="weiter" type="button" id="weiter">' + (letzte ? 'Zum Ergebnis ▶' : 'Nächste Frage ▶') + '</button>';
+      var w = document.getElementById('weiter');
+      w.onclick = function () { runde.nr++; if (runde.nr < n) zeigeFrage(); else ergebnis(); };
+      w.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    };
+  });
+}
+
+function ergebnis() {
+  var n = runde.fragen.length, p = runde.antworten.filter(Boolean).length, anteil = p / n;
+  bestSpeichern(runde.id, p, n);
+  var stufe = anteil >= 0.8 ? 'gruen' : (anteil >= 0.5 ? 'gelb' : 'rot');
+  var urteil = anteil === 1 ? 'Perfekt – alles richtig!' : (anteil >= 0.8 ? 'Stark – das sitzt!' : (anteil >= 0.5 ? 'Gut – schau dir deine Fehler noch an.' : 'Übe noch: Erklärungen lesen und nochmal!'));
+  zeichneLeiste();
+  var bilanz = '';
+  if (runde.id === 'alle') {
+    var je = {};
+    runde.fragen.forEach(function (it, i) { var k = it.thema.id; je[k] = je[k] || { t: it.thema, r: 0, n: 0 }; je[k].n++; if (runde.antworten[i]) je[k].r++; });
+    bilanz = '<div class="bilanz">' + THEMEN.filter(function (t) { return je[t.id]; }).map(function (t) {
+      var x = je[t.id]; return '<div><span>' + t.ic + ' ' + t.titel + '</span><b>' + x.r + ' / ' + x.n + (x.r < x.n ? ' – üben' : ' ✓') + '</b></div>';
+    }).join('') + '</div>';
+  }
+  main.innerHTML = '<section class="ergebnis ' + stufe + '">' +
+    '<div class="kopf">Quiz 1. Schulaufgabe · ' + runde.name + '</div>' +
+    '<div class="punkte">' + p + '<small> / ' + n + '</small></div>' +
+    '<div class="urteil">' + urteil + '</div>' + bilanz +
+    '<div class="haken' + (n > 10 ? ' lang' : '') + '">' + runde.antworten.map(function (a, i) { return '<span class="' + (a ? 'r' : 'f') + '">' + (i + 1) + (a ? ' ✓' : ' ✗') + '</span>'; }).join('') + '</div>' +
+    '<div class="knoepfe">' + (p < n ? '<button class="k-fehler" type="button" id="fehler">Meine Fehler ansehen</button>' : '') +
+    '<button class="k-nochmal" type="button" id="nochmal">Nochmal</button></div>' +
+    '<div class="knoepfe"><button class="k-nochmal" type="button" id="themen">Anderes Thema wählen</button></div></section>' +
+    '<div class="fehlerliste" id="liste"></div>';
+  window.scrollTo(0, 0);
+  var f = document.getElementById('fehler');
+  if (f) f.onclick = function () {
+    document.getElementById('liste').innerHTML = runde.fragen.map(function (it, i) {
+      if (runde.antworten[i]) return '';
+      var q = it.q;
+      return '<section class="karte"><h3>Frage ' + (i + 1) + ' · ' + it.thema.titel + ' · ' + q.art + '</h3><p>' + fett(fmt(q.f)) + '</p>' +
+        '<p class="ok">Richtig: ' + fmt(q.a[q.r]) + '</p><p>' + fett(fmt(q.e)) + '</p></section>';
+    }).join('');
+    f.disabled = true;
+    document.getElementById('liste').scrollIntoView({ behavior: 'smooth' });
+  };
+  var id = runde.id;
+  document.getElementById('nochmal').onclick = function () { neueRunde(id); };
+  document.getElementById('themen').onclick = start;
+}
+
+start();
+</script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7;color:#fff"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>
