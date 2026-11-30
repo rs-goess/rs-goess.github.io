@@ -15,6 +15,7 @@
 /* =====================================================================
    Physik 9b · Wiederholungsblatt 1. Schulaufgabe (28.11.2026, seit 29.11. vierseitig: Aufgaben 7–12 neu)
    Bilder: bilder/wdh-sa1/*.webp (aus dem Blatt, 104 px/cm) · Blatt 21 × 29,7 cm
+   30.11.: an die neue Fassung angepasst – A3 Handy mit 10 m ≈ 1 bar, A4 Wagenheber, A7 Diagramm auf dem Blockblatt, A9 höhere Zeilen
    Themen: Druck/Schweredruck, Auftrieb, Gasgesetze, Diagramm/absoluter Nullpunkt, Erwärmungsgesetz,
    Versuche auswerten, Aussagen überprüfen (Leistung kommt nicht dran).
    Bewertung wie in der 1. SA (29.11.): geg./ges. zusammen ½, Formel aus der Formelsammlung 0, nötiges Umrechnen ½
@@ -56,21 +57,35 @@ var E_KELVIN_FEHLER = { schritte: [
 var E_BOYLE = { schritte: [
   { k: 'Boyle-Mariotte', t: 'Bei gleicher Temperatur gilt: $p \\cdot V = \\mathrm{konstant}$.' },
   { k: 'Halbes Volumen', t: 'Die Teilchen haben nur noch halb so viel Platz und stoßen doppelt so oft gegen die Wand:', f: '$\\tfrac{1}{2}\\,V \\;\\Rightarrow\\; 2 \\cdot p$' }] };
-var E_DICHTE = { schritte: [
-  { k: 'Warum umrechnen?', t: 'Druck in Pa ist N/m². Damit die Einheiten passen, brauchst du die Dichte in kg/m³.' },
-  { k: 'Merke', t: '$1' + GCM3 + ' = 1000' + KGM3 + ' = 1 \\cdot 10^3' + KGM3 + '$', f: '$1{,}03' + GCM3 + ' = 1{,}03 \\cdot 10^3' + KGM3 + '$' }] };
-var E_UMSTELLEN_H = { schritte: [
-  { k: 'Ziel', t: '$h$ soll allein stehen. Daneben steht noch „$\\rho \\cdot g \\cdot$“.' },
-  { k: 'Gegenteil von mal', t: 'Teile beide Seiten durch $\\rho \\cdot g$:', f: '$h = \\dfrac{p}{\\rho \\cdot g}$' }] };
-var E_EINHEIT_H = { schritte: [
-  { k: 'Pa auflösen', t: '$1' + U('Pa') + ' = 1\\,\\dfrac{\\mathrm{N}}{\\mathrm{m^2}}$' },
-  { k: 'Kürzen', t: 'kg kürzt sich, N kürzt sich, von m³ und m² bleibt m übrig. Ergebnis in Metern – passt!' }] };
-var E_VOLUMEN = { schritte: [
-  { k: 'Quader', t: 'Volumen = Länge · Breite · Höhe:', f: '$V = 8{,}0' + U('cm') + ' \\cdot 5{,}0' + U('cm') + ' \\cdot 3{,}0' + U('cm') + ' = 120' + U('cm^3') + '$' },
-  { k: 'In m³ umrechnen', t: '$1' + U('cm^3') + ' = 1 \\cdot 10^{-6}' + U('m^3') + '$, also', f: '$120' + U('cm^3') + ' = 1{,}2 \\cdot 10^{-4}' + U('m^3') + '$' }] };
-var E_SCHWIMMEN = { schritte: [
-  { k: 'Vergleichen', t: 'Ganz eingetaucht: Ist $F_{\\mathrm{A}} > F_{\\mathrm{G}}$, steigt der Körper und schwimmt. Ist $F_{\\mathrm{A}} < F_{\\mathrm{G}}$, sinkt er.' },
-  { k: 'Hier', t: '$1{,}2' + U('N') + ' < 1{,}3' + U('N') + '$ – die Seife sinkt. (Seife ist etwas dichter als Wasser.)' }] };
+var E_10M = { schritte: [
+  { k: 'Merkregel', t: 'Im Wasser kommt je <b>10 m</b> Tiefe etwa <b>1 bar</b> Schweredruck dazu.' },
+  { k: 'Proportional', t: 'Doppelte Tiefe → doppelter Schweredruck. Der Schweredruck ist <b>proportional</b> zur Tiefe: $p \\sim h$.' },
+  { k: 'Hier', t: '2,0 bar sind doppelt so viel wie 1,0 bar – also doppelt so tief wie 10 m: <b>20 m</b>.' }] };
+var E_TABELLE_3 = { schritte: [
+  { k: 'Immer derselbe Faktor', t: 'Pro 10 m kommt 1 bar dazu. Also: Tiefe in m geteilt durch 10 = Schweredruck in bar.' },
+  { k: '5 m und 30 m', t: '5 m ist die Hälfte von 10 m → 0,5 bar. 30 m ist das Dreifache → 3,0 bar.' },
+  { k: 'Rückwärts', t: '4,5 bar ist das 4,5-Fache von 1 bar → 4,5 · 10 m = 45 m.' }] };
+var E_MIA = { schritte: [
+  { k: 'Vergleiche die Tiefen', t: '20 m : 5 m = 4. 5 m ist also nur ein <b>Viertel</b> von 20 m.' },
+  { k: 'Proportional', t: 'Viertel der Tiefe → Viertel des Schweredrucks: 2,0 bar : 4 = 0,5 bar.' },
+  { k: 'Wann wäre es halb so viel?', t: 'Bei der halben Tiefe, also in <b>10 m</b> (1,0 bar). Mia liegt falsch.' }] };
+var E_HYDRAULIK = { schritte: [
+  { k: 'Gleicher Druck', t: 'In der eingeschlossenen Flüssigkeit ist der Druck überall gleich groß.' },
+  { k: 'Druck = Kraft durch Fläche', t: 'An beiden Kolben gilt deshalb dasselbe Verhältnis:', f: '$\\dfrac{F_{\\mathrm{P}}}{A_{\\mathrm{P}}} = \\dfrac{F_{\\mathrm{A}}}{A_{\\mathrm{A}}}$' }] };
+var E_UMSTELLEN_FP = { schritte: [
+  { k: 'Ziel', t: '$F_{\\mathrm{P}}$ soll allein stehen. Es wird noch durch $A_{\\mathrm{P}}$ geteilt.' },
+  { k: 'Gegenteil von geteilt', t: 'Nimm beide Seiten mal $A_{\\mathrm{P}}$:', f: '$F_{\\mathrm{P}} = \\dfrac{F_{\\mathrm{A}} \\cdot A_{\\mathrm{P}}}{A_{\\mathrm{A}}}$' }] };
+var E_FLAECHE_KUERZT = { schritte: [
+  { k: 'Einheiten kürzen', t: 'Oben und unten steht cm². Die Fläche kürzt sich – du musst sie nicht in m² umrechnen.' },
+  { k: 'Übrig bleibt', t: 'Nur die Einheit der Kraft: N. Deshalb vorher kN in N umrechnen.' }] };
+var E_WEG = { schritte: [
+  { k: 'Goldene Regel', t: 'Was man an Kraft spart, muss man an Weg zusetzen.' },
+  { k: '30-mal', t: '60 cm² : 2,0 cm² = 30. Die Kraft am Pumpenkolben ist 30-mal kleiner – dafür muss er einen 30-mal so langen Weg zurücklegen.' },
+  { k: 'Warum?', t: 'Das Öl, das der schmale Pumpenkolben wegdrückt, verteilt sich unter dem 30-mal breiteren Arbeitskolben – der hebt sich deshalb nur ein Dreißigstel so weit.' }] };
+var E_ACHSEN = { schritte: [
+  { k: 'Rechtsachse', t: '1 cm ≙ 40 °C. Von −300 °C bis 100 °C sind das 400 °C, also 10 cm. Der Nullpunkt (0 °C) liegt 7,5 cm vom linken Rand.' },
+  { k: 'Hochachse', t: '1 cm ≙ 0,2 bar. Bis 1,4 bar sind das 7 cm. Die Hochachse steht bei 0 °C.' },
+  { k: 'Beschriften', t: 'An die Achsen: Formelzeichen und Einheit – „ϑ in °C“ und „p in bar“.' }] };
 var E_KELVIN = { schritte: [
   { k: 'Gasgesetze nur mit Kelvin', t: 'In allen Gasgesetzen steht die absolute Temperatur $T$.' },
   { k: 'Umrechnen', t: '273 dazuzählen (auch bei Minusgraden):', f: '$T_1 = (-5 + 273)' + U('K') + ' = 268' + U('K') + '$' }] };
@@ -142,9 +157,26 @@ var E_KWH = { schritte: [
 var E_KOSTEN = { schritte: [
   { k: 'Preis mal Menge', t: 'Eine kWh kostet 0,35 €. Für 0,186 kWh zahlt man also 0,186-mal so viel.' },
   { k: 'In Cent', t: '$0{,}065\\,€ = 6{,}5$ Cent – also weniger als 10 Cent.' }] };
-function SVG7(inhalt) {   /* Diagramm Aufgabe 7: Koordinaten in cm auf dem Blatt (x 1–10,5; y 4,75–12,25) */
-  return '<svg viewBox="1 4.75 9.5 7.5" width="100%" height="100%" preserveAspectRatio="none">' + inhalt + '</svg>';
+/* Diagramm Aufgabe 7 auf dem „Blockblatt“ (Kästchenfeld unter dem Bild): x = 10 + ϑ/40, y = 17,2 − 5 · p (cm auf dem Blatt) */
+function SVG7(inhalt) {
+  return '<svg viewBox="1 9.6 19 8.5" width="100%" height="100%" preserveAspectRatio="none">' + inhalt + '</svg>';
 }
+var D7X = function (t) { return 10 + t / 40; }, D7Y = function (p) { return 17.2 - 5 * p; };
+var D7_TXT = 'font-family="Caveat, cursive" fill="#1F3FBF"';
+function D7ACHSEN() {
+  var g = '<g stroke="#1F3FBF" stroke-width="0.045" stroke-linecap="round" fill="none">' +
+    '<path d="M2.3 17.2 H13.1 M12.85 17.03 L13.1 17.2 L12.85 17.37"/>' +
+    '<path d="M10 17.4 V9.95 M9.83 10.2 L10 9.95 L10.17 10.2"/>';
+  for (var t = -280; t <= 80; t += 40) if (t) g += '<path d="M' + D7X(t) + ' 17.08 V17.32"/>';
+  for (var p = 0.2; p <= 1.41; p += 0.2) g += '<path d="M9.88 ' + D7Y(p) + ' H10.12"/>';
+  g += '</g><g ' + D7_TXT + ' font-size="0.42" text-anchor="middle">';
+  for (t = -280; t <= 80; t += 40) if (t) g += '<text x="' + D7X(t) + '" y="17.72">' + String(t).replace('-', '−') + '</text>';
+  g += '<text x="9.8" y="17.72" text-anchor="end">0</text>';
+  for (p = 0.2; p <= 1.41; p += 0.2) g += '<text x="9.75" y="' + (D7Y(p) + 0.14) + '" text-anchor="end">' + p.toFixed(1).replace('.', ',') + '</text>';
+  g += '<text x="13.15" y="16.85" text-anchor="end">ϑ in °C</text><text x="10.25" y="10.15" text-anchor="start">p in bar</text></g>';
+  return SVG7(g);
+}
+var D7_PUNKTE = [[-20, 0.93], [0, 1.00], [20, 1.07], [40, 1.15], [60, 1.22], [80, 1.29], [100, 1.37]];
 
 window.PFAD = {
   fach: 'Physik 9b', titel: 'Fit für die 1. Schulaufgabe', zurueck: 'material.html', breite: 21,
@@ -163,9 +195,9 @@ window.PFAD = {
     '<div class="box">📱 Am Handy: <b>quer halten</b> oder die <b>Lupe</b> nehmen. Zoomen mit zwei Fingern geht auch.</div>' +
     '<div class="box"><b>Fahrplan:</b> geg. (gleich in Grundeinheiten umrechnen) → ges. → Formel → Umstellen → Einsetzen mit Einheiten → Ergebnis (sinnvoll runden) → Antwort. <b>Jede Zeile bekommt eine Einheit.</b></div>' +
     '<div class="merk"><b>Das brauchst du</b><br>' +
-    'Schweredruck: $p = \\rho \\cdot g \\cdot h$ &nbsp;·&nbsp; Auftrieb: $F_{\\mathrm{A}} = \\rho_{\\mathrm{Fl}} \\cdot g \\cdot V$<br>' +
+    'Schweredruck im Wasser: je <b>10 m</b> Tiefe etwa <b>1 bar</b> mehr ($p \\sim h$) &nbsp;·&nbsp; Hydraulik: $\\dfrac{F_1}{A_1} = \\dfrac{F_2}{A_2}$<br>' +
     'Gase: $\\dfrac{p_1 \\cdot V_1}{T_1} = \\dfrac{p_2 \\cdot V_2}{T_2}$ mit $T$ in Kelvin<br>' +
-    'Erwärmung: $' + W + ' = m \\cdot c \\cdot ' + DT + '$ &nbsp;·&nbsp; Ortsfaktor $g = 9{,}81' + NKG + '$</div>' },
+    'Erwärmung: $' + W + ' = m \\cdot c \\cdot ' + DT + '$</div>' },
 
   /* ===================== Aufgabe 1: Was passiert? ===================== */
   { chip: 'A1', name: 'Aufgabe 1',
@@ -192,55 +224,52 @@ window.PFAD = {
       SATZ(13.25, 19.4, '10 K', 'Lücke C', { p: 0.5, tipp: 'Ein Grad Celsius Unterschied ist genauso groß wie ein Kelvin Unterschied.' })
     ] },
 
-  /* ===================== Aufgabe 3: Handy ===================== */
+  /* ===================== Aufgabe 3: Handy (10 m ≈ 1 bar) ===================== */
   { chip: 'A3', name: 'Aufgabe 3',
-    check: { frage: 'Ergebnis prüfen: Bis zu welcher Tiefe bleibt das Handy dicht?', einh: 'm', ok: [20, 19.8], exakt: 19.79, bsp: '12',
-      runden: 'Sinnvoll sind 2 Ziffern wie bei 2,0 bar: etwa 20 m.',
-      fehler: [{ w: 0.000198, rel: 0.02, t: '<b>bar nicht umgerechnet?</b> $2{,}0' + U('bar') + ' = 2{,}0 \\cdot 10^5' + U('Pa') + '$.' },
-               { w: 19794, rel: 0.02, t: '<b>Dichte nicht umgerechnet?</b> $1{,}03' + GCM3 + ' = 1{,}03 \\cdot 10^3' + KGM3 + '$.' },
-               { w: 20.39, rel: 0.005, t: 'Das wäre die Tiefe in <b>Süßwasser</b>. Im Meer ist die Dichte 1,03 g/cm³.' },
-               { w: 2.02e9, rel: 0.02, t: '<b>Mal statt geteilt?</b> Stelle $p = \\rho \\cdot g \\cdot h$ nach $h$ um.' }] },
-    teile: [
-      { bild: 'bilder/wdh-sa1/a3.webp', top: 20.2, y0: 20.2, y1: 22.3 },
-      { rechnung: Object.assign({}, RECH, {
-        links: [
-          { z: '$p = 2{,}0' + U('bar') + ' = 2{,}0 \\cdot 10^5' + U('Pa') + '$', p: 0.5, pl: 'Umrechnen', tipp: '1 bar = 100 000 Pa = $1 \\cdot 10^5$ Pa.' },
-          { z: '$\\rho = 1{,}03' + GCM3 + ' = 1{,}03 \\cdot 10^3' + KGM3 + '$', p: 0.5, pl: 'Umrechnen', tipp: 'Dichte in kg/m³ umrechnen.', erkl: E_DICHTE },
-          { z: '$g = 9{,}81' + NKG + '$', tipp: 'Ortsfaktor auf der Erde – steht oben auf dem Blatt.' }],
-        ges: { z: '$h$', p: 0.5, pl: 'geg./ges.', tipp: 'Gesucht ist die Tiefe.' },
-        rechts: [
-          { z: '$p = \\rho \\cdot g \\cdot h$', s: 'Formel', cmd: ':(\\rho \\cdot g)', tipp: 'Formel für den Schweredruck – sie steht in der Formelsammlung.' },
-          { z: '$h = \\dfrac{p}{\\rho \\cdot g}$', s: 'Umstellen', p: 1, pl: 'Umstellen', tipp: 'Teile beide Seiten durch $\\rho \\cdot g$.', erkl: E_UMSTELLEN_H },
-          { z: '$h = \\dfrac{2{,}0 \\cdot 10^5' + U('Pa') + '}{1{,}03 \\cdot 10^3' + KGM3 + ' \\cdot 9{,}81' + NKG + '}$', s: 'Einsetzen', p: 0.5, pl: 'Einsetzen', rows: 3, tipp: 'Alle Werte mit Einheiten einsetzen.', erkl: E_EINHEIT_H },
-          { z: '$h = 19{,}79...' + U('m') + '$', s: 'Ergebnis', p: 1, pl: [[0.5, 'Wert'], [0.5, 'Einheit']], tipp: 'Taschenrechner: 2,0·10^5 : (1030 · 9,81).' },
-          { z: '$h \\approx$&nbsp;<span class="unter">$20' + U('m') + '$</span>', s: 'Sinnvoll runden', p: 0.5, pl: 'Ziffern', tipp: '2,0 bar hat 2 Ziffern.' }],
-        antwort: { z: 'Das Handy bleibt bis etwa 20 m Tiefe dicht.', tipp: 'Ganzer Satz mit Ergebnis und Einheit.' } }) }
+    bild: { src: 'bilder/wdh-sa1/a3.webp', y0: 20.2, y1: 27.75 },
+    zeilen: [
+      SATZ(2.1, 24.22, '20 m', 'a) Tiefe', { p: 1, pl: 'Tiefe', haken: [5.2, 24.52], erkl: E_10M,
+        tipp: 'Je 10 m kommt etwa 1 bar dazu. Wie tief muss das Handy für 2,0 bar?' }),
+      SATZ(8.32, 25.49, '0,5 bar', 'b) 5 m', { p: 0.5, pl: '5 m', haken: [16.4, 25.79], birne: [19.2, 25.5], erkl: E_TABELLE_3,
+        tipp: '5 m ist die Hälfte von 10 m.' }),
+      SATZ(10.92, 25.49, '3,0 bar', 'b) 30 m', { p: 0.5, pl: '30 m', haken: [17.95, 25.79],
+        tipp: '30 m ist das Dreifache von 10 m.' }),
+      SATZ(13.68, 24.94, '45 m', 'b) 4,5 bar', { p: 0.5, pl: '4,5 bar', haken: [16.4, 25.24],
+        tipp: 'Rückwärts: Wie oft passt 1 bar in 4,5 bar?' }),
+      SATZ(1.9, 26.19, 'Falsch: 5 m ist nur ein Viertel von 20 m. Deshalb ist auch der Schweredruck', 'c) Urteil', { p: 1, pl: [[0.5, 'falsch'], [0.5, 'Viertel']], haken: [19.85, 26.49], erkl: E_MIA,
+        tipp: 'Wie oft passt 5 m in 20 m? Was folgt daraus für den Druck?' }),
+      SATZ(1.9, 26.95, 'nur ein Viertel so groß: 0,5 bar statt 2,0 bar. Halb so groß wäre er in 10 m Tiefe.', 'c) Begründung', { p: 0.5, pl: 'Werte', haken: [19.85, 27.25],
+        tipp: 'Rechne beide Drücke aus: 5 m → ? bar, 20 m → ? bar.' })
     ] },
 
-  /* ===================== Aufgabe 4: Seife ===================== */
+  /* ===================== Aufgabe 4: Wagenheber (Hydraulik) ===================== */
   { chip: 'A4', name: 'Aufgabe 4',
-    check: { frage: 'Ergebnis prüfen: Wie groß ist die Auftriebskraft?', einh: 'N', ok: [1.2], exakt: 1.1772, bsp: '3,4',
-      runden: 'Sinnvoll sind 2 Ziffern: 1,2 N.',
-      fehler: [{ w: 1177200, rel: 0.02, t: '<b>Volumen nicht umgerechnet?</b> $120' + U('cm^3') + ' = 1{,}2 \\cdot 10^{-4}' + U('m^3') + '$.' },
-               { w: 0.0011772, rel: 0.02, t: '<b>Dichte nicht umgerechnet?</b> $1{,}0' + GCM3 + ' = 1{,}0 \\cdot 10^3' + KGM3 + '$.' },
-               { w: 0.1, rel: 0.02, t: 'Das ist der Unterschied zwischen Gewichtskraft und Auftriebskraft – gefragt ist die Auftriebskraft selbst.' }] },
+    check: { frage: 'Ergebnis prüfen a): Mit welcher Kraft muss der Mechaniker drücken?', einh: 'N', ok: [140], exakt: 140, bsp: '35',
+      fehler: [{ w: 126000, rel: 0.01, t: '<b>Falsch umgestellt?</b> Am kleinen Kolben brauchst du eine <b>kleinere</b> Kraft. $F_{\\mathrm{P}} = \\dfrac{F_{\\mathrm{A}} \\cdot A_{\\mathrm{P}}}{A_{\\mathrm{A}}}$.' },
+               { w: 0.14, rel: 0.01, t: 'Das ist die Kraft in <b>kN</b>. Rechne vorher um: $4{,}2' + U('kN') + ' = 4{,}2 \\cdot 10^3' + U('N') + '$.' },
+               { w: 126, rel: 0.01, t: '<b>kN nicht umgerechnet und falsch umgestellt?</b> Kleiner Kolben → kleinere Kraft.' },
+               { w: 4200, rel: 0.01, t: 'Das ist die Kraft am <b>Arbeitskolben</b>. Gesucht ist die Kraft am kleinen Pumpenkolben.' }] },
     teile: [
-      { bild: 'bilder/wdh-sa1/a4.webp', top: 1.05, y0: 1.05, y1: 3.6 },
+      { bild: 'bilder/wdh-sa1/a4.webp', top: 1.05, y0: 1.05, y1: 4.5 },
       { rechnung: Object.assign({}, RECH, {
         links: [
-          { z: '$V = 8{,}0' + U('cm') + ' \\cdot 5{,}0' + U('cm') + ' \\cdot 3{,}0' + U('cm') + ' = 120' + U('cm^3') + '$', p: 0.5, pl: 'Volumen', tipp: 'Volumen eines Quaders: Länge · Breite · Höhe.', erkl: E_VOLUMEN },
-          { z: '$V = 1{,}2 \\cdot 10^{-4}' + U('m^3') + '$', p: 0.5, pl: 'Umrechnen', tipp: '$1' + U('cm^3') + ' = 10^{-6}' + U('m^3') + '$.' },
-          { z: '$F_{\\mathrm{G}} = 1{,}3' + U('N') + '$', tipp: 'Gewichtskraft der Seife.' },
-          { z: '$\\rho_{\\mathrm{W}} = 1{,}0' + GCM3 + ' = 1{,}0 \\cdot 10^3' + KGM3 + '$', p: 0.5, pl: 'Umrechnen', tipp: 'Dichte von Wasser in kg/m³.', erkl: E_DICHTE },
-          { z: '$g = 9{,}81' + NKG + '$', tipp: 'Ortsfaktor.' }],
-        ges: { z: '$F_{\\mathrm{A}}$', p: 0.5, pl: 'geg./ges.', tipp: 'Gesucht ist die Auftriebskraft.' },
+          { z: '$F_{\\mathrm{A}} = 4{,}2' + U('kN') + ' = 4{,}2 \\cdot 10^3' + U('N') + '$', p: 0.5, pl: 'Umrechnen', tipp: 'Kraft auf den Arbeitskolben (das Auto). 1 kN = 1000 N.' },
+          { z: '$A_{\\mathrm{A}} = 60' + U('cm^2') + '$', tipp: 'Fläche des großen Arbeitskolbens.' },
+          { z: '$A_{\\mathrm{P}} = 2{,}0' + U('cm^2') + '$', tipp: 'Fläche des kleinen Pumpenkolbens.' }],
+        ges: { z: '$F_{\\mathrm{P}}$', p: 0.5, pl: 'geg./ges.', tipp: 'Gesucht ist die Kraft am Pumpenkolben.' },
         rechts: [
-          { z: '$F_{\\mathrm{A}} = \\rho_{\\mathrm{W}} \\cdot g \\cdot V$', s: 'Formel', tipp: 'Auftriebskraft: Dichte der <b>Flüssigkeit</b> · Ortsfaktor · eingetauchtes Volumen.' },
-          { z: '$F_{\\mathrm{A}} = 1{,}0 \\cdot 10^3' + KGM3 + ' \\cdot 9{,}81' + NKG + ' \\cdot 1{,}2 \\cdot 10^{-4}' + U('m^3') + '$', s: 'Einsetzen', p: 0.5, pl: 'Einsetzen', rows: 2, tipp: 'Werte mit Einheiten einsetzen. kg, m³ kürzen sich – übrig bleibt N.' },
-          { z: '$F_{\\mathrm{A}} = 1{,}177...' + U('N') + '$', s: 'Ergebnis', p: 1, pl: [[0.5, 'Wert'], [0.5, 'Einheit']], tipp: 'Taschenrechner: 1000 · 9,81 · 0,00012.' },
-          { z: '$F_{\\mathrm{A}} \\approx$&nbsp;<span class="unter">$1{,}2' + U('N') + '$</span>', s: 'Sinnvoll runden', p: 0.5, pl: 'Ziffern', tipp: '2 Ziffern wie bei 8,0 cm oder 1,3 N.' },
-          { z: '$F_{\\mathrm{A}} < F_{\\mathrm{G}}$, denn $1{,}2' + U('N') + ' < 1{,}3' + U('N') + '$', s: 'Vergleich', p: 1, pl: 'Vergleich', tipp: 'Vergleiche Auftriebskraft und Gewichtskraft.', erkl: E_SCHWIMMEN }],
-        antwort: { z: 'Die Auftriebskraft ist kleiner als die Gewichtskraft. Die Seife sinkt.', tipp: 'Ganzer Satz: schwimmt oder sinkt?' } }) }
+          { z: '$\\dfrac{F_{\\mathrm{P}}}{A_{\\mathrm{P}}} = \\dfrac{F_{\\mathrm{A}}}{A_{\\mathrm{A}}}$', s: 'Formel', cmd: '\\cdot A_{\\mathrm{P}}', tipp: 'Der Druck ist an beiden Kolben gleich groß.', erkl: E_HYDRAULIK },
+          { z: '$F_{\\mathrm{P}} = \\dfrac{F_{\\mathrm{A}} \\cdot A_{\\mathrm{P}}}{A_{\\mathrm{A}}}$', s: 'Umstellen', p: 1, pl: 'Umstellen', tipp: 'Nimm beide Seiten mal $A_{\\mathrm{P}}$.', erkl: E_UMSTELLEN_FP },
+          { z: '$F_{\\mathrm{P}} = \\dfrac{4{,}2 \\cdot 10^3' + U('N') + ' \\cdot 2{,}0' + U('cm^2') + '}{60' + U('cm^2') + '}$', s: 'Einsetzen', p: 0.5, pl: 'Einsetzen', tipp: 'Werte mit Einheiten einsetzen. cm² kürzt sich.', erkl: E_FLAECHE_KUERZT },
+          { z: '$F_{\\mathrm{P}} = 1{,}4 \\cdot 10^2' + U('N') + ' =$&nbsp;<span class="unter">$140' + U('N') + '$</span>', s: 'Ergebnis', p: 1.5, pl: [[0.5, 'Wert'], [0.5, 'Einheit'], [0.5, 'Ziffern']], tipp: 'Taschenrechner: 4200 · 2,0 : 60.' }],
+        antwort: { z: 'Der Mechaniker muss mit etwa 140 N auf den Pumpenkolben drücken.', tipp: 'Ganzer Satz mit Ergebnis und Einheit.' } }) },
+      { bild: 'bilder/wdh-sa1/a4b.webp', top: 9.35, y0: 9.35, y1: 10.9,
+        zeilen: [
+          SATZ(1.9, 9.41, 'Was man an Kraft spart, muss man an Weg zusetzen: Die Fläche ist 30-mal kleiner,', 'b) Regel', { p: 0.5, pl: 'Regel', haken: [19.25, 9.71], birne: [18.5, 9.71], erkl: E_WEG,
+            tipp: 'Denk an die „goldene Regel“: Kraft gespart heißt …?' }),
+          SATZ(1.9, 10.17, 'also auch die Kraft – dafür muss der Pumpenkolben einen 30-mal so langen Weg zurücklegen.', 'b) 30-mal', { p: 0.5, pl: '30-mal', haken: [19.25, 10.47],
+            tipp: 'Wie oft passt 2,0 cm² in 60 cm²?' })
+        ] }
     ] },
 
   /* ===================== Aufgabe 5: Zugspitze ===================== */
@@ -252,7 +281,7 @@ window.PFAD = {
                { w: 1.0106, rel: 0.01, t: '<b>Temperaturen vertauscht?</b> $T_2$ ist die Temperatur im Tal (20 °C).' },
                { w: 1.105, rel: 0.01, t: '<b>Temperatur vergessen?</b> Die Temperatur ändert sich auch – nimm die allgemeine Zustandsgleichung.' }] },
     teile: [
-      { bild: 'bilder/wdh-sa1/a5.webp', top: 10.35, y0: 10.35, y1: 12.9 },
+      { bild: 'bilder/wdh-sa1/a5.webp', top: 10.8, y0: 10.8, y1: 13.35 },
       { rechnung: Object.assign({}, RECH, {
         links: [
           { z: '$p_1 = 0{,}70' + U('bar') + ' = 0{,}70 \\cdot 10^5' + U('Pa') + '$', tipp: 'Druck auf dem Gipfel. (bar würde sich auch kürzen – mit Pa bist du auf der sicheren Seite.)' },
@@ -279,7 +308,7 @@ window.PFAD = {
                { w: 192200, rel: 0.01, t: '<b>Mal statt geteilt?</b> Stelle das Gesetz nach $m$ um.' },
                { w: 0.9547, rel: 0.01, t: '<b>c von Wasser genommen?</b> Für Speiseöl gilt $c = 2{,}0' + CU + '$.' }] },
     teile: [
-      { bild: 'bilder/wdh-sa1/a6.webp', top: 20.65, y0: 20.65, y1: 22.78 },
+      { bild: 'bilder/wdh-sa1/a6.webp', top: 21.1, y0: 21.1, y1: 23.23 },
       { rechnung: Object.assign({}, RECH, {
         links: [
           { z: '$' + W + ' = 620' + U('kJ') + '$', tipp: 'Diese Wärme nimmt das Öl auf.' },
@@ -295,28 +324,30 @@ window.PFAD = {
         antwort: { z: 'In der Fritteuse sind 2,0 kg Speiseöl.', tipp: 'Ganzer Satz mit Ergebnis und Einheit.' } }) }
     ] },
 
-  /* ===================== Aufgabe 7: Diagramm p-ϑ ===================== */
+  /* ===================== Aufgabe 7: Diagramm p-ϑ (auf dem Blockblatt) ===================== */
   { chip: 'A7', name: 'Aufgabe 7',
-    bild: { src: 'bilder/wdh-sa1/a7.webp', y0: 1.1, y1: 12.35 },
+    bild: { src: 'bilder/wdh-sa1/a7.webp', y0: 1.1, y1: 9.6 },
+    anhang: { h: 8.5, karo: [[1.0, 9.6, 19.0, 8.5]] },
     zeilen: [
-      { typ: 'skizze', x: 1.0, y: 4.75, w: 9.5, h: 7.5, s: 'a) Messpunkte eintragen', p: 1, pl: 'Punkte', haken: [3.4, 5.5],
-        tipp: 'Zum Beispiel −20 °C und 0,93 bar: Auf der Temperaturachse ist 1 Kästchen 25 °C, auf der Druckachse 0,1 bar.',
-        html: SVG7('<g stroke="#1F3FBF" stroke-width="0.06" stroke-linecap="round">' +
-          [[8.1, 7.0], [8.5, 6.65], [8.9, 6.3], [9.3, 5.9], [9.7, 5.55]].map(function (q) {
-            return '<path d="M' + (q[0] - 0.13) + ' ' + (q[1] - 0.13) + 'l0.26 0.26M' + (q[0] - 0.13) + ' ' + (q[1] + 0.13) + 'l0.26 -0.26"/>'; }).join('') + '</g>') },
-      { typ: 'skizze', x: 1.0, y: 4.75, w: 9.5, h: 7.5, s: 'a) Gerade zeichnen', p: 0.5, pl: 'Gerade', haken: [3.4, 6.3],
+      { typ: 'skizze', x: 1.0, y: 9.6, w: 19.0, h: 8.5, s: 'a) Achsen zeichnen', p: 0.5, pl: 'Achsen', haken: [14.2, 10.3], birne: [14.2, 11.2], erkl: E_ACHSEN,
+        tipp: 'Rechtsachse: 1 cm ≙ 40 °C, von −300 °C bis 100 °C. Hochachse: 1 cm ≙ 0,2 bar, bis 1,4 bar.',
+        html: D7ACHSEN() },
+      { typ: 'skizze', x: 1.0, y: 9.6, w: 19.0, h: 8.5, s: 'a) Messpunkte eintragen', p: 1, pl: 'Punkte', haken: [14.2, 11.9],
+        tipp: 'Zum Beispiel 20 °C und 1,07 bar: ein halbes Kästchen (0,5 cm) rechts der Hochachse, knapp 5,4 cm hoch.',
+        html: SVG7('<g stroke="#1F3FBF" stroke-width="0.06" stroke-linecap="round">' + D7_PUNKTE.map(function (q) { var x = D7X(q[0]), y = D7Y(q[1]); return '<path d="M' + (x - 0.13) + ' ' + (y - 0.13) + 'l0.26 0.26M' + (x - 0.13) + ' ' + (y + 0.13) + 'l0.26 -0.26"/>'; }).join('') + '</g>') },
+      { typ: 'skizze', x: 1.0, y: 9.6, w: 19.0, h: 8.5, s: 'a) Gerade zeichnen', p: 0.5, pl: 'Gerade', haken: [14.2, 12.7],
         tipp: 'Lege das Lineal so an, dass alle Punkte möglichst gut auf der Geraden liegen.',
-        html: SVG7('<path d="M8.1 7.016 L9.9 5.369" stroke="#1F3FBF" stroke-width="0.06" stroke-linecap="round"/>') },
-      { typ: 'skizze', x: 1.0, y: 4.75, w: 9.5, h: 7.5, s: 'b) Gerade verlängern', p: 0.5, pl: 'Verlängern', haken: [4.7, 11.3], birne: [7.0, 11.15], erkl: E_NULLPUNKT,
-        tipp: 'Verlängere die Gerade nach links, bis sie die waagrechte Achse (Druck null) trifft.',
-        html: SVG7('<path d="M3.037 11.65 L8.1 7.016" stroke="#1F3FBF" stroke-width="0.05" stroke-dasharray="0.2 0.13"/><circle cx="3.037" cy="11.65" r="0.14" fill="none" stroke="#1F3FBF" stroke-width="0.06"/>') },
-      SATZ(15.3, 8.08, '−273', 'b) Ablesen', { p: 0.5, pl: 'Ablesen', haken: [18.45, 8.33], birne: [20.3, 8.33], erkl: E_NULLPUNKT,
-        tipp: 'Wo trifft deine verlängerte Gerade die Temperaturachse?' }),
-      SATZ(11.85, 8.93, 'Beim Abkühlen werden die Teilchen langsamer.', 'c) Teilchen', { p: 0.5, pl: 'Teilchen',
+        html: SVG7('<path d="M' + D7X(-20) + ' ' + D7Y(0.9268) + ' L' + D7X(105) + ' ' + D7Y(1.3843) + '" stroke="#1F3FBF" stroke-width="0.06" stroke-linecap="round"/>') },
+      { typ: 'skizze', x: 1.0, y: 9.6, w: 19.0, h: 8.5, s: 'b) Gerade verlängern', p: 0.5, pl: 'Verlängern', haken: [4.6, 16.4], birne: [7.0, 15.4], erkl: E_NULLPUNKT,
+        tipp: 'Verlängere die Gerade nach links, bis sie die Rechtsachse (Druck null) trifft.',
+        html: SVG7('<path d="M' + D7X(-273) + ' 17.2 L' + D7X(-20) + ' ' + D7Y(0.9268) + '" stroke="#1F3FBF" stroke-width="0.05" stroke-dasharray="0.2 0.13"/><circle cx="' + D7X(-273) + '" cy="17.2" r="0.14" fill="none" stroke="#1F3FBF" stroke-width="0.06"/><text x="' + D7X(-273) + '" y="16.75" text-anchor="middle" font-size="0.42" ' + D7_TXT + '>−273 °C</text>') },
+      SATZ(10.95, 5.2, '−273', 'b) Ablesen', { p: 0.5, pl: 'Ablesen', haken: [14.1, 5.5], birne: [16.3, 5.5], erkl: E_NULLPUNKT,
+        tipp: 'Wo trifft deine verlängerte Gerade die Rechtsachse?' }),
+      SATZ(7.6, 6.36, 'Beim Abkühlen werden die Teilchen langsamer.', 'c) Teilchen', { p: 0.5, pl: 'Teilchen',
         tipp: 'Was passiert mit der Bewegung der Teilchen, wenn es kälter wird?' }),
-      SATZ(11.85, 9.705, 'Sie stoßen seltener und schwächer gegen', 'c) Stöße 1', { tipp: 'Wodurch entsteht der Druck eines Gases?' }),
-      SATZ(11.85, 10.48, 'die Wand der Flasche.', 'c) Stöße 2', { p: 0.5, pl: 'Stöße', erkl: E_TEILCHEN_DRUCK }),
-      SATZ(11.85, 11.255, 'Deshalb wird der Druck kleiner.', 'c) Folge', { p: 0.5, pl: 'Druck',
+      SATZ(7.6, 7.12, 'Sie stoßen seltener und schwächer gegen', 'c) Stöße 1', { tipp: 'Wodurch entsteht der Druck eines Gases?' }),
+      SATZ(7.6, 7.88, 'die Wand der Flasche.', 'c) Stöße 2', { p: 0.5, pl: 'Stöße', erkl: E_TEILCHEN_DRUCK }),
+      SATZ(7.6, 8.65, 'Deshalb wird der Druck kleiner.', 'c) Folge', { p: 0.5, pl: 'Druck',
         tipp: 'Zieh den Schluss: weniger und schwächere Stöße → ?' })
     ] },
 
@@ -327,7 +358,7 @@ window.PFAD = {
                { w: 0.003, rel: 0.01, t: 'Das ist das Volumen in <b>m³</b>. Rechne zurück: $3{,}0 \\cdot 10^{-3}' + U('m^3') + ' = 3{,}0' + UL + '$.' },
                { w: 0.333, rel: 0.01, t: '<b>Werte vertauscht?</b> Setze $p_1 = 1{,}0$ bar, $V_1 = 24$ l und $p_2 = 8{,}0$ bar ein.' }] },
     teile: [
-      { bild: 'bilder/wdh-sa1/a8.webp', top: 12.6, y0: 12.6, y1: 15.6 },
+      { bild: 'bilder/wdh-sa1/a8.webp', top: 9.7, y0: 9.7, y1: 12.7 },
       { rechnung: Object.assign({}, RECH, {
         links: [
           { z: '$p_1 = 1{,}0' + U('bar') + ' = 1{,}0 \\cdot 10^5' + U('Pa') + '$', tipp: 'Druck der angesaugten Luft. 1 bar = $1 \\cdot 10^5$ Pa.' },
@@ -346,16 +377,16 @@ window.PFAD = {
 
   /* ===================== Aufgabe 9: Richtig oder falsch? ===================== */
   { chip: 'A9', name: 'Aufgabe 9',
-    bild: { src: 'bilder/wdh-sa1/a9.webp', y0: 20.96, y1: 27.75 },
+    bild: { src: 'bilder/wdh-sa1/a9.webp', y0: 18.06, y1: 29.1 },
     zeilen: [
-      SATZ(17.38, 22.99, '✗', '1 ankreuzen', { p: 0.5, pl: 'Kreuz', haken: [16.2, 23.29], tipp: 'Boyle-Mariotte: Was bleibt bei gleicher Temperatur gleich?' }),
-      SATZ(3.05, 23.6, '$p \\cdot V$ bleibt gleich: ein Viertel des Volumens → vierfacher Druck.', '1 begründen', { p: 0.5, pl: 'Begründung', erkl: E_VIERTEL }),
-      SATZ(18.98, 24.16, '✗', '2 ankreuzen', { p: 0.5, pl: 'Kreuz', haken: [16.2, 24.46], tipp: 'Ein Stahlklotz geht unter. Warum schwimmt dann ein Schiff?' }),
-      SATZ(3.05, 24.77, 'Stahl ist dichter als Wasser. Aber das Schiff ist hohl und verdrängt sehr viel Wasser.', '2 begründen', { p: 0.5, pl: 'Begründung', erkl: E_SCHIFF }),
-      SATZ(17.38, 25.33, '✗', '3 ankreuzen', { p: 0.5, pl: 'Kreuz', haken: [16.2, 25.63], tipp: 'Rechne beide Temperaturen in Kelvin um.' }),
-      SATZ(3.05, 25.94, 'In Kelvin: 400 K sind das Doppelte von 200 K. Bei gleichem Volumen gilt $p \\sim T$.', '3 begründen', { p: 0.5, pl: 'Begründung', erkl: E_KELVIN_DOPPELT }),
-      SATZ(18.98, 26.5, '✗', '4 ankreuzen', { p: 0.5, pl: 'Kreuz', haken: [16.2, 26.8], tipp: 'Welcher Stoff braucht mehr Wärme für 1 °C?' }),
-      SATZ(3.05, 27.11, 'Wasser hat die größere spezifische Wärmekapazität – das Öl wird wärmer.', '4 begründen', { p: 0.5, pl: 'Begründung', erkl: E_WASSER_OEL })
+      SATZ(17.38, 20.34, '✗', '1 ankreuzen', { p: 0.5, pl: 'Kreuz', haken: [16.2, 20.46], tipp: 'Boyle-Mariotte: Was bleibt bei gleicher Temperatur gleich?' }),
+      SATZ(3.05, 21.51, '$p \\cdot V$ bleibt gleich: ein Viertel des Volumens → vierfacher Druck.', '1 begründen', { p: 0.5, pl: 'Begründung', erkl: E_VIERTEL }),
+      SATZ(18.98, 22.53, '✗', '2 ankreuzen', { p: 0.5, pl: 'Kreuz', haken: [16.2, 22.65], tipp: 'Ein Stahlklotz geht unter. Warum schwimmt dann ein Schiff?' }),
+      SATZ(3.05, 23.7, 'Stahl ist dichter als Wasser. Aber das Schiff ist hohl und verdrängt sehr viel Wasser.', '2 begründen', { p: 0.5, pl: 'Begründung', erkl: E_SCHIFF }),
+      SATZ(17.38, 24.72, '✗', '3 ankreuzen', { p: 0.5, pl: 'Kreuz', haken: [16.2, 24.84], tipp: 'Rechne beide Temperaturen in Kelvin um.' }),
+      SATZ(3.05, 25.89, 'In Kelvin: 400 K sind das Doppelte von 200 K. Bei gleichem Volumen gilt $p \\sim T$.', '3 begründen', { p: 0.5, pl: 'Begründung', erkl: E_KELVIN_DOPPELT }),
+      SATZ(18.98, 26.91, '✗', '4 ankreuzen', { p: 0.5, pl: 'Kreuz', haken: [16.2, 27.03], tipp: 'Welcher Stoff braucht mehr Wärme für 1 °C?' }),
+      SATZ(3.05, 28.08, 'Wasser hat die größere spezifische Wärmekapazität – das Öl wird wärmer.', '4 begründen', { p: 0.5, pl: 'Begründung', erkl: E_WASSER_OEL })
     ] },
 
   /* ===================== Aufgabe 10: Heiße Reifen (nach T umstellen) ===================== */
@@ -435,7 +466,7 @@ window.PFAD = {
   { chip: 'Ende', start: true, titel: 'Geschafft! 🎉',
     html: '<p>Checkliste für die Schulaufgabe:</p><ul>' +
       '<li>Ich weiß, wovon Schweredruck und Auftriebskraft abhängen – und wann ein Körper schwimmt.</li>' +
-      '<li>Ich rechne mit $p = \\rho \\cdot g \\cdot h$ und $F_{\\mathrm{A}} = \\rho \\cdot g \\cdot V$ und rechne vorher in Pa, kg/m³ und m³ um.</li>' +
+      '<li>Ich schätze den Schweredruck mit <b>10 m ≈ 1 bar</b> ab und rechne bei der Hydraulik mit gleichem Druck an beiden Kolben.</li>' +
       '<li>In Gasgesetzen rechne ich mit der Temperatur in <b>Kelvin</b> – und weiß, warum Verdoppeln nur in Kelvin funktioniert.</li>' +
       '<li>Ich erkenne, welche Größe gleich bleibt, und stelle die Gasgesetze und das Erwärmungsgesetz nach jeder Größe um.</li>' +
       '<li>Ich zeichne Messwerte in ein Diagramm, verlängere die Gerade und erkläre den absoluten Nullpunkt.</li>' +

@@ -126,7 +126,7 @@
 <script>
 /* =====================================================================
    Physik 9b · Großes Quiz zur 1. Schulaufgabe (29.11.2026)
-   6 Themen (je 8–9 Fragen) oder „Alles gemischt“ (20 Fragen, aus jedem Thema einige).
+   6 Themen (je 8–10 Fragen, Druck und Auftrieb ohne Formelrechnungen) oder „Alles gemischt“ (20 Fragen, aus jedem Thema einige).
    Verständnis- und Logikfragen, ein paar kurze Rechnungen (Taschenrechner erlaubt).
    Gewertet wird nur der erste Klick, danach Erklärung. Gespeichert wird nur das beste Ergebnis
    je Thema auf diesem Gerät (localStorage) – es werden keine Daten gesendet.
@@ -166,11 +166,17 @@ var THEMEN = [
       a: ['Er ist an beiden Kolben gleich groß.', 'Am kleinen Kolben.', 'Am großen Kolben.', 'Dort, wo das Öl schneller fließt.'], r: 0,
       e: 'Der Druck ist gleich – verschieden sind die **Kräfte**, weil die Flächen verschieden groß sind.' },
     { art: 'Verstehen', f: 'Wovon hängt der Schweredruck in einer Flüssigkeit **nicht** ab?',
-      a: ['von der Form des Gefäßes', 'von der Tiefe', 'von der Dichte der Flüssigkeit', 'vom Ortsfaktor $g$'], r: 0,
-      e: '$p = \\rho \\cdot g \\cdot h$ – die Form des Gefäßes kommt nicht vor. Ein schmales Rohr und ein breiter See haben in 2 m Tiefe denselben Schweredruck.' },
+      a: ['von der Form des Gefäßes', 'von der Tiefe', 'von der Art der Flüssigkeit (ihrer Dichte)', 'davon, wie tief man unter der Oberfläche ist'], r: 0,
+      e: 'Der Schweredruck hängt nur von der **Tiefe** und von der **Flüssigkeit** ab – nicht von der Form des Gefäßes. Ein schmales Rohr und ein breiter See haben in 2 m Tiefe denselben Schweredruck.' },
     { art: 'Überschlag', f: 'Um wie viel steigt der Schweredruck ungefähr, wenn ein Taucher 10&nbsp;m tiefer taucht?',
       a: ['um etwa 1 bar', 'um etwa 0,1 bar', 'um etwa 10 bar', 'um etwa 100 bar'], r: 0,
-      e: '$p = 1000\\,\\tfrac{\\mathrm{kg}}{\\mathrm{m^3}} \\cdot 9{,}81\\,\\tfrac{\\mathrm{N}}{\\mathrm{kg}} \\cdot 10\\,\\mathrm{m}$<br>$p \\approx 98\\,000\\,\\mathrm{Pa} \\approx 1\\,\\mathrm{bar}$<br>Merkregel: **10 m Wasser ≈ 1 bar**.' },
+      e: 'Merkregel: **Je 10 m Wassertiefe nimmt der Schweredruck um etwa 1 bar zu.** (Dazu kommt noch der Luftdruck über dem Wasser.)' },
+    { art: 'Überschlag', f: 'Eine Taucherin ist in $25\\,\\mathrm{m}$ Tiefe.<span class="klein">Wie groß ist der Schweredruck des Wassers dort ungefähr?</span>',
+      a: ['etwa 2,5 bar', 'etwa 25 bar', 'etwa 0,25 bar', 'etwa 250 bar'], r: 0,
+      e: 'Je 10 m etwa 1 bar: 25 m sind 2,5-mal 10 m, also etwa **2,5 bar**.' },
+    { art: 'Logik', f: 'In $30\\,\\mathrm{m}$ Tiefe beträgt der Schweredruck etwa $3{,}0\\,\\mathrm{bar}$.<span class="klein">Wie groß ist er in $15\\,\\mathrm{m}$ Tiefe?</span>',
+      a: ['etwa 1,5 bar', 'etwa 3,0 bar – der Druck ist überall gleich', 'etwa 0,75 bar', 'etwa 6,0 bar'], r: 0,
+      e: 'Der Schweredruck ist proportional zur Tiefe: **halbe Tiefe → halber Druck**. 15 m ist die Hälfte von 30 m, also etwa 1,5 bar.' },
     { art: 'Alltag', f: 'Eine Staumauer ist unten viel dicker als oben.<span class="klein">Warum?</span>',
       a: ['Der Schweredruck des Wassers nimmt mit der Tiefe zu.', 'Unten liegt mehr Wasser hinter der Mauer, weil der See unten breiter ist.', 'Damit die Mauer bei Wind nicht umkippt.', 'Kaltes Wasser sinkt nach unten und drückt stärker.'], r: 0,
       e: 'Je tiefer, desto größer der Schweredruck ($p \\sim h$). Ganz unten drückt das Wasser am stärksten – dort muss die Mauer am stabilsten sein. Wie breit der See ist, spielt keine Rolle.' },
@@ -182,7 +188,7 @@ var THEMEN = [
   { id: 'auftrieb', ic: '🛟', titel: 'Auftrieb', text: 'Auftriebskraft, Schwimmen, Sinken, Steigen', fragen: [
     { art: 'Verstehen', f: 'Wovon hängt die Auftriebskraft auf einen Körper ab?',
       a: ['von der Dichte der Flüssigkeit und vom eingetauchten Volumen', 'von der Masse des Körpers', 'von der Tiefe, in der sich der Körper befindet', 'vom Material des Körpers'], r: 0,
-      e: '$F_{\\mathrm{A}} = \\rho_{\\mathrm{Fl}} \\cdot g \\cdot V$ – Dichte der **Flüssigkeit**, Ortsfaktor und **eingetauchtes Volumen**. Masse, Material und Tiefe kommen nicht vor.' },
+      e: 'Je größer die Dichte der **Flüssigkeit** und je größer das **eingetauchte Volumen**, desto größer die Auftriebskraft. Masse, Material und Tiefe spielen keine Rolle.' },
     { art: 'Logik', f: 'Ein Holzklotz und ein gleich großer Stein werden ganz unter Wasser gehalten.<span class="klein">Auf welchen wirkt die größere Auftriebskraft?</span>',
       a: ['Auf beide gleich viel.', 'Auf den Holzklotz – Holz schwimmt ja.', 'Auf den Stein – er ist schwerer.', 'Auf den, der tiefer ist.'], r: 0,
       e: 'Gleiches Volumen, gleiche Flüssigkeit → **gleiche Auftriebskraft**. Der Stein sinkt trotzdem, weil seine **Gewichtskraft** größer ist.' },
@@ -194,10 +200,13 @@ var THEMEN = [
       e: 'Schwimmt ein Körper in Ruhe, sind die Kräfte im Gleichgewicht: $F_{\\mathrm{A}} = F_{\\mathrm{G}}$.' },
     { art: 'Alltag', f: 'Ein Ei sinkt in Leitungswasser. In sehr salzigem Wasser schwimmt es.<span class="klein">Warum?</span>',
       a: ['Salzwasser hat eine größere Dichte – die Auftriebskraft wird größer.', 'Das Salz macht das Ei leichter.', 'Salzwasser hat eine kleinere Dichte.', 'Das Ei saugt sich mit Salz voll und wird größer.'], r: 0,
-      e: '$F_{\\mathrm{A}} \\sim \\rho_{\\mathrm{Fl}}$: Größere Dichte der Flüssigkeit → größere Auftriebskraft. Die Gewichtskraft des Eis bleibt gleich.' },
-    { art: 'Überschlag', f: 'Ein Körper mit $V = 50\\,\\mathrm{cm^3}$ ist ganz in Wasser eingetaucht.<span class="klein">Wie groß ist die Auftriebskraft ungefähr? (Rechne mit $g \\approx 10\\,\\tfrac{\\mathrm{N}}{\\mathrm{kg}}$.)</span>',
-      a: ['$0{,}5\\,\\mathrm{N}$', '$5\\,\\mathrm{N}$', '$50\\,\\mathrm{N}$', '$0{,}05\\,\\mathrm{N}$'], r: 0,
-      e: '50 cm³ Wasser haben die Masse 50 g = 0,05 kg. Deren Gewichtskraft ist $0{,}05\\,\\mathrm{kg} \\cdot 10\\,\\tfrac{\\mathrm{N}}{\\mathrm{kg}} = 0{,}5\\,\\mathrm{N}$ – genau so groß ist die Auftriebskraft.' },
+      e: 'Größere Dichte der Flüssigkeit → größere Auftriebskraft. Die Gewichtskraft des Eis bleibt gleich – in Salzwasser ist die Auftriebskraft groß genug, dass es schwimmt.' },
+    { art: 'Versuch', f: 'Ein Stein hängt am Kraftmesser. In der Luft zeigt er $3{,}0\\,\\mathrm{N}$, ganz im Wasser nur noch $2{,}2\\,\\mathrm{N}$.<span class="klein">Wie groß ist die Auftriebskraft?</span>',
+      a: ['$0{,}8\\,\\mathrm{N}$', '$2{,}2\\,\\mathrm{N}$', '$3{,}0\\,\\mathrm{N}$', '$5{,}2\\,\\mathrm{N}$'], r: 0,
+      e: 'Die Auftriebskraft wirkt nach oben und „entlastet“ den Kraftmesser: $3{,}0\\,\\mathrm{N} - 2{,}2\\,\\mathrm{N} = 0{,}8\\,\\mathrm{N}$.' },
+    { art: 'Logik', f: 'Derselbe Stein wird nun nur zur <b>Hälfte</b> ins Wasser getaucht.<span class="klein">Was passiert mit der Auftriebskraft?</span>',
+      a: ['Sie wird halb so groß.', 'Sie bleibt gleich.', 'Sie wird doppelt so groß.', 'Sie wird null.'], r: 0,
+      e: 'Nur noch das halbe Volumen verdrängt Wasser – deshalb ist auch die Auftriebskraft nur **halb so groß**.' },
     { art: 'Alltag', f: 'Ein U-Boot will auftauchen.<span class="klein">Was macht es?</span>',
       a: ['Es drückt mit Pressluft Wasser aus seinen Tauchtanks – seine Gewichtskraft wird kleiner.', 'Es pumpt Wasser in seine Tauchtanks.', 'Es macht sich kleiner, damit weniger Wasser drückt.', 'Es fährt schneller nach vorne.'], r: 0,
       e: 'Das Volumen des U-Boots bleibt gleich, also auch die Auftriebskraft. Mit weniger Wasser in den Tanks wird $F_{\\mathrm{G}} < F_{\\mathrm{A}}$ – das Boot steigt.' },
