@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3B47">
+<title>2.5 Quiz: Der Wechselspannungsgenerator</title>
+<style>
+  :root{--petrol:#0B3B47;--petrol2:#0E7490;--lila:#7A2E8E;--orange:#E97132;--orange-hell:#FDEEE5;--grau:#F2F2F2;
+        --gelb:#FFD23F;--gelb-hell:#FFF6D6;--gruen:#2E8B57;--gruen-hell:#E6F4EC;--rot:#C0392B;--rot-hell:#FDE8E8;
+        --dunkel:#1F2F3D;--text2:#4b5963;--nord:#D9363E;--sued:#3F8A4E;--feld:#5DBB46;--ifeld:#7B45C8;--blau:#1565C0}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html{background:var(--petrol)}
+  body{margin:0;background:var(--petrol);color:var(--dunkel);font-family:Calibri,Carlito,"Segoe UI",Roboto,Arial,sans-serif;
+       font-size:17px;line-height:1.42;padding-bottom:30px;-webkit-tap-highlight-color:transparent}
+  button{font:inherit;color:inherit;cursor:pointer}
+  button:focus-visible,a:focus-visible{outline:3px solid var(--gelb);outline-offset:2px}
+
+  /* ---------- Kopf ---------- */
+  header{color:#fff;max-width:680px;margin:0 auto;padding:12px 14px 4px}
+  header small{opacity:.85;display:block;font-size:13px}
+  header h1{margin:2px 0 8px;font-size:21px;line-height:1.22}
+  .zurStart{display:inline-block;margin:0 0 6px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.22);color:#fff;
+            font-size:14px;font-weight:bold;text-decoration:none}
+  .teile{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 8px}
+  .teile button{border:0;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:bold;background:rgba(255,255,255,.14);color:#fff;min-height:36px}
+  .teile button.an{background:var(--gelb);color:#222}
+  .fort{display:flex;align-items:center;gap:10px;font-size:14px}
+  .balken{flex:1;height:10px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden}
+  .balken i{display:block;height:100%;width:0;background:var(--gelb);border-radius:6px;transition:width .3s}
+  .fort .pkt{white-space:nowrap;opacity:.95}
+
+  main{max-width:680px;margin:0 auto;padding:8px 12px}
+  .karte{background:#fff;border-radius:16px;padding:14px 14px 16px;box-shadow:0 4px 14px rgba(0,0,0,.22);animation:rein .28s ease-out}
+  @keyframes rein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .kopfzeile{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+  .kopfzeile .nr{color:var(--lila);text-decoration:underline;text-underline-offset:3px;font-size:19px}
+  .tag{font-size:12.5px;font-weight:bold;border-radius:999px;padding:3px 10px;white-space:nowrap}
+  .t-em{background:#E3EEFB;color:var(--blau)} .t-ind{background:#DFF1F5;color:var(--petrol2)}
+  .t-strom{background:#FCEBDD;color:#A4500F} .t-lenz{background:#F4E8F8;color:var(--lila)} .t-pole{background:#FBE5EC;color:#AD1457}
+  .aufgabe{background:var(--grau);border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:17px}
+  .aufgabe .klein,.klein{font-size:14.5px;color:var(--text2)}
+  h2.titel{margin:0 0 8px;font-size:21px;color:var(--petrol)}
+  p{margin:8px 0}
+
+  /* Merkkasten (wie auf dem AB: orange) */
+  .merke{border:2.5px solid var(--orange);background:var(--orange-hell);border-radius:14px;padding:10px 14px;margin:8px 0}
+  .merke h3{margin:0 0 6px;color:var(--orange);font-size:18px}
+  .merke ol{margin:4px 0;padding-left:22px} .merke li{margin:3px 0}
+  .merke .regel{background:#fff;border-radius:10px;padding:8px 10px;margin:8px 0 4px;font-weight:bold}
+
+  /* Ursache-Wirkungs-Kette (immer 0. = Ursache) */
+  ol.kette{list-style:none;margin:8px 0 4px;padding:0}
+  ol.kette li{display:flex;gap:8px;align-items:flex-start;margin:0 0 6px;opacity:0;animation:kette .35s ease-out forwards}
+  ol.kette .n{flex:none;width:26px;height:26px;border-radius:50%;background:#dfe6ea;color:var(--dunkel);font-weight:bold;
+              display:inline-flex;align-items:center;justify-content:center;font-size:14.5px}
+  ol.kette li.u .n{background:var(--orange);color:#fff}
+  ol.kette li.w .n{background:var(--petrol2);color:#fff}
+  ol.kette .lab{font-weight:bold} ol.kette li.u .lab{color:#B4521A} ol.kette li.w .lab{color:var(--petrol2)}
+  ol.kette li + li::before{content:"";}
+  @keyframes kette{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+  .pn{color:var(--nord);font-weight:bold} .ps{color:var(--sued);font-weight:bold}
+
+  /* Auswahl */
+  .mc{list-style:none;margin:8px 0;padding:0}
+  .mc li{margin:7px 0}
+  .mc button{width:100%;text-align:left;display:flex;gap:10px;align-items:flex-start;border:2px solid #d5dde3;background:#fff;
+    border-radius:12px;padding:10px 12px;font-size:16.5px;min-height:46px}
+  .mc .kx{flex:none;width:22px;height:22px;border:2px solid #9aa8b2;margin-top:1px;display:inline-flex;align-items:center;justify-content:center;font-weight:bold;font-size:14px}
+  .mc.einzel .kx{border-radius:50%} .mc.mehr .kx{border-radius:5px}
+  .mc button.an{border-color:var(--petrol2);background:#eef7fa}
+  .mc button.an .kx{background:var(--petrol2);border-color:var(--petrol2);color:#fff}
+  .mc button.r{border-color:var(--gruen);background:var(--gruen-hell)} .mc button.r .kx{background:var(--gruen);border-color:var(--gruen);color:#fff}
+  .mc button.f{border-color:var(--rot);background:var(--rot-hell)} .mc button.f .kx{background:var(--rot);border-color:var(--rot);color:#fff}
+  .mc button.fehlt{border-style:dashed;border-color:var(--gruen)}
+  .mc button:disabled{cursor:default;color:inherit}
+  .mc .fb{font-size:14.5px;margin:3px 4px 0 34px;color:#444}
+
+  /* Knöpfe und Rückmeldung */
+  .qknopf{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .qknopf button{border:0;border-radius:10px;padding:10px 14px;font-size:15.5px;font-weight:bold;min-height:44px}
+  .qknopf .pr{background:var(--petrol2);color:#fff}
+  .qknopf .zeig,.qknopf .noch{background:#e1e6ea;color:var(--dunkel)}
+  .qknopf .zeig.warn{background:var(--gelb-hell);outline:2px solid #e0a93c}
+  .qknopf button:disabled{opacity:.35;cursor:default}
+  .rueck{margin-top:10px;border-radius:10px;padding:9px 12px;font-size:16px}
+  .rueck:empty{display:none}
+  .rueck.gut{background:var(--gruen-hell);border-left:5px solid var(--gruen)}
+  .rueck.falsch{background:var(--rot-hell);border-left:5px solid var(--rot)}
+  .rueck.fast{background:var(--gelb-hell);border-left:5px solid #e0a93c}
+  .rueck .warum{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(0,0,0,.15);color:#273540}
+
+  /* Lücken */
+  .speicher{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 10px;padding:9px;background:#fff;border:2px dashed #c7d1d8;border-radius:12px}
+  .speicher .ws{width:100%;font-size:13px;font-weight:bold;color:var(--text2);letter-spacing:.04em;text-transform:uppercase}
+  .speicher button{border:2px solid #b9c6cf;background:#fff;border-radius:999px;padding:6px 13px;font-size:16px;min-height:40px}
+  .speicher button.weg{visibility:hidden}
+  .lt p{margin:6px 0;line-height:2.25}
+  .luecke{display:inline-block;min-width:96px;min-height:34px;vertical-align:middle;border:0;border-bottom:2.5px solid #8a99a6;background:#f3f6f8;
+    border-radius:6px 6px 0 0;font-size:16.5px;padding:2px 8px;color:var(--blau);font-weight:bold;line-height:1.5}
+  .luecke.ziel{background:var(--gelb-hell);border-bottom-color:#e0a93c}
+  .luecke.r{background:var(--gruen-hell);border-bottom-color:var(--gruen);color:var(--gruen)}
+  .luecke.f{background:var(--rot-hell);border-bottom-color:var(--rot);color:var(--rot)}
+
+  /* Fehlertext */
+  .fehlertext{font-size:18px;line-height:2.1;background:#fff;border:2px solid #e1e6ea;border-radius:12px;padding:8px 12px}
+  .fehlertext .w{border-radius:6px;padding:2px 1px;cursor:pointer}
+  .fehlertext .w:hover{background:#f1f4f6}
+  .fehlertext .w.zu{background:var(--gelb-hell)}
+  .fehlertext .w.falschtipp{background:var(--rot-hell);transition:background .6s}
+  .fehlertext .w.gefunden{text-decoration:line-through;text-decoration-color:var(--rot);text-decoration-thickness:2.5px;color:#8b1e1e;cursor:default;background:none}
+  .fehlertext .neu{color:var(--gruen);font-weight:bold;margin-left:4px}
+  .ersatz{margin:8px 0;padding:8px 10px;background:var(--gelb-hell);border-radius:12px}
+  .ersatz .ws{font-size:14px;font-weight:bold;color:#6b5400;margin-bottom:4px}
+  .ersatz button{border:2px solid #e0c46c;background:#fff;border-radius:999px;padding:6px 13px;font-size:16px;min-height:40px;margin:3px 6px 3px 0}
+  .ersatz button.f{border-color:var(--rot);background:var(--rot-hell);text-decoration:line-through}
+
+  /* Ordnen */
+  .ord-ziel{list-style:none;margin:6px 0;padding:0;min-height:52px;border:2px dashed #c7d1d8;border-radius:12px;padding:6px}
+  .ord-ziel:empty::before{content:"Tippe unten die Sätze in der richtigen Reihenfolge an.";display:block;color:#8a97a0;font-size:14.5px;padding:8px}
+  .ord-ziel li,.ord-pool button{display:flex;gap:9px;align-items:flex-start;width:100%;text-align:left;border:2px solid #d5dde3;background:#fff;border-radius:12px;padding:8px 10px;font-size:16px;margin:5px 0;min-height:44px}
+  .ord-ziel li{cursor:pointer}
+  .ord-ziel li .n{flex:none;width:26px;height:26px;border-radius:50%;background:#dfe6ea;font-weight:bold;display:inline-flex;align-items:center;justify-content:center;font-size:14.5px}
+  .ord-ziel li.r{border-color:var(--gruen);background:var(--gruen-hell)} .ord-ziel li.f{border-color:var(--rot);background:var(--rot-hell)}
+  .ord-pool{margin-top:8px}
+  .ord-pool .ws{font-size:13px;font-weight:bold;color:var(--text2);letter-spacing:.04em;text-transform:uppercase}
+
+  /* Tabelle / Zuordnen */
+  .zeile{border:2px solid #e1e6ea;border-radius:12px;padding:8px 10px;margin:7px 0}
+  .zeile .tx{margin-bottom:6px}
+  .zeile .spalten{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+  .zeile .sp{display:inline-flex;align-items:center;gap:6px;font-size:14.5px;color:var(--text2)}
+  .seg{display:inline-flex;border:2px solid #d5dde3;border-radius:10px;overflow:hidden;background:#fff}
+  .seg button{border:0;background:#fff;padding:7px 12px;font-size:15.5px;min-height:40px;color:var(--dunkel)}
+  .seg button+button{border-left:2px solid #d5dde3}
+  .seg button.an{background:var(--petrol2);color:#fff;font-weight:bold}
+  .seg button.r{background:var(--gruen);color:#fff;font-weight:bold}
+  .seg button.f{background:var(--rot);color:#fff;font-weight:bold}
+  .seg button.soll{box-shadow:inset 0 0 0 3px var(--gruen)}
+  .zeile.r{border-color:var(--gruen)} .zeile.f{border-color:var(--rot)}
+
+  /* Szenen (Pole eintragen) */
+  .szene{background:#fbfcfd;border:2px solid #e1e6ea;border-radius:12px;padding:4px;margin:6px 0}
+  .szene svg{display:block;width:100%;height:auto;max-height:340px;user-select:none;-webkit-user-select:none}
+  .szene .box{cursor:pointer}
+  .szene .box rect{fill:#fff;stroke:#7b8a95;stroke-width:2;stroke-dasharray:4 3}
+  .szene .box.N rect{fill:var(--nord);stroke:var(--nord);stroke-dasharray:none}
+  .szene .box.S rect{fill:var(--sued);stroke:var(--sued);stroke-dasharray:none}
+  .szene .box.r rect{stroke:var(--gruen);stroke-width:4;stroke-dasharray:none}
+  .szene .box.f rect{stroke:#111;stroke-width:4;stroke-dasharray:3 2}
+  .szene .box text{font-weight:bold;font-size:17px;fill:#fff;pointer-events:none}
+  .szene .box .frag{fill:#7b8a95;font-size:15px}
+  .tipphinweis{font-size:14px;color:var(--text2);margin:2px 2px 6px}
+  .f2{margin-top:8px} .f2 .seg button{font-size:16px}
+
+  /* Erkunden (Mini-Simulationen) */
+  .sim{background:#fbfcfd;border:2px solid #e1e6ea;border-radius:12px;padding:6px;margin:8px 0}
+  .sim svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  .sim .regler{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:6px 2px}
+  .sim .knopf{border:0;border-radius:10px;padding:8px 13px;font-size:15px;font-weight:bold;background:var(--orange);color:#fff;min-height:42px}
+  .sim .knopf.grau{background:#e1e6ea;color:var(--dunkel)}
+  .sim .knopf:disabled{opacity:.35;cursor:default}
+  .sim input[type=range]{flex:1;min-width:160px;accent-color:var(--orange);height:32px}
+  .status{background:var(--grau);border-radius:10px;padding:8px 11px;font-size:15.5px;min-height:3.2em;margin-top:6px}
+  .messer{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;font-size:14px;margin:6px 2px}
+  .messer .rohr{position:relative;height:14px;border-radius:7px;background:#e1e6ea;overflow:hidden}
+  .messer .rohr i{position:absolute;top:0;bottom:0;left:0;width:0;background:var(--feld);border-radius:7px}
+  .messer .rohr.mitte::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:#7b8a95}
+  .messer .rohr.mitte i{border-radius:0}
+  .auftrag{background:#EEF6F8;border:1.5px solid #9cc9d4;border-radius:12px;padding:8px 12px;margin:6px 0 4px;font-size:16px}
+  .groß{display:inline-block;margin-top:6px;font-weight:bold;color:var(--petrol2)}
+  .frage-nach{margin-top:14px;border-top:2px solid #eef1f3;padding-top:10px}
+
+  /* Navigation unten */
+  .nav{display:flex;justify-content:space-between;gap:10px;max-width:680px;margin:10px auto 0;padding:0 12px}
+  .nav button{border:0;border-radius:12px;padding:10px 18px;font-size:16.5px;font-weight:bold;min-height:48px;background:rgba(255,255,255,.18);color:#fff}
+  .nav button.vor{background:#fff;color:var(--petrol)}
+  .nav button.vor.jetzt{background:var(--gelb);color:#222;box-shadow:0 0 0 4px rgba(255,210,63,.35)}
+  .nav button:disabled{opacity:.3;cursor:default}
+
+  /* Start und Ende */
+  .fahrplan{list-style:none;padding:0;margin:10px 0}
+  .fahrplan li{display:flex;gap:10px;align-items:flex-start;margin:9px 0}
+  .fahrplan .tag{flex:none;min-width:78px;text-align:center}
+  .los{display:block;width:100%;border:0;border-radius:999px;min-height:52px;font-size:18px;font-weight:bold;color:#fff;margin-top:10px;
+       background:linear-gradient(135deg,#8E3BA6,#5B3FC4)}
+  .los.zweit{background:#e1e6ea;color:var(--dunkel)}
+  table.erg{border-collapse:collapse;width:100%;font-size:15.5px;margin:6px 0}
+  table.erg td{padding:5px 6px;border-bottom:1px solid #e5e9ec}
+  table.erg td:last-child{text-align:right;font-weight:bold;white-space:nowrap}
+  .sterne{font-size:30px;letter-spacing:4px;text-align:center;margin:4px 0}
+  .springe{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+  .springe button{border:2px solid #d5dde3;background:#fff;border-radius:999px;padding:5px 12px;font-size:14.5px;min-height:38px}
+
+  .mc button svg.mini{display:block;max-width:100%;height:auto}
+  .mc button span:last-child{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .refbild{background:#fff;border:2px solid #e1e6ea;border-radius:10px;padding:4px;margin:6px 0;display:block;width:max-content;max-width:100%}
+  .refbild svg{display:block;max-width:100%;height:auto}
+  .sim .regler b{min-width:2.2em;text-align:right}
+  .merke ol[start="0"]{padding-left:26px}
+  @media (prefers-reduced-motion:reduce){ .karte,ol.kette li{animation:none;opacity:1} .balken i{transition:none} }
+</style>
+</head>
+<body>
+<header>
+  <a class="zurStart" href="material.html">‹ Material</a>
+  <small>Physik 10c · 2.5 Wechselspannungsgenerator · Quiz zum Üben</small>
+  <h1>Quiz: Der Wechselspannungsgenerator</h1>
+  <div class="teile" id="teile"></div>
+  <div class="fort"><div class="balken"><i id="balken"></i></div><span class="pkt" id="zaehler"></span></div>
+</header>
+<main><section class="karte" id="karte"></section></main>
+<div class="nav"><button type="button" id="zur">‹ Zurück</button><button type="button" class="vor" id="vor">Weiter ›</button></div>
+
+<script>
+/* =====================================================================
+   Physik 10c · 2.5 Quiz: Der Wechselspannungsgenerator (Stand 01.12.2026)
+   Abgefragt wird, was in der Stunde 2.5 erarbeitet wurde (Merkkasten des AB):
+     0. Der Magnet (Rotor) dreht sich. → 1. Magnetfeldstärke in den Spulen (Stator) ändert sich ständig.
+     → 2. Induktionsspannung mit wechselnder Polung: Wechselspannung. → 3. Bei geschlossenem Stromkreis Wechselstrom.
+     Je schneller der Rotor dreht, desto größer die Spannung und desto höher die Frequenz. f = 50 Hz.
+   Erklärungen immer als Kette: 0. Ursache → … → Wirkung. Kein Bonus, keine Bestenliste.
+   Kartentypen: merke · einzel · mehr · luecke · fehler · ordnen · tabelle · erkunden
+   ===================================================================== */
+var NP = '<span class="pn">Nordpol</span>', SP = '<span class="ps">Südpol</span>';
+function K(schritte, w) {
+  if (w === undefined) w = 2;
+  return '<ol class="kette">' + schritte.map(function (s, i) {
+    var cls = i === 0 ? 'u' : (i === w ? 'w' : ''), lab = i === 0 ? '<span class="lab">Ursache:</span> ' : (i === w ? '<span class="lab">Wirkung:</span> ' : '');
+    return '<li class="' + cls + '" style="animation-delay:' + (i * 0.32).toFixed(2) + 's"><span class="n">' + i + '</span><span>' + lab + s + '</span></li>';
+  }).join('') + '</ol>';
+}
+var TAGS = { aufbau: ['t-em', 'Aufbau'], ind: ['t-ind', 'Induktion im Generator'], wechsel: ['t-strom', 'Wechselspannung'],
+             schnell: ['t-lenz', 'Schneller drehen'], energie: ['t-pole', 'Energie'] };
+var TEILE = { A: 'A · Aufbau', B: 'B · Wechselspannung', C: 'C · Endspurt' };
+var KETTE = ['Der Magnet (Rotor) dreht sich.', 'Die Magnetfeldstärke in den Spulen (Stator) ändert sich ständig.',
+             'Es entsteht eine Induktionsspannung mit wechselnder Polung: Wechselspannung.', 'Bei geschlossenem Stromkreis fließt Wechselstrom.'];
+var K_GEN = K(KETTE);
+var MERKE_GEN = '<div class="merke"><h3>Merke: Wechselspannungsgenerator</h3><ol start="0">' + KETTE.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ol>' +
+  '<div class="regel">Je schneller der Rotor dreht, desto größer die Spannung und desto höher die Frequenz.</div>' +
+  '<p style="margin:6px 0 0"><b>Frequenz:</b> Anzahl der Schwingungen pro Sekunde; Steckdose: f = 50 Hz.</p></div>';
+
+/* kleine Diagramme (U-t) als Antwortbilder */
+function kurve(typ, amp, freq, breit) {
+  var W = breit || 230, H = 78, L = 14, R = W - 8, M = H / 2, pts = [], n = 120;
+  for (var i = 0; i <= n; i++) {
+    var x = i / n, y;
+    if (typ === 'sin') y = amp * Math.sin(2 * Math.PI * freq * x);
+    else if (typ === 'gleich') y = amp;
+    else if (typ === 'halb') y = amp * Math.abs(Math.sin(2 * Math.PI * freq * x));
+    else y = 0;
+    pts.push((L + (R - L) * x).toFixed(1) + ',' + (M - y * 30).toFixed(1));
+  }
+  return '<svg class="mini" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '">' +
+    '<line x1="' + L + '" y1="' + M + '" x2="' + R + '" y2="' + M + '" stroke="#9aa8b2" stroke-width="1.4"/>' +
+    '<line x1="' + L + '" y1="4" x2="' + L + '" y2="' + (H - 4) + '" stroke="#9aa8b2" stroke-width="1.4"/>' +
+    '<text x="3" y="12" font-size="11" fill="#7b8a95">U</text><text x="' + (R - 4) + '" y="' + (M + 13) + '" font-size="11" fill="#7b8a95">t</text>' +
+    '<polyline points="' + pts.join(' ') + '" fill="none" stroke="#E8822A" stroke-width="2.6" stroke-linejoin="round"/></svg>';
+}
+/* Stellung des Magneten vor der Spule (Blick von oben) */
+function stellung(grad) {
+  var a = grad * Math.PI / 180, cx = 52, cy = 42, c = Math.cos(a), s = Math.sin(a);
+  function p(r, w) { return (cx + r * c - w * s).toFixed(1) + ',' + (cy + r * s + w * c).toFixed(1); }
+  return '<svg class="mini" viewBox="0 0 200 84" width="200" height="84">' +
+    '<circle cx="' + cx + '" cy="' + cy + '" r="36" fill="none" stroke="#d5dde3" stroke-dasharray="4 4"/>' +
+    '<polygon points="' + [p(0, -9), p(32, -9), p(32, 9), p(0, 9)].join(' ') + '" fill="#D9363E"/>' +
+    '<polygon points="' + [p(0, -9), p(-32, -9), p(-32, 9), p(0, 9)].join(' ') + '" fill="#3F8A4E"/>' +
+    '<text x="' + (cx + 20 * c) + '" y="' + (cy + 20 * s + 4) + '" font-size="11" font-weight="bold" fill="#fff" text-anchor="middle">N</text>' +
+    '<text x="' + (cx - 20 * c) + '" y="' + (cy - 20 * s + 4) + '" font-size="11" font-weight="bold" fill="#fff" text-anchor="middle">S</text>' +
+    '<rect x="100" y="34" width="92" height="16" rx="3" fill="#C9D1D7"/><rect x="114" y="20" width="62" height="44" rx="4" fill="#D68A4C"/>' +
+    '<text x="145" y="46" font-size="11" fill="#fff" text-anchor="middle" font-weight="bold">Spule</text></svg>';
+}
+
+var KARTEN = [
+  { typ: 'start' },
+
+  /* ---------------- Teil A: Aufbau ---------------- */
+  { teil: 'A', tag: 'aufbau', typ: 'einzel', frage: 'Fahrraddynamo, Windrad und Kraftwerk haben etwas gemeinsam. Was dreht sich in ihrem Generator?',
+    a: [ { t: 'Ein Magnet dreht sich dicht an einer Spule.', ok: true },
+         { t: 'Eine Batterie dreht sich im Kreis.', fb: 'Im Generator ist keine Batterie – die elektrische Energie entsteht durch Induktion.' },
+         { t: 'Ein Elektromotor, der Strom braucht.', fb: 'Ein Motor macht aus elektrischer Energie Bewegung – der Generator macht es genau umgekehrt.' },
+         { t: 'Nur ein Rad aus Kunststoff.', fb: 'Kunststoff allein erzeugt keine Spannung. Es braucht einen Magneten und eine Spule.' } ],
+    warum: K_GEN },
+  { teil: 'A', tag: 'aufbau', typ: 'luecke', frage: 'Ergänze die Fachbegriffe zum Aufbau des Generators.',
+    saetze: [ 'Der Magnet, der sich dreht, heißt [Rotor].', 'Die Spule, die sich nicht bewegt, heißt [Stator].', 'Der [Eisenkern] in der Spule verstärkt das Magnetfeld.' ],
+    extra: [ 'Drehachse', 'Motor', 'Schalter' ],
+    warum: '<b>Rotor</b> kommt von „rotieren“ (drehen), <b>Stator</b> von „stehen“. Der <b>Eisenkern</b> macht das Magnetfeld in der Spule stärker – dadurch wird auch die Spannung größer.' },
+  { teil: 'A', typ: 'merke', titel: 'Der Merkkasten aus der Stunde', html: MERKE_GEN +
+    '<p class="klein">Lies die Abfolge genau: Erst die <b>Ursache</b> (0.), dann ändert sich die Magnetfeldstärke (1.), dann die <b>Wirkung</b>: die Wechselspannung (2.).</p>' +
+    '<a class="groß" href="sim-2-5-generator.html#schritt" target="_blank" rel="noopener">Zur Simulation: Erklärung Schritt für Schritt ›</a>' },
+  { teil: 'A', tag: 'ind', typ: 'ordnen', frage: 'Bringe die Erklärung des Generators in die richtige Reihenfolge. Fang mit der <b>Ursache</b> an.',
+    items: KETTE, w: 2 },
+  { teil: 'A', tag: 'wechsel', typ: 'erkunden', titel: 'Ausprobieren: Magnet dreht sich vor der Spule',
+    auftrag: 'Stell mit dem Regler ein, wie schnell sich der Magnet dreht. Beobachte den Spannungsmesser und das Diagramm. Probiere auch 0 – und ganz schnell.',
+    q: { typ: 'mehr', frage: 'Was hast du beobachtet?',
+      a: [ { t: 'Die Spannung ist abwechselnd positiv und negativ (+ und −).', ok: true },
+           { t: 'Steht der Magnet still, ist die Spannung 0 V.', ok: true },
+           { t: 'Je schneller der Magnet dreht, desto größer sind die Ausschläge.', ok: true },
+           { t: 'Die Spannung ist immer positiv.', fb: 'Schau nochmal auf das Diagramm: Die Kurve geht auch unter die Null-Linie – die Polung wechselt.' } ],
+      warum: K_GEN + 'Steht der Magnet still, ändert sich nichts → keine Spannung.' } },
+  { teil: 'A', tag: 'ind', typ: 'fehler', frage: 'In der Abfolge steckt <b>ein</b> Fehler. Tippe auf die falsche Stelle und verbessere sie.',
+    text: '0. Der Magnet (Rotor) dreht sich. 1. Die Magnetfeldstärke in den Spulen (Stator) [[bleibt gleich|ändert sich ständig|wird null|wird kleiner]]. 2. Es entsteht eine Induktionsspannung mit wechselnder Polung.',
+    warum: 'Richtig: Die Magnetfeldstärke in den Spulen <b>ändert sich ständig</b>. Bliebe sie gleich, gäbe es keine Induktionsspannung.' },
+
+  /* ---------------- Teil B: Wechselspannung ---------------- */
+  { teil: 'B', tag: 'wechsel', typ: 'einzel', frage: 'Warum heißt die Spannung eines Generators <b>Wechsel</b>spannung?',
+    a: [ { t: 'Ihre Polung wechselt ständig: Plus und Minus tauschen immer wieder.', ok: true },
+         { t: 'Weil man den Generator leicht auswechseln kann.', fb: 'Das hat mit dem Namen nichts zu tun.' },
+         { t: 'Weil sie mal da ist und mal nicht – die Polung bleibt aber gleich.', fb: 'Die Polung bleibt eben <b>nicht</b> gleich – sie wechselt ständig.' },
+         { t: 'Weil der Strom zwischen Spule und Magnet hin- und herspringt.', fb: 'Zwischen Magnet und Spule fließt kein Strom. Der Wechselstrom fließt im Stromkreis.' } ],
+    warum: K(['Der Magnet dreht sich – mal zeigt der ' + NP + ', mal der ' + SP + ' zur Spule.', 'Die Magnetfeldstärke in der Spule ändert sich ständig – auch ihre Richtung.',
+              'Die Induktionsspannung wechselt ständig ihre Polung: <b>Wechselspannung</b>.']) },
+  { teil: 'B', tag: 'wechsel', typ: 'einzel', frage: 'Der Magnet eines Generators dreht sich gleichmäßig. Welches Diagramm zeigt die Spannung?',
+    a: [ { t: kurve('sin', 1, 2), ok: true },
+         { t: kurve('gleich', 0.8, 2), fb: 'Das ist eine <b>Gleich</b>spannung wie bei einer Batterie – die Polung wechselt nie.' },
+         { t: kurve('halb', 1, 2), fb: 'Hier wäre die Spannung immer positiv. Beim Generator wechselt aber die Polung – die Kurve geht auch unter die Null-Linie.' },
+         { t: kurve('null', 0, 2), fb: 'Dann gäbe es gar keine Spannung. Der Magnet dreht sich aber – die Magnetfeldstärke ändert sich.' } ],
+    warum: 'Beim Generator wechselt die Polung ständig: Die Kurve schwingt gleichmäßig über und unter die Null-Linie. Eine Umdrehung des Magneten = eine Schwingung.' },
+  { teil: 'B', tag: 'wechsel', typ: 'tabelle', frage: '<b>Wechselspannung</b> oder <b>Gleichspannung</b>? Ordne zu.<br><span class="klein">Wechselspannung: Polung wechselt ständig. Gleichspannung: Plus- und Minuspol bleiben gleich.</span>',
+    spalten: [ { titel: '', opt: [ 'Wechsel', 'Gleich' ] } ],
+    zeilen: [ { t: 'Steckdose', a: [0] }, { t: 'Batterie', a: [1] }, { t: 'Fahrraddynamo', a: [0] },
+              { t: 'Akku im Handy', a: [1] }, { t: 'Generator im Kraftwerk', a: [0] }, { t: 'Solarzelle', a: [1] } ],
+    warum: '<b>Wechselspannung</b> kommt von Generatoren (Dynamo, Kraftwerk) und deshalb auch aus der Steckdose. <b>Gleichspannung</b> liefern Batterien, Akkus und Solarzellen.' },
+  { teil: 'B', tag: 'schnell', typ: 'einzel', frage: 'So sieht die Spannung bei langsamem Drehen aus:<div class="refbild">' + kurve('sin', 0.5, 1.5, 260) + '</div>Jetzt dreht sich der Magnet <b>doppelt so schnell</b>. Welches Diagramm passt?',
+    a: [ { t: kurve('sin', 1, 3), ok: true },
+         { t: kurve('sin', 0.5, 3), fb: 'Die Frequenz stimmt (engere Wellen) – aber die Spannung wird auch größer.' },
+         { t: kurve('sin', 1, 1.5), fb: 'Die Spannung stimmt (höhere Ausschläge) – aber die Wellen müssen auch enger werden (höhere Frequenz).' },
+         { t: kurve('sin', 0.5, 1.5), fb: 'Das ist dasselbe Diagramm wie vorher. Beim schnelleren Drehen ändert sich aber etwas.' } ],
+    warum: K(['Der Magnet dreht sich doppelt so schnell.', 'Die Magnetfeldstärke in der Spule ändert sich schneller.',
+              'Die Spannung wird größer (höhere Ausschläge) und die Frequenz höher (engere Wellen).']) },
+  { teil: 'B', tag: 'schnell', typ: 'fehler', frage: 'In diesem Merksatz stecken <b>zwei</b> Fehler. Finde und verbessere beide.',
+    text: 'Je schneller der Rotor dreht, desto [[kleiner|größer|schwächer]] die Spannung und desto [[niedriger|höher|langsamer]] die Frequenz.',
+    warum: 'Richtig: Je schneller der Rotor dreht, desto <b>größer</b> die Spannung und desto <b>höher</b> die Frequenz.' },
+  { teil: 'B', tag: 'schnell', typ: 'einzel', frage: 'Die Spannung aus der Steckdose hat die Frequenz <b>f = 50 Hz</b>. Was bedeutet das?',
+    a: [ { t: 'Die Spannung macht 50 Schwingungen pro Sekunde.', ok: true },
+         { t: 'Die Spannung beträgt 50 Volt.', fb: 'Hz (Hertz) ist keine Einheit für die Spannung. An der Steckdose liegen 230 V an.' },
+         { t: 'Die Spannung macht 50 Schwingungen pro Minute.', fb: 'Fast! Die Frequenz zählt die Schwingungen pro <b>Sekunde</b>.' },
+         { t: 'Der Strom fließt mit 50 Metern pro Sekunde.', fb: 'Die Frequenz sagt nichts über eine Geschwindigkeit, sondern wie oft pro Sekunde die Spannung schwingt.' } ],
+    warum: '<b>Frequenz</b> = Anzahl der Schwingungen pro Sekunde, Einheit Hertz (Hz). 50 Hz: Der Rotor im Kraftwerk dreht sich 50-mal pro Sekunde – jede Umdrehung ergibt eine Schwingung.' },
+  { teil: 'B', tag: 'schnell', typ: 'einzel', frage: 'Lena fährt ganz langsam mit dem Fahrrad. Ihr Licht hängt nur am Dynamo – und es <b>flackert</b>. Warum?',
+    a: [ { t: 'Der Magnet dreht sich langsam: Die Spannung ist klein und wechselt langsam die Polung – dazwischen ist sie immer wieder kurz null.', ok: true },
+         { t: 'Die Lampe ist kaputt.', fb: 'Fährt Lena schneller, leuchtet die Lampe hell und ruhig – sie ist also in Ordnung.' },
+         { t: 'Bei langsamer Fahrt bleibt die Polung immer gleich.', fb: 'Die Polung wechselt immer – nur langsamer.' },
+         { t: 'Der Magnet im Dynamo wird beim langsamen Fahren schwächer.', fb: 'Der Magnet bleibt gleich stark – er dreht sich nur langsamer.' } ],
+    warum: K(['Lena fährt langsam – der Magnet im Dynamo dreht sich langsam.', 'Die Magnetfeldstärke in der Spule ändert sich langsam.',
+              'Die Wechselspannung ist klein und hat eine niedrige Frequenz. Weil sie immer wieder kurz null ist, sieht man das Flackern.']) },
+  { teil: 'B', tag: 'schnell', typ: 'tabelle', frage: 'Was passiert mit der <b>Spannung</b> und mit der <b>Frequenz</b>? Entscheide beides.',
+    spalten: [ { titel: 'Spannung', opt: [ 'größer', 'kleiner' ] }, { titel: 'Frequenz', opt: [ 'höher', 'gleich', 'niedriger' ] } ],
+    zeilen: [ { t: 'Der Magnet dreht sich schneller.', a: [0, 0] },
+              { t: 'Die Spule hat mehr Windungen (gleiche Drehzahl).', a: [0, 1] },
+              { t: 'Der Eisenkern wird herausgenommen (gleiche Drehzahl).', a: [1, 1] },
+              { t: 'Der Magnet dreht sich langsamer.', a: [1, 2] } ],
+    warum: 'Die <b>Frequenz</b> hängt nur davon ab, wie schnell sich der Rotor dreht. Die <b>Spannung</b> wird größer, wenn er schneller dreht, die Spule mehr Windungen hat oder das Magnetfeld stärker ist (Eisenkern) – wie beim Induktionsgesetz.' },
+
+  /* ---------------- Teil C: Endspurt ---------------- */
+  { teil: 'C', tag: 'energie', typ: 'einzel', frage: 'Ein Generator ist ein Energiewandler. Welche Umwandlung stimmt?',
+    a: [ { t: 'Bewegungsenergie → elektrische Energie', ok: true },
+         { t: 'Elektrische Energie → Bewegungsenergie', fb: 'Das macht ein <b>Elektromotor</b>. Beim Generator ist es genau umgekehrt.' },
+         { t: 'Elektrische Energie → Licht', fb: 'Das macht die Lampe, nicht der Generator.' },
+         { t: 'Wärme → Bewegungsenergie', fb: 'Das passiert zum Beispiel in der Dampfturbine eines Kraftwerks – aber nicht im Generator.' } ],
+    warum: 'Im Generator wird die Drehung des Rotors genutzt: <b>Bewegungsenergie → elektrische Energie</b>. Ohne Antrieb (Rad, Wind, Turbine) gibt es keine elektrische Energie.' },
+  { teil: 'C', tag: 'energie', typ: 'luecke', frage: 'Wie kommt der Strom aus dem Kraftwerk? Ergänze mit dem Wortspeicher.',
+    saetze: [ 'Heißer Dampf dreht eine [Turbine].', 'Sie treibt den [Rotor] des Generators an.', 'Der Generator wandelt [Bewegungsenergie] in [elektrische Energie] um.' ],
+    extra: [ 'Stator', 'Batterie', 'Wärme' ],
+    warum: K(['Heißer Dampf dreht die Turbine – und damit den Rotor des Generators.', 'Die Magnetfeldstärke in den Spulen (Stator) ändert sich ständig.',
+              'Es entsteht eine Wechselspannung mit f = 50 Hz – Bewegungsenergie wird zu elektrischer Energie.']) },
+  { teil: 'C', tag: 'ind', typ: 'mehr', frage: 'Denkaufgabe: In welcher Stellung des Magneten ist die Induktionsspannung gerade <b>null</b>? <span class="klein">Tipp: Spannung entsteht nur, wenn sich die Magnetfeldstärke ändert.</span>',
+    a: [ { t: stellung(0) + '<span>Nordpol zeigt genau zur Spule</span>', ok: true },
+         { t: stellung(180) + '<span>Südpol zeigt genau zur Spule</span>', ok: true },
+         { t: stellung(-90) + '<span>Magnet steht quer</span>', fb: 'Hier ist die Spannung am <b>größten</b>: Die Magnetfeldstärke in der Spule ist fast null, ändert sich aber am schnellsten.' },
+         { t: stellung(-45) + '<span>Magnet steht schräg</span>', fb: 'Hier ändert sich die Magnetfeldstärke noch – also gibt es eine Spannung.' } ],
+    warum: 'Zeigt ein Pol genau zur Spule, ist die Magnetfeldstärke darin am <b>größten</b> – sie ändert sich in diesem Moment aber <b>kaum</b>. Keine Änderung → keine Induktionsspannung. Danach wechselt die Polung.<br><a class="groß" href="sim-2-5-generator.html#schritt" target="_blank" rel="noopener">In der Simulation ansehen ›</a>' },
+  { teil: 'C', tag: 'ind', typ: 'ordnen', frage: 'Das Windrad: Bringe die Erklärung in die richtige Reihenfolge. Fang mit der <b>Ursache</b> an.',
+    items: [ 'Der Wind dreht die Rotorblätter – und damit den Magneten (Rotor) im Generator.', 'Die Magnetfeldstärke in den Spulen (Stator) ändert sich ständig.',
+             'Es entsteht eine Induktionsspannung mit wechselnder Polung: Wechselspannung.', 'Über das Stromnetz fließt Wechselstrom zu uns nach Hause.' ], w: 2 },
+  { teil: 'C', tag: 'energie', typ: 'einzel', frage: 'Tom kurbelt einen Generator, an dem eine Lampe hängt. Als er den Schalter schließt, wird das Kurbeln plötzlich <b>schwerer</b>. Warum?',
+    a: [ { t: 'Jetzt fließt ein Induktionsstrom. Sein Magnetfeld bremst die Drehung (Regel von Lenz) – Tom muss die Energie für die Lampe aufbringen.', ok: true },
+         { t: 'Die Lampe ist schwer und zieht an der Kurbel.', fb: 'Die Lampe hängt nicht an der Kurbel – sie ist nur über Kabel verbunden.' },
+         { t: 'Der Magnet wird durch den Schalter schwächer.', fb: 'Dann würde das Kurbeln eher leichter gehen.' },
+         { t: 'Beim Schließen klemmt der Schalter die Achse fest.', fb: 'Der Schalter sitzt im Stromkreis, nicht an der Achse.' } ],
+    warum: K(['Tom dreht den Rotor, der Stromkreis ist geschlossen.', 'Die Magnetfeldstärke in der Spule ändert sich.',
+              'Es fließt ein Induktionsstrom – die Lampe leuchtet.', 'Sein Magnetfeld wirkt der Drehung entgegen (Regel von Lenz) → das Kurbeln wird schwerer.']) +
+      'So steckt in der elektrischen Energie der Lampe Toms Bewegungsenergie.' },
+  { teil: 'C', tag: 'wechsel', typ: 'fehler', frage: 'Tom hat aufgeschrieben, was ein Generator macht. Es stecken <b>zwei</b> Fehler darin.',
+    text: 'Ein Generator wandelt [[elektrische Energie in Bewegungsenergie|Bewegungsenergie in elektrische Energie|Wärme in elektrische Energie]] um. Die Polung der Spannung [[bleibt immer gleich|wechselt ständig|ist immer positiv]].',
+    warum: 'Richtig: Ein Generator wandelt <b>Bewegungsenergie in elektrische Energie</b> um. Die Polung der Spannung <b>wechselt ständig</b> (Wechselspannung).' },
+  { typ: 'ende' }
+];
+
+/* =====================================================================
+   TECHNIK
+   ===================================================================== */
+var SPEICHER = 'p10-quiz-2-5-generator-v1';
+var STAND = {};   /* Kartenindex → true/false; wird beim Wiederholen einer Frage gelöscht (Übungsstand) */
+var ERST = {};    /* Kartenindex → true/false beim allerersten Versuch – zählt für die Bestenliste, bleibt fest */
+var ZEIT = {};    /* s = Start, e = Ende des Hauptteils (ms) */
+var I = 0;
+try { var g = JSON.parse(localStorage.getItem(SPEICHER) || 'null'); if (g) { STAND = g.stand || {}; ERST = g.erst || {}; ZEIT = g.zeit || {}; I = Math.min(g.i || 0, KARTEN.length - 1); } } catch (e) {}
+function speichern() { try { localStorage.setItem(SPEICHER, JSON.stringify({ i: I, stand: STAND, erst: ERST, zeit: ZEIT })); } catch (e) {} }
+function neuStart() { STAND = {}; ERST = {}; ZEIT = {}; geh(1); }
+
+/* Alle Fragen zählen zum Hauptteil (kein Bonus) */
+var FRAGEN = [], BONUS = [];
+KARTEN.forEach(function (k, i) { if (!k.tag) return; if (k.teil === 'D') { k.nr = BONUS.length + 1; k.bonus = true; BONUS.push(i); } else { k.nr = FRAGEN.length + 1; FRAGEN.push(i); } });
+var I_ENDE = KARTEN.map(function (k) { return k.typ; }).indexOf('ende');
+function nrText(k) { return (k.bonus ? 'Bonus ' : 'Frage ') + k.nr; }
+var $karte = document.getElementById('karte'), $vor = document.getElementById('vor'), $zur = document.getElementById('zur');
+
+function mischen(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
+
+function merke(ok) {
+  if (!(I in STAND)) STAND[I] = ok;
+  if (!(I in ERST)) ERST[I] = ok;
+  if (ok) $vor.classList.add('jetzt');
+  speichern(); kopf();
+}
+function knoepfe(box) {
+  var w = el('div', 'qknopf', '<button class="pr" type="button">Überprüfen</button><button class="zeig" type="button">Lösung anzeigen</button><button class="noch" type="button" hidden>Nochmal</button>');
+  var rk = el('div', 'rueck'); box.appendChild(w); box.appendChild(rk);
+  var k = { pr: w.children[0], zeig: w.children[1], noch: w.children[2], rk: rk, warn: false };
+  k.zeig.addEventListener('click', function () {
+    if (!k.warn) { k.warn = true; k.zeig.classList.add('warn'); k.zeig.textContent = 'Erst selbst probieren! (nochmal tippen)'; return; }
+    k.warn = false; k.zeig.classList.remove('warn'); k.zeig.textContent = 'Lösung anzeigen';
+    if (!(I in STAND)) STAND[I] = false; if (!(I in ERST)) ERST[I] = false; speichern(); kopf();
+    if (k.loesung) k.loesung();
+  });
+  return k;
+}
+function rueck(k, art, text, warum) {
+  k.rk.className = 'rueck ' + art;
+  k.rk.innerHTML = text + (warum ? '<div class="warum">' + warum + '</div>' : '');
+}
+var LOB = ['Richtig!', 'Genau!', 'Super, stimmt!', 'Sehr gut!', 'Richtig – weiter so!'];
+function lob() { return '<b>' + LOB[Math.floor(Math.random() * LOB.length)] + '</b>'; }
+function fertig(k) { k.pr.disabled = true; k.zeig.disabled = true; k.noch.hidden = false; }
+
+/* ---------- Auswahl (einzel/mehr) ---------- */
+function baueMC(box, q) {
+  box.appendChild(el('div', 'aufgabe', q.frage + (q.typ === 'mehr' ? ' <span class="klein">(mehrere Antworten richtig)</span>' : '')));
+  var ul = el('ul', 'mc ' + q.typ); box.appendChild(ul);
+  var k = knoepfe(box), liste = [];
+  function aufbauen() {
+    ul.innerHTML = ''; liste = []; k.rk.className = 'rueck'; k.rk.innerHTML = '';
+    mischen(q.a).forEach(function (a) {
+      var li = el('li'), b = el('button', '', '<span class="kx"></span><span>' + a.t + '</span>'); b.type = 'button';
+      b.onclick = function () { if (q.typ === 'einzel') liste.forEach(function (x) { if (x.b !== b) x.b.classList.remove('an'); }); b.classList.toggle('an'); };
+      li.appendChild(b); ul.appendChild(li); liste.push({ b: b, a: a, li: li });
+    });
+    k.pr.disabled = false; k.zeig.disabled = false; k.noch.hidden = true;
+  }
+  function zeigen(alleAuf) {
+    var alle = true;
+    liste.forEach(function (x) {
+      var an = x.b.classList.contains('an'); x.b.disabled = true;
+      if (an) { x.b.classList.add(x.a.ok ? 'r' : 'f'); x.b.querySelector('.kx').textContent = x.a.ok ? '✓' : '✗';
+        if (!x.a.ok) alle = false;
+        if (x.a.fb && !x.a.ok) x.li.appendChild(el('div', 'fb', x.a.fb)); }
+      else if (x.a.ok) { alle = false; x.b.classList.add(alleAuf ? 'r' : 'fehlt'); if (alleAuf) x.b.querySelector('.kx').textContent = '✓'; }
+    });
+    return alle;
+  }
+  k.pr.onclick = function () {
+    if (!liste.some(function (x) { return x.b.classList.contains('an'); })) { rueck(k, 'fast', 'Wähle zuerst eine Antwort aus.'); return; }
+    var ok = zeigen(false); merke(ok); fertig(k);
+    if (ok) rueck(k, 'gut', lob(), q.warum);
+    else rueck(k, 'falsch', q.typ === 'mehr' ? '<b>Noch nicht ganz.</b> Gestrichelt umrandet: Das hättest du auch ankreuzen müssen.' : '<b>Leider falsch.</b> Lies die Erklärung und probier es dann nochmal.', q.warum);
+  };
+  k.loesung = function () { liste.forEach(function (x) { x.b.classList.toggle('an', !!x.a.ok); }); zeigen(true); fertig(k); rueck(k, 'fast', '<b>So ist es richtig:</b>', q.warum); };
+  k.noch.onclick = aufbauen;
+  aufbauen();
+}
+
+/* ---------- Lückentext mit Wortspeicher ---------- */
+function baueLuecke(box, q) {
+  box.appendChild(el('div', 'aufgabe', q.frage + ' <span class="klein">Tippe auf ein Wort – es kommt in die gelbe Lücke. Tippe auf eine Lücke, um sie zu leeren.</span>'));
+  var lt = el('div', 'lt'), ws = el('div', 'speicher'); box.appendChild(lt); box.appendChild(ws);
+  var k = knoepfe(box), luecken = [], woerter = [], ziel = null;
+  function aufbauen() {
+    lt.innerHTML = ''; ws.innerHTML = '<div class="ws">Wortspeicher</div>'; luecken = []; woerter = []; k.rk.className = 'rueck'; k.rk.innerHTML = '';
+    q.saetze.forEach(function (s) {
+      var p = el('p'); var teile = s.split(/\[([^\]]+)\]/);
+      teile.forEach(function (t, i) {
+        if (i % 2 === 0) { p.appendChild(document.createTextNode(t)); return; }
+        var b = el('button', 'luecke'); b.type = 'button'; b.dataset.soll = t; b.wort = null;
+        b.onclick = function () { if (b.wort) { b.wort.classList.remove('weg'); b.wort = null; b.textContent = ''; } setZiel(b); };
+        p.appendChild(b); luecken.push(b);
+      });
+      lt.appendChild(p);
+    });
+    var alle = luecken.map(function (b) { return b.dataset.soll; }).concat(q.extra || []);
+    mischen(alle).forEach(function (w) {
+      var b = el('button', '', w); b.type = 'button';
+      b.onclick = function () {
+        var z = ziel && !ziel.wort ? ziel : luecken.filter(function (x) { return !x.wort; })[0];
+        if (!z) return; z.wort = b; z.textContent = w; b.classList.add('weg');
+        setZiel(luecken.filter(function (x) { return !x.wort; })[0] || null);
+      };
+      ws.appendChild(b); woerter.push(b);
+    });
+    setZiel(luecken[0]); k.pr.disabled = false; k.zeig.disabled = false; k.noch.hidden = true;
+  }
+  function setZiel(b) { ziel = b; luecken.forEach(function (x) { x.classList.toggle('ziel', x === b); }); }
+  function sperren() { luecken.concat(woerter).forEach(function (x) { x.disabled = true; }); setZiel(null); }
+  k.pr.onclick = function () {
+    if (luecken.some(function (b) { return !b.wort; })) { rueck(k, 'fast', 'Füll zuerst alle Lücken aus.'); return; }
+    var ok = true;
+    luecken.forEach(function (b) { var r = b.textContent === b.dataset.soll; b.classList.add(r ? 'r' : 'f'); if (!r) ok = false; });
+    sperren(); merke(ok); fertig(k);
+    if (ok) rueck(k, 'gut', lob(), q.warum);
+    else rueck(k, 'falsch', '<b>Noch nicht ganz.</b> Die roten Lücken stimmen nicht. Richtig wäre: ' +
+      luecken.filter(function (b) { return b.classList.contains('f'); }).map(function (b) { return '<b>' + b.dataset.soll + '</b>'; }).join(', ') + '.', q.warum);
+  };
+  k.loesung = function () { luecken.forEach(function (b) { b.textContent = b.dataset.soll; b.classList.remove('f'); b.classList.add('r'); }); sperren(); fertig(k); rueck(k, 'fast', '<b>So ist es richtig.</b>', q.warum); };
+  k.noch.onclick = aufbauen;
+  aufbauen();
+}
+
+/* ---------- Fehlertext: falsche Stelle antippen, dann verbessern ---------- */
+function baueFehler(box, q) {
+  box.appendChild(el('div', 'aufgabe', q.frage));
+  var ft = el('div', 'fehlertext'), ers = el('div', 'ersatz'); ers.hidden = true;
+  box.appendChild(ft); box.appendChild(ers);
+  var k = knoepfe(box), fehler = [], erster = true, offen = 0;
+  function aufbauen() {
+    ft.innerHTML = ''; fehler = []; ers.hidden = true; erster = true; k.rk.className = 'rueck'; k.rk.innerHTML = '';
+    q.text.split(/\[\[([^\]]+)\]\]/).forEach(function (t, i) {
+      if (i % 2 === 1) {
+        var o = t.split('|'), s = el('span', 'w', o[0]);
+        var f = { span: s, falsch: o[0], richtig: o[1], alt: o.slice(1), fertig: false }; fehler.push(f);
+        s.onclick = function () { if (!f.fertig) waehle(f); };
+        ft.appendChild(s); return;
+      }
+      t.split(/(\s+)/).forEach(function (w) {
+        if (!w) return;
+        if (/^\s+$/.test(w) || /^[,.;:–]$/.test(w)) { ft.appendChild(document.createTextNode(w)); return; }
+        var s = el('span', 'w', w);
+        s.onclick = function () {
+          erster = false; s.classList.add('falschtipp'); setTimeout(function () { s.classList.remove('falschtipp'); }, 700);
+          rueck(k, 'fast', '„' + w.replace(/[,.]$/, '') + '“ stimmt. Such weiter!');
+        };
+        ft.appendChild(s);
+      });
+    });
+    offen = fehler.length; k.pr.disabled = true; k.pr.hidden = true; k.zeig.disabled = false; k.noch.hidden = true;
+  }
+  function waehle(f) {
+    fehler.forEach(function (x) { x.span.classList.toggle('zu', x === f); });
+    k.rk.className = 'rueck'; k.rk.innerHTML = '';
+    ers.hidden = false; ers.innerHTML = '<div class="ws">Gefunden! Was muss statt „' + f.falsch + '“ dort stehen?</div>';
+    mischen(f.alt).forEach(function (a) {
+      var b = el('button', '', a); b.type = 'button';
+      b.onclick = function () {
+        if (a !== f.richtig) { b.classList.add('f'); erster = false; return; }
+        f.fertig = true; f.span.classList.remove('zu'); f.span.classList.add('gefunden');
+        f.span.insertAdjacentHTML('afterend', '<span class="neu">' + f.richtig + '</span>');
+        ers.hidden = true; offen--;
+        if (offen === 0) { merke(erster); fertig(k); rueck(k, erster ? 'gut' : 'gut', erster ? lob() + ' Fehler gefunden und verbessert.' : '<b>Geschafft!</b> Jetzt stimmt der Satz.', q.warum); }
+        else rueck(k, 'fast', 'Gut! Es steckt noch ein Fehler im Satz.');
+      };
+      ers.appendChild(b);
+    });
+  }
+  k.loesung = function () {
+    fehler.forEach(function (f) { if (!f.fertig) { f.fertig = true; f.span.classList.remove('zu'); f.span.classList.add('gefunden');
+      f.span.insertAdjacentHTML('afterend', '<span class="neu">' + f.richtig + '</span>'); } });
+    ers.hidden = true; offen = 0; fertig(k); rueck(k, 'fast', '<b>So ist es richtig:</b>', q.warum);
+  };
+  k.noch.onclick = aufbauen;
+  aufbauen();
+}
+
+/* ---------- Ordnen ---------- */
+function baueOrdnen(box, q) {
+  box.appendChild(el('div', 'aufgabe', q.frage));
+  var ziel = el('ol', 'ord-ziel'), pool = el('div', 'ord-pool');
+  box.appendChild(ziel); box.appendChild(pool);
+  var k = knoepfe(box), gelegt = [];
+  function aufbauen() {
+    gelegt = []; k.rk.className = 'rueck'; k.rk.innerHTML = '';
+    var m; do { m = mischen(q.items.map(function (t, i) { return i; })); } while (m.every(function (x, i) { return x === i; }));
+    pool.innerHTML = '<div class="ws">Sätze zum Antippen</div>';
+    m.forEach(function (i) {
+      var b = el('button', '', '<span>' + q.items[i] + '</span>'); b.type = 'button'; b.dataset.i = i;
+      b.onclick = function () { b.hidden = true; gelegt.push(i); zeichne(); };
+      pool.appendChild(b);
+    });
+    zeichne(); k.pr.disabled = false; k.zeig.disabled = false; k.noch.hidden = true;
+  }
+  function zeichne(markieren) {
+    ziel.innerHTML = ''; pool.querySelector('.ws').hidden = gelegt.length === q.items.length;
+    gelegt.forEach(function (i, pos) {
+      var li = el('li', markieren ? (i === pos ? 'r' : 'f') : '', '<span class="n">' + pos + '</span><span>' + q.items[i] + '</span>');
+      if (!markieren) li.onclick = function () { gelegt.splice(pos, 1); pool.querySelector('[data-i="' + i + '"]').hidden = false; zeichne(); };
+      ziel.appendChild(li);
+    });
+  }
+  var warum = function () { return 'Die richtige Reihenfolge:' + K(q.items, q.w); };
+  k.pr.onclick = function () {
+    if (gelegt.length < q.items.length) { rueck(k, 'fast', 'Lege zuerst alle Sätze in die Reihenfolge.'); return; }
+    var ok = gelegt.every(function (x, i) { return x === i; });
+    zeichne(true); merke(ok); fertig(k);
+    if (ok) rueck(k, 'gut', lob() + ' Erst die Ursache, dann die Wirkung.', warum());
+    else rueck(k, 'falsch', '<b>Noch nicht ganz.</b> Die roten Sätze stehen an der falschen Stelle. Tipp: Starte immer mit dem, was zuerst passiert (0. Ursache).', warum());
+  };
+  k.loesung = function () { gelegt = q.items.map(function (t, i) { return i; }); pool.querySelectorAll('button').forEach(function (b) { b.hidden = true; }); zeichne(true); fertig(k); rueck(k, 'fast', '<b>So ist es richtig.</b>', warum()); };
+  k.noch.onclick = aufbauen;
+  aufbauen();
+}
+
+/* ---------- Tabelle / Zuordnen ---------- */
+function baueTabelle(box, q) {
+  box.appendChild(el('div', 'aufgabe', q.frage));
+  var liste = el('div'); box.appendChild(liste);
+  var k = knoepfe(box), zeilen = [];
+  function aufbauen() {
+    liste.innerHTML = ''; zeilen = []; k.rk.className = 'rueck'; k.rk.innerHTML = '';
+    q.zeilen.forEach(function (z) {
+      var d = el('div', 'zeile', '<div class="tx">' + z.t + '</div>'), sp = el('div', 'spalten'); d.appendChild(sp);
+      var wahl = [];
+      q.spalten.forEach(function (s, si) {
+        var g = el('span', 'sp', s.titel ? s.titel + ' ' : ''), seg = el('span', 'seg'); g.appendChild(seg); sp.appendChild(g);
+        wahl[si] = { v: null, knoepfe: [] };
+        s.opt.forEach(function (o, oi) {
+          var b = el('button', '', o); b.type = 'button';
+          b.onclick = function () { wahl[si].v = oi; wahl[si].knoepfe.forEach(function (x, xi) { x.classList.toggle('an', xi === oi); }); };
+          seg.appendChild(b); wahl[si].knoepfe.push(b);
+        });
+      });
+      liste.appendChild(d); zeilen.push({ d: d, z: z, wahl: wahl });
+    });
+    k.pr.disabled = false; k.zeig.disabled = false; k.noch.hidden = true;
+  }
+  function markiere(loesen) {
+    var alle = true;
+    zeilen.forEach(function (r) {
+      var zok = true;
+      r.wahl.forEach(function (w, si) {
+        if (loesen) w.v = r.z.a[si];
+        w.knoepfe.forEach(function (b, oi) { b.disabled = true; b.classList.remove('an');
+          if (oi === w.v) b.classList.add(oi === r.z.a[si] ? 'r' : 'f');
+          else if (oi === r.z.a[si]) b.classList.add('soll'); });
+        if (w.v !== r.z.a[si]) zok = false;
+      });
+      r.d.classList.add(zok ? 'r' : 'f'); if (!zok) alle = false;
+    });
+    return alle;
+  }
+  k.pr.onclick = function () {
+    if (zeilen.some(function (r) { return r.wahl.some(function (w) { return w.v === null; }); })) { rueck(k, 'fast', 'Entscheide zuerst bei jeder Zeile.'); return; }
+    var ok = markiere(false); merke(ok); fertig(k);
+    var n = zeilen.filter(function (r) { return r.d.classList.contains('f'); }).length;
+    if (ok) rueck(k, 'gut', lob(), q.warum);
+    else rueck(k, 'falsch', '<b>' + n + (n === 1 ? ' Zeile stimmt' : ' Zeilen stimmen') + ' noch nicht.</b> Grün umrandet ist die richtige Antwort.', q.warum);
+  };
+  k.loesung = function () { markiere(true); fertig(k); rueck(k, 'fast', '<b>So ist es richtig.</b>', q.warum); };
+  k.noch.onclick = aufbauen;
+  aufbauen();
+}
+
+/* =====================================================================
+   MINI-SIMULATION: Magnet dreht sich vor der Spule
+   ===================================================================== */
+var LAUF = [];
+function stopAlle() { LAUF.forEach(function (f) { f(); }); LAUF = []; }
+function simGenerator(box) {
+  var d = el('div', 'sim'); box.appendChild(d);
+  var CX = 70, CY = 70;
+  d.innerHTML = '<svg viewBox="0 0 360 140" xmlns="http://www.w3.org/2000/svg">' +
+    '<circle cx="70" cy="70" r="56" fill="none" stroke="#d5dde3" stroke-width="1.6" stroke-dasharray="4 4"/>' +
+    '<rect x="140" y="58" width="130" height="24" rx="3" fill="#C9D1D7"/>' +
+    '<rect x="158" y="30" width="94" height="80" rx="5" fill="#D68A4C"/>' +
+    '<text x="205" y="74" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#fff">Spule</text>' +
+    '<g id="mg"><rect x="70" y="56" width="50" height="28" rx="5" fill="#D9363E"/><rect x="20" y="56" width="50" height="28" rx="5" fill="#3F8A4E"/></g>' +
+    '<text id="tn" font-size="14" font-weight="bold" fill="#fff" text-anchor="middle" dominant-baseline="central">N</text>' +
+    '<text id="ts" font-size="14" font-weight="bold" fill="#fff" text-anchor="middle" dominant-baseline="central">S</text>' +
+    '<circle cx="70" cy="70" r="4" fill="#fff" stroke="#5d6870" stroke-width="2.4"/>' +
+    '<g transform="translate(300,70)"><circle r="22" fill="#fff" stroke="#333" stroke-width="2"/><text y="-6" text-anchor="middle" font-size="12" font-weight="bold" fill="#B4521A">V</text>' +
+    '<line id="zg" x1="0" y1="10" x2="0" y2="-14" stroke="#1f2f3d" stroke-width="2.2" stroke-linecap="round"/><circle cy="10" r="3" fill="#1f2f3d"/></g>' +
+    '<path d="M180,110 V128 H300 V92 M230,110 V122 H300" fill="none" stroke="#333" stroke-width="1.8"/></svg>' +
+    '<svg id="dg" viewBox="0 0 340 90" style="margin-top:4px"><line x1="18" y1="45" x2="334" y2="45" stroke="#9aa8b2" stroke-width="1.2"/>' +
+    '<line x1="18" y1="4" x2="18" y2="86" stroke="#9aa8b2" stroke-width="1.2"/><text x="4" y="14" font-size="11" fill="#7b8a95">U</text>' +
+    '<text x="322" y="60" font-size="11" fill="#7b8a95">t</text><polyline id="pl" fill="none" stroke="#E8822A" stroke-width="2.4"/></svg>' +
+    '<div class="regler"><span class="klein">Drehen:</span><input type="range" min="0" max="2" step="0.1" value="0.5" id="rn" aria-label="Umdrehungen pro Sekunde"><b id="rw">0,5</b><span class="klein">pro Sekunde</span></div>' +
+    '<div class="status" id="st5"></div>';
+  var th = 0, om = Math.PI, run = true, tv = null, punkte = [], t = 0, letzt = '';
+  var rn = d.querySelector('#rn');
+  rn.oninput = function () { d.querySelector('#rw').textContent = (+rn.value).toFixed(1).replace('.', ','); };
+  function schritt(ts) {
+    if (!run) return;
+    var dt = tv === null ? 0.016 : Math.min(0.05, (ts - tv) / 1000); tv = ts;
+    om += (2 * Math.PI * rn.value - om) * Math.min(1, dt / 0.35); th += om * dt; t += dt;
+    var U = Math.sin(th) * om / (2 * Math.PI * 2);   /* 1 bei 2 Umdrehungen pro Sekunde */
+    d.querySelector('#mg').setAttribute('transform', 'rotate(' + (th * 180 / Math.PI).toFixed(1) + ' ' + CX + ' ' + CY + ')');
+    var tn = d.querySelector('#tn'), tsx = d.querySelector('#ts');
+    tn.setAttribute('x', CX + 30 * Math.cos(th)); tn.setAttribute('y', CY + 30 * Math.sin(th));
+    tsx.setAttribute('x', CX - 30 * Math.cos(th)); tsx.setAttribute('y', CY - 30 * Math.sin(th));
+    d.querySelector('#zg').setAttribute('transform', 'rotate(' + (U * 60).toFixed(1) + ' 0 10)');
+    var x = 18 + ((t % 4) / 4) * 316; if (punkte.length && x < punkte[punkte.length - 1][0]) punkte = [];
+    punkte.push([x, 45 - U * 38]);
+    d.querySelector('#pl').setAttribute('points', punkte.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' '));
+    var z = Math.abs(om) < 0.1 ? 'Der Magnet steht still → die Magnetfeldstärke in der Spule ändert sich nicht → <b>keine</b> Spannung.' :
+      'Der Magnet dreht sich → die Magnetfeldstärke in der Spule ändert sich ständig → <b>Wechselspannung</b>: Der Zeiger schlägt nach + und − aus.';
+    if (z !== letzt) { letzt = z; d.querySelector('#st5').innerHTML = z; }
+    requestAnimationFrame(schritt);
+  }
+  requestAnimationFrame(schritt);
+  LAUF.push(function () { run = false; });
+  d.insertAdjacentHTML('beforeend', '<p class="klein" style="margin:6px 2px 0">Mehr Messgeräte gibt es in der <a href="sim-2-5-generator.html" target="_blank" rel="noopener">großen Simulation</a>.</p>');
+}
+function baueErkunden(box, q) {
+  box.appendChild(el('h2', 'titel', q.titel));
+  box.appendChild(el('div', 'auftrag', q.auftrag));
+  simGenerator(box);
+  var f = el('div', 'frage-nach'); box.appendChild(f);
+  baueMC(f, q.q);
+}
+
+/* =====================================================================
+   KARTE ANZEIGEN
+   ===================================================================== */
+function kopf() {
+  var k = KARTEN[I], teil = k.teil || '';
+  var t = document.getElementById('teile'); t.innerHTML = '';
+  Object.keys(TEILE).forEach(function (key) {
+    var b = el('button', key === teil ? 'an' : '', TEILE[key]); b.type = 'button';
+    b.onclick = function () { for (var i = 0; i < KARTEN.length; i++) if (KARTEN[i].teil === key) { geh(i); break; } };
+    t.appendChild(b);
+  });
+  var imBonus = I > I_ENDE, L = imBonus ? BONUS : FRAGEN;
+  var beantwortet = L.filter(function (i) { return i in STAND; }).length, richtig = L.filter(function (i) { return STAND[i] === true; }).length;
+  var anteil = imBonus ? (I - I_ENDE) / (KARTEN.length - 1 - I_ENDE) : I / I_ENDE;
+  document.getElementById('balken').style.width = (anteil * 100).toFixed(1) + '%';
+  document.getElementById('zaehler').textContent = (k.nr ? nrText(k) + ' von ' + L.length + ' · ' : (imBonus ? 'Bonus · ' : '')) + '✓ ' + richtig + ' / ' + beantwortet;
+}
+function geh(i) { stopAlle(); I = Math.max(0, Math.min(KARTEN.length - 1, i));
+  if (I >= 1 && !ZEIT.s) ZEIT.s = Date.now();
+  if (I === I_ENDE && ZEIT.s && !ZEIT.e) ZEIT.e = Date.now();
+  speichern(); zeige(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+function zeige() {
+  var k = KARTEN[I];
+  $karte.innerHTML = ''; $karte.style.animation = 'none'; void $karte.offsetWidth; $karte.style.animation = '';
+  $vor.classList.remove('jetzt');
+  $zur.disabled = I === 0; $vor.hidden = k.typ === 'ende' || k.typ === 'ende2' || k.typ === 'start'; $zur.hidden = k.typ === 'start';
+  if (k.tag) $karte.appendChild(el('div', 'kopfzeile', '<span class="nr">' + nrText(k) + ':</span><span class="tag ' + TAGS[k.tag][0] + '">' + TAGS[k.tag][1] + '</span>'));
+  if (k.typ === 'start') zeigeStart();
+  else if (k.typ === 'ende') zeigeEnde();
+  else if (k.typ === 'ende2') zeigeEnde2();
+  else if (k.typ === 'merke') { $karte.appendChild(el('h2', 'titel', k.titel)); $karte.insertAdjacentHTML('beforeend', k.html); $vor.classList.add('jetzt'); }
+  else if (k.typ === 'einzel' || k.typ === 'mehr') baueMC($karte, k);
+  else if (k.typ === 'luecke') baueLuecke($karte, k);
+  else if (k.typ === 'fehler') baueFehler($karte, k);
+  else if (k.typ === 'ordnen') baueOrdnen($karte, k);
+  else if (k.typ === 'tabelle') baueTabelle($karte, k);
+  else if (k.typ === 'erkunden') baueErkunden($karte, k);
+  kopf();
+}
+function zeigeStart() {
+  var schon = Object.keys(STAND).length, html =
+    '<h2 class="titel">Fit für den Generator</h2>' +
+    '<p>Hier übst du die wichtigsten Sachen aus der Stunde 2.5 – auf viele verschiedene Arten. Erklärungen sind wie im Merkkasten aufgebaut: ' +
+    '<b>0. Ursache</b> → … → <b>Wirkung</b>.</p>' +
+    '<ul class="fahrplan">' +
+    '<li><span class="tag t-em">Aufbau</span><span>Rotor, Stator, Eisenkern – was dreht sich, was steht?</span></li>' +
+    '<li><span class="tag t-ind">Induktion im Generator</span><span>Die Abfolge 0. bis 3. aus dem Merkkasten.</span></li>' +
+    '<li><span class="tag t-strom">Wechselspannung</span><span>Warum wechselt die Polung? Wie sieht das Diagramm aus?</span></li>' +
+    '<li><span class="tag t-lenz">Schneller drehen</span><span>Spannung, Frequenz und 50 Hz.</span></li>' +
+    '<li><span class="tag t-pole">Energie</span><span>Vom Kraftwerk bis zur Kurbel.</span></li></ul>' +
+    '<p class="klein">' + FRAGEN.length + ' Fragen in drei Teilen, dazu ein Merkkasten und ein Mini-Versuch zum Ausprobieren. Dein Stand wird auf diesem Gerät gespeichert.</p>';
+  $karte.insertAdjacentHTML('beforeend', html);
+  var offen = FRAGEN.filter(function (i) { return !(i in STAND); })[0];
+  if (schon && offen) {
+    var w = el('button', 'los', 'Weitermachen bei Frage ' + KARTEN[offen].nr); w.type = 'button';
+    w.onclick = function () { geh(offen); }; $karte.appendChild(w);
+  }
+  var b = el('button', schon ? 'los zweit' : 'los', schon ? 'Neu starten' : 'Los geht’s'); b.type = 'button';
+  b.onclick = neuStart;
+  $karte.appendChild(b);
+  I = 0;
+}
+function zeigeEnde() {
+  var r = FRAGEN.filter(function (i) { return ERST[i] === true; }).length, n = FRAGEN.length;
+  var q = r / n, sterne = q >= .9 ? 3 : (q >= .7 ? 2 : (q >= .4 ? 1 : 0));
+  var html = '<h2 class="titel">Quiz geschafft!</h2><div class="sterne">' + '★★★'.slice(0, sterne) + '<span style="color:#d5dde3">' + '★★★'.slice(0, 3 - sterne) + '</span></div>' +
+    '<p style="text-align:center"><b>' + r + ' von ' + n + '</b> Fragen beim ersten Versuch richtig.</p><table class="erg">';
+  Object.keys(TAGS).forEach(function (t) {
+    var f = FRAGEN.filter(function (i) { return KARTEN[i].tag === t; });
+    html += '<tr><td><span class="tag ' + TAGS[t][0] + '">' + TAGS[t][1] + '</span></td><td>' + f.filter(function (i) { return ERST[i] === true; }).length + ' / ' + f.length + '</td></tr>';
+  });
+  html += '</table>';
+  var falsch = FRAGEN.filter(function (i) { return STAND[i] !== true; });
+  if (falsch.length) html += '<p>Diese Fragen solltest du dir nochmal anschauen:</p><div class="springe" id="springe"></div>';
+  else html += '<p>Alles beim ersten Versuch richtig – stark! Der Generator sitzt.</p>';
+  html += MERKE_GEN;
+  html += '<p class="klein">Zum Wiederholen: <a href="sim-2-5-generator.html">Simulation</a> · <a href="merke-2-5.html">Merkkasten ordnen</a></p>';
+  $karte.insertAdjacentHTML('beforeend', html);
+  var sp = document.getElementById('springe');
+  if (sp) falsch.forEach(function (i) { var b = el('button', '', 'Frage ' + KARTEN[i].nr); b.type = 'button'; b.onclick = function () { delete STAND[i]; geh(i); }; sp.appendChild(b); });
+  var n2 = el('button', 'los zweit', 'Alles nochmal von vorn'); n2.type = 'button'; n2.onclick = neuStart;
+  $karte.appendChild(n2);
+}
+$vor.onclick = function () { geh(I + 1); };
+$zur.onclick = function () { geh(I - 1); };
+zeige();
+</script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7;color:#fff"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>

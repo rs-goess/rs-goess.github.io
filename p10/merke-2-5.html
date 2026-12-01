@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3B47">
+<title>2.5 Merkkasten ordnen – Wechselspannungsgenerator</title>
+<style>
+  :root{--petrol:#0B3B47;--petrol2:#0E7490;--lila:#7A2E8E;--merke:#C2410C;--merke-hell:#FFF1E8;--grau:#F2F2F2;--gelb:#FFD23F;--gelb-hell:#FFF6D6;
+        --gruen:#2E8B57;--gruen-hell:#E6F4EC;--rot:#C0392B;--rot-hell:#FDE8E8;--dunkel:#1F2F3D;--text2:#4b5963;--blau:#1565C0}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:var(--petrol);color:var(--dunkel);font-family:Calibri,Carlito,"Segoe UI",Roboto,Arial,sans-serif;font-size:17px;line-height:1.42;padding-bottom:30px;-webkit-tap-highlight-color:transparent}
+  button{font:inherit;color:inherit;cursor:pointer}
+  button:focus-visible,a:focus-visible{outline:3px solid var(--gelb);outline-offset:2px}
+  header{color:#fff;max-width:680px;margin:0 auto;padding:12px 14px 4px}
+  header small{opacity:.85;display:block;font-size:13px}
+  header h1{margin:2px 0 8px;font-size:21px;line-height:1.22}
+  .zurStart{display:inline-block;margin:0 0 6px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.22);color:#fff;font-size:14px;font-weight:bold;text-decoration:none}
+  .fort{display:flex;gap:6px;margin:4px 0 6px}
+  .fort i{flex:1;height:8px;border-radius:5px;background:rgba(255,255,255,.18)}
+  .fort i.ok{background:var(--gelb)}
+  main{max-width:680px;margin:0 auto;padding:8px 12px}
+  .karte{background:#fff;border-radius:16px;padding:14px 14px 16px;box-shadow:0 4px 14px rgba(0,0,0,.22);margin-bottom:12px}
+  .karte.zu{opacity:.55}
+  .kopf{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .kopf .nr{color:var(--lila);text-decoration:underline;text-underline-offset:3px;font-size:19px}
+  .kopf .ok{margin-left:auto;color:var(--gruen);font-weight:bold;font-size:15px}
+  .aufgabe{background:var(--grau);border-radius:12px;padding:10px 12px;margin:0 0 10px}
+  .klein{font-size:14.5px;color:var(--text2)}
+  ol.ziel{list-style:none;margin:6px 0;padding:6px;min-height:56px;border:2px dashed #c7d1d8;border-radius:12px}
+  ol.ziel:empty::before{content:"Tippe unten die Sätze in der richtigen Reihenfolge an.";display:block;color:#8a97a0;font-size:14.5px;padding:8px}
+  ol.ziel li,.pool button,.wahl button{display:flex;gap:9px;align-items:flex-start;width:100%;text-align:left;border:2px solid #d5dde3;background:#fff;border-radius:12px;padding:9px 10px;font-size:16.5px;margin:5px 0;min-height:46px}
+  ol.ziel li{cursor:pointer}
+  ol.ziel li .n,.wahl .n{flex:none;width:27px;height:27px;border-radius:50%;background:#f3d9c8;color:var(--merke);font-weight:bold;display:inline-flex;align-items:center;justify-content:center;font-size:14.5px}
+  ol.ziel li.r{border-color:var(--gruen);background:var(--gruen-hell)} ol.ziel li.f{border-color:var(--rot);background:var(--rot-hell)}
+  .pool .ws,.speicher .ws{font-size:13px;font-weight:bold;color:var(--text2);letter-spacing:.04em;text-transform:uppercase;width:100%}
+  .wahl button.an{border-color:var(--petrol2);background:#eef7fa}
+  .wahl button.r{border-color:var(--gruen);background:var(--gruen-hell)} .wahl button.f{border-color:var(--rot);background:var(--rot-hell)}
+  .wahl button:disabled{cursor:default;color:inherit}
+  .qk{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .qk button{border:0;border-radius:10px;padding:10px 14px;font-size:15.5px;font-weight:bold;min-height:44px}
+  .qk .pr{background:var(--petrol2);color:#fff} .qk .zeig{background:#e1e6ea}
+  .qk .zeig.warn{background:var(--gelb-hell);outline:2px solid #e0a93c}
+  .qk button:disabled{opacity:.35;cursor:default}
+  .rueck{margin-top:10px;border-radius:10px;padding:9px 12px;font-size:16px}
+  .rueck:empty{display:none}
+  .rueck.gut{background:var(--gruen-hell);border-left:5px solid var(--gruen)}
+  .rueck.falsch{background:var(--rot-hell);border-left:5px solid var(--rot)}
+  .rueck.fast{background:var(--gelb-hell);border-left:5px solid #e0a93c}
+  .speicher{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 10px;padding:9px;background:#fff;border:2px dashed #c7d1d8;border-radius:12px}
+  .speicher button{border:2px solid #b9c6cf;background:#fff;border-radius:999px;padding:6px 13px;font-size:16px;min-height:40px}
+  .speicher button.weg{visibility:hidden}
+  .lt{font-size:17.5px;line-height:2.3}
+  .luecke{display:inline-block;min-width:96px;min-height:34px;vertical-align:middle;border:0;border-bottom:2.5px solid #8a99a6;background:#f3f6f8;border-radius:6px 6px 0 0;font-size:16.5px;padding:2px 8px;color:var(--blau);font-weight:bold;line-height:1.5}
+  .luecke.ziel{background:var(--gelb-hell);border-bottom-color:#e0a93c}
+  .luecke.r{background:var(--gruen-hell);border-bottom-color:var(--gruen);color:var(--gruen)}
+  .luecke.f{background:var(--rot-hell);border-bottom-color:var(--rot);color:var(--rot)}
+  .tag{display:inline-block;font-size:12.5px;font-weight:bold;border-radius:999px;padding:2px 9px;margin-left:6px;vertical-align:1px}
+  .tag.u{background:#FCEBDD;color:#A4500F} .tag.w{background:#DFF1F5;color:var(--petrol2)}
+  /* Abschreib-Fassung wie auf dem AB */
+  .ab{border:2.5px solid var(--merke);border-radius:14px;padding:16px 16px 10px;position:relative;margin-top:16px;background:#fff}
+  .ab .reiter{position:absolute;top:-14px;left:18px;background:#fff;border:2px solid var(--merke);border-radius:8px;padding:1px 10px;color:var(--merke);font-weight:bold;font-size:16px}
+  .ab p{margin:0;padding:7px 0 7px;border-bottom:1.5px solid #e4e7ea;font-size:18px;line-height:1.4}
+  .ab p:last-child{border-bottom:0}
+  .ab .n{color:var(--merke);font-weight:bold;display:inline-block;min-width:26px}
+  .ab .h{color:var(--merke);font-weight:bold}
+  .ab .neben{font-size:12.5px;color:#9aa8b2;font-weight:bold;margin-left:6px;white-space:nowrap}
+  .ab p.nr{padding-left:28px;text-indent:-28px}
+  .ab .einr{display:block;text-indent:0}
+  .fertig h2{margin:0 0 6px;color:var(--petrol);font-size:21px}
+  .los{display:inline-block;border:0;border-radius:999px;min-height:48px;padding:11px 20px;font-size:17px;font-weight:bold;color:#fff;text-decoration:none;background:linear-gradient(135deg,#8E3BA6,#5B3FC4);margin:8px 8px 0 0}
+  .los.zweit{background:#e1e6ea;color:var(--dunkel)}
+  @media print{ body{background:#fff} header,.karte:not(.fertig){display:none} .karte{box-shadow:none} .fertig .los{display:none} }
+</style>
+</head>
+<body>
+<header>
+  <a class="zurStart" href="material.html">‹ Material</a>
+  <small>Physik 10c · 2.5 Wechselspannungsgenerator · AB, Merkkasten</small>
+  <h1>Merkkasten: Bring die Sätze in die richtige Reihenfolge</h1>
+  <div class="fort" id="fort"><i></i><i></i><i></i><i></i></div>
+</header>
+<main>
+  <section class="karte" id="t1">
+    <div class="kopf"><span class="nr">Teil 1:</span><span>Die Abfolge 0. bis 3.</span><span class="ok" hidden>✓ geschafft</span></div>
+    <div class="aufgabe">Was passiert im Generator? Tippe die Sätze in der richtigen Reihenfolge an – beginne mit der <b>Ursache</b>.<br>
+      <span class="klein">Achtung: <b>Ein</b> Satz ist falsch und gehört nicht hinein. Tippe oben auf einen Satz, um ihn zurückzulegen.</span></div>
+    <ol class="ziel" id="z1"></ol>
+    <div class="pool" id="p1"><div class="ws">Textbausteine</div></div>
+    <div class="qk"><button class="pr" type="button">Überprüfen</button><button class="zeig" type="button">Lösung anzeigen</button></div>
+    <div class="rueck"></div>
+  </section>
+
+  <section class="karte zu" id="t2">
+    <div class="kopf"><span class="nr">Teil 2:</span><span>Ursache und Wirkung</span><span class="ok" hidden>✓ geschafft</span></div>
+    <div class="aufgabe" id="t2frage">Tippe auf die <b>Ursache</b> – also das, womit alles anfängt.</div>
+    <div class="wahl" id="w2"></div>
+    <div class="rueck"></div>
+  </section>
+
+  <section class="karte zu" id="t3">
+    <div class="kopf"><span class="nr">Teil 3:</span><span>Je schneller …</span><span class="ok" hidden>✓ geschafft</span></div>
+    <div class="aufgabe">Ergänze den Je-desto-Satz und die Frequenz mit dem Wortspeicher.<br><span class="klein">Tippe auf ein Wort – es kommt in die gelbe Lücke. Tippe auf eine Lücke, um sie zu leeren.</span></div>
+    <div class="lt" id="lt3"></div>
+    <div class="speicher" id="sp3"><div class="ws">Wortspeicher</div></div>
+    <div class="qk"><button class="pr" type="button">Überprüfen</button><button class="zeig" type="button">Lösung anzeigen</button></div>
+    <div class="rueck"></div>
+  </section>
+
+  <section class="karte fertig zu" id="t4">
+    <div class="kopf"><span class="nr">Teil 4:</span><span>Abschreiben</span></div>
+    <div id="vorher" class="klein">Hier erscheint dein fertiger Merkkasten, sobald du Teil 1 bis 3 geschafft hast.</div>
+    <div id="nachher" hidden>
+      <h2>Geschafft! So kommt es in dein AB</h2>
+      <p class="klein" style="margin:0 0 4px">Schreibe den Merkkasten genau so auf dein Arbeitsblatt (Seite 2). Die grauen Hinweise rechts musst du <b>nicht</b> abschreiben.</p>
+      <div class="ab">
+        <span class="reiter">Merke: Wechselspannungsgenerator</span>
+        <p class="nr"><span class="n">0.</span>Der Magnet (Rotor) dreht sich.<span class="neben">← Ursache</span></p>
+        <p class="nr"><span class="n">1.</span>Die Magnetfeldstärke in den Spulen (Stator) ändert sich ständig.</p>
+        <p class="nr"><span class="n">2.</span>Es entsteht eine Induktionsspannung mit wechselnder Polung:<span class="einr">Wechselspannung.<span class="neben">← Wirkung</span></span></p>
+        <p class="nr"><span class="n">3.</span>Bei geschlossenem Stromkreis fließt Wechselstrom.</p>
+        <p><span class="h">Je schneller der Rotor dreht, …</span><br>… desto größer die Spannung und desto höher die Frequenz.</p>
+        <p><span class="h">Frequenz:</span><br>Anzahl der Schwingungen pro Sekunde; Steckdose: f = 50 Hz</p>
+      </div>
+      <a class="los" href="sim-2-5-generator.html#schritt">Nochmal in der Simulation ansehen</a>
+      <a class="los zweit" href="quiz-2-5-generator.html">Zum Quiz ›</a>
+    </div>
+  </section>
+</main>
+<script>
+/* Physik 10c · 2.5 Merkkasten ordnen (Stand 01.12.2026) – QR-Code im Merkkasten des AB 2.5.
+   Wortlaut 1:1 wie im ausgefüllten AB; Abfolge 0. = Ursache, 2. = Wirkung (Benennungsregel der Einheit). */
+function mischen(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function el(t, c, h) { var e = document.createElement(t); if (c) e.className = c; if (h !== undefined) e.innerHTML = h; return e; }
+var SAETZE = ['Der Magnet (Rotor) dreht sich.', 'Die Magnetfeldstärke in den Spulen (Stator) ändert sich ständig.',
+  'Es entsteht eine Induktionsspannung mit wechselnder Polung: Wechselspannung.', 'Bei geschlossenem Stromkreis fließt Wechselstrom.'];
+var FALSCH = 'Es entsteht eine Induktionsspannung, deren Polung immer gleich bleibt.';
+var GESCHAFFT = [false, false, false];
+function rk(box, art, html) { var r = box.querySelector('.rueck'); r.className = 'rueck ' + art; r.innerHTML = html; }
+function fortschritt() {
+  document.querySelectorAll('#fort i').forEach(function (i, k) { i.classList.toggle('ok', k < 3 ? GESCHAFFT[k] : GESCHAFFT.every(Boolean)); });
+  ['t1', 't2', 't3'].forEach(function (id, k) { var b = document.getElementById(id); b.querySelector('.ok').hidden = !GESCHAFFT[k]; });
+  document.getElementById('t2').classList.toggle('zu', !GESCHAFFT[0]);
+  document.getElementById('t3').classList.toggle('zu', !GESCHAFFT[1]);
+  var alle = GESCHAFFT.every(Boolean);
+  document.getElementById('t4').classList.toggle('zu', !alle);
+  document.getElementById('vorher').hidden = alle; document.getElementById('nachher').hidden = !alle;
+}
+function zeigKnopf(box, f) {
+  var z = box.querySelector('.zeig'), warn = false;
+  z.onclick = function () { if (!warn) { warn = true; z.classList.add('warn'); z.textContent = 'Erst selbst probieren! (nochmal tippen)'; return; }
+    warn = false; z.classList.remove('warn'); z.textContent = 'Lösung anzeigen'; f(); };
+}
+
+/* ---------- Teil 1: Reihenfolge ---------- */
+(function () {
+  var box = document.getElementById('t1'), ziel = document.getElementById('z1'), pool = document.getElementById('p1'), gelegt = [], fertig = false;
+  var alle = SAETZE.map(function (t, i) { return { t: t, i: i }; }).concat([{ t: FALSCH, i: -1 }]);
+  mischen(alle).forEach(function (s) {
+    var b = el('button', '', '<span>' + s.t + '</span>'); b.type = 'button'; b.dataset.i = s.i;
+    b.onclick = function () { if (fertig) return; b.hidden = true; gelegt.push(s); zeichne(); };
+    pool.appendChild(b); s.b = b;
+  });
+  function zeichne(mark) {
+    ziel.innerHTML = '';
+    gelegt.forEach(function (s, pos) {
+      var li = el('li', mark ? (s.i === pos ? 'r' : 'f') : '', '<span class="n">' + pos + '</span><span>' + s.t + (mark && pos === 0 && s.i === 0 ? ' <span class="tag u">Ursache</span>' : '') + (mark && pos === 2 && s.i === 2 ? ' <span class="tag w">Wirkung</span>' : '') + '</span>');
+      li.onclick = function () { if (fertig) return; gelegt.splice(pos, 1); s.b.hidden = false; zeichne(); rk(box, '', ''); };
+      ziel.appendChild(li);
+    });
+  }
+  box.querySelector('.pr').onclick = function () {
+    if (gelegt.length < 4) { rk(box, 'fast', 'Lege zuerst <b>vier</b> Sätze nach oben.'); return; }
+    var drin = gelegt.some(function (s) { return s.i < 0; });
+    var ok = !drin && gelegt.length === 4 && gelegt.every(function (s, p) { return s.i === p; });
+    if (ok) { fertig = true; zeichne(true); GESCHAFFT[0] = true; fortschritt(); box.querySelectorAll('.qk button').forEach(function (b) { b.disabled = true; });
+      rk(box, 'gut', '<b>Richtig!</b> Erst dreht sich der Rotor (Ursache), dann ändert sich die Magnetfeldstärke, dann entsteht die Wechselspannung (Wirkung) – und bei geschlossenem Stromkreis fließt Wechselstrom.<br><span class="klein">Der Satz mit der gleichbleibenden Polung ist falsch: Die Polung wechselt ständig.</span>');
+      document.getElementById('t2').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    else if (drin) rk(box, 'falsch', '<b>Ein falscher Satz ist dabei.</b> Lies genau: Bleibt die Polung beim Generator gleich?');
+    else { zeichne(true); rk(box, 'falsch', '<b>Noch nicht ganz.</b> Rot markiert: an der falschen Stelle. Tippe sie an, um sie zurückzulegen.<br><span class="klein">Tipp: Was muss zuerst passieren, damit sich die Magnetfeldstärke ändern kann?</span>');
+      setTimeout(function () { if (!fertig) zeichne(); }, 2500); }
+  };
+  zeigKnopf(box, function () {
+    gelegt.forEach(function (s) { s.b.hidden = false; }); gelegt = alle.filter(function (s) { return s.i >= 0; }).sort(function (a, b) { return a.i - b.i; });
+    gelegt.forEach(function (s) { s.b.hidden = true; }); fertig = true; zeichne(true); GESCHAFFT[0] = true; fortschritt();
+    box.querySelectorAll('.qk button').forEach(function (b) { b.disabled = true; });
+    rk(box, 'fast', '<b>So ist es richtig.</b> Der Satz „… Polung immer gleich …“ ist falsch – die Polung wechselt ständig.');
+  });
+})();
+
+/* ---------- Teil 2: Ursache und Wirkung ---------- */
+(function () {
+  var box = document.getElementById('t2'), w = document.getElementById('w2'), frage = document.getElementById('t2frage'), stufe = 0, knoepfe = [];
+  var STUFEN = [{ soll: 0, f: 'Tippe auf die <b>Ursache</b> – also das, womit alles anfängt.', ok: 'Genau: Der Magnet (Rotor) wird angetrieben und dreht sich – damit fängt alles an.' },
+                { soll: 2, f: 'Und jetzt die <b>Wirkung</b>: Welcher Schritt beschreibt, was der Generator erzeugt?', ok: 'Richtig: Die Wirkung ist die <b>Wechselspannung</b>. Schritt 3 (Wechselstrom) gibt es nur, wenn der Stromkreis geschlossen ist.' }];
+  SAETZE.forEach(function (t, i) {
+    var b = el('button', '', '<span class="n">' + i + '</span><span>' + t + '</span>'); b.type = 'button';
+    b.onclick = function () {
+      if (stufe > 1) return; var s = STUFEN[stufe];
+      if (i !== s.soll) { b.classList.add('f'); setTimeout(function () { b.classList.remove('f'); }, 800);
+        rk(box, 'falsch', stufe === 0 ? 'Das ist schon eine Folge. Was muss <b>zuerst</b> passieren?' : (i === 3 ? 'Fast: Strom fließt nur bei geschlossenem Stromkreis. Was entsteht <b>immer</b>, wenn sich der Rotor dreht?' : 'Das ist ein Zwischenschritt bzw. die Ursache. Was <b>erzeugt</b> der Generator?')); return; }
+      b.classList.add('r'); b.querySelector('span:last-child').insertAdjacentHTML('beforeend', ' <span class="tag ' + (stufe === 0 ? 'u">Ursache' : 'w">Wirkung') + '</span>');
+      rk(box, 'gut', s.ok); stufe++;
+      if (stufe < 2) frage.innerHTML = STUFEN[stufe].f;
+      else { frage.innerHTML = 'Ursache und Wirkung gefunden.'; GESCHAFFT[1] = true; fortschritt(); knoepfe.forEach(function (x) { x.disabled = true; });
+        setTimeout(function () { document.getElementById('t3').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 900); }
+    };
+    w.appendChild(b); knoepfe.push(b);
+  });
+})();
+
+/* ---------- Teil 3: Lückentext ---------- */
+(function () {
+  var box = document.getElementById('t3'), lt = document.getElementById('lt3'), sp = document.getElementById('sp3'), luecken = [], woerter = [], ziel = null;
+  var SAETZE3 = ['Je [schneller] der Rotor dreht, desto [größer] die Spannung und desto [höher] die Frequenz.',
+                 'Frequenz: Anzahl der [Schwingungen] pro [Sekunde]; Steckdose: f = [50 Hz]'];
+  var EXTRA = ['langsamer', 'kleiner', 'niedriger', 'Minute', '230 V'];
+  SAETZE3.forEach(function (s) {
+    var p = el('p', '', ''); p.style.margin = '6px 0';
+    s.split(/\[([^\]]+)\]/).forEach(function (t, i) {
+      if (i % 2) { var b = el('button', 'luecke', ''); b.type = 'button'; b.dataset.soll = t;
+        b.onclick = function () { if (b.disabled) return; if (b.wort) { b.wort.classList.remove('weg'); b.wort = null; b.textContent = ''; } setZiel(b); };
+        luecken.push(b); p.appendChild(b); }
+      else p.appendChild(document.createTextNode(t));
+    });
+    lt.appendChild(p);
+  });
+  mischen(luecken.map(function (b) { return b.dataset.soll; }).concat(EXTRA)).forEach(function (w) {
+    var b = el('button', '', w); b.type = 'button';
+    b.onclick = function () { var z = ziel && !ziel.wort ? ziel : luecken.filter(function (x) { return !x.wort; })[0]; if (!z || b.classList.contains('weg')) return;
+      z.textContent = w; z.wort = b; z.classList.remove('f'); b.classList.add('weg'); setZiel(luecken.filter(function (x) { return !x.wort; })[0] || null); };
+    sp.appendChild(b); woerter.push(b);
+  });
+  function setZiel(b) { ziel = b; luecken.forEach(function (x) { x.classList.toggle('ziel', x === b); }); }
+  setZiel(luecken[0]);
+  function fertig() { luecken.concat(woerter).forEach(function (x) { x.disabled = true; }); setZiel(null); box.querySelectorAll('.qk button').forEach(function (b) { b.disabled = true; }); GESCHAFFT[2] = true; fortschritt();
+    setTimeout(function () { document.getElementById('t4').scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 1200); }
+  box.querySelector('.pr').onclick = function () {
+    if (luecken.some(function (b) { return !b.wort; })) { rk(box, 'fast', 'Füll zuerst alle Lücken aus.'); return; }
+    var ok = true; luecken.forEach(function (b) { var r = b.textContent === b.dataset.soll; b.classList.toggle('r', r); b.classList.toggle('f', !r); if (!r) ok = false; });
+    if (ok) { rk(box, 'gut', '<b>Super, alles richtig!</b> Dreht sich der Rotor schneller, ändert sich die Magnetfeldstärke schneller → größere Spannung und mehr Schwingungen pro Sekunde.'); fertig(); }
+    else rk(box, 'falsch', '<b>Rot markiert ist noch falsch.</b> Tippe die Lücke an, um sie zu leeren, und probier es nochmal.');
+  };
+  zeigKnopf(box, function () { luecken.forEach(function (b) { if (b.wort) b.wort.classList.remove('weg'); b.textContent = b.dataset.soll; b.classList.remove('f'); b.classList.add('r'); });
+    woerter.forEach(function (w) { if (luecken.some(function (l) { return l.dataset.soll === w.textContent; })) w.classList.add('weg'); });
+    rk(box, 'fast', '<b>So ist es richtig.</b>'); fertig(); });
+})();
+fortschritt();
+</script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7;color:#fff"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>

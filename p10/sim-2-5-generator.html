@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3B47">
+<title>2.5 Wechselspannungsgenerator – Simulation</title>
+<style>
+  :root{--petrol:#0B3B47;--petrol2:#0E7490;--orange:#E8822A;--merke:#C2410C;--merke-hell:#FFF1E8;--dunkel:#1f2f3d;--grau:#f2f4f5;
+        --gelb:#ffd23f;--gelb-hell:#FFF6D6;--nord:#D9363E;--sued:#3F8A4E;--feld:#5DBB46;--strom:#1565C0;--text2:#55606a}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:var(--petrol);color:var(--dunkel);font-family:Calibri,Carlito,"Segoe UI",Roboto,Arial,sans-serif;
+       font-size:17px;line-height:1.45;padding-bottom:30px;-webkit-tap-highlight-color:transparent}
+  button{font:inherit;color:inherit;cursor:pointer}
+  button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--gelb);outline-offset:2px}
+  header{color:#fff;max-width:1080px;margin:0 auto;padding:12px 16px 6px}
+  header small{opacity:.85;display:block;font-size:13px}
+  header h1{margin:2px 0 10px;font-size:21px;line-height:1.25}
+  .zurStart{display:inline-block;margin:0 0 6px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.22);color:#fff;
+            font-size:14px;font-weight:bold;text-decoration:none}
+  .modi{display:inline-flex;background:rgba(255,255,255,.14);border-radius:999px;padding:4px;gap:4px;flex-wrap:wrap}
+  .modi button{border:0;border-radius:999px;padding:8px 16px;font-size:15px;font-weight:bold;background:transparent;color:#fff;min-height:42px}
+  .modi button.an{background:var(--gelb);color:#222}
+  main{max-width:1080px;margin:0 auto;padding:6px 12px}
+  .karte{background:#fff;border-radius:16px;padding:12px;box-shadow:0 4px 14px rgba(0,0,0,.18);margin-bottom:12px;position:relative}
+
+  /* Labor: Bühne + Messgeräte */
+  .labor{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:'s' 'e' 'g';gap:10px}
+  #stage{grid-area:s} #erkl{grid-area:e} #geraete{grid-area:g}
+  #erkl .merke{margin-top:0}
+  @media (min-width:880px){ .labor{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);grid-template-areas:'s g' 'e g';grid-template-rows:auto 1fr;align-items:start} }
+  #stage{position:relative;background:#fbfcfd;border:2px solid #e6ebef;border-radius:14px}
+  #stage svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  #stage .greif{cursor:grab;touch-action:none}
+  body.zieht #stage .greif{cursor:grabbing}
+  .badge{position:absolute;top:8px;left:8px;background:var(--gelb);color:#222;font-weight:bold;font-size:13.5px;border-radius:999px;padding:3px 10px}
+  .tipp2{font-size:13.5px;color:#7b8a95;margin:4px 4px 0}
+  #fs{position:absolute;top:8px;right:8px;z-index:2;border:0;border-radius:10px;background:#eef1f3;font-size:13.5px;padding:5px 9px;opacity:.85}
+
+  .geraete{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .geraet{border:2px solid #e6ebef;border-radius:14px;padding:6px 8px 8px;background:#fff;min-width:0}
+  .geraet h3{margin:0 0 2px;font-size:14px;color:var(--text2);font-weight:bold;display:flex;align-items:center;gap:6px}
+  .geraet h3 .sym{display:inline-flex;width:20px;height:20px;border:2px solid currentColor;border-radius:50%;align-items:center;justify-content:center;font-size:12px}
+  .geraet svg{display:block;width:100%;height:auto}
+  .geraet .wert{font-size:20px;font-weight:bold;text-align:center;font-variant-numeric:tabular-nums;margin-top:-2px}
+  .geraet .unter{font-size:13px;color:var(--text2);text-align:center;line-height:1.25}
+  .balk{position:relative;height:16px;border-radius:8px;background:#e9eef1;overflow:hidden;margin:6px 2px 2px}
+  .balk i{position:absolute;top:0;bottom:0;background:var(--feld)}
+  .balk.mitte::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:2px;background:#7b8a95}
+  .balk.aend i{left:0;background:#9CCB86}
+  .skala{display:flex;justify-content:space-between;font-size:11.5px;color:#8a97a0;margin:0 2px}
+  .diag{grid-column:1/-1}
+  .diag canvas{display:block;width:100%;height:190px}
+  @media (max-width:560px){ .diag canvas{height:165px} }
+  .diagkopf{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between}
+  .diagkopf .leg{display:flex;gap:12px;font-size:13px;color:var(--text2);flex-wrap:wrap}
+  .diagkopf .leg span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+  .klknopf{border:2px solid #d5dde3;background:#fff;border-radius:999px;padding:3px 10px;font-size:13.5px;min-height:34px}
+  .klknopf.an{background:#E8F5E1;border-color:#9CCB86;font-weight:bold}
+
+  /* Bedienung */
+  .bedien{margin-top:10px;border-top:2px solid #eef1f3;padding-top:8px}
+  .zeile{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:6px 0}
+  .zeile .lab{font-size:14px;font-weight:bold;color:var(--text2);min-width:92px}
+  .regler{flex:1;min-width:220px;display:flex;flex-direction:column}
+  .regler input{width:100%;accent-color:var(--orange);height:34px}
+  .regler .rw{font-size:15.5px}
+  .regler .rw b{font-variant-numeric:tabular-nums}
+  .knopf{border:0;border-radius:12px;padding:8px 14px;font-weight:bold;font-size:15px;background:var(--orange);color:#fff;min-height:44px}
+  .knopf.grau{background:#e1e6ea;color:var(--dunkel)}
+  .knopf.an{background:var(--gelb);color:#222}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{border:2px solid #d5dde3;background:#fff;border-radius:999px;padding:6px 12px;font-size:15px;min-height:42px;display:inline-flex;align-items:center;gap:7px}
+  .chip .led{width:11px;height:11px;border-radius:50%;background:#c9d2d8}
+  .chip.an{border-color:var(--petrol2);background:#EAF6F9;font-weight:bold}
+  .chip.an .led{background:var(--petrol2)}
+  .seg{display:inline-flex;border:2px solid #d5dde3;border-radius:12px;overflow:hidden;background:#fff}
+  .seg button{border:0;background:#fff;padding:7px 12px;font-size:15px;min-height:42px}
+  .seg button+button{border-left:2px solid #d5dde3}
+  .seg button.an{background:var(--petrol2);color:#fff;font-weight:bold}
+
+  /* Erklärung Schritt für Schritt */
+  .merke{border:2.5px solid var(--merke);background:var(--merke-hell);border-radius:14px;padding:10px 14px;margin-top:10px}
+  .merke h3{margin:0 0 6px;color:var(--merke);font-size:18px}
+  .merke ol{list-style:none;margin:0;padding:0}
+  .merke li{display:flex;gap:9px;align-items:flex-start;padding:5px 6px;border-radius:10px;transition:background .3s,opacity .3s}
+  .merke li .n{flex:none;width:27px;height:27px;border-radius:50%;background:#f3d9c8;color:var(--merke);font-weight:bold;display:inline-flex;align-items:center;justify-content:center;font-size:14.5px}
+  .merke li.zu{opacity:.0;height:0;padding:0;overflow:hidden}
+  .merke li.jetzt{background:#fff;box-shadow:0 0 0 2px #f2b28c}
+  .merke li.jetzt .n{background:var(--merke);color:#fff}
+  .merke li .lab{font-weight:bold;color:var(--merke)}
+  .merke li.u .lab{color:#B4521A} .merke li.w .lab{color:var(--petrol2)}
+  .hinweis{margin-top:8px;background:var(--gelb-hell);border:1.5px dashed #F2B705;border-radius:12px;padding:8px 12px;font-size:16px}
+  .hinweis b.n{color:var(--nord)} .hinweis b.s{color:var(--sued)}
+  .extra{margin-top:8px;border:2px solid #d5dde3;border-radius:12px;padding:8px 12px;background:#fff}
+  .extra h4{margin:0 0 4px;font-size:16px;color:var(--petrol2)}
+  #bar{display:flex;align-items:center;justify-content:center;gap:14px;padding:10px 0 2px}
+  #bar button{border:none;background:#F2F2F2;border-radius:10px;padding:9px 16px;min-height:44px;font-size:16px}
+  #bar button.vor{background:var(--petrol2);color:#fff;font-weight:bold}
+  #bar button:disabled{opacity:.35;cursor:default}
+  #dots{display:flex;gap:7px}
+  .dot{width:10px;height:10px;border-radius:50%;background:#d4d4d4}
+  .dot.on{background:#6C9EBC}
+  body:not(.schritt) .nurS{display:none!important}
+  body.schritt .nurA{display:none!important}
+
+  /* Aufträge */
+  .auftraege h2{margin:2px 0 8px;font-size:19px;color:var(--petrol2)}
+  .auftraege details{border:2px solid #e3e8ec;border-radius:12px;margin:8px 0;padding:0 12px;background:#fff}
+  .auftraege summary{cursor:pointer;padding:10px 0;font-weight:bold;list-style:none;display:flex;gap:10px;align-items:baseline}
+  .auftraege summary::-webkit-details-marker{display:none}
+  .auftraege summary .nr{flex:none;background:var(--petrol2);color:#fff;border-radius:999px;font-size:13px;padding:1px 9px}
+  .auftraege summary .mehr{margin-left:auto;flex:none;font-size:13px;color:var(--petrol2);font-weight:bold}
+  .auftraege details[open] summary .mehr{visibility:hidden}
+  .auftraege .erkl{border-top:1px dashed #d5dde3;padding:8px 0 12px;font-size:16px}
+  .auftraege .erkl ol{margin:4px 0 0;padding-left:22px}
+  .weiter{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  .weiter p{margin:0;flex:1;min-width:220px}
+  .los{display:inline-block;border:0;border-radius:999px;min-height:50px;padding:12px 22px;font-size:18px;font-weight:bold;color:#fff;text-decoration:none;
+       background:linear-gradient(135deg,#8E3BA6,#5B3FC4)}
+  .los.zweit{background:#e1e6ea;color:var(--dunkel);font-size:16px}
+  #karte:fullscreen{border-radius:0;overflow:auto;padding:14px}
+  @media (max-width:480px){ .modi button{padding:7px 11px;font-size:14px} .zeile .lab{min-width:0;width:100%} }
+  @media (prefers-reduced-motion:reduce){ .merke li{transition:none} }
+</style>
+</head>
+<body>
+<header>
+  <a class="zurStart" href="material.html">‹ Material</a>
+  <small>Physik 10c · 2.5 Wechselspannungsgenerator · Simulation</small>
+  <h1>Der Wechselspannungsgenerator</h1>
+  <div class="modi" role="tablist">
+    <button type="button" data-m="probe" class="an">Selbst ausprobieren</button>
+    <button type="button" data-m="schritt">Erklärung Schritt für Schritt</button>
+  </div>
+</header>
+<main>
+<section class="karte" id="karte">
+  <div class="labor">
+    <div id="stage">
+      <button id="fs" type="button" title="Vollbild">⛶</button>
+      <svg id="svg" viewBox="0 0 520 410" aria-label="Generator mit Stromkreis">
+        <defs>
+          <marker id="pfF" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10z" fill="#5DBB46"/></marker>
+          <marker id="pfG" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="#9aa8b2"/></marker>
+          <radialGradient id="glut"><stop offset="0" stop-color="#FFE45C" stop-opacity="1"/><stop offset="1" stop-color="#FFE45C" stop-opacity="0"/></radialGradient>
+        </defs>
+        <g id="gDraht"></g>
+        <g id="gGen"></g>
+        <g id="gKreis"></g>
+        <g id="gLabel"></g>
+      </svg>
+      <p class="tipp2 nurA">Tipp: Du kannst den Magneten (bzw. die Spule) auch mit dem Finger drehen.</p>
+      <span class="badge" id="badge" hidden>Standbild</span>
+    </div>
+  <!-- Erklärung -->
+    <div class="nurS" id="erkl">
+      <div class="merke">
+        <h3>Merke: Wechselspannungsgenerator</h3>
+        <ol id="mListe"></ol>
+      </div>
+      <div class="hinweis" id="hinweis"></div>
+      <div id="bar"><button type="button" id="zur">‹ Zurück</button><div id="dots"></div><button type="button" class="vor" id="vor">Weiter ›</button></div>
+    </div>
+  
+    <div class="geraete" id="geraete">
+      <div class="geraet" id="gU">
+        <h3><span class="sym">V</span>Spannungsmesser</h3>
+        <svg viewBox="0 0 200 112" id="dialU"></svg>
+        <div class="wert" id="wU" style="color:#B4521A">0,0 V</div>
+      </div>
+      <div class="geraet" id="gI">
+        <h3><span class="sym">A</span>Strommesser</h3>
+        <svg viewBox="0 0 200 112" id="dialI"></svg>
+        <div class="wert" id="wI" style="color:var(--strom)">0 mA</div>
+      </div>
+      <div class="geraet" id="gB">
+        <h3>Magnetfeld in der Spule</h3>
+        <div class="unter">Wie stark? (Richtung: links/rechts)</div>
+        <div class="balk mitte"><i id="bB"></i></div>
+        <div class="skala"><span>stark</span><span>0</span><span>stark</span></div>
+        <div class="unter" style="margin-top:6px">Wie schnell ändert es sich?</div>
+        <div class="balk aend"><i id="bD"></i></div>
+        <div class="unter" id="wB" style="margin-top:4px;font-weight:bold;color:var(--dunkel)">–</div>
+      </div>
+      <div class="geraet" id="gF">
+        <h3>Frequenzmesser</h3>
+        <div class="wert" id="wF" style="font-size:26px;margin:10px 0 2px">0,0 Hz</div>
+        <div class="unter" id="wN">0,0 Umdrehungen pro Sekunde</div>
+      </div>
+      <div class="geraet diag" id="gD">
+        <div class="diagkopf">
+          <h3 style="margin:0">Diagramm: Spannung U gegen die Zeit t</h3>
+          <div class="leg">
+            <span><svg width="22" height="8"><line x1="0" y1="4" x2="22" y2="4" stroke="#E8822A" stroke-width="3"/></svg>Spannung</span>
+            <span id="legB" hidden><svg width="22" height="8"><line x1="0" y1="4" x2="22" y2="4" stroke="#5DBB46" stroke-width="2.4" stroke-dasharray="4 3"/></svg>Magnetfeldstärke (ohne Maßstab)</span>
+            <span><svg width="22" height="8"><line x1="0" y1="4" x2="22" y2="4" stroke="#c3cbd1" stroke-width="2.4"/></svg>vorige Aufnahme</span>
+          </div>
+        </div>
+        <canvas id="cv" aria-label="Spannung gegen Zeit"></canvas>
+        <div class="zeile nurA" style="margin:4px 0 0">
+          <button type="button" class="klknopf" id="bBkurve">Magnetfeldstärke einzeichnen</button>
+          <button type="button" class="klknopf" id="bNeu">Aufnahme neu starten</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bedienung (Ausprobieren) -->
+  <div class="bedien nurA">
+    <div class="zeile">
+      <span class="lab">Drehen</span>
+      <div class="regler"><input type="range" id="rN" min="0" max="3" step="0.1" value="1" aria-label="Umdrehungen pro Sekunde">
+        <span class="rw"><b id="rNw">1,0</b> Umdrehungen pro Sekunde</span></div>
+      <button type="button" class="knopf grau" id="bStopp">Stopp</button>
+      <button type="button" class="knopf grau" id="bLupe">Zeitlupe</button>
+      <button type="button" class="knopf grau" id="bStand">⏸ Standbild</button>
+    </div>
+    <div class="zeile">
+      <span class="lab">Messgeräte</span>
+      <div class="chips" id="chips">
+        <button type="button" class="chip" data-g="U"><span class="led"></span>Spannung</button>
+        <button type="button" class="chip" data-g="I"><span class="led"></span>Strom</button>
+        <button type="button" class="chip" data-g="B"><span class="led"></span>Magnetfeld</button>
+        <button type="button" class="chip" data-g="F"><span class="led"></span>Frequenz</button>
+        <button type="button" class="chip" data-g="D"><span class="led"></span>Diagramm</button>
+      </div>
+    </div>
+    <div class="zeile">
+      <span class="lab">Aufbau</span>
+      <span class="seg" id="sBau"><button type="button" class="an" data-v="A">Magnet dreht sich</button><button type="button" data-v="B">Spule dreht sich</button></span>
+      <span class="seg" id="sSch"><button type="button" class="an" data-v="zu">Schalter zu</button><button type="button" data-v="offen">Schalter offen</button></span>
+    </div>
+    <div class="zeile">
+      <span class="lab">Spule</span>
+      <span class="seg" id="sWdg"><button type="button" data-v="400">400 Windungen</button><button type="button" class="an" data-v="1600">1600 Windungen</button></span>
+      <span class="seg" id="sKern"><button type="button" class="an" data-v="1">mit Eisenkern</button><button type="button" data-v="0">ohne</button></span>
+      <span class="seg" id="sBes"><button type="button" data-v="1">Teile beschriften</button><button type="button" class="an" data-v="0">ohne</button></span>
+    </div>
+  </div>
+
+</section>
+
+<section class="karte auftraege nurA">
+  <h2>Beobachtungsaufträge</h2>
+  <p class="klein" style="margin:0 0 6px;font-size:15px;color:var(--text2)">Probiere erst selbst – dann klappst du die Erklärung auf.</p>
+  <div id="auftraege"></div>
+</section>
+
+<section class="karte weiter">
+  <p><b>Alles verstanden?</b> Teste dich im Quiz – oder bring die Sätze für den Merkkasten in die richtige Reihenfolge.</p>
+  <a class="los zweit" href="merke-2-5.html">Merkkasten ordnen</a>
+  <a class="los" href="quiz-2-5-generator.html">Zum Quiz ›</a>
+</section>
+</main>
+
+<script>
+/* =====================================================================
+   Physik 10c · 2.5 Wechselspannungsgenerator – Simulation (Stand 01.12.2026)
+   Modell: B in der Spule ~ cos θ (θ = 0: Nordpol zeigt zur Spule bzw. Spulenfläche quer zu den Feldlinien),
+           U_ind ~ −dB/dt ~ ω · sin θ  →  Wechselspannung, Amplitude ~ Drehzahl · Windungszahl · Eisenkern,
+           Frequenz f = Umdrehungen pro Sekunde (ein Magnet mit zwei Polen).
+   Zahlen: 1 U/s, 1600 Wdg., mit Eisenkern → Û = 0,8 V. Stromkreis: Lampe 12 Ω, Spule 8 Ω (400 Wdg.: 2 Ω).
+   Farben (bayerisch): Nordpol rot #D9363E, Südpol grün #3F8A4E, Magnetfeld #5DBB46.
+   Erklärungen als nummerierte Abfolge wie im Merkkasten des AB: 0. Ursache → 1. → 2. → 3.
+   ===================================================================== */
+var $ = function (s) { return document.querySelector(s); };
+var NS = 'http://www.w3.org/2000/svg';
+function komma(x, d) { return (Math.abs(x) < Math.pow(10, -d) / 2 ? 0 : x).toFixed(d).replace('.', ','); }
+function vz(x, d) { var s = komma(Math.abs(x), d); return (x > 0 && s !== komma(0, d) ? '+' : (x < 0 && s !== komma(0, d) ? '−' : '')) + s; }
+
+/* ---------- Zustand ---------- */
+var Z = {
+  bau: 'A', wdg: 1600, kern: true, zu: true, beschr: false,
+  nSoll: 1.0, lupe: false, stand: false,
+  geraete: { U: true, I: false, B: false, F: false, D: true }, bKurve: false
+};
+var theta = Math.PI / 2, omega = 2 * Math.PI * 1.0, tSim = 0, U = 0, I = 0, Bf = 1, dB = 0, glut = 0;
+var zug = null;            /* Ziehen mit dem Finger */
+var anzU = 0, anzI = 0;    /* Zeigerstellungen (träge) */
+var R_L = 12, C = 0.8 / (2 * Math.PI);
+function Ri() { return Z.wdg === 1600 ? 8 : 2; }
+function faktor() { return (Z.wdg / 1600) * (Z.bau === 'A' ? (Z.kern ? 1 : 0.35) : 1); }
+
+/* ---------- Bühne: Bausteine ---------- */
+var CX = 150, CY = 150;
+function svgEl(tag, at, kinder) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); (kinder || []).forEach(function (c) { e.appendChild(c); }); return e; }
+function txt(x, y, s, at) { var e = svgEl('text', Object.assign({ x: x, y: y, 'font-size': 13, fill: '#55606a', 'text-anchor': 'middle' }, at || {})); e.textContent = s; return e; }
+var gGen = $('#gGen'), gKreis = $('#gKreis'), gDraht = $('#gDraht'), gLabel = $('#gLabel');
+var E = {};   /* bewegliche Teile */
+
+function baueGenerator() {
+  gGen.innerHTML = ''; gDraht.innerHTML = ''; E = {};
+  var w = svgEl('path', { fill: 'none', stroke: '#333', 'stroke-width': 2.4, 'stroke-linejoin': 'round' });
+  if (Z.bau === 'A') {
+    /* Stator: Spule mit Eisenkern rechts */
+    w.setAttribute('d', 'M305,202 V262 M395,202 V262');
+    gDraht.appendChild(w);
+    E.halo = svgEl('circle', { cx: CX, cy: CY, r: 100, fill: '#FFF3B0', opacity: 0 }); gGen.appendChild(E.halo);
+    gGen.appendChild(svgEl('circle', { cx: CX, cy: CY, r: 90, fill: 'none', stroke: '#cfd8de', 'stroke-width': 2, 'stroke-dasharray': '5 5' }));
+    E.kern = svgEl('rect', { x: 246, y: 134, width: 212, height: 32, rx: 4, fill: Z.kern ? '#B9C3CA' : 'none', stroke: Z.kern ? '#8E9BA4' : 'none', 'stroke-width': 1.5 });
+    gGen.appendChild(E.kern);
+    /* Spulenkörper */
+    var sp = svgEl('g', {});
+    sp.appendChild(svgEl('rect', { x: 286, y: 100, width: 128, height: 100, rx: 6, fill: '#D68A4C' }));
+    var n = Z.wdg === 1600 ? 18 : 9;
+    for (var i = 1; i < n; i++) { var x = 286 + i * 128 / n; sp.appendChild(svgEl('line', { x1: x, y1: 102, x2: x, y2: 198, stroke: '#B8692E', 'stroke-width': 1.6, opacity: .8 })); }
+    sp.appendChild(svgEl('rect', { x: 278, y: 94, width: 10, height: 112, rx: 3, fill: '#5d6870' }));
+    sp.appendChild(svgEl('rect', { x: 412, y: 94, width: 10, height: 112, rx: 3, fill: '#5d6870' }));
+    sp.appendChild(txt(350, 124, Z.wdg + ' Wdg.', { 'font-size': 14, 'font-weight': 'bold', fill: '#fff' }));
+    sp.setAttribute('opacity', '.93');
+    gGen.appendChild(sp);
+    gGen.appendChild(svgEl('circle', { cx: 305, cy: 202, r: 4, fill: '#333' }));
+    gGen.appendChild(svgEl('circle', { cx: 395, cy: 202, r: 4, fill: '#333' }));
+    /* Feldpfeil in der Spule */
+    E.feld = svgEl('line', { x1: 350, y1: 150, x2: 350, y2: 150, stroke: '#5DBB46', 'stroke-width': 7, 'stroke-linecap': 'round', 'marker-end': 'url(#pfF)' });
+    gGen.appendChild(E.feld);
+    /* Drehpfeil */
+    E.dreh = svgEl('path', { d: 'M' + (CX - 62) + ',' + (CY - 82) + ' A 103 103 0 0 1 ' + (CX + 62) + ',' + (CY - 82), fill: 'none', stroke: '#9aa8b2', 'stroke-width': 3, 'marker-end': 'url(#pfG)' });
+    gGen.appendChild(E.dreh);
+    /* Rotor: Stabmagnet */
+    var rot = svgEl('g', { 'class': 'greif' });
+    rot.appendChild(svgEl('circle', { cx: CX, cy: CY, r: 92, fill: 'transparent' }));
+    var mg = svgEl('g', {});
+    mg.appendChild(svgEl('rect', { x: CX, y: CY - 21, width: 82, height: 42, rx: 7, fill: '#D9363E' }));
+    mg.appendChild(svgEl('rect', { x: CX - 82, y: CY - 21, width: 82, height: 42, rx: 7, fill: '#3F8A4E' }));
+    mg.appendChild(svgEl('rect', { x: CX - 6, y: CY - 21, width: 12, height: 42, fill: '#D9363E' }));
+    mg.appendChild(svgEl('rect', { x: CX - 6, y: CY - 21, width: 6, height: 42, fill: '#3F8A4E' }));
+    rot.appendChild(mg); E.mag = mg;
+    E.tN = txt(0, 0, 'N', { 'font-size': 21, 'font-weight': 'bold', fill: '#fff', 'dominant-baseline': 'central' });
+    E.tS = txt(0, 0, 'S', { 'font-size': 21, 'font-weight': 'bold', fill: '#fff', 'dominant-baseline': 'central' });
+    rot.appendChild(E.tN); rot.appendChild(E.tS);
+    rot.appendChild(svgEl('circle', { cx: CX, cy: CY, r: 6, fill: '#fff', stroke: '#5d6870', 'stroke-width': 3 }));
+    gGen.appendChild(rot); E.greif = rot;
+  } else {
+    /* Stator: zwei Magnetpole, Rotor: Spule (Blick entlang der Drehachse) */
+    w.setAttribute('d', 'M145,166 V262 H305 M157,166 V250 H395 V262');
+    w.setAttribute('stroke-width', 2.2);
+    gDraht.appendChild(w);
+    E.halo = svgEl('circle', { cx: CX, cy: CY, r: 76, fill: '#FFF3B0', opacity: 0 }); gGen.appendChild(E.halo);
+    E.linien = [];
+    for (var y = 72; y <= 228; y += 13) {
+      var l = svgEl('line', { x1: 74, y1: y, x2: 226, y2: y, stroke: '#5DBB46', 'stroke-width': 1.6, opacity: .45 });
+      gGen.appendChild(l); E.linien.push({ el: l, y: y });
+      gGen.appendChild(svgEl('path', { d: 'M147,' + (y - 3.5) + ' L154,' + y + ' L147,' + (y + 3.5) + 'z', fill: '#5DBB46', opacity: .55 }));
+    }
+    gGen.appendChild(svgEl('rect', { x: 16, y: 58, width: 58, height: 184, rx: 8, fill: '#D9363E' }));
+    gGen.appendChild(svgEl('rect', { x: 226, y: 58, width: 58, height: 184, rx: 8, fill: '#3F8A4E' }));
+    gGen.appendChild(txt(45, 156, 'N', { 'font-size': 26, 'font-weight': 'bold', fill: '#fff' }));
+    gGen.appendChild(txt(255, 156, 'S', { 'font-size': 26, 'font-weight': 'bold', fill: '#fff' }));
+    gGen.appendChild(svgEl('circle', { cx: CX, cy: CY, r: 70, fill: 'none', stroke: '#cfd8de', 'stroke-width': 1.6, 'stroke-dasharray': '5 5' }));
+    E.dreh = svgEl('path', { d: 'M' + (CX - 44) + ',' + (CY - 64) + ' A 78 78 0 0 1 ' + (CX + 44) + ',' + (CY - 64), fill: 'none', stroke: '#9aa8b2', 'stroke-width': 3, 'marker-end': 'url(#pfG)' });
+    gGen.appendChild(E.dreh);
+    var rot = svgEl('g', { 'class': 'greif' });
+    rot.appendChild(svgEl('circle', { cx: CX, cy: CY, r: 74, fill: 'transparent' }));
+    var sp = svgEl('g', {});
+    sp.appendChild(svgEl('rect', { x: CX - 7, y: CY - 66, width: 14, height: 132, rx: 5, fill: '#D68A4C', stroke: '#B8692E', 'stroke-width': 1.5 }));
+    sp.appendChild(svgEl('circle', { cx: CX, cy: CY - 60, r: 6, fill: '#B8692E' }));
+    sp.appendChild(svgEl('circle', { cx: CX, cy: CY + 60, r: 6, fill: '#B8692E' }));
+    rot.appendChild(sp); E.mag = sp;
+    rot.appendChild(svgEl('circle', { cx: CX, cy: CY, r: 6, fill: '#fff', stroke: '#5d6870', 'stroke-width': 3 }));
+    gGen.appendChild(rot); E.greif = rot;
+  }
+  greifer();
+  baueLabels();
+}
+
+function baueKreis() {
+  gKreis.innerHTML = '';
+  var p = svgEl('path', { fill: 'none', stroke: '#333', 'stroke-width': 2.4, 'stroke-linejoin': 'round',
+    d: 'M305,262 H230 V372 H275 M305,372 H343 M377,372 H' + (Z.geraete.I ? 413 : 490) + (Z.geraete.I ? ' M447,372 H490' : '') + ' V262 H395' });
+  gKreis.appendChild(p);
+  if (Z.geraete.I) {
+    gKreis.appendChild(svgEl('circle', { cx: 430, cy: 372, r: 17, fill: '#fff', stroke: '#333', 'stroke-width': 2.4 }));
+    gKreis.appendChild(txt(430, 378, 'A', { 'font-size': 17, 'font-weight': 'bold', fill: '#1565C0' }));
+    gKreis.appendChild(txt(436, 402, 'Strommesser', { 'font-size': 14 }));
+  }
+  if (Z.geraete.U) {
+    gKreis.appendChild(svgEl('path', { d: 'M305,262 H333 M367,262 H395', stroke: '#333', 'stroke-width': 2.4, fill: 'none' }));
+    gKreis.appendChild(svgEl('circle', { cx: 350, cy: 262, r: 17, fill: '#fff', stroke: '#333', 'stroke-width': 2.4 }));
+    gKreis.appendChild(txt(350, 268, 'V', { 'font-size': 17, 'font-weight': 'bold', fill: '#B4521A' }));
+    gKreis.appendChild(txt(350, 298, 'Spannungsmesser', { 'font-size': 14 }));
+  }
+  gKreis.appendChild(svgEl('circle', { cx: 305, cy: 262, r: 3.5, fill: '#333' }));
+  gKreis.appendChild(svgEl('circle', { cx: 395, cy: 262, r: 3.5, fill: '#333' }));
+  /* Lampe */
+  E.glow = svgEl('circle', { cx: 290, cy: 372, r: 36, fill: 'url(#glut)', opacity: 0 }); gKreis.appendChild(E.glow);
+  E.lampe = svgEl('circle', { cx: 290, cy: 372, r: 15, fill: '#fff', stroke: '#333', 'stroke-width': 2.4 }); gKreis.appendChild(E.lampe);
+  gKreis.appendChild(svgEl('path', { d: 'M279.4,361.4 L300.6,382.6 M300.6,361.4 L279.4,382.6', stroke: '#333', 'stroke-width': 2 }));
+  gKreis.appendChild(txt(282, 402, 'Lampe', { 'font-size': 14 }));
+  /* Schalter */
+  var s = svgEl('g', { style: 'cursor:pointer' });
+  s.appendChild(svgEl('rect', { x: 336, y: 342, width: 48, height: 44, fill: 'transparent' }));
+  s.appendChild(svgEl('circle', { cx: 343, cy: 372, r: 3.5, fill: '#333' }));
+  s.appendChild(svgEl('circle', { cx: 377, cy: 372, r: 3.5, fill: '#333' }));
+  s.appendChild(svgEl('line', { x1: 343, y1: 372, x2: Z.zu ? 377 : 373, y2: Z.zu ? 372 : 352, stroke: '#333', 'stroke-width': 3, 'stroke-linecap': 'round' }));
+  s.appendChild(txt(360, 402, 'Schalter', { 'font-size': 14 }));
+  s.addEventListener('click', function () { if (!schrittModus) setzeSchalter(!Z.zu); });
+  gKreis.appendChild(s);
+}
+
+function baueLabels() {
+  gLabel.innerHTML = '';
+  var L = [];
+  if (Z.bau === 'A') {
+    if (Z.beschr) {
+      L.push(['Rotor (Magnet)', 66, 34, 112, 68], ['Drehachse', 46, 262, 140, 158], ['Stator (Spule)', 350, 80, null], ['Eisenkern', 462, 126, 448, 138]);
+    } else L.push(['Spule', 350, 84, null]);
+  } else {
+    if (Z.beschr) L.push(['Rotor (Spule)', 214, 30, 160, 84], ['Stator (Magnet)', 46, 36, null], ['Drehachse', 70, 266, 140, 158]);
+    L.push(['Blick entlang der Drehachse', 150, 252 - 0, null, null, true]);
+    L.push(['Anschluss der Spule', 20, 290, null, null, true], ['über Schleifringe', 20, 305, null, null, true]);
+  }
+  L.forEach(function (l) {
+    if (l[3] != null) gLabel.appendChild(svgEl('line', { x1: l[1], y1: l[2] + 4, x2: l[3], y2: l[4], stroke: '#7b8a95', 'stroke-width': 1.3 }));
+    var t = txt(l[1], l[2], l[0], { 'font-size': l[5] ? 11.5 : 14, 'font-weight': l[5] ? 'normal' : 'bold', fill: l[5] ? '#8a97a0' : '#33424d' });
+    if (l[5] && l[0].indexOf('Blick') === 0) { t.setAttribute('x', 504); t.setAttribute('y', 60); t.setAttribute('text-anchor', 'end'); t.setAttribute('font-size', 13); }
+    if (l[5] && l[0].indexOf('Blick') !== 0) t.setAttribute('text-anchor', 'start');
+    gLabel.appendChild(t);
+  });
+}
+
+/* ---------- Finger: Rotor drehen ---------- */
+var svg = $('#svg');
+function pt(e) { var r = svg.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * 520, y: (e.clientY - r.top) / r.height * 410 }; }
+function winkel(p) { return Math.atan2(p.y - CY, p.x - CX); }
+function greifer() {
+  E.greif.addEventListener('pointerdown', function (e) {
+    if (schrittModus) return;
+    var w = winkel(pt(e)); zug = { off: theta - w, letzt: theta, t: performance.now(), om: 0 };
+    setzeN(0); document.body.classList.add('zieht'); E.greif.setPointerCapture(e.pointerId); e.preventDefault();
+  });
+  E.greif.addEventListener('pointermove', function (e) {
+    if (!zug) return;
+    var w = winkel(pt(e)) + zug.off, d = w - theta;
+    while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+    zug.ziel = theta + d;
+  });
+  function los() { if (!zug) return; omega = zug.om; zug = null; document.body.classList.remove('zieht'); }
+  E.greif.addEventListener('pointerup', los); E.greif.addEventListener('pointercancel', los);
+}
+
+/* ---------- Messgeräte ---------- */
+function baueDial(id, max, ticks, einheit) {
+  var s = $(id), h = '';
+  var cx = 100, cy = 100, r = 80;
+  h += '<path d="M' + (cx - r * Math.sin(1.05)) + ',' + (cy - r * Math.cos(1.05)) + ' A ' + r + ' ' + r + ' 0 0 1 ' + (cx + r * Math.sin(1.05)) + ',' + (cy - r * Math.cos(1.05)) + '" fill="none" stroke="#c9d2d8" stroke-width="2"/>';
+  ticks.forEach(function (t) {
+    var a = t / max * 1.05, l = (t === 0 ? 14 : 9);
+    h += '<line x1="' + (cx + r * Math.sin(a)) + '" y1="' + (cy - r * Math.cos(a)) + '" x2="' + (cx + (r - l) * Math.sin(a)) + '" y2="' + (cy - (r - l) * Math.cos(a)) + '" stroke="#7b8a95" stroke-width="' + (t === 0 ? 2.4 : 1.6) + '"/>';
+    h += '<text x="' + (cx + (r + 11) * Math.sin(a)) + '" y="' + (cy - (r + 11) * Math.cos(a) + 4) + '" font-size="11.5" fill="#7b8a95" text-anchor="middle">' + (t > 0 ? '+' : (t < 0 ? '−' : '')) + Math.abs(t).toString().replace('.', ',') + '</text>';
+  });
+  h += '<text x="30" y="108" font-size="12" fill="#B4521A" font-weight="bold">−</text><text x="166" y="108" font-size="12" fill="#B4521A" font-weight="bold">+</text>';
+  h += '<line class="zeiger" x1="100" y1="100" x2="100" y2="26" stroke="#1f2f3d" stroke-width="2.6" stroke-linecap="round"/><circle cx="100" cy="100" r="6" fill="#1f2f3d"/>';
+  s.innerHTML = h; return s.querySelector('.zeiger');
+}
+var zU = baueDial('#dialU', 3, [-3, -2, -1, 0, 1, 2, 3], 'U in V');
+var zI = baueDial('#dialI', 150, [-150, -100, -50, 0, 50, 100, 150], 'I in mA');
+function zeige(z, v, max) { var a = Math.max(-1.12, Math.min(1.12, v / max * 1.05)); z.setAttribute('transform', 'rotate(' + (a * 180 / Math.PI).toFixed(2) + ' 100 100)'); }
+
+/* ---------- Diagramm (Aufnahme 0–4 s, läuft immer wieder von vorn) ---------- */
+var cv = $('#cv'), cx2 = cv.getContext('2d'), FENSTER = 4, aufn = [], vorige = [], t0Aufn = 0;
+function neuAufnahme(behalten) { if (behalten && aufn.length > 5) vorige = aufn; else if (!behalten) vorige = []; aufn = []; t0Aufn = tSim; }
+function zeichneDiagramm() {
+  var dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  if (!W) return;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  var c = cx2; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+  var L = 40, R = W - 12, T = 10, B = H - 24, M = (T + B) / 2, sy = (B - T) / 2 / 3;
+  c.font = '11.5px Calibri, Carlito, Arial'; c.fillStyle = '#8a97a0'; c.textAlign = 'right'; c.textBaseline = 'middle';
+  for (var v = -3; v <= 3; v++) {
+    var y = M - v * sy; c.strokeStyle = v === 0 ? '#55606a' : '#e7ecef'; c.lineWidth = v === 0 ? 1.6 : 1;
+    c.beginPath(); c.moveTo(L, y); c.lineTo(R, y); c.stroke();
+    if (v % 1 === 0) c.fillText((v > 0 ? '+' : (v < 0 ? '−' : '')) + Math.abs(v), L - 6, y);
+  }
+  c.textAlign = 'center'; c.textBaseline = 'top';
+  for (var s = 0; s <= FENSTER; s++) {
+    var x = L + (R - L) * s / FENSTER; c.strokeStyle = '#eef1f3'; c.lineWidth = 1; c.beginPath(); c.moveTo(x, T); c.lineTo(x, B); c.stroke();
+    c.fillText(s + ' s', x, B + 5);
+  }
+  c.save(); c.translate(11, M); c.rotate(-Math.PI / 2); c.textBaseline = 'middle'; c.fillText('U in V', 0, 0); c.restore();
+  c.strokeStyle = '#55606a'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(L, T); c.lineTo(L, B); c.stroke();
+  function kurve(daten, feld, farbe, breite, strich, skal) {
+    if (daten.length < 2) return;
+    c.strokeStyle = farbe; c.lineWidth = breite; c.setLineDash(strich || []); c.beginPath();
+    daten.forEach(function (d, i) { var x = L + (R - L) * d.t / FENSTER, y = M - d[feld] * skal * sy; if (i) c.lineTo(x, y); else c.moveTo(x, y); });
+    c.stroke(); c.setLineDash([]);
+  }
+  kurve(vorige, 'u', '#c3cbd1', 2.2, null, 1);
+  if (Z.bKurve) kurve(aufn, 'b', '#5DBB46', 2.2, [5, 4], 2);
+  kurve(aufn, 'u', '#E8822A', 2.8, null, 1);
+  if (aufn.length) { var d = aufn[aufn.length - 1]; c.fillStyle = '#E8822A'; c.beginPath(); c.arc(L + (R - L) * d.t / FENSTER, M - d.u * sy, 4, 0, 7); c.fill(); }
+}
+
+/* ---------- Steuerung ---------- */
+function setzeN(n) { Z.nSoll = n; $('#rN').value = n; $('#rNw').textContent = komma(n, 1); }
+$('#rN').addEventListener('input', function () { setzeN(+this.value); });
+$('#bStopp').onclick = function () { setzeN(0); };
+$('#bLupe').onclick = function () { Z.lupe = !Z.lupe; this.classList.toggle('an', Z.lupe); };
+$('#bStand').onclick = function () { setzeStand(!Z.stand); };
+function setzeStand(an) { Z.stand = an; $('#bStand').classList.toggle('an', an); $('#bStand').textContent = an ? '▶ Weiter' : '⏸ Standbild'; $('#badge').hidden = !an; }
+$('#bBkurve').onclick = function () { Z.bKurve = !Z.bKurve; this.classList.toggle('an', Z.bKurve); $('#legB').hidden = !Z.bKurve; };
+$('#bNeu').onclick = function () { neuAufnahme(false); };
+function chips() {
+  document.querySelectorAll('#chips .chip').forEach(function (b) { b.classList.toggle('an', !!Z.geraete[b.dataset.g]); });
+  $('#gU').hidden = !Z.geraete.U; $('#gI').hidden = !Z.geraete.I; $('#gB').hidden = !Z.geraete.B; $('#gF').hidden = !Z.geraete.F; $('#gD').hidden = !Z.geraete.D;
+  if (E.feld) E.feld.style.display = (Z.geraete.B || schrittFeld) ? '' : 'none';
+  baueKreis();
+}
+document.querySelectorAll('#chips .chip').forEach(function (b) { b.onclick = function () { Z.geraete[b.dataset.g] = !Z.geraete[b.dataset.g]; chips(); }; });
+function seg(id, f) {
+  document.querySelectorAll(id + ' button').forEach(function (b) {
+    b.onclick = function () { document.querySelectorAll(id + ' button').forEach(function (x) { x.classList.toggle('an', x === b); }); f(b.dataset.v); };
+  });
+}
+function segSetzen(id, v) { document.querySelectorAll(id + ' button').forEach(function (x) { x.classList.toggle('an', x.dataset.v === String(v)); }); }
+seg('#sBau', function (v) { Z.bau = v; $('#sKern').style.display = v === 'A' ? '' : 'none'; baueGenerator(); chips(); });
+seg('#sSch', function (v) { Z.zu = v === 'zu'; baueKreis(); });
+seg('#sWdg', function (v) { Z.wdg = +v; baueGenerator(); chips(); });
+seg('#sKern', function (v) { Z.kern = v === '1'; baueGenerator(); chips(); });
+seg('#sBes', function (v) { Z.beschr = v === '1'; baueLabels(); });
+function setzeSchalter(zu) { Z.zu = zu; segSetzen('#sSch', zu ? 'zu' : 'offen'); baueKreis(); }
+$('#fs').onclick = function () { var k = $('#karte'); if (document.fullscreenElement) document.exitFullscreen(); else if (k.requestFullscreen) k.requestFullscreen(); };
+
+/* ---------- Hauptschleife ---------- */
+var tAlt = null, nAnzeige = 0, pause = 0;
+function schritt(t) {
+  var dtR = tAlt === null ? 0.016 : Math.min(0.05, (t - tAlt) / 1000); tAlt = t;
+  if (!Z.stand && pause <= 0) {
+    var dt = dtR * (Z.lupe ? 0.25 : 1);
+    if (zug) {
+      var ziel = zug.ziel === undefined ? theta : zug.ziel, alt = theta;
+      theta = ziel; var om = (theta - alt) / Math.max(dt, 1e-3); zug.om += (om - zug.om) * Math.min(1, dtR * 10); omega = zug.om;
+    } else {
+      var soll = 2 * Math.PI * Z.nSoll;
+      if (Z.nSoll > 0) omega += (soll - omega) * Math.min(1, dt / 0.35);
+      else omega *= Math.exp(-dt / (Z.zu && (Z.geraete.I || true) ? 1.1 : 2.6));   /* Regel von Lenz: geschlossener Kreis bremst stärker */
+      if (Math.abs(omega) < 0.02 && Z.nSoll === 0) omega = 0;
+      theta += omega * dt;
+    }
+    if (theta > 1e4 || theta < -1e4) theta = theta % (2 * Math.PI);
+    tSim += dt;
+    var fk = faktor();
+    Bf = Math.cos(theta) * (Z.bau === 'A' ? (Z.kern ? 1 : 0.4) : 1);
+    dB = Math.abs(Math.sin(theta) * omega);
+    U = C * fk * omega * Math.sin(theta);
+    I = Z.zu ? U / (R_L + Ri()) : 0;
+    var ziel2 = Math.min(1.3, Math.pow(Math.abs(I) / 0.07, 1.5));   /* Helligkeit der Lampe */
+    glut += (ziel2 - glut) * Math.min(1, dt / 0.05);
+    /* Aufnahme */
+    var ta = tSim - t0Aufn;
+    if (ta > FENSTER) { neuAufnahme(true); ta = 0; }
+    aufn.push({ t: ta, u: U, b: Bf });
+    if (schrittModus) schrittTick(dt);
+  } else if (pause > 0) { pause -= dtR; if (pause <= 0 && schrittModus) pauseEnde(); }
+  /* Anzeigen */
+  anzU += (U - anzU) * Math.min(1, dtR / 0.035); anzI += (I - anzI) * Math.min(1, dtR / 0.035);
+  zeichneBuehne();
+  zeige(zU, anzU, 3); zeige(zI, anzI * 1000, 150);
+  $('#wU').textContent = 'U = ' + vz(U, 1) + ' V';
+  $('#wI').textContent = 'I = ' + vz(I * 1000, 0) + ' mA';
+  var bp = Math.max(-1, Math.min(1, Bf)), bi = $('#bB');
+  bi.style.left = (bp < 0 ? 50 + bp * 50 : 50) + '%'; bi.style.width = (Math.abs(bp) * 50).toFixed(1) + '%';
+  var dn = Math.min(1, dB / (2 * Math.PI * 3)); $('#bD').style.width = (dn * 100).toFixed(1) + '%';
+  $('#wB').textContent = Math.abs(omega) < 0.05 ? 'ändert sich nicht → U = 0' :
+    (Math.abs(Math.cos(theta)) > 0.92 ? 'groß – ändert sich gerade kaum → U ≈ 0' : (Math.abs(Math.cos(theta)) < 0.38 ? 'fast null – ändert sich am schnellsten → U groß' : 'ändert sich'));
+  nAnzeige += (Math.abs(omega) / (2 * Math.PI) - nAnzeige) * Math.min(1, dtR / 0.3);
+  $('#wF').textContent = 'f = ' + komma(nAnzeige, 1) + ' Hz'; $('#wN').textContent = komma(nAnzeige, 1) + ' Umdrehungen pro Sekunde';
+  if (Z.geraete.D) zeichneDiagramm();
+  requestAnimationFrame(schritt);
+}
+function zeichneBuehne() {
+  var deg = theta * 180 / Math.PI;
+  E.mag.setAttribute('transform', 'rotate(' + deg.toFixed(2) + ' ' + CX + ' ' + CY + ')');
+  if (Z.bau === 'A') {
+    E.tN.setAttribute('x', CX + 52 * Math.cos(theta)); E.tN.setAttribute('y', CY + 52 * Math.sin(theta));
+    E.tS.setAttribute('x', CX - 52 * Math.cos(theta)); E.tS.setAttribute('y', CY - 52 * Math.sin(theta));
+    var l = 80 * Bf;   /* Feld in der Spule: zeigt vom Nordpol weg */
+    E.feld.setAttribute('x1', 350 - l); E.feld.setAttribute('x2', 350 + l);
+    E.feld.setAttribute('opacity', Math.abs(l) < 6 ? 0 : 1);
+  } else {
+    var h = 60 * Math.abs(Math.cos(theta));
+    E.linien.forEach(function (o) { var durch = Math.abs(o.y - CY) <= h + 0.5; o.el.setAttribute('opacity', durch ? .95 : .3); o.el.setAttribute('stroke-width', durch ? 3 : 1.6); });
+  }
+  E.dreh.setAttribute('opacity', Math.abs(omega) > 0.3 ? .9 : 0);
+  E.dreh.setAttribute('transform', omega < 0 ? 'scale(-1,1) translate(' + (-2 * CX) + ',0)' : '');
+  if (E.glow) { var g = Math.max(0, Math.min(1, glut)); E.glow.setAttribute('opacity', Math.pow(g, .7).toFixed(2)); E.lampe.setAttribute('fill', g > .08 ? 'rgb(255,' + Math.round(255 - 25 * g) + ',' + Math.round(255 - 160 * g) + ')' : '#fff'); }
+}
+
+/* ---------- Erklärung Schritt für Schritt ---------- */
+var MERKE = [
+  ['0.', 'Der Magnet (Rotor) dreht sich.', 'u'],
+  ['1.', 'Die Magnetfeldstärke in den Spulen (Stator) ändert sich ständig.', ''],
+  ['2.', 'Es entsteht eine Induktionsspannung mit wechselnder Polung: <b>Wechselspannung</b>.', 'w'],
+  ['3.', 'Bei geschlossenem Stromkreis fließt <b>Wechselstrom</b>.', ''],
+  ['★', 'Je schneller der Rotor dreht, desto größer die Spannung und desto höher die Frequenz.', ''],
+  ['f', '<b>Frequenz:</b> Anzahl der Schwingungen pro Sekunde; Steckdose: f = 50 Hz.', '']
+];
+var SCHRITTE = [
+  { m: 0, n: 0.5, g: {}, zu: true, halo: true,
+    h: '<b>Ursache:</b> Etwas treibt den Magneten an – im Fahrraddynamo das Rad, im Windrad der Wind, im Kraftwerk die Turbine. Der Magnet heißt <b>Rotor</b>, weil er sich dreht.' },
+  { m: 1, n: 0.4, g: { B: 1 }, feld: true, lupe: true,
+    h: 'Schau auf den grünen Pfeil in der Spule: Zeigt der <b class="n">Nordpol</b> zur Spule, ist das Magnetfeld darin stark. Steht der Magnet quer, ist es fast null. Zeigt der <b class="s">Südpol</b> zur Spule, ist es wieder stark – aber andersherum. Die Spule bewegt sich nicht: Sie heißt <b>Stator</b>.' },
+  { m: 2, n: 0.5, g: { B: 1, U: 1, D: 1 }, feld: true, neu: true,
+    h: 'Weil sich die Magnetfeldstärke in der Spule ändert, entsteht eine <b>Induktionsspannung</b>. Der Zeiger schlägt abwechselnd nach <b>+</b> und <b>−</b> aus – die Polung wechselt ständig. Im Diagramm entsteht eine Wellenlinie.' },
+  { m: 3, n: 0.8, g: { U: 1, I: 1, D: 1 }, zu: true, schalterAuf: true,
+    h: 'Der Schalter wird geschlossen: Jetzt fließt ein Strom, der ständig seine Richtung wechselt – <b>Wechselstrom</b>. Bei langsamem Drehen <b>flackert</b> die Lampe, weil die Spannung immer wieder kurz null ist (wie beim Fahrradlicht, wenn man langsam fährt).' },
+  { m: 4, n: 0.5, g: { U: 1, D: 1 }, neu: true, rampe: 1.5,
+    h: 'Gleich dreht sich der Magnet dreimal so schnell. Achte auf das Diagramm: Die Ausschläge werden <b>höher</b> (größere Spannung) und die Wellen <b>enger</b> (höhere Frequenz).' },
+  { m: 5, n: 1.0, g: { F: 1, D: 1, U: 1 }, neu: true,
+    h: 'Bei <b>einer Umdrehung</b> pro Sekunde entsteht <b>eine Schwingung</b> pro Sekunde: f = 1 Hz. Im Kraftwerk dreht sich der Rotor 50-mal pro Sekunde – so entsteht die Wechselspannung an der Steckdose mit <b>f = 50 Hz</b>.' },
+  { m: 5, n: 0.4, g: { B: 1, U: 1, D: 1 }, feld: true, neu: true, bk: true, stopps: true, extra: 'Extra: Wann ist die Spannung null?',
+    h: 'Die Simulation hält zweimal pro Umdrehung kurz an. Lies jeweils die Erklärung.' },
+  { m: 5, n: 0.8, g: { U: 1, I: 1 }, zu: true, extra: 'Extra: Woher kommt die Energie?',
+    h: 'Der Generator wandelt <b>Bewegungsenergie</b> in <b>elektrische Energie</b> um. Ist die Lampe angeschlossen, wird das Drehen <b>schwerer</b>: Der Induktionsstrom macht ein Magnetfeld, das die Drehung bremst (Regel von Lenz). Ohne Antrieb gibt es keine Energie – der Magnet wird dabei nicht „leer“.' }
+];
+var schrittModus = false, si = 0, schrittFeld = false, rampeT = 0, letzterStopp = null, sAlt = null;
+function zeigeSchritt() {
+  var s = SCHRITTE[si];
+  Z.geraete = { U: !!s.g.U, I: !!s.g.I, B: !!s.g.B, F: !!s.g.F, D: !!s.g.D };
+  Z.bKurve = !!s.bk; $('#legB').hidden = !s.bk;
+  schrittFeld = !!s.feld; Z.lupe = !!s.lupe; setzeStand(false); pause = 0;
+  if (Z.bau !== 'A' || Z.wdg !== 1600 || !Z.kern) { Z.bau = 'A'; Z.wdg = 1600; Z.kern = true; segSetzen('#sBau', 'A'); segSetzen('#sWdg', 1600); segSetzen('#sKern', 1); baueGenerator(); }
+  Z.zu = s.zu === undefined ? true : s.zu; segSetzen('#sSch', Z.zu ? 'zu' : 'offen');
+  if (s.schalterAuf) { Z.zu = false; setTimeout(function () { if (schrittModus && SCHRITTE[si] === s) setzeSchalter(true); }, 1600); }
+  setzeN(s.n); rampeT = s.rampe ? 2.2 : 0; letzterStopp = null;
+  if (s.neu) neuAufnahme(false);
+  chips();
+  E.halo.setAttribute('opacity', s.halo ? .8 : 0);
+  var ol = $('#mListe'); ol.innerHTML = '';
+  MERKE.forEach(function (m, i) {
+    var li = document.createElement('li'); li.className = (i > s.m ? 'zu' : '') + (i === s.m && !s.extra ? ' jetzt' : '') + (m[2] ? ' ' + m[2] : '');
+    var lab = m[2] === 'u' ? '<span class="lab">Ursache: </span>' : (m[2] === 'w' ? '<span class="lab">Wirkung: </span>' : '');
+    li.innerHTML = '<span class="n">' + (m[0] === '★' || m[0] === 'f' ? '+' : m[0].replace('.', '')) + '</span><span>' + lab + m[1] + '</span>';
+    ol.appendChild(li);
+  });
+  $('#hinweis').innerHTML = (s.extra ? '<b style="color:var(--petrol2)">' + s.extra + '</b><br>' : '') + s.h;
+  var d = $('#dots'); d.innerHTML = ''; SCHRITTE.forEach(function (x, i) { var e = document.createElement('span'); e.className = 'dot' + (i === si ? ' on' : ''); d.appendChild(e); });
+  $('#zur').disabled = si === 0; $('#vor').textContent = si === SCHRITTE.length - 1 ? 'Selbst ausprobieren ›' : 'Weiter ›';
+}
+function schrittTick(dt) {
+  var s = SCHRITTE[si];
+  if (rampeT > 0) { rampeT -= dt; if (rampeT <= 0) setzeN(s.rampe); }
+  if (s.stopps) {
+    /* Anhalten bei θ = 0 (Nordpol zur Spule) und θ = 90° (quer) */
+    var a = ((theta % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI), k = Math.floor(a / (Math.PI / 2));
+    if (sAlt !== null && k !== sAlt && (k === 0 || k === 1 || k === 2 || k === 3)) {
+      pause = 3.2; letzterStopp = k;
+      var txt0 = '<b>Hier ist U = 0.</b> Ein Pol zeigt genau zur Spule: Die Magnetfeldstärke in der Spule ist am <b>größten</b> – aber sie ändert sich in diesem Moment <b>kaum</b>. Keine Änderung → keine Induktionsspannung. Danach wechselt die Polung.';
+      var txt1 = '<b>Hier ist U am größten.</b> Der Magnet steht quer: Die Magnetfeldstärke in der Spule ist fast null – aber sie ändert sich gerade am <b>schnellsten</b>.';
+      $('#hinweis').innerHTML = '<b style="color:var(--petrol2)">' + s.extra + '</b><br>' + (k % 2 === 0 ? txt0 : txt1);
+    }
+    sAlt = k;
+  } else sAlt = null;
+}
+function pauseEnde() {}
+function modus(m) {
+  schrittModus = m === 'schritt'; document.body.classList.toggle('schritt', schrittModus);
+  document.querySelectorAll('.modi button').forEach(function (b) { b.classList.toggle('an', b.dataset.m === m); });
+  if (schrittModus) { si = 0; zeigeSchritt(); }
+  else { schrittFeld = false; E.halo.setAttribute('opacity', 0); Z.lupe = false; $('#bLupe').classList.remove('an'); Z.geraete = { U: true, I: false, B: false, F: false, D: true }; Z.bKurve = false; $('#bBkurve').classList.remove('an'); $('#legB').hidden = true; setzeN(1); chips(); }
+  try { history.replaceState(null, '', schrittModus ? '#schritt' : location.pathname + location.search); } catch (e) {}
+}
+document.querySelectorAll('.modi button').forEach(function (b) { b.onclick = function () { modus(b.dataset.m); }; });
+$('#vor').onclick = function () { if (si < SCHRITTE.length - 1) { si++; zeigeSchritt(); } else { modus('probe'); window.scrollTo({ top: 0, behavior: 'smooth' }); } };
+$('#zur').onclick = function () { if (si > 0) { si--; zeigeSchritt(); } };
+
+/* ---------- Beobachtungsaufträge ---------- */
+var K = function (l) { return '<ol start="0">' + l.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>'; };
+var AUFTR = [
+  ['Stell 0,2 Umdrehungen pro Sekunde ein. Was macht der Zeiger des Spannungsmessers?',
+   'Er schlägt abwechselnd nach <b>+</b> und nach <b>−</b> aus – die Polung wechselt ständig. Das ist eine <b>Wechselspannung</b>.' +
+   K(['Der Magnet (Rotor) dreht sich.', 'Die Magnetfeldstärke in der Spule ändert sich ständig.', 'Es entsteht eine Induktionsspannung mit wechselnder Polung.'])],
+  ['Drück auf „Stopp“, wenn der Nordpol genau zur Spule zeigt. Was zeigt der Spannungsmesser?',
+   '<b>0 V</b> – obwohl der Magnet direkt vor der Spule steht und das Magnetfeld darin stark ist. Es kommt nicht auf die Stärke an, sondern darauf, dass sich die Magnetfeldstärke <b>ändert</b>.'],
+  ['Verdopple die Drehzahl von 1,0 auf 2,0 Umdrehungen pro Sekunde. Vergleiche die neue Kurve mit der grauen.',
+   'Die Ausschläge sind <b>doppelt so hoch</b> (größere Spannung) und es passen <b>doppelt so viele Schwingungen</b> in die 4 Sekunden (höhere Frequenz). ' +
+   'Je schneller der Rotor dreht, desto größer die Spannung und desto höher die Frequenz.'],
+  ['Schalte den Frequenzmesser ein und vergleiche: Umdrehungen pro Sekunde und Frequenz.',
+   'Die Zahlen sind gleich: <b>Eine Umdrehung = eine Schwingung.</b> Bei 50 Umdrehungen pro Sekunde (Kraftwerk) entsteht eine Wechselspannung mit f = 50 Hz – wie an der Steckdose.'],
+  ['Schalte „Magnetfeld“ ein, im Diagramm „Magnetfeldstärke einzeichnen“, und nimm Zeitlupe. Wann ist die Spannung am größten, wann null?',
+   '<b>U = 0</b>, wenn ein Pol genau zur Spule zeigt: Die Magnetfeldstärke ist dann am größten, ändert sich aber gerade kaum.<br>' +
+   '<b>U am größten</b>, wenn der Magnet quer steht: Die Magnetfeldstärke ist fast null, ändert sich aber am schnellsten.<br>' +
+   'Im Diagramm: Wo die grüne Kurve ganz oben oder unten ist, geht die orange Kurve durch null.'],
+  ['Schalte den Strommesser ein. Öffne und schließe den Schalter. Was ändert sich?',
+   'Bei <b>offenem</b> Schalter gibt es weiter eine Induktionsspannung – aber <b>keinen</b> Strom, die Lampe bleibt aus. Nur bei <b>geschlossenem</b> Stromkreis fließt <b>Wechselstrom</b>: Der Zeiger des Strommessers pendelt zwischen + und −.'],
+  ['Dreh ganz langsam (0,5 Umdrehungen pro Sekunde), dann schnell (3,0). Was macht die Lampe?',
+   'Langsam: Die Lampe <b>flackert</b> – zweimal pro Umdrehung ist die Spannung kurz null. Schnell: Sie leuchtet <b>heller</b> und gleichmäßiger. ' +
+   'Genauso beim Fahrraddynamo: Fährt Lena langsam, flackert das Licht.'],
+  ['Stell auf 400 Windungen bzw. „ohne Eisenkern“. Was ändert sich – und was nicht?',
+   'Die Spannung wird <b>kleiner</b> (weniger Windungen bzw. schwächeres Magnetfeld in der Spule – wie beim Induktionsgesetz). Die <b>Frequenz bleibt gleich</b>, denn sie hängt nur davon ab, wie schnell sich der Rotor dreht.'],
+  ['Stopp den Antrieb und gib dem Magneten mit dem Finger Schwung – einmal mit offenem, einmal mit geschlossenem Schalter. Wann dreht er länger?',
+   'Mit <b>offenem</b> Schalter dreht er länger. Bei geschlossenem Stromkreis fließt ein Induktionsstrom; sein Magnetfeld <b>bremst</b> die Drehung (Regel von Lenz). Die Bewegungsenergie wird zu elektrischer Energie (die Lampe leuchtet).'],
+  ['Stell um auf „Spule dreht sich“. Was ist hier der Rotor, was der Stator? Entsteht auch eine Wechselspannung?',
+   'Jetzt ist die <b>Spule der Rotor</b>, die Magnete sind der <b>Stator</b>. Auch hier ändert sich die Magnetfeldstärke in der Spule ständig: Steht die Spule quer zu den Feldlinien, gehen viele Linien hindurch (hell hervorgehoben), steht sie längs, fast keine. ' +
+   'Also entsteht ebenfalls eine <b>Wechselspannung</b>. Die Spannung wird über Schleifringe abgenommen. In Kraftwerken dreht sich meist der Magnet (ein Elektromagnet), weil dann keine großen Ströme über Schleifringe müssen.']
+];
+var ad = $('#auftraege');
+AUFTR.forEach(function (a, i) {
+  var d = document.createElement('details');
+  d.innerHTML = '<summary><span class="nr">' + (i + 1) + '</span><span>' + a[0] + '</span><span class="mehr">Erklärung ▾</span></summary><div class="erkl">' + a[1] + '</div>';
+  ad.appendChild(d);
+});
+
+/* ---------- Start ---------- */
+baueGenerator(); chips(); setzeN(1);
+window.addEventListener('resize', function () { if (Z.geraete.D) zeichneDiagramm(); });
+if (location.hash === '#schritt') modus('schritt');
+requestAnimationFrame(schritt);
+</script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7;color:#fff"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>
