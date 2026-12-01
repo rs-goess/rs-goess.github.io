@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF9F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12151C" media="(prefers-color-scheme: dark)">
+<title>Dreieck-Regler – Mathe 10c</title>
+<link href="../assets/schriften/schriften.css" rel="stylesheet">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<script src="../assets/katex/katex.min.js"></script>
+<link rel="stylesheet" href="../assets/portal.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233B77A8'/%3E%3Cpath d='M12 50 L52 50 L30 18 Z' fill='none' stroke='%23fff' stroke-width='5' stroke-linejoin='round'/%3E%3Ccircle cx='30' cy='18' r='5' fill='%23FFD23F'/%3E%3C/svg%3E">
+<style>
+:root{--fx:#2E8B57;--fa:#3B77A8;--graph:#D33A2C;--gitter:#E3E8EE;--achse:#1B1F2A;--alt:#9AA3AE;--flaeche:rgba(59,119,168,.16);--spur:#D33A2C;--s:#E08A00}
+@media (prefers-color-scheme:dark){:root{--fx:#7FD3A2;--fa:#8DC0EC;--graph:#FF7A6B;--gitter:#2B3240;--achse:#E7EAF0;--alt:#7F899B;--flaeche:rgba(141,192,236,.18);--spur:#FF7A6B;--s:#FFC04D}}
+.seite{max-width:1000px}
+.buehne{display:grid;gap:16px}
+@media (min-width:860px){.buehne{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.karte{background:var(--karte);border:1px solid var(--linie);border-radius:22px;padding:14px;box-shadow:var(--schatten)}
+h3{margin:2px 0 8px;font-size:13px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--text2)}
+svg{display:block;width:100%;height:auto;user-select:none}
+svg text{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:12px;fill:var(--text2)}
+svg .gross{font-size:17px;font-weight:800;fill:var(--text);font-style:italic}
+svg .mass{font-size:14px;font-weight:700}
+.regel{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center}
+.regel label{font-weight:800;font-size:17px;color:var(--fx)}
+.regel .wert{font-weight:800;font-size:20px;min-width:3.4em;text-align:right;font-variant-numeric:tabular-nums;color:var(--fx)}
+.regel input[type=range]{grid-column:1/-1;width:100%;height:38px;margin:0;accent-color:var(--fx)}
+.regel small{grid-column:1/-1;color:var(--text2);font-size:13.5px}
+.werte{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:15.5px;margin:10px 0 0;align-items:baseline}
+.werte dt{color:var(--text2);font-weight:700}
+.werte dd{margin:0;font-weight:700}
+.flaeche{font-size:26px;text-align:center;padding:6px 4px 0;min-height:44px;overflow-x:auto}
+.rechnung{text-align:center;font-size:15px;color:var(--text2);min-height:24px;overflow-x:auto}
+.term{text-align:center;font-size:16px;color:var(--text2);margin:2px 0 6px;overflow-x:auto}
+.schalter{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:15px;color:var(--text2);margin-top:8px}
+.schalter label{display:inline-flex;align-items:center;gap:7px;min-height:36px;cursor:pointer}
+.schalter input{width:20px;height:20px;accent-color:var(--blau)}
+.knoepfe{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.knopf{font:inherit;font-weight:700;font-size:15px;border:1px solid var(--linie);background:var(--bg);color:var(--text);border-radius:12px;padding:8px 12px;min-height:42px;cursor:pointer}
+.knopf.haupt{background:var(--s);border-color:transparent;color:#1B1F2A}
+.hinweis{margin:10px 0 0;padding:9px 12px;border-radius:12px;background:var(--blau-hell);color:var(--blau-text);font-size:14.5px;line-height:1.45;min-height:40px}
+.aufloesung{display:none;margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#BDEBD0;color:#145A32;font-size:15px;line-height:1.5}
+.aufloesung.an{display:block}
+@media (prefers-color-scheme:dark){.aufloesung{background:#1E3B2A;color:#BDEBD0}}
+@media (max-width:859px){.buehne>.karte:first-child{position:sticky;top:6px;z-index:5;padding:8px 10px}
+  #dreieck{max-height:30vh}.flaeche{font-size:22px;min-height:36px;padding:2px}}
+</style>
+</head>
+<body>
+<div class="seite">
+<a class="zurueck" href="material.html"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4l-6 6 6 6"/></svg>Material</a>
+<header class="kopf">
+  <div class="ober">Mathe 10c · 2.5 Allgemeine Form</div>
+  <h1>Dreieck-Regler</h1>
+  <p>Das Dreieck aus 1.10: <b>[AB]</b> wird um <b>x cm kürzer</b>, <b>[AC]</b> um <b>x cm länger</b>. Schieb an x: Wann ist das Dreieck am größten?</p>
+</header>
+
+<div class="buehne">
+  <div class="karte">
+    <svg id="dreieck" viewBox="0 0 420 246" role="img" aria-label="Dreieck AB_nC_n"></svg>
+    <div class="rechnung" id="rechnung"></div><div class="flaeche" id="flaeche"></div>
+    <div class="regel" style="margin-top:6px">
+      <label for="x">x · Verschiebung in cm</label><span class="wert" id="wx"></span>
+      <input type="range" id="x" min="0" max="8" step="0.25" value="0">
+      <small>|AB<sub>n</sub>| = (8 − x) cm &nbsp;·&nbsp; |AC<sub>n</sub>| = (3 + x) cm &nbsp;·&nbsp; ∢B<sub>n</sub>AC<sub>n</sub> = 30°</small>
+    </div>
+  </div>
+  <div class="karte">
+    <h3>Flächeninhalt A in Abhängigkeit von x</h3>
+    <div class="term" id="term"></div>
+    <svg id="kos" viewBox="0 0 420 420" role="img" aria-label="Graph des Flächeninhalts"></svg>
+    <div class="schalter">
+      <label><input type="checkbox" id="sSpur" checked>Spur der Punkte</label>
+      <label><input type="checkbox" id="sGraph">ganzen Graphen zeigen</label>
+    </div>
+    <div class="knoepfe">
+      <button type="button" class="knopf haupt" id="kMax">Größtes Dreieck zeigen</button>
+      <button type="button" class="knopf" id="kNeu">Spur löschen</button>
+    </div>
+    <p class="hinweis" id="hinweis"></p>
+    <p class="aufloesung" id="aufl"></p>
+  </div>
+</div>
+<p class="fuss">Am Beamer: Regler langsam von 0 bis 8 schieben. Erst wächst die Fläche, dann schrumpft sie – dazwischen liegt der größte Wert.</p>
+</div>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const NS='http://www.w3.org/2000/svg';
+  function el(svg,n,attr,parent){const e=document.createElementNS(NS,n);for(const k in attr)e.setAttribute(k,attr[k]);(parent||svg).appendChild(e);return e}
+  function tex(t,ziel){ if(window.katex){ try{ katex.render(t,ziel,{throwOnError:false,strict:false}); return; }catch(e){} } ziel.textContent=t; }
+  function z(v,st=2){ const f=Math.pow(10,st); let s=(Math.round(v*f)/f).toString(); if(s==='-0')s='0'; return s.replace('.',',').replace('-','−'); }
+  const zl=v=>z(v).replace('−','-').replace(',','{,}');
+  const A=x=>-0.25*x*x+1.25*x+6;          // = 1/2·(8−x)·(3+x)·sin30°
+  const SIN=Math.sin(Math.PI/6), COS=Math.cos(Math.PI/6);
+
+  // ---------- Dreieck (1 cm = 38 px)
+  const D=$('dreieck'), K=36, AX=28, AY=212;
+  const P=(l,w)=>[AX+l*K*Math.cos(w), AY-l*K*Math.sin(w)];
+  const w30=Math.PI/6;
+  const B=P(8,0), C=P(3,w30), Cmax=P(11,w30);
+  el(D,'line',{x1:AX,y1:AY,x2:B[0]+10,y2:AY,stroke:'var(--alt)','stroke-width':1.4,'stroke-dasharray':'4 4'});
+  el(D,'line',{x1:AX,y1:AY,x2:Cmax[0],y2:Cmax[1],stroke:'var(--alt)','stroke-width':1.4,'stroke-dasharray':'4 4'});
+  el(D,'polygon',{points:`${AX},${AY} ${B[0]},${B[1]} ${C[0]},${C[1]}`,fill:'none',stroke:'var(--alt)','stroke-width':1.6,'stroke-dasharray':'6 4'});
+  const tri=el(D,'polygon',{fill:'var(--flaeche)',stroke:'var(--achse)','stroke-width':2.6,'stroke-linejoin':'round'});
+  const bogen=el(D,'path',{fill:'none',stroke:'var(--achse)','stroke-width':1.6,d:`M${AX+30} ${AY} A30 30 0 0 0 ${AX+30*COS} ${AY-30*SIN}`});
+  el(D,'text',{x:AX+36,y:AY-6,class:'mass'}).textContent='30°';
+  el(D,'text',{x:AX-16,y:AY+6,class:'gross'}).textContent='A';
+  const lBa=el(D,'text',{x:B[0]+6,y:AY-8,class:'gross',style:'fill:var(--alt)'}); lBa.textContent='B';
+  const lCalt=el(D,'text',{x:C[0]+4,y:C[1]+22,class:'gross',style:'fill:var(--alt)'}); lCalt.textContent='C';
+  const pB=el(D,'circle',{r:5,fill:'var(--fx)'}), pC=el(D,'circle',{r:5,fill:'var(--fx)'});
+  const lB=el(D,'text',{class:'gross'}), lC=el(D,'text',{class:'gross'});
+  const mB=el(D,'text',{class:'mass','text-anchor':'middle'}), mC=el(D,'text',{class:'mass','text-anchor':'middle'});
+  function sub(t,haupt,ind){ t.textContent=''; const a=document.createElementNS(NS,'tspan'); a.textContent=haupt; t.appendChild(a);
+    const b=document.createElementNS(NS,'tspan'); b.textContent=ind; b.setAttribute('baseline-shift','sub'); b.setAttribute('font-size','12'); t.appendChild(b); }
+
+  // ---------- Koordinatensystem (quadratisch), x und y von −0,5 bis 8,5
+  const G=$('kos'), XMIN=-0.6, XMAX=8.6, YMIN=-0.6, YMAX=8.6, W=420, H=420, PAD=16;
+  const U=Math.min((W-2*PAD)/(XMAX-XMIN),(H-2*PAD)/(YMAX-YMIN));
+  const OX=(W-(XMAX-XMIN)*U)/2, OY=(H-(YMAX-YMIN)*U)/2;
+  const X=x=>OX+(x-XMIN)*U, Y=y=>OY+(YMAX-y)*U;
+  for(let v=-0.5;v<=8.5+1e-9;v+=0.5){
+    el(G,'line',{x1:X(v),y1:Y(YMIN),x2:X(v),y2:Y(YMAX),stroke:'var(--gitter)','stroke-width':Number.isInteger(v)?1.2:.6});
+    el(G,'line',{x1:X(XMIN),y1:Y(v),x2:X(XMAX),y2:Y(v),stroke:'var(--gitter)','stroke-width':Number.isInteger(v)?1.2:.6});
+  }
+  el(G,'defs',{}).innerHTML='<marker id="pf" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--achse)"/></marker>';
+  el(G,'line',{x1:X(XMIN),y1:Y(0),x2:X(XMAX),y2:Y(0),stroke:'var(--achse)','stroke-width':1.8,'marker-end':'url(#pf)'});
+  el(G,'line',{x1:X(0),y1:Y(YMIN),x2:X(0),y2:Y(YMAX),stroke:'var(--achse)','stroke-width':1.8,'marker-end':'url(#pf)'});
+  for(let v=1;v<=8;v++){ el(G,'text',{x:X(v),y:Y(0)+16,'text-anchor':'middle'}).textContent=v;
+    el(G,'text',{x:X(0)-7,y:Y(v)+4,'text-anchor':'end'}).textContent=v; }
+  el(G,'text',{x:X(XMAX)-6,y:Y(0)-8,'text-anchor':'end','font-style':'italic'}).textContent='x';
+  el(G,'text',{x:X(0)+9,y:Y(YMAX)+14}).textContent='A in cm²';
+  let d=''; for(let i=0;i<=320;i++){ const x=8*i/320; d+=(i?'L':'M')+X(x).toFixed(1)+' '+Y(A(x)).toFixed(1); }
+  const graph=el(G,'path',{d,fill:'none',stroke:'var(--graph)','stroke-width':3.2,'stroke-linecap':'round',style:'display:none'});
+  const spur=el(G,'g',{});
+  const sHx=el(G,'line',{stroke:'var(--s)','stroke-width':2,'stroke-dasharray':'4 4',style:'display:none'});
+  const sPkt=el(G,'circle',{r:7,fill:'none',stroke:'var(--s)','stroke-width':3,style:'display:none'});
+  const sLab=el(G,'text',{style:'display:none;font-size:14px;font-weight:800;fill:var(--text)'});
+  const lot=el(G,'line',{stroke:'var(--fx)','stroke-width':2,'stroke-dasharray':'4 4'});
+  const pkt=el(G,'circle',{r:6.5,fill:'var(--fx)',stroke:'var(--karte)','stroke-width':2});
+  const besucht=new Set();
+
+  function zeichne(){
+    const x=+$('x').value, ab=8-x, ac=3+x, a=A(x);
+    $('wx').textContent=z(x);
+    const Bn=P(ab,0), Cn=P(ac,w30);
+    tri.setAttribute('points',`${AX},${AY} ${Bn[0]},${Bn[1]} ${Cn[0]},${Cn[1]}`);
+    pB.setAttribute('cx',Bn[0]); pB.setAttribute('cy',Bn[1]); pC.setAttribute('cx',Cn[0]); pC.setAttribute('cy',Cn[1]);
+    lB.setAttribute('x',Bn[0]-6); lB.setAttribute('y',AY+20); lBa.style.display=lCalt.style.display=x>0?'':'none'; sub(lB,'B','n');
+    lC.setAttribute('x',Cn[0]-8); lC.setAttribute('y',Cn[1]-12); sub(lC,'C','n');
+    mB.setAttribute('x',AX+ab*K/2); mB.setAttribute('y',AY+18); mB.textContent=ab>0?z(ab)+' cm':'';
+    mC.setAttribute('x',(AX+Cn[0])/2-16); mC.setAttribute('y',(AY+Cn[1])/2-8); mC.textContent=z(ac)+' cm';
+    if(x>=8){ tex(`\\text{kein Dreieck mehr}`,$('rechnung')); tex(`A=0`,$('flaeche')); }
+    else{ tex(`A=\\tfrac12\\cdot${zl(ab)}\\cdot${zl(ac)}\\cdot\\sin30^\\circ\\ \\mathrm{cm^2}`,$('rechnung'));
+      tex(`A${Math.abs(a*100-Math.round(a*100))<1e-9?'=':'\\approx'}${zl(a)}\\,\\mathrm{cm^2}`,$('flaeche')); }
+    // Graph
+    pkt.setAttribute('cx',X(x)); pkt.setAttribute('cy',Y(a));
+    lot.setAttribute('x1',X(x)); lot.setAttribute('x2',X(x)); lot.setAttribute('y1',Y(0)); lot.setAttribute('y2',Y(a));
+    const key=x.toFixed(2);
+    if(!besucht.has(key)){ besucht.add(key); el(G,'circle',{cx:X(x),cy:Y(a),r:3.6,fill:'var(--spur)',opacity:.75},spur); }
+    spur.style.display=$('sSpur').checked?'':'none';
+    graph.style.display=$('sGraph').checked?'':'none';
+    let h;
+    if(x===0) h='Bei x = 0 ist es das Ausgangsdreieck ABC: A = 6 cm². Schieb langsam nach rechts!';
+    else if(x>=8) h='Bei x = 8 ist B<sub>n</sub> bei A angekommen – die Fläche ist 0.';
+    else if(x<2.5) h='Die Fläche wird noch größer: Die längere Seite wiegt mehr als die kürzere.';
+    else if(x===2.5) h='Hier ist die Fläche am größten! Danach wird sie wieder kleiner.';
+    else h='Jetzt wird die Fläche wieder kleiner. Irgendwo vorher lag der größte Wert …';
+    $('hinweis').innerHTML=h;
+  }
+  $('x').addEventListener('input',zeichne);
+  ['sSpur','sGraph'].forEach(i=>$(i).addEventListener('change',zeichne));
+  $('kNeu').addEventListener('click',()=>{ besucht.clear(); spur.innerHTML=''; zeichne(); });
+  $('kMax').addEventListener('click',()=>{
+    $('x').value=2.5; $('sGraph').checked=true;
+    [sHx,sPkt,sLab].forEach(o=>o.style.display='');
+    sPkt.setAttribute('cx',X(2.5)); sPkt.setAttribute('cy',Y(A(2.5)));
+    sHx.setAttribute('x1',X(2.5)); sHx.setAttribute('x2',X(2.5)); sHx.setAttribute('y1',Y(0)); sHx.setAttribute('y2',Y(A(2.5)));
+    sLab.setAttribute('x',X(2.5)+10); sLab.setAttribute('y',Y(A(2.5))-12); sLab.textContent='S (2,5 | 7,56)';
+    const a=$('aufl'); a.classList.add('an');
+    a.innerHTML='Der Graph ist eine <b>Parabel</b>. Der größte Flächeninhalt liegt im <b>Scheitelpunkt</b> '+
+      '<span id="sTex"></span>: Für x = 2,5 ist A<sub>max</sub> ≈ 7,56 cm².<br>Aber: In der Gleichung steht keine Klammer – den Scheitel kann man nicht ablesen.';
+    tex('S\\,(2{,}5\\,|\\,7{,}56)',$('sTex'));
+    zeichne();
+  });
+  tex('A(x)=(-0{,}25x^2+1{,}25x+6)\\ \\mathrm{cm^2}',$('term'));
+  zeichne();
+})();
+</script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+</body>
+</html>
