@@ -173,9 +173,9 @@ h2{font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;c
   .tpic{width:84px;height:84px}
   #tlabel{font-size:12px}
 }
-.op-kuerzen{--c:#e5484d}.op-bilder{--c:#14a89a}.op-plus{--c:#2fa866}.op-mal{--c:#ff8a3d}.op-geteilt{--c:#8e5bd6}.op-gemischt{--c:#2f86d6}.op-dezimal{--c:#e0508f}.op-dplus{--c:#d48806}.op-ordnen{--c:#0f8b8d}.op-runden{--c:#5b6ee1}
+.op-kuerzen{--c:#e5484d}.op-bilder{--c:#14a89a}.op-plus{--c:#2fa866}.op-mal{--c:#ff8a3d}.op-geteilt{--c:#8e5bd6}.op-gemischt{--c:#2f86d6}.op-dezimal{--c:#e0508f}.op-dplus{--c:#d48806}.op-ordnen{--c:#0f8b8d}.op-runden{--c:#5b6ee1}.op-dmal{--c:#6f8a12}.op-dgeteilt{--c:#b0533a}
 .ops{grid-template-columns:repeat(5,minmax(0,1fr));grid-gap:14px 8px}
-.op-dezimal .tile b.dz,.op-dplus .tile b.dz,.op-ordnen .tile b.dz,.op-runden .tile b.dz{height:40px;display:flex;align-items:center;justify-content:center;font-size:22px;letter-spacing:-.5px}
+.op-dezimal .tile b.dz,.op-dplus .tile b.dz,.op-ordnen .tile b.dz,.op-runden .tile b.dz,.op-dmal .tile b.dz,.op-dgeteilt .tile b.dz{height:40px;display:flex;align-items:center;justify-content:center;font-size:22px;letter-spacing:-.5px}
 .tile b .gzt{font-size:.62em;margin-right:.06em}
 .tile b .br{font-size:.5em;line-height:1}
 .tile b svg{width:40px;height:40px;display:block;margin:0 auto}
@@ -296,6 +296,8 @@ body:not(.playing) #foehnTipp{display:none}
           <label class="op op-gemischt"><input type="checkbox" value="gemischt"><span class="tile"><b><span class="gzt">2</span><span class="br"><span>1</span><span>3</span></span></b><span>Gemischt</span></span></label>
           <label class="op op-dezimal"><input type="checkbox" value="dezimal"><span class="tile"><b class="dz">0,5</b><span>Dezimal</span></span></label>
           <label class="op op-dplus"><input type="checkbox" value="dplus"><span class="tile"><b class="dz">±0,1</b><span>Dezimal ±</span></span></label>
+          <label class="op op-dmal"><input type="checkbox" value="dmal"><span class="tile"><b class="dz">·0,1</b><span>Dezimal ·</span></span></label>
+          <label class="op op-dgeteilt"><input type="checkbox" value="dgeteilt"><span class="tile"><b class="dz">0,8:4</b><span>Dezimal :</span></span></label>
           <label class="op op-ordnen"><input type="checkbox" value="ordnen"><span class="tile"><b class="dz">&lt;&gt;</b><span>Ordnen</span></span></label>
           <label class="op op-runden"><input type="checkbox" value="runden"><span class="tile"><b class="dz">≈</b><span>Runden</span></span></label>
         </div>
@@ -1387,7 +1389,138 @@ function genRunden(L){
   return t;
 }
 
-var GEN={kuerzen:genKuerzen,bilder:genBilder,plus:genPlus,mal:genMal,geteilt:genGeteilt,gemischt:genGemischt,dezimal:genDezimal,dplus:genDplus,ordnen:genOrdnen,runden:genRunden};
+/* =============== 11) Dezimalbrüche multiplizieren (02.12.2026) =============== */
+function dzV(z){ return F(z.N,p10(z.k)); }
+function dmTask(a,b,L,o){
+  o=o||{};
+  var va=dzV(a), vb=dzV(b), res=fmul(va,vb), ans=CZ(res), c=(o.cands||[]).slice();
+  var K=a.k+b.k, P=a.N*b.N;
+  if(K>=1) c.push(CZ(F(P,p10(K-1)),'Zähl die Nachkommastellen beider Faktoren!'));
+  c.push(CZ(F(P,p10(K+1)),'Zähl die Nachkommastellen beider Faktoren!'));
+  if(a.k && b.k) c.push(CZ(F(P,p10(Math.max(a.k,b.k))),'Stellen beider Faktoren zusammenzählen!'));
+  if(K>=2 && !(a.k && b.k)) c.push(CZ(F(P,p10(K+2)),'Zähl die Nachkommastellen!'));
+  if(K) c.push(CZ(F(P,1),'Komma vergessen!'));
+  if(!o.nurKomma){
+    c.push(CZ(fadd(va,vb),'Mal, nicht plus!'));
+    c.push(CZ(F(P+1,p10(K)))); if(P>1) c.push(CZ(F(P-1,p10(K))));
+  }
+  var q=dispHTML(DZ(va))+opH('·')+dispHTML(DZ(vb)), rv=q+opH('=');
+  if(K && P%10===0) rv+=dispHTML(DZ(res,zsPad(P,K,K)))+opH('=');      // 0,60 = 0,6 (Endnull weglassen)
+  rv+=dispHTML(ans.disp);
+  return {op:'dmal',label:o.label||'Rechne',q:q,ans:ans,cands:c,ask:1,rev:rv,
+          fb:o.nurKomma?function(j){ return CZ(F(P*p10(j),1)); }:fbDec(res),noNeg:true,
+          extra:(K>=2?1:0)+(a.k&&b.k?1:0)+(o.extra||0),chk:{exp:fnum(va)*fnum(vb),form:'z'}};
+}
+function natZ(n){ return {N:n,k:0}; }
+function tausch(a,b){ return Math.random()<.5?[a,b]:[b,a]; }
+/* Stufe 1: Komma verschieben – mal 10, 100, 1000 */
+function dm1(L){
+  var z=dpZahl(pick([1,1,2,2,3]),0,pick([0,0,1,5,12])), s=pick([1,1,2,2,3]), v=dzV(z), res=fmul(v,F(p10(s),1));
+  if(decStr(res).length>6) return null;
+  var c=[], name={1:'10',2:'100',3:'1000'};
+  if(s>1) c.push(CZ(fmul(v,F(p10(s-1),1)),'Mal '+name[s]+': '+s+' Stellen nach rechts!'));
+  if(s<3) c.push(CZ(fmul(v,F(p10(s+1),1)),'Mal '+name[s]+': '+s+(s===1?' Stelle':' Stellen')+' nach rechts!'));
+  c.push(CZ(fdiv(v,F(p10(s),1)),'Mal: Komma nach rechts!'));
+  var q=dispHTML(DZ(v))+opH('·')+dispHTML(DI(p10(s))), ans=CZ(res);
+  return {op:'dmal',label:'Verschiebe das Komma',q:q,ans:ans,cands:c,ask:1,rev:q+opH('=')+dispHTML(ans.disp),
+          fb:fbDec(res),noNeg:true,extra:0,chk:{exp:fnum(v)*p10(s),form:'z'}};
+}
+/* Stufe 2: Zehntel mal einstellige Zahl (3 · 0,4; 1,3 · 4) */
+function dm2(L){ var p=tausch(natZ(ri(2,9)),dpZahl(1,0,1)); return dmTask(p[0],p[1],L); }
+/* Stufe 3: Zehntel mal Zehntel (0,3 · 0,2; 1,2 · 0,4) */
+function dm3(L){ var a=dpZahl(1,0,1), b=dpZahl(1,0,0); if(a.N*b.N>200) return null; return dmTask(a,b,L); }
+/* Stufe 4: Hundertstel mal einstellige Zahl (0,25 · 4; 0,04 · 5; 1,25 · 3) */
+function dm4(L){
+  var z=Math.random()<.4?{N:pick([25,75,125,5,15,35,45]),k:2}:dpZahl(2,0,1);
+  if(z.N%10===0) return null;
+  var p=tausch(natZ(ri(2,9)),z); return dmTask(p[0],p[1],L);
+}
+/* Stufe 5: Dezimalbruch mal Dezimalbruch (0,15 · 0,3; 2,5 · 0,4; 0,05 · 0,7) */
+function dm5(L){
+  var a=dpZahl(pick([1,2]),0,pick([0,1,2])), b=dpZahl(1,0,pick([0,0,1]));
+  if(a.N*b.N>3000) return null; return dmTask(a,b,L,{extra:.5});
+}
+/* Stufe 6: Komma setzen mit Überschlag (4,3 · 2,6 = 11,18) */
+function dm6(L){
+  var a=dpZahl(1,1,9), b=pick([dpZahl(1,1,6),dpZahl(2,0,3),dpZahl(1,0,0)]);
+  if(b.N<10 && b.k===2) return null;
+  var t=dmTask(a,b,L,{nurKomma:true,label:'Wo steht das Komma? Mach einen Überschlag!',extra:1});
+  return t;
+}
+/* Stufe 7: Lücke (0,4 · ? = 2) */
+function dmLuecke(L){
+  var z=dpZahl(pick([1,1,2]),0,pick([0,0,1])), n=ri(2,9), v=dzV(z), res=fmul(v,F(n,1));
+  if(decStr(res).length>6) return null;
+  var c=[CI(n+1),CI(n-1),C(F(n,10),DZ(F(n,10)),'Probe: Rechne mal!'),CI(n*10,'Probe: Rechne mal!')];
+  if(n>2) c.push(CI(n*2));
+  var q=dispHTML(DZ(v))+opH('·')+LUECKE+opH('=')+dispHTML(DZ(res));
+  return {op:'dmal',label:'Ergänze die Lücke',q:q,ans:CI(n),cands:c,
+          rev:dispHTML(DZ(v))+opH('·')+dispHTML(DI(n))+opH('=')+dispHTML(DZ(res)),fb:fbInt(n),noNeg:true,extra:1.5,chk:{exp:n,form:'i'}};
+}
+function genDmal(L){
+  var t=null, n=0;
+  while(!t && n++<300) t=pickSub(L,[[1,dm1],[2,dm2],[3,dm3],[4,dm4],[5,dm5],[6,dm6],[7,dmLuecke]])(L);
+  return t;
+}
+
+/* =============== 12) Dezimalbrüche durch natürliche Zahlen dividieren (02.12.2026) =============== */
+function dgTask(v,n,L,o){
+  o=o||{};
+  var res=fdiv(v,F(n,1)), ans=CZ(res), c=(o.cands||[]).slice(), K=decStellen(res), R=Math.round(fnum(res)*p10(K));
+  if(K>=1) c.push(CZ(F(R,p10(K-1)),'Komma setzen, wenn du es überschreitest!'));
+  c.push(CZ(F(R,p10(K+1)),'Komma setzen, wenn du es überschreitest!'));
+  if(fnum(res)<1 && K>=1) c.push(CZ(F(R,1),'Kleiner als der Divisor: Ergebnis beginnt mit 0,'));
+  var kv=decStellen(v);
+  if(K>kv){ var T=Math.floor(fnum(res)*p10(kv)+1e-9); if(T>0) c.push(CZ(F(T,p10(kv)),'Rest geblieben? Endnullen anhängen!')); }
+  c.push(CZ(fmul(v,F(n,1)),'Geteilt, nicht mal!'));
+  c.push(CZ(F(R+1,p10(K)))); if(R>1) c.push(CZ(F(R-1,p10(K))));
+  var q=dispHTML(DZ(v))+opH(':')+dispHTML(DI(n)), rv=q+opH('=');
+  if(o.endnull && K>kv) rv=dispHTML(DZ(v,zsPad(Math.round(fnum(v)*p10(K)),K,K)))+opH(':')+dispHTML(DI(n))+opH('=');
+  rv+=dispHTML(ans.disp);
+  return {op:'dgeteilt',label:o.label||'Rechne',q:q,ans:ans,cands:c,ask:1,rev:rv,fb:fbDec(res),noNeg:true,
+          extra:(K>=2?1:0)+(K>kv?1:0)+(o.extra||0),chk:{exp:fnum(v)/n,form:'z'}};
+}
+/* Stufe 1: Komma verschieben – geteilt durch 10, 100, 1000 */
+function dg1(L){
+  var z=dpZahl(pick([0,0,1,1,2]),pick([1,2]),pick([9,40,300])), s=pick([1,1,2,2,3]), v=dzV(z), res=fdiv(v,F(p10(s),1));
+  if(decStr(res).length>6) return null;
+  var c=[], name={1:'10',2:'100',3:'1000'};
+  if(s>1) c.push(CZ(fdiv(v,F(p10(s-1),1)),'Durch '+name[s]+': '+s+' Stellen nach links!'));
+  if(s<3) c.push(CZ(fdiv(v,F(p10(s+1),1)),'Durch '+name[s]+': '+s+(s===1?' Stelle':' Stellen')+' nach links!'));
+  c.push(CZ(fmul(v,F(p10(s),1)),'Geteilt: Komma nach links!'));
+  var q=dispHTML(DZ(v))+opH(':')+dispHTML(DI(p10(s))), ans=CZ(res);
+  return {op:'dgeteilt',label:'Verschiebe das Komma',q:q,ans:ans,cands:c,ask:1,rev:q+opH('=')+dispHTML(ans.disp),
+          fb:fbDec(res),noNeg:true,extra:0,chk:{exp:fnum(v)/p10(s),form:'z'}};
+}
+/* Stufe 2: geht auf, Ergebnis mit Zehnteln (8,4 : 4 = 2,1) */
+function dg2(L){ var n=ri(2,9), r=dpZahl(1,1,4); return dgTask(fmul(dzV(r),F(n,1)),n,L); }
+/* Stufe 3: Ergebnis kleiner als 1 (4,2 : 6 = 0,7; 0,96 : 3 = 0,32) */
+function dg3(L){ var n=ri(2,9), r=dpZahl(pick([1,1,2]),0,0); return dgTask(fmul(dzV(r),F(n,1)),n,L); }
+/* Stufe 4: Endnullen anhängen (5,4 : 8 = 0,675; 3 : 4 = 0,75) */
+function dg4(L){
+  var n=pick([2,4,5,8,4,8]), v=dzV(dpZahl(pick([0,1,1]),pick([0,1]),pick([3,9])));
+  var res=fdiv(v,F(n,1)); if(decStellen(res)<=decStellen(v) || decStellen(res)>3) return null;
+  return dgTask(v,n,L,{endnull:true,label:'Rechne – hänge Endnullen an'});
+}
+/* Stufe 5: größere Zahlen (15,75 : 5; 34,8 : 4) */
+function dg5(L){ var n=ri(3,9), r=dpZahl(pick([1,2]),1,pick([6,12])); var v=fmul(dzV(r),F(n,1)); if(decStr(v).length>6) return null; return dgTask(v,n,L,{extra:.5}); }
+/* Stufe 6: Lücke (? · 6 = 4,2) */
+function dgLuecke(L){
+  var n=ri(2,9), r=dpZahl(pick([1,1,2]),0,pick([0,1,2])), vr=dzV(r), v=fmul(vr,F(n,1)), K=r.k;
+  if(decStr(v).length>6) return null;
+  var c=[CZ(F(r.N,p10(K+1)),'Probe: Rechne mal!'),CZ(F(r.N,p10(Math.max(0,K-1))),'Probe: Rechne mal!'),CZ(fmul(v,F(n,1)),'Hier musst du teilen!'),
+         CZ(F(r.N+1,p10(K))),CZ(F(r.N>1?r.N-1:r.N+2,p10(K)))];
+  var q=LUECKE+opH('·')+dispHTML(DI(n))+opH('=')+dispHTML(DZ(v)), ans=CZ(vr);
+  return {op:'dgeteilt',label:'Ergänze die Lücke',q:q,ans:ans,cands:c,
+          rev:dispHTML(ans.disp)+opH('·')+dispHTML(DI(n))+opH('=')+dispHTML(DZ(v)),fb:fbDec(vr),noNeg:true,extra:1.5,chk:{exp:fnum(vr),form:'z'}};
+}
+function genDgeteilt(L){
+  var t=null, n=0;
+  while(!t && n++<300) t=pickSub(L,[[1,dg1],[2,dg2],[3,dg3],[4,dg4],[5,dg5],[6,dgLuecke]])(L);
+  return t;
+}
+
+var GEN={kuerzen:genKuerzen,bilder:genBilder,plus:genPlus,mal:genMal,geteilt:genGeteilt,gemischt:genGemischt,dezimal:genDezimal,dplus:genDplus,ordnen:genOrdnen,runden:genRunden,dmal:genDmal,dgeteilt:genDgeteilt};
 /* Aufgabe samt Tafeln (Anzahl n) erzeugen */
 function makeRound(op,L,n,nPic){
   for(var t=0;t<40;t++){
@@ -1412,13 +1545,13 @@ var store = {
 var HS_KEY='bruchjagd.bestenliste.v1', HS_KEY_RUHE='bruchjagd.bestenliste.ruhe.v1', SET_KEY='bruchjagd.einstellungen.v1';
 function hsKey(){ return S.modus==='ruhe'?HS_KEY_RUHE:HS_KEY; }
 
-var OPS = { kuerzen:{sym:'Kürzen',name:'Kürzen & Erweitern'}, bilder:{sym:'Bilder',name:'Bruchteile in Bildern'}, plus:{sym:'±',name:'Plus & Minus'}, mal:{sym:'·',name:'Mal'}, geteilt:{sym:':',name:'Geteilt'}, gemischt:{sym:'Gemischt',name:'Gemischte Zahlen umwandeln'}, dezimal:{sym:'Dezimal',name:'Brüche & Dezimalbrüche'}, dplus:{sym:'D±',name:'Dezimalbrüche plus & minus'}, ordnen:{sym:'<',name:'Dezimalbrüche ordnen'}, runden:{sym:'≈',name:'Dezimalbrüche runden'} };
-var OP_ORDER = ['kuerzen','bilder','plus','mal','geteilt','gemischt','dezimal','dplus','ordnen','runden'];
+var OPS = { kuerzen:{sym:'Kürzen',name:'Kürzen & Erweitern'}, bilder:{sym:'Bilder',name:'Bruchteile in Bildern'}, plus:{sym:'±',name:'Plus & Minus'}, mal:{sym:'·',name:'Mal'}, geteilt:{sym:':',name:'Geteilt'}, gemischt:{sym:'Gemischt',name:'Gemischte Zahlen umwandeln'}, dezimal:{sym:'Dezimal',name:'Brüche & Dezimalbrüche'}, dplus:{sym:'D±',name:'Dezimalbrüche plus & minus'}, ordnen:{sym:'<',name:'Dezimalbrüche ordnen'}, runden:{sym:'≈',name:'Dezimalbrüche runden'}, dmal:{sym:'D·',name:'Dezimalbrüche mal'}, dgeteilt:{sym:'D:',name:'Dezimalbrüche geteilt'} };
+var OP_ORDER = ['kuerzen','bilder','plus','mal','geteilt','gemischt','dezimal','dplus','dmal','dgeteilt','ordnen','runden'];
 var LIVES = 5, PER_LEVEL = 5;
 /* Zusatzzeit (s), wenn man erst rechnen und dann noch kürzen muss */
 var KUERZ_EXTRA = { plus:5, mal:6, geteilt:6, gemischt:4 };
 /* Fallzeit in Sekunden: [Start, Minimum] – Bruchaufgaben brauchen mehr Zeit als Einmaleins */
-var FALL = { kuerzen:[13,6.5], bilder:[12.5,6.5], plus:[16,8.5], mal:[15,8], geteilt:[16,8.5], gemischt:[17,9], dezimal:[14,7.5], dplus:[15,8], ordnen:[13,7], runden:[13,7] };
+var FALL = { kuerzen:[13,6.5], bilder:[12.5,6.5], plus:[16,8.5], mal:[15,8], geteilt:[16,8.5], gemischt:[17,9], dezimal:[14,7.5], dplus:[15,8], ordnen:[13,7], runden:[13,7], dmal:[15,8], dgeteilt:[16,8.5] };
 function fallTime(t,L){ var f=FALL[t.op]; return Math.max(f[1], f[0]*Math.pow(.95,L-1)) + (t.extra||0); }
 var FONT = '"Baloo 2","Fredoka","Nunito",ui-rounded,"SF Pro Rounded","Segoe UI Rounded","Arial Rounded MT Bold","Trebuchet MS","Segoe UI",system-ui,sans-serif';
 var CHUTES = [['#e5484d','#ff8f8f'],['#ffb020','#ffe08a'],['#2f86d6','#8cc4f5'],['#8e5bd6','#c7a8f2'],['#f0609e','#ffb1d0'],['#14a89a','#86e0d4']];
@@ -1434,7 +1567,7 @@ if(!S.ops.length) S.ops = ['kuerzen','bilder','plus','mal','dezimal'];
 (function(){ // Voreinstellung per Link, z. B. ?ops=bilder oder ?ops=kuerzen,plus
   var q=''; try{ q=new URLSearchParams(location.search).get('ops')||''; }catch(e){}
   if(!q) return;
-  var alias={kuerzen:'kuerzen','kürzen':'kuerzen',erweitern:'kuerzen',bilder:'bilder',bild:'bilder',plus:'plus',minus:'plus',mal:'mal',geteilt:'geteilt',durch:'geteilt',gemischt:'gemischt',gemischte:'gemischt',umwandeln:'gemischt',dezimal:'dezimal',dezimalzahl:'dezimal',dezimalzahlen:'dezimal',komma:'dezimal',kommazahlen:'dezimal',dplus:'dplus','dezimal±':'dplus',dezimalplus:'dplus',dezimalminus:'dplus',kommaplus:'dplus',ordnen:'ordnen',vergleichen:'ordnen',ordnen2:'ordnen',runden:'runden',runde:'runden'};
+  var alias={kuerzen:'kuerzen','kürzen':'kuerzen',erweitern:'kuerzen',bilder:'bilder',bild:'bilder',plus:'plus',minus:'plus',mal:'mal',geteilt:'geteilt',durch:'geteilt',gemischt:'gemischt',gemischte:'gemischt',umwandeln:'gemischt',dezimal:'dezimal',dezimalzahl:'dezimal',dezimalzahlen:'dezimal',komma:'dezimal',kommazahlen:'dezimal',dplus:'dplus','dezimal±':'dplus',dezimalplus:'dplus',dezimalminus:'dplus',kommaplus:'dplus',ordnen:'ordnen',vergleichen:'ordnen',ordnen2:'ordnen',runden:'runden',runde:'runden',dmal:'dmal','dezimal·':'dmal',dezimalmal:'dmal',kommamal:'dmal',multiplizieren:'dmal',dgeteilt:'dgeteilt','dezimal:':'dgeteilt',dezimalgeteilt:'dgeteilt',dezimaldurch:'dgeteilt',kommageteilt:'dgeteilt',dividieren:'dgeteilt'};
   var list=[]; q.toLowerCase().split(/[,; ]+/).forEach(function(k){ var o=alias[k]; if(o&&list.indexOf(o)<0) list.push(o); });
   if(list.length) S.ops=list;
 })();
@@ -1877,7 +2010,7 @@ function showMenu(){
   var bc=$('#btnClear'); bc.textContent='Bestenliste löschen'; bc.dataset.sure='';
   renderBoard('menu');
 }
-function opsLabel(ops){ return ops.length===1?OPS[ops[0]].sym:OP_ORDER.filter(function(o){return ops.indexOf(o)>=0;}).map(function(o){return o==='kuerzen'?'K':(o==='bilder'?'B':(o==='gemischt'?'G':(o==='dezimal'?'D':(o==='dplus'?'D±':(o==='ordnen'?'O':(o==='runden'?'R':OPS[o].sym))))));}).join(' '); }
+function opsLabel(ops){ return ops.length===1?OPS[ops[0]].sym:OP_ORDER.filter(function(o){return ops.indexOf(o)>=0;}).map(function(o){return o==='kuerzen'?'K':(o==='bilder'?'B':(o==='gemischt'?'G':(o==='dezimal'?'D':(o==='dplus'?'D±':(o==='ordnen'?'O':(o==='runden'?'R':(o==='dmal'?'D·':(o==='dgeteilt'?'D:':OPS[o].sym))))))));}).join(' '); }
 function gameOver(){
   G.state='over'; G.boards=[]; document.body.classList.remove('playing'); $('#hud').hidden=true; sfx.over();
   var entry={n:S.name||'Anonym',s:G.score,l:G.level,o:opsLabel(G.ops),t:Date.now()};
