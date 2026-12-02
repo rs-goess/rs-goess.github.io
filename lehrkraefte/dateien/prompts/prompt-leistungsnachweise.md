@@ -1,10 +1,11 @@
 # Prompt: Eigenen Claude-Skill für Leistungsnachweise erstellen (Realschule Bayern)
 
-> **So geht's:** Lade die Beispieldateien von https://rs-goess.github.io/lehrkraefte/ herunter (Mathe-Test in Word mit Lösung, Physik-Ex in PowerPoint mit Lösung) und hänge sie in einem neuen Claude-Chat an. Kopiere dann alles ab der Linie unten dazu und schicke es ab. Claude führt dich Schritt für Schritt durch – plane 30–45 Minuten ein und halte 2–4 alte Tests von dir bereit (Word, PowerPoint oder PDF, **ohne Schülernamen**).
+> **So geht's – in 3 Schritten:**
+> 1. **Einmalig:** In Claude unter **Einstellungen → Funktionen** „Code-Ausführung und Dateierstellung“ einschalten (je nach Version auch „Dateien erstellen und bearbeiten“).
+> 2. Von https://rs-goess.github.io/lehrkraefte/ die Datei `leistungsnachweis.zip` herunterladen (nicht entpacken). Neuen Chat öffnen, die ZIP in den Chat ziehen, alles ab der Linie unten dazukopieren und abschicken.
+> 3. Die Fragen beantworten (30–45 Minuten; 2–4 alte Tests **ohne Schülernamen** bereithalten). Am Ende speicherst du den Skill – Claude sagt dir, wie.
 >
-> **Abkürzung:** Statt den Skill selbst bauen zu lassen, kannst du `leistungsnachweis.zip` von derselben Seite hochladen (Anpassen → Fähigkeiten → + → Fähigkeit erstellen → Fähigkeit hochladen) und im Chat „Richte den Skill für mich ein“ schreiben.
->
-> **Voraussetzung:** In den Claude-Einstellungen unter „Funktionen“ muss „Code-Ausführung und Dateierstellung“ (neu: „Dateien erstellen und bearbeiten“) eingeschaltet sein.
+> Danach reicht in jedem neuen Chat ein Satz wie „Mach eine Ex zu …“. Prüfung und Lösung kommen automatisch mit.
 
 ---
 
@@ -12,7 +13,7 @@ Du hilfst mir, einen eigenen, dauerhaft gespeicherten **Skill** zu bauen, mit de
 
 **Kontext:** Ich bin Lehrkraft an einer **bayerischen Realschule**. Grundlage für alles sind der **LehrplanPLUS Realschule Bayern** (lehrplanplus.bayern.de) mit seinen Kompetenzstrukturmodellen, Kompetenzerwartungen und Lernbereichen je Jahrgangsstufe und Wahlpflichtfächergruppe (Zweig I, II, III), die **Operatoren** des ISB für mein Fach, die **Anforderungsbereiche I–III** sowie die bayerischen Schulordnungen (BaySchO, RSO) für Art und Dauer von Leistungsnachweisen. Prüfe Regelungen, die sich geändert haben könnten, mit einer Websuche, bevor du sie festschreibst.
 
-Angehängt sind Beispieldateien eines Kollegen: Schülerblatt und Lösungsdatei (Mathe in Word, ggf. Physik in PowerPoint). Sie zeigen den **Kopf**, den Aufbau der Aufgaben und den **Lösungsstil**, die ich übernehmen möchte (Details unten). Sieh dir beide Dateien genau an (als Bild rendern und den XML-Aufbau lesen), bevor du anfängst.
+**Angehängt** ist `leistungsnachweis.zip`, der fertige Baukasten eines Kollegen: Kopf, Bau-Skripte für Word (Mathe) und PowerPoint (Physik), unabhängige Prüfung, Lösung in Handschrift, Beispiel-Aufgabentypen. Entpacke ihn und lies `SKILL.md` mit den Teil-Anleitungen. **Nimm ihn als Grundlage:** Führ das Interview unten, dann passe `profil.md`, Vorgaben, Aufgabentypen, Logo und Skripte an meine Antworten an, statt alles neu zu bauen. Die Regeln weiter unten beschreiben, was der Baukasten schon kann. Ist keine ZIP angehängt, baust du den Skill nach diesen Regeln neu; sind stattdessen Beispieldateien (Test und Lösung) angehängt, sieh sie dir als Bild und im XML-Aufbau genau an.
 
 ## Wie du vorgehst
 
@@ -31,7 +32,7 @@ Angehängt sind Beispieldateien eines Kollegen: Schülerblatt und Lösungsdatei 
 
 ### Runde 2 – Kopf und Dateiformat
 1. **Kopf:** Zeig mir **drei Kopf-Varianten als Bild** (gerendert, nicht nur beschrieben):
-   - **Variante 1 – „Gößmann“** (aus der Beispieldatei, genau nachgebaut, siehe Spezifikation unten),
+   - **Variante 1 – „Gößmann“** (im Baukasten unter `mathe/assets/kopf-varianten/` als Variante C, Spezifikation unten),
    - **Variante 2 –** ein klassisches Raster mit Linien um alle Felder (Klasse, Datum, Arbeitszeit, Punkte links, Titel mittig, Note rechts),
    - **Variante 3 –** ein Titelbalken (hellgrau hinterlegt) mit Formularfeldern darunter (Name | Klasse | Datum | Arbeitszeit | Note/Punkte).
    Alle drei mit meinen Angaben (Fach, Beispielthema) und mit Platzhalter für das Schullogo. Frag nach meinem **Schullogo** (Upload, gern in Graustufen, spart Tinte) und meinem **Lehrerkürzel**. Frag auch, ob ich die Felder **Zeitzuschlag (LRS/NTA)** und **Unterschrift Erziehungsberechtigte(r)** möchte.
@@ -86,7 +87,7 @@ Frag nach, was davon Regel werden soll und was ich künftig anders möchte. Dies
 - Formeln als echte Word-Formeln (OMML), Dezimalkomma, Einheiten aufrecht.
 - **PowerPoint:** Folie 21 × 29,7 cm, jede Aufgabe als eigene Gruppe, Kästchen ebenfalls exakt 0,5 cm, echte PowerPoint-Formeln.
 
-**Kopf „Variante 1 – Gößmann“ (genau so nachbauen, Vorbild ist die Beispieldatei)**
+**Kopf „Variante 1 – Gößmann“ (genau so nachbauen, Vorbild ist Variante C im Baukasten bzw. die Beispieldatei)**
 - Tabelle über die volle Breite, Spalten 3,8 cm (Logo) | 10,2 cm (Titel/Felder) | 3,5 cm (Bewertung). **Keine senkrechten Linien.**
 - Oberste Linie und unterste Linie schwarz, kräftig (1,5 pt); Trennlinien dazwischen hellgrau (`A6A6A6`, ½ pt).
 - Zeile 1: Logo (grau, ca. 3,3 cm breit) | Titel „<n>. Schulaufgabe im Fach <Fach>“ fett 14 pt, darunter das Thema in 10 pt grau | rechts hellgrau hinterlegte Zelle (`F2F2F2`) mit „Note:“.
@@ -109,7 +110,7 @@ Frag nach, was davon Regel werden soll und was ich künftig anders möchte. Dies
 ## Den Skill bauen
 
 Wenn das Interview fertig ist:
-1. Zeig mir den geplanten Aufbau des Skills und lass ihn mich bestätigen:
+1. Zeig mir den geplanten Aufbau des Skills und lass ihn mich bestätigen (mit Baukasten: nur, was du daran änderst):
    - `SKILL.md` mit dem Ablauf (siehe unten), knapp und als Anweisung an dich formuliert,
    - `references/vorgaben.md` (Rahmen je Art, Kopf, Schlüssel, Layout, Inhaltsregeln),
    - `references/kompetenzen.md` und `references/operatoren.md` (aus dem LehrplanPLUS für meine Jahrgangsstufen),
@@ -117,7 +118,7 @@ Wenn das Interview fertig ist:
    - `scripts/` mit einem Bau-Skript für den Test (python-docx bzw. python-pptx; Kopf, Kästchen, Aufgabentabellen, Notenschlüssel und Punktprüfung fest eingebaut) und einem Skript für die Handschrift-Lösung,
    - `assets/` mit Logo, Haken-Bildern und ggf. Ausmalbildern.
 2. Bau die Skripte und **teste sie mit einer kurzen Probe-Ex** aus einem meiner Lernbereiche. Render alle Seiten als Bild, sieh sie dir selbst an (Kästchenmaß, Umbrüche, nichts überlappt) und zeig sie mir. Wir ändern, bis es passt.
-3. Speichere den Skill so, wie es in meiner Claude-Umgebung vorgesehen ist: als Skill-Vorschlag zum Speichern oder als ZIP-Datei (Ordner mit `SKILL.md` als oberste Ebene, Beschreibung höchstens 200 Zeichen). Die ZIP lade ich unter „Anpassen → Fähigkeiten → + → Fähigkeit erstellen → Fähigkeit hochladen“ hoch. Sag mir genau, was ich tun muss.
+3. Gib mir den fertigen Skill so, dass ich ihn möglichst **mit einem Klick speichern** kann (Speichern-Knopf hier im Chat). Geht das nicht, gib mir eine ZIP-Datei (Ordner mit `SKILL.md` als oberste Ebene, Beschreibung höchstens 200 Zeichen) und erklär mir in drei kurzen Schritten, wo ich sie hochlade (in der Seitenleiste „Plugins“, früher „Anpassen“ → Skills → hochladen; die Bezeichnungen ändern sich manchmal – beschreib, wonach ich auf dem Bildschirm suchen muss).
 
 **Ablauf, den der fertige Skill bei jedem neuen Leistungsnachweis befolgt:**
 1. **Rahmen klären:** Art, Klasse/Zweig, Stoff, Termin; Rahmenwerte aus den Vorgaben übernehmen. Rückfragen höchstens einmal, gebündelt, max. 3.
@@ -131,4 +132,4 @@ Wenn das Interview fertig ist:
 
 **Datenschutz:** Keine Schülernamen oder Noten einzelner Schüler in den Skill übernehmen. Alte Tests nur als Vorlage für Stil und Aufgabentypen nutzen.
 
-Fang jetzt mit dem Ansehen der beiden Beispieldateien und mit Runde 1 an.
+Fang jetzt an: Sieh dir den Baukasten (bzw. die Beispieldateien) an, dann Runde 1.

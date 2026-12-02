@@ -1,8 +1,11 @@
 # Prompt: Eigenen Claude-Skill für Unterrichtsstunden (Präsi + Arbeitsblatt) erstellen
 
-> **So geht's:** Kopiere alles ab der Linie unten in einen neuen Claude-Chat. Hänge, wenn möglich, 1–2 eigene Präsis und Arbeitsblätter an (ohne Schülernamen). Optional: Lade von https://rs-goess.github.io/lehrkraefte/ die Datei `unterrichtsstunde-planen.zip` herunter und hänge sie auch an – dann baut Claude auf einem fertigen Baukasten auf, statt von vorn anzufangen. Dein **eigenes Design** (Farbcode, Schriften) entwickelst du in beiden Fällen zusammen mit Claude. Plane 30–45 Minuten ein.
+> **So geht's – in 3 Schritten:**
+> 1. **Einmalig:** In Claude unter **Einstellungen → Funktionen** „Code-Ausführung und Dateierstellung“ einschalten (je nach Version auch „Dateien erstellen und bearbeiten“).
+> 2. Von https://rs-goess.github.io/lehrkraefte/ die Datei `unterrichtsstunde-planen.zip` herunterladen (nicht entpacken). Neuen Chat öffnen, die ZIP und gern 1–2 eigene Präsis/ABs (ohne Schülernamen) in den Chat ziehen, alles ab der Linie unten dazukopieren und abschicken.
+> 3. Die Fragen beantworten (30–45 Minuten). Dabei entwickelst du mit Claude **dein eigenes Design**. Am Ende speicherst du den Skill – Claude sagt dir, wie.
 >
-> **Voraussetzung:** In den Claude-Einstellungen unter „Funktionen“ muss „Code-Ausführung und Dateierstellung“ (neu: „Dateien erstellen und bearbeiten“) eingeschaltet sein.
+> Danach reicht in jedem neuen Chat: „Plane meine nächste Stunde zu …“.
 
 ---
 
@@ -47,7 +50,7 @@ Das gewählte Design schreibst du fest (Farbpalette und Schriften in den Skripte
 ## Den Skill bauen
 1. Zeig mir den geplanten Aufbau (`SKILL.md` mit Ablauf, `design.md` mit meinem Farbcode, Bibliotheken in `scripts/` für Präsi und AB, Prüfskript, Beispielvorlagen) und lass ihn bestätigen.
 2. Baue und **teste mit einer echten Stunde** aus meinem Unterricht: Präsi + AB + Lösung, als Bilder gerendert. Wir ändern, bis es passt.
-3. Speichere den Skill als Skill-Vorschlag oder als ZIP-Datei (Ordner mit `SKILL.md` als oberste Ebene, Beschreibung höchstens 200 Zeichen). Die ZIP lade ich unter „Anpassen → Fähigkeiten → + → Fähigkeit erstellen → Fähigkeit hochladen“ hoch.
+3. Gib mir den fertigen Skill so, dass ich ihn möglichst **mit einem Klick speichern** kann (Speichern-Knopf hier im Chat). Geht das nicht, gib mir eine ZIP-Datei (Ordner mit `SKILL.md` als oberste Ebene, Beschreibung höchstens 200 Zeichen) und erklär mir in drei kurzen Schritten, wo ich sie hochlade (in der Seitenleiste „Plugins“, früher „Anpassen“ → Skills → hochladen; die Bezeichnungen ändern sich manchmal – beschreib, wonach ich auf dem Bildschirm suchen muss).
 
 **Datenschutz:** Keine Schülernamen in den Skill.
 

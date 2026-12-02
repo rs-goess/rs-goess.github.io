@@ -1,8 +1,10 @@
 # Prompt: Lernspiel / interaktive Übung erstellen
 
-> **So geht's:** Kopiere alles ab der Linie unten in einen neuen Claude-Chat und ergänze die eckigen Klammern. Für dauerhaft gleichen Stil: `lernspiel-erstellen.zip` von https://rs-goess.github.io/lehrkraefte/ unter „Anpassen → Fähigkeiten → + → Fähigkeit erstellen → Fähigkeit hochladen“ hochladen – dann reicht künftig „Mach mir ein Lernspiel zu …“.
+> **So geht's:**
+> 1. **Einmalig:** In Claude unter **Einstellungen → Funktionen** „Code-Ausführung und Dateierstellung“ einschalten (je nach Version auch „Dateien erstellen und bearbeiten“).
+> 2. Neuen Chat öffnen, alles ab der Linie unten hineinkopieren, die **eckigen Klammern** ausfüllen und abschicken.
 >
-> **Voraussetzung:** „Code-Ausführung und Dateierstellung“ (neu: „Dateien erstellen und bearbeiten“) in den Einstellungen unter „Funktionen“ eingeschaltet.
+> Für immer gleichen Stil: zusätzlich `lernspiel-erstellen.zip` von https://rs-goess.github.io/lehrkraefte/ in den Chat ziehen. Claude bietet dir dann am Ende an, die Arbeitsweise als Skill zu speichern – danach reicht „Mach mir ein Lernspiel zu …“.
 
 ---
 
@@ -22,3 +24,5 @@ Erstelle mir ein **Lernspiel** für **[Klasse, Zweig, Fach]** an einer bayerisch
 - Teste eine ganze Runde (richtig und mit Fehlern) auf Handy- und Desktopbreite und zeig mir das Spiel als Artifact/Seite, sonst als HTML-Datei.
 
 Stell mir vorher höchstens 3 kurze Rückfragen.
+
+Ist `lernspiel-erstellen.zip` angehängt, entpacke sie und nimm Stil, Vorlage und Regeln daraus. Frag mich am Ende, ob ich das als Skill speichern möchte, damit künftig „Mach mir ein Lernspiel zu …“ reicht. Wenn ja: Gib mir den fertigen Skill so, dass ich ihn möglichst **mit einem Klick speichern** kann (Speichern-Knopf hier im Chat). Geht das nicht, gib mir eine ZIP-Datei (Ordner mit `SKILL.md` als oberste Ebene, Beschreibung höchstens 200 Zeichen) und erklär mir in drei kurzen Schritten, wo ich sie hochlade (in der Seitenleiste „Plugins“, früher „Anpassen“ → Skills → hochladen; die Bezeichnungen ändern sich manchmal – beschreib, wonach ich auf dem Bildschirm suchen muss).
