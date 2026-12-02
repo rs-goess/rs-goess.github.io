@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF9F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12151C" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Prompts und Claude-Skills zum Weitergeben: Leistungsnachweise, Unterrichtsplanung, Notenbuch, Simulationen und Lernspiele für die Realschule Bayern.">
+<title>KI-Werkzeuge für Lehrkräfte</title>
+<link href="../assets/schriften/schriften.css" rel="stylesheet">
+<link rel="stylesheet" href="../assets/portal.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237A2E8E'/%3E%3Cpath d='M18 44l4-14 18-18 6 6-18 18z' fill='%23fff'/%3E%3Cpath d='M18 50h28' stroke='%23FFD23F' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+.seite{max-width:780px}
+.intro{display:grid;gap:10px;margin:0 0 6px}
+.box{background:var(--karte);border:1px solid var(--linie);border-radius:20px;padding:14px 16px;box-shadow:var(--schatten);font-size:15.5px;color:var(--text2)}
+.box b{color:var(--text)}
+.wege{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wege .box h3{margin:0 0 4px;font-size:16.5px;color:var(--text)}
+.wege .box p{margin:0}
+@media (max-width:620px){.wege{grid-template-columns:1fr}}
+.werkzeuge{display:grid;gap:18px}
+.werkzeug{background:var(--karte);border:1px solid var(--linie);border-radius:var(--r);box-shadow:var(--schatten);overflow:hidden;scroll-margin-top:12px}
+.wk-kopf{display:grid;grid-template-columns:54px minmax(0,1fr);gap:14px;align-items:center;padding:18px 18px 16px;color:#fff}
+.wk-kopf .bild{width:54px;height:54px;border-radius:17px;display:grid;place-items:center;background:rgba(255,255,255,.26)}
+.wk-kopf .bild svg{width:30px;height:30px}
+.wk-kopf h2{margin:0;font-size:21px;line-height:1.2;font-weight:800;letter-spacing:-.01em}
+.wk-kopf p{margin:4px 0 0;font-size:15px;line-height:1.38;opacity:.95}
+.wk-inhalt{padding:14px 18px 16px}
+.vorschau{display:block;width:100%;height:auto;max-height:340px;object-fit:cover;object-position:top;border-radius:14px;border:1px solid var(--linie);background:#fff;margin:2px 0 12px}
+.werkzeug h3{margin:4px 0 6px;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--text2)}
+.nutzen{margin:0 0 12px;padding-left:20px;font-size:15.5px}
+.nutzen li{margin:3px 0}
+.knoepfe{display:flex;flex-wrap:wrap;gap:8px}
+.knopf{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 15px;border-radius:14px;font-weight:700;font-size:15px;
+  background:var(--karte);border:1.5px solid var(--linie);color:var(--text);cursor:pointer;font-family:inherit}
+.knopf.haupt{background:linear-gradient(135deg,#FFC93C,#F59E0B);border-color:transparent;color:#3A2A00}
+.knopf.ok{background:var(--gruen-hell);color:var(--gruen-text);border-color:transparent}
+.extra{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.mini{font-size:13.5px;font-weight:600;color:var(--blau-text);background:var(--blau-hell);border-radius:999px;padding:6px 11px}
+.anleitung{margin-top:14px;border-top:1px solid var(--linie);padding-top:10px}
+.anleitung summary{cursor:pointer;font-weight:700;list-style:none;display:flex;align-items:center;gap:8px;min-height:40px}
+.anleitung summary::-webkit-details-marker{display:none}
+.anleitung summary::before{content:"";width:9px;height:9px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(-45deg);transition:transform .15s;margin:0 4px 0 2px}
+.anleitung[open] summary::before{transform:rotate(45deg)}
+.anleitung h4{margin:12px 0 4px;font-size:15.5px}
+.anleitung ol{margin:0;padding-left:22px;font-size:15px;color:var(--text2)}
+.anleitung li{margin:4px 0}
+.anleitung b{color:var(--text)}
+.tipp{margin:10px 0 0;font-size:14.5px;background:var(--lila-hell);border-radius:12px;padding:9px 12px}
+.navi{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+.f-gelb .bild,.f-gelb{color:#3A2A00}
+</style>
+</head>
+<body>
+<div class="seite">
+<a class="zurueck" href="../"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4l-6 6 6 6"/></svg>Übungsseiten</a>
+<header class="kopf">
+  <div class="ober">Für Lehrkräfte · Realschule Bayern</div>
+  <h1>KI-Werkzeuge zum Weitergeben</h1>
+  <p>Prompts und fertige Skills für Claude, mit denen ich Tests, Stunden, Simulationen und Lernspiele erstelle – zum Ausprobieren und Anpassen an deinen Unterricht.</p>
+</header>
+<div class="intro">
+  <div class="wege">
+    <div class="box"><h3>💬 Prompt</h3><p>Einfach in einen neuen Chat kopieren. Claude fragt dich nach Fach, Klassen und Wünschen und baut daraus <b>deinen eigenen</b> Skill.</p></div>
+    <div class="box"><h3>🧩 Skill (ZIP)</h3><p>Fertiger Baukasten zum Hochladen. Beim ersten Einsatz fragt er deine Angaben ab – danach reicht ein Satz wie „Mach eine Ex zu …“.</p></div>
+  </div>
+  <div class="box"><b>Voraussetzung:</b> ein Claude-Konto (auch kostenlos) und in den Einstellungen unter „Funktionen“ eingeschaltet: „Code-Ausführung und Dateierstellung“ (neu: „Dateien erstellen und bearbeiten“). <b>Datenschutz:</b> Keine Schülernamen, Noten einzelner Schüler oder Fotos von Schülerarbeiten in den Chat – alte Tests vorher anonymisieren.</div>
+</div>
+<nav class="navi" aria-label="Werkzeuge"><a class="mini" href="#leistungsnachweise">Leistungsnachweise erstellen</a><a class="mini" href="#handschrift">Lösung in Handschrift</a><a class="mini" href="#pruefen">Unabhängig prüfen</a><a class="mini" href="#unterricht">Unterrichtsstunden planen</a><a class="mini" href="#notenbuch">Mündliches Notenbuch</a><a class="mini" href="#simulationen">Simulationen bauen</a><a class="mini" href="#lernspiele">Lernspiele und interaktive Übungen</a></nav>
+<div class="abschnitt"><h2>Werkzeuge</h2></div>
+<div class="werkzeuge">
+<article class="werkzeug" id="leistungsnachweise">
+<header class="wk-kopf f-lila"><span class="bild"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h10l5 5v17a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M19 4v5h5M11.5 15l2 2 4-4M11.5 22h9"/></svg></span><div><h2>Leistungsnachweise erstellen</h2><p>Schulaufgaben, Leistungstests, Exen und Nachholarbeiten – Mathe in Word, Physik in PowerPoint.</p></div></header>
+<div class="wk-inhalt">
+<img class="vorschau" src="bilder/vorschau-leistungsnachweis.webp" alt="Ausschnitt aus einem Leistungstest mit Musterlösung" loading="lazy">
+<h3>Was es dir bringt</h3><ul class="nutzen"><li>Immer derselbe saubere Kopf mit Note, Punkten, Arbeitszeit und Zeitzuschlag (LRS/NTA)</li><li>Kompetenzplan nach LehrplanPLUS, Operatoren-Check und abwechslungsreiche Aufgabenformate</li><li>Exakte 0,5-cm-Kästchen, Notenschlüssel (40 % oder linear), Alternativergebnisse statt Teilergebnissen</li><li>Persönliches Profil: deine Klassen, dein Kürzel, dein Logo, deine alten Tests als Vorbild</li></ul>
+<div class="knoepfe"><button class="knopf haupt" type="button" data-kopiere="p-leistungsnachweise">Prompt kopieren</button><a class="knopf" href="dateien/prompts/prompt-leistungsnachweise.md" download>Prompt als Datei</a><a class="knopf" href="dateien/skills/leistungsnachweis-mathe.zip" download>Skill Mathe (Word)</a><a class="knopf" href="dateien/skills/leistungsnachweis-physik.zip" download>Skill Physik (PowerPoint)</a></div>
+<div class="extra"><a class="mini" href="dateien/beispiele/beispiel-lt-mathe-8.docx" download>Beispiel Mathe-LT</a><a class="mini" href="dateien/beispiele/beispiel-lt-mathe-8-loesung.docx" download>Lösung</a><a class="mini" href="dateien/beispiele/beispiel-ex-physik-8.pptx" download>Beispiel Physik-Ex</a><a class="mini" href="dateien/beispiele/beispiel-ex-physik-8-loesung.pptx" download>Lösung</a></div>
+<details class="anleitung"><summary>So bindest du es in deine KI ein</summary><h4>Weg 1 – mit dem Prompt (Claude baut dir deinen eigenen Skill)</h4><ol><li>Neuen Chat in Claude öffnen.</li><li>Beispieldateien (oben) herunterladen und im Chat anhängen, dann den Prompt einfügen. Claude fragt Fach, Klassen, Kopf (drei Varianten zur Wahl), Word oder PowerPoint, alte Tests und Notenschlüssel ab und baut daraus deinen eigenen Skill.</li><li>Auf <b>„Prompt kopieren“</b> tippen, im Chat einfügen, abschicken und die Fragen beantworten.</li><li>Am Ende gibt dir Claude den fertigen Skill zum Speichern (oder als ZIP zum Hochladen wie in Weg 2).</li></ol><h4>Weg 2 – den fertigen Skill hochladen und anpassen</h4><ol><li>Datei <b>leistungsnachweis-mathe.zip</b> herunterladen (nicht entpacken).</li><li>In Claude: <b>Einstellungen → Funktionen</b> – „Code-Ausführung und Dateierstellung“ (neu: „Dateien erstellen und bearbeiten“) einschalten.</li><li><b>Anpassen → Fähigkeiten</b> öffnen, auf <b>+</b> tippen, dann <b>„Fähigkeit erstellen“ → „Fähigkeit hochladen“</b> und die ZIP-Datei wählen.</li><li>In einem neuen Chat loslegen: „Richte den Skill für mich ein“ – Claude fragt Kürzel, Logo, Klassen und Notenschlüssel ab. Danach: „Mach eine Ex zu …“.</li></ol><p class="tipp">💡 Am besten zusammen mit „Lösung in Handschrift“ und „Unabhängig prüfen“ hochladen – die drei arbeiten Hand in Hand.</p></details>
+</div></article>
+<textarea hidden readonly id="p-leistungsnachweise">Du hilfst mir, einen eigenen, dauerhaft gespeicherten **Skill** zu bauen, mit dem du künftig meine Leistungsnachweise (Schulaufgaben, Stegreifaufgaben/Ex, Leistungstests/Kurzarbeiten, Nachholarbeiten) immer im gleichen Layout, mit gleichen Regeln und mit passender Musterlösung erstellst.
+
+**Kontext:** Ich bin Lehrkraft an einer **bayerischen Realschule**. Grundlage für alles sind der **LehrplanPLUS Realschule Bayern** (lehrplanplus.bayern.de) mit seinen Kompetenzstrukturmodellen, Kompetenzerwartungen und Lernbereichen je Jahrgangsstufe und Wahlpflichtfächergruppe (Zweig I, II, III), die **Operatoren** des ISB für mein Fach, die **Anforderungsbereiche I–III** sowie die bayerischen Schulordnungen (BaySchO, RSO) für Art und Dauer von Leistungsnachweisen. Prüfe Regelungen, die sich geändert haben könnten, mit einer Websuche, bevor du sie festschreibst.
+
+Angehängt sind Beispieldateien eines Kollegen: Schülerblatt und Lösungsdatei (Mathe in Word, ggf. Physik in PowerPoint). Sie zeigen den **Kopf**, den Aufbau der Aufgaben und den **Lösungsstil**, die ich übernehmen möchte (Details unten). Sieh dir beide Dateien genau an (als Bild rendern und den XML-Aufbau lesen), bevor du anfängst.
+
+## Wie du vorgehst
+
+- **Erst das Interview, dann bauen.** Stell mir die Fragen in Runden, **höchstens 3 Fragen pro Runde**, wenn möglich als Auswahl zum Anklicken. Fasse nach jeder Runde in 2–3 Zeilen zusammen, was du festgehalten hast.
+- Wenn ich etwas nicht weiß, schlag eine sinnvolle Standardlösung vor (unten steht jeweils eine) und mach weiter.
+- Lege eine Aufgabenliste mit den Schritten an, damit ich sehe, wo wir stehen.
+
+## Interview
+
+### Runde 1 – Fach und Klassen
+1. Welche **Fächer** unterrichte ich, für die der Skill gelten soll? (Ein Skill pro Fach ist meist übersichtlicher; frag, ob ich einen gemeinsamen oder getrennte möchte.)
+2. In welchen **Jahrgangsstufen und Zweigen** (I, II, III) unterrichte ich das Fach in diesem Schuljahr?
+3. Welche **Arten von Leistungsnachweisen** schreibe ich (SA, Ex, LT/Kurzarbeit, Nachholarbeit, ggf. Projekt/Referat ausgenommen)?
+
+**Danach selbst erledigen:** Recherchiere im LehrplanPLUS für genau diese Jahrgangsstufen und Zweige die Lernbereiche mit Kompetenzerwartungen, das Kompetenzstrukturmodell des Fachs (z. B. Mathematik K1–K6, Physik Fachwissen/Erkenntnisgewinnung/Kommunikation/Bewertung) und die Operatorenliste mit AFB-Zuordnung. Zeig mir eine kurze Übersicht und frag, ob die Reihenfolge der Lernbereiche zu meiner Planung passt.
+
+### Runde 2 – Kopf und Dateiformat
+1. **Kopf:** Zeig mir **drei Kopf-Varianten als Bild** (gerendert, nicht nur beschrieben):
+   - **Variante 1 – „Gößmann“** (aus der Beispieldatei, genau nachgebaut, siehe Spezifikation unten),
+   - **Variante 2 –** ein klassisches Raster mit Linien um alle Felder (Klasse, Datum, Arbeitszeit, Punkte links, Titel mittig, Note rechts),
+   - **Variante 3 –** ein Titelbalken (hellgrau hinterlegt) mit Formularfeldern darunter (Name | Klasse | Datum | Arbeitszeit | Note/Punkte).
+   Alle drei mit meinen Angaben (Fach, Beispielthema) und mit Platzhalter für das Schullogo. Frag nach meinem **Schullogo** (Upload, gern in Graustufen, spart Tinte) und meinem **Lehrerkürzel**. Frag auch, ob ich die Felder **Zeitzuschlag (LRS/NTA)** und **Unterschrift Erziehungsberechtigte(r)** möchte.
+2. **Dateiformat:** Soll der Test in **Word (.docx)** oder in **PowerPoint (.pptx, eine Folie = 21 × 29,7 cm)** entstehen? Erklär kurz: Word = Text fließt, Formeln und Tabellen sauber, Seitenumbrüche automatisch; PowerPoint = jedes Element frei verschiebbar, gut für Skizzen und Bilder, Seiten fest. Bei PowerPoint die Folie direkt auf 21 × 29,7 cm anlegen (nicht das A4-Preset), damit beim Druck nichts skaliert wird.
+3. **Kästchen oder Linien?** Bei Rechenfächern: Kästchen 0,5 × 0,5 cm, hellgrau gestrichelt, im Test, oder Rechnen auf Extrablatt? Bei Sprachfächern: Schreiblinien mit welchem Abstand?
+
+### Runde 3 – Meine alten Tests (Stil und Anforderungsrahmen)
+Bitte mich, **2–4 alte Leistungsnachweise** hochzuladen (gern verschiedene Arten und Jahrgangsstufen, wenn vorhanden mit meinem Erwartungshorizont). Analysiere sie und zeig mir eine Zusammenfassung:
+- typische Aufgabenformate und Aufgabentypen je Lernbereich (z. B. Berechnen, Fehler finden, Ankreuzen, Lückentext mit Wortspeicher, Begründen, Skizze/Diagramm, Sachaufgabe),
+- Sprache und Länge der Aufgabentexte, verwendete Operatoren,
+- Umfang (Seiten, Anzahl Aufgaben), Arbeitszeit, Punktzahl, Teilpunktvergabe (z. B. Rechenweg/Ergebnis/Einheit/Antwortsatz getrennt),
+- Schwierigkeitsmix (AFB I/II/III) und was ich wiederholt so mache.
+Frag nach, was davon Regel werden soll und was ich künftig anders möchte. Diese Typen kommen als **Aufgabentypsammlung** je Jahrgangsstufe und Lernbereich in den Skill (Zahlen und Kontexte werden bei jedem Test neu gesetzt).
+
+### Runde 4 – Punkte und Notenschlüssel
+1. Gibt es je Art eine **feste Arbeitszeit und Zielpunktzahl** (z. B. Ex 20 min / 15 P, LT 30 min / 30 P, SA 45 min / 30–36 P)?
+2. Welcher **Notenschlüssel**?
+   - **linear** (sechs gleich breite Stufen; Gesamtpunktzahl dann durch 3, besser durch 6 teilbar, damit die Grenzen auf halbe Punkte aufgehen),
+   - **40-%-Schlüssel** (Note 4 ab 40 %, darüber gleich breite Stufen: 3 ab 55 %, 2 ab 70 %, 1 ab 85 %; Note 5 ab 20 %),
+   - **eigene Grenzen** (in Prozent oder Punkten),
+   - ggf. je Jahrgangsstufe unterschiedlich (z. B. 5–7: 40 %, 8–10: linear).
+   Grenzen auf den nächsten halben Punkt runden. Der Schlüssel steht **nur in der Lehrerfassung**, nie auf dem Schülerblatt.
+3. Halbe Punkte erlaubt? Punkte nur je Aufgabe auf dem Blatt (Standard) oder auch je Teilaufgabe?
+
+### Runde 5 – Weitere Wünsche (Standard vorschlagen, ich bestätige oder ändere)
+- **Hinweistext** unter dem Kopf (Standard: „Achte auf saubere Arbeitsweise und deutliche Schrift. Tintenkiller und Tipp-Ex sind nicht erlaubt. Der Rechenweg muss nachvollziehbar sein.“ ab Jgst. 8 ggf. „Runde, wenn nicht anders angegeben, auf zwei Nachkommastellen.“).
+- **Schrift** (Standard Calibri 11 pt, Jgst. 5/6 12 pt), Aufgabenkopf „1. Aufgabe:“ fett unterstrichen, Titel daneben, Punkte „/4P“ rechtsbündig; Fußzeile „Kurztitel · Seite x von y“.
+- **Hilfsmittel** je Klasse (Taschenrechner, Formelsammlung, Wörterbuch, Teil A ohne Taschenrechner?).
+- **Jgst. 5/6:** am Ende Notizfeld, „Viel Erfolg!“ und ein kleines Ausmalbild (geometrische Strichzeichnung)?
+- Gibt es Abschlussprüfungs-Bezug (z. B. Klasse 10: Aufgaben im Stil der Abschlussprüfung)?
+- **Ablage und Dateinamen** (Standard: „&lt;n&gt;. SA - &lt;Thema&gt;.docx“ und „&lt;n&gt;. SA - &lt;Thema&gt; Lösung.docx“).
+
+## Regeln, die in den Skill gehören (als Standard; im Interview anpassbar)
+
+**Aufgaben**
+- Jede (Teil-)Aufgabe beginnt mit einem **Operator** aus der ISB-Liste, passend zum AFB. Keine Fragen ohne Operator („Hat Lena recht? Begründe.“). Nach einem Kontext steht der **Arbeitsauftrag in einer eigenen, letzten Zeile**. „Gib an“ verlangt nur das Ergebnis und bringt wenig Punkte; „Berechne/Bestimme/Begründe“ verlangen einen Weg.
+- **Vor dem ersten Aufgabentext ein Kompetenzplan** als Tabelle: Aufgabe | Inhalt (Kompetenzerwartung) | Format | Kompetenzbereich | AFB | Punkte. Prüfen:
+  - keine Kompetenz zweimal auf dieselbe Art (gleicher Inhalt nur in anderem Format oder anderer Richtung),
+  - vielseitige Formate: mindestens eine Begründungsaufgabe; in SA/LT auch „Fehler finden und verbessern“, eine Darstellungsaufgabe (Skizze, Diagramm, Tabelle) und eine Alltags-/Sachaufgabe,
+  - **Ankreuzaufgaben mit mindestens 3 Möglichkeiten**, keine 50:50-Fragen; Ablenker aus typischen Schülerfehlern,
+  - **Definitionen nicht als reine Abfrage**, sondern mit Wortspeicher, als Lückentext oder als Fehlertext,
+  - **Mischung:** einige leichte Grundwissensaufgaben, mit denen man sicher auf eine 5 kommt, plus Transfer-/Denkaufgaben (AFB III), ohne die keine 1 möglich ist (Richtwert AFB I ca. 40 %, II ca. 40 %, III ca. 20 %; Ex mehr AFB I),
+  - eine lange Kontextaufgabe nicht überladen; daneben steht immer eine unabhängige Aufgabe mit anderer Fähigkeit.
+- **Keine Teilergebnisse angeben** (sonst nicht mehr bepunktbar). Folgeaufgaben bekommen stattdessen ein **Alternativergebnis** in grauer Schrift („Falls du … nicht berechnen konntest, rechne mit … weiter.“), das vom echten Ergebnis abweicht.
+- Jede Lösung mit **Python nachrechnen**; Zahlen so wählen, dass glatte bzw. gut rundbare Ergebnisse entstehen.
+- **Nachholarbeit:** gleiche Aufgabentypen, Punkte, Teilpunkte und Schlüssel, nur neue Zahlen bzw. Kontexte.
+
+**Layout (Word)**
+- A4, Ränder links 2,0 / rechts 1,5 / oben 1,1 / unten 1,2 cm → Satzspiegel 17,5 cm = genau 35 Kästchen.
+- Jede Aufgabe ist **eine unsichtbare Tabelle** (Spalten: Marke 2,4 cm | Inhalt 13,2 cm | Punkte 1,9 cm), damit man eine Aufgabe als Ganzes verschieben oder löschen kann. Aufgabenkopf und Text bleiben beim Seitenumbruch zusammen.
+- **Kästchen exakt 0,5 × 0,5 cm**: Tabellenraster mit festen Spaltenbreiten 283/284 Twips und Zeilenhöhe „genau“ 283 Twips, Rahmen grau gestrichelt ¼ pt. Faustregel: eine Zeile pro Rechenschritt plus 2.
+- Formeln als echte Word-Formeln (OMML), Dezimalkomma, Einheiten aufrecht.
+- **PowerPoint:** Folie 21 × 29,7 cm, jede Aufgabe als eigene Gruppe, Kästchen ebenfalls exakt 0,5 cm, echte PowerPoint-Formeln.
+
+**Kopf „Variante 1 – Gößmann“ (genau so nachbauen, Vorbild ist die Beispieldatei)**
+- Tabelle über die volle Breite, Spalten 3,8 cm (Logo) | 10,2 cm (Titel/Felder) | 3,5 cm (Bewertung). **Keine senkrechten Linien.**
+- Oberste Linie und unterste Linie schwarz, kräftig (1,5 pt); Trennlinien dazwischen hellgrau (`A6A6A6`, ½ pt).
+- Zeile 1: Logo (grau, ca. 3,3 cm breit) | Titel „&lt;n&gt;. Schulaufgabe im Fach &lt;Fach&gt;“ fett 14 pt, darunter das Thema in 10 pt grau | rechts hellgrau hinterlegte Zelle (`F2F2F2`) mit „Note:“.
+- Zeile 2: „Name:“ über Logo- und Titelspalte | rechts (grau hinterlegt, über zwei Zeilen verbunden) „Punkte:“ und darunter rechtsbündig „_____ / 30 P“.
+- Zeile 3: „Klasse: ______    Datum: …    Arbeitszeit: **45 min**    Hilfsmittel: …“ (Arbeitszeit ist Pflicht).
+- Zeile 4 über die volle Breite: „☐ Zeitzuschlag gewährt (LRS/NTA)  ☐ nicht genutzt“ · „Unterschrift Erziehungsberechtigte(r): ____________“ · rechts „LK: &lt;Kürzel&gt;“ (7 pt). Keine Schülerunterschrift.
+- Beschriftungen 8 pt grau (`595959`), Werte 10 pt schwarz. Darunter der Hinweistext zentriert, 8 pt dunkelgrau.
+- Die Beschriftungen „Name:“, „Punkte:“ (mit „_____ / n P“ im selben Absatz) und „Note:“ fest beibehalten, weil das Lösungsskript sie findet.
+
+**Lösungsdatei in Handschrift (zu jedem Test eine eigene Datei)**
+- Die Lösung ist **die Schülerfassung selbst**, ausgefüllt wie von einer sehr guten Schülerin: Schrift **„Ink Free“** (bei Windows dabei), **Blau `2349B8`**, 16 pt, auch die Formeln in Ink Free (nicht kursiv). Die Zeilen liegen in unsichtbaren Textfeldern genau auf dem Kästchenraster, Zeilenabstand 1 cm (= 2 Kästchen).
+- **Roter Haken** (`D60000`) direkt hinter dem Schritt, der den Punkt bringt = 1 Punkt; **Haken mit Querstrich** = ½ Punkt. Die Haken als kleine Bilder (PNG mit transparentem Hintergrund) erzeugen.
+- **Hinweis am Haken nur, wenn nötig:** rot, tiefgestellt, 1–2 Wörter, z. B. ✓&lt;sub&gt;Ansatz&lt;/sub&gt;, ✓&lt;sub&gt;Einheit&lt;/sub&gt;, ✓&lt;sub&gt;Antwortsatz&lt;/sub&gt;, ✓&lt;sub&gt;geg./ges.&lt;/sub&gt; – vor allem wenn eine Zeile mehrere Punkte trägt oder ein Punkt für etwas anderes als das Ergebnis vergeben wird. Nicht an jeden Haken.
+- Im Aufgabenkopf die erreichten Punkte rot vor „/3P“ (z. B. „3 /3P“). Im Kopf: Name „Musterlösung“ (blau), Gesamtpunkte rot unterstrichen, Note rot „1“.
+- Ankreuzen: blaues Kreuz ins Kästchen. Zeichnungen und Graphen: blaue Linien (1,5–2 pt) über die vorhandene Grafik.
+- Keine Erklärungen an die Lehrkraft im Blatt – Hinweise nur als Index am Haken.
+- **Pflichtprüfung:** Die Haken einer Aufgabe ergeben genau ihre Punktzahl, alle zusammen die Gesamtpunkte. Das Skript bricht sonst ab.
+- Hinten an die Lösungsdatei kommt ein **Lehrerteil**: Notenschlüssel, Kompetenzplan mit AFB-Verteilung und Erwartungshorizont mit Teilpunkten.
+
+## Den Skill bauen
+
+Wenn das Interview fertig ist:
+1. Zeig mir den geplanten Aufbau des Skills und lass ihn mich bestätigen:
+   - `SKILL.md` mit dem Ablauf (siehe unten), knapp und als Anweisung an dich formuliert,
+   - `references/vorgaben.md` (Rahmen je Art, Kopf, Schlüssel, Layout, Inhaltsregeln),
+   - `references/kompetenzen.md` und `references/operatoren.md` (aus dem LehrplanPLUS für meine Jahrgangsstufen),
+   - `references/aufgabentypen.md` (aus meinen alten Tests und dem Lehrplan, je Jahrgangsstufe und Lernbereich),
+   - `scripts/` mit einem Bau-Skript für den Test (python-docx bzw. python-pptx; Kopf, Kästchen, Aufgabentabellen, Notenschlüssel und Punktprüfung fest eingebaut) und einem Skript für die Handschrift-Lösung,
+   - `assets/` mit Logo, Haken-Bildern und ggf. Ausmalbildern.
+2. Bau die Skripte und **teste sie mit einer kurzen Probe-Ex** aus einem meiner Lernbereiche. Render alle Seiten als Bild, sieh sie dir selbst an (Kästchenmaß, Umbrüche, nichts überlappt) und zeig sie mir. Wir ändern, bis es passt.
+3. Speichere den Skill so, wie es in meiner Claude-Umgebung vorgesehen ist: als Skill-Vorschlag zum Speichern oder als ZIP-Datei (Ordner mit `SKILL.md` als oberste Ebene, Beschreibung höchstens 200 Zeichen). Die ZIP lade ich unter „Anpassen → Fähigkeiten → + → Fähigkeit erstellen → Fähigkeit hochladen“ hoch. Sag mir genau, was ich tun muss.
+
+**Ablauf, den der fertige Skill bei jedem neuen Leistungsnachweis befolgt:**
+1. **Rahmen klären:** Art, Klasse/Zweig, Stoff, Termin; Rahmenwerte aus den Vorgaben übernehmen. Rückfragen höchstens einmal, gebündelt, max. 3.
+2. **Kompetenzplan** (Tabelle, siehe oben) zeigen und gegen die Vielfaltsregeln prüfen.
+3. **Aufgaben und Lösung** formulieren, mit Python nachrechnen.
+4. **Bauen** mit dem Skript (Kopf, Hinweis, Layout nie von Hand ändern).
+5. **Vorschau** aller Seiten als Bild ansehen: keine Umbrüche zwischen Aufgabenkopf und Text, genug Kästchen, nichts überlappt.
+6. **Unabhängig prüfen:** Ein frischer Agent (wenn verfügbar, sonst ein eigener zweiter Durchgang ohne Blick auf die Lösung) löst alle Aufgaben nur mit dem Schülerblatt, schätzt die Bearbeitungszeit und meldet Unklarheiten; danach Abgleich mit der Musterlösung, Punkten und Schlüssel.
+7. **Lösungsdatei in Handschrift** mit Lehrerteil erstellen.
+8. **Ablage** mit festen Dateinamen; kurze Schlussnachricht: was entstanden ist, Punkte · Arbeitszeit · Notenschlüssel in einer Zeile, Kompetenz-/AFB-Verteilung, Befunde der Prüfung, Hinweis „einmal in Word bzw. PowerPoint öffnen“ (Ink Free und Formeln sieht man nur dort richtig).
+
+**Datenschutz:** Keine Schülernamen oder Noten einzelner Schüler in den Skill übernehmen. Alte Tests nur als Vorlage für Stil und Aufgabentypen nutzen.
+
+Fang jetzt mit dem Ansehen der beiden Beispieldateien und mit Runde 1 an.
+</textarea>
+<article class="werkzeug" id="handschrift">
+<header class="wk-kopf f-blau"><span class="bild"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 26l3-1 15-15-2-2L7 23z"/><path d="M19 7l2-2 4 4-2 2"/><path d="M11 27h15"/></svg></span><div><h2>Lösung in Handschrift</h2><p>Zu jedem Test eine Lösungsdatei, die aussieht wie die Arbeit einer sehr guten Schülerin – mit roten Haken.</p></div></header>
+<div class="wk-inhalt">
+<img class="vorschau" src="bilder/vorschau-handschrift.webp" alt="Musterlösung in blauer Handschrift mit roten Haken" loading="lazy">
+<h3>Was es dir bringt</h3><ul class="nutzen"><li>Musterlösung in blauer Handschrift direkt im Schülerblatt</li><li>Roter Haken je Punkt, halber Punkt mit Querstrich, kleiner Hinweis am Haken (✓ Einheit, ✓ Ansatz)</li><li>Prüft automatisch: Haken ergeben genau die Punktzahl jeder Aufgabe</li><li>Ideal als Erwartungshorizont beim Korrigieren und zum Besprechen mit der Klasse</li></ul>
+<div class="knoepfe"><a class="knopf" href="dateien/skills/testloesung-handschrift.zip" download>Skill (ZIP)</a></div>
+<details class="anleitung"><summary>So bindest du es in deine KI ein</summary><h4>Den fertigen Skill hochladen</h4><ol><li>Datei <b>testloesung-handschrift.zip</b> herunterladen (nicht entpacken).</li><li>In Claude: <b>Einstellungen → Funktionen</b> – „Code-Ausführung und Dateierstellung“ (neu: „Dateien erstellen und bearbeiten“) einschalten.</li><li><b>Anpassen → Fähigkeiten</b> öffnen, auf <b>+</b> tippen, dann <b>„Fähigkeit erstellen“ → „Fähigkeit hochladen“</b> und die ZIP-Datei wählen.</li><li>In einem neuen Chat loslegen: „Mach die Lösung zum Test“ und den Test (Word oder PowerPoint) anhängen.</li></ol><p class="tipp">💡 Ist im Prompt „Leistungsnachweise“ schon enthalten.</p></details>
+</div></article>
+<article class="werkzeug" id="pruefen">
+<header class="wk-kopf f-gruen"><span class="bild"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7M10.5 14l2.5 2.5 4.5-5"/></svg></span><div><h2>Unabhängig prüfen</h2><p>Bevor der Test gedruckt wird, rechnet ein zweiter Durchgang alles nach – ohne die Musterlösung zu kennen.</p></div></header>
+<div class="wk-inhalt">
+<h3>Was es dir bringt</h3><ul class="nutzen"><li>Findet Rechenfehler, mehrdeutige Angaben und Widersprüche zwischen Text und Skizze</li><li>Schätzt die Bearbeitungszeit und prüft Punkte, Notenschlüssel und Arbeitszeit</li><li>Bericht mit Tabelle: was stimmt, was nicht, was du ändern solltest</li></ul>
+<div class="knoepfe"><a class="knopf" href="dateien/skills/leistungsnachweis-pruefen.zip" download>Skill (ZIP)</a></div>
+<details class="anleitung"><summary>So bindest du es in deine KI ein</summary><h4>Den fertigen Skill hochladen</h4><ol><li>Datei <b>leistungsnachweis-pruefen.zip</b> herunterladen (nicht entpacken).</li><li>In Claude: <b>Einstellungen → Funktionen</b> – „Code-Ausführung und Dateierstellung“ (neu: „Dateien erstellen und bearbeiten“) einschalten.</li><li><b>Anpassen → Fähigkeiten</b> öffnen, auf <b>+</b> tippen, dann <b>„Fähigkeit erstellen“ → „Fähigkeit hochladen“</b> und die ZIP-Datei wählen.</li><li>In einem neuen Chat loslegen: „Prüf den Test bitte, bevor ich ihn drucke“ und Test + Lösung anhängen.</li></ol><p class="tipp">💡 Ist im Prompt „Leistungsnachweise“ schon enthalten.</p></details>
+</div></article>
+<article class="werkzeug" id="unterricht">
+<header class="wk-kopf f-orange"><span class="bild"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="24" height="16" rx="2"/><path d="M16 21v6M11 27h10M9 10h9M9 15h6"/></svg></span><div><h2>Unterrichtsstunden planen</h2><p>Präsi und Arbeitsblatt mit Lösung aus einem Guss – ruhiges Design, Lösungen Schritt für Schritt.</p></div></header>
+<div class="wk-inhalt">
+<img class="vorschau" src="bilder/vorschau-unterricht.webp" alt="Folienübersicht einer Beispiel-Präsentation" loading="lazy">
+<h3>Was es dir bringt</h3><ul class="nutzen"><li>Folienplan und AB-Gliederung zuerst, dann bauen – gleiche Zahlen, Begriffe und Aufgabennummern</li><li>PowerPoint mit echten Formeln und dezenten Animationen, alles selbst bearbeitbar</li><li>Arbeitsblatt direkt auf 21 × 29,7 cm (Kästchen bleiben beim Druck 0,5 cm), Lösung in Rot</li><li>Automatische Layout-Prüfung: keine Überlappungen, Umbrüche an Sinn-Stellen</li></ul>
+<div class="knoepfe"><button class="knopf haupt" type="button" data-kopiere="p-unterricht">Prompt kopieren</button><a class="knopf" href="dateien/prompts/prompt-unterrichtsstunden.md" download>Prompt als Datei</a><a class="knopf" href="dateien/skills/unterrichtsstunde-planen.zip" download>Skill (ZIP)</a></div>
+<details class="anleitung"><summary>So bindest du es in deine KI ein</summary><h4>Weg 1 – mit dem Prompt (Claude baut dir deinen eigenen Skill)</h4><ol><li>Neuen Chat in Claude öffnen.</li><li>Den Prompt einfügen und 1–2 eigene Präsis oder ABs anhängen. Tipp: Die ZIP-Datei zusätzlich anhängen, dann baut Claude auf dem fertigen Baukasten auf.</li><li>Auf <b>„Prompt kopieren“</b> tippen, im Chat einfügen, abschicken und die Fragen beantworten.</li><li>Am Ende gibt dir Claude den fertigen Skill zum Speichern (oder als ZIP zum Hochladen wie in Weg 2).</li></ol><h4>Weg 2 – den fertigen Skill hochladen und anpassen</h4><ol><li>Datei <b>unterrichtsstunde-planen.zip</b> herunterladen (nicht entpacken).</li><li>In Claude: <b>Einstellungen → Funktionen</b> – „Code-Ausführung und Dateierstellung“ (neu: „Dateien erstellen und bearbeiten“) einschalten.</li><li><b>Anpassen → Fähigkeiten</b> öffnen, auf <b>+</b> tippen, dann <b>„Fähigkeit erstellen“ → „Fähigkeit hochladen“</b> und die ZIP-Datei wählen.</li><li>In einem neuen Chat loslegen: „Plane meine nächste Stunde zu …“ – beim ersten Mal fragt der Skill Fächer, Klassen und Design-Wünsche ab.</li></ol><p class="tipp">💡 Die Bausteine sind für Mathe gebaut (Formeln, Brüche, Dreiecke), Text-, Merke- und Aufgabenfolien passen für jedes Fach.</p></details>
+</div></article>
+<textarea hidden readonly id="p-unterricht">Du hilfst mir, einen eigenen, dauerhaft gespeicherten **Skill** zu bauen, mit dem du künftig meine Unterrichtsstunden planst und das Material dazu erstellst: **Präsentation (PowerPoint)** und **Arbeitsblatt mit Lösung**, aus einem Guss, im immer gleichen Design.
+
+**Kontext:** Ich bin Lehrkraft an einer **bayerischen Realschule**. Grundlage ist der **LehrplanPLUS Realschule Bayern** (lehrplanplus.bayern.de) mit Lernbereichen und Kompetenzerwartungen je Jahrgangsstufe und Zweig. Ist eine ZIP-Datei `unterrichtsstunde-planen.zip` angehängt, entpacke sie und nimm sie als Ausgangspunkt (Bibliotheken für Präsi und AB, Design, Prüfskripte); passe sie an meine Antworten an, statt alles neu zu bauen.
+
+## Wie du vorgehst
+- **Erst das Interview, dann bauen.** Höchstens 3 Fragen pro Runde, als Auswahl zum Anklicken, wenn möglich. Fasse nach jeder Runde in 2–3 Zeilen zusammen.
+- Wenn ich etwas nicht weiß, schlag eine Standardlösung vor und mach weiter.
+
+## Interview
+
+### Runde 1 – Fächer und Klassen
+1. Welche **Fächer, Jahrgangsstufen und Zweige** unterrichte ich?
+2. Welches Material brauche ich am häufigsten (Präsi, AB mit Lösung, Übungsblatt, Walk-in/Wiederholung am Stundenanfang, Hefteintrag)?
+3. Wie sieht meine typische Stunde aus (Einstieg, Erarbeitung, Sicherung, Übung)? Nutze ich Whiteboards, Heft, Tablets?
+
+### Runde 2 – Design (zeige jeweils Bilder, nicht nur Beschreibungen)
+1. **Präsi-Design:** Zeig mir drei Varianten einer Aufgabenfolie und einer Merke-Folie als gerendertes Bild (z. B. ruhige farbige Bühne mit weißer Karte; helles, sachliches Design; kräftiges Fachdesign). Frag nach Lieblingsfarben, Schriften, Schullogo.
+2. **AB-Stil:** Kopf (Name, Klasse, Datum), Aufgabenüberschriften, Aufgabentext in grauer Box, Merkkasten-Farbe, Kästchen 0,5 × 0,5 cm hell gestrichelt, Lösungsfarbe. Zeig ein Beispiel-AB als Bild.
+3. **Format:** PowerPoint für beides (leicht selbst umzuarrangieren). Für ABs die Folie **direkt auf 21 × 29,7 cm** anlegen, nicht das A4-Preset – sonst skaliert der Drucker und die Kästchen stimmen nicht.
+
+### Runde 3 – Meine Gewohnheiten
+- Analysiere meine hochgeladenen Präsis/ABs: Aufbau, Sprache, Farben, Aufgabentypen, Umfang. Zeig eine Zusammenfassung und frag, was Regel werden soll.
+- Benennung (Vorschlag: „Kapitelnummer Typ - Thema“, z. B. „3.1 Präsi - Begriffe“) und Ablage.
+- Wünsche wie: Lösungen Schritt für Schritt einblenden, dezente Animationen, Alltagsbezug, „Für Füchse“-Zusatzaufgaben, alle paar Stunden eine „Leuchtturmstunde“ (Rätsel, Escape, Gruppenarbeit).
+
+## Regeln für den Skill (Standard, im Interview anpassbar)
+- **Erst planen, dann bauen:** Folienplan (eine Idee pro Folie) und AB-Gliederung nebeneinander; Zahlen, Begriffe, Aufgabennummern und Merkkasten auf Folie und AB identisch.
+- **Alle Zahlen und Lösungen mit Python nachrechnen**, „schöne“ Zahlen passend zur Jahrgangsstufe.
+- **Präsi:** nicht überladen (≤ 35–40 Wörter je Folie, lieber eine Folie mehr), feste Plätze (Aufgabe oben, Inhalt in der Karte, Timer unten), Lösungen Schritt für Schritt per Klick, dezente Animationen (Einblenden, Wischen), echte Formeln, alles bearbeitbar. Was die Lehrkraft erklärt, kommt in die Notizen.
+- **AB:** höchstens 2 Seiten, druckerfreundlich (Tabellen ohne Farbflächen, Figuren schwarz-weiß), Aufgabentext direkt in der grauen Box, Kästchen exakt 0,5 cm, Lösungsdatei mit identischem Layout und Lösungen in Rot.
+- **Merkkästen als nummerierte Abfolge** (erst passiert …, dann …, deshalb …), danach der Fachbegriff.
+- **Layout-Prüfung:** Umbrüche an Sinn-Stellen setzen, Zahl und Einheit nie trennen, nichts überlappt, nichts ragt heraus. Jede Folie und jede AB-Seite als Bild rendern und ansehen, bevor du ablieferst.
+- Grafiken gern von mathfigures.com / physicsfigures.com (frei nutzbar) als bearbeitbare Formen, Fotos von Openverse mit Quellenangabe.
+
+## Den Skill bauen
+1. Zeig mir den geplanten Aufbau (`SKILL.md` mit Ablauf, `references/design.md`, Bibliotheken in `scripts/` für Präsi und AB, Prüfskript, Beispielvorlagen) und lass ihn bestätigen.
+2. Baue und **teste mit einer echten Stunde** aus meinem Unterricht: Präsi + AB + Lösung, als Bilder gerendert. Wir ändern, bis es passt.
+3. Speichere den Skill als Skill-Vorschlag oder als ZIP-Datei (Ordner mit `SKILL.md` als oberste Ebene, Beschreibung höchstens 200 Zeichen). Die ZIP lade ich unter „Anpassen → Fähigkeiten → + → Fähigkeit erstellen → Fähigkeit hochladen“ hoch.
+
+**Datenschutz:** Keine Schülernamen in den Skill.
+
+Fang jetzt mit Runde 1 an.
+</textarea>
+<article class="werkzeug" id="notenbuch">
+<header class="wk-kopf f-petrol"><span class="bild"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="10" y="3" width="12" height="18" rx="6"/><path d="M6 15a10 10 0 0 0 20 0M16 25v4"/></svg></span><div><h2>Mündliches Notenbuch</h2><p>Nach der Stunde Beobachtungen diktieren – gespeichert wird nur Kurs und Schülercode, nie ein Name.</p></div></header>
+<div class="wk-inhalt">
+<h3>Was es dir bringt</h3><ul class="nutzen"><li>Diktat am Handy: „Siebte, die Zwölf hat super erklärt“ wird zum sauberen Eintrag</li><li>Fragt bei dünnen Beobachtungen gezielt nach und erinnert an Schüler, zu denen lange nichts kam</li><li>Am Halbjahr: Übersicht, begründeter Notenvorschlag, Zeugnisbemerkungen, Feedbackbögen</li></ul>
+<div class="knoepfe"><button class="knopf haupt" type="button" data-kopiere="p-notenbuch">Prompt kopieren</button><a class="knopf" href="dateien/prompts/prompt-notenbuch.md" download>Prompt als Datei</a><a class="knopf" href="dateien/skills/notenbuch-muendlich.zip" download>Skill (ZIP)</a></div>
+<details class="anleitung"><summary>So bindest du es in deine KI ein</summary><h4>Weg 1 – mit dem Prompt (Claude baut dir deinen eigenen Skill)</h4><ol><li>Neuen Chat in Claude öffnen.</li><li>Einfacher ist hier der Skill: hochladen und „Richte mein Notenbuch ein“ schreiben.</li><li>Auf <b>„Prompt kopieren“</b> tippen, im Chat einfügen, abschicken und die Fragen beantworten.</li><li>Am Ende gibt dir Claude den fertigen Skill zum Speichern (oder als ZIP zum Hochladen wie in Weg 2).</li></ol><h4>Weg 2 – den fertigen Skill hochladen und anpassen</h4><ol><li>Datei <b>notenbuch-muendlich.zip</b> herunterladen (nicht entpacken).</li><li>In Claude: <b>Einstellungen → Funktionen</b> – „Code-Ausführung und Dateierstellung“ (neu: „Dateien erstellen und bearbeiten“) einschalten.</li><li><b>Anpassen → Fähigkeiten</b> öffnen, auf <b>+</b> tippen, dann <b>„Fähigkeit erstellen“ → „Fähigkeit hochladen“</b> und die ZIP-Datei wählen.</li><li>In einem neuen Chat loslegen: „Richte mein Notenbuch ein“ – der Skill fragt Kurse und Codierung ab. Danach einfach diktieren.</li></ol><p class="tipp">💡 Die Zuordnung Code ↔ Name gehört nur auf deinen eigenen Zettel, nie in den Chat.</p></details>
+</div></article>
+<textarea hidden readonly id="p-notenbuch">Hilf mir, ein **pseudonymisiertes Notenbuch für mündliche Noten** einzurichten und daraus einen dauerhaft gespeicherten **Skill** zu machen. Ich bin Lehrkraft an einer bayerischen Realschule.
+
+**Idee:** Nach dem Unterricht diktiere ich kurze Beobachtungen, oft per Spracheingabe am Handy, z. B. „Siebte, die Zwölf hat die Aufgabe super an der Tafel erklärt, die Drei hat zweimal gestört.“ Du machst daraus strukturierte Einträge. **Es werden nie Namen gespeichert** – nur Kurs und Schülercode. Die Zuordnung Code ↔ Name steht nur auf meinem eigenen Zettel.
+
+## Einrichtung (höchstens 3 Fragen pro Runde, als Auswahl)
+1. **Kurse benennen:** Klartext („9a Mathe“), nur Jahrgangsstufe + Fach („Mathe 9“) oder Code („Kurs A“) – erkläre kurz, was sicherer ist.
+2. **Schüler codieren:** Nummern 1 bis n (am leichtesten zu diktieren), Kursbuchstabe + Nummer („B12“) oder Zufallsnummern.
+3. **Kurse anlegen:** Bezeichnung, Schülerzahl, wie ich den Kurs im Diktat nenne.
+4. **Wo die Daten liegen:** eine private Seite/Datenbank in meiner Claude-Umgebung, wenn verfügbar; sonst eine Datei, die ich selbst speichere.
+
+## Was der Skill können soll
+- Diktate in Einträge umwandeln (Datum, Kurs, Code, Art: Beitrag, Abfrage, Verhalten, Hausaufgabe; Bewertung als Tendenz ++ / + / o / − / −−). Erkennungsfehler der Spracheingabe tolerieren und nur bei echter Unklarheit nachfragen.
+- **Nachschärfen:** Bei dünnen Beobachtungen („war gut“) gezielt nachfragen, was genau gut war.
+- **Erinnern:** Hinweisen, zu welchen Codes länger nichts kam.
+- **Am Halbjahr/Schuljahr:** Übersicht je Code, begründeter Notenvorschlag (die Note entscheide ich), Zeugnisbemerkungen in passendem Ton.
+- **Feedbackbogen** für einzelne Schüler mit Selbsteinschätzung (druckfreundlich).
+- Einträge auf Zuruf ändern oder löschen.
+
+## Bauen
+Erstelle den Skill (`SKILL.md` mit Einrichtung und Abläufen, ggf. eine kleine Notenbuch-Seite zum Ansehen und Bearbeiten per Tastatur), teste ihn mit drei Beispiel-Diktaten und speichere ihn als Skill-Vorschlag oder ZIP (Ordner mit `SKILL.md` als oberste Ebene, Beschreibung höchstens 200 Zeichen).
+
+**Datenschutz:** Keine Namen, keine Fotos, keine Klassenlisten im Chat. Frag nie nach echten Namen.
+
+Fang mit der Einrichtung an.
+</textarea>
+<article class="werkzeug" id="simulationen">
+<header class="wk-kopf f-p3"><span class="bild"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="16" cy="16" r="3"/><ellipse cx="16" cy="16" rx="12" ry="5"/><ellipse cx="16" cy="16" rx="12" ry="5" transform="rotate(60 16 16)"/><ellipse cx="16" cy="16" rx="12" ry="5" transform="rotate(120 16 16)"/></svg></span><div><h2>Simulationen bauen</h2><p>Interaktive Simulationen fürs Handy und den Beamer – sichtbar machen, was man im Versuch nicht sieht.</p></div></header>
+<div class="wk-inhalt">
+<img class="vorschau" src="bilder/vorschau-simulation.webp" alt="Simulation Wirbelströme in einer Metallplatte" loading="lazy">
+<h3>Was es dir bringt</h3><ul class="nutzen"><li>Zwei Modi: „Schritt für Schritt“ zum Erklären und „Selbst ausprobieren“ mit Reglern</li><li>Kräfte, Felder und Teilchen als Pfeile, Zeitlupe, Messwerttabelle, Vollbild für den Beamer</li><li>Aufträge „Beobachten und erklären“ mit aufklappbarer Lösung</li><li>Eine einzige HTML-Datei – als Link oder QR-Code an die Klasse</li></ul>
+<div class="knoepfe"><button class="knopf haupt" type="button" data-kopiere="p-simulationen">Prompt kopieren</button><a class="knopf" href="dateien/prompts/prompt-simulationen.md" download>Prompt als Datei</a><a class="knopf" href="dateien/skills/simulation-erstellen.zip" download>Skill (ZIP)</a></div>
+<div class="extra"><a class="mini" href="../p10/sim-2-4-wirbelstroeme.html">Vorbild: Wirbelstrombremse</a><a class="mini" href="../schwerkraft/">Vorbild: Schwerkraft-Labor</a><a class="mini" href="../p10/sim-2-5-generator.html">Vorbild: Generator</a></div>
+<details class="anleitung"><summary>So bindest du es in deine KI ein</summary><h4>Weg 1 – mit dem Prompt (Claude baut dir deinen eigenen Skill)</h4><ol><li>Neuen Chat in Claude öffnen.</li><li>Prompt einfügen und oben Thema, Klasse und Lernziel ergänzen.</li><li>Auf <b>„Prompt kopieren“</b> tippen, im Chat einfügen, abschicken und die Fragen beantworten.</li><li>Am Ende gibt dir Claude den fertigen Skill zum Speichern (oder als ZIP zum Hochladen wie in Weg 2).</li></ol><h4>Weg 2 – den fertigen Skill hochladen und anpassen</h4><ol><li>Datei <b>simulation-erstellen.zip</b> herunterladen (nicht entpacken).</li><li>In Claude: <b>Einstellungen → Funktionen</b> – „Code-Ausführung und Dateierstellung“ (neu: „Dateien erstellen und bearbeiten“) einschalten.</li><li><b>Anpassen → Fähigkeiten</b> öffnen, auf <b>+</b> tippen, dann <b>„Fähigkeit erstellen“ → „Fähigkeit hochladen“</b> und die ZIP-Datei wählen.</li><li>In einem neuen Chat loslegen: „Mach mir eine Simulation zu …“</li></ol><p class="tipp">💡 Erst vermuten lassen, dann simulieren, dann im Heft erklären.</p></details>
+</div></article>
+<textarea hidden readonly id="p-simulationen">Erstelle mir eine **interaktive Simulation** zum Thema **[Thema, z. B. Wirbelströme / Auftrieb / Reihen- und Parallelschaltung]** für **[Klasse, Zweig]** an einer bayerischen Realschule. Danach sollen die Schüler erklären können: **[ein bis zwei Sätze]**.
+
+**Vorbilder** – sieh sie dir an und übernimm Stil, Aufbau und Bedienung:
+- Wirbelströme / Wirbelstrombremse: https://rs-goess.github.io/p10/sim-2-4-wirbelstroeme.html
+- Schwerkraft-Labor: https://rs-goess.github.io/schwerkraft/
+
+**Anforderungen**
+- **Eine einzige HTML-Datei** (CSS und JavaScript darin), läuft im Browser auf Handy, Tablet und am Beamer; kein Tracking, keine Anmeldung.
+- Zwei Modi: **„Schritt für Schritt“** (4–8 Schritte mit kurzer Erklärung, am Ende die Erklärung wie im Hefteintrag als nummerierte Abfolge) und **„Selbst ausprobieren“** (höchstens 3–4 Regler/Schalter, Werte als kleine Chips, Pfeile für Kräfte/Bewegung, Legende).
+- Optional **Messwerttabelle**, die sich beim Ausprobieren füllt.
+- **„Beobachten und erklären“:** 3–5 Aufträge mit aufklappbarer Lösung, einer mit Alltagsbezug.
+- Physik korrekt und mit Python nachgerechnet; Zeitlupe/Standbild und Vereinfachungen ausdrücklich nennen. Dezimalkomma, Einheiten, Formelzeichen wie im Unterricht.
+- Mobil zuerst (Knöpfe ≥ 44 px, Ziehen mit Finger), Vollbild-Knopf, Dunkelmodus, Tastatur am PC.
+- Teste die Seite (Desktop und Handy) und zeig sie mir als Artifact/Seite, sonst als HTML-Datei.
+
+Stell mir vorher höchstens 3 kurze Rückfragen und zeig ein kurzes Drehbuch (Schritte + Regler), bevor du baust.
+</textarea>
+<article class="werkzeug" id="lernspiele">
+<header class="wk-kopf f-gelb"><span class="bild"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="24" height="14" rx="7"/><path d="M10 15v4M8 17h4"/><circle cx="21" cy="15.5" r="1.3" fill="currentColor"/><circle cx="24" cy="18.5" r="1.3" fill="currentColor"/></svg></span><div><h2>Lernspiele und interaktive Übungen</h2><p>Kurze Übungsspiele mit Sternen, Tipps und gezieltem Feedback – ohne Anmeldung, auf jedem Handy.</p></div></header>
+<div class="wk-inhalt">
+<img class="vorschau" src="bilder/vorschau-lernspiel.webp" alt="Startseite des Spiels Kürz-Meister" loading="lazy">
+<h3>Was es dir bringt</h3><ul class="nutzen"><li>Quiz, Eingabe-Trainer, Zuordnen oder Rechenweg Schritt für Schritt</li><li>Aufgaben per Zufall mit Regeln – immer neue, „schöne“ Zahlen</li><li>Feedback benennt den typischen Fehler, Tipp zeigt den nächsten Schritt</li><li>Fortschritt bleibt auf dem Gerät, keine Namen, kein Konto</li></ul>
+<div class="knoepfe"><button class="knopf haupt" type="button" data-kopiere="p-lernspiele">Prompt kopieren</button><a class="knopf" href="dateien/prompts/prompt-lernspiele.md" download>Prompt als Datei</a><a class="knopf" href="dateien/skills/lernspiel-erstellen.zip" download>Skill (ZIP)</a></div>
+<div class="extra"><a class="mini" href="../m6/kuerz-meister.html">Vorbild: Kürz-Meister</a><a class="mini" href="../umstellen/">Vorbild: Formel-Umsteller</a><a class="mini" href="../groessen/">Vorbild: Größen-Runner</a></div>
+<details class="anleitung"><summary>So bindest du es in deine KI ein</summary><h4>Weg 1 – mit dem Prompt (Claude baut dir deinen eigenen Skill)</h4><ol><li>Neuen Chat in Claude öffnen.</li><li>Prompt einfügen und die eckigen Klammern ergänzen (Klasse, Fertigkeit, Spielform).</li><li>Auf <b>„Prompt kopieren“</b> tippen, im Chat einfügen, abschicken und die Fragen beantworten.</li><li>Am Ende gibt dir Claude den fertigen Skill zum Speichern (oder als ZIP zum Hochladen wie in Weg 2).</li></ol><h4>Weg 2 – den fertigen Skill hochladen und anpassen</h4><ol><li>Datei <b>lernspiel-erstellen.zip</b> herunterladen (nicht entpacken).</li><li>In Claude: <b>Einstellungen → Funktionen</b> – „Code-Ausführung und Dateierstellung“ (neu: „Dateien erstellen und bearbeiten“) einschalten.</li><li><b>Anpassen → Fähigkeiten</b> öffnen, auf <b>+</b> tippen, dann <b>„Fähigkeit erstellen“ → „Fähigkeit hochladen“</b> und die ZIP-Datei wählen.</li><li>In einem neuen Chat loslegen: „Mach mir ein Lernspiel zu …“</li></ol><p class="tipp">💡 Ein Spiel übt eine Sache gut – lieber zwei kleine Spiele als ein großes.</p></details>
+</div></article>
+<textarea hidden readonly id="p-lernspiele">Erstelle mir ein **Lernspiel** für **[Klasse, Zweig, Fach]** an einer bayerischen Realschule, das genau eine Fertigkeit übt: **[z. B. Brüche vollständig kürzen / Formel U = R · I nach I umstellen / Fachbegriffe zuordnen]**. Spielform: **[Quiz / Eingabe-Trainer / Zuordnen / Rechenweg Schritt für Schritt / Zeit-Challenge]**.
+
+**Vorbilder** – sieh sie dir an und übernimm Bedienung und Ton:
+- Kürz-Meister: https://rs-goess.github.io/m6/kuerz-meister.html
+- Formel-Umsteller: https://rs-goess.github.io/umstellen/
+- Größen-Runner: https://rs-goess.github.io/groessen/
+
+**Anforderungen**
+- **Eine einzige HTML-Datei**, mobil zuerst (große Knöpfe, Ziffern-Tastatur bei Zahleneingabe, Enter bestätigt), Dunkelmodus, keine Anmeldung, kein Tracking, keine Namen.
+- 3 Level von leicht bis knifflig, 8–12 Aufgaben pro Runde, Aufgaben möglichst **per Zufall mit Regeln erzeugt** (schöne Zahlen), jede Lösung nachgerechnet; Gleichwertiges wird akzeptiert.
+- **Belohnen statt bestrafen:** Sterne, Serien-Bonus, freundliches Feedback. Bei Fehlern ein **gezielter Hinweis zum typischen Fehler** und „Nochmal“; **Tipp-Knopf** zeigt den nächsten Schritt, nicht die Lösung.
+- Ablenker bei Auswahlfragen aus typischen Schülerfehlern, immer mindestens 3 Möglichkeiten.
+- Ergebnis-Bildschirm mit Sternen und häufigstem Fehler; Fortschritt lokal auf dem Gerät speichern.
+- Teste eine ganze Runde (richtig und mit Fehlern) auf Handy- und Desktopbreite und zeig mir das Spiel als Artifact/Seite, sonst als HTML-Datei.
+
+Stell mir vorher höchstens 3 kurze Rückfragen.
+</textarea>
+</div>
+<div class="abschnitt"><h2>Alles auf einmal</h2></div>
+<div class="box">Alle Skills in einer Datei: <a class="mini" href="dateien/skills/alle-skills.zip" download>alle-skills.zip</a> – zum Entpacken; hochgeladen wird jeder Skill-Ordner einzeln als eigene ZIP. Die Skills sind aus meinen eigenen Werkzeugen entstanden und ohne persönliche Daten weitergegeben; prüfe Ergebnisse wie immer selbst, bevor du sie im Unterricht einsetzt.</div>
+</div>
+<script>
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-kopiere]'); if (!b) return;
+  const text = document.getElementById(b.dataset.kopiere).value;
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (err) {
+    const t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0';
+    document.body.appendChild(t); t.select(); try { ok = document.execCommand('copy'); } catch (e2) {} t.remove(); }
+  const alt = b.textContent; b.textContent = ok ? 'Kopiert ✓ – jetzt im Chat einfügen' : 'Bitte „Prompt als Datei“ nutzen';
+  b.classList.toggle('ok', ok); setTimeout(() => { b.textContent = alt; b.classList.remove('ok'); }, 2600);
+});
+</script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>
