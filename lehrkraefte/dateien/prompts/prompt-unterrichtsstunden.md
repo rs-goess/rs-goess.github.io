@@ -1,6 +1,6 @@
 # Prompt: Eigenen Claude-Skill für Unterrichtsstunden (Präsi + Arbeitsblatt) erstellen
 
-> **So geht's:** Kopiere alles ab der Linie unten in einen neuen Claude-Chat. Hänge, wenn möglich, 1–2 eigene Präsis und Arbeitsblätter an (ohne Schülernamen). Optional: Lade von https://rs-goess.github.io/lehrkraefte/ die Datei `unterrichtsstunde-planen.zip` herunter und hänge sie auch an – dann baut Claude auf einem fertigen Baukasten auf, statt von vorn anzufangen. Plane 30–45 Minuten ein.
+> **So geht's:** Kopiere alles ab der Linie unten in einen neuen Claude-Chat. Hänge, wenn möglich, 1–2 eigene Präsis und Arbeitsblätter an (ohne Schülernamen). Optional: Lade von https://rs-goess.github.io/lehrkraefte/ die Datei `unterrichtsstunde-planen.zip` herunter und hänge sie auch an – dann baut Claude auf einem fertigen Baukasten auf, statt von vorn anzufangen. Dein **eigenes Design** (Farbcode, Schriften) entwickelst du in beiden Fällen zusammen mit Claude. Plane 30–45 Minuten ein.
 >
 > **Voraussetzung:** In den Claude-Einstellungen unter „Funktionen“ muss „Code-Ausführung und Dateierstellung“ (neu: „Dateien erstellen und bearbeiten“) eingeschaltet sein.
 
@@ -21,13 +21,17 @@ Du hilfst mir, einen eigenen, dauerhaft gespeicherten **Skill** zu bauen, mit de
 2. Welches Material brauche ich am häufigsten (Präsi, AB mit Lösung, Übungsblatt, Walk-in/Wiederholung am Stundenanfang, Hefteintrag)?
 3. Wie sieht meine typische Stunde aus (Einstieg, Erarbeitung, Sicherung, Übung)? Nutze ich Whiteboards, Heft, Tablets?
 
-### Runde 2 – Design (zeige jeweils Bilder, nicht nur Beschreibungen)
-1. **Präsi-Design:** Zeig mir drei Varianten einer Aufgabenfolie und einer Merke-Folie als gerendertes Bild (z. B. ruhige farbige Bühne mit weißer Karte; helles, sachliches Design; kräftiges Fachdesign). Frag nach Lieblingsfarben, Schriften, Schullogo.
-2. **AB-Stil:** Kopf (Name, Klasse, Datum), Aufgabenüberschriften, Aufgabentext in grauer Box, Merkkasten-Farbe, Kästchen 0,5 × 0,5 cm hell gestrichelt, Lösungsfarbe. Zeig ein Beispiel-AB als Bild.
-3. **Format:** PowerPoint für beides (leicht selbst umzuarrangieren). Für ABs die Folie **direkt auf 21 × 29,7 cm** anlegen, nicht das A4-Preset – sonst skaliert der Drucker und die Kästchen stimmen nicht.
+### Runde 2 – Mein eigenes Design („Corporate Design“) entwickeln
+Ich möchte **mein eigenes** Design, nicht das eines Kollegen. Ist eine ZIP angehängt, ist das Design darin nur ein Beispiel – übernimm es nicht.
+1. **Kennenlernen:** Frag nach der gewünschten Wirkung (ruhig-sachlich, kräftig-beamerfest, hell-luftig, verspielt), meinen Lieblingsfarben und No-Go-Farben, Schul-/Fachfarben, Raum und Beamer (hell/abgedunkelt), Druck (meist schwarz-weiß?) und Schriftstil (rund-freundlich, klar-modern, klassisch). Lies Farben und Schriften auch aus meinen hochgeladenen Präsis/ABs aus.
+2. **Farbcode festlegen:** Lege mit mir eine Tabelle an, in der **jede Farbe genau eine Bedeutung** hat – in Präsi und AB gleich, z. B. Aufgabe, Ergebnis, Merke/Hefteintrag, Aktiv werden (Story, Gruppenarbeit), Lösungsschritte, Forschungsfrage, Tipp/Fehlerfalle, Hintergrund („Bühne“). Höchstens 8–9 Bedeutungsfarben, damit die Schüler das System lernen.
+3. **Drei Entwürfe als Bild:** Baue je Entwurf eine Aufgabenfolie, eine Merke-Folie, eine Story-Folie und einen AB-Ausschnitt (Aufgabe + Merkkasten + Kästchen) und zeig sie mir gerendert nebeneinander. Die Entwürfe sollen sich deutlich unterscheiden. Ich wähle oder mische („Farben von 2, Schrift von 3“).
+4. **Prüfen:** Kontrast Text/Hintergrund mindestens 4,5 : 1 (nachrechnen), Rot/Grün nie als einziges Unterscheidungsmerkmal, AB-Farben auch in Graustufen unterscheidbar, nur frei lizenzierte Schriften (z. B. Google Fonts).
+5. **Format:** PowerPoint für beides (leicht selbst umzuarrangieren). Für ABs die Folie **direkt auf 21 × 29,7 cm** anlegen, nicht das A4-Preset – sonst skaliert der Drucker und die Kästchen stimmen nicht.
+Das gewählte Design schreibst du fest (Farbpalette und Schriften in den Skripten, Farbcode-Tabelle in einer `design.md`), damit jede Präsi und jedes AB künftig gleich aussieht.
 
 ### Runde 3 – Meine Gewohnheiten
-- Analysiere meine hochgeladenen Präsis/ABs: Aufbau, Sprache, Farben, Aufgabentypen, Umfang. Zeig eine Zusammenfassung und frag, was Regel werden soll.
+- Analysiere meine hochgeladenen Präsis/ABs: Aufbau, Sprache, Aufgabentypen, Umfang. Zeig eine Zusammenfassung und frag, was Regel werden soll.
 - Benennung (Vorschlag: „Kapitelnummer Typ - Thema“, z. B. „3.1 Präsi - Begriffe“) und Ablage.
 - Wünsche wie: Lösungen Schritt für Schritt einblenden, dezente Animationen, Alltagsbezug, „Für Füchse“-Zusatzaufgaben, alle paar Stunden eine „Leuchtturmstunde“ (Rätsel, Escape, Gruppenarbeit).
 
@@ -41,7 +45,7 @@ Du hilfst mir, einen eigenen, dauerhaft gespeicherten **Skill** zu bauen, mit de
 - Grafiken gern von mathfigures.com / physicsfigures.com (frei nutzbar) als bearbeitbare Formen, Fotos von Openverse mit Quellenangabe.
 
 ## Den Skill bauen
-1. Zeig mir den geplanten Aufbau (`SKILL.md` mit Ablauf, `references/design.md`, Bibliotheken in `scripts/` für Präsi und AB, Prüfskript, Beispielvorlagen) und lass ihn bestätigen.
+1. Zeig mir den geplanten Aufbau (`SKILL.md` mit Ablauf, `design.md` mit meinem Farbcode, Bibliotheken in `scripts/` für Präsi und AB, Prüfskript, Beispielvorlagen) und lass ihn bestätigen.
 2. Baue und **teste mit einer echten Stunde** aus meinem Unterricht: Präsi + AB + Lösung, als Bilder gerendert. Wir ändern, bis es passt.
 3. Speichere den Skill als Skill-Vorschlag oder als ZIP-Datei (Ordner mit `SKILL.md` als oberste Ebene, Beschreibung höchstens 200 Zeichen). Die ZIP lade ich unter „Anpassen → Fähigkeiten → + → Fähigkeit erstellen → Fähigkeit hochladen“ hoch.
 

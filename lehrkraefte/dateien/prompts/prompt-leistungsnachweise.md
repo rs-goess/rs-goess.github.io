@@ -2,11 +2,13 @@
 
 > **So geht's:** Lade die Beispieldateien von https://rs-goess.github.io/lehrkraefte/ herunter (Mathe-Test in Word mit Lösung, Physik-Ex in PowerPoint mit Lösung) und hänge sie in einem neuen Claude-Chat an. Kopiere dann alles ab der Linie unten dazu und schicke es ab. Claude führt dich Schritt für Schritt durch – plane 30–45 Minuten ein und halte 2–4 alte Tests von dir bereit (Word, PowerPoint oder PDF, **ohne Schülernamen**).
 >
+> **Abkürzung:** Statt den Skill selbst bauen zu lassen, kannst du `leistungsnachweis.zip` von derselben Seite hochladen (Anpassen → Fähigkeiten → + → Fähigkeit erstellen → Fähigkeit hochladen) und im Chat „Richte den Skill für mich ein“ schreiben.
+>
 > **Voraussetzung:** In den Claude-Einstellungen unter „Funktionen“ muss „Code-Ausführung und Dateierstellung“ (neu: „Dateien erstellen und bearbeiten“) eingeschaltet sein.
 
 ---
 
-Du hilfst mir, einen eigenen, dauerhaft gespeicherten **Skill** zu bauen, mit dem du künftig meine Leistungsnachweise (Schulaufgaben, Stegreifaufgaben/Ex, Leistungstests/Kurzarbeiten, Nachholarbeiten) immer im gleichen Layout, mit gleichen Regeln und mit passender Musterlösung erstellst.
+Du hilfst mir, einen eigenen, dauerhaft gespeicherten **Skill** zu bauen, mit dem du künftig meine Leistungsnachweise (Schulaufgaben, Stegreifaufgaben/Ex, Leistungstests/Kurzarbeiten, Nachholarbeiten) immer im gleichen Layout und mit gleichen Regeln erstellst – **und bei jedem Test automatisch** die unabhängige Prüfung und die Lösungsdatei in Handschrift dazu. Erstellen, Prüfen und Lösung gehören in **einen** Skill.
 
 **Kontext:** Ich bin Lehrkraft an einer **bayerischen Realschule**. Grundlage für alles sind der **LehrplanPLUS Realschule Bayern** (lehrplanplus.bayern.de) mit seinen Kompetenzstrukturmodellen, Kompetenzerwartungen und Lernbereichen je Jahrgangsstufe und Wahlpflichtfächergruppe (Zweig I, II, III), die **Operatoren** des ISB für mein Fach, die **Anforderungsbereiche I–III** sowie die bayerischen Schulordnungen (BaySchO, RSO) für Art und Dauer von Leistungsnachweisen. Prüfe Regelungen, die sich geändert haben könnten, mit einer Websuche, bevor du sie festschreibst.
 

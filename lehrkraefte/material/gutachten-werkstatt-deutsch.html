@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Gutachten-Werkstatt Deutsch</title>
+<style>
+:root{
+  --bg:#f5f6f8; --surface:#fff; --surface-2:#f2f4f7; --surface-3:#e9ecf1;
+  --ink:#15181e; --ink-2:#3b414d; --muted:#6b7280; --line:#e5e7eb; --line-2:#d5d9e0;
+  --acc:#4f5bd5; --acc-ink:#fff; --acc-soft:#eef0fd; --acc-line:#c9cdf6;
+  --warn:#a15c07; --bad:#c0262d; --ok:#17855a;
+  --g1:#17855a; --g2:#5a962a; --g3:#b38600; --g4:#d0680f; --g5:#d33f2a; --g6:#a3213c;
+  --shadow:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.06);
+  --shadow-lg:0 12px 40px rgba(16,24,40,.18);
+  --r:14px; --r-sm:10px;
+  --font:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --hdr:60px; --bnav:0px;
+}
+html[data-theme=dark]{
+  --bg:#0e1014; --surface:#161920; --surface-2:#1c2028; --surface-3:#252a34;
+  --ink:#e9ebef; --ink-2:#c3c8d1; --muted:#949bab; --line:#252a33; --line-2:#333a46;
+  --acc:#8f98ff; --acc-ink:#0e1014; --acc-soft:rgba(143,152,255,.13); --acc-line:rgba(143,152,255,.35);
+  --warn:#f0b056; --bad:#ff7a7a; --ok:#4cc38a;
+  --g1:#4cc38a; --g2:#98c95c; --g3:#e5bb3d; --g4:#f39a52; --g5:#f6735d; --g6:#f2708a;
+  --shadow:0 1px 2px rgba(0,0,0,.3); --shadow-lg:0 16px 50px rgba(0,0,0,.55);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--font);color:var(--ink);background:var(--bg);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;transition:background .2s,color .2s}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--acc)}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+button{cursor:pointer;border:1px solid var(--line-2);background:var(--surface);border-radius:var(--r-sm);padding:7px 13px;display:inline-flex;align-items:center;gap:7px;transition:background .15s,border-color .15s,color .15s;line-height:1.3}
+button:hover{background:var(--surface-2)}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:600}
+button.pri:hover{filter:brightness(1.07)}
+button.ghost{border-color:transparent;background:transparent;color:var(--acc)}
+button.ghost:hover{background:var(--acc-soft)}
+button.small{padding:4px 10px;font-size:12.5px;border-radius:8px}
+button.icon{padding:7px;border-color:transparent;background:transparent;color:var(--ink-2)}
+button.icon:hover{background:var(--surface-2)}
+button.danger{color:var(--bad)}
+button:disabled{opacity:.4;cursor:default}
+input[type=text],input[type=number],input[type=date],select,textarea{border:1px solid var(--line-2);border-radius:var(--r-sm);padding:7px 10px;background:var(--surface);min-width:0}
+select{padding-right:28px}
+input:focus,select:focus,textarea:focus{outline:3px solid var(--acc-soft);border-color:var(--acc)}
+textarea{width:100%;resize:vertical}
+input[type=checkbox]{accent-color:var(--acc);width:16px;height:16px}
+label{color:var(--muted);font-size:12.5px}
+h1,h2,h3,h4{margin:0;font-weight:650;letter-spacing:-.015em}
+h2{font-size:21px} h3{font-size:16px} h4{font-size:14px}
+
+/* Kopf */
+header.top{display:flex;align-items:center;gap:14px;padding:0 18px;height:var(--hdr);position:sticky;top:0;z-index:30;
+  background:color-mix(in srgb,var(--surface) 86%,transparent);backdrop-filter:saturate(1.6) blur(12px);-webkit-backdrop-filter:saturate(1.6) blur(12px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15.5px;white-space:nowrap;letter-spacing:-.01em}
+.logo{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--acc),color-mix(in srgb,var(--acc) 55%,#c04cd8));color:#fff;display:grid;place-items:center}
+.logo svg.i{width:17px;height:17px;stroke:#fff}
+.brand small{display:block;font-weight:500;font-size:11.5px;color:var(--muted);letter-spacing:0}
+nav.tabs{display:flex;gap:2px;background:var(--surface-2);padding:3px;border-radius:12px;margin-left:12px}
+nav.tabs button{border:0;background:transparent;padding:6px 13px;color:var(--muted);border-radius:9px;font-weight:550}
+nav.tabs button:hover{color:var(--ink)}
+nav.tabs button.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.hdr-r{margin-left:auto;display:flex;align-items:center;gap:6px}
+.saved{font-size:12px;color:var(--muted);white-space:nowrap;display:flex;align-items:center;gap:6px}
+.saved::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok)}
+.saved.warn{color:var(--bad);font-weight:600}.saved.warn::before{background:var(--bad)}
+#menuBtn{display:none}
+
+/* Layout */
+.app{display:grid;grid-template-columns:284px minmax(0,1fr);min-height:calc(100vh - var(--hdr))}
+aside.side{background:var(--surface);border-right:1px solid var(--line);padding:16px 14px;display:flex;flex-direction:column;gap:14px;position:sticky;top:var(--hdr);height:calc(100vh - var(--hdr));overflow:auto}
+main{padding:22px 26px 80px;min-width:0}
+.scrim{display:none}
+.sidehead{display:flex;align-items:center;justify-content:space-between;padding:0 4px}
+.sidehead h4{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:650}
+.sa-card{background:var(--surface-2);border-radius:var(--r);padding:10px;display:flex;flex-direction:column;gap:8px}
+.sa-card select{width:100%;font-weight:600;background:var(--surface)}
+.sa-meta{font-size:12.5px;color:var(--muted);padding:0 2px}
+.stlist{display:flex;flex-direction:column;gap:1px}
+.stitem{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:10px;cursor:pointer}
+.stitem:hover{background:var(--surface-2)}
+.stitem.on{background:var(--acc-soft)}
+.stitem .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stitem.on .nm{font-weight:600}
+.prog{width:38px;height:4px;border-radius:3px;background:var(--surface-3);overflow:hidden;flex:none}
+.prog i{display:block;height:100%;background:var(--acc);border-radius:3px}
+.badge{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:8px;font-weight:700;font-size:13px;padding:0 6px;flex:none;font-variant-numeric:tabular-nums}
+.badge.empty{background:var(--surface-3);color:var(--muted);font-weight:500}
+.g1,.g2,.g3,.g4,.g5,.g6{--gc:var(--g1)}
+.g2{--gc:var(--g2)}.g3{--gc:var(--g3)}.g4{--gc:var(--g4)}.g5{--gc:var(--g5)}.g6{--gc:var(--g6)}
+.badge.g1,.badge.g2,.badge.g3,.badge.g4,.badge.g5,.badge.g6{background:color-mix(in srgb,var(--gc) 15%,transparent);color:var(--gc)}
+.side-foot{margin-top:auto;font-size:12px;color:var(--muted);padding:0 4px}
+
+/* Bausteine */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--shadow)}
+.muted{color:var(--muted)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{display:flex;flex-direction:column;gap:5px}
+.hint{font-size:12.5px;color:var(--muted)}
+.msg{border-radius:10px;padding:9px 11px;font-size:13px;line-height:1.45;margin-top:8px}
+.msg.info{background:var(--acc-soft);color:var(--ink-2)}
+.msg.warn{background:color-mix(in srgb,var(--warn) 13%,transparent);color:var(--warn)}
+.msg.bad{background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad)}
+.pagehead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.pagehead .sub{color:var(--muted);font-size:13px;margin-top:2px}
+
+/* Korrektur */
+.korr{display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:22px;align-items:start}
+.bereich{margin-bottom:26px}
+.bh{display:flex;align-items:baseline;gap:10px;margin:0 2px 10px}
+.bh .bw{font-size:12px;color:var(--muted);background:var(--surface-2);border-radius:6px;padding:1px 7px}
+.bh .bavg{margin-left:auto;font-weight:650;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.crit{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px;overflow:hidden;box-shadow:var(--shadow);transition:border-color .15s}
+.crit.off{opacity:.5}
+.ch{display:flex;align-items:center;gap:11px;padding:11px 14px;cursor:pointer;user-select:none}
+.ch .ct{flex:1;min-width:0}
+.ch .cn{font-weight:600;display:block}
+.ch .cd{font-size:12.5px;color:var(--muted);display:block}
+.chip{font-size:11px;font-weight:600;border-radius:6px;padding:1px 7px;background:var(--acc-soft);color:var(--acc);white-space:nowrap}
+.opts{border-top:1px solid var(--line);padding:4px}
+.opt{display:flex;gap:11px;padding:8px 10px;cursor:pointer;align-items:flex-start;border-radius:10px}
+.opt:hover{background:var(--surface-2)}
+.opt .badge{margin-top:1px}
+.opt .ot{flex:1;color:var(--ink-2)}
+.opt.on{background:var(--acc-soft);cursor:default}
+.opt.on .ot{color:var(--ink)}
+.opt.on textarea{min-height:60px;font-size:14px;line-height:1.5;background:var(--surface)}
+.mod{font-size:11px;color:var(--acc);margin-left:6px;white-space:nowrap}
+.edb{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:12px}
+.tag{background:var(--surface);border:1px solid var(--acc-line);color:var(--acc);border-radius:6px;padding:1px 7px;font-size:11.5px}
+
+/* Fehlerschlüssel */
+.fq{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:8px;box-shadow:var(--shadow)}
+.fq-in{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.fq-in input{width:100%;font-size:16px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums}
+.fq-res{display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+.fq-res .big{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.scale{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;margin-top:10px}
+.scale div{text-align:center;font-size:11.5px;padding:5px 2px;border-radius:7px;background:var(--surface-2);color:var(--muted);font-variant-numeric:tabular-nums}
+.scale div b{display:block;font-size:13px;color:var(--ink-2)}
+.scale div.on{background:color-mix(in srgb,var(--gc) 18%,transparent);color:var(--gc);outline:1.5px solid var(--gc)}
+.scale div.on b{color:var(--gc)}
+
+.panel{position:sticky;top:calc(var(--hdr) + 18px);display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - var(--hdr) - 30px);overflow:auto;padding:0 2px 8px}
+.sthead{display:flex;gap:6px;align-items:center}
+.sthead input{flex:1;font-weight:650;font-size:16px;border-color:transparent;background:var(--surface-2)}
+.sthead select{width:auto;flex:none}
+.notebox{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.notebox>div{background:var(--surface-2);border-radius:10px;padding:8px 4px}
+.notebox .k{font-size:11.5px;color:var(--muted)}
+.notebox .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.bigline{display:flex;align-items:center;gap:14px;margin-top:12px}
+.bigline .calc{font-size:12px;color:var(--muted)}
+.notepick{display:flex;gap:5px;flex-wrap:wrap}
+.notepick button{width:38px;height:38px;padding:0;justify-content:center;font-weight:700;border-radius:10px;border:1px solid var(--line-2);background:var(--surface)}
+.notepick button.on{background:var(--gc);border-color:var(--gc);color:#fff}
+html[data-theme=dark] .notepick button.on{color:#0e1014}
+details.vm summary{cursor:pointer;font-weight:600;list-style:none;display:flex;align-items:center;gap:8px}
+details.vm summary::-webkit-details-marker{display:none}
+details.vm summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .15s}
+details.vm[open] summary::after{transform:rotate(-135deg)}
+.flags{display:flex;flex-direction:column;gap:9px;margin-top:10px}
+.flags label{color:var(--ink);font-size:13.5px;display:flex;gap:8px;align-items:center}
+.preview{font-size:14px;line-height:1.6;color:var(--ink-2)}
+.preview p{margin:0 0 10px}
+.preview textarea{min-height:340px;font-size:14px;line-height:1.55}
+.mbar{display:none}
+
+/* Tabellen, Statistik */
+.tscroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);font-size:13.5px;white-space:nowrap}
+th{font-size:11.5px;color:var(--muted);font-weight:650;text-transform:uppercase;letter-spacing:.05em}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+.spiegel{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;align-items:end;height:190px;padding:12px 4px 0}
+.sp{display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;justify-content:flex-end}
+.sp .bar{width:72%;border-radius:8px 8px 3px 3px;min-height:3px;background:var(--gc)}
+.sp .cnt{font-weight:700}
+.sp .lbl{font-size:12px;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.kpi .v{font-size:26px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpi .k{font-size:12px;color:var(--muted)}
+.hbar{display:grid;grid-template-columns:minmax(120px,210px) 1fr 40px;gap:10px;align-items:center;padding:5px 0}
+.hbar .track{background:var(--surface-2);border-radius:6px;height:10px;overflow:hidden}
+.hbar .fill{height:100%;border-radius:6px;background:var(--gc)}
+.hbar .lab{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Vorlagen */
+.tcrit{border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px;background:var(--surface);box-shadow:var(--shadow)}
+.tcrit .th{display:flex;gap:8px;align-items:center;padding:8px 12px;flex-wrap:wrap}
+.tcrit .th .cn{font-weight:600;flex:1;min-width:180px}
+.tcrit .tb{border-top:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:8px}
+.tl{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:start}
+.tl textarea{min-height:46px;font-size:13.5px}
+.keytbl td,.keytbl th{white-space:nowrap;padding:6px}
+.keytbl input{width:58px;text-align:center}
+
+dialog{border:0;border-radius:18px;padding:0;box-shadow:var(--shadow-lg);width:min(620px,94vw);background:var(--surface);color:var(--ink)}
+dialog::backdrop{background:rgba(10,12,18,.45);backdrop-filter:blur(2px)}
+.dlg{padding:22px;display:flex;flex-direction:column;gap:14px}
+.dlg .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:4px;flex-wrap:wrap}
+.empty-state{max-width:620px;margin:48px auto;text-align:center;padding:34px}
+.empty-state h2{font-size:24px;margin-bottom:10px}
+.empty-state p{color:var(--muted)}
+
+nav.bnav{display:none}
+#print{display:none}
+
+/* Tablet */
+@media (max-width:1180px){
+  .korr{display:flex;flex-direction:column;gap:12px}
+  .panel{display:contents}
+  #crits{order:2;width:100%}
+  #panel>.stcard{order:1}
+  #panel>#notecard{order:3}
+  #panel>.vmcard{order:4}
+  #panel>.tippcard{order:5}
+  #panel>#gacard{order:6}
+  #panel>.card{width:100%}
+}
+/* Handy */
+@media (max-width:820px){
+  :root{--hdr:56px;--bnav:62px}
+  body{font-size:15px}
+  header.top{padding:0 10px;gap:8px}
+  #menuBtn{display:inline-flex}
+  nav.tabs,.saved,.brand small{display:none}
+  .brand{font-size:15px}
+  .app{display:block}
+  aside.side{position:fixed;left:0;top:0;bottom:0;height:100dvh;width:min(86vw,330px);z-index:50;transform:translateX(-102%);transition:transform .22s ease;box-shadow:var(--shadow-lg);padding-top:calc(16px + env(safe-area-inset-top))}
+  body.drawer aside.side{transform:none}
+  .scrim{display:block;position:fixed;inset:0;background:rgba(10,12,18,.45);z-index:45;opacity:0;pointer-events:none;transition:opacity .2s}
+  body.drawer .scrim{opacity:1;pointer-events:auto}
+  main{padding:14px 12px calc(var(--bnav) + 86px + env(safe-area-inset-bottom))}
+  nav.bnav{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:35;height:calc(var(--bnav) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);
+    background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line)}
+  nav.bnav button{border:0;background:none;flex-direction:column;gap:3px;justify-content:center;font-size:11px;color:var(--muted);border-radius:0;padding:4px}
+  nav.bnav button.on{color:var(--acc);font-weight:650}
+  nav.bnav svg.i{width:22px;height:22px}
+  body[data-tab=korr].has-st .mbar{display:flex}
+  .mbar{position:fixed;left:10px;right:10px;bottom:calc(var(--bnav) + 8px + env(safe-area-inset-bottom));z-index:34;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:14px;
+    background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-lg)}
+  .mbar .mt{flex:1;min-width:0;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mbar .mt b{color:var(--ink);font-size:14px}
+  .grid2,.kpis{grid-template-columns:1fr 1fr}
+  .grid2{grid-template-columns:1fr}
+  .opt{padding:10px 8px;min-height:44px}
+  .ch{padding:12px}
+  .notepick button{width:44px;height:44px}
+  .hbar{grid-template-columns:110px 1fr 34px}
+  .pagehead h2{font-size:19px}
+  dialog{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:18px 18px 0 0;max-height:92dvh}
+  .dlg{padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+  input[type=text],input[type=number],input[type=date],select,textarea{font-size:16px}
+}
+@media print{
+  @page{size:A4;margin:18mm 18mm 16mm}
+  body{background:#fff!important;color:#000;font-size:11.5pt}
+  header.top,.app,dialog,nav.bnav,.mbar,.scrim{display:none!important}
+  #print{display:block}
+  .pp{page-break-after:always;break-after:page;font-family:Georgia,"Times New Roman",serif;color:#000}
+  .pp:last-child{page-break-after:auto;break-after:auto}
+  .pp .ph{display:flex;justify-content:space-between;border-bottom:1.2pt solid #000;padding-bottom:6pt;margin-bottom:12pt;font-family:var(--font)}
+  .pp .ph .l{font-size:9.5pt;color:#333}
+  .pp h2{font-size:15pt;margin:0 0 2pt;color:#000}
+  .pp .meta{display:grid;grid-template-columns:1fr 1fr;gap:3pt 20pt;font-family:var(--font);font-size:10pt;margin-bottom:14pt}
+  .pp .txt p{margin:0 0 7pt;line-height:1.5;text-align:justify;hyphens:auto}
+  .pp .notebig{display:flex;justify-content:flex-end;margin:14pt 0 6pt}
+  .pp .notebig div{border:1.2pt solid #000;padding:6pt 14pt;font-family:var(--font);font-size:12pt}
+  .pp .teil{font-family:var(--font);font-size:9.5pt;margin-top:10pt}
+  .pp .teil td,.pp .teil th{border-bottom:.5pt solid #999;padding:3pt 5pt;font-size:9.5pt;color:#000;white-space:normal}
+  .pp .sig{display:flex;gap:30pt;margin-top:34pt;font-family:var(--font);font-size:9pt}
+  .pp .sig div{flex:1;border-top:.8pt solid #000;padding-top:3pt}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <button class="icon" id="menuBtn" data-act="drawer" aria-label="Schüler und Schulaufgaben"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <div class="brand"><div class="logo"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></div><div>Gutachten-Werkstatt<small>Deutsch · Realschule Bayern</small></div></div>
+  <nav class="tabs" id="tabs">
+    <button data-act="tab" data-t="korr">Korrektur</button>
+    <button data-act="tab" data-t="stat">Statistik</button>
+    <button data-act="tab" data-t="vorl">Vorlagen</button>
+    <button data-act="tab" data-t="einst">Einstellungen</button>
+  </nav>
+  <div class="hdr-r"><div class="saved" id="saved"></div><button class="icon" data-act="theme" id="themeBtn" title="Darstellung"></button></div>
+</header>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main id="main"></main>
+</div>
+<div class="scrim" data-act="drawer"></div>
+<div class="mbar" id="mbar"></div>
+<nav class="bnav" id="bnav">
+  <button data-act="tab" data-t="korr"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>Korrektur</button>
+  <button data-act="tab" data-t="stat"><svg class="i" viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-6M3 20h18"/></svg>Statistik</button>
+  <button data-act="tab" data-t="vorl"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>Vorlagen</button>
+  <button data-act="tab" data-t="einst"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Einstellungen</button>
+</nav>
+<div id="print"></div>
+
+<dialog id="dlgSA"><div class="dlg" id="dlgSAbody"></div></dialog>
+<dialog id="dlgSt"><div class="dlg" id="dlgStbody"></div></dialog>
+<input type="file" id="importFile" accept=".json,application/json" hidden>
+
+<script>
+"use strict";
+const DATA = {"criteria":{"S_ausdruck_56":{"id":"S_ausdruck_56","b":"S","n":"Wortwahl und Ausdruck","d":"treffende, abwechslungsreiche Wörter, keine Wiederholungen, keine Umgangssprache","x":["Deine Wortwahl ist treffend und erstaunlich abwechslungsreich – du findest für fast alles das passende Wort.","Du wählst deine Wörter meist treffend und abwechslungsreich; nur selten wiederholt sich ein Ausdruck.","Deine Wortwahl ist im Großen und Ganzen passend, manche Wörter (z. B. „sagen“, „gehen“, „machen“) wiederholst du aber. Sammle dir dafür treffendere Ersatzwörter.","Einige treffende Wörter findest du schon, häufig wiederholst du aber dieselben Ausdrücke und verwendest Umgangssprache. Lies deinen Text vor der Abgabe noch einmal und ersetze die markierten Wiederholungen.","Deine Wortwahl ist oft ungenau, umgangssprachlich und eintönig, sodass dein Text kaum lebendig wirkt. Übe mit Wortfeldern (z. B. „sagen“, „gehen“), treffendere Wörter zu finden.","Dein Ausdruck ist durchgehend so ungenau und umgangssprachlich, dass man deinen Text kaum versteht. Wir üben gemeinsam, wie du treffende Wörter findest."],"rs":false,"sz":false},"S_satzbau_56":{"id":"S_satzbau_56","b":"S","n":"Satzbau und Satzanfänge","d":"vollständige Sätze, abwechslungsreiche Satzanfänge, sinnvolle Satzverknüpfungen","x":["Deine Sätze sind vollständig, abwechslungsreich gebaut und geschickt miteinander verbunden.","Du baust deine Sätze fast immer richtig und beginnst sie abwechslungsreich.","Die meisten deiner Sätze sind richtig gebaut, einige beginnen aber gleich (z. B. „Dann …“, „Und dann …“). Probiere öfter andere Satzanfänge wie „Plötzlich“, „Kurz darauf“ oder „Danach“.","Manche Sätze gelingen dir gut, viele beginnen aber gleich oder sind unvollständig bzw. endlos aneinandergereiht. Prüfe beim Überarbeiten, ob jeder Satz für sich verständlich und vollständig ist.","Häufig sind deine Sätze unvollständig, falsch gebaut oder mit „und dann“ verbunden. Lies jeden Satz einzeln und setze nach jedem Gedanken einen Punkt.","Dein Satzbau ist so fehlerhaft, dass man deinem Text kaum folgen kann. Hier brauchst du gezielte Übung – sprich mich gern an."],"rs":false,"sz":false},"S_ausdruck_78":{"id":"S_ausdruck_78","b":"S","n":"Ausdruck und Wortwahl","d":"treffend, abwechslungsreich, der Textsorte angemessen, keine Umgangssprache","x":["Dein Ausdruck ist treffend, vielfältig und passt hervorragend zur Textsorte.","Du formulierst überwiegend treffend und abwechslungsreich; nur vereinzelt wirkt eine Formulierung ungenau.","Dein Ausdruck ist insgesamt angemessen, stellenweise aber ungenau oder wiederholend. Achte stärker auf treffende Verben und Adjektive.","Teilweise formulierst du passend, häufige Wortwiederholungen, ungenaue Formulierungen und Umgangssprache schwächen deinen Text aber. Überarbeite gezielt die mit A und W markierten Stellen.","Dein Ausdruck ist über weite Strecken ungenau, eintönig und umgangssprachlich und passt oft nicht zur Textsorte. Arbeite mit Wortfeldern und lies deinen Text vor der Abgabe kritisch durch.","Dein Ausdruck ist durchgehend so unangemessen und unklar, dass dein Text seinen Zweck nicht erfüllt."],"rs":false,"sz":false},"S_satzbau_78":{"id":"S_satzbau_78","b":"S","n":"Satzbau und Grammatik","d":"abwechslungsreicher Satzbau, logische Satzverknüpfungen, grammatische Richtigkeit","x":["Dein Satzbau ist abwechslungsreich und sicher; Haupt- und Nebensätze verknüpfst du logisch und grammatisch fehlerfrei.","Du baust deine Sätze überwiegend abwechslungsreich und richtig und verknüpfst sie meist logisch.","Dein Satzbau ist überwiegend korrekt, aber noch etwas gleichförmig; vereinzelt machst du grammatische Fehler. Nutze öfter Konjunktionen wie „weil“, „obwohl“ oder „sodass“.","Einfache Sätze baust du meist richtig, oft wirkt dein Satzbau aber eintönig oder umständlich, und grammatische Fehler (z. B. Bezug, Kasus, Zeit) treten öfter auf. Lies kritische Sätze laut, dann fallen dir Brüche leichter auf.","Viele deiner Sätze sind falsch gebaut, unvollständig oder unlogisch verknüpft, was das Verständnis deutlich erschwert. Übe gezielt Satzgefüge mit passenden Konjunktionen.","Satzbau und Grammatik sind bei dir so fehlerhaft, dass dein Text in weiten Teilen unverständlich bleibt."],"rs":false,"sz":false},"S_ausdruck_910":{"id":"S_ausdruck_910","b":"S","n":"Ausdruck und Stil","d":"präzise, variabel, sachlich bzw. textsortengerecht, sicherer Wortschatz","x":["Du formulierst präzise, stilsicher und mit einem differenzierten Wortschatz, der jederzeit zur Schreibaufgabe passt.","Dein Stil ist überwiegend präzise und angemessen; nur selten greifst du zu ungenauen oder wiederholten Formulierungen.","Dein Ausdruck ist im Allgemeinen angemessen, wirkt aber stellenweise ungenau, wiederholend oder zu umgangssprachlich. Achte auf einen durchgängig sachlichen Ton.","Stellenweise formulierst du angemessen, ungenaue Formulierungen, Wiederholungen und Stilbrüche beeinträchtigen aber die Wirkung deines Textes. Formuliere zentrale Aussagen präziser und streiche Füllwörter.","Dein Ausdruck ist über weite Strecken unpräzise, umgangssprachlich oder unangemessen, sodass deine Aussagen oft unklar bleiben. Arbeite an einem sachlichen, genauen Wortschatz.","Dein Ausdruck ist durchgehend so unangemessen und unklar, dass deine Gedanken nicht nachvollziehbar werden."],"rs":false,"sz":false},"S_satzbau_910":{"id":"S_satzbau_910","b":"S","n":"Satzbau und Grammatik","d":"variabler, sicherer Satzbau, logische Verknüpfungen, grammatische Richtigkeit","x":["Du beherrschst einen variablen, sicheren Satzbau und verknüpfst deine Gedanken logisch und grammatisch korrekt.","Dein Satzbau ist überwiegend abwechslungsreich und korrekt; deine Gedanken verknüpfst du meist schlüssig.","Dein Satzbau ist weitgehend korrekt, aber teilweise umständlich oder gleichförmig, und du machst einzelne grammatische Fehler. Achte auf klare Bezüge in längeren Satzgefügen.","Kürzere Sätze gelingen dir meist, häufiger finden sich aber verschachtelte oder unvollständige Sätze sowie grammatische Fehler (z. B. Bezug, Kasus, Tempus). Kürze lange Sätze und prüfe die Bezüge.","Zahlreiche Satzbaufehler und unlogische Verknüpfungen erschweren das Verständnis deines Textes erheblich. Übe gezielt den Bau von Satzgefügen.","Satzbau und Grammatik sind bei dir so mangelhaft, dass dein Text in weiten Teilen nicht verständlich ist."],"rs":false,"sz":false},"F_rs_56":{"id":"F_rs_56","b":"F","n":"Rechtschreibung","d":"Rechtschreibung der behandelten Bereiche und des Grundwortschatzes","x":["Deine Rechtschreibung ist sehr sicher – du machst kaum Fehler.","Du schreibst überwiegend richtig; nur wenige Rechtschreibfehler haben sich eingeschlichen.","In der Rechtschreibung machst du einige Fehler, vor allem bei der Groß- und Kleinschreibung bzw. bei bekannten Wörtern. Übe deine Fehlerwörter regelmäßig.","Viele Wörter schreibst du richtig, du machst aber recht viele Fehler, auch bei häufig gebrauchten Wörtern. Lege dir eine Fehlerkartei an und nutze Rechtschreibstrategien (verlängern, ableiten).","Deine vielen Rechtschreibfehler stören das Lesen deutlich. Übe täglich ein paar Minuten mit deiner Fehlerkartei und kontrolliere deinen Text Wort für Wort.","Deine Rechtschreibung ist so fehlerhaft, dass man deinen Text kaum lesen kann. Hier brauchst du dringend regelmäßige Übung – wir überlegen gemeinsam, wie."],"rs":true,"sz":false},"F_sz_56":{"id":"F_sz_56","b":"F","n":"Zeichensetzung","d":"Satzschlusszeichen, Zeichen der wörtlichen Rede, Komma bei Aufzählungen","x":["Satzzeichen setzt du sicher, auch bei der wörtlichen Rede.","Die Zeichensetzung gelingt dir überwiegend; nur selten fehlt bei dir ein Zeichen.","Bei der Zeichensetzung, besonders bei der wörtlichen Rede, unterlaufen dir einige Fehler. Denk an Doppelpunkt, Anführungszeichen und Komma.","Satzschlusszeichen setzt du meist, andere Satzzeichen fehlen aber häufig oder stehen an der falschen Stelle. Wiederhole die Zeichen der wörtlichen Rede und das Komma bei Aufzählungen.","Deine Zeichensetzung ist sehr fehlerhaft, Satzgrenzen sind oft nicht erkennbar. Beende jeden Satz bewusst mit einem Satzschlusszeichen und übe die Regeln zur wörtlichen Rede.","Satzzeichen setzt du kaum oder nur zufällig."],"rs":false,"sz":true},"F_rs_78":{"id":"F_rs_78","b":"F","n":"Rechtschreibung","d":"Rechtschreibung (u. a. Groß-/Kleinschreibung, das/dass, Fremdwörter)","x":["Deine Rechtschreibung ist nahezu fehlerfrei.","Du schreibst sicher; deine wenigen Fehler betreffen eher schwierige Wörter.","Einige Rechtschreibfehler sind dir unterlaufen, z. B. bei „das/dass“ oder der Groß- und Kleinschreibung. Wiederhole gezielt deine Fehlerschwerpunkte.","Vieles schreibst du richtig, recht viele Fehler, auch bei Grundwortschatz und bekannten Regeln, mindern aber die Qualität deiner Arbeit. Plane mehr Zeit zum Korrekturlesen ein.","Deine zahlreichen Rechtschreibfehler stören den Lesefluss erheblich. Arbeite regelmäßig mit einer Fehlerkartei und nutze Rechtschreibstrategien.","Deine Rechtschreibung ist so mangelhaft, dass man deinen Text kaum lesen kann."],"rs":true,"sz":false},"F_sz_78":{"id":"F_sz_78","b":"F","n":"Zeichensetzung","d":"Kommasetzung bei Satzgefügen, Aufzählungen, Einschüben, wörtlicher Rede","x":["Die Zeichensetzung beherrschst du sicher, auch bei schwierigen Satzgefügen.","Du setzt Satzzeichen überwiegend richtig; nur vereinzelt fehlt bei dir ein Komma.","Bei der Kommasetzung, vor allem zwischen Haupt- und Nebensatz, machst du noch einige Fehler. Achte auf Konjunktionen wie „weil“, „dass“, „wenn“ als Signal.","Satzschlusszeichen setzt du sicher, Kommas fehlen bei dir aber häufig oder stehen falsch. Wiederhole die Kommaregeln zu Satzgefügen und Aufzählungen.","Deine Zeichensetzung ist sehr fehlerhaft; Satzgrenzen und Nebensätze markierst du oft nicht. Unterstreiche beim Korrekturlesen jede Konjunktion und prüfe das Komma davor.","Satzzeichen setzt du kaum oder nur zufällig."],"rs":false,"sz":true},"F_rs_910":{"id":"F_rs_910","b":"F","n":"Rechtschreibung","d":"Rechtschreibung einschließlich Fremd- und Fachwörtern","x":["Deine Rechtschreibung ist sicher und nahezu fehlerfrei.","Du schreibst überwiegend fehlerfrei; deine wenigen Fehler betreffen anspruchsvolle Wörter.","Es finden sich bei dir einige Rechtschreibfehler, teils auch bei bekannten Regeln. Nimm dir am Ende bewusst Zeit fürs Korrekturlesen.","Vieles schreibst du korrekt, häufige Fehler, auch im Grundwortschatz, beeinträchtigen deine Arbeit aber spürbar. Analysiere deine Fehlerschwerpunkte und übe gezielt.","Deine zahlreichen Rechtschreibfehler beeinträchtigen die Lesbarkeit erheblich. Mit Blick auf die Abschlussprüfung solltest du hier konsequent üben.","Deine Rechtschreibung ist so mangelhaft, dass man deinen Text in weiten Teilen kaum lesen kann."],"rs":true,"sz":false},"F_sz_910":{"id":"F_sz_910","b":"F","n":"Zeichensetzung","d":"Kommasetzung (Satzgefüge, Infinitiv- und Partizipgruppen, Einschübe), Zitatzeichen","x":["Die Zeichensetzung beherrschst du sicher, auch bei Einschüben und Zitaten.","Du setzt Satzzeichen überwiegend korrekt; nur vereinzelt unterlaufen dir Fehler.","Einige Kommafehler, z. B. bei Infinitivgruppen oder Einschüben, sind dir unterlaufen. Wiederhole diese Regeln gezielt.","Einfache Satzgrenzen markierst du richtig, Kommafehler treten bei dir aber häufig auf, auch bei einfachen Satzgefügen. Markiere beim Korrekturlesen alle Konjunktionen und prüfe das Komma davor.","Deine Zeichensetzung ist sehr fehlerhaft und erschwert das Verständnis deiner Sätze. Wiederhole die Grundregeln der Kommasetzung mit Übungsblättern.","Satzzeichen setzt du kaum oder nur zufällig."],"rs":false,"sz":true},"F_form_57":{"id":"F_form_57","b":"F","n":"Äußere Form","d":"saubere Schrift, Absätze, Rand, Überarbeitung erkennbar","x":["Deine Arbeit ist sehr sauber und übersichtlich gestaltet, Absätze gliedern deinen Text klar.","Deine Arbeit ist ordentlich, gut lesbar und in Absätze gegliedert.","Die äußere Form deiner Arbeit ist in Ordnung, an einigen Stellen fehlen aber Absätze oder deine Schrift ist schwer lesbar. Mache nach jedem Sinnabschnitt einen Absatz.","Teilweise ist deine Arbeit ordentlich, stellenweise ist deine Schrift aber schwer zu lesen und Absätze fehlen weitgehend. Achte auf einen Rand und streiche Fehler sauber mit dem Lineal durch.","Deine Arbeit ist unordentlich und schwer lesbar; Absätze und Rand fehlen. Schreibe langsamer und lass jede zweite Zeile frei, wenn das erlaubt ist.","Die äußere Form deiner Arbeit ist so mangelhaft, dass man sie kaum lesen kann."],"rs":false,"sz":false},"F_form_810":{"id":"F_form_810","b":"F","n":"Äußere Form","d":"lesbare Schrift, sinnvolle Absätze, Rand, saubere Korrekturen","x":["Die äußere Form deiner Arbeit ist vorbildlich: gut lesbar, klar gegliedert und sauber korrigiert.","Deine Arbeit ist ordentlich und durch Absätze übersichtlich gegliedert.","Die äußere Form deiner Arbeit ist insgesamt angemessen, die Gliederung durch Absätze könntest du aber deutlicher machen. Beginne jeden neuen Gedanken in einer neuen Zeile.","Deine Arbeit ist teilweise ordentlich, Schrift und Gliederung erschweren aber stellenweise das Lesen. Setze bei jedem neuen Gedanken einen Absatz und korrigiere sauber.","Deine Arbeit ist unübersichtlich und schwer lesbar; Absätze fehlen weitgehend. Plane Zeit für eine saubere Gliederung ein.","Die äußere Form deiner Arbeit ist so mangelhaft, dass man sie kaum lesen kann."],"rs":false,"sz":false},"erz56_einl":{"id":"erz56_einl","b":"I","n":"Überschrift und Einleitung","d":"passende, neugierig machende Überschrift; Einleitung klärt kurz wer, wo, wann","x":["Mit deiner treffenden Überschrift und der kurzen, geschickten Einleitung machst du sofort neugierig und klärst, wer wann wo beteiligt ist.","Deine Überschrift und deine Einleitung passen gut; man erfährt rasch, worum es geht und wer beteiligt ist.","Deine Einleitung führt grundsätzlich in die Geschichte ein, verrät aber schon zu viel oder bleibt etwas ungenau. Kläre am Anfang knapp, wer, wann und wo – ohne den Höhepunkt vorwegzunehmen.","Eine Einleitung ist bei dir vorhanden, sie ist aber zu lang oder zu ungenau, und deine Überschrift verrät bereits den Ausgang. Wähle eine Überschrift, die neugierig macht, aber nichts vorwegnimmt.","Eine eigentliche Einleitung fehlt bei dir fast ganz, und der Leser weiß lange nicht, worum es geht. Beginne künftig mit wenigen Sätzen zu Personen, Ort und Zeit.","Überschrift und Einleitung fehlen bei dir bzw. haben mit deiner Geschichte nichts zu tun."],"rs":false,"sz":false},"erz56_haupt":{"id":"erz56_haupt","b":"I","n":"Handlungsverlauf","d":"roter Faden, logische Handlungsschritte, Glaubwürdigkeit","x":["Die Handlung entwickelst du folgerichtig und mit einem klaren roten Faden; jeder Schritt baut sinnvoll auf dem vorherigen auf.","Dein Handlungsverlauf ist logisch und gut nachvollziehbar; nur selten fehlt ein Zwischenschritt.","Deine Handlung ist im Wesentlichen nachvollziehbar, an einigen Stellen springst du aber oder erzählst Nebensächliches zu ausführlich. Halte dich an deinen Schreibplan.","Eine Handlung ist erkennbar, dein roter Faden geht aber stellenweise verloren, und manche Schritte sind unlogisch oder unglaubwürdig. Überlege vor dem Schreiben, welche Schritte nötig sind, damit alles zusammenpasst.","Deine Handlung ist über weite Strecken sprunghaft oder widersprüchlich, sodass man ihr nur schwer folgen kann. Notiere dir vor dem Schreiben die Handlungsschritte in Stichpunkten.","In deinem Text ist keine zusammenhängende Handlung erkennbar."],"rs":false,"sz":false},"erz56_spannung":{"id":"erz56_spannung","b":"I","n":"Spannung und Höhepunkt","d":"Spannung wird gesteigert, Höhepunkt ausführlich ausgestaltet","x":["Die Spannung steigerst du gekonnt, und den Höhepunkt gestaltest du so ausführlich, dass man mitfiebert.","Du baust die Spannung gut auf; dein Höhepunkt ist deutlich erkennbar und ausgestaltet.","Ein Höhepunkt ist bei dir erkennbar, du erzählst ihn aber eher knapp. Verlangsame an der spannendsten Stelle das Erzähltempo und erzähle sie Schritt für Schritt.","Ansätze von Spannung sind bei dir vorhanden, dein Höhepunkt ist aber schnell vorbei. Nutze Spannungsmittel wie Andeutungen, Fragen oder Gefühle der Figuren.","Deine Geschichte plätschert ohne erkennbaren Höhepunkt dahin. Plane künftig zuerst den Höhepunkt und steuere dann darauf zu.","In deiner Geschichte fehlen Spannung und Höhepunkt völlig."],"rs":false,"sz":false},"erz56_innen":{"id":"erz56_innen","b":"I","n":"Gedanken und Gefühle","d":"Gefühle und Gedanken der Figuren werden anschaulich","x":["Gedanken und Gefühle der Figuren machst du so anschaulich, dass man sich gut in sie hineinversetzen kann.","Du zeigst häufig, was die Figuren denken und fühlen, und machst die Geschichte dadurch lebendig.","Gefühle und Gedanken kommen bei dir vor, du benennst sie aber meist nur („Ich hatte Angst“). Zeige sie lieber, z. B. durch Herzklopfen, zitternde Knie oder Gedanken in wörtlicher Rede.","An einzelnen Stellen nennst du Gefühle, meist erfährt der Leser aber nicht, was in deinen Figuren vorgeht, deshalb wirkt die Geschichte blass. Frage dich an jeder wichtigen Stelle: Was denkt und fühlt meine Figur gerade?","Gedanken und Gefühle deiner Figuren fehlen fast vollständig. Baue an zwei, drei Stellen Gedanken in wörtlicher Rede ein.","Deine Figuren bleiben völlig ohne Innenleben."],"rs":false,"sz":false},"erz56_schluss":{"id":"erz56_schluss","b":"I","n":"Schluss","d":"knapper, passender Abschluss, Spannung wird aufgelöst","x":["Dein Schluss rundet deine Geschichte knapp und überzeugend ab.","Dein Schluss ist passend und löst die Spannung auf.","Dein Schluss passt zur Geschichte, ist aber zu lang oder kommt etwas plötzlich. Beende die Geschichte mit wenigen Sätzen, z. B. mit einem Gedanken oder einem Ausblick.","Einen Schluss hast du geschrieben, er kommt aber sehr abrupt oder zieht sich in die Länge. Löse am Ende die Spannung auf und runde in zwei, drei Sätzen ab.","Ein richtiger Schluss fehlt dir; deine Geschichte bricht einfach ab. Plane dir genug Zeit für das Ende ein.","Einen Schluss hast du nicht geschrieben."],"rs":false,"sz":false},"erz56_lebendig":{"id":"erz56_lebendig","b":"S","n":"Lebendiges Erzählen","d":"wörtliche Rede, treffende Verben und Adjektive, Spannungswörter, Präteritum","x":["Du erzählst sehr lebendig: Wörtliche Rede, treffende Verben, anschauliche Adjektive und Spannungswörter setzt du gezielt ein – durchgehend im Präteritum.","Mit wörtlicher Rede und treffenden Wörtern erzählst du anschaulich; die Zeitform hältst du weitgehend ein.","Wörtliche Rede und anschauliche Wörter nutzt du schon, aber noch zu selten; teilweise wechselst du ins Präsens. Bleibe beim Präteritum und baue an wichtigen Stellen wörtliche Rede ein.","Vereinzelt erzählst du anschaulich, insgesamt ist deine Erzählweise aber eher nüchtern, und die Zeitform wechselt häufig. Unterstreiche beim Überarbeiten alle Verben und prüfe, ob sie im Präteritum stehen.","Dir fehlen fast alle Mittel lebendigen Erzählens, und deine Zeitformen wechseln ständig. Übe mit einer Liste von Spannungswörtern und wörtlicher Rede.","Erzählerische Mittel sind in deinem Text nicht erkennbar."],"rs":false,"sz":false},"erz5_bilder":{"id":"erz5_bilder","b":"I","n":"Bezug zu den Bildern","d":"alle Bilder berücksichtigt, Übergänge zwischen den Bildern sinnvoll ergänzt","x":["Du berücksichtigst alle Bilder genau und füllst die Lücken zwischen ihnen mit eigenen, sehr passenden Ideen.","Alle Bilder sind in deiner Geschichte erkennbar, und die Übergänge ergänzt du sinnvoll.","Die Bilder kommen in deiner Geschichte vor, einzelne Details oder Übergänge fehlen dir aber. Schau dir jedes Bild genau an und überlege, was zwischen zwei Bildern passiert sein könnte.","Die meisten Bilder greifst du auf, du beschreibst sie aber eher nacheinander, statt eine zusammenhängende Geschichte zu erzählen, oder lässt ein Bild weg. Verbinde die Bilder durch Übergänge wie „Kurz darauf …“.","Mehrere Bilder fehlen bei dir oder du deutest sie falsch, sodass deine Geschichte nur noch wenig mit der Vorlage zu tun hat. Nummeriere die Bilder in deinem Schreibplan und hake sie ab.","Einen Bezug zu den Bildern stellst du nicht her."],"rs":false,"sz":false},"erz5_vorbild":{"id":"erz5_vorbild","b":"I","n":"Bezug zur literarischen Vorlage","d":"Figuren, Ort und Stimmung der Vorlage aufgegriffen, Fortsetzung stimmig","x":["Du knüpfst hervorragend an die Vorlage an: Figuren, Ort und Stimmung passen genau, und deine Fortsetzung wirkt wie aus einem Guss.","Deine Geschichte passt gut zur Vorlage; Figuren und Handlung führst du stimmig weiter.","Den Bezug zur Vorlage erkennt man, einige Details (z. B. Namen, Eigenschaften der Figuren) passen bei dir aber nicht ganz. Lies den Ausgangstext vor dem Schreiben noch einmal genau.","In Teilen greifst du die Vorlage auf, deine Figuren verhalten sich aber teilweise ganz anders als im Ausgangstext. Notiere dir vorher, wie die Figuren in der Vorlage sind.","Deine Geschichte hat nur noch wenig mit der Vorlage zu tun. Markiere im Ausgangstext die wichtigsten Figuren und Orte und greife sie auf.","Einen Bezug zur Vorlage stellst du nicht her."],"rs":false,"sz":false},"erz6_redewendung":{"id":"erz6_redewendung","b":"I","n":"Bezug zur Redewendung","d":"Bedeutung der Redewendung wird durch die Handlung deutlich","x":["Die Bedeutung der Redewendung machst du durch deine Handlung genau und auf originelle Weise deutlich.","Deine Geschichte veranschaulicht die Redewendung treffend.","Die Redewendung kommt bei dir vor, ihre Bedeutung wird aber nur teilweise durch die Handlung deutlich. Überlege vorher: Was genau bedeutet die Redewendung, und welche Situation zeigt das?","Du erwähnst die Redewendung, sie steht aber eher am Rand statt im Mittelpunkt deiner Handlung. Baue die Geschichte so, dass am Ende klar wird, warum die Redewendung passt.","Die Bedeutung der Redewendung hast du missverstanden oder sie kommt kaum vor. Kläre die Bedeutung zuerst in einem Satz für dich.","Einen Bezug zur Redewendung stellst du nicht her."],"rs":false,"sz":false},"erz78_aufbau":{"id":"erz78_aufbau","b":"I","n":"Aufbau und roter Faden","d":"Einleitung, Hauptteil, Schluss; logisch und glaubwürdig","x":["Deine Erzählung ist klar aufgebaut und folgerichtig; deine Handlung ist logisch, glaubwürdig und durchdacht.","Dein Aufbau ist schlüssig, und deine Handlung bleibt gut nachvollziehbar.","Dein Aufbau ist erkennbar, aber nicht immer ausgewogen: Manche Teile erzählst du zu breit, andere zu knapp. Gewichte die Handlungsschritte nach ihrer Bedeutung.","Einleitung, Hauptteil und Schluss sind bei dir vorhanden, logische Brüche und unglaubwürdige Wendungen stören aber stellenweise den Zusammenhang. Überprüfe deinen Schreibplan auf Folgerichtigkeit.","Deine Handlung ist über weite Strecken unlogisch oder sprunghaft. Lege vor dem Schreiben einen Schreibplan mit den wichtigsten Handlungsschritten an.","In deiner Erzählung fehlt ein erkennbarer Aufbau."],"rs":false,"sz":false},"erz78_spannung":{"id":"erz78_spannung","b":"I","n":"Spannungsgestaltung","d":"Spannungsbogen, Verzögerung, ausgestalteter Höhepunkt","x":["Den Spannungsbogen gestaltest du sehr wirkungsvoll; Verzögerungen und ein ausgestalteter Höhepunkt fesseln den Leser.","Die Spannung baust du überzeugend auf, und deinen Höhepunkt gestaltest du deutlich.","Spannung ist bei dir vorhanden, den Höhepunkt erzählst du aber zu schnell. Dehne die entscheidende Szene durch Gedanken, Wahrnehmungen und kurze Sätze.","Ansätze eines Spannungsbogens sind bei dir erkennbar, sie tragen aber nicht bis zum Höhepunkt. Setze gezielt Verzögerungen und Andeutungen ein.","Deine Erzählung bleibt weitgehend spannungslos. Plane den Höhepunkt zuerst und überlege, wie du ihn hinauszögerst.","Einen Spannungsaufbau gibt es in deiner Erzählung nicht."],"rs":false,"sz":false},"erz78_innen":{"id":"erz78_innen","b":"I","n":"Innensicht der Figuren","d":"Gedanken, Gefühle, Motive; innerer Monolog","x":["Gedanken, Gefühle und Beweggründe der Figuren stellst du einfühlsam und glaubwürdig dar, etwa durch gelungene innere Monologe.","Die Innensicht deiner Figuren machst du häufig und überzeugend deutlich.","Gefühle und Motive deiner Figuren werden teilweise deutlich, oft benennst du sie aber nur, statt sie zu zeigen. Nutze innere Monologe und körperliche Reaktionen.","An einzelnen Stellen zeigst du, was deine Figuren fühlen, insgesamt bleiben sie aber eher blass. Baue an Wendepunkten einen kurzen inneren Monolog ein.","Eine Innensicht deiner Figuren fehlt fast völlig. Überlege dir für die Hauptfigur, was sie in jeder Szene denkt und will.","Deine Figuren haben keinerlei Innenleben."],"rs":false,"sz":false},"erz8_bild":{"id":"erz8_bild","b":"I","n":"Bezug zum Bildimpuls","d":"Bildelemente aufgegriffen und eigenständig weiterentwickelt","x":["Den Bildimpuls nutzt du sehr eigenständig: Zentrale Bildelemente werden bei dir zum Ausgangspunkt einer originellen Geschichte.","Deine Geschichte greift das Bild gut auf und entwickelt es sinnvoll weiter.","Das Bild ist in deiner Geschichte erkennbar, einige wichtige Details greifst du aber nicht auf. Sammle vor dem Schreiben, was du auf dem Bild siehst und was es andeutet.","Du greifst einzelne Bildelemente auf, der Bezug bleibt aber oberflächlich; deine Geschichte könnte auch ohne das Bild entstanden sein. Mache ein zentrales Bilddetail zum Wendepunkt deiner Handlung.","Das Bild berücksichtigst du kaum oder deutest es falsch. Beschreibe dir das Bild vor dem Schreiben in Stichpunkten.","Einen Bezug zum Bild stellst du nicht her."],"rs":false,"sz":false},"erz910_vorbild":{"id":"erz910_vorbild","b":"I","n":"Bezug zum literarischen Vorbild","d":"Figuren, Perspektive und Stil der Vorlage stimmig weitergeführt","x":["Du übernimmst Figuren, Perspektive und Stil der Vorlage sehr stimmig und füllst die Leerstelle überzeugend.","Dein Text passt gut zur Vorlage; Figuren und Erzählweise führst du stimmig weiter.","Den Bezug zur Vorlage erkennt man, Stil oder Figurenverhalten weichen bei dir aber stellenweise ab. Orientiere dich stärker an Textstellen der Vorlage.","In Teilen knüpfst du an die Vorlage an, deine Figuren handeln aber teilweise unpassend. Notiere dir vor dem Schreiben Eigenschaften und Sprechweise der Figuren.","Dein Text hat kaum noch Bezug zur Vorlage. Markiere im Ausgangstext, was du übernehmen musst.","Einen Bezug zur Vorlage stellst du nicht her."],"rs":false,"sz":false},"erz78_perspektive":{"id":"erz78_perspektive","b":"I","n":"Erzählperspektive und Zeitform","d":"Perspektive und Tempus konsequent eingehalten","x":["Erzählperspektive und Zeitform hältst du konsequent und sicher ein.","Perspektive und Tempus behältst du fast durchgehend bei.","Gelegentlich wechselst du ungewollt die Perspektive oder die Zeitform. Entscheide dich vorher bewusst und prüfe beim Überarbeiten.","Über weite Teile hältst du Perspektive und Zeitform, an mehreren Stellen wechselst du aber, was den Leser verwirrt. Markiere beim Überarbeiten alle Verben und Pronomen der Erzählerfigur.","Perspektive und Tempus wechseln bei dir ständig. Lege dich vor dem Schreiben auf eine Perspektive und eine Zeitform fest.","Eine einheitliche Perspektive oder Zeitform ist bei dir nicht erkennbar."],"rs":false,"sz":false},"erz78_mittel":{"id":"erz78_mittel","b":"S","n":"Erzählerische Mittel","d":"Dialoge, treffende Verben, Bildhaftigkeit, figurenangemessene Sprache","x":["Erzählerische Mittel wie Dialoge, bildhafte Vergleiche und treffende Verben setzt du vielfältig und wirkungsvoll ein; deine Sprache passt zu den Figuren.","Du verwendest viele erzählerische Mittel, die deinen Text anschaulich machen.","Erzählerische Mittel setzt du ein, aber noch wenig abwechslungsreich. Probiere gezielt Vergleiche, Personifikationen oder kurze Dialoge an wichtigen Stellen.","Vereinzelt nutzt du erzählerische Mittel, insgesamt wirkt dein Text aber eher berichtend. Ersetze an drei Stellen eine Zusammenfassung durch eine szenische Darstellung mit Dialog.","Erzählerische Mittel fehlen dir weitgehend. Sammle vor dem Schreiben passende Verben, Adjektive und Vergleiche.","Eine erzählende Gestaltung ist in deinem Text nicht erkennbar."],"rs":false,"sz":false},"bes_einl":{"id":"bes_einl","b":"I","n":"Einleitung","d":"nennt, was beschrieben wird, und gibt einen Gesamteindruck","x":["Deine Einleitung nennt genau, was du beschreibst, und vermittelt einen treffenden Gesamteindruck.","In deiner Einleitung erfährt man klar, worum es geht, und erhält einen ersten Gesamteindruck.","Deine Einleitung nennt, was du beschreibst, der Gesamteindruck fehlt aber oder bleibt ungenau. Beginne mit dem, was einem zuerst auffällt.","Eine Einleitung hast du geschrieben, sie ist aber sehr knapp oder enthält schon Einzelheiten, die in den Hauptteil gehören. Nenne zuerst nur den Gegenstand und den Gesamteindruck.","Eine Einleitung ist bei dir kaum erkennbar. Beginne künftig mit einem Satz, der sagt, was du beschreibst.","Deiner Beschreibung fehlt die Einleitung."],"rs":false,"sz":false},"bes5_tier":{"id":"bes5_tier","b":"I","n":"Merkmale des Tieres","d":"Größe, Körperbau, Fell/Farbe, Kopf, Besonderheiten, ggf. Verhalten","x":["Alle wichtigen Merkmale des Tieres – Größe, Körperbau, Fell, Kopf und Besonderheiten – beschreibst du vollständig und sehr genau, sodass man es sofort erkennen würde.","Du beschreibst fast alle wichtigen Merkmale des Tieres genau.","Die wichtigsten Merkmale des Tieres nennst du, manche bleiben aber ungenau (z. B. „schöne Farbe“). Gib genaue Angaben zu Größe, Form und Farbe.","Einige Merkmale beschreibst du, andere wichtige fehlen oder bleiben oberflächlich. Gehe mit einer Checkliste (Größe, Körper, Fell, Kopf, Besonderheiten) vor.","Du nennst nur wenige Merkmale; man kann sich das Tier kaum vorstellen. Schau dir das Tier genau an und notiere zuerst Stichpunkte zu jedem Körperteil.","Das Tier beschreibst du nicht."],"rs":false,"sz":false},"bes6_gegen":{"id":"bes6_gegen","b":"I","n":"Merkmale des Gegenstands","d":"Form, Größe, Material, Farbe, Einzelteile, Funktion","x":["Du beschreibst Form, Größe, Material, Farbe und Einzelteile so genau, dass man den Gegenstand eindeutig wiedererkennt.","Du beschreibst den Gegenstand genau und fast vollständig.","Die wichtigsten Merkmale nennst du, einige Angaben (z. B. Maße, Material) bleiben aber ungenau. Nutze genaue Maßangaben und Fachbegriffe.","Einige Merkmale beschreibst du treffend, wichtige fehlen aber oder sind zu allgemein, sodass man den Gegenstand schwer erkennen würde. Gehe Form, Größe, Material, Farbe und Einzelteile der Reihe nach durch.","Du nennst nur wenige Merkmale. Notiere vor dem Schreiben zu jedem Teil des Gegenstands mindestens ein genaues Merkmal.","Den Gegenstand beschreibst du nicht."],"rs":false,"sz":false},"bes6_person":{"id":"bes6_person","b":"I","n":"Merkmale der Person","d":"Gesamteindruck, Gesicht, Haare, Statur, Kleidung, Auftreten","x":["Die Person beschreibst du sehr genau und vollständig – vom Gesamteindruck über Gesicht und Statur bis zur Kleidung –, sodass man sie sofort erkennen würde.","Du beschreibst die wichtigen äußeren Merkmale der Person genau.","Die wichtigsten Merkmale nennst du, manche bleiben jedoch ungenau oder fehlen (z. B. Gesicht, Statur). Gehe Merkmal für Merkmal vor.","Einige Merkmale beschreibst du gut, mehrere wichtige fehlen aber, und andere bleiben oberflächlich. Arbeite mit einer Checkliste vom Gesamteindruck bis zu den Schuhen.","Du nennst nur wenige Merkmale; man kann sich die Person kaum vorstellen. Notiere dir vor dem Schreiben Stichpunkte zu Gesicht, Haaren, Statur und Kleidung.","Die Person beschreibst du nicht."],"rs":false,"sz":false},"bes_reihenfolge":{"id":"bes_reihenfolge","b":"I","n":"Sinnvolle Reihenfolge","d":"vom Gesamteindruck zu Einzelheiten, geordnetes Vorgehen","x":["Du gehst in einer sehr sinnvollen Reihenfolge vor – vom Gesamteindruck zu den Einzelheiten –, sodass man dir leicht folgen kann.","Deine Beschreibung folgt einer überwiegend geordneten und nachvollziehbaren Reihenfolge.","Deine Reihenfolge ist im Ganzen erkennbar, stellenweise springst du aber zwischen den Merkmalen. Gehe z. B. von oben nach unten oder von außen nach innen vor.","Teilweise gehst du geordnet vor, häufig springst du aber zwischen den Merkmalen hin und her. Nummeriere die Merkmale in deinem Schreibplan, bevor du schreibst.","Eine geordnete Reihenfolge ist bei dir kaum erkennbar. Lege dir vor dem Schreiben eine feste Reihenfolge fest.","Du reihst die Merkmale völlig ungeordnet aneinander."],"rs":false,"sz":false},"bes_schluss":{"id":"bes_schluss","b":"I","n":"Schluss","d":"Besonderheit, Verwendung oder persönlicher Bezug","x":["Dein Schluss rundet die Beschreibung mit einem treffenden Gedanken (z. B. Besonderheit oder persönlicher Bezug) ab.","Dein Schluss ist passend und rundet die Beschreibung ab.","Einen Schluss hast du, er wirkt aber etwas angehängt. Nenne z. B. eine Besonderheit oder wofür man den Gegenstand braucht.","Dein Schluss ist sehr knapp oder passt nicht recht zur Beschreibung. Runde mit einem Satz zur Besonderheit oder zu deinem Eindruck ab.","Ein richtiger Schluss fehlt dir. Plane am Ende einen eigenen Absatz dafür ein.","Deiner Beschreibung fehlt der Schluss."],"rs":false,"sz":false},"bes_sprache":{"id":"bes_sprache","b":"S","n":"Sachlich-genaue Sprache","d":"Präsens, treffende Adjektive, Fachbegriffe, Vergleiche, abwechslungsreiche Verben statt „hat/ist“","x":["Deine Sprache ist sachlich und sehr genau: treffende Adjektive, Fachbegriffe, anschauliche Vergleiche und abwechslungsreiche Verben statt „hat“ und „ist“ – durchgehend im Präsens.","Du beschreibst sachlich und genau und verwendest viele treffende Adjektive.","Deine Beschreibung ist überwiegend sachlich, du wiederholst aber oft „hat“ und „ist“. Probiere Verben wie „besitzt“, „ragt“, „ziert“ oder „verläuft“.","Stellenweise beschreibst du genau, oft ist deine Sprache aber ungenau oder wertend („schön“, „cool“), und die Zeitform wechselt teilweise. Ersetze Wertungen durch genaue Angaben und bleibe im Präsens.","Deine Sprache ist überwiegend ungenau, wertend oder erzählend statt beschreibend. Sammle vor dem Schreiben genaue Adjektive und Fachbegriffe.","Eine sachliche Beschreibungssprache ist bei dir nicht erkennbar."],"rs":false,"sz":false},"vor_einl":{"id":"vor_einl","b":"I","n":"Einleitung","d":"Ziel/Ergebnis des Vorgangs, Anlass, ggf. Zeitbedarf","x":["Deine Einleitung nennt Ziel und Anlass des Vorgangs genau und weckt Interesse.","In deiner Einleitung wird klar, welchen Vorgang du beschreibst und wozu.","Deine Einleitung nennt den Vorgang, Ziel oder Anlass bleiben aber vage. Sage gleich zu Beginn, was am Ende herauskommt.","Eine Einleitung hast du, sie ist aber sehr knapp oder vermischt sich schon mit den Arbeitsschritten. Trenne Einleitung und ersten Arbeitsschritt durch einen Absatz.","Eine Einleitung ist bei dir kaum erkennbar. Beginne mit einem Satz zu Ziel und Anlass.","Deiner Vorgangsbeschreibung fehlt die Einleitung."],"rs":false,"sz":false},"vor_material":{"id":"vor_material","b":"I","n":"Material und Hilfsmittel","d":"alle benötigten Materialien, Werkzeuge, Zutaten mit Mengenangaben","x":["Alle Materialien und Hilfsmittel nennst du vollständig und mit genauen Angaben.","Die benötigten Materialien gibst du fast vollständig und genau an.","Die wichtigsten Materialien nennst du, Mengen- oder Größenangaben fehlen aber teilweise. Ergänze zu jedem Material eine genaue Angabe.","Einige Materialien führst du auf, mehrere benötigte fehlen aber, sodass man den Vorgang so nicht durchführen könnte. Gehe den Vorgang gedanklich durch und notiere alles, was du in die Hand nimmst.","Materialangaben fehlen bei dir weitgehend. Stelle den Arbeitsschritten künftig eine Materialliste voran.","Materialien nennst du nicht."],"rs":false,"sz":false},"vor_schritte":{"id":"vor_schritte","b":"I","n":"Arbeitsschritte","d":"vollständig, in richtiger Reihenfolge, nachvollziehbar","x":["Deine Arbeitsschritte sind vollständig, in genau richtiger Reihenfolge und so klar, dass man den Vorgang sofort nachmachen kann.","Deine Arbeitsschritte sind vollständig und gut nachvollziehbar.","Deine Schritte sind im Wesentlichen richtig, einzelne fehlen aber oder sind ungenau beschrieben. Stell dir beim Schreiben vor, du führst den Vorgang gerade selbst aus.","Viele Schritte beschreibst du richtig, wichtige fehlen aber oder stehen in falscher Reihenfolge. Nummeriere die Schritte im Schreibplan und prüfe die Reihenfolge.","Deine Beschreibung ist so lückenhaft, dass man den Vorgang nicht nachvollziehen kann. Schreibe die Schritte zuerst als Liste und formuliere sie dann aus.","Deine Arbeitsschritte fehlen oder sind falsch."],"rs":false,"sz":false},"vor_schluss":{"id":"vor_schluss","b":"I","n":"Schluss","d":"Ergebnis, Tipp oder Hinweis","x":["Dein Schluss rundet die Beschreibung mit einem hilfreichen Tipp oder Hinweis zum Ergebnis sinnvoll ab.","Dein Schluss ist passend und hilfreich.","Einen Schluss hast du, er bleibt aber allgemein. Gib einen konkreten Tipp oder beschreibe das Ergebnis.","Dein Schluss ist sehr knapp oder unpassend. Runde mit einem Hinweis zum Gelingen ab.","Ein Schluss ist bei dir kaum erkennbar. Plane einen eigenen Absatz für Ergebnis und Tipp ein.","Deiner Vorgangsbeschreibung fehlt der Schluss."],"rs":false,"sz":false},"vor_sprache":{"id":"vor_sprache","b":"S","n":"Sprache der Vorgangsbeschreibung","d":"Präsens, einheitliche Form (man/du/Passiv), Fachbegriffe, Verknüpfungswörter","x":["Du schreibst sachlich im Präsens, hältst die gewählte Form (man/du/Passiv) konsequent ein und verknüpfst die Schritte mit abwechslungsreichen Wörtern wie „anschließend“ oder „sobald“; Fachbegriffe sitzen.","Deine Sprache ist sachlich und genau; Zeitform und Anredeform hältst du weitgehend ein.","Deine Sprache ist überwiegend sachlich, deine Satzanfänge („Dann …“) wiederholen sich aber, und die Anredeform wechselt manchmal. Lege dir eine Liste mit Verknüpfungswörtern an.","Stellenweise schreibst du sachlich, Zeitform und Anredeform wechseln bei dir aber häufiger, und Fachbegriffe fehlen. Entscheide dich vor dem Schreiben für eine Form und bleibe dabei.","Deine Sprache ist überwiegend ungenau und uneinheitlich. Übe das Formulieren im Präsens mit einer festen Anredeform.","Eine sachliche Sprache ist bei dir nicht erkennbar."],"rs":false,"sz":false},"ber_einl":{"id":"ber_einl","b":"I","n":"Einleitung mit W-Fragen","d":"wer, was, wann, wo knapp und genau","x":["Deine Einleitung beantwortet die W-Fragen (wer, was, wann, wo) knapp, genau und vollständig.","Die wichtigsten W-Fragen beantwortest du in deiner Einleitung genau.","Deine Einleitung beantwortet die meisten W-Fragen, einzelne Angaben (z. B. genaue Zeit oder Ort) fehlen aber. Hake die W-Fragen vor dem Schreiben ab.","Einige W-Fragen beantwortest du, mehrere wichtige fehlen in deiner Einleitung aber. Schreibe dir die W-Fragen als Liste an den Rand deines Schreibplans.","Die W-Fragen beantwortest du kaum. Beginne deinen Bericht immer mit wer, was, wann und wo.","Deinem Bericht fehlt eine Einleitung mit W-Fragen."],"rs":false,"sz":false},"ber_ablauf":{"id":"ber_ablauf","b":"I","n":"Hauptteil: Ablauf","d":"wie und warum, chronologisch, vollständig, nur Wesentliches","x":["Den Ablauf schilderst du lückenlos, in genau richtiger zeitlicher Reihenfolge und beschränkst dich konsequent auf das Wesentliche.","Den Ablauf stellst du vollständig und chronologisch dar.","Den Ablauf gibst du im Wesentlichen richtig wieder, einzelne wichtige Schritte fehlen aber, oder Unwichtiges nimmt zu viel Raum ein. Frage dich bei jedem Schritt: Ist das für den Empfänger wichtig?","Wichtige Teile des Ablaufs stellst du dar, er ist aber lückenhaft oder nicht durchgehend chronologisch. Ordne die Ereignisse vor dem Schreiben auf einem Zeitstrahl.","Deinen Ablauf kann man kaum nachvollziehen. Notiere die Ereignisse zuerst in zeitlicher Reihenfolge.","Den Ablauf stellst du nicht dar."],"rs":false,"sz":false},"ber_folgen":{"id":"ber_folgen","b":"I","n":"Schluss: Folgen","d":"Ergebnis und Folgen des Ereignisses","x":["Am Schluss stellst du Ergebnis und Folgen des Ereignisses klar und sachlich dar.","Die Folgen nennst du passend und sachlich.","Die Folgen nennst du, aber nur knapp oder unvollständig. Ergänze, was das Ereignis bewirkt hat.","Einen Schluss hast du, er ist aber ungenau oder enthält persönliche Wertungen statt Folgen. Nenne nur sachlich, was das Ereignis zur Folge hatte.","Die Folgen nennst du kaum. Schließe deinen Bericht immer mit dem Ergebnis ab.","Deinem Bericht fehlt der Schluss."],"rs":false,"sz":false},"ber_sachlich":{"id":"ber_sachlich","b":"I","n":"Sachlichkeit und Adressatenbezug","d":"keine Spannung, keine Gefühle, keine Vermutungen; passend zum Empfänger","x":["Dein Bericht ist durchgehend sachlich und genau auf den Empfänger zugeschnitten – ohne Ausschmückungen, Gefühle oder Vermutungen.","Du berichtest überwiegend sachlich und adressatengerecht.","Dein Bericht ist meist sachlich, stellenweise erzählst du aber spannend oder nennst Gefühle. Frage dich bei jedem Satz: Braucht der Empfänger diese Information?","Teilweise berichtest du sachlich, häufig erzählst du aber, und Gefühle oder Vermutungen fließen ein. Streiche beim Überarbeiten alles, was nicht nachprüfbar ist.","Dein Text ist überwiegend eine Erzählung und kein Bericht. Vergleiche vor dem Schreiben noch einmal die Merkmale von Bericht und Erzählung.","Die Merkmale eines Berichts sind in deinem Text nicht erkennbar."],"rs":false,"sz":false},"ber_sprache":{"id":"ber_sprache","b":"S","n":"Sprache des Berichts","d":"Präteritum, keine wörtliche Rede, genaue Angaben, sachliche Wortwahl","x":["Du verwendest durchgehend das Präteritum, verzichtest auf wörtliche Rede und formulierst genau und sachlich.","Zeitform und sachlichen Stil beherrschst du weitgehend sicher.","Deine Sprache ist überwiegend sachlich, vereinzelt verwendest du aber wörtliche Rede oder ungenaue Angaben. Ersetze wörtliche Rede durch eine sachliche Wiedergabe.","Stellenweise schreibst du sachlich, Zeitform und Stil wechseln bei dir aber häufiger, und wörtliche Rede und Umgangssprache kommen vor. Prüfe beim Überarbeiten jedes Verb auf das Präteritum.","Deine Sprache ist überwiegend erzählend und ungenau. Übe mit Beispielberichten, wie sachliche Formulierungen klingen.","Eine berichtende Sprache ist bei dir nicht erkennbar."],"rs":false,"sz":false},"pro_kopf":{"id":"pro_kopf","b":"I","n":"Protokollkopf","d":"Anlass, Datum, Ort, Zeit, Anwesende, Protokollführer, Tagesordnung","x":["Dein Protokollkopf ist vollständig und übersichtlich: Anlass, Datum, Ort, Uhrzeit, Anwesende, Protokollführer und Tagesordnung gibst du genau an.","Dein Protokollkopf ist fast vollständig und übersichtlich.","Dein Protokollkopf enthält die wichtigsten Angaben, einzelne (z. B. Uhrzeit, Abwesende) fehlen aber. Nutze eine Vorlage als Checkliste.","Einige Angaben im Protokollkopf hast du, mehrere wichtige fehlen aber. Lerne die Bestandteile des Protokollkopfs auswendig.","Deinen Protokollkopf hast du nur in Ansätzen angelegt. Übernimm künftig die Gliederung des Musterprotokolls.","Deinem Protokoll fehlt der Protokollkopf."],"rs":false,"sz":false},"pro_inhalt":{"id":"pro_inhalt","b":"I","n":"Verlauf und Ergebnisse","d":"nach Tagesordnungspunkten gegliedert, richtig und vollständig","x":["Verlauf und Ergebnisse gibst du nach Tagesordnungspunkten gegliedert, inhaltlich richtig und vollständig wieder.","Die Inhalte gibst du richtig und übersichtlich nach Tagesordnungspunkten geordnet wieder.","Die Inhalte gibst du weitgehend richtig wieder, die Zuordnung zu den Tagesordnungspunkten ist aber nicht immer klar, oder einzelne Punkte fehlen. Setze vor jeden Abschnitt die Nummer des Tagesordnungspunkts.","Einen Teil der Inhalte gibst du richtig wieder, wichtige fehlen aber oder sind falsch. Vergleiche deine Mitschrift beim Überarbeiten Punkt für Punkt mit der Tagesordnung.","Verlauf und Ergebnisse sind bei dir nur bruchstückhaft erkennbar. Übe das Mitschreiben in Stichpunkten.","Die Inhalte gibst du nicht wieder."],"rs":false,"sz":false},"pro_wesentlich":{"id":"pro_wesentlich","b":"I","n":"Wesentliches und Beschlüsse","d":"Wichtiges ausgewählt, Beschlüsse und Abstimmungen genau festgehalten","x":["Du wählst das Wesentliche treffsicher aus und hältst Beschlüsse und Abstimmungsergebnisse genau fest.","Wesentliches und Beschlüsse hältst du überwiegend klar fest.","Beschlüsse hast du festgehalten, teils aber ungenau, oder Nebensächliches nimmt bei dir zu viel Raum ein. Hebe Beschlüsse künftig deutlich hervor.","Einzelne Beschlüsse nennst du, Wesentliches und Unwesentliches unterscheidest du aber kaum. Frage dich bei jedem Punkt: Was wurde entschieden?","Beschlüsse und Ergebnisse fehlen bei dir weitgehend. Notiere bei jedem Tagesordnungspunkt das Ergebnis.","Beschlüsse hältst du nicht fest."],"rs":false,"sz":false},"pro_schluss":{"id":"pro_schluss","b":"I","n":"Abschluss","d":"Ende der Sitzung, Ort/Datum, Unterschriften","x":["Deinen Abschluss mit Ende der Sitzung, Ort, Datum und Unterschriften gestaltest du vollständig und korrekt.","Dein Abschluss ist fast vollständig.","Einen Abschluss hast du, einzelne Angaben fehlen aber. Ergänze Uhrzeit des Endes und Unterschriften.","Ansatzweise hast du einen Abschluss, mehrere Angaben fehlen aber. Übernimm die Abschlusszeile des Musterprotokolls.","Einen Abschluss erkennt man bei dir kaum. Präge dir die Bestandteile des Protokollschlusses ein.","Deinem Protokoll fehlt der Abschluss."],"rs":false,"sz":false},"pro_sprache":{"id":"pro_sprache","b":"S","n":"Sprache des Protokolls","d":"Präsens, indirekte Rede im Konjunktiv, sachlich, knapp","x":["Du schreibst sachlich und knapp im Präsens und gibst Äußerungen sicher in indirekter Rede mit Konjunktiv wieder.","Sprache und indirekte Rede gelingen dir überwiegend sicher.","Deine Sprache ist meist sachlich, den Konjunktiv der indirekten Rede verwendest du aber noch unsicher. Übe die Formen (er sagt, er habe / sei / werde …).","Teilweise formulierst du sachlich, häufig fehlt dir aber die indirekte Rede, oder Zeitform und Stil wechseln. Wandle beim Überarbeiten jede wörtliche Rede in indirekte Rede um.","Deine Sprache entspricht überwiegend nicht den Anforderungen eines Protokolls. Wiederhole die Bildung des Konjunktivs I.","Eine protokollgerechte Sprache ist bei dir nicht erkennbar."],"rs":false,"sz":false},"bri5_form":{"id":"bri5_form","b":"I","n":"Briefform","d":"Ort/Datum, Anrede, Grußformel, Unterschrift, Anredepronomen","x":["Die Briefform beherrschst du sicher: Ort und Datum, Anrede, Grußformel und Unterschrift stimmen, und die Anredepronomen verwendest du richtig.","Deine Briefform ist fast vollständig und richtig.","Die wichtigsten Teile der Briefform hast du, einzelne (z. B. Datum oder Komma nach der Anrede) fehlen aber. Hake die Teile der Briefform am Ende ab.","Einige Teile der Briefform hast du richtig, mehrere fehlen aber oder sind falsch. Präge dir die Reihenfolge Ort/Datum – Anrede – Text – Gruß – Name ein.","Die Briefform ist bei dir nur in Ansätzen erkennbar. Schreibe dir die Bestandteile vor dem Brief an den Rand.","Deinem Brief fehlt die Briefform."],"rs":false,"sz":false},"bri5_inhalt":{"id":"bri5_inhalt","b":"I","n":"Inhalt und Schreibanlass","d":"Anlass klar, Mitteilung verständlich und vollständig, Bezug zum Empfänger","x":["Dein Brief erfüllt den Schreibanlass hervorragend: Alles Wichtige teilst du verständlich mit und gehst dabei persönlich auf den Empfänger ein.","Dein Inhalt passt gut zum Schreibanlass und ist verständlich.","Den Schreibanlass erfüllst du, einige wichtige Informationen fehlen aber, oder du gehst kaum auf den Empfänger ein. Stelle ihm z. B. auch eine Frage.","Teilweise gehst du auf den Schreibanlass ein, dein Inhalt ist aber lückenhaft. Lies die Aufgabe noch einmal und hake ab, was du mitteilen sollst.","Den Schreibanlass erfüllst du kaum. Notiere dir vor dem Schreiben, was der Empfänger erfahren soll.","Dein Inhalt passt nicht zum Schreibanlass."],"rs":false,"sz":false},"bri5_aufbau":{"id":"bri5_aufbau","b":"I","n":"Aufbau","d":"Einstieg, Hauptteil, Schluss; Absätze","x":["Dein Brief hat einen gelungenen Einstieg, einen klar gegliederten Hauptteil und einen passenden Schluss.","Deinen Brief hast du gut aufgebaut und in Absätze gegliedert.","Deinen Aufbau erkennt man, Einstieg oder Schluss sind aber sehr knapp, oder Absätze fehlen. Mache nach dem Einstieg und vor dem Schluss einen Absatz.","Ein Hauptteil ist bei dir vorhanden, der Brief wirkt aber ungeordnet, und Einstieg oder Schluss fehlen. Plane Einstieg, Hauptteil und Schluss vorher in Stichpunkten.","Einen Aufbau erkennt man bei dir kaum. Gliedere deinen Brief künftig in drei Teile.","Dein Brief hat keinen erkennbaren Aufbau."],"rs":false,"sz":false},"bri5_ton":{"id":"bri5_ton","b":"S","n":"Persönlicher Ton","d":"adressatengerecht, lebendig, passende Anrede","x":["Du triffst den persönlichen Ton sehr gut; dein Brief wirkt lebendig und passt genau zum Empfänger.","Dein Ton ist persönlich und dem Empfänger angemessen.","Dein Ton passt im Allgemeinen, wirkt aber stellenweise steif oder zu knapp. Schreibe so, als würdest du mit dem Empfänger sprechen.","An manchen Stellen findest du einen persönlichen Ton, oft passt er aber nicht zum Empfänger. Überlege vorher, wie du mit dieser Person sprichst.","Einen persönlichen, adressatengerechten Ton erkennt man bei dir kaum. Sprich den Empfänger direkt an und erzähle lebendig.","Dein Ton ist völlig unangemessen."],"rs":false,"sz":false},"bri_sach_form":{"id":"bri_sach_form","b":"I","n":"Form des sachlichen Briefs","d":"Absender, Empfänger, Ort/Datum, Betreff, Anrede, Gruß, Unterschrift","x":["Die Form des sachlichen Briefs beherrschst du fehlerfrei: Absender, Empfänger, Ort/Datum, Betreff, Anrede, Grußformel und Unterschrift stimmen.","Deine Briefform ist fast vollständig und richtig.","Die Briefform hast du im Wesentlichen eingehalten, einzelne Teile (z. B. Betreff, Anschrift) fehlen aber oder sind fehlerhaft. Vergleiche mit einem Musterbrief.","Einige Formteile setzt du richtig, mehrere fehlen aber oder sind falsch angeordnet. Präge dir den Aufbau des sachlichen Briefs mit einer Skizze ein.","Die Form eines sachlichen Briefs ist bei dir nur in Ansätzen erkennbar. Übe den Briefkopf mit einer Vorlage.","Deinem Brief fehlt die Briefform."],"rs":false,"sz":false},"bri_sach_anliegen":{"id":"bri_sach_anliegen","b":"I","n":"Anliegen","d":"klar formuliert, begründet, konkrete Bitte bzw. Forderung","x":["Dein Anliegen formulierst du klar, begründest es überzeugend und schließt mit einer konkreten Bitte.","Dein Anliegen ist klar und gut begründet.","Dein Anliegen wird deutlich, deine Begründung bleibt aber knapp oder allgemein. Nenne mindestens zwei konkrete Gründe.","Ein Anliegen nennst du, es bleibt aber unklar oder wird kaum begründet. Formuliere zuerst in einem Satz, was du erreichen willst.","Ein Anliegen ist bei dir kaum erkennbar. Schreibe dir vor dem Brief dein Ziel und deine Gründe auf.","Deinem Brief fehlt ein Anliegen."],"rs":false,"sz":false},"bri_sach_aufbau":{"id":"bri_sach_aufbau","b":"I","n":"Aufbau","d":"Anlass/Bezug – Hauptteil – Schluss mit Dank oder Erwartung","x":["Deinen Brief hast du klar aufgebaut: Anlass, sachlich geordneter Hauptteil und ein passender Schluss mit Dank oder Erwartung.","Dein Aufbau ist schlüssig und übersichtlich.","Deinen Aufbau erkennt man, Einleitung oder Schluss sind aber sehr knapp. Nenne am Anfang den Anlass und schließe mit einer Bitte oder einem Dank.","Ein Hauptteil ist bei dir vorhanden, der Aufbau wirkt aber ungeordnet. Plane Einleitung, Hauptteil und Schluss vorher in Stichpunkten.","Einen Aufbau erkennt man bei dir kaum. Gliedere deinen Brief künftig in drei Absätze.","Deinen Brief hast du nicht gegliedert."],"rs":false,"sz":false},"bri_sach_ton":{"id":"bri_sach_ton","b":"S","n":"Sachlicher, höflicher Ton","d":"Höflichkeitsform, sachliche Wortwahl, keine Umgangssprache","x":["Du schreibst durchgehend sachlich und höflich und verwendest die Höflichkeitsform sicher.","Dein Ton ist überwiegend sachlich und höflich.","Dein Ton ist im Allgemeinen angemessen, rutscht aber stellenweise ins Umgangssprachliche, oder du schreibst die Höflichkeitsform klein. Lies deinen Brief so, als wärst du der Empfänger.","Teilweise bleibst du höflich, häufig ist dein Ton aber unsachlich oder zu vertraut. Ersetze umgangssprachliche Wendungen durch sachliche Formulierungen.","Dein Ton ist überwiegend unangemessen. Übe mit Musterbriefen, wie höfliche Formulierungen klingen.","Einen sachlichen Ton erkennt man bei dir nicht."],"rs":false,"sz":false},"sch_aufbau":{"id":"sch_aufbau","b":"I","n":"Aufbau der Schilderung","d":"Hinführung, Situation statt Handlungsfortschritt, abrundender Schluss","x":["Deine Schilderung hast du klar aufgebaut: Du führst geschickt zur Situation hin, verweilst im Augenblick und rundest gelungen ab.","Dein Aufbau ist schlüssig, und du bleibst überwiegend bei der Situation.","Deinen Aufbau erkennt man, stellenweise erzählst du aber Handlung, statt die Situation zu schildern. Halte den Augenblick an und beschreibe, was du wahrnimmst.","An einigen Stellen schilderst du die Situation, häufig erzählst du aber, und sie tritt in den Hintergrund. Wähle einen einzigen Moment und bleibe bei ihm.","Dein Text ist überwiegend eine Erzählung und keine Schilderung. Vergleiche die Merkmale von Erzählung und Schilderung noch einmal.","Eine Schilderung ist in deinem Text nicht erkennbar."],"rs":false,"sz":false},"sch_sinne":{"id":"sch_sinne","b":"I","n":"Sinneswahrnehmungen","d":"ausgewogen: sehen, hören, riechen, fühlen, schmecken","x":["Sinneswahrnehmungen setzt du ausgewogen und sehr anschaulich ein, sodass man die Situation fast miterlebt.","Du verwendest vielfältige Sinneswahrnehmungen.","Sinneswahrnehmungen kommen bei dir vor, beschränken sich aber überwiegend auf das Sehen. Nimm auch Geräusche, Gerüche und Berührungen mit auf.","Einige Sinneswahrnehmungen nennst du, insgesamt sind es aber zu wenige. Lege dir vor dem Schreiben eine Tabelle mit allen fünf Sinnen an.","Sinneswahrnehmungen fehlen dir weitgehend. Sammle zu jedem Sinn mindestens zwei Eindrücke.","Sinneswahrnehmungen fehlen in deinem Text völlig."],"rs":false,"sz":false},"sch_innen":{"id":"sch_innen","b":"I","n":"Gedanken und Empfindungen","d":"Innenwelt eingebunden, Wirkung der Situation","x":["Gedanken und Empfindungen verbindest du überzeugend mit den Wahrnehmungen.","Gedanken und Gefühle bringst du häufig und passend ein.","Gedanken und Gefühle kommen bei dir vor, bleiben aber noch etwas allgemein. Zeige, wie eine Wahrnehmung auf dich wirkt.","An einzelnen Stellen machst du deine Innenwelt deutlich, insgesamt bleibt sie aber im Hintergrund. Verbinde jede wichtige Wahrnehmung mit einem Gefühl.","Gedanken und Empfindungen fehlen bei dir fast völlig. Frage dich: Wie fühle ich mich in dieser Situation?","Gedanken und Empfindungen fehlen in deinem Text."],"rs":false,"sz":false},"sch_zeit":{"id":"sch_zeit","b":"I","n":"Zeitform","d":"Präsens konsequent eingehalten","x":["Die Zeitform (Präsens) hältst du konsequent ein.","Die Zeitform hältst du fast durchgehend ein.","Gelegentlich wechselst du die Zeitform. Prüfe beim Überarbeiten jedes Verb.","Über weite Teile schreibst du im Präsens, an mehreren Stellen wechselst du aber die Zeitform. Unterstreiche beim Korrekturlesen alle Verben.","Deine Zeitform wechselt ständig. Lege dich vor dem Schreiben auf das Präsens fest.","Eine einheitliche Zeitform ist bei dir nicht erkennbar."],"rs":false,"sz":false},"sch_sprache":{"id":"sch_sprache","b":"S","n":"Anschauliche Sprache","d":"treffende Verben und Adjektive, Vergleiche, Metaphern, Personifikationen","x":["Mit treffenden Verben und Adjektiven, Vergleichen, Metaphern und Personifikationen gestaltest du sehr bildhaft und abwechslungsreich.","Deine Sprache ist anschaulich, und du nutzt viele sprachliche Bilder.","Deine Sprache ist teilweise anschaulich, sprachliche Bilder setzt du aber noch selten ein. Probiere gezielt Vergleiche („wie …“) und Personifikationen.","Vereinzelt formulierst du anschaulich, insgesamt wirkt deine Sprache aber nüchtern. Ersetze allgemeine Verben wie „sein“ oder „machen“ durch treffende.","Eine anschauliche Sprache fehlt dir weitgehend. Sammle vor dem Schreiben passende Adjektive, Verben und Vergleiche.","Sprachliche Gestaltungsmittel sind bei dir nicht erkennbar."],"rs":false,"sz":false},"sch9_atmo":{"id":"sch9_atmo","b":"I","n":"Stimmung und Atmosphäre","d":"durchgängige Stimmung, Eindrücke verdichtet","x":["Du erzeugst eine dichte, durchgängige Stimmung, in der alle Eindrücke zusammenwirken.","Deine Atmosphäre ist gut spürbar und weitgehend einheitlich.","Eine Stimmung erkennt man bei dir, du hältst sie aber nicht durchgehend. Lege dich vorher auf eine Grundstimmung fest.","Stellenweise erzeugst du Stimmung, insgesamt bleibt die Atmosphäre aber blass oder wechselt unpassend. Wähle Wahrnehmungen, die alle zur gleichen Stimmung passen.","Eine Stimmung erkennt man bei dir kaum. Überlege vor dem Schreiben, welches Gefühl der Leser haben soll.","Deinem Text fehlt eine Stimmung."],"rs":false,"sz":false},"arg_standpunkt":{"id":"arg_standpunkt","b":"I","n":"Standpunkt","d":"eigener Standpunkt klar formuliert und durchgehend vertreten","x":["Deinen Standpunkt formulierst du von Anfang an klar und vertrittst ihn überzeugend bis zum Schluss.","Dein Standpunkt ist klar erkennbar, und du vertrittst ihn konsequent.","Deinen Standpunkt erkennt man, du formulierst ihn aber nicht ganz klar, oder er schwankt stellenweise. Nenne deine Position gleich zu Beginn in einem Satz.","Einen Standpunkt deutest du an, er bleibt aber unklar oder widersprüchlich. Entscheide dich vor dem Schreiben eindeutig für eine Position.","Einen eigenen Standpunkt erkennt man bei dir kaum. Formuliere am Anfang: „Ich bin der Meinung, dass …“.","Deinem Text fehlt ein Standpunkt."],"rs":false,"sz":false},"arg_argumente78":{"id":"arg_argumente78","b":"I","n":"Argumente","d":"Behauptung – Begründung – Beispiel; überzeugend und themenbezogen","x":["Deine Argumente sind vollständig aufgebaut (Behauptung, Begründung, Beispiel), überzeugend und genau auf das Thema bezogen.","Deine Argumente sind schlüssig und überwiegend vollständig ausgeführt.","Deine Argumente sind nachvollziehbar, Begründungen oder Beispiele fehlen dir aber teilweise. Prüfe jedes Argument: Behauptung – Begründung – Beispiel.","Einige Argumente bringst du, sie sind aber oft unvollständig, wenig überzeugend oder wiederholen sich. Sammle vor dem Schreiben Argumente und streiche doppelte.","Deine Argumente sind kaum ausgeführt oder gehen am Thema vorbei. Übe den Dreischritt Behauptung – Begründung – Beispiel an einzelnen Argumenten.","Argumente fehlen in deinem Text."],"rs":false,"sz":false},"arg_aufbau78":{"id":"arg_aufbau78","b":"I","n":"Aufbau","d":"Einleitung mit Anlass – Hauptteil mit Steigerung – Schluss mit neuem Gedanken","x":["Deinen Text hast du überzeugend aufgebaut: Die Einleitung nennt den Anlass, deine Argumente steigern sich, und der Schluss bringt einen neuen Gedanken (Wunsch, Appell, Vorschlag).","Dein Aufbau ist klar und schlüssig.","Deinen Aufbau erkennt man, deine Argumente ordnest du aber nicht steigernd an, oder dein Schluss wiederholt nur Gesagtes. Stelle das stärkste Argument ans Ende und schließe mit einem Vorschlag.","Einen Hauptteil mit Argumenten hast du, Einleitung oder Schluss fehlen aber weitgehend, und die Argumente wirken aneinandergereiht. Plane Einleitung, Hauptteil und Schluss vorher in Stichpunkten.","Einen Aufbau erkennt man bei dir kaum. Gliedere deinen Text künftig in Einleitung, Hauptteil und Schluss.","Deinen Text hast du nicht gegliedert."],"rs":false,"sz":false},"arg_adressat":{"id":"arg_adressat","b":"I","n":"Adressatenbezug und Gegenseite","d":"Empfänger überzeugen, Gegenargumente berücksichtigt","x":["Du gehst geschickt auf den Adressaten ein und entkräftest mögliche Gegenargumente überzeugend.","Deinen Adressaten sprichst du gut an, und du berücksichtigst auch die Gegenseite.","Den Adressaten sprichst du an, mögliche Einwände berücksichtigst du aber kaum. Greife ein Gegenargument auf und entkräfte es.","Ab und zu sprichst du den Adressaten an, die Gegenseite bleibt bei dir aber unbeachtet. Überlege, was der Empfänger einwenden könnte.","Einen Adressatenbezug erkennt man bei dir kaum. Schreibe so, dass sich der Empfänger direkt angesprochen fühlt.","Deinen Text richtest du an keinen Adressaten."],"rs":false,"sz":false},"arg_textbezug":{"id":"arg_textbezug","b":"I","n":"Bezug zur Vorlage","d":"Bezug auf Text bzw. Anlass, Aspekte des Textes aufgegriffen","x":["Du nimmst genau Bezug auf die Vorlage und greifst ihre Aspekte gezielt auf.","Deinen Bezug zur Vorlage machst du deutlich.","Einen Bezug zur Vorlage stellst du her, er bleibt aber allgemein. Greife einen konkreten Gedanken aus dem Text auf.","Ansatzweise beziehst du dich auf die Vorlage, der Bezug ist aber schwach. Nenne am Anfang, worauf du dich beziehst.","Die Vorlage berücksichtigst du kaum. Markiere beim Lesen die Aussagen, auf die du antworten willst.","Einen Bezug zur Vorlage stellst du nicht her."],"rs":false,"sz":false},"lb_form":{"id":"lb_form","b":"I","n":"Form des Leserbriefs","d":"Bezug auf Artikel (Titel, Zeitung, Datum), Anrede, Name und Wohnort","x":["Die Form des Leserbriefs beherrschst du vollständig: Du nennst Artikel, Zeitung und Datum und schließt mit Namen und Wohnort.","Die Form deines Leserbriefs ist fast vollständig.","Die Leserbriefform erkennt man, einzelne Angaben (z. B. Datum des Artikels) fehlen dir aber. Ergänze alle Angaben zum Artikel im ersten Satz.","Einige Formmerkmale hältst du ein, mehrere fehlen aber. Vergleiche mit einem Musterleserbrief.","Die Leserbriefform ist bei dir nur in Ansätzen erkennbar. Präge dir die Bestandteile eines Leserbriefs ein.","Deinem Text fehlt die Leserbriefform."],"rs":false,"sz":false},"arg_sprache78":{"id":"arg_sprache78","b":"S","n":"Überzeugende Sprache","d":"sachlich-überzeugender Ton, Verknüpfungen (außerdem, deshalb, zudem)","x":["Du formulierst sachlich und zugleich überzeugend und verknüpfst deine Argumente gekonnt (z. B. „zudem“, „deshalb“, „vor allem aber“).","Deine Sprache ist überzeugend, und deine Argumente verknüpfst du gut.","Deine Sprache ist überwiegend sachlich, die Verknüpfungen zwischen deinen Argumenten sind aber eintönig. Nutze eine Liste mit Überleitungswörtern.","Teilweise formulierst du sachlich, stellenweise ist dein Ton aber unsachlich, oder deine Argumente stehen unverbunden nebeneinander. Verbinde jedes neue Argument mit einer Überleitung.","Deine Sprache wirkt überwiegend unsachlich oder unverbunden. Übe sachliche Formulierungen und Verknüpfungswörter.","Eine argumentierende Sprache ist bei dir nicht erkennbar."],"rs":false,"sz":false},"eroe_einl":{"id":"eroe_einl","b":"I","n":"Einleitung","d":"Hinführung zum Thema (aktueller Anlass, Bedeutung), Überleitung zur Fragestellung","x":["Deine Einleitung führt originell und sachlich zum Thema hin und mündet in eine klare Überleitung zur Fragestellung.","Deine Einleitung ist themenbezogen und leitet passend zur Fragestellung über.","Deine Einleitung führt zum Thema, bleibt aber allgemein, oder die Überleitung zur Fragestellung fehlt. Nutze einen aktuellen Anlass oder eine Begriffsklärung.","Eine Einleitung hast du, sie ist aber sehr knapp oder nimmt bereits Argumente vorweg. Führe nur zum Thema hin und ende mit der Fragestellung.","Eine Einleitung erkennt man bei dir kaum. Übe verschiedene Einleitungsideen (Anlass, Zahl, Begriff).","Deiner Erörterung fehlt die Einleitung."],"rs":false,"sz":false},"eroe_gliederung":{"id":"eroe_gliederung","b":"I","n":"Gliederung","d":"formal korrekt, aussagekräftig, stimmt mit Ausführung überein","x":["Deine Gliederung ist formal korrekt, aussagekräftig formuliert und stimmt genau mit deiner Ausführung überein.","Deine Gliederung ist übersichtlich und passt weitgehend zur Ausführung.","Deine Gliederung ist brauchbar, aber teilweise unklar formuliert oder weicht von deiner Ausführung ab. Gleiche Gliederung und Text am Ende Punkt für Punkt ab.","Eine Gliederung hast du angelegt, sie hat aber deutliche formale Mängel oder ist wenig aussagekräftig. Formuliere jeden Gliederungspunkt als vollständige Aussage.","Deine Gliederung ist nur in Ansätzen vorhanden. Übe das formale Gliedern an einem Muster.","Deiner Erörterung fehlt die Gliederung."],"rs":false,"sz":false},"eroe_argumente":{"id":"eroe_argumente","b":"I","n":"Argumentation","d":"Behauptung – Begründung – Beispiel – Rückführung; Tiefe und Überzeugungskraft","x":["Deine Argumente sind vollständig ausgeführt, gedanklich tiefgehend und durch treffende Beispiele überzeugend belegt; die Rückführung zur Fragestellung gelingt dir.","Deine Argumente sind schlüssig aufgebaut und gut belegt.","Deine Argumentation ist nachvollziehbar, bleibt aber stellenweise oberflächlich, oder Beispiele fehlen. Ergänze jedes Argument um ein konkretes Beispiel und eine Rückführung.","Einige Argumente führst du nachvollziehbar aus, viele sind aber unvollständig, wenig überzeugend oder überschneiden sich. Prüfe jedes Argument auf Behauptung, Begründung, Beispiel und Rückführung.","Deine Argumentation ist über weite Strecken nicht schlüssig. Übe den Aufbau eines vollständigen Arguments an einem Beispiel.","Eine Argumentation fehlt in deinem Text."],"rs":false,"sz":false},"eroe_anordnung":{"id":"eroe_anordnung","b":"I","n":"Anordnung und Überleitungen","d":"steigernde Anordnung, gedankliche Übergänge zwischen den Argumenten","x":["Deine Argumente ordnest du wirkungsvoll steigernd an und verbindest sie durch gelungene gedankliche Überleitungen.","Deine Anordnung ist sinnvoll, und deine Überleitungen sind überwiegend gelungen.","Deine Anordnung ist nicht immer gesteigert, und Überleitungen fehlen teilweise. Ordne die Argumente vor dem Schreiben nach ihrem Gewicht.","Teilweise ordnest du sinnvoll an, deine Argumente stehen aber weitgehend unverbunden nebeneinander. Leite jedes neue Argument mit einem Satz ein, der an das vorige anknüpft.","Eine sinnvolle Anordnung erkennt man bei dir kaum. Nummeriere deine Argumente im Schreibplan nach ihrer Überzeugungskraft.","Deine Argumente sind ungeordnet."],"rs":false,"sz":false},"eroe_antithetisch":{"id":"eroe_antithetisch","b":"I","n":"Abwägen von Pro und Kontra","d":"beide Seiten ausgewogen, nachvollziehbare Überleitung zur Gegenseite","x":["Pro- und Kontra-Seite stellst du ausgewogen dar und leitest geschickt von einer Seite zur anderen über.","Beide Seiten stellst du schlüssig und weitgehend ausgewogen dar.","Beide Seiten sind bei dir vorhanden, eine Seite führst du aber deutlich schwächer aus, oder die Überleitung fehlt. Plane für beide Seiten gleich viele Argumente ein.","Ansätze zu beiden Seiten hast du, die Gegenüberstellung ist aber unausgewogen. Sammle vor dem Schreiben gezielt Argumente der Gegenseite.","Du erörterst nur eine Seite. Lege dir vor dem Schreiben eine Pro-Kontra-Tabelle an.","Ein Abwägen ist bei dir nicht erkennbar."],"rs":false,"sz":false},"eroe_schluss":{"id":"eroe_schluss","b":"I","n":"Schluss","d":"begründete eigene Meinung, Abwägung, Ausblick, kein bloßes Wiederholen","x":["Dein Schluss bringt eine begründete eigene Position und einen weiterführenden Ausblick, ohne Gesagtes zu wiederholen.","Dein Schluss ist schlüssig und enthält eine begründete Meinung.","Dein Schluss enthält eine Meinung, wiederholt aber überwiegend die Argumente. Ergänze einen Ausblick oder einen Lösungsvorschlag.","Einen Schluss hast du, er ist aber sehr knapp oder passt nicht zu deiner Argumentation. Ziehe ein Fazit aus deinen Argumenten.","Einen Schluss erkennt man bei dir kaum. Plane genug Zeit für ein eigenes Fazit ein.","Deiner Erörterung fehlt der Schluss."],"rs":false,"sz":false},"eroe_material":{"id":"eroe_material","b":"I","n":"Umgang mit dem Material","d":"Informationen ausgewertet, sinnvoll eingebunden, Quellenangaben","x":["Du wertest das Material gründlich aus, bindest die Informationen gezielt in deine Argumente ein und belegst sie korrekt (vgl. M1).","Das Material nutzt du sinnvoll und belegst es meist korrekt.","Du nutzt das Material, übernimmst Informationen aber teils unkritisch oder ohne Quellenangabe. Verknüpfe jede Information mit deinem Argument und gib an, woher sie stammt.","Einzelne Informationen aus dem Material greifst du auf, du nutzt es aber nur teilweise oder oberflächlich. Markiere beim Lesen, welche Information welches Argument stützt.","Das Material berücksichtigst du kaum. Werte jedes Material mit zwei, drei Stichpunkten aus, bevor du schreibst.","Das Material nutzt du nicht."],"rs":false,"sz":false},"eroe_sprache":{"id":"eroe_sprache","b":"S","n":"Argumentativer Stil","d":"sachlich, Verknüpfungen, präzise Begrifflichkeit","x":["Dein Stil ist sachlich und präzise, und du verknüpfst deine Gedanken mit vielfältigen argumentativen Konnektoren.","Dein Stil ist überwiegend sachlich-argumentativ und gut verknüpft.","Dein Stil ist überwiegend sachlich, deine Verknüpfungen wiederholen sich aber, oder Formulierungen bleiben ungenau. Lege dir eine Liste argumentativer Konnektoren an.","Teilweise formulierst du sachlich, stellenweise ist dein Stil aber unsachlich oder umgangssprachlich, und Verknüpfungen fehlen. Ersetze persönliche Wertungen durch begründete Aussagen.","Ein argumentativer Stil ist bei dir kaum erkennbar. Übe sachliche Formulierungen an Musteraufsätzen.","Dein Stil ist völlig unangemessen."],"rs":false,"sz":false},"iz_einl":{"id":"iz_einl","b":"I","n":"Einleitungssatz","d":"Textsorte, Titel, Autor, Quelle/Erscheinungsjahr, Thema","x":["Dein Einleitungssatz ist vollständig und präzise: Textsorte, Titel, Autor, Quelle und ein treffend formuliertes Thema.","Dein Einleitungssatz enthält alle wichtigen Angaben und ein passendes Thema.","Einen Einleitungssatz hast du, einzelne Angaben fehlen aber, oder du formulierst das Thema zu allgemein. Prüfe: Worum geht es im Kern?","Einige Angaben stehen in deinem Einleitungssatz, mehrere fehlen aber, oder du erfasst das Thema nicht. Nutze ein Satzmuster („In der Kurzgeschichte … von … geht es um …“).","Deinen Einleitungssatz hast du nur in Ansätzen formuliert. Präge dir die Bestandteile mit einem Musterbeispiel ein.","Deiner Zusammenfassung fehlt der Einleitungssatz."],"rs":false,"sz":false},"iz_inhalt":{"id":"iz_inhalt","b":"I","n":"Wiedergabe des Inhalts","d":"wesentliche Inhalte (Handlungsschritte bzw. Kernaussagen) vollständig, richtig, mit Zusammenhängen","x":["Die wesentlichen Inhalte gibst du vollständig, richtig und mit ihren Zusammenhängen (Gründe, Folgen) wieder.","Den Inhalt gibst du richtig und weitgehend vollständig wieder.","Den Inhalt gibst du im Wesentlichen richtig wieder, einzelne wichtige Punkte fehlen aber, oder Zusammenhänge bleiben unklar. Gliedere den Text vorher in Sinnabschnitte.","Einen Teil der Inhalte gibst du richtig wieder, wichtige fehlen aber oder sind falsch verstanden. Fasse jeden Sinnabschnitt zuerst in einem Satz am Rand zusammen.","Den Inhalt gibst du nur bruchstückhaft oder überwiegend falsch wieder. Lies den Text zweimal und markiere die wichtigsten Aussagen.","Den Inhalt erfasst du nicht."],"rs":false,"sz":false},"iz_knapp":{"id":"iz_knapp","b":"I","n":"Knappheit und Eigenständigkeit","d":"nur Wesentliches, eigene Worte, keine Wertung, keine Zitate","x":["Du fasst knapp und in eigenen Worten zusammen, ohne Details, Wertungen oder Zitate.","Deine Zusammenfassung ist überwiegend knapp und eigenständig formuliert.","Deine Zusammenfassung ist teilweise zu ausführlich oder lehnt sich eng an den Text an. Frage dich bei jedem Satz: Ist das für das Verständnis wirklich nötig?","Stellenweise fasst du zusammen, häufig nacherzählst du aber oder übernimmst Formulierungen aus dem Text. Schreibe aus deinen Randnotizen, nicht aus dem Text.","Dein Text ist überwiegend eine Nacherzählung. Übe, einen Absatz in einem einzigen Satz wiederzugeben.","Eine Zusammenfassung ist bei dir nicht erkennbar."],"rs":false,"sz":false},"iz8_kern":{"id":"iz8_kern","b":"I","n":"Kernaussage","d":"Textabsicht bzw. Kernaussage treffend erfasst","x":["Die Kernaussage des Textes erfasst du treffend und formulierst sie präzise.","Die Kernaussage hast du richtig erfasst.","Die Kernaussage deutest du an, sie bleibt aber ungenau. Frage dich: Was will der Text dem Leser sagen?","Teilweise erfasst du die Kernaussage, du formulierst sie aber missverständlich. Begründe deine Deutung mit einer Textstelle.","Die Kernaussage erfasst du kaum. Achte beim Lesen besonders auf Überschrift, Wendepunkt und Schluss.","Die Kernaussage erfasst du nicht."],"rs":false,"sz":false},"iz_sprache":{"id":"iz_sprache","b":"S","n":"Sprache der Zusammenfassung","d":"Präsens (Perfekt bei Vorzeitigkeit), indirekte Rede, sachlich, logische Verknüpfungen","x":["Du schreibst sachlich im Präsens, gibst Äußerungen in indirekter Rede wieder und verknüpfst die Inhalte logisch (z. B. „weil“, „deshalb“, „daraufhin“).","Zeitform, indirekte Rede und sachlicher Stil gelingen dir überwiegend.","Deine Sprache ist meist sachlich, Zeitform oder indirekte Rede sind aber noch unsicher. Wiederhole den Konjunktiv der indirekten Rede.","Stellenweise formulierst du sachlich, häufig fehlen dir aber indirekte Rede und logische Verknüpfungen, oder die Zeitform wechselt. Verbinde die Sätze mit „weil“, „deshalb“ und „daraufhin“.","Deine Sprache entspricht überwiegend nicht den Anforderungen einer Zusammenfassung. Übe an Musterzusammenfassungen Präsens und indirekte Rede.","Eine sachliche Zusammenfassungssprache ist bei dir nicht erkennbar."],"rs":false,"sz":false},"tx_einl":{"id":"tx_einl","b":"I","n":"Einleitung/Basissatz","d":"Textsorte, Titel, Autor, Quelle, Thema bzw. Kernaussage","x":["Dein Basissatz ist vollständig und präzise und benennt das Thema treffend.","Dein Basissatz enthält alle wichtigen Angaben und ein passendes Thema.","Einen Basissatz hast du, einzelne Angaben fehlen aber, oder dein Thema ist ungenau. Formuliere das Thema als Kernaussage des Textes.","Einige Angaben stehen in deinem Basissatz, mehrere fehlen aber, oder du verfehlst das Thema. Arbeite mit einem festen Satzmuster für den Basissatz.","Deinen Basissatz hast du nur in Ansätzen formuliert. Präge dir seine Bestandteile ein.","Dir fehlt der Basissatz."],"rs":false,"sz":false},"tx_iz910":{"id":"tx_iz910","b":"I","n":"Inhalt wiedergeben","d":"wesentliche Inhalte strukturiert, knapp und richtig","x":["Die wesentlichen Inhalte gibst du strukturiert, knapp und in eigenen Worten richtig wieder.","Den Inhalt stellst du richtig, knapp und übersichtlich dar.","Den Inhalt gibst du im Wesentlichen richtig wieder, aber teilweise zu ausführlich oder unvollständig. Gliedere den Text vorher in Sinnabschnitte.","Einen Teil der Inhalte gibst du zutreffend wieder, wichtige fehlen aber oder sind ungenau. Fasse jeden Sinnabschnitt am Rand in einem Satz zusammen.","Den Inhalt erfasst du nur bruchstückhaft. Lies den Text zweimal und markiere die Kernaussagen.","Den Inhalt erfasst du nicht."],"rs":false,"sz":false},"tx_aufbau":{"id":"tx_aufbau","b":"I","n":"Aufbau und Textsortenmerkmale","d":"Textaufbau und Merkmale der Textsorte erkannt und belegt","x":["Aufbau und Textsortenmerkmale erkennst du sicher und belegst sie überzeugend am Text.","Du beschreibst Aufbau und Merkmale der Textsorte zutreffend.","Aufbau und Merkmale erkennst du teilweise richtig, belegst sie aber kaum am Text. Ergänze zu jedem Merkmal eine Textstelle.","Einige Merkmale erkennst du, viele fehlen aber, und Belege bringst du kaum. Arbeite mit einer Merkmalsliste der Textsorte.","Aufbau und Textsortenmerkmale erfasst du kaum. Wiederhole die Merkmale der wichtigsten Textsorten.","Aufbau und Merkmale erfasst du nicht."],"rs":false,"sz":false},"tx_sprachmittel":{"id":"tx_sprachmittel","b":"I","n":"Sprachliche Mittel und Wirkung","d":"Mittel benannt, belegt, Wirkung im Textzusammenhang erklärt","x":["Sprachliche Mittel benennst du sicher, belegst sie und erklärst ihre Wirkung im Textzusammenhang überzeugend.","Du erkennst die wichtigsten sprachlichen Mittel und erklärst ihre Wirkung überwiegend schlüssig.","Sprachliche Mittel benennst du, ihre Wirkung erklärst du aber nur allgemein („macht den Text spannend“). Frage dich: Was bewirkt genau dieses Mittel an genau dieser Stelle?","Einige Mittel erkennst du richtig, ihre Wirkung bleibt aber weitgehend unerklärt. Nutze den Dreischritt Mittel – Beleg – Wirkung.","Sprachliche Mittel erkennst du kaum. Wiederhole die wichtigsten Stilmittel mit Beispielen.","Sprachliche Mittel untersuchst du nicht."],"rs":false,"sz":false},"tx_figur":{"id":"tx_figur","b":"I","n":"Figuren","d":"Figuren charakterisiert, Verhalten und Beziehungen erklärt","x":["Die Figuren charakterisierst du differenziert und erklärst ihr Verhalten und ihre Beziehungen überzeugend am Text.","Die Figuren charakterisierst du zutreffend und belegst deine Aussagen am Text.","Deine Charakterisierung ist im Wesentlichen zutreffend, bleibt aber oberflächlich oder wenig belegt. Stütze jede Eigenschaft mit einer Textstelle.","Einzelne Eigenschaften der Figuren erfasst du, insgesamt bleibt deine Darstellung aber ungenau. Unterscheide zwischen äußeren Merkmalen, Verhalten und Gefühlen.","Die Figuren erfasst du kaum. Markiere beim Lesen, was über die Figuren gesagt wird.","Die Figuren erfasst du nicht."],"rs":false,"sz":false},"tx_intention":{"id":"tx_intention","b":"I","n":"Aussageabsicht","d":"Intention bzw. Aussage des Textes erschlossen","x":["Die Aussageabsicht des Textes erschließt du überzeugend und begründest sie mit dem Text.","Die Aussageabsicht erfasst du zutreffend.","Die Aussageabsicht deutest du an, begründest sie aber nicht genau. Verknüpfe deine Deutung mit Aufbau und Sprache des Textes.","Teilweise erfasst du die Aussageabsicht, deine Deutung bleibt aber missverständlich. Frage dich: Warum hat der Autor den Text geschrieben?","Die Aussageabsicht erfasst du kaum. Achte auf Überschrift, Schluss und auffällige Wiederholungen.","Die Aussageabsicht erfasst du nicht."],"rs":false,"sz":false},"tx_erlaeutern":{"id":"tx_erlaeutern","b":"I","n":"Textaussagen erläutern","d":"Aussagen bzw. Teilaufgaben verstanden, erläutert, Operatoren beachtet","x":["Die Teilaufgaben bearbeitest du genau nach den Operatoren und erläuterst die Textaussagen überzeugend.","Deine Teilaufgaben sind überwiegend vollständig und zutreffend bearbeitet.","Die Teilaufgaben bearbeitest du im Wesentlichen richtig, deine Erläuterungen bleiben aber teilweise knapp. Achte genau auf die Operatoren (nennen, erläutern, erklären).","Einige Teilaufgaben löst du zutreffend, mehrere bearbeitest du aber unvollständig oder ungenau. Unterstreiche in jeder Aufgabe den Operator, bevor du schreibst.","Die Teilaufgaben erfüllst du überwiegend nicht. Übe mit der Operatorenliste, was jede Aufgabe genau verlangt.","Die Teilaufgaben bearbeitest du nicht."],"rs":false,"sz":false},"tx_stellung":{"id":"tx_stellung","b":"I","n":"Stellungnahme / weiterführende Aufgabe","d":"eigene Meinung begründet, Bezug zum Text","x":["Deine Stellungnahme ist gut begründet, eigenständig und bezieht sich überzeugend auf den Text.","Deine Stellungnahme ist schlüssig begründet.","Eine Stellungnahme hast du, deine Begründung bleibt aber allgemein. Stütze deine Meinung mit einem konkreten Beispiel.","Eine Meinung äußerst du, du begründest sie aber kaum oder ohne Textbezug. Nutze Behauptung – Begründung – Beispiel.","Deine Stellungnahme ist nur in Ansätzen vorhanden. Plane genug Zeit für die letzte Aufgabe ein.","Dir fehlt die Stellungnahme."],"rs":false,"sz":false},"tx_produktiv":{"id":"tx_produktiv","b":"I","n":"Gestaltende Aufgabe","d":"Textsorte und Perspektive passend, inhaltlich stimmig zur Vorlage","x":["Die gestaltende Aufgabe gelingt dir sehr gut: Textsorte, Perspektive und Inhalt passen genau zur Vorlage.","Die gestaltende Aufgabe setzt du stimmig um.","Die gestaltende Aufgabe erfüllst du im Wesentlichen, dein Text passt aber nicht ganz zur Vorlage oder zur geforderten Textsorte. Prüfe vorher die Merkmale der verlangten Textsorte.","Teilweise erfüllst du die gestaltende Aufgabe, Perspektive oder Inhalt passen aber oft nicht. Notiere dir, was die Figur weiß und fühlt, bevor du schreibst.","Die gestaltende Aufgabe erfüllst du kaum. Lies die Aufgabenstellung genau und markiere, aus wessen Sicht du schreiben sollst.","Die gestaltende Aufgabe fehlt bei dir."],"rs":false,"sz":false},"tx_belege":{"id":"tx_belege","b":"S","n":"Textbelege und Zitiertechnik","d":"Zeilenangaben, korrekt zitiert und eingebunden","x":["Textbelege setzt du gezielt ein, zitierst korrekt und bindest Zitate geschickt in deine Sätze ein.","Deine Belege sind überwiegend korrekt und passend.","Belege bringst du, aber teilweise ungenau (fehlende Zeilenangaben, fehlerhafte Zitierweise). Ergänze nach jedem Zitat die Zeilenangabe.","Einzelne Belege bringst du, häufig fehlen sie aber oder sind fehlerhaft. Stütze jede Deutung mit mindestens einer Textstelle.","Belege fehlen bei dir weitgehend. Übe das korrekte Zitieren mit Zeilenangabe.","Belege fehlen bei dir völlig."],"rs":false,"sz":false},"tx_darstellung":{"id":"tx_darstellung","b":"S","n":"Sachliche Darstellung und Fachbegriffe","d":"Präsens, sachlicher Stil, Fachbegriffe korrekt","x":["Du stellst sachlich im Präsens dar und verwendest Fachbegriffe sicher und korrekt.","Deine Darstellung ist sachlich, und Fachbegriffe verwendest du überwiegend richtig.","Deine Darstellung ist überwiegend sachlich, Fachbegriffe verwendest du aber noch unsicher. Lege dir eine Liste mit Fachbegriffen und Beispielen an.","Stellenweise schreibst du sachlich, teilweise ist deine Darstellung aber unsachlich, und Fachbegriffe fehlen oder sind falsch. Ersetze Umschreibungen durch die passenden Fachbegriffe.","Eine sachliche Darstellung erkennt man bei dir kaum. Übe an Musteraufsätzen, wie man über Texte schreibt.","Eine sachliche Darstellung fehlt bei dir."],"rs":false,"sz":false}},"templates":[{"id":"t5_erz","j":5,"t":"Erzählung (Erlebnis/Fantasie)","ers":false,"c":["erz56_einl","erz56_haupt","erz56_spannung","erz56_innen","erz56_schluss","erz56_lebendig","S_ausdruck_56","S_satzbau_56","F_rs_56","F_sz_56","F_form_57"]},{"id":"t5_bilder","j":5,"t":"Erzählen nach Bildern","ers":false,"c":["erz56_einl","erz5_bilder","erz56_haupt","erz56_spannung","erz56_schluss","erz56_lebendig","S_ausdruck_56","S_satzbau_56","F_rs_56","F_sz_56","F_form_57"]},{"id":"t5_vorbild","j":5,"t":"Erzählen nach literarischem Vorbild (Weiterschreiben)","ers":false,"c":["erz5_vorbild","erz56_haupt","erz56_spannung","erz56_innen","erz56_schluss","erz56_lebendig","S_ausdruck_56","S_satzbau_56","F_rs_56","F_sz_56","F_form_57"]},{"id":"t5_brief","j":5,"t":"Persönlicher Brief","ers":false,"c":["bri5_form","bri5_inhalt","bri5_aufbau","bri5_ton","S_ausdruck_56","S_satzbau_56","F_rs_56","F_sz_56","F_form_57"]},{"id":"t5_tier","j":5,"t":"Tierbeschreibung","ers":false,"c":["bes_einl","bes5_tier","bes_reihenfolge","bes_schluss","bes_sprache","S_ausdruck_56","S_satzbau_56","F_rs_56","F_sz_56","F_form_57"]},{"id":"t6_erz","j":6,"t":"Erzählung","ers":false,"c":["erz56_einl","erz56_haupt","erz56_spannung","erz56_innen","erz56_schluss","erz56_lebendig","S_ausdruck_56","S_satzbau_56","F_rs_56","F_sz_56","F_form_57"]},{"id":"t6_redew","j":6,"t":"Erzählen zu Redewendungen","ers":false,"c":["erz56_einl","erz6_redewendung","erz56_haupt","erz56_spannung","erz56_schluss","erz56_lebendig","S_ausdruck_56","S_satzbau_56","F_rs_56","F_sz_56","F_form_57"]},{"id":"t6_bericht","j":6,"t":"Bericht","ers":false,"c":["ber_einl","ber_ablauf","ber_folgen","ber_sachlich","ber_sprache","S_ausdruck_56","S_satzbau_56","F_rs_56","F_sz_56","F_form_57"]},{"id":"t6_gegen","j":6,"t":"Gegenstandsbeschreibung","ers":false,"c":["bes_einl","bes6_gegen","bes_reihenfolge","bes_schluss","bes_sprache","S_ausdruck_56","S_satzbau_56","F_rs_56","F_sz_56","F_form_57"]},{"id":"t6_person","j":6,"t":"Personenbeschreibung","ers":false,"c":["bes_einl","bes6_person","bes_reihenfolge","bes_schluss","bes_sprache","S_ausdruck_56","S_satzbau_56","F_rs_56","F_sz_56","F_form_57"]},{"id":"t6_sachbrief","j":6,"t":"Sachlicher Brief","ers":false,"c":["bri_sach_form","bri_sach_anliegen","bri_sach_aufbau","bri_sach_ton","S_ausdruck_56","S_satzbau_56","F_rs_56","F_sz_56","F_form_57"]},{"id":"t7_schild","j":7,"t":"Schilderung","ers":false,"c":["sch_aufbau","sch_sinne","sch_innen","sch_zeit","sch_sprache","S_ausdruck_78","S_satzbau_78","F_rs_78","F_sz_78","F_form_57"]},{"id":"t7_vorgang","j":7,"t":"Vorgangsbeschreibung","ers":false,"c":["vor_einl","vor_material","vor_schritte","vor_schluss","vor_sprache","S_ausdruck_78","S_satzbau_78","F_rs_78","F_sz_78","F_form_57"]},{"id":"t7_umschreiben","j":7,"t":"Erzählen nach literarischer Vorlage / Umschreiben","ers":false,"c":["erz910_vorbild","erz78_aufbau","erz78_innen","erz78_perspektive","erz78_mittel","S_ausdruck_78","S_satzbau_78","F_rs_78","F_sz_78","F_form_57"]},{"id":"t7_iz","j":7,"t":"Inhaltszusammenfassung","ers":false,"c":["iz_einl","iz_inhalt","iz_knapp","iz_sprache","S_ausdruck_78","S_satzbau_78","F_rs_78","F_sz_78","F_form_57"]},{"id":"t7_argbrief","j":7,"t":"Argumentatives Schreiben (Brief)","ers":false,"c":["bri_sach_form","arg_standpunkt","arg_argumente78","arg_aufbau78","arg_adressat","arg_sprache78","S_ausdruck_78","S_satzbau_78","F_rs_78","F_sz_78","F_form_57"]},{"id":"t7_stellung","j":7,"t":"Argumentatives Schreiben (Stellungnahme)","ers":false,"c":["arg_textbezug","arg_standpunkt","arg_argumente78","arg_aufbau78","arg_sprache78","S_ausdruck_78","S_satzbau_78","F_rs_78","F_sz_78","F_form_57"]},{"id":"t7_texte","j":7,"t":"Texte beschreiben (LP+)","ers":true,"c":["tx_einl","iz_inhalt","tx_aufbau","tx_sprachmittel","tx_belege","tx_darstellung","S_ausdruck_78","S_satzbau_78","F_rs_78","F_sz_78","F_form_57"]},{"id":"t7_tga","j":7,"t":"Textgebundener Aufsatz","ers":true,"c":["tx_einl","iz_inhalt","tx_erlaeutern","tx_stellung","tx_belege","tx_darstellung","S_ausdruck_78","S_satzbau_78","F_rs_78","F_sz_78","F_form_57"]},{"id":"t8_bild","j":8,"t":"Erzählen zu einem Bild","ers":false,"c":["erz8_bild","erz78_aufbau","erz78_spannung","erz78_innen","erz78_perspektive","erz78_mittel","S_ausdruck_78","S_satzbau_78","F_rs_78","F_sz_78","F_form_810"]},{"id":"t8_iz","j":8,"t":"Inhaltszusammenfassung","ers":false,"c":["iz_einl","iz_inhalt","iz_knapp","iz8_kern","iz_sprache","S_ausdruck_78","S_satzbau_78","F_rs_78","F_sz_78","F_form_810"]},{"id":"t8_protokoll","j":8,"t":"Protokoll","ers":false,"c":["pro_kopf","pro_inhalt","pro_wesentlich","pro_schluss","pro_sprache","S_ausdruck_78","S_satzbau_78","F_rs_78","F_sz_78","F_form_810"]},{"id":"t8_arg","j":8,"t":"Argumentatives Schreiben","ers":false,"c":["arg_standpunkt","arg_argumente78","arg_aufbau78","arg_adressat","arg_sprache78","S_ausdruck_78","S_satzbau_78","F_rs_78","F_sz_78","F_form_810"]},{"id":"t8_leserbrief","j":8,"t":"Leserbrief","ers":false,"c":["lb_form","arg_textbezug","arg_standpunkt","arg_argumente78","arg_aufbau78","arg_sprache78","S_ausdruck_78","S_satzbau_78","F_rs_78","F_sz_78","F_form_810"]},{"id":"t8_texte","j":8,"t":"Texte beschreiben (LP+)","ers":true,"c":["tx_einl","iz_inhalt","tx_aufbau","tx_figur","tx_sprachmittel","tx_belege","tx_darstellung","S_ausdruck_78","S_satzbau_78","F_rs_78","F_sz_78","F_form_810"]},{"id":"t8_tga","j":8,"t":"Textgebundener Aufsatz","ers":true,"c":["tx_einl","iz_inhalt","tx_erlaeutern","tx_sprachmittel","tx_stellung","tx_belege","tx_darstellung","S_ausdruck_78","S_satzbau_78","F_rs_78","F_sz_78","F_form_810"]},{"id":"t9_eroe","j":9,"t":"Erörterung (linear/steigernd)","ers":false,"c":["eroe_einl","eroe_gliederung","eroe_argumente","eroe_anordnung","eroe_schluss","eroe_sprache","S_ausdruck_910","S_satzbau_910","F_rs_910","F_sz_910","F_form_810"]},{"id":"t9_eroe_anti","j":9,"t":"Erörterung (antithetisch, Pro/Kontra)","ers":false,"c":["eroe_einl","eroe_gliederung","eroe_argumente","eroe_antithetisch","eroe_schluss","eroe_sprache","S_ausdruck_910","S_satzbau_910","F_rs_910","F_sz_910","F_form_810"]},{"id":"t9_eroe_mat","j":9,"t":"Materialgestützte Erörterung (LP+)","ers":false,"c":["eroe_einl","eroe_material","eroe_argumente","eroe_anordnung","eroe_schluss","eroe_sprache","S_ausdruck_910","S_satzbau_910","F_rs_910","F_sz_910","F_form_810"]},{"id":"t9_lit","j":9,"t":"Literarische Texte beschreiben (LP+)","ers":true,"c":["tx_einl","tx_iz910","tx_figur","tx_sprachmittel","tx_intention","tx_produktiv","tx_belege","tx_darstellung","S_ausdruck_910","S_satzbau_910","F_rs_910","F_sz_910","F_form_810"]},{"id":"t9_prag","j":9,"t":"Pragmatische Texte beschreiben (LP+)","ers":true,"c":["tx_einl","tx_iz910","tx_aufbau","tx_sprachmittel","tx_intention","tx_belege","tx_darstellung","S_ausdruck_910","S_satzbau_910","F_rs_910","F_sz_910","F_form_810"]},{"id":"t9_tga","j":9,"t":"Textgebundener Aufsatz","ers":true,"c":["tx_einl","tx_iz910","tx_erlaeutern","tx_sprachmittel","tx_stellung","tx_belege","tx_darstellung","S_ausdruck_910","S_satzbau_910","F_rs_910","F_sz_910","F_form_810"]},{"id":"t9_schild","j":9,"t":"Eindrücke und Stimmungen schildern","ers":false,"c":["sch_aufbau","sch_sinne","sch_innen","sch9_atmo","sch_sprache","S_ausdruck_910","S_satzbau_910","F_rs_910","F_sz_910","F_form_810"]},{"id":"t10_eroe","j":10,"t":"Erörterung (linear/steigernd)","ers":false,"c":["eroe_einl","eroe_gliederung","eroe_argumente","eroe_anordnung","eroe_schluss","eroe_sprache","S_ausdruck_910","S_satzbau_910","F_rs_910","F_sz_910","F_form_810"]},{"id":"t10_eroe_anti","j":10,"t":"Erörterung (antithetisch, Pro/Kontra)","ers":false,"c":["eroe_einl","eroe_gliederung","eroe_argumente","eroe_antithetisch","eroe_schluss","eroe_sprache","S_ausdruck_910","S_satzbau_910","F_rs_910","F_sz_910","F_form_810"]},{"id":"t10_eroe_mat","j":10,"t":"Materialgestützte Erörterung (LP+)","ers":false,"c":["eroe_einl","eroe_material","eroe_argumente","eroe_anordnung","eroe_schluss","eroe_sprache","S_ausdruck_910","S_satzbau_910","F_rs_910","F_sz_910","F_form_810"]},{"id":"t10_lit","j":10,"t":"Literarische Texte beschreiben (LP+)","ers":true,"c":["tx_einl","tx_iz910","tx_figur","tx_sprachmittel","tx_intention","tx_produktiv","tx_belege","tx_darstellung","S_ausdruck_910","S_satzbau_910","F_rs_910","F_sz_910","F_form_810"]},{"id":"t10_prag","j":10,"t":"Pragmatische Texte beschreiben (LP+)","ers":true,"c":["tx_einl","tx_iz910","tx_aufbau","tx_sprachmittel","tx_intention","tx_belege","tx_darstellung","S_ausdruck_910","S_satzbau_910","F_rs_910","F_sz_910","F_form_810"]},{"id":"t10_tga","j":10,"t":"Textgebundener Aufsatz","ers":true,"c":["tx_einl","tx_iz910","tx_erlaeutern","tx_sprachmittel","tx_stellung","tx_belege","tx_darstellung","S_ausdruck_910","S_satzbau_910","F_rs_910","F_sz_910","F_form_810"]},{"id":"t10_kreativ","j":10,"t":"Kreatives Schreiben zu literarischem Vorbild","ers":false,"c":["erz910_vorbild","erz78_aufbau","erz78_innen","erz78_perspektive","erz78_mittel","S_ausdruck_910","S_satzbau_910","F_rs_910","F_sz_910","F_form_810"]}]};
+const KEY = 'gutachten-werkstatt-deutsch-v1';
+const NOTE_WORT = ['', 'sehr gut', 'gut', 'befriedigend', 'ausreichend', 'mangelhaft', 'ungenügend'];
+const BEREICH = {I: 'Inhalt', S: 'Sprache', F: 'Formalbereich'};
+const ICON = {
+  auto: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>',
+  light: '<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  dark: '<svg class="i" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',
+  left: '<svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+  right: '<svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
+  print: '<svg class="i" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H4v-7h16v7h-3"/><path d="M7 14h10v7H7z"/></svg>',
+  copy: '<svg class="i" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>',
+  plus: '<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>'
+};
+const THEME_LABEL = {auto: 'Darstellung: automatisch', light: 'Darstellung: hell', dark: 'Darstellung: dunkel'};
+const DEF_KEY = {b56: {b: [3, 6, 9, 12, 15], half: false}, b7: {b: [1, 3, 5, 8, 11], half: true}};
+const DEF_GESAMT = {
+  1: 'Insgesamt entspricht deine Arbeit den Anforderungen in besonderem Maße. Dafür erhältst du die Note sehr gut (1).',
+  2: 'Insgesamt entspricht deine Arbeit den Anforderungen voll. Dafür erhältst du die Note gut (2).',
+  3: 'Insgesamt entspricht deine Arbeit den Anforderungen im Allgemeinen. Daraus ergibt sich die Note befriedigend (3).',
+  4: 'Deine Arbeit weist Mängel auf, entspricht im Ganzen aber noch den Anforderungen. Deshalb lautet die Note ausreichend (4).',
+  5: 'Deine Arbeit entspricht nicht den Anforderungen, lässt aber erkennen, dass Grundkenntnisse vorhanden sind. Deshalb lautet die Note mangelhaft (5).',
+  6: 'Deine Arbeit entspricht den Anforderungen nicht; die notwendigen Grundkenntnisse sind noch nicht erkennbar. Deshalb lautet die Note ungenügend (6).'
+};
+const DEF_SCHLUSS = {
+  1: 'Herzlichen Glückwunsch zu dieser starken Leistung – weiter so!',
+  2: 'Eine schöne Leistung – bleib dran!',
+  3: 'Mit etwas gezielter Übung kannst du dich noch deutlich steigern.',
+  4: 'Nimm dir die Tipps zu Herzen, dann gelingt dir die nächste Schulaufgabe besser.',
+  5: 'Gib nicht auf: Wenn du die genannten Punkte gezielt übst, wirst du Fortschritte machen. Sprich mich gern an.',
+  6: 'Lass dich nicht entmutigen – wir überlegen gemeinsam, wie du die Grundlagen aufarbeiten kannst.'
+};
+const TEMA = {
+  teil: 'Die Aufgabenstellung hast du nur teilweise erfüllt; dies wirkt sich auf die Bewertung aus.',
+  voll: 'Leider hast du das Thema verfehlt: Deine Arbeit entspricht nicht der geforderten Schreibaufgabe.'
+};
+
+const CRIT = DATA.criteria;
+const TPL = {}; const TPL_ORDER = [];
+for (const t of DATA.templates) { TPL[t.id] = t; TPL_ORDER.push(t.id); }
+
+/* ---------- Zustand & Speicher ---------- */
+function freshState() {
+  return {
+    version: 2,
+    settings: {teacher: '', school: '', nsWeightF: 1, printTeil: false, printRaster: false, printParent: true,
+      theme: 'auto', key: JSON.parse(JSON.stringify(DEF_KEY)), keyRound: true, fqUse: true, fqText: false},
+    custom: {bausteine: {}, criteria: {}, templates: {}, gesamt: {}, schluss: {}},
+    sas: [],
+    ui: {saId: null, stId: null, tab: 'korr', vorlId: null}
+  };
+}
+let storageOK = true;
+function load() {
+  try { const s = localStorage.getItem(KEY); return s ? JSON.parse(s) : null; }
+  catch (e) { storageOK = false; return null; }
+}
+function normalize(s) {
+  const f = freshState();
+  if (!s || typeof s !== 'object') return f;
+  s.settings = Object.assign(f.settings, s.settings || {});
+  const k = s.settings.key || {};
+  s.settings.key = {
+    b56: {b: (k.b56 && Array.isArray(k.b56.b) && k.b56.b.length === 5) ? k.b56.b : DEF_KEY.b56.b.slice(), half: k.b56 ? !!k.b56.half : DEF_KEY.b56.half},
+    b7: {b: (k.b7 && Array.isArray(k.b7.b) && k.b7.b.length === 5) ? k.b7.b : DEF_KEY.b7.b.slice(), half: k.b7 ? !!k.b7.half : DEF_KEY.b7.half}
+  };
+  delete s.settings.fq; delete s.settings.szHalf;
+  s.custom = Object.assign(f.custom, s.custom || {});
+  s.sas = Array.isArray(s.sas) ? s.sas : [];
+  s.ui = Object.assign(f.ui, s.ui || {});
+  for (const sa of s.sas) { sa.students = sa.students || []; for (const st of sa.students) normStudent(st); }
+  s.version = 2;
+  return s;
+}
+function normStudent(st) {
+  st.sel = st.sel || {}; st.txt = st.txt || {}; st.src = st.src || {};
+  for (const k of ['nta', 'ns']) st[k] = !!st[k];
+  st.them = st.them || 'none'; st.tipp = st.tipp || ''; st.manual = st.manual ?? null; st.final = st.final ?? null;
+  st.anrede = st.anrede || 'n'; st.R = st.R ?? ''; st.Sz = st.Sz ?? ''; st.Seiten = st.Seiten ?? '';
+  return st;
+}
+let state = normalize(load());
+let saveTimer = null;
+function persist() { clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 250); }
+function saveNow() {
+  const el = document.getElementById('saved');
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state));
+    storageOK = true;
+    el.className = 'saved'; el.textContent = 'Gespeichert · ' + new Date().toLocaleTimeString('de-DE', {hour: '2-digit', minute: '2-digit'});
+    el.title = 'Lokal in diesem Browser gespeichert';
+  } catch (e) {
+    storageOK = false;
+    el.className = 'saved warn'; el.textContent = 'Nicht gespeichert – bitte exportieren!';
+  }
+}
+
+/* ---------- Darstellung ---------- */
+const mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+function applyTheme() {
+  const t = state.settings.theme || 'auto';
+  const dark = t === 'dark' || (t === 'auto' && mq && mq.matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  const b = document.getElementById('themeBtn');
+  if (b) { b.innerHTML = ICON[t]; b.title = THEME_LABEL[t] + ' (klicken zum Wechseln)'; b.setAttribute('aria-label', THEME_LABEL[t]); }
+}
+if (mq && mq.addEventListener) mq.addEventListener('change', applyTheme);
+
+/* ---------- Hilfsfunktionen ---------- */
+const $ = s => document.querySelector(s);
+function h(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c])); }
+function uid(p) { return (p || '') + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function fmt(x, d = 2) { return x == null || isNaN(x) ? '–' : x.toFixed(d).replace('.', ','); }
+function num(v) { const x = parseFloat(String(v ?? '').replace(',', '.')); return isNaN(x) ? null : x; }
+function keyBand(j) { return j <= 6 ? 'b56' : 'b7'; }
+function keyLabel(b) { return b === 'b56' ? 'Jgst. 5/6' : 'ab Jgst. 7'; }
+function today() { const d = new Date(); return d.toISOString().slice(0, 10); }
+function dateDE(iso) { if (!iso) return ''; const [y, m, d] = iso.split('-'); return `${d}.${m}.${y}`; }
+function isMobile() { return window.matchMedia('(max-width:820px)').matches; }
+
+function crit(id) { return state.custom.criteria[id] || CRIT[id] || null; }
+function btext(cid, l) { const o = state.custom.bausteine[cid]; if (o && o[l] != null) return o[l]; const c = crit(cid); return c ? (c.x[l - 1] || '') : ''; }
+function bmod(cid, l) { return !!(CRIT[cid] && state.custom.bausteine[cid] && state.custom.bausteine[cid][l] != null); }
+function gesamtText(n) { return state.custom.gesamt[n] ?? DEF_GESAMT[n]; }
+function schlussText(n) { return state.custom.schluss[n] ?? DEF_SCHLUSS[n]; }
+function tpl(id) {
+  if (state.custom.templates[id]) return state.custom.templates[id];
+  const b = TPL[id]; if (!b) return null;
+  return {id: b.id, j: b.j, t: b.t, ers: b.ers, c: b.c.slice(), w: b.ers ? {I: 5, S: 3, F: 2} : {I: 4, S: 4, F: 2}, cw: {}, builtin: true};
+}
+function editableTpl(id) {
+  if (!state.custom.templates[id]) state.custom.templates[id] = JSON.parse(JSON.stringify(tpl(id)));
+  return state.custom.templates[id];
+}
+function allTplIds() { return TPL_ORDER.concat(Object.keys(state.custom.templates).filter(id => !TPL[id])); }
+function curSA() { return state.sas.find(s => s.id === state.ui.saId) || null; }
+function curSt(sa) { sa = sa || curSA(); return sa ? (sa.students.find(s => s.id === state.ui.stId) || null) : null; }
+function tplCritsUsing(cid) { return allTplIds().filter(id => tpl(id).c.includes(cid)).length; }
+function rufname(st) {
+  const n = (st.name || '').trim();
+  if (n.includes(',')) return n.split(',')[1].trim().split(/\s+/)[0] || n;
+  return n.split(/\s+/)[0] || n;
+}
+function isRSZ(c) { return !!(c && (c.rs || c.sz)); }
+
+/* ---------- Korrekturschlüssel Formalbereich ---------- */
+function keyNote(x, bounds) {
+  const v = state.settings.keyRound ? Math.round(x + 1e-9) : x;
+  for (let i = 0; i < 5; i++) if (v <= bounds[i] + 1e-9) return i + 1;
+  return 6;
+}
+function fqInfo(st, t) {
+  const S = num(st.Seiten), R = num(st.R), Z = num(st.Sz);
+  if (!(S > 0) || (R == null && Z == null)) return null;
+  const kb = keyBand(t.j), k = state.settings.key[kb], f = k.half ? 0.5 : 1;
+  const r = st.ns ? 0 : (R || 0), z = (Z || 0) * f, fps = (r + z) / S;
+  return {kb, f, S, R: r, Z: Z || 0, fps, note: keyNote(fps, k.b), nR: st.ns ? null : keyNote(r / S, k.b), nSz: keyNote(z / S, k.b)};
+}
+function applyFqSuggest(st, t) {
+  const fq = fqInfo(st, t); if (!fq) return;
+  for (const id of t.c) {
+    const c = crit(id); if (!isRSZ(c)) continue;
+    if (st.ns && c.rs) continue;
+    if (st.src[id] === 'manual') continue;
+    const l = c.rs ? fq.nR : fq.nSz;
+    if (st.sel[id] !== l) { st.sel[id] = l; delete st.txt[id]; }
+    st.src[id] = 'auto';
+  }
+}
+function scaleRanges(b) {
+  const allInt = b.every(x => Number.isInteger(x));
+  const out = [];
+  for (let i = 0; i < 6; i++) {
+    if (i === 0) out.push(allInt ? `0–${b[0]}` : `≤ ${fmt(b[0], 1)}`);
+    else if (i < 5) out.push(allInt ? (b[i - 1] + 1 === b[i] ? `${b[i]}` : `${b[i - 1] + 1}–${b[i]}`) : `≤ ${fmt(b[i], 1)}`);
+    else out.push(allInt ? `ab ${b[4] + 1}` : `> ${fmt(b[4], 1)}`);
+  }
+  return out;
+}
+
+/* ---------- Bewertung ---------- */
+function calc(st, t) {
+  const cnt = {I: [0, 0], S: [0, 0], F: [0, 0]}, acc = {I: [0, 0], S: [0, 0], F: [0, 0]}, B = {I: null, S: null, F: null};
+  const fq = state.settings.fqUse ? fqInfo(st, t) : null;
+  let fqW = 0;
+  for (const id of t.c) {
+    const c = crit(id); if (!c) continue;
+    if (st.ns && c.rs) continue;
+    cnt[c.b][1]++;
+    const w = Number(t.cw[id] ?? 1) || 0;
+    if (fq && isRSZ(c)) { cnt[c.b][0]++; fqW += w; continue; }
+    const l = st.sel[id]; if (!l) continue;
+    cnt[c.b][0]++;
+    acc[c.b][0] += w * l; acc[c.b][1] += w;
+  }
+  if (fq && fqW > 0) { acc.F[0] += fqW * fq.note; acc.F[1] += fqW; }
+  for (const k of 'ISF') B[k] = acc[k][1] ? acc[k][0] / acc[k][1] : null;
+  const w = Object.assign({}, t.w); if (st.ns) w.F = Number(state.settings.nsWeightF) || 0;
+  let s = 0, ws = 0;
+  for (const k of 'ISF') if (B[k] != null && w[k] > 0) { s += w[k] * B[k]; ws += w[k]; }
+  const ges = ws ? s / ws : null;
+  const sugg = ges == null ? null : Math.min(6, Math.max(1, Math.round(Math.round(ges * 1000) / 1000)));
+  const total = cnt.I[1] + cnt.S[1] + cnt.F[1], done = cnt.I[0] + cnt.S[0] + cnt.F[0];
+  return {B, w, ges, sugg, total, done, cnt, fq};
+}
+function finalNote(st, t) {
+  if (st.final != null) return st.final;
+  const r = calc(st, t);
+  return r.total && r.done === r.total ? r.sugg : null;
+}
+function warnings(st, t) {
+  const r = calc(st, t), out = [];
+  if (r.done < r.total) out.push(['info', `Noch ${r.total - r.done} von ${r.total} Kriterien offen.`]);
+  if (r.ges != null && Math.abs(Math.abs(r.ges - Math.floor(r.ges)) - 0.5) <= 0.05) out.push(['warn', `Rechnerisch ${fmt(r.ges)} – Grenzfall. Lege die Note im Blick auf das Textganze fest (ISB: keine reine Rechnung).`]);
+  for (const k of 'ISF') if (r.B[k] != null && r.B[k] >= 5 && r.sugg != null && r.sugg < 5) out.push(['warn', `Der Bereich ${BEREICH[k]} ist mangelhaft oder schlechter. Laut ISB kann eine 5 gerechtfertigt sein, wenn ein wesentlicher Teilbereich so mangelhaft ist, dass andere ihn nicht ausgleichen.`]);
+  if (st.final != null && r.ges != null && Math.abs(st.final - r.ges) > 1) out.push(['bad', `Die festgelegte Note ${st.final} weicht um mehr als eine Stufe von den Bausteinen (Ø ${fmt(r.ges)}) ab. Note und Gutachten dürfen sich nicht widersprechen.`]);
+  const fq = fqInfo(st, t);
+  if (fq) for (const id of t.c) {
+    const c = crit(id); if (!isRSZ(c) || (st.ns && c.rs) || st.src[id] !== 'manual' || !st.sel[id]) continue;
+    const sug = c.rs ? fq.nR : fq.nSz;
+    if (Math.abs(st.sel[id] - sug) >= 2) out.push(['info', `Der Baustein „${c.n}“ (Stufe ${st.sel[id]}) passt nicht recht zur Fehlerzahl (Stufe ${sug}).`]);
+  }
+  if (st.them !== 'none') out.push(['warn', st.them === 'voll' ? 'Themaverfehlung: rechtfertigt eine deutlich schlechtere Bewertung (pädagogisches Ermessen).' : 'Teilweise Themaverfehlung vermerkt – Auswirkung auf die Note im pädagogischen Ermessen.']);
+  if (st.manual != null) out.push(['info', 'Das Gutachten wird frei bearbeitet. Änderungen an Bausteinen oder Note fließen nicht mehr automatisch ein.']);
+  return out;
+}
+
+/* ---------- Gutachten ---------- */
+function listNames(ids) {
+  const n = ids.map(id => `„${crit(id).n}“`);
+  return n.length === 1 ? n[0] : n.slice(0, -1).join(', ') + ' und ' + n[n.length - 1];
+}
+function composeAuto(st, sa) {
+  const t = tpl(sa.tplId); const paras = [];
+  const an = st.anrede === 'w' ? 'Liebe' : st.anrede === 'm' ? 'Lieber' : 'Hallo';
+  paras.push(`${an} ${rufname(st)},`);
+  const fq = fqInfo(st, t);
+  for (const B of 'ISF') {
+    const parts = [];
+    if (B === 'I' && st.them !== 'none') parts.push(TEMA[st.them]);
+    if (B === 'F' && st.ns) parts.push('Aufgrund des gewährten Notenschutzes wurde die Rechtschreibung nicht bewertet.');
+    if (B === 'F' && fq && state.settings.fqText) {
+      const z = fmt(fq.fps, 1);
+      parts.push(st.ns ? `In der Zeichensetzung hast du ${fq.Z} Fehler auf ${fmt(fq.S, 1)} Seiten gemacht (${z} Fehler pro Seite).`
+        : `In Rechtschreibung und Zeichensetzung hast du ${fq.R} R- und ${fq.Z} Sz-Fehler auf ${fmt(fq.S, 1)} Seiten gemacht (${z} Fehler pro Seite), das ergibt die Teilnote ${fq.note}.`);
+    }
+    for (const id of t.c) {
+      const c = crit(id); if (!c || c.b !== B) continue;
+      if (st.ns && c.rs) continue;
+      const l = st.sel[id]; if (!l) continue;
+      const s = (st.txt[id] ?? btext(id, l)).trim(); if (s) parts.push(s);
+    }
+    if (parts.length) paras.push(parts.join(' '));
+  }
+  const fn = finalNote(st, t);
+  if (fn) {
+    const chosen = t.c.filter(id => crit(id) && st.sel[id] && !(st.ns && crit(id).rs));
+    const fLast = id => crit(id).b === 'F' ? 1 : 0;
+    const best = chosen.filter(id => st.sel[id] <= 2).sort((a, b) => st.sel[a] - st.sel[b] || fLast(a) - fLast(b)).slice(0, 2);
+    const weak = chosen.filter(id => st.sel[id] >= 4).sort((a, b) => st.sel[b] - st.sel[a] || fLast(a) - fLast(b)).slice(0, 2);
+    let s = '';
+    if (best.length) s += (best.length === 1 ? `Besonders gelungen ist dir der Bereich ${listNames(best)}` : `Besonders gelungen sind dir die Bereiche ${listNames(best)}`);
+    else if (chosen.length) {
+      const min = Math.min(...chosen.map(id => st.sel[id]));
+      if (min === 3) { const rel = chosen.filter(id => st.sel[id] === 3).slice(0, 1); s += `Am besten gelungen ist dir noch der Bereich ${listNames(rel)}`; }
+    }
+    if (weak.length) s += (s ? '; üben solltest du' : 'Üben solltest du') + ` vor allem ${weak.length === 1 ? 'den Bereich' : 'die Bereiche'} ${listNames(weak)}`;
+    if (s) s += '.';
+    paras.push([s, gesamtText(fn)].filter(Boolean).join(' '));
+  }
+  const tail = [];
+  if (st.tipp.trim()) tail.push(st.tipp.trim());
+  if (fn) tail.push(schlussText(fn));
+  if (tail.length) paras.push(tail.join(' '));
+  if (st.nta) paras.push('Bei dieser Schulaufgabe wurde dir ein Nachteilsausgleich gewährt.');
+  return paras;
+}
+function gutachtenParas(st, sa) {
+  if (st.manual != null) return st.manual.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+  return composeAuto(st, sa);
+}
+
+/* ---------- Rendering: Rahmen & Seitenleiste ---------- */
+function renderTabs() {
+  document.querySelectorAll('#tabs button, #bnav button').forEach(b => b.classList.toggle('on', b.dataset.t === state.ui.tab));
+  document.body.dataset.tab = state.ui.tab;
+}
+function renderSide() {
+  const sa = curSA();
+  let o = `<div class="sidehead"><h4>Schulaufgabe</h4><button class="ghost small" data-act="newSA">${ICON.plus}Neu</button></div>`;
+  if (state.sas.length) {
+    o += `<div class="sa-card"><select data-in="saSel" aria-label="Schulaufgabe wählen">${state.sas.map(s => `<option value="${s.id}" ${s.id === state.ui.saId ? 'selected' : ''}>${h(s.klasse)} · ${h(s.titel)}</option>`).join('')}</select>`;
+    if (sa) {
+      const t = tpl(sa.tplId);
+      o += `<div class="sa-meta">${h(t ? `Jgst. ${t.j} · ${t.t}` : 'Vorlage fehlt')}${sa.datum ? ' · ' + dateDE(sa.datum) : ''}</div>
+      <div class="row" style="gap:6px"><button class="small" data-act="editSA">Bearbeiten</button><button class="small" data-act="printAll">${ICON.print}Alle drucken</button></div>`;
+    }
+    o += `</div>`;
+  }
+  if (sa) {
+    const t = tpl(sa.tplId);
+    o += `<div class="sidehead"><h4>Schüler · ${sa.students.length}</h4><button class="ghost small" data-act="addSt">${ICON.plus}Hinzufügen</button></div><div class="stlist">`;
+    for (const st of sa.students) {
+      const r = t ? calc(st, t) : {done: 0, total: 1}, fn = t ? finalNote(st, t) : null;
+      o += `<div class="stitem ${st.id === state.ui.stId ? 'on' : ''}" data-act="selSt" data-id="${st.id}" title="${r.done} von ${r.total} Kriterien">
+        <span class="badge ${fn ? 'g' + fn : 'empty'}">${fn || '–'}</span><span class="nm">${h(st.name)}</span><span class="prog"><i style="width:${r.total ? Math.round(r.done / r.total * 100) : 0}%"></i></span></div>`;
+    }
+    if (!sa.students.length) o += `<div class="hint" style="padding:0 4px">Noch keine Schüler. Füge die Klassenliste über „Hinzufügen“ ein.</div>`;
+    o += `</div>`;
+  }
+  o += `<div class="side-foot">Alle Daten bleiben lokal in diesem Browser. Sichere regelmäßig unter „Einstellungen“.</div>`;
+  $('#side').innerHTML = o;
+}
+function closeDrawer() { document.body.classList.remove('drawer'); }
+
+/* ---------- Rendering: Hauptbereich ---------- */
+function render() { applyTheme(); renderTabs(); renderSide(); renderMain(); }
+function renderMain() {
+  const tab = state.ui.tab;
+  document.body.classList.remove('has-st');
+  if (tab === 'einst') return renderEinst();
+  if (tab === 'vorl') return renderVorl();
+  const sa = curSA();
+  if (!sa) {
+    $('#main').innerHTML = `<div class="empty-state card"><div class="logo" style="width:52px;height:52px;margin:0 auto 16px;border-radius:16px"><svg class="i" viewBox="0 0 24 24" style="width:26px;height:26px"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></div>
+      <h2>Willkommen in der Gutachten-Werkstatt</h2>
+      <p>Lege eine Schulaufgabe an, wähle die Bewertungsvorlage (Jgst. 5–10, Realschule Bayern) und füge die Klassenliste ein. Pro Kriterium wählst du einen von sechs Satzbausteinen – daraus entstehen Notenvorschlag und Wortgutachten in der Du-Form.</p>
+      <button class="pri" data-act="newSA">${ICON.plus}Neue Schulaufgabe anlegen</button>
+      ${!storageOK ? '<div class="msg bad">Dieser Browser erlaubt kein lokales Speichern. Exportiere deine Arbeit regelmäßig als Datei.</div>' : ''}</div>`;
+    return;
+  }
+  if (tab === 'stat') return renderStat(sa);
+  renderKorr(sa);
+}
+
+function renderKorr(sa) {
+  const t = tpl(sa.tplId);
+  if (!t) { $('#main').innerHTML = `<div class="msg bad">Die Vorlage dieser Schulaufgabe wurde gelöscht. Wähle unter „Bearbeiten“ eine andere.</div>`; return; }
+  let st = curSt(sa);
+  if (!st && sa.students.length) { st = sa.students[0]; state.ui.stId = st.id; renderSide(); }
+  if (!st) { $('#main').innerHTML = `<div class="empty-state card"><h2>${h(sa.klasse)} · ${h(sa.titel)}</h2><p>Füge zuerst die Schülerinnen und Schüler hinzu.</p><button class="pri" data-act="addSt">${ICON.plus}Klassenliste einfügen</button></div>`; return; }
+  document.body.classList.add('has-st');
+  $('#main').innerHTML = `<div class="korr"><div id="crits"></div><div class="panel" id="panel"></div></div>`;
+  renderCrits(sa, st, t); renderPanel(sa, st, t);
+}
+
+const openCrit = {};
+function renderCrits(sa, st, t) {
+  const r = calc(st, t);
+  let o = '';
+  for (const B of 'ISF') {
+    const ids = t.c.filter(id => crit(id) && crit(id).b === B);
+    if (!ids.length) continue;
+    o += `<section class="bereich"><div class="bh"><h3>${BEREICH[B]}</h3><span class="bw">${r.w[B]}-fach</span><span class="bavg" id="bavg-${B}">${r.B[B] != null ? 'Ø ' + fmt(r.B[B]) : ''}</span></div>`;
+    if (B === 'F' && ids.some(id => isRSZ(crit(id)))) o += fqBox(st, t);
+    for (const id of ids) o += critCard(st, t, id);
+    o += `</section>`;
+  }
+  $('#crits').innerHTML = o;
+}
+function critCard(st, t, id) {
+  const c = crit(id), sel = st.sel[id], off = st.ns && c.rs;
+  const open = !sel || openCrit[st.id + ':' + id];
+  const fqOn = isRSZ(c) && state.settings.fqUse && fqInfo(st, t);
+  let rows = '';
+  if (!off) for (let l = 1; l <= 6; l++) {
+    if (!open && l !== sel) continue;
+    if (l === sel) {
+      const own = st.txt[id] != null;
+      rows += `<div class="opt on"><span class="badge g${l}">${l}</span><div class="ot">
+        <textarea data-in="txt" data-c="${id}" rows="2" aria-label="Baustein umformulieren">${h(own ? st.txt[id] : btext(id, l))}</textarea>
+        <div class="edb" id="edb-${id}">${edbHtml(st, id)}</div></div></div>`;
+    } else {
+      rows += `<div class="opt" data-act="pick" data-c="${id}" data-l="${l}"><span class="badge g${l}">${l}</span><span class="ot">${h(btext(id, l))}${bmod(id, l) ? '<span class="mod">● angepasst</span>' : ''}</span></div>`;
+    }
+  }
+  const chips = [];
+  if (isRSZ(c) && st.src[id] === 'auto' && sel) chips.push('<span class="chip">aus Fehlerzahl</span>');
+  const desc = off ? 'entfällt wegen Notenschutz' : fqOn ? 'Note kommt aus der Fehlerzahl – hier nur der Text fürs Gutachten' : h(c.d);
+  const head = `<div class="ch" data-act="toggleCrit" data-c="${id}">
+     <span class="badge ${sel && !off ? 'g' + sel : 'empty'}">${off ? '–' : sel || '?'}</span>
+     <span class="ct"><span class="cn">${h(c.n)}</span><span class="cd">${desc}</span></span>${chips.join('')}
+     ${sel && !off ? `<button class="ghost small" data-act="toggleCrit" data-c="${id}">${open ? 'zuklappen' : 'ändern'}</button><button class="icon small" data-act="clearCrit" data-c="${id}" title="Auswahl entfernen" aria-label="Auswahl entfernen">✕</button>` : ''}</div>`;
+  return `<div class="crit ${off ? 'off' : ''}" id="crit-${id}">${head}${rows ? `<div class="opts">${rows}</div>` : ''}</div>`;
+}
+function edbHtml(st, id) {
+  const l = st.sel[id];
+  if (st.txt[id] != null) return `<span class="tag">für diese Arbeit umformuliert</span>
+    <button class="small" data-act="saveTpl" data-c="${id}" title="Ersetzt den Baustein Stufe ${l} dauerhaft – gilt in allen Vorlagen mit diesem Kriterium">Als Baustein speichern</button>
+    <button class="ghost small" data-act="resetTxt" data-c="${id}">Original</button>`;
+  return `<span class="hint">Direkt im Feld umformulieren – gilt nur für diese Arbeit.${bmod(id, l) ? ' (Baustein dauerhaft angepasst.)' : ''}</span>`;
+}
+function fqResultHtml(st, t) {
+  const fq = fqInfo(st, t), kb = keyBand(t.j), k = state.settings.key[kb];
+  const ranges = scaleRanges(k.b);
+  const scale = `<div class="scale">${ranges.map((r, i) => `<div class="g${i + 1} ${fq && fq.note === i + 1 ? 'on' : ''}"><b>${i + 1}</b>${r}</div>`).join('')}</div>`;
+  const formula = `${st.ns ? 'Sz' : 'R + ' + (k.half ? '½ · ' : '') + 'Sz'} pro Seite · Schlüssel ${keyLabel(kb)}${state.settings.keyRound ? ', gerundet' : ''}`;
+  if (!fq) return `<div class="fq-res"><span class="hint">Trage Fehlerzahlen und Seiten ein – die Teilnote ergibt sich aus dem Korrekturschlüssel der Fachschaft.</span></div>${scale}<div class="hint" style="margin-top:6px">${formula}</div>`;
+  return `<div class="fq-res"><div><div class="hint">Fehler pro Seite</div><div class="big">${fmt(fq.fps, 1)}</div></div>
+    <div style="font-size:20px;color:var(--muted)">→</div>
+    <div><div class="hint">Teilnote R/Sz</div><span class="badge g${fq.note}" style="font-size:17px;min-width:36px;height:36px">${fq.note}</span></div>
+    <div class="hint" style="flex:1;min-width:150px">${state.settings.fqUse ? 'Zählt im Formalbereich zusammen mit den übrigen Kriterien (z. B. äußere Form).' : 'Nur zur Orientierung – Verwendung in der Notenberechnung ist in den Einstellungen aus.'}</div></div>
+    ${scale}<div class="hint" style="margin-top:6px">${formula}</div>`;
+}
+function fqBox(st, t) {
+  return `<div class="fq" id="fq"><div class="row between" style="margin-bottom:10px"><h4>Rechtschreibung &amp; Zeichensetzung</h4><span class="hint">Fachschaftsschlüssel</span></div>
+    <div class="fq-in">
+      <div class="field"><label>${st.ns ? 'R-Fehler (Notenschutz)' : 'R-Fehler'}</label><input type="text" inputmode="decimal" data-in="fq" data-k="R" value="${h(st.R)}" ${st.ns ? 'disabled' : ''} placeholder="0"></div>
+      <div class="field"><label>Sz-Fehler</label><input type="text" inputmode="decimal" data-in="fq" data-k="Sz" value="${h(st.Sz)}" placeholder="0"></div>
+      <div class="field"><label>Seiten</label><input type="text" inputmode="decimal" data-in="fq" data-k="Seiten" value="${h(st.Seiten)}" placeholder="z. B. 2,5"></div>
+    </div><div id="fqres">${fqResultHtml(st, t)}</div></div>`;
+}
+
+function renderPanel(sa, st, t) {
+  const idx = sa.students.indexOf(st);
+  $('#panel').innerHTML = `
+  <div class="card stcard">
+    <div class="sthead">
+      <button class="icon" data-act="prevSt" ${idx <= 0 ? 'disabled' : ''} title="Vorheriger Schüler" aria-label="Vorheriger Schüler">${ICON.left}</button>
+      <input type="text" data-in="stName" value="${h(st.name)}" aria-label="Name">
+      <select data-in="anrede" title="Anrede" aria-label="Anrede">
+        <option value="w" ${st.anrede === 'w' ? 'selected' : ''}>Liebe</option>
+        <option value="m" ${st.anrede === 'm' ? 'selected' : ''}>Lieber</option>
+        <option value="n" ${st.anrede === 'n' ? 'selected' : ''}>Hallo</option></select>
+      <button class="icon" data-act="nextSt" ${idx >= sa.students.length - 1 ? 'disabled' : ''} title="Nächster Schüler" aria-label="Nächster Schüler">${ICON.right}</button>
+    </div>
+    <div class="hint" style="margin-top:6px;padding:0 4px">${idx + 1} von ${sa.students.length} · ${h(t.t)}</div>
+  </div>
+  <div class="card" id="notecard"></div>
+  <div class="card vmcard"><details class="vm" ${st.nta || st.ns || st.them !== 'none' ? 'open' : ''}><summary>Vermerke <span class="hint" style="font-weight:400">${[st.nta ? 'NTA' : '', st.ns ? 'Notenschutz' : '', st.them !== 'none' ? 'Thema' : ''].filter(Boolean).join(' · ')}</span></summary>
+    <div class="flags">
+      <label><input type="checkbox" data-in="flag" data-k="nta" ${st.nta ? 'checked' : ''}> Nachteilsausgleich gewährt</label>
+      <label><input type="checkbox" data-in="flag" data-k="ns" ${st.ns ? 'checked' : ''}> Notenschutz (Rechtschreibung wird nicht bewertet)</label>
+      <label>Themaverfehlung
+        <select data-in="them" style="margin-left:auto"><option value="none" ${st.them === 'none' ? 'selected' : ''}>keine</option><option value="teil" ${st.them === 'teil' ? 'selected' : ''}>teilweise</option><option value="voll" ${st.them === 'voll' ? 'selected' : ''}>vollständig</option></select></label>
+    </div></details></div>
+  <div class="card tippcard"><div class="field"><label>Persönlicher Tipp / Ergänzung</label>
+    <textarea data-in="tipp" rows="2" placeholder="z. B. Lies deinen Text vor der Abgabe einmal laut.">${h(st.tipp)}</textarea></div></div>
+  <div class="card" id="gacard">
+    <div class="row between" style="margin-bottom:10px"><h4>Wortgutachten</h4>
+      <div class="row" style="gap:4px">${st.manual == null ? '<button class="ghost small" data-act="manualOn">Frei bearbeiten</button>' : '<button class="ghost small" data-act="manualOff">Automatisch</button>'}
+      <button class="icon small" data-act="copyGA" title="In die Zwischenablage kopieren" aria-label="Kopieren">${ICON.copy}</button>
+      <button class="pri small" data-act="printOne">${ICON.print}Drucken</button></div></div>
+    <div class="preview" id="preview"></div>
+  </div>`;
+  renderNote(sa, st, t); renderPreview(sa, st);
+}
+function renderNote(sa, st, t) {
+  const r = calc(st, t), fn = finalNote(st, t);
+  const warn = warnings(st, t).map(([k, m]) => `<div class="msg ${k}">${h(m)}</div>`).join('');
+  $('#notecard').innerHTML = `
+    <div class="notebox">${'ISF'.split('').map(k => `<div><div class="k">${BEREICH[k]} · ${r.w[k]}×</div><div class="v">${fmt(r.B[k])}</div></div>`).join('')}</div>
+    <div class="bigline"><div><div class="calc">rechnerisch</div><div style="font-size:22px;font-weight:700;font-variant-numeric:tabular-nums">${fmt(r.ges)}</div></div>
+      <div style="flex:1"><div class="calc">Note ${st.final != null ? '· festgelegt' : fn ? '· Vorschlag' : '· Vorschlag, sobald alles bewertet ist'}</div>
+        <div class="notepick">${[1, 2, 3, 4, 5, 6].map(n => `<button class="g${n} ${fn === n ? 'on' : ''}" data-act="setNote" data-n="${n}" title="${NOTE_WORT[n]}">${n}</button>`).join('')}</div></div></div>
+    ${st.final != null ? `<div style="margin-top:6px"><button class="ghost small" data-act="setNote" data-n="auto">Wieder dem Vorschlag folgen${r.sugg ? ' (' + r.sugg + ')' : ''}</button></div>` : ''}
+    ${warn}`;
+  for (const k of 'ISF') { const e = $('#bavg-' + k); if (e) e.textContent = r.B[k] != null ? 'Ø ' + fmt(r.B[k]) : ''; }
+  $('#mbar').innerHTML = `<span class="badge ${fn ? 'g' + fn : 'empty'}" style="height:32px;min-width:32px">${fn || '–'}</span>
+    <div class="mt"><b>${h(st.name)}</b><br>Ø ${fmt(r.ges)} · ${r.done}/${r.total} Kriterien</div>
+    <button class="small" data-act="nextSt" ${sa.students.indexOf(st) >= sa.students.length - 1 ? 'disabled' : ''} aria-label="Nächster Schüler">${ICON.right}</button>
+    <button class="pri small" data-act="toGA">Gutachten</button>`;
+}
+function renderPreview(sa, st) {
+  const el = $('#preview'); if (!el) return;
+  if (st.manual != null) { el.innerHTML = `<textarea data-in="manual">${h(st.manual)}</textarea><div class="hint">Absätze durch eine Leerzeile trennen.</div>`; return; }
+  el.innerHTML = gutachtenParas(st, sa).map(p => `<p>${h(p)}</p>`).join('');
+}
+function refreshAfterChange(sa, st, t, opts = {}) {
+  if (opts.crits) renderCrits(sa, st, t);
+  renderNote(sa, st, t);
+  if (!opts.keepPreview) renderPreview(sa, st);
+  renderSide();
+  persist();
+}
+
+/* ---------- Statistik ---------- */
+function renderStat(sa) {
+  const t = tpl(sa.tplId);
+  if (!t) { $('#main').innerHTML = '<div class="msg bad">Vorlage fehlt.</div>'; return; }
+  const rows = sa.students.map(st => ({st, r: calc(st, t), n: finalNote(st, t)}));
+  const graded = rows.filter(x => x.n);
+  const counts = [0, 0, 0, 0, 0, 0, 0]; graded.forEach(x => counts[x.n]++);
+  const avg = graded.length ? graded.reduce((a, x) => a + x.n, 0) / graded.length : null;
+  const max = Math.max(1, ...counts);
+  const bad = counts[5] + counts[6];
+  const critAvg = t.c.filter(id => crit(id)).map(id => {
+    const v = sa.students.map(s => s.ns && crit(id).rs ? null : s.sel[id]).filter(Boolean);
+    return {id, n: crit(id).n, b: crit(id).b, avg: v.length ? v.reduce((a, b) => a + b, 0) / v.length : null};
+  }).filter(x => x.avg != null).sort((a, b) => a.avg - b.avg);
+  const gcls = x => 'g' + Math.min(6, Math.max(1, Math.round(x)));
+  $('#main').innerHTML = `
+  <div class="pagehead"><div><h2>${h(sa.klasse)} · ${h(sa.titel)}</h2><div class="sub">${h(t.t)} · ${dateDE(sa.datum)}</div></div>
+    <div class="row"><button data-act="csv">Notenliste (CSV)</button><button class="pri" data-act="printStat">${ICON.print}Notenspiegel</button></div></div>
+  <div class="kpis">
+    <div class="card kpi"><div class="v">${fmt(avg)}</div><div class="k">Notendurchschnitt</div></div>
+    <div class="card kpi"><div class="v">${graded.length}/${sa.students.length}</div><div class="k">Arbeiten benotet</div></div>
+    <div class="card kpi"><div class="v">${graded.length ? Math.round(bad / graded.length * 100) : 0} %</div><div class="k">Note 5 und 6 (${bad})</div></div>
+    <div class="card kpi"><div class="v">${rows.filter(x => x.r.done === x.r.total && x.r.total).length}</div><div class="k">vollständig bewertet</div></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h4>Notenspiegel</h4><div class="spiegel">${[1, 2, 3, 4, 5, 6].map(n => `<div class="sp g${n}"><div class="cnt">${counts[n]}</div><div class="bar" style="height:${counts[n] / max * 130}px"></div><div class="lbl">${n}</div></div>`).join('')}</div></div>
+    <div class="card"><h4 style="margin-bottom:8px">Stärken und Schwächen der Klasse</h4>
+      ${critAvg.length ? critAvg.map(x => `<div class="hbar ${gcls(x.avg)}"><div class="lab" title="${h(x.n)}">${h(x.n)}</div><div class="track"><div class="fill" style="width:${(7 - x.avg) / 6 * 100}%"></div></div><div class="num" style="text-align:right;font-variant-numeric:tabular-nums">${fmt(x.avg, 1)}</div></div>`).join('') : '<div class="hint">Noch keine Bewertungen.</div>'}
+      <div class="hint" style="margin-top:8px">Von der stärksten zur schwächsten Teilleistung (Ø der gewählten Stufen).</div></div>
+  </div>
+  <div class="card tscroll" style="margin-top:14px;padding:6px 8px"><table><thead><tr><th>Name</th><th class="num">Inhalt</th><th class="num">Sprache</th><th class="num">Formal</th><th class="num">R/Sz</th><th class="num">Ø</th><th class="num">Note</th><th>Vermerke</th></tr></thead><tbody>
+  ${rows.map(x => { const fq = fqInfo(x.st, t); return `<tr><td><a href="#" data-act="gotoSt" data-id="${x.st.id}">${h(x.st.name)}</a></td><td class="num">${fmt(x.r.B.I)}</td><td class="num">${fmt(x.r.B.S)}</td><td class="num">${fmt(x.r.B.F)}</td><td class="num">${fq ? fq.note : '–'}</td><td class="num">${fmt(x.r.ges)}</td><td class="num">${x.n ? `<span class="badge g${x.n}">${x.n}</span>` : '–'}</td><td class="muted">${[x.st.nta ? 'NTA' : '', x.st.ns ? 'Notenschutz' : '', x.st.them !== 'none' ? 'Thema' : ''].filter(Boolean).join(', ')}</td></tr>`; }).join('')}
+  </tbody></table></div>`;
+}
+
+/* ---------- Vorlagen ---------- */
+function tplOptions(sel, onlyJ) {
+  const groups = {};
+  for (const id of allTplIds()) { const t = tpl(id); if (onlyJ && t.j !== onlyJ) continue; const g = state.custom.templates[id] && !TPL[id] ? 'Eigene Vorlagen' : 'Jahrgangsstufe ' + t.j; (groups[g] = groups[g] || []).push(t); }
+  return Object.entries(groups).map(([g, ts]) => `<optgroup label="${h(g)}">${ts.map(t => `<option value="${t.id}" ${t.id === sel ? 'selected' : ''}>${h(t.t)}${state.custom.templates[t.id] && TPL[t.id] ? ' (angepasst)' : ''}</option>`).join('')}</optgroup>`).join('');
+}
+const openTC = {};
+function renderVorl() {
+  const sa = curSA();
+  let id = state.ui.vorlId || (sa && sa.tplId) || TPL_ORDER[0];
+  if (!tpl(id)) id = TPL_ORDER[0];
+  state.ui.vorlId = id;
+  const t = tpl(id), isOwn = !TPL[id], isMod = !!(state.custom.templates[id] && TPL[id]);
+  const usedBy = state.sas.filter(s => s.tplId === id).length;
+  let o = `<div class="pagehead"><div><h2>Vorlagen &amp; Bausteine</h2><div class="sub">Kriterien, Gewichte und Satzbausteine anpassen</div></div>
+      <div class="row"><button data-act="copyTpl">Als eigene Vorlage kopieren</button>
+      ${isMod ? '<button data-act="resetTpl">Auf Original zurücksetzen</button>' : ''}
+      ${isOwn ? `<button class="danger" data-act="delTpl" ${usedBy ? 'disabled title="Wird von einer Schulaufgabe verwendet"' : ''}>Löschen</button>` : ''}</div></div>
+  <div class="card" style="margin-bottom:14px">
+    <div class="field" style="margin-bottom:12px"><label>Vorlage</label><select data-in="vorlSel">${tplOptions(id)}</select></div>
+    <div class="row" style="align-items:flex-end">
+    <div class="field" style="flex:1;min-width:220px"><label>Titel</label><input type="text" data-in="tplTitle" value="${h(t.t)}"></div>
+    <div class="field"><label>Jgst.</label><input type="number" min="5" max="10" data-in="tplJ" value="${t.j}" style="width:72px"></div>
+    ${'ISF'.split('').map(k => `<div class="field"><label>${BEREICH[k]}</label><input type="number" min="0" step="0.5" data-in="tplW" data-k="${k}" value="${t.w[k]}" style="width:80px"></div>`).join('')}
+  </div><div class="hint" style="margin-top:10px">Standard nach ISB-Handreichung: Inhalt 4 / Sprache 4 / Formal 2, bei Erschließungsaufgaben 5 / 3 / 2. Kriteriengewichte wirken innerhalb eines Bereichs. ${usedBy ? `Wird von ${usedBy} Schulaufgabe(n) verwendet – Änderungen wirken sofort.` : ''}</div></div>`;
+  for (const B of 'ISF') {
+    const ids = t.c.filter(c => crit(c) && crit(c).b === B);
+    o += `<div class="bh" style="margin-top:14px"><h3>${BEREICH[B]}</h3></div>`;
+    for (const cid of ids) {
+      const c = crit(cid), open = openTC[cid];
+      o += `<div class="tcrit"><div class="th"><button class="icon small" data-act="tcToggle" data-c="${cid}" aria-label="Bausteine zeigen">${open ? '▾' : '▸'}</button>
+        <span class="cn">${h(c.n)} <span class="muted" style="font-weight:400;font-size:12.5px">– ${h(c.d)}</span></span>
+        <label class="row" style="gap:6px">Gewicht <input type="number" min="0" step="0.5" style="width:62px" data-in="tplCW" data-c="${cid}" value="${t.cw[cid] ?? 1}"></label>
+        <button class="icon small" data-act="tcUp" data-c="${cid}" title="nach oben" aria-label="nach oben">↑</button>
+        <button class="icon small danger" data-act="tcRemove" data-c="${cid}" title="Aus dieser Vorlage entfernen" aria-label="entfernen">✕</button></div>`;
+      if (open) {
+        o += `<div class="tb"><div class="hint">Gilt für alle ${tplCritsUsing(cid)} Vorlage(n), die dieses Kriterium nutzen.</div>`;
+        if (state.custom.criteria[cid]) o += `<div class="row"><div class="field" style="flex:1"><label>Name</label><input type="text" data-in="ccName" data-c="${cid}" value="${h(c.n)}"></div><div class="field" style="flex:2"><label>Beschreibung</label><input type="text" data-in="ccDesc" data-c="${cid}" value="${h(c.d)}"></div></div>`;
+        for (let l = 1; l <= 6; l++) o += `<div class="tl"><span class="badge g${l}">${l}</span><textarea data-in="btext" data-c="${cid}" data-l="${l}">${h(btext(cid, l))}</textarea>${bmod(cid, l) ? `<button class="icon small" data-act="bReset" data-c="${cid}" data-l="${l}" title="Original wiederherstellen">↺</button>` : '<span></span>'}</div>`;
+        o += `</div>`;
+      }
+      o += `</div>`;
+    }
+  }
+  const avail = Object.values(Object.assign({}, CRIT, state.custom.criteria)).filter(c => !t.c.includes(c.id)).sort((a, b) => a.b.localeCompare(b.b) || a.n.localeCompare(b.n));
+  o += `<div class="card" style="margin-top:16px"><h4 style="margin-bottom:10px">Kriterium hinzufügen</h4>
+    <div class="row"><select id="addCritSel" style="flex:1;min-width:240px">${avail.map(c => `<option value="${c.id}">${BEREICH[c.b]} · ${h(c.n)} – ${h(c.d.slice(0, 55))}</option>`).join('')}</select><button data-act="addCrit">Hinzufügen</button></div>
+    <div class="row" style="margin-top:10px"><input type="text" id="ncName" placeholder="Neues eigenes Kriterium, z. B. Überschrift" style="flex:1;min-width:200px">
+      <select id="ncB"><option value="I">Inhalt</option><option value="S">Sprache</option><option value="F">Formalbereich</option></select>
+      <button data-act="newCrit">Neu anlegen</button></div></div>
+  <div class="card" style="margin-top:14px"><h4>Gesamturteil (nach festgelegter Note)</h4>
+    ${[1, 2, 3, 4, 5, 6].map(n => `<div class="tl" style="margin-top:8px"><span class="badge g${n}">${n}</span><textarea data-in="gesamt" data-l="${n}">${h(gesamtText(n))}</textarea>${state.custom.gesamt[n] != null ? `<button class="icon small" data-act="gReset" data-k="gesamt" data-l="${n}">↺</button>` : '<span></span>'}</div>`).join('')}
+    <h4 style="margin-top:18px">Schlusswunsch</h4>
+    ${[1, 2, 3, 4, 5, 6].map(n => `<div class="tl" style="margin-top:8px"><span class="badge g${n}">${n}</span><textarea data-in="schluss" data-l="${n}">${h(schlussText(n))}</textarea>${state.custom.schluss[n] != null ? `<button class="icon small" data-act="gReset" data-k="schluss" data-l="${n}">↺</button>` : '<span></span>'}</div>`).join('')}
+  </div>`;
+  $('#main').innerHTML = o;
+}
+
+/* ---------- Einstellungen ---------- */
+function renderEinst() {
+  const s = state.settings;
+  const size = (() => { try { return Math.round(JSON.stringify(state).length / 1024); } catch (e) { return '?'; } })();
+  const keyRow = b => `<tr><td><b>${keyLabel(b)}</b></td>${s.key[b].b.map((v, i) => `<td><input type="text" inputmode="decimal" data-in="keyB" data-b="${b}" data-i="${i}" value="${String(v).replace('.', ',')}" aria-label="Obergrenze Note ${i + 1}"></td>`).join('')}<td class="muted">darüber 6</td>
+    <td><label class="row" style="gap:6px;color:var(--ink)"><input type="checkbox" data-in="keyHalf" data-b="${b}" ${s.key[b].half ? 'checked' : ''}> Sz halb</label></td></tr>`;
+  $('#main').innerHTML = `<div class="pagehead"><div><h2>Einstellungen &amp; Sicherung</h2></div></div>
+  <div class="card" style="margin-bottom:14px"><div class="row between"><h4>Korrekturschlüssel Formalbereich (R, Sz)</h4><button class="ghost small" data-act="keyReset">Voreinstellung wiederherstellen</button></div>
+    <p class="hint" style="margin:6px 0 10px">Obergrenze der Fehler pro Seite für die Noten 1–5. Voreingestellt ist ein Beispiel-Schlüssel einer Fachschaft – an den Beschluss deiner Fachschaft anpassen (5./6. Klasse: 0–3 / 4–6 / 7–9 / 10–12 / 13–15 / ab 16; ab 7. Klasse mit halben Sz-Fehlern: 0–1 / 2–3 / 4–5 / 6–8 / 9–11 / ab 12).</p>
+    <div class="tscroll"><table class="keytbl"><thead><tr><th></th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th></th></tr></thead><tbody>${keyRow('b56')}${keyRow('b7')}</tbody></table></div>
+    <div class="flags">
+      <label><input type="checkbox" data-in="setb" data-k="fqUse" ${s.fqUse ? 'checked' : ''}> Teilnote R/Sz in die Notenberechnung übernehmen (zusammen mit äußerer Form = Formalbereich)</label>
+      <label><input type="checkbox" data-in="setb" data-k="keyRound" ${s.keyRound ? 'checked' : ''}> Fehler pro Seite auf ganze Zahlen runden (z. B. 3,4 → 3; 3,5 → 4)</label>
+      <label><input type="checkbox" data-in="setb" data-k="fqText" ${s.fqText ? 'checked' : ''}> Fehlerzahl und Teilnote im Gutachten nennen</label></div>
+    <div class="hint" style="margin-top:8px">Rechtschreibung und Zeichensetzung zählen über die Teilnote zusammen so viel wie ihre Kriteriengewichte (Standard 2 : 1 gegenüber der äußeren Form). Die Bausteine dazu werden aus den Einzelfehlern vorgeschlagen und bleiben frei wählbar.</div></div>
+  <div class="grid2">
+  <div class="card"><h4 style="margin-bottom:10px">Ausdruck</h4>
+    <div class="field"><label>Name der Lehrkraft (Unterschriftszeile)</label><input type="text" data-in="set" data-k="teacher" value="${h(s.teacher)}"></div>
+    <div class="field" style="margin-top:10px"><label>Schule (Kopfzeile)</label><input type="text" data-in="set" data-k="school" value="${h(s.school)}"></div>
+    <div class="flags">
+      <label><input type="checkbox" data-in="setb" data-k="printTeil" ${s.printTeil ? 'checked' : ''}> Teilbereiche (Inhalt, Sprache, Formal) mit drucken</label>
+      <label><input type="checkbox" data-in="setb" data-k="printRaster" ${s.printRaster ? 'checked' : ''}> Bewertungsraster mit drucken</label>
+      <label><input type="checkbox" data-in="setb" data-k="printParent" ${s.printParent ? 'checked' : ''}> Unterschriftszeile für Erziehungsberechtigte</label></div></div>
+  <div class="card"><h4 style="margin-bottom:10px">Bewertung &amp; Darstellung</h4>
+    <div class="field"><label>Gewicht des Formalbereichs bei Notenschutz</label><input type="number" min="0" step="0.5" data-in="setn" data-k="nsWeightF" value="${s.nsWeightF}" style="width:90px"></div>
+    <div class="hint">ISB-Handreichung: Bei Notenschutz fließt nur die Zeichensetzung ein, „sodass dieser Bereich einfach gewichtet werden kann“.</div>
+    <div class="field" style="margin-top:12px"><label>Darstellung</label><select data-in="theme"><option value="auto" ${s.theme === 'auto' ? 'selected' : ''}>Automatisch (wie Gerät)</option><option value="light" ${s.theme === 'light' ? 'selected' : ''}>Hell</option><option value="dark" ${s.theme === 'dark' ? 'selected' : ''}>Dunkel</option></select></div></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h4 style="margin-bottom:6px">Sicherung</h4>
+    <p class="hint" style="margin-top:0">Alles liegt nur in diesem Browser (${size} KB) und ist an diese Datei und diesen Browser gebunden. Wenn du die Datei verschiebst, einen anderen Browser oder ein anderes Gerät nutzt oder den Verlauf löschst, sind die Daten dort nicht sichtbar. Exportiere deshalb regelmäßig eine Sicherung – sie enthält Schülernamen, also nur auf einem dienstlichen Gerät speichern.</p>
+    <div class="row"><button class="pri" data-act="export">Sicherung exportieren</button><button data-act="import">Sicherung importieren …</button>
+    <button class="danger" data-act="wipe" style="margin-left:auto">Alle Daten löschen</button></div>
+    ${!storageOK ? '<div class="msg bad">Achtung: Lokales Speichern ist in diesem Browser blockiert.</div>' : ''}</div>
+  <div class="card" style="margin-top:14px"><h4 style="margin-bottom:6px">Grundlage</h4>
+    <p class="hint" style="margin:0">Vorlagen und Gewichtungen orientieren sich an LehrplanPLUS Realschule Deutsch und der ISB-Handreichung „Leistungserhebungen im Fach Deutsch – Realschule“ (Januar 2024). Der voreingestellte Korrekturschlüssel für R/Sz ist ein Beispiel einer Fachschaft und lässt sich unter „Einstellungen“ anpassen. Die Note ist ein Vorschlag – die Gesamtbewertung bleibt eine pädagogische Abwägung der Lehrkraft.</p></div>`;
+}
+
+/* ---------- Dialoge ---------- */
+function openSADialog(edit) {
+  const sa = edit ? curSA() : null;
+  const t0 = sa ? tpl(sa.tplId) : null;
+  const j = t0 ? t0.j : 5;
+  $('#dlgSAbody').innerHTML = `<h3>${edit ? 'Schulaufgabe bearbeiten' : 'Neue Schulaufgabe'}</h3>
+    <div class="grid2" style="grid-template-columns:1fr 1fr"><div class="field"><label>Klasse</label><input type="text" id="fKl" value="${h(sa ? sa.klasse : '')}" placeholder="z. B. 7b"></div>
+    <div class="field"><label>Bezeichnung</label><input type="text" id="fTi" value="${h(sa ? sa.titel : '1. Schulaufgabe')}"></div>
+    <div class="field"><label>Datum</label><input type="date" id="fDa" value="${h(sa ? sa.datum : today())}"></div>
+    <div class="field"><label>Jahrgangsstufe</label><select id="fJ">${[5, 6, 7, 8, 9, 10].map(n => `<option ${n === j ? 'selected' : ''}>${n}</option>`).join('')}</select></div></div>
+    <div class="field"><label>Bewertungsvorlage</label><select id="fTpl">${tplOptions(sa ? sa.tplId : null, j)}</select></div>
+    ${edit ? '<div class="hint">Beim Wechsel der Vorlage bleiben Bewertungen gleicher Kriterien erhalten.</div>' : `<div class="field"><label>Klassenliste (ein Name pro Zeile, optional (w) / (m) für die Anrede)</label><textarea id="fSt" rows="7" placeholder="Lena Müller (w)&#10;Tim Schmidt (m)&#10;Alex Weber"></textarea></div>`}
+    <div class="acts">${edit ? '<button class="danger" data-act="delSA" style="margin-right:auto">Löschen</button>' : ''}<button data-act="dlgClose" data-d="dlgSA">Abbrechen</button><button class="pri" data-act="saveSA" data-edit="${edit ? 1 : 0}">Speichern</button></div>`;
+  $('#dlgSA').showModal();
+}
+function parseNames(txt) {
+  return txt.split(/\n/).map(l => l.trim()).filter(Boolean).map(l => {
+    let anrede = 'n';
+    const m = l.match(/\s*\((w|m|d)\)\s*$/i) || l.match(/\s+(w|m)$/);
+    if (m) { anrede = m[1].toLowerCase() === 'd' ? 'n' : m[1].toLowerCase(); l = l.slice(0, m.index).trim(); }
+    return normStudent({id: uid('s'), name: l, anrede});
+  });
+}
+function openStDialog() {
+  $('#dlgStbody').innerHTML = `<h3>Schüler hinzufügen</h3>
+    <div class="field"><label>Ein Name pro Zeile, optional (w) / (m) für „Liebe/Lieber“ – sonst „Hallo“</label><textarea id="fSt2" rows="9"></textarea></div>
+    <div class="acts"><button data-act="dlgClose" data-d="dlgSt">Abbrechen</button><button class="pri" data-act="saveSt">Hinzufügen</button></div>`;
+  $('#dlgSt').showModal();
+}
+
+/* ---------- Druck ---------- */
+function printPage(sa, st) {
+  const t = tpl(sa.tplId), r = calc(st, t), fn = finalNote(st, t), s = state.settings;
+  const paras = gutachtenParas(st, sa), fq = fqInfo(st, t);
+  let teil = '';
+  if (s.printTeil) teil += `<table class="teil"><tr>${'ISF'.split('').map(k => `<th>${BEREICH[k]} (${r.w[k]}-fach)</th>`).join('')}${fq ? '<th>davon R/Sz</th>' : ''}</tr><tr>${'ISF'.split('').map(k => `<td>${fmt(r.B[k], 1)}</td>`).join('')}${fq ? `<td>${fq.note} (${fmt(fq.fps, 1)} F./S.)</td>` : ''}</tr></table>`;
+  if (s.printRaster) teil += `<table class="teil"><tr><th>Kriterium</th><th>Bereich</th><th>Stufe</th></tr>${t.c.filter(id => crit(id) && !(st.ns && crit(id).rs)).map(id => `<tr><td>${h(crit(id).n)}</td><td>${BEREICH[crit(id).b]}</td><td>${st.sel[id] || '–'}</td></tr>`).join('')}</table>`;
+  return `<div class="pp"><div class="ph"><span class="l">${h(s.school || '')}</span><span class="l">Deutsch · ${h(sa.klasse)}</span></div>
+    <h2>${h(sa.titel)} – Bemerkung zur Arbeit</h2>
+    <div class="meta"><div><b>Name:</b> ${h(st.name)}</div><div><b>Klasse:</b> ${h(sa.klasse)}</div>
+    <div><b>Schreibaufgabe:</b> ${h(t.t)}</div><div><b>Datum:</b> ${dateDE(sa.datum)}</div></div>
+    <div class="txt">${paras.map(p => `<p>${h(p)}</p>`).join('')}</div>
+    ${st.ns ? '<p style="font-family:var(--font);font-size:9.5pt"><i>Vermerk: Notenschutz gewährt – Rechtschreibleistungen wurden nicht bewertet.</i></p>' : ''}
+    <div class="notebig"><div>Note: <b>${fn ? `${NOTE_WORT[fn]} (${fn})` : '______'}</b></div></div>
+    ${teil}
+    <div class="sig"><div>Datum, Unterschrift der Lehrkraft${s.teacher ? ' (' + h(s.teacher) + ')' : ''}</div>${s.printParent ? '<div>Unterschrift eines Erziehungsberechtigten</div>' : ''}</div></div>`;
+}
+function doPrint(html) { $('#print').innerHTML = html; setTimeout(() => window.print(), 50); }
+function printStat(sa) {
+  const t = tpl(sa.tplId);
+  const counts = [0, 0, 0, 0, 0, 0, 0]; let sum = 0, k = 0;
+  sa.students.forEach(st => { const n = finalNote(st, t); if (n) { counts[n]++; sum += n; k++; } });
+  doPrint(`<div class="pp"><div class="ph"><span class="l">${h(state.settings.school)}</span><span class="l">Deutsch · ${h(sa.klasse)}</span></div>
+    <h2>Notenspiegel – ${h(sa.titel)} (${h(t.t)})</h2><p style="font-family:var(--font)">Datum: ${dateDE(sa.datum)}</p>
+    <table class="teil"><tr>${[1, 2, 3, 4, 5, 6].map(n => `<th>Note ${n}</th>`).join('')}<th>Ø</th></tr><tr>${[1, 2, 3, 4, 5, 6].map(n => `<td>${counts[n]}</td>`).join('')}<td>${k ? fmt(sum / k) : '–'}</td></tr></table>
+    <div class="sig"><div>Datum, Unterschrift der Lehrkraft</div><div>Kenntnisnahme Schulleitung</div></div></div>`);
+}
+
+/* ---------- Export/Import ---------- */
+function download(name, content, type) {
+  const b = new Blob([content], {type}); const a = document.createElement('a');
+  a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+/* ---------- Ereignisse ---------- */
+function gotoStudent(id) { state.ui.stId = id; state.ui.tab = 'korr'; closeDrawer(); persist(); render(); window.scrollTo(0, 0); }
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  if (e.target.closest('textarea,input,select') && el.dataset.act === 'pick') return;
+  const act = el.dataset.act, sa = curSA(), st = curSt(sa), t = sa ? tpl(sa.tplId) : null;
+  if (el.tagName === 'A') e.preventDefault();
+  switch (act) {
+    case 'tab': state.ui.tab = el.dataset.t; closeDrawer(); persist(); render(); window.scrollTo(0, 0); break;
+    case 'drawer': document.body.classList.toggle('drawer'); break;
+    case 'theme': { const order = ['auto', 'light', 'dark']; state.settings.theme = order[(order.indexOf(state.settings.theme) + 1) % 3]; applyTheme(); persist(); if (state.ui.tab === 'einst') renderEinst(); break; }
+    case 'newSA': closeDrawer(); openSADialog(false); break;
+    case 'editSA': closeDrawer(); openSADialog(true); break;
+    case 'dlgClose': $('#' + el.dataset.d).close(); break;
+    case 'saveSA': {
+      const kl = $('#fKl').value.trim() || 'Klasse', ti = $('#fTi').value.trim() || 'Schulaufgabe', da = $('#fDa').value, tp = $('#fTpl').value;
+      if (!tp) { alert('Bitte eine Vorlage wählen.'); return; }
+      if (el.dataset.edit === '1') { Object.assign(sa, {klasse: kl, titel: ti, datum: da, tplId: tp}); }
+      else {
+        const nsa = {id: uid('a'), klasse: kl, titel: ti, datum: da, tplId: tp, students: parseNames($('#fSt').value)};
+        state.sas.push(nsa); state.ui.saId = nsa.id; state.ui.stId = nsa.students[0]?.id || null; state.ui.tab = 'korr';
+      }
+      $('#dlgSA').close(); persist(); render(); break;
+    }
+    case 'delSA':
+      if (!confirm(`„${sa.klasse} · ${sa.titel}“ mit allen ${sa.students.length} Bewertungen löschen?`)) return;
+      state.sas = state.sas.filter(x => x !== sa); state.ui.saId = state.sas[0]?.id || null; state.ui.stId = null;
+      $('#dlgSA').close(); persist(); render(); break;
+    case 'addSt': closeDrawer(); openStDialog(); break;
+    case 'saveSt': { const add = parseNames($('#fSt2').value); sa.students.push(...add); if (!state.ui.stId && add[0]) state.ui.stId = add[0].id; $('#dlgSt').close(); persist(); render(); break; }
+    case 'selSt': case 'gotoSt': gotoStudent(el.dataset.id); break;
+    case 'prevSt': case 'nextSt': { const i = sa.students.indexOf(st) + (act === 'nextSt' ? 1 : -1); if (sa.students[i]) gotoStudent(sa.students[i].id); break; }
+    case 'toGA': { const g = $('#gacard'); if (g) g.scrollIntoView({behavior: 'smooth', block: 'start'}); break; }
+    case 'pick': {
+      const id = el.dataset.c, l = +el.dataset.l;
+      if (st.txt[id] != null && !confirm('Deine individuelle Formulierung für dieses Kriterium geht verloren. Trotzdem andere Stufe wählen?')) return;
+      st.sel[id] = l; st.src[id] = 'manual'; delete st.txt[id]; openCrit[st.id + ':' + id] = false;
+      refreshAfterChange(sa, st, t, {crits: true}); break;
+    }
+    case 'toggleCrit': { e.stopPropagation(); const id = el.dataset.c; if (!st.sel[id]) return; const k = st.id + ':' + id; openCrit[k] = !openCrit[k]; const c = $('#crit-' + id); if (c) c.outerHTML = critCard(st, t, id); break; }
+    case 'clearCrit': e.stopPropagation(); delete st.sel[el.dataset.c]; delete st.txt[el.dataset.c]; st.src[el.dataset.c] = 'manual'; refreshAfterChange(sa, st, t, {crits: true}); break;
+    case 'saveTpl': {
+      const id = el.dataset.c, l = st.sel[id], txt = st.txt[id];
+      if (!confirm(`Baustein „${crit(id).n}“, Stufe ${l} dauerhaft ersetzen? Das gilt in ${tplCritsUsing(id)} Vorlage(n). Das Original kannst du unter „Vorlagen“ wiederherstellen.`)) return;
+      (state.custom.bausteine[id] = state.custom.bausteine[id] || {})[l] = txt;
+      if (state.custom.criteria[id]) { state.custom.criteria[id].x[l - 1] = txt; delete state.custom.bausteine[id][l]; }
+      delete st.txt[id]; refreshAfterChange(sa, st, t, {crits: true}); break;
+    }
+    case 'resetTxt': delete st.txt[el.dataset.c]; refreshAfterChange(sa, st, t, {crits: true}); break;
+    case 'setNote': st.final = el.dataset.n === 'auto' ? null : +el.dataset.n; refreshAfterChange(sa, st, t); break;
+    case 'manualOn': st.manual = composeAuto(st, sa).join('\n\n'); persist(); renderPanel(sa, st, t); break;
+    case 'manualOff': if (!confirm('Freie Bearbeitung verwerfen und zur automatischen Fassung zurückkehren?')) return; st.manual = null; persist(); renderPanel(sa, st, t); break;
+    case 'copyGA': { const txt = gutachtenParas(st, sa).join('\n\n'); const done = () => { el.title = 'Kopiert ✓'; el.style.color = 'var(--ok)'; setTimeout(() => { el.style.color = ''; el.title = 'In die Zwischenablage kopieren'; }, 1500); }; if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done, () => prompt('Kopieren:', txt)); else prompt('Kopieren:', txt); break; }
+    case 'printOne': doPrint(printPage(sa, st)); break;
+    case 'printAll': if (!sa || !sa.students.length) return; closeDrawer(); doPrint(sa.students.map(x => printPage(sa, x)).join('')); break;
+    case 'printStat': printStat(sa); break;
+    case 'csv': {
+      const lines = [['Name', 'Inhalt', 'Sprache', 'Formal', 'R/Sz-Teilnote', 'rechnerisch', 'Note', 'NTA', 'Notenschutz'].join(';')];
+      for (const x of sa.students) { const r = calc(x, t), fq = fqInfo(x, t); lines.push([x.name, fmt(r.B.I), fmt(r.B.S), fmt(r.B.F), fq ? fq.note : '', fmt(r.ges), finalNote(x, t) || '', x.nta ? 'ja' : '', x.ns ? 'ja' : ''].map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')); }
+      download(`Noten ${sa.klasse} ${sa.titel}.csv`, '﻿' + lines.join('\r\n'), 'text/csv;charset=utf-8'); break;
+    }
+    /* Vorlagen */
+    case 'tcToggle': openTC[el.dataset.c] = !openTC[el.dataset.c]; renderVorl(); break;
+    case 'tcRemove': { const tt = editableTpl(state.ui.vorlId); if (!confirm(`„${crit(el.dataset.c).n}“ aus dieser Vorlage entfernen?`)) return; tt.c = tt.c.filter(x => x !== el.dataset.c); persist(); renderVorl(); break; }
+    case 'tcUp': {
+      const tt = editableTpl(state.ui.vorlId), id = el.dataset.c, b = crit(id).b;
+      const same = tt.c.filter(x => crit(x) && crit(x).b === b), i = same.indexOf(id);
+      if (i > 0) { const a = tt.c.indexOf(same[i - 1]), c = tt.c.indexOf(id); [tt.c[a], tt.c[c]] = [tt.c[c], tt.c[a]]; persist(); renderVorl(); }
+      break;
+    }
+    case 'addCrit': { const v = $('#addCritSel').value; if (!v) return; editableTpl(state.ui.vorlId).c.push(v); persist(); renderVorl(); break; }
+    case 'newCrit': {
+      const n = $('#ncName').value.trim(); if (!n) { alert('Bitte einen Namen eingeben.'); return; }
+      const id = uid('uc'), b = $('#ncB').value;
+      state.custom.criteria[id] = {id, b, n, d: 'eigenes Kriterium', x: ['… (Note 1)', '… (Note 2)', '… (Note 3)', '… (Note 4)', '… (Note 5)', '… (Note 6)'], rs: false, sz: false};
+      editableTpl(state.ui.vorlId).c.push(id); openTC[id] = true; persist(); renderVorl(); break;
+    }
+    case 'copyTpl': { const src = tpl(state.ui.vorlId), id = uid('u'); state.custom.templates[id] = Object.assign(JSON.parse(JSON.stringify(src)), {id, t: 'Kopie von ' + src.t, builtin: false}); state.ui.vorlId = id; persist(); renderVorl(); break; }
+    case 'resetTpl': if (!confirm('Gewichte, Titel und Kriterienliste dieser Vorlage auf das Original zurücksetzen? (Angepasste Baustein-Texte bleiben.)')) return; delete state.custom.templates[state.ui.vorlId]; persist(); renderVorl(); break;
+    case 'delTpl': if (!confirm('Eigene Vorlage löschen?')) return; delete state.custom.templates[state.ui.vorlId]; state.ui.vorlId = null; persist(); renderVorl(); break;
+    case 'bReset': { const o = state.custom.bausteine[el.dataset.c]; if (o) delete o[el.dataset.l]; persist(); renderVorl(); break; }
+    case 'gReset': delete state.custom[el.dataset.k][el.dataset.l]; persist(); renderVorl(); break;
+    case 'keyReset': state.settings.key = JSON.parse(JSON.stringify(DEF_KEY)); persist(); renderEinst(); break;
+    /* Sicherung */
+    case 'export': download(`Gutachten-Werkstatt Sicherung ${today()}.json`, JSON.stringify(state, null, 1), 'application/json'); break;
+    case 'import': $('#importFile').value = ''; $('#importFile').click(); break;
+    case 'wipe': if (!confirm('Wirklich ALLE Schulaufgaben, Bewertungen und eigenen Bausteine in diesem Browser löschen?')) return; if (!confirm('Letzte Rückfrage: Hast du eine Sicherung exportiert?')) return; state = freshState(); saveNow(); render(); break;
+  }
+});
+
+document.addEventListener('input', e => {
+  const el = e.target; const k = el.dataset && el.dataset.in; if (!k) return;
+  const sa = curSA(), st = curSt(sa), t = sa ? tpl(sa.tplId) : null;
+  switch (k) {
+    case 'txt': {
+      const id = el.dataset.c, base = btext(id, st.sel[id]);
+      const had = st.txt[id] != null;
+      if (el.value === base) delete st.txt[id]; else { st.txt[id] = el.value; st.src[id] = 'manual'; }
+      if (had !== (st.txt[id] != null)) $('#edb-' + id).innerHTML = edbHtml(st, id);
+      renderPreview(sa, st); persist(); break;
+    }
+    case 'tipp': st.tipp = el.value; renderPreview(sa, st); persist(); break;
+    case 'manual': st.manual = el.value; persist(); break;
+    case 'stName': st.name = el.value; renderSide(); if (st.manual == null) renderPreview(sa, st); persist(); break;
+    case 'fq': {
+      st[el.dataset.k] = el.value;
+      applyFqSuggest(st, t);
+      $('#fqres').innerHTML = fqResultHtml(st, t);
+      for (const id of t.c) { if (!isRSZ(crit(id))) continue; const c = $('#crit-' + id); if (c) c.outerHTML = critCard(st, t, id); }
+      refreshAfterChange(sa, st, t); break;
+    }
+    case 'btext': {
+      const id = el.dataset.c, l = +el.dataset.l;
+      if (state.custom.criteria[id]) state.custom.criteria[id].x[l - 1] = el.value;
+      else { const orig = CRIT[id].x[l - 1]; const o = state.custom.bausteine[id] = state.custom.bausteine[id] || {}; if (el.value === orig) delete o[l]; else o[l] = el.value; }
+      persist(); break;
+    }
+    case 'ccName': state.custom.criteria[el.dataset.c].n = el.value; persist(); break;
+    case 'ccDesc': state.custom.criteria[el.dataset.c].d = el.value; persist(); break;
+    case 'gesamt': case 'schluss': { const def = k === 'gesamt' ? DEF_GESAMT : DEF_SCHLUSS; if (el.value === def[el.dataset.l]) delete state.custom[k][el.dataset.l]; else state.custom[k][el.dataset.l] = el.value; persist(); break; }
+    case 'tplTitle': editableTpl(state.ui.vorlId).t = el.value; persist(); break;
+    case 'set': state.settings[el.dataset.k] = el.value; persist(); break;
+  }
+});
+document.addEventListener('change', e => {
+  const el = e.target; const k = el.dataset && el.dataset.in;
+  if (el.id === 'fJ') { $('#fTpl').innerHTML = tplOptions(null, +el.value); return; }
+  if (el.id === 'importFile') return importFile(el.files[0]);
+  if (!k) return;
+  const sa = curSA(), st = curSt(sa), t = sa ? tpl(sa.tplId) : null;
+  switch (k) {
+    case 'saSel': state.ui.saId = el.value; state.ui.stId = null; persist(); render(); break;
+    case 'anrede': st.anrede = el.value; refreshAfterChange(sa, st, t); break;
+    case 'flag': st[el.dataset.k] = el.checked; if (el.dataset.k === 'ns') applyFqSuggest(st, t); refreshAfterChange(sa, st, t, {crits: true}); break;
+    case 'them': st.them = el.value; refreshAfterChange(sa, st, t); break;
+    case 'vorlSel': state.ui.vorlId = el.value; persist(); renderVorl(); break;
+    case 'tplJ': editableTpl(state.ui.vorlId).j = Math.min(10, Math.max(5, +el.value || 5)); persist(); break;
+    case 'tplW': editableTpl(state.ui.vorlId).w[el.dataset.k] = Math.max(0, parseFloat(el.value) || 0); persist(); break;
+    case 'tplCW': editableTpl(state.ui.vorlId).cw[el.dataset.c] = Math.max(0, parseFloat(el.value) || 0); persist(); break;
+    case 'setb': state.settings[el.dataset.k] = el.checked; persist(); break;
+    case 'setn': state.settings[el.dataset.k] = Math.max(0, parseFloat(el.value) || 0); persist(); break;
+    case 'theme': state.settings.theme = el.value; applyTheme(); persist(); break;
+    case 'keyB': { const v = num(el.value); if (v == null || v < 0) { el.value = String(state.settings.key[el.dataset.b].b[el.dataset.i]).replace('.', ','); return; } state.settings.key[el.dataset.b].b[+el.dataset.i] = v; persist(); break; }
+    case 'keyHalf': state.settings.key[el.dataset.b].half = el.checked; persist(); break;
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+function importFile(f) {
+  if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    let d; try { d = JSON.parse(rd.result); } catch (e) { alert('Die Datei ist keine gültige Sicherung.'); return; }
+    if (!d || !Array.isArray(d.sas) || !d.custom) { alert('Die Datei ist keine Sicherung der Gutachten-Werkstatt.'); return; }
+    const mode = confirm(`Sicherung mit ${d.sas.length} Schulaufgabe(n) gefunden.\n\nOK = mit den vorhandenen Daten zusammenführen\nAbbrechen = vorhandene Daten vollständig ersetzen`);
+    d = normalize(d);
+    if (mode) {
+      const ids = new Set(state.sas.map(s => s.id));
+      for (const s of d.sas) if (!ids.has(s.id)) state.sas.push(s);
+      for (const k of ['bausteine', 'criteria', 'templates', 'gesamt', 'schluss']) state.custom[k] = Object.assign({}, d.custom[k], state.custom[k]);
+    } else {
+      if (!confirm('Wirklich alle vorhandenen Daten durch die Sicherung ersetzen?')) return;
+      state = d;
+    }
+    if (!curSA()) state.ui.saId = state.sas[0]?.id || null;
+    saveNow(); render(); alert('Import abgeschlossen.');
+  };
+  rd.readAsText(f);
+}
+window.addEventListener('beforeunload', () => { clearTimeout(saveTimer); try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} });
+
+if (!curSA()) state.ui.saId = state.sas[0]?.id || null;
+render();
+const sv = $('#saved');
+if (!storageOK) { sv.className = 'saved warn'; sv.textContent = 'Speichern blockiert – bitte exportieren!'; }
+else { sv.textContent = 'Lokal gespeichert'; sv.title = 'Daten liegen nur in diesem Browser'; }
+</script>
+</body>
+</html>
