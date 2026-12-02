@@ -1,11 +1,11 @@
 # Prompt: Eigenen Claude-Skill für Leistungsnachweise erstellen (Realschule Bayern)
 
 > **So geht's:**
-> 1. **Einmalig:** In Claude unter **Einstellungen → Funktionen** „Code-Ausführung und Dateierstellung“ einschalten (in neueren Versionen „Dateien erstellen und bearbeiten“).
+> 1. **Einmalig:** In Claude unter **Einstellungen → Funktionen** „Dateien erstellen und bearbeiten“ einschalten (in älteren Versionen „Code-Ausführung und Dateierstellung“).
 > 2. Auf https://rs-goess.github.io/lehrkraefte/ beim Werkzeug **„1 · Skill herunterladen“** antippen (`leistungsnachweis.zip`, nicht entpacken).
 > 3. Auf claude.ai einen neuen Chat öffnen, die ZIP in den Chat ziehen, alles ab der Linie unten dazukopieren und abschicken.
 > 4. Die Fragen beantworten (30–45 Minuten; 2–4 alte Tests **ohne Schülernamen** bereithalten).
-> 5. **Skill speichern:** Zeigt Claude am Ende einen Knopf zum Speichern, antippen. Bekommst du stattdessen eine ZIP: herunterladen, in Claude **Anpassen → Skills** öffnen, **+ → Skill erstellen → Skill hochladen** wählen und die ZIP auswählen.
+> 5. **Skill speichern:** Zeigt Claude am Ende einen Knopf zum Speichern, antippen. Bekommst du stattdessen eine ZIP: herunterladen, in Claude links **Plugins** öffnen, **Hinzufügen → Plugin hochladen** wählen, die ZIP ins Feld ziehen und **Hochladen** antippen.
 >
 > Danach reicht in jedem neuen Chat: „Mach eine Ex zu …“. Prüfung und Lösung kommen automatisch mit.
 
@@ -120,7 +120,7 @@ Wenn das Interview fertig ist:
    - `scripts/` mit einem Bau-Skript für den Test (python-docx bzw. python-pptx; Kopf, Kästchen, Aufgabentabellen, Notenschlüssel und Punktprüfung fest eingebaut) und einem Skript für die Handschrift-Lösung,
    - `assets/` mit Logo, Haken-Bildern und ggf. Ausmalbildern.
 2. Bau die Skripte und **teste sie mit einer kurzen Probe-Ex** aus einem meiner Lernbereiche. Render alle Seiten als Bild, sieh sie dir selbst an (Kästchenmaß, Umbrüche, nichts überlappt) und zeig sie mir. Wir ändern, bis es passt.
-3. Gib mir den fertigen Skill so, dass ich ihn möglichst **mit einem Klick speichern** kann (Speichern-Knopf hier im Chat). Geht das nicht, gib mir eine ZIP-Datei (Ordner mit `SKILL.md` als oberste Ebene, Beschreibung höchstens 200 Zeichen) und sag mir genau, was ich tun muss: ZIP herunterladen (nicht entpacken), in Claude **Anpassen → Skills** öffnen (englisch: Customize → Skills), **+ → Skill erstellen → Skill hochladen** wählen und die ZIP auswählen. Habe ich schon eine ältere Fassung dieses Skills hochgeladen, lösche ich sie vorher (Skill anklicken → „…“ → Löschen). Ändern sich die Bezeichnungen, beschreib, wonach ich auf dem Bildschirm suchen muss.
+3. Gib mir den fertigen Skill so, dass ich ihn möglichst **mit einem Klick speichern** kann (Speichern-Knopf hier im Chat). Geht das nicht, gib mir eine ZIP-Datei (Ordner mit `SKILL.md` als oberste Ebene, Beschreibung höchstens 200 Zeichen) und sag mir genau, was ich tun muss: ZIP herunterladen (nicht entpacken), in Claude links in der Seitenleiste **Plugins** öffnen, **Hinzufügen → Plugin hochladen** wählen, die ZIP ins Feld ziehen und **Hochladen** antippen. Habe ich schon eine ältere Fassung dieses Skills, entferne ich sie vorher (in der Plugin-Liste beim Skill auf „…“). Ändern sich die Bezeichnungen, beschreib, wonach ich auf dem Bildschirm suchen muss.
 
 **Ablauf, den der fertige Skill bei jedem neuen Leistungsnachweis befolgt:**
 1. **Rahmen klären:** Art, Klasse/Zweig, Stoff, Termin; Rahmenwerte aus den Vorgaben übernehmen. Rückfragen höchstens einmal, gebündelt, max. 3.

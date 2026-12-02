@@ -1,11 +1,11 @@
 # Prompt: Eigenen Claude-Skill für Unterrichtsstunden (Präsi + Arbeitsblatt) erstellen
 
 > **So geht's:**
-> 1. **Einmalig:** In Claude unter **Einstellungen → Funktionen** „Code-Ausführung und Dateierstellung“ einschalten (in neueren Versionen „Dateien erstellen und bearbeiten“).
+> 1. **Einmalig:** In Claude unter **Einstellungen → Funktionen** „Dateien erstellen und bearbeiten“ einschalten (in älteren Versionen „Code-Ausführung und Dateierstellung“).
 > 2. Auf https://rs-goess.github.io/lehrkraefte/ beim Werkzeug **„1 · Skill herunterladen“** antippen (`unterrichtsstunde-planen.zip`, nicht entpacken).
 > 3. Auf claude.ai einen neuen Chat öffnen, die ZIP in den Chat ziehen (gern auch 1–2 eigene Präsis/ABs ohne Schülernamen), alles ab der Linie unten dazukopieren und abschicken.
 > 4. Die Fragen beantworten (30–45 Minuten). Dabei entwickelst du mit Claude **dein eigenes Design**.
-> 5. **Skill speichern:** Zeigt Claude am Ende einen Knopf zum Speichern, antippen. Bekommst du stattdessen eine ZIP: herunterladen, in Claude **Anpassen → Skills** öffnen, **+ → Skill erstellen → Skill hochladen** wählen und die ZIP auswählen.
+> 5. **Skill speichern:** Zeigt Claude am Ende einen Knopf zum Speichern, antippen. Bekommst du stattdessen eine ZIP: herunterladen, in Claude links **Plugins** öffnen, **Hinzufügen → Plugin hochladen** wählen, die ZIP ins Feld ziehen und **Hochladen** antippen.
 >
 > Danach reicht in jedem neuen Chat: „Plane meine nächste Stunde zu …“
 
@@ -52,7 +52,7 @@ Das gewählte Design schreibst du fest (Farbpalette und Schriften in den Skripte
 ## Den Skill bauen
 1. Zeig mir den geplanten Aufbau (`SKILL.md` mit Ablauf, `design.md` mit meinem Farbcode, Bibliotheken in `scripts/` für Präsi und AB, Prüfskript, Beispielvorlagen) und lass ihn bestätigen.
 2. Baue und **teste mit einer echten Stunde** aus meinem Unterricht: Präsi + AB + Lösung, als Bilder gerendert. Wir ändern, bis es passt.
-3. Gib mir den fertigen Skill so, dass ich ihn möglichst **mit einem Klick speichern** kann (Speichern-Knopf hier im Chat). Geht das nicht, gib mir eine ZIP-Datei (Ordner mit `SKILL.md` als oberste Ebene, Beschreibung höchstens 200 Zeichen) und sag mir genau, was ich tun muss: ZIP herunterladen (nicht entpacken), in Claude **Anpassen → Skills** öffnen (englisch: Customize → Skills), **+ → Skill erstellen → Skill hochladen** wählen und die ZIP auswählen. Habe ich schon eine ältere Fassung dieses Skills hochgeladen, lösche ich sie vorher (Skill anklicken → „…“ → Löschen). Ändern sich die Bezeichnungen, beschreib, wonach ich auf dem Bildschirm suchen muss.
+3. Gib mir den fertigen Skill so, dass ich ihn möglichst **mit einem Klick speichern** kann (Speichern-Knopf hier im Chat). Geht das nicht, gib mir eine ZIP-Datei (Ordner mit `SKILL.md` als oberste Ebene, Beschreibung höchstens 200 Zeichen) und sag mir genau, was ich tun muss: ZIP herunterladen (nicht entpacken), in Claude links in der Seitenleiste **Plugins** öffnen, **Hinzufügen → Plugin hochladen** wählen, die ZIP ins Feld ziehen und **Hochladen** antippen. Habe ich schon eine ältere Fassung dieses Skills, entferne ich sie vorher (in der Plugin-Liste beim Skill auf „…“). Ändern sich die Bezeichnungen, beschreib, wonach ich auf dem Bildschirm suchen muss.
 
 **Datenschutz:** Keine Schülernamen in den Skill.
 
