@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF9F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12151C" media="(prefers-color-scheme: dark)">
+<title>Trägheits-Labor – Ein Asteroid fliegt durchs All</title>
+<link href="../assets/schriften/schriften.css" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230B1530'/%3E%3Cpath d='M20 22l10-6 12 3 6 11-3 12-11 6-11-3-6-10z' fill='%23A08C78'/%3E%3Ccircle cx='31' cy='29' r='4' fill='%23756452'/%3E%3Cpath d='M6 50h16' stroke='%23FFD23F' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#FFF9F0; --karte:#fff; --text:#1B1F2A; --text2:#6B6252; --linie:#EDE3D1; --leise:#9A8F7C;
+  --blau:#2F5FB3; --blau-hell:#E7F0F8; --blau-text:#285B85; --rot:#E11D48; --gruen:#178A55;
+  --orange:#E67E22; --orange-hell:#FFF3E6;
+  --akzent:#D9601F; --schatten:0 10px 24px -14px rgba(60,40,10,.35); --r:22px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#12151C; --karte:#1C212B; --text:#F2F4F8; --text2:#A8B1C2; --linie:#2B3240; --leise:#7F899B;
+    --blau-hell:#1E3247; --blau-text:#9CC6EA; --akzent:#FFB36B; --gruen:#5BD69A; --orange-hell:#2E2416;
+    --schatten:0 10px 24px -14px rgba(0,0,0,.7); }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-weight:500;font-size:16.5px;line-height:1.45}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.seite{max-width:920px;margin:0 auto;padding:14px 14px 40px}
+.zurueck{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:600;color:var(--text2);text-decoration:none;
+  background:var(--karte);border:1px solid var(--linie);border-radius:999px;padding:8px 14px 8px 10px;min-height:40px}
+.zurueck svg{width:18px;height:18px}
+.kopf{margin:14px 2px 14px}
+.kopf .ober{font-size:13px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--akzent)}
+.kopf h1{margin:2px 0 4px;font-size:clamp(25px,6vw,34px);line-height:1.1;font-weight:800;letter-spacing:-.02em}
+.kopf p{margin:0;color:var(--text2);max-width:38em}
+
+/* Bühne */
+.buehne{position:relative;border-radius:var(--r);overflow:hidden;height:clamp(420px,58vw,500px);background:#02040C;
+  box-shadow:var(--schatten);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.buehne canvas{display:block;width:100%;height:100%;cursor:crosshair}
+.hud{position:absolute;left:10px;top:10px;right:10px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+.chip{background:rgba(10,14,24,.66);color:#fff;border-radius:999px;padding:5px 12px;font-size:14.5px;font-weight:700;
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);white-space:nowrap}
+.chip b{font-weight:800}
+.chip.v{background:rgba(23,138,85,.9)}
+.chip.f{background:rgba(70,78,96,.82)}
+.chip.f.an{background:rgba(225,29,72,.92)}
+.status{position:absolute;left:10px;right:10px;bottom:10px;display:flex;justify-content:center;pointer-events:none}
+.status span{background:rgba(255,255,255,.94);color:#1B1F2A;border-radius:14px;padding:8px 14px;font-size:16px;font-weight:800;
+  box-shadow:0 6px 18px -8px rgba(0,0,0,.6);text-align:center;max-width:100%;border-left:6px solid #178A55}
+.status span.aendert{border-left-color:#E11D48}
+.status span.ruhe{border-left-color:#2F5FB3}
+.status small{display:block;font-weight:600;font-size:13.5px;color:#4A5160}
+@media (max-width:480px){.chip{font-size:12.5px;padding:4px 9px}.status span{font-size:14px;padding:6px 10px}.status small{display:none}}
+
+/* Steuerung */
+.steuerung{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:10px;margin-top:12px}
+@media (max-width:620px){.steuerung{grid-template-columns:1fr}}
+.feld{background:var(--karte);border:1px solid var(--linie);border-radius:var(--r);padding:10px 12px 12px;box-shadow:var(--schatten)}
+.feld h2{margin:0 0 8px;font-size:12.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--text2)}
+.feld h2 span{text-transform:none;letter-spacing:0;font-weight:600}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,52px);gap:7px;max-width:300px;margin:0 auto}
+.knopf{min-height:48px;border-radius:16px;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px;
+  background:var(--karte);border:1px solid var(--linie);box-shadow:var(--schatten);touch-action:none;padding:6px 10px;line-height:1.15;text-align:center}
+.knopf svg{width:24px;height:24px;flex:none}
+.knopf:active,.knopf.druck{transform:scale(.96);filter:brightness(1.08)}
+.pad .knopf{background:linear-gradient(135deg,#F0566F,#C81E4A);color:#fff;border:0}
+.pad .knopf.bremse{background:linear-gradient(135deg,#3B8FD0,#2F5FB3);font-size:14px;flex-direction:column;gap:1px}
+.pad .knopf.bremse svg{width:20px;height:20px}
+.pad .p-o{grid-column:2;grid-row:1}.pad .p-l{grid-column:1;grid-row:2}.pad .p-m{grid-column:2;grid-row:2}
+.pad .p-r{grid-column:3;grid-row:2}.pad .p-u{grid-column:2;grid-row:3}
+.aktionen{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.aktionen .knopf{color:#fff;border:0;min-height:54px}
+.knopf.planet{background:linear-gradient(135deg,#8E3BA6,#5B3FC4)}
+.knopf.planet.an{box-shadow:0 0 0 3px #FFD23F inset,var(--schatten)}
+.knopf.dart{background:linear-gradient(135deg,#F47B3E,#D9601F)}
+.knopf.neu{background:linear-gradient(135deg,#15A0A2,#0F6E8C);grid-column:1 / -1;min-height:46px}
+.schalter{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:10px}
+@media (max-width:480px){.schalter{grid-template-columns:repeat(2,1fr)}}
+.schalter button{min-height:44px;border-radius:14px;background:var(--karte);border:1px solid var(--linie);color:var(--text2);
+  display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:700;padding:6px 8px;white-space:nowrap}
+.schalter button[aria-pressed="true"]{border-color:var(--blau);background:var(--blau-hell);color:var(--blau-text)}
+.schalter svg{width:19px;height:19px;flex:none}
+.tasten{margin:8px 4px 0;font-size:13px;color:var(--leise)}
+@media (hover:none){.tasten{display:none}}
+
+/* Karten */
+.karte{background:var(--karte);border:1px solid var(--linie);border-radius:var(--r);padding:16px 16px;margin-top:14px;box-shadow:var(--schatten)}
+.karte h2{margin:0 0 8px;font-size:13px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--text2)}
+.merke{border:2px solid var(--orange);background:var(--orange-hell);border-radius:16px;padding:12px 14px 12px;position:relative;margin-top:18px}
+.merke .reiter{position:absolute;top:-12px;left:14px;background:var(--orange);color:#fff;font-weight:800;font-size:13px;border-radius:8px;padding:2px 10px}
+.merke ol{margin:4px 0 0;padding-left:22px}
+.merke li{margin:3px 0}
+.merke p{margin:6px 0 0}
+details{border:1px solid var(--linie);border-radius:16px;padding:0 14px;margin-top:8px}
+summary{cursor:pointer;font-weight:700;padding:12px 0;list-style:none;display:flex;gap:10px;align-items:flex-start}
+summary::-webkit-details-marker{display:none}
+summary .nr{flex:none;width:26px;height:26px;border-radius:50%;background:var(--blau);color:#fff;font-size:14px;display:grid;place-items:center;margin-top:-1px}
+details .antwort{margin:0 0 12px 36px;color:var(--text2)}
+details .antwort b{color:var(--text)}
+details[open] summary{color:var(--blau-text)}
+.auftrag{display:block;font-weight:600;color:var(--text2);font-size:14.5px;margin-top:2px}
+.hinweis{font-size:14px;color:var(--text2);margin:0}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="seite">
+<a class="zurueck" id="zurueck" href="../p7/"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4l-6 6 6 6"/></svg><span id="zurueckText">Physik 7a</span></a>
+<header class="kopf">
+  <div class="ober" id="ober">Physik 7a · Trägheit</div>
+  <h1>Trägheits-Labor: Asteroid im All</h1>
+  <p>Ein Asteroid rast durchs All – ganz ohne Motor. Was muss passieren, damit er schneller, langsamer oder in eine andere Richtung fliegt? Gib ihm einen Schub oder hol einen Planeten in seine Nähe.</p>
+</header>
+
+<div class="buehne" id="buehne">
+  <canvas id="cv" aria-label="Simulation: Ein Asteroid fliegt durchs Weltall"></canvas>
+  <div class="hud"><span class="chip v" id="hudV">Tempo 20,0 km/s</span><span class="chip" id="hudR">Richtung →</span><span class="chip f" id="hudF">Kraft: keine</span></div>
+  <div class="status"><span id="status">Keine Kraft – der Bewegungszustand bleibt gleich.<small>Gleich schnell und geradeaus.</small></span></div>
+</div>
+
+<div class="steuerung">
+  <section class="feld" aria-label="Triebwerk">
+    <h2>Triebwerk <span>– gedrückt halten</span></h2>
+    <div class="pad">
+      <button class="knopf p-o" data-dir="0,-1" aria-label="Kraft nach oben"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V5M5 11l7-7 7 7"/></svg></button>
+      <button class="knopf p-l" data-dir="-1,0" aria-label="Kraft nach links"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H5M11 5l-7 7 7 7"/></svg></button>
+      <button class="knopf bremse p-m" id="bBremse" aria-label="Bremsen bis zum Stillstand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>Bremsen</button>
+      <button class="knopf p-r" data-dir="1,0" aria-label="Kraft nach rechts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 5l7 7-7 7"/></svg></button>
+      <button class="knopf p-u" data-dir="0,1" aria-label="Kraft nach unten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15M5 13l7 7 7-7"/></svg></button>
+    </div>
+  </section>
+  <section class="feld" aria-label="Aktionen">
+    <h2>Aktionen</h2>
+    <div class="aktionen">
+      <button class="knopf planet" id="bPlanet" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6"/><path d="M3.5 15.5c-1.5 2 1 3 5.5 2s9.5-4 11-6.5c1-1.7 0-2.6-2.4-2.4"/></svg><span id="bPlanetText">Planet holen</span></button>
+      <button class="knopf dart" id="bDart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9M8 13l4-4 4 4"/><rect x="9.5" y="3" width="5" height="5" rx="1"/><path d="M5 6h4M15 6h4"/></svg>Sonde schießen</button>
+      <button class="knopf neu" id="bNeu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg>Neustart</button>
+    </div>
+    <div class="schalter">
+      <button id="bSpur" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 18c5-1 7-4 9-8s5-6 9-6" stroke-dasharray="1 3.5"/></svg>Spur</button>
+      <button id="bGeist" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12h18" stroke-dasharray="4 3"/></svg>Ohne Kraft</button>
+      <button id="bPfeile" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M14 7l5 5-5 5"/></svg>Pfeile</button>
+      <button id="bLupe" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>Zeitlupe</button>
+    </div>
+  </section>
+</div>
+<p class="tasten">Am PC: Pfeiltasten = Triebwerk · B bremsen · P Planet · S Sonde · N Neustart · Klick ins All setzt den Planeten dorthin</p>
+
+<section class="karte">
+  <h2>Probier es aus – und erkläre</h2>
+  <details><summary><span class="nr">1</span><span>Drück erst einmal nichts. Was macht der Asteroid?<span class="auftrag">Achte auf das Tempo, die Richtung und die Drehung.</span></span></summary>
+    <p class="antwort">Er fliegt <b>immer gleich schnell geradeaus</b> weiter und dreht sich gleichmäßig. Auf ihn wirkt keine Kraft – also ändert sich sein Bewegungszustand nicht. Er braucht dafür keinen Motor: Er ist <b>träge</b>.</p></details>
+  <details><summary><span class="nr">2</span><span>Gib kurz Schub nach rechts und lass wieder los.<span class="auftrag">Wird er danach wieder langsamer?</span></span></summary>
+    <p class="antwort">Solange die Kraft wirkt, wird er schneller. Nach dem Loslassen bleibt er <b>beim neuen Tempo</b> – er wird nicht von selbst langsamer. Im All gibt es keine Reibung, die ihn bremst.</p></details>
+  <details><summary><span class="nr">3</span><span>Gib kurz Schub nach oben.<span class="auftrag">Vergleiche die Spur mit der gestrichelten Linie „ohne Kraft“.</span></span></summary>
+    <p class="antwort">Die Kraft ändert seine <b>Richtung</b>. Danach fliegt er wieder geradeaus – nur in die neue Richtung. Auch eine Richtungsänderung ist eine Änderung des Bewegungszustands.</p></details>
+  <details><summary><span class="nr">4</span><span>Halte „Bremsen“ gedrückt, bis er steht.<span class="auftrag">Was machen die Sterne? Und dreht er sich noch?</span></span></summary>
+    <p class="antwort">Die Sterne bleiben stehen – der Asteroid ist in Ruhe. <b>Ruhe ist auch ein Bewegungszustand.</b> Ohne Kraft bleibt er für immer liegen. Er dreht sich trotzdem weiter: Die Kraft greift in der Mitte an und ändert die Drehung nicht.</p></details>
+  <details><summary><span class="nr">5</span><span>Hol einen Planeten heran.<span class="auftrag">Warum fliegt der Asteroid plötzlich eine Kurve?</span></span></summary>
+    <p class="antwort">Der Planet hat eine große Masse. Er zieht den Asteroiden mit der <b>Gravitationskraft</b> an. Diese Kraft ändert die Richtung (und das Tempo) – die Bahn wird krumm. Ist er sehr langsam, stürzt er auf den Planeten.</p></details>
+  <details><summary><span class="nr">6</span><span>Nimm den Planeten mitten in der Kurve weg.<span class="auftrag">Fliegt er weiter im Kreis?</span></span></summary>
+    <p class="antwort">Nein! Ohne Kraft fliegt er sofort <b>geradeaus</b> weiter – in die Richtung, in die er gerade unterwegs war. Für eine Kurve braucht es immer eine Kraft.</p></details>
+  <details><summary><span class="nr">7</span><span>„Ein Körper ohne Kraft muss irgendwann stehen bleiben.“<span class="auftrag">Stimmt das? Begründe mit dem Asteroiden.</span></span></summary>
+    <p class="antwort">Falsch. Ohne Kraft <b>bleibt</b> der Bewegungszustand gleich: Ein ruhender Körper bleibt in Ruhe, ein bewegter fliegt gleich schnell geradeaus weiter. Auf der Erde bleiben Dinge nur stehen, weil Reibung oder Luftwiderstand als Kraft bremsen.</p></details>
+  <div class="merke"><span class="reiter">Merke</span>
+    <ol>
+      <li>Auf einen Körper wirkt <b>keine Kraft</b> (oder ein Kräftegleichgewicht):<br>Er bleibt in Ruhe – oder bewegt sich gleich schnell geradeaus weiter.</li>
+      <li>Erst wenn eine <b>Kraft</b> wirkt, ändert sich der Bewegungszustand:<br>Er wird schneller, langsamer oder ändert seine Richtung.</li>
+    </ol>
+    <p>Diese Eigenschaft heißt <b>Trägheit</b>. „Bewegungszustand bleibt gleich“ heißt nicht „steht still“!</p>
+  </div>
+</section>
+
+<section class="karte">
+  <h2>Wirklich passiert</h2>
+  <p class="hinweis" style="color:var(--text)">2022 hat die NASA mit der Sonde <b>DART</b> absichtlich einen kleinen Asteroiden gerammt. Ihr Ziel war Dimorphos, ein Mini-Mond um einen anderen Asteroiden. Der Stoß hat seine Bahn verändert: Für eine Runde um seinen großen Partner braucht er seitdem etwa eine halbe Stunde weniger (vorher knapp 12 Stunden). So testet man, ob man einen gefährlichen Asteroiden von der Erde ablenken könnte.</p>
+  <p class="hinweis" style="margin-top:8px">In dieser Simulation ist der Stoß stark übertrieben – und die Abstände sind viel kleiner als im echten All.</p>
+</section>
+</div>
+
+<script>
+(function(){
+'use strict';
+/* ---------- Einstellungen ---------- */
+var KLASSEN = { p7:{name:'Physik 7a', link:'../p7/'}, p8:{name:'Physik 8b', link:'../p8/'} };
+var V0 = 120;              // Starttempo in Welt-Einheiten pro s (Anzeige: 20 km/s)
+var KMS = 20 / V0;         // Umrechnung Welt-Tempo -> km/s (nur Anzeige)
+var A_SCHUB = 70;          // Beschleunigung durch das Triebwerk (Einheiten/s²)
+var DV_SONDE = 45;         // Tempoänderung durch den Sondenstoß
+var GM = 1.5e6;            // „Stärke“ des Planeten
+var R_AST = 38, R_PL = 74; // Radien
+var OMEGA = 0.35;          // Drehung des Asteroiden (rad/s)
+var DT = 1 / 120;          // feste Rechenschrittweite
+
+var k = 'p7';
+try { var q = new URLSearchParams(location.search).get('k'); if (KLASSEN[q]) k = q; } catch(e){}
+document.getElementById('zurueck').href = KLASSEN[k].link;
+document.getElementById('zurueckText').textContent = KLASSEN[k].name;
+document.getElementById('ober').textContent = KLASSEN[k].name + ' · Trägheit';
+
+/* ---------- Zustand ---------- */
+var S;
+function neustart(){
+  S = { x:0, y:0, vx:V0, vy:0, phi:0, omega:OMEGA, t:0,
+        schub:null, bremse:false, planet:null, sonde:null, einschlag:null,
+        kraftAktiv:false, kraftArt:'', geist:null, spur:[], spurT:0, blitz:0, stossT:0, stossDir:null };
+  cam.x = S.x + vorschau().x; cam.y = S.y + vorschau().y;
+  planetKnopf();
+}
+var cam = { x:0, y:0 };
+var opt = { spur:true, geist:true, pfeile:true, lupe:false };
+
+/* Form des Asteroiden (fest, damit er immer gleich aussieht) */
+var FORM = [], KRATER = [];
+(function(){
+  var n = 15, seed = 7;
+  function rnd(){ seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  for (var i = 0; i < n; i++){ var a = i / n * Math.PI * 2; FORM.push([a, 0.8 + rnd() * 0.3]); }
+  KRATER = [[-0.3,-0.25,0.24],[0.35,0.1,0.18],[-0.05,0.4,0.15],[0.25,-0.42,0.11],[-0.5,0.2,0.1]];
+})();
+
+/* ---------- Physik ---------- */
+function kraft(){   // Beschleunigung aus allen Kräften (Kraft greift immer im Schwerpunkt an)
+  var ax = 0, ay = 0, art = [];
+  if (S.einschlag) return { ax:0, ay:0, art:[] };
+  if (S.schub){ ax += S.schub[0] * A_SCHUB; ay += S.schub[1] * A_SCHUB; art.push('Triebwerk'); }
+  if (S.bremse){
+    var v = Math.hypot(S.vx, S.vy);
+    if (v > 0){ ax -= S.vx / v * A_SCHUB; ay -= S.vy / v * A_SCHUB; art.push('Bremsen'); }
+  }
+  if (S.planet){
+    var dx = S.planet.x - S.x, dy = S.planet.y - S.y, r2 = dx * dx + dy * dy, r = Math.sqrt(r2);
+    var a = GM / r2; ax += a * dx / r; ay += a * dy / r; art.push('Gravitation');
+  }
+  return { ax:ax, ay:ay, art:art };
+}
+function schritt(h){
+  if (S.einschlag){ S.phi += 0; return; }
+  var K = kraft();
+  // Bremsen genau bis zum Stillstand (nicht darüber hinaus)
+  if (S.bremse && !S.schub && !S.planet){
+    var v = Math.hypot(S.vx, S.vy);
+    if (v <= A_SCHUB * h){ S.vx = 0; S.vy = 0; K = { ax:0, ay:0, art:[] }; }
+  }
+  // Halbimpliziter Euler-Schritt (stabil für Bahnen um den Planeten)
+  S.vx += K.ax * h; S.vy += K.ay * h;
+  S.x += S.vx * h; S.y += S.vy * h;
+  S.phi += S.omega * h;                 // Drehung: keine Kraft ändert sie
+  S.t += h;
+  var aktiv = K.art.length > 0;
+  if (aktiv && !S.kraftAktiv){          // Kraft beginnt: „ohne Kraft“-Linie ab hier merken
+    S.geist = { x:S.x, y:S.y, vx:S.vx - K.ax * h, vy:S.vy - K.ay * h, t:S.t };
+  }
+  S.kraftAktiv = aktiv; S.kraftArt = K.art.join(' + ');
+  // Einschlag auf dem Planeten
+  if (S.planet && Math.hypot(S.planet.x - S.x, S.planet.y - S.y) < R_PL + R_AST * 0.75){
+    S.einschlag = { t:0 }; S.vx = 0; S.vy = 0; S.omega = 0; S.blitz = 1;
+  }
+  // Sonde
+  if (S.sonde){
+    var sd = S.sonde; sd.x += sd.vx * h; sd.y += sd.vy * h;
+    if (Math.hypot(sd.x - S.x, sd.y - S.y) < R_AST * 0.85){
+      var dn = Math.hypot(sd.vx - S.vx, sd.vy - S.vy) || 1;
+      var ex = (sd.vx - S.vx) / dn, ey = (sd.vy - S.vy) / dn;
+      if (!S.kraftAktiv) S.geist = { x:S.x, y:S.y, vx:S.vx, vy:S.vy, t:S.t };
+      S.vx += ex * DV_SONDE; S.vy += ey * DV_SONDE;   // Kraftstoß durch die Mitte
+      S.stossT = 0.7; S.stossDir = [ex, ey]; S.blitz = 0.6; S.sonde = null;
+    }
+  }
+  if (S.stossT > 0) S.stossT -= h;
+  // Spur
+  S.spurT += h;
+  if (S.spurT > 0.06){ S.spurT = 0; S.spur.push([S.x, S.y]); if (S.spur.length > 900) S.spur.shift(); }
+}
+
+/* ---------- Bedienung ---------- */
+function setSchub(d){ S.schub = d; }
+document.querySelectorAll('.pad [data-dir]').forEach(function(b){
+  var d = b.getAttribute('data-dir').split(',').map(Number);
+  function an(e){ e.preventDefault(); if (S.einschlag) return; setSchub(d); b.classList.add('druck'); }
+  function aus(){ if (S.schub === d) setSchub(null); b.classList.remove('druck'); }
+  b.addEventListener('pointerdown', an); b.addEventListener('pointerup', aus);
+  b.addEventListener('pointerleave', aus); b.addEventListener('pointercancel', aus);
+  b.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+  b._d = d;
+});
+var bB = document.getElementById('bBremse');
+bB.addEventListener('pointerdown', function(e){ e.preventDefault(); if (!S.einschlag){ S.bremse = true; bB.classList.add('druck'); } });
+['pointerup','pointerleave','pointercancel'].forEach(function(ev){ bB.addEventListener(ev, function(){ S.bremse = false; bB.classList.remove('druck'); }); });
+bB.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+
+function planetSetzen(wx, wy){
+  if (S.einschlag) return;
+  S.planet = { x:wx, y:wy };
+  planetKnopf();
+}
+function planetAuto(){
+  var v = Math.hypot(S.vx, S.vy), ux, uy;
+  if (v > 5){ ux = S.vx / v; uy = S.vy / v; } else { ux = 1; uy = 0; }
+  var seite = (Math.abs(uy) < 0.5) ? 1 : -1;     // bei Flug nach rechts: Planet unterhalb der Bahn
+  var vor = v > 5 ? 430 : 0, ab = v > 5 ? 185 : 330;
+  planetSetzen(S.x + ux * vor - uy * ab * seite, S.y + uy * vor + ux * ab * seite);
+}
+function planetKnopf(){
+  var b = document.getElementById('bPlanet');
+  b.setAttribute('aria-pressed', S && S.planet ? 'true' : 'false');
+  b.classList.toggle('an', !!(S && S.planet));
+  document.getElementById('bPlanetText').textContent = S && S.planet ? 'Planet wegnehmen' : 'Planet holen';
+}
+function planetUmschalten(){ if (S.planet){ S.planet = null; planetKnopf(); } else planetAuto(); }
+document.getElementById('bPlanet').addEventListener('click', planetUmschalten);
+function sonde(){
+  if (S.einschlag || S.sonde) return;
+  // Sonde kommt von unten (Bildschirm) und trifft den Asteroiden genau in der Mitte
+  var tf = 0.9, vs = 520;
+  S.sonde = { x:S.x, y:S.y + vs * tf, vx:S.vx, vy:S.vy - vs };   // fliegt im Bezugssystem des Asteroiden genau auf die Mitte zu
+}
+document.getElementById('bDart').addEventListener('click', sonde);
+document.getElementById('bNeu').addEventListener('click', neustart);
+function umschalter(id, key){
+  var b = document.getElementById(id);
+  b.addEventListener('click', function(){ opt[key] = !opt[key]; b.setAttribute('aria-pressed', opt[key] ? 'true' : 'false'); });
+}
+umschalter('bSpur', 'spur'); umschalter('bGeist', 'geist'); umschalter('bPfeile', 'pfeile'); umschalter('bLupe', 'lupe');
+
+var TASTEN = { ArrowUp:[0,-1], ArrowDown:[0,1], ArrowLeft:[-1,0], ArrowRight:[1,0] };
+window.addEventListener('keydown', function(e){
+  if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+  if (TASTEN[e.key]){ e.preventDefault(); if (!S.einschlag) setSchub(TASTEN[e.key]); }
+  else if (e.key === 'b' || e.key === 'B'){ if (!S.einschlag) S.bremse = true; }
+  else if (!e.repeat && (e.key === 'p' || e.key === 'P')) planetUmschalten();
+  else if (!e.repeat && (e.key === 's' || e.key === 'S')) sonde();
+  else if (!e.repeat && (e.key === 'n' || e.key === 'N')) neustart();
+});
+window.addEventListener('keyup', function(e){
+  if (TASTEN[e.key]) setSchub(null);
+  if (e.key === 'b' || e.key === 'B') S.bremse = false;
+});
+
+/* ---------- Zeichnen ---------- */
+var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+var W = 0, H = 0, DPR = 1, SK = 1;
+function groesse(){
+  var r = cv.getBoundingClientRect();
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = r.width; H = r.height;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  SK = Math.min(W / 1000, H / 560); SK = Math.max(SK, 0.36);
+}
+window.addEventListener('resize', groesse);
+function vorschau(){   // Kamera schaut etwas in Flugrichtung voraus
+  var v = Math.hypot(S.vx, S.vy); if (v < 1) return { x:0, y:0 };
+  var f = Math.min(v / V0, 1.6) * 150;
+  return { x:S.vx / v * f, y:S.vy / v * f };
+}
+function bx(wx){ return W / 2 + (wx - cam.x) * SK; }
+function by(wy){ return H / 2 + (wy - cam.y) * SK; }
+cv.addEventListener('click', function(e){
+  var r = cv.getBoundingClientRect();
+  var wx = cam.x + (e.clientX - r.left - W / 2) / SK, wy = cam.y + (e.clientY - r.top - H / 2) / SK;
+  if (Math.hypot(wx - S.x, wy - S.y) < R_AST + R_PL + 40) return;
+  planetSetzen(wx, wy);
+});
+
+/* Sterne in drei Ebenen – sie ziehen vorbei, solange sich der Asteroid bewegt */
+var STERNE = [];
+(function(){
+  var seed = 42; function rnd(){ seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  [[0.12, 140, 0.8], [0.3, 90, 1.3], [0.6, 45, 1.9]].forEach(function(L){
+    for (var i = 0; i < L[1]; i++) STERNE.push({ x:rnd(), y:rnd(), f:L[0], r:L[2] * (0.6 + rnd() * 0.6), h:0.45 + rnd() * 0.55 });
+  });
+})();
+var NEBEL = [{x:0.2,y:0.3,r:0.55,c:'rgba(91,63,196,0.18)'},{x:0.75,y:0.75,r:0.5,c:'rgba(15,110,140,0.16)'}];
+function himmel(){
+  ctx.fillStyle = '#02040C'; ctx.fillRect(0, 0, W, H);
+  var span = 1600;
+  NEBEL.forEach(function(n){
+    var px = ((n.x * span - cam.x * 0.05 * SK) % span + span) % span, py = ((n.y * span - cam.y * 0.05 * SK) % span + span) % span;
+    var g = ctx.createRadialGradient(px, py, 0, px, py, n.r * span * 0.5);
+    g.addColorStop(0, n.c); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  });
+  STERNE.forEach(function(s){
+    var px = ((s.x * W - cam.x * s.f * SK) % W + W) % W, py = ((s.y * H - cam.y * s.f * SK) % H + H) % H;
+    ctx.globalAlpha = s.h; ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(px, py, s.r, 0, 7); ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+}
+function pfeil(x1, y1, x2, y2, farbe, text){
+  var L = Math.hypot(x2 - x1, y2 - y1); if (L < 6) return;
+  var ux = (x2 - x1) / L, uy = (y2 - y1) / L, sp = Math.min(16, L * 0.45);
+  ctx.strokeStyle = farbe; ctx.fillStyle = farbe; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - ux * sp * 0.8, y2 - uy * sp * 0.8); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - ux * sp - uy * sp * 0.55, y2 - uy * sp + ux * sp * 0.55);
+  ctx.lineTo(x2 - ux * sp + uy * sp * 0.55, y2 - uy * sp - ux * sp * 0.55); ctx.closePath(); ctx.fill();
+  if (text){
+    ctx.font = '800 ' + Math.round(Math.max(15, 20 * Math.min(1, SK * 1.6))) + 'px "Plus Jakarta Sans",system-ui,sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    var tx = x1 + (x2 - x1) * 0.72 - uy * 20, ty = y1 + (y2 - y1) * 0.72 + ux * 20;   // seitlich am Pfeil, nicht auf dem Ziel
+    ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(2,4,12,.85)'; ctx.strokeText(text, tx, ty); ctx.fillText(text, tx, ty);
+  }
+}
+function asteroid(){
+  var x = bx(S.x), y = by(S.y), R = R_AST * SK;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(S.phi);
+  ctx.beginPath();
+  FORM.forEach(function(p, i){ var px = Math.cos(p[0]) * p[1] * R, py = Math.sin(p[0]) * p[1] * R; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
+  ctx.closePath();
+  var g = ctx.createRadialGradient(-R * 0.35, -R * 0.4, R * 0.1, 0, 0, R * 1.1);
+  g.addColorStop(0, '#C9B7A1'); g.addColorStop(0.55, '#8E7A66'); g.addColorStop(1, '#4F4234');
+  ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#3B3127'; ctx.stroke();
+  KRATER.forEach(function(c){
+    ctx.beginPath(); ctx.arc(c[0] * R, c[1] * R, c[2] * R, 0, 7);
+    ctx.fillStyle = 'rgba(60,48,36,.55)'; ctx.fill();
+    ctx.beginPath(); ctx.arc(c[0] * R + c[2] * R * 0.2, c[1] * R + c[2] * R * 0.2, c[2] * R * 0.75, 0, 7);
+    ctx.fillStyle = 'rgba(180,160,138,.35)'; ctx.fill();
+  });
+  // Markierung, damit man die Drehung gut sieht
+  ctx.beginPath(); ctx.arc(R * 0.45, R * 0.42, R * 0.09, 0, 7); ctx.fillStyle = '#FFD23F'; ctx.fill();
+  ctx.restore();
+}
+function schubDuese(){   // kleine Schubsonde auf der Gegenseite, Flamme zeigt vom Asteroiden weg
+  var d = S.schub;
+  if (S.bremse && !d){ var v = Math.hypot(S.vx, S.vy); if (v < 0.5) return; d = [-S.vx / v, -S.vy / v]; }
+  if (!d || S.einschlag) return;
+  var x = bx(S.x), y = by(S.y), R = R_AST * SK;
+  var px = x - d[0] * R * 1.05, py = y - d[1] * R * 1.05;
+  ctx.save(); ctx.translate(px, py); ctx.rotate(Math.atan2(d[1], d[0]));
+  var fl = R * (0.9 + Math.random() * 0.35);
+  var g = ctx.createLinearGradient(-R * 0.35, 0, -R * 0.35 - fl, 0);
+  g.addColorStop(0, '#FFF4C2'); g.addColorStop(0.4, '#FFB13B'); g.addColorStop(1, 'rgba(255,80,40,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-R * 0.3, -R * 0.2); ctx.lineTo(-R * 0.35 - fl, 0); ctx.lineTo(-R * 0.3, R * 0.2); ctx.fill();
+  ctx.fillStyle = '#D7DEE8'; ctx.strokeStyle = '#59657A'; ctx.lineWidth = 1.5;
+  ctx.fillRect(-R * 0.35, -R * 0.24, R * 0.4, R * 0.48); ctx.strokeRect(-R * 0.35, -R * 0.24, R * 0.4, R * 0.48);
+  ctx.restore();
+}
+function planet(){
+  if (!S.planet) return;
+  var x = bx(S.planet.x), y = by(S.planet.y), R = R_PL * SK;
+  var halo = ctx.createRadialGradient(x, y, R * 0.9, x, y, R * 1.8);
+  halo.addColorStop(0, 'rgba(140,110,255,.28)'); halo.addColorStop(1, 'rgba(140,110,255,0)');
+  ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(x, y, R * 1.8, 0, 7); ctx.fill();
+  ctx.save(); ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.clip();
+  var g = ctx.createLinearGradient(x, y - R, x, y + R);
+  ['#C9B8FF','#8B6CF0','#B9A3FF','#6A4FD8','#A48BFA','#4C33A8'].forEach(function(c, i, a){ g.addColorStop(i / (a.length - 1), c); });
+  ctx.fillStyle = g; ctx.fillRect(x - R, y - R, 2 * R, 2 * R);
+  var sh = ctx.createRadialGradient(x - R * 0.4, y - R * 0.4, R * 0.2, x, y, R * 1.1);
+  sh.addColorStop(0, 'rgba(255,255,255,.18)'); sh.addColorStop(1, 'rgba(0,0,30,.55)');
+  ctx.fillStyle = sh; ctx.fillRect(x - R, y - R, 2 * R, 2 * R);
+  ctx.restore();
+  ctx.font = '800 ' + Math.round(Math.max(13, 17 * Math.min(1, SK * 1.7))) + 'px "Plus Jakarta Sans",system-ui,sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.fillStyle = 'rgba(230,224,255,.92)';
+  ctx.fillText('große Masse', x, y + R + 8);
+}
+function spur(){
+  if (!opt.spur || S.spur.length < 2) return;
+  ctx.lineWidth = 3; ctx.lineCap = 'round';
+  for (var i = 1; i < S.spur.length; i++){
+    var a = i / S.spur.length;
+    ctx.strokeStyle = 'rgba(255,210,63,' + (0.15 + a * 0.6).toFixed(3) + ')';
+    ctx.beginPath(); ctx.moveTo(bx(S.spur[i - 1][0]), by(S.spur[i - 1][1])); ctx.lineTo(bx(S.spur[i][0]), by(S.spur[i][1])); ctx.stroke();
+  }
+  ctx.beginPath(); ctx.moveTo(bx(S.spur[S.spur.length - 1][0]), by(S.spur[S.spur.length - 1][1])); ctx.lineTo(bx(S.x), by(S.y));
+  ctx.strokeStyle = 'rgba(255,210,63,.75)'; ctx.stroke();
+}
+function geist(){
+  var gg = S.geist; if (!opt.geist || !gg) return;
+  var v = Math.hypot(gg.vx, gg.vy); if (v < 2) return;
+  var L = 5000, x1 = bx(gg.x), y1 = by(gg.y), x2 = bx(gg.x + gg.vx / v * L), y2 = by(gg.y + gg.vy / v * L);
+  ctx.save(); ctx.setLineDash([10, 9]); ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(180,220,255,.75)';
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.restore();
+  // „Geister-Asteroid“: Hier wäre er jetzt, wenn keine Kraft gewirkt hätte
+  var tt = S.t - gg.t, gx = bx(gg.x + gg.vx * tt), gy = by(gg.y + gg.vy * tt), R = R_AST * SK;
+  if (Math.hypot(gx - bx(S.x), gy - by(S.y)) > R * 1.2 && gx > -R && gx < W + R && gy > -R && gy < H + R){
+    ctx.save(); ctx.setLineDash([6, 6]); ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(180,220,255,.9)';
+    ctx.beginPath(); ctx.arc(gx, gy, R * 0.92, 0, 7); ctx.stroke(); ctx.restore();
+    ctx.font = '700 ' + Math.round(Math.max(13, 16 * Math.min(1, SK * 1.7))) + 'px "Plus Jakarta Sans",system-ui,sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(2,4,12,.85)';
+    ctx.fillStyle = 'rgba(205,232,255,1)';
+    var unten = by(S.y) < gy || gy - R - 6 < 54;   // Beschriftung auf die Seite weg vom echten Asteroiden
+    var ly = unten ? gy + R + 24 : gy - R - 6;
+    ctx.strokeText('ohne Kraft', gx, ly); ctx.fillText('ohne Kraft', gx, ly);
+  }
+  ctx.beginPath(); ctx.arc(x1, y1, 4, 0, 7); ctx.fillStyle = 'rgba(180,220,255,.9)'; ctx.fill();
+}
+function sondeZeichnen(){
+  var sd = S.sonde; if (!sd) return;
+  var x = bx(sd.x), y = by(sd.y), s = Math.max(6, 11 * SK * 1.4), w = Math.atan2(sd.vy - S.vy, sd.vx - S.vx);
+  ctx.save(); ctx.translate(x, y); ctx.rotate(w);
+  ctx.fillStyle = 'rgba(255,177,59,.8)'; ctx.beginPath(); ctx.moveTo(-s, -s * 0.3); ctx.lineTo(-s * 2.6, 0); ctx.lineTo(-s, s * 0.3); ctx.fill();
+  ctx.fillStyle = '#E8ECF2'; ctx.strokeStyle = '#59657A'; ctx.lineWidth = 1.5;
+  ctx.fillRect(-s, -s * 0.5, s * 1.6, s); ctx.strokeRect(-s, -s * 0.5, s * 1.6, s);
+  ctx.fillStyle = '#2F5FB3'; ctx.fillRect(-s * 0.6, -s * 1.5, s * 0.8, s * 0.9); ctx.fillRect(-s * 0.6, s * 0.6, s * 0.8, s * 0.9);
+  ctx.restore();
+}
+function pfeile(){
+  if (!opt.pfeile) return;
+  var x = bx(S.x), y = by(S.y), R = R_AST * SK;
+  var v = Math.hypot(S.vx, S.vy);
+  if (v > 1){ var Lv = Math.min(220, v * 0.85) * SK + R * 0.2; pfeil(x, y, x + S.vx / v * (R + Lv), y + S.vy / v * (R + Lv), '#3DDC97', 'v'); }
+  var K = kraft(), ax = K.ax, ay = K.ay;
+  if (S.stossT > 0 && S.stossDir){ ax = S.stossDir[0] * 90; ay = S.stossDir[1] * 90; }
+  var a = Math.hypot(ax, ay);
+  if (a > 0.5 && !S.einschlag){
+    var Lf = Math.min(160, 60 + a * 0.9) * SK;
+    pfeil(x, y, x + ax / a * (R * 0.6 + Lf), y + ay / a * (R * 0.6 + Lf), '#FF4D6D', 'F');
+  }
+}
+function blitz(){
+  if (S.blitz <= 0) return;
+  var x = bx(S.x), y = by(S.y), R = R_AST * SK * (1.2 + (1 - S.blitz) * 1.6);
+  var g = ctx.createRadialGradient(x, y, 0, x, y, R);
+  g.addColorStop(0, 'rgba(255,240,190,' + (S.blitz * 0.9).toFixed(2) + ')'); g.addColorStop(1, 'rgba(255,120,40,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.fill();
+}
+
+/* ---------- Anzeige ---------- */
+var hudV = document.getElementById('hudV'), hudR = document.getElementById('hudR'), hudF = document.getElementById('hudF'), st = document.getElementById('status');
+var letzt = '';
+function z(x, n){ return x.toFixed(n).replace('.', ','); }
+function richtung(){
+  var v = Math.hypot(S.vx, S.vy); if (v < 0.5) return '–';
+  var w = Math.atan2(-S.vy, S.vx) * 180 / Math.PI, PF = ['→','↗','↑','↖','←','↙','↓','↘'];
+  return PF[((Math.round(w / 45) % 8) + 8) % 8];
+}
+function anzeige(){
+  var v = Math.hypot(S.vx, S.vy);
+  hudV.innerHTML = 'Tempo <b>' + z(v * KMS, 1) + ' km/s</b>';
+  hudR.innerHTML = 'Richtung <b>' + richtung() + '</b>';
+  var art = S.kraftArt || (S.stossT > 0 ? 'Stoß der Sonde' : '');
+  hudF.innerHTML = 'Kraft: <b>' + (art || 'keine') + '</b>';
+  hudF.classList.toggle('an', !!art);
+  var html, cls;
+  if (S.einschlag){ html = 'Einschlag! Der Asteroid ist auf den Planeten gestürzt.<small>Die Gravitation war zu stark – drück auf „Neustart“.</small>'; cls = 'aendert'; }
+  else if (art){ html = 'Eine Kraft wirkt – der Bewegungszustand ändert sich.<small>' + (S.planet && !S.schub && !S.bremse ? 'Der Planet zieht: Die Bahn wird krumm.' : 'Das Tempo oder die Richtung ändert sich.') + '</small>'; cls = 'aendert'; }
+  else if (v < 0.5){ html = 'Keine Kraft – der Asteroid bleibt in Ruhe.<small>Ruhe ist auch ein Bewegungszustand. Die Sterne stehen still.</small>'; cls = 'ruhe'; }
+  else { html = 'Keine Kraft – der Bewegungszustand bleibt gleich.<small>Gleich schnell und geradeaus – ganz ohne Motor.</small>'; cls = ''; }
+  if (html !== letzt){ st.innerHTML = html; st.className = cls; letzt = html; }
+}
+
+/* ---------- Schleife ---------- */
+var tAlt = null, rest = 0, pause = false;
+document.addEventListener('visibilitychange', function(){ pause = document.hidden; tAlt = null; });
+function bild(t){
+  if (tAlt === null) tAlt = t;
+  var dt = Math.min((t - tAlt) / 1000, 0.1); tAlt = t;
+  if (pause) dt = 0;
+  if (opt.lupe) dt *= 0.3;
+  rest += dt;
+  while (rest >= DT){ schritt(DT); rest -= DT; }
+  if (S.blitz > 0) S.blitz = Math.max(0, S.blitz - dt * 1.4);
+  if (S.planet && Math.hypot(S.planet.x - S.x, S.planet.y - S.y) > 2400){ S.planet = null; planetKnopf(); }   // weit zurückgelassen
+  // Kamera folgt dem Asteroiden (weich), damit er im Bild bleibt
+  var vs = vorschau(), zx = S.x + vs.x, zy = S.y + vs.y, f = 1 - Math.exp(-dt * 2.2);
+  cam.x += (zx - cam.x) * f; cam.y += (zy - cam.y) * f;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  himmel(); spur(); geist(); planet(); sondeZeichnen(); schubDuese(); asteroid(); blitz(); pfeile();
+  anzeige();
+  requestAnimationFrame(bild);
+}
+neustart();
+groesse();
+cam.x = S.x + vorschau().x; cam.y = S.y + vorschau().y;
+requestAnimationFrame(bild);
+window.__traegheit = { zustand:function(){ return S; }, optionen:opt, neustart:neustart, planetSetzen:planetSetzen,
+  planetWeg:function(){ S.planet = null; planetKnopf(); }, schub:setSchub, sonde:sonde, bremse:function(b){ S.bremse = b; } };
+})();
+</script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>
