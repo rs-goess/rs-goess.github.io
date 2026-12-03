@@ -188,6 +188,23 @@ body.playing #foehn,body.pausiert #foehn{display:block}
   border-right:3px solid var(--ink);border-bottom:3px solid var(--ink);transform:rotate(45deg)}
 #foehnTipp.zeigen{opacity:1;transform:none}
 body:not(.playing) #foehnTipp{display:none}
+/* ---------- Modus: Challenge / Gemütlich ---------- */
+.modi{display:grid;grid-template-columns:1fr 1fr;grid-gap:8px}
+.modi label{position:relative;display:block;cursor:pointer}
+.modi input{position:absolute;opacity:0;pointer-events:none}
+.modi .mt{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;padding:8px 6px 10px;
+  border-radius:18px;border:3px solid var(--line);background:#f4f0e4;color:#9a9484;transition:transform .12s,background .12s,box-shadow .12s}
+.modi svg{width:30px;height:30px;margin-bottom:2px}
+.modi .mt b{font-size:20px;font-weight:800;line-height:1.1}
+.modi .mt small{font-size:12.5px;font-weight:700;line-height:1.25;margin-top:3px}
+.modi input:checked + .mt{background:var(--c);border-color:var(--ink);color:var(--t);box-shadow:0 4px 0 var(--ink);transform:translateY(-2px)}
+.modi input:focus-visible + .mt{outline:3px solid var(--yellow);outline-offset:2px}
+.m-ch{--c:#ffc93c;--t:#1d2b4a}.m-gm{--c:#0f8a7e;--t:#fff}
+body.modus-gm .nur-ch,body:not(.modus-gm) .nur-gm{display:none!important}
+body.playing .recht,body.pausiert .recht{display:none}
+body.modus-gm .cols{grid-template-columns:1fr}
+body.modus-gm .card.wide{max-width:560px}
+body.modus-gm #lives,body.modus-gm #foehn,body.modus-gm #foehnTipp{display:none!important}
 </style>
 </head>
 <body>
@@ -226,8 +243,14 @@ body:not(.playing) #foehnTipp{display:none}
           </svg>
           <h1>Kopfrechen-<i>Challenge</i><small>Schieß die Tafel mit dem richtigen Ergebnis ab</small></h1>
         </div>
-        <p class="how">Rechne im Kopf und triff die Tafel mit dem richtigen Ergebnis. Falsche Tafel getroffen oder die richtige verpasst? Dann ist ein Leben weg.</p>
-        <p class="foehn-info"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><path d="M12 12C11.2 8 12.4 3.6 15.6 3.4c2.3-.1 2.8 2.6 1 4.6C15.3 9.8 13.8 11.2 12 12z"/><path d="M12 12C11.2 8 12.4 3.6 15.6 3.4c2.3-.1 2.8 2.6 1 4.6C15.3 9.8 13.8 11.2 12 12z" transform="rotate(90 12 12)"/><path d="M12 12C11.2 8 12.4 3.6 15.6 3.4c2.3-.1 2.8 2.6 1 4.6C15.3 9.8 13.8 11.2 12 12z" transform="rotate(180 12 12)"/><path d="M12 12C11.2 8 12.4 3.6 15.6 3.4c2.3-.1 2.8 2.6 1 4.6C15.3 9.8 13.8 11.2 12 12z" transform="rotate(270 12 12)"/></g><circle cx="12" cy="12" r="2.3" fill="#ff8a3d" stroke="#1d2b4a" stroke-width="1.2"/></svg><span><b>Föhn-Booster:</b> Tipp unten links auf den Föhn (PC: Taste F) – er pustet die Tafeln kurz nach oben. Einen hast du am Start, für 5 Richtige in Folge gibt es einen neuen (höchstens 3).</span></p>
+        <h2>Wie willst du spielen?</h2>
+        <div class="modi" id="modi">
+          <label class="m-ch"><input type="radio" name="modus" value="challenge"><span class="mt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 01-10 0V4zM7 6H4v1a3 3 0 003 3M17 6h3v1a3 3 0 01-3 3M12 14v3M8 20h8M9.5 17h5"/></svg><b>Challenge</b><small>mit Tempo, Leben und Bestenliste</small></span></label>
+          <label class="m-gm"><input type="radio" name="modus" value="gemuetlich"><span class="mt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10h11v4a5 5 0 01-5 5h-1a5 5 0 01-5-5v-4zM16 11h1.5a2.5 2.5 0 010 5H16M8 3c-.8 1 .8 2 0 3M11.5 3c-.8 1 .8 2 0 3"/></svg><b>Gemütlich</b><small>ohne Zeitdruck, in deinem Tempo</small></span></label>
+        </div>
+        <p class="how nur-ch">Rechne im Kopf und triff die Tafel mit dem richtigen Ergebnis. Falsche Tafel getroffen oder die richtige verpasst? Dann ist ein Leben weg.</p>
+        <p class="how nur-gm">Die Tafeln schweben herunter und warten auf dich. Daneben getroffen? Kein Problem, versuch es einfach nochmal. Aufhören kannst du jederzeit mit der Pause-Taste.</p>
+        <p class="foehn-info nur-ch"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><path d="M12 12C11.2 8 12.4 3.6 15.6 3.4c2.3-.1 2.8 2.6 1 4.6C15.3 9.8 13.8 11.2 12 12z"/><path d="M12 12C11.2 8 12.4 3.6 15.6 3.4c2.3-.1 2.8 2.6 1 4.6C15.3 9.8 13.8 11.2 12 12z" transform="rotate(90 12 12)"/><path d="M12 12C11.2 8 12.4 3.6 15.6 3.4c2.3-.1 2.8 2.6 1 4.6C15.3 9.8 13.8 11.2 12 12z" transform="rotate(180 12 12)"/><path d="M12 12C11.2 8 12.4 3.6 15.6 3.4c2.3-.1 2.8 2.6 1 4.6C15.3 9.8 13.8 11.2 12 12z" transform="rotate(270 12 12)"/></g><circle cx="12" cy="12" r="2.3" fill="#ff8a3d" stroke="#1d2b4a" stroke-width="1.2"/></svg><span><b>Föhn-Booster:</b> Tipp unten links auf den Föhn (PC: Taste F) – er pustet die Tafeln kurz nach oben. Einen hast du am Start, für 5 Richtige in Folge gibt es einen neuen (höchstens 3).</span></p>
 
         <h2>Was willst du üben?</h2>
         <div class="ops" id="ops">
@@ -245,12 +268,12 @@ body:not(.playing) #foehnTipp{display:none}
           <label><input type="radio" name="start" value="7"><span>Schwer</span></label>
         </div>
 
-        <label class="field"><h2 style="margin:0">Dein Name</h2>
+        <label class="field nur-ch"><h2 style="margin:0">Dein Name</h2>
           <input id="name" type="text" maxlength="14" placeholder="Spitzname, kein echter Name" autocomplete="off" autocapitalize="words" spellcheck="false">
         </label>
         <button class="btn block" id="btnStart">Los geht's!</button>
       </div>
-      <div class="hsbox">
+      <div class="hsbox nur-ch">
         <h2>Bestenliste</h2>
         <div class="hstabs" role="tablist"><button type="button" data-v="woche">Woche</button><button type="button" data-v="gesamt">Gesamt</button><button type="button" data-v="geraet">Mein Gerät</button></div>
         <p class="hscap"></p>
@@ -266,9 +289,11 @@ body:not(.playing) #foehnTipp{display:none}
 <section class="screen" id="pause" hidden>
   <div class="card" style="max-width:380px;text-align:center">
     <p class="over-title">Pause</p>
-    <p class="how">Kurz durchatmen. Danach geht es mit einer neuen Aufgabe weiter.</p>
+    <p class="how nur-ch">Kurz durchatmen. Danach geht es mit einer neuen Aufgabe weiter.</p>
+    <p class="how nur-gm">Kurz durchatmen. Danach geht es mit derselben Aufgabe weiter.</p>
     <div class="row">
       <button class="btn" id="btnResume">Weiter</button>
+      <button class="btn sec nur-gm" id="btnFertig">Fertig</button>
       <button class="btn sec" id="btnQuit">Zum Menü</button>
     </div>
   </div>
@@ -280,10 +305,10 @@ body:not(.playing) #foehnTipp{display:none}
     <div class="cols">
       <div>
         <p class="over-title" id="overTitle">Spiel vorbei!</p>
-        <p class="big"><span id="overScore">0</span><small>Punkte</small></p>
+        <p class="big"><span id="overScore">0</span><small id="overUnit">Punkte</small></p>
         <div class="stats">
           <div class="stat"><b id="stLevel">1</b><span>Stufe</span></div>
-          <div class="stat"><b id="stCorrect">0</b><span>richtig gelöst</span></div>
+          <div class="stat"><b id="stCorrect">0</b><span id="stCorrectL">richtig gelöst</span></div>
           <div class="stat"><b id="stStreak">0</b><span>beste Serie</span></div>
         </div>
         <div id="missWrap">
@@ -295,7 +320,7 @@ body:not(.playing) #foehnTipp{display:none}
           <button class="btn sec" id="btnMenu">Zum Menü</button>
         </div>
       </div>
-      <div class="hsbox">
+      <div class="hsbox nur-ch">
         <h2>Bestenliste</h2>
         <div class="hstabs" role="tablist"><button type="button" data-v="woche">Woche</button><button type="button" data-v="gesamt">Gesamt</button><button type="button" data-v="geraet">Mein Gerät</button></div>
         <p class="hscap"></p>
@@ -329,12 +354,21 @@ var HS_KEY='tafeljagd.m5.bestenliste.v1', SET_KEY='tafeljagd.m5.einstellungen.v1
 var OPS = { plus:{sym:'+',name:'Plus'}, minus:{sym:'−',name:'Minus'}, mal:{sym:'·',name:'Mal'}, geteilt:{sym:':',name:'Geteilt'}, quadrat:{sym:'x²',name:'Quadrat & Wurzel'} };
 var OP_ORDER = ['plus','minus','mal','geteilt','quadrat'];
 var LIVES = 5, PER_LEVEL = 5;
+/* Gemütlicher Modus: Tafeln schweben langsam herab und bleiben über dem Boden stehen,
+   keine Leben, keine Punkte, keine Bestenliste; neue Stufe alle 8 Richtigen (Zahlen größer, Tempo gleich). */
+var GM = {fall:7, perLevel:8, maxLevel:10};
 var FONT = '"Baloo 2","Fredoka","Nunito",ui-rounded,"SF Pro Rounded","Segoe UI Rounded","Arial Rounded MT Bold","Trebuchet MS","Segoe UI",system-ui,sans-serif';
 var CHUTES = [['#e5484d','#ff8f8f'],['#ffb020','#ffe08a'],['#2f86d6','#8cc4f5'],['#8e5bd6','#c7a8f2'],['#f0609e','#ffb1d0'],['#14a89a','#86e0d4']];
 
 /* ================= Einstellungen ================= */
-var S = store.get(SET_KEY, {ops:['plus','minus','mal','geteilt'], start:1, name:'', sound:false});
+var S = store.get(SET_KEY, {ops:['plus','minus','mal','geteilt'], start:1, name:'', sound:false, modus:'challenge'});
 if(!S.ops || !S.ops.length) S.ops = ['plus','minus','mal','geteilt'];
+if(S.modus!=='gemuetlich') S.modus='challenge';
+(function(){ // Modus per Link, z. B. ?modus=gemuetlich (für die Tablet-Station)
+  var q=''; try{ q=(new URLSearchParams(location.search).get('modus')||'').toLowerCase(); }catch(e){}
+  if(/^(gem|ruhig|entspannt|ueben|üben)/.test(q)) S.modus='gemuetlich'; else if(/^(chall|wett)/.test(q)) S.modus='challenge';
+})();
+function setModusClass(){ document.body.classList.toggle('modus-gm', S.modus==='gemuetlich'); }
 (function(){ // Voreinstellung per Link, z. B. ?ops=mal oder ?ops=plus,minus
   var q=''; try{ q=new URLSearchParams(location.search).get('ops')||''; }catch(e){}
   if(!q) return;
@@ -492,9 +526,10 @@ var elTask=$('#task'), elCard=$('#taskcard'), elScore=$('#score'), elLvl=$('#lvl
 (function(){ var h=''; for(var i=0;i<LIVES;i++) h+=HEART; elLives.innerHTML=h; })();
 function setTask(text,cls){ elTask.textContent=text; elCard.className=cls||''; }
 function updateHud(){
-  elScore.textContent=G.score;
+  var per=G.gm?GM.perLevel:PER_LEVEL;
+  elScore.textContent=G.gm?'✓ '+G.correct:G.score;
   elLvl.textContent='Stufe '+G.level+(G.streak>=3?' · Serie '+G.streak:'');
-  elFill.style.width=((G.correct%PER_LEVEL)/PER_LEVEL*100)+'%';
+  elFill.style.width=(G.gm&&G.level>=GM.maxLevel?100:(G.correct%per)/per*100)+'%';
   var hs=elLives.children; for(var i=0;i<hs.length;i++) hs[i].setAttribute('class', i<G.lives?'':'lost');
 }
 function replay(el){ el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); }
@@ -506,7 +541,8 @@ function updateSound(){ var b=$('#btnSound'); b.innerHTML=S.sound?SND_ON:SND_OFF
 /* ================= Spielablauf ================= */
 function startGame(){
   G.ops=S.ops.slice(); if(!G.ops.length) return;
-  G.state='play'; G.score=0; G.lives=LIVES; G.level=S.start||1; G.correct=0; G.streak=0; G.best=0;
+  G.gm=(S.modus==='gemuetlich'); setModusClass();
+  G.state='play'; G.score=0; G.lives=LIVES; G.wrong=0; G.level=S.start||1; G.correct=0; G.streak=0; G.best=0;
   G.misses=[]; G.boards=[]; G.deco=[]; G.parts=[]; G.floats=[]; G.tracers=[]; G.lastText=''; G.shake=0;
   $('#menu').hidden=true; $('#over').hidden=true; $('#pause').hidden=true; $('#hud').hidden=false;
   document.body.classList.add('playing');
@@ -520,13 +556,14 @@ function nextTask(){
   var n=L<=2?3:(L<=5?4:5); n=Math.max(3,Math.min(n,Math.floor(W/96)));
   var vals=shuffle([t.ans].concat(wrongAnswers(t,n-1)));
   var stag=shuffle([0,.07,.14,.21,.28].slice(0,n));
-  G.fall=fallTime(L);
+  G.fall=G.gm?GM.fall:fallTime(L); G.tries=0;
   G.boards=vals.map(function(v,i){
     var b={val:v,correct:v===t.ans,xf:(i+.5)/n+(Math.random()-.5)*.16/n,ph:Math.random()*6.28,col:pick(CHUTES),alpha:0,fade:1};
     sizeBoard(b,n); b.x=b.xf*W; b.y=hudH*.45-stag[i]*H; b.vy=groundLine/G.fall; return b;
   });
   G.phase='fall'; G.windUsed=false; G.wind=0; updateFoehn(); setTask(t.text+' = ?','');
 }
+function restY(b){ return groundLine-Math.max(70,H*.16)-b.bh/2; }   /* Gemütlich: hier bleiben die Tafeln stehen */
 function boardX(b){ return b.x+Math.sin(G.time*1.6+b.ph)*b.bw*.06; }
 function fail(t){ if(!t.failed){ t.failed=true; G.misses.push({text:t.text,ans:t.ans}); } }
 function endRound(sec,cls){ var t=G.task; G.phase='between'; G.phaseT=sec; if(G.wind>FOEHN.aus) G.wind=FOEHN.aus; setTask(t.text+' = '+t.ans,cls); G.boards.forEach(function(b){ b.fade=-1; }); }
@@ -545,6 +582,7 @@ function shoot(x,y,touch){
   if(!hit){ dust(x,y,6); return; }
   var t=G.task;
   G.boards.splice(G.boards.indexOf(hit),1);
+  if(G.gm){ shootGm(hit,bx,t); return; }
   if(hit.correct){
     var prog=clamp(hit.y/groundLine,0,1);
     var pts=10+2*(G.level-1)+(G.windUsed?0:Math.round(5*(1-prog)))+2*Math.min(G.streak,5);
@@ -559,13 +597,30 @@ function shoot(x,y,touch){
     if(G.lives<=0) endRound(1.5,'bad');
   }
 }
+function shootGm(hit,bx,t){
+  if(hit.correct){
+    G.correct++; G.score=G.correct; G.streak++; G.best=Math.max(G.best,G.streak);
+    explode(hit,bx,true); G.floats.push({x:bx,y:hit.y,text:G.tries?'Richtig!':pick(['Super!','Richtig!','Stark!']),col:'#fff3a8',life:1});
+    endRound(.8,'ok');
+    if(G.correct%GM.perLevel===0 && G.level<GM.maxLevel){ G.level++; toast('Stufe '+G.level,'Die Zahlen werden etwas größer.'); sfx.level(); } else sfx.hit();
+  } else {
+    fail(t); G.wrong++; G.tries++; G.streak=0;
+    explode(hit,bx,false); G.floats.push({x:bx,y:hit.y,text:'Nochmal!',col:'#ffb3ae',life:1});
+    tone(230,.18,'triangle',.08,160);
+    setTask(t.text+' = ?','bad'); setTimeout(function(){ if(G.task===t && G.phase==='fall') setTask(t.text+' = ?',''); },450);
+    if(G.tries>=2) G.boards.forEach(function(b){ if(b.correct) b.hint=true; });   // nach zwei Fehlversuchen leuchtet die richtige Tafel
+  }
+  updateHud();
+}
 function missed(b){
   fail(G.task); G.floats.push({x:boardX(b),y:groundLine-30,text:'Verpasst!',col:'#ffb3ae',life:1.2});
   dust(boardX(b),groundLine,10); loseLife(); endRound(1.5,'bad');
 }
 function update(dt){
   var i,b; foehnTick(dt);
-  if(G.phase==='fall'){
+  if(G.phase==='fall' && G.gm){
+    for(i=0;i<G.boards.length;i++){ b=G.boards[i]; b.y=Math.min(b.y+b.vy*dt*(b.y>restY(b)-40?.5:1),restY(b)); b.alpha=Math.min(1,b.alpha+dt*4); }
+  } else if(G.phase==='fall'){
     for(i=G.boards.length-1;i>=0;i--){
       b=G.boards[i]; b.y+=b.vy*dt*windF(b); b.alpha=Math.min(1,b.alpha+dt*4);
       if(b.y+b.bh/2>=groundLine){
@@ -627,6 +682,9 @@ function drawBoard(b){
   ctx.save(); ctx.clip(); ctx.fillStyle=b.col[1]; ctx.beginPath(); ctx.ellipse(0,cy,r/3,r,0,0,7); ctx.fill(); ctx.restore();
   canopy(); ctx.strokeStyle='#1d2b4a'; ctx.lineWidth=lw; ctx.lineJoin='round'; ctx.stroke();
   // Tafel
+  if(b.hint){ var pl=.5+.5*Math.sin(G.time*6); ctx.save(); ctx.shadowColor='#ffc93c'; ctx.shadowBlur=bw*(.18+.12*pl);
+    ctx.strokeStyle='#ffc93c'; ctx.lineWidth=Math.max(6,bw*(.08+.04*pl));
+    rr(ctx,-bw/2-bw*.07,top-bw*.07,bw*1.14,bh+bw*.14,bw*.14); ctx.stroke(); ctx.restore(); }
   ctx.fillStyle='rgba(29,43,74,.22)'; rr(ctx,-bw/2+2,top+5,bw,bh,bw*.09); ctx.fill();
   ctx.fillStyle='#b9793f'; rr(ctx,-bw/2,top,bw,bh,bw*.09); ctx.fill(); ctx.strokeStyle='#1d2b4a'; ctx.lineWidth=lw; ctx.stroke();
   var f=bw*.065; ctx.fillStyle='#2f5d50'; rr(ctx,-bw/2+f,top+f,bw-2*f,bh-2*f,bw*.045); ctx.fill();
@@ -719,30 +777,42 @@ function showMenu(){
   var bc=$('#btnClear'); bc.textContent='Bestenliste löschen'; bc.dataset.sure='';
   renderBoard('menu');
 }
+function gemuetlichEnde(){
+  G.state='over'; G.boards=[]; document.body.classList.remove('playing','pausiert'); $('#hud').hidden=true; $('#pause').hidden=true;
+  $('#overTitle').textContent=G.correct>=10?'Super geübt!':(G.correct>0?'Gut geübt!':'Bis zum nächsten Mal!');
+  $('#overScore').textContent=G.correct; $('#overUnit').textContent=G.correct===1?'Aufgabe richtig':'Aufgaben richtig';
+  $('#stLevel').textContent=G.level; $('#stCorrect').textContent=G.wrong; $('#stCorrectL').textContent='Fehlversuche'; $('#stStreak').textContent=G.best;
+  showMisses(); $('#over').hidden=false;
+}
+function showMisses(){
+  var box=$('#misses'); box.textContent=''; var seen={};
+  G.misses.forEach(function(m){ if(seen[m.text]) return; seen[m.text]=1;
+    var c=document.createElement('span'); c.className='chip'; c.appendChild(document.createTextNode(m.text+' = ')); var b=document.createElement('b'); b.textContent=m.ans; c.appendChild(b); box.appendChild(c); });
+  $('#missWrap').hidden=!G.misses.length;
+}
 function gameOver(){
   G.state='over'; G.boards=[]; document.body.classList.remove('playing'); $('#hud').hidden=true; sfx.over();
   var entry={n:S.name||'Anonym',s:G.score,l:G.level,o:(G.ops.length===1?OPS[G.ops[0]].name:OP_ORDER.filter(function(o){return G.ops.indexOf(o)>=0;}).map(function(o){return OPS[o].sym;}).join(' ')),t:Date.now()};
   var list=store.get(HS_KEY,[]), rank=-1;
   if(G.score>0){ list.push(entry); list.sort(function(a,b){ return b.s-a.s||a.t-b.t; }); rank=list.indexOf(entry); list=list.slice(0,10); store.set(HS_KEY,list); }
   $('#overTitle').textContent = rank===0 ? 'Neuer Rekord!' : (rank>0&&rank<3 ? 'Platz '+(rank+1)+' – stark!' : 'Spiel vorbei!');
-  $('#overScore').textContent=G.score; $('#stLevel').textContent=G.level; $('#stCorrect').textContent=G.correct; $('#stStreak').textContent=G.best;
-  var box=$('#misses'); box.textContent=''; var seen={};
-  G.misses.forEach(function(m){ if(seen[m.text]) return; seen[m.text]=1;
-    var c=document.createElement('span'); c.className='chip'; c.appendChild(document.createTextNode(m.text+' = ')); var b=document.createElement('b'); b.textContent=m.ans; c.appendChild(b); box.appendChild(c); });
-  $('#missWrap').hidden=!G.misses.length;
+  $('#overScore').textContent=G.score; $('#overUnit').textContent='Punkte'; $('#stLevel').textContent=G.level; $('#stCorrect').textContent=G.correct; $('#stCorrectL').textContent='richtig gelöst'; $('#stStreak').textContent=G.best;
+  showMisses();
   G.lastEntry=entry; netAfterGame(entry);
   $('#over').hidden=false;
 }
 function pause(){ if(G.state!=='play') return; G.state='pause'; G.pausedInTask=(G.phase==='fall'); document.body.classList.remove('playing'); document.body.classList.add('pausiert'); $('#pause').hidden=false; }
-function resume(){ if(G.state!=='pause') return; G.state='play'; document.body.classList.add('playing'); document.body.classList.remove('pausiert'); $('#pause').hidden=true; if(G.pausedInTask){ G.pausedInTask=false; nextTask(); } }
+function resume(){ if(G.state!=='pause') return; G.state='play'; document.body.classList.add('playing'); document.body.classList.remove('pausiert'); $('#pause').hidden=true; if(G.pausedInTask){ G.pausedInTask=false; if(!G.gm) nextTask(); } }
 
 /* ================= Menü-Logik ================= */
 var opBoxes=$$('#ops input'), startBtn=$('#btnStart'), nameIn=$('#name');
 opBoxes.forEach(function(cb){ cb.checked=S.ops.indexOf(cb.value)>=0; cb.addEventListener('change',readMenu); });
 $$('#seg input').forEach(function(r){ r.checked=String(S.start)===r.value; r.addEventListener('change',readMenu); });
 if(!$('#seg input:checked')) $('#seg input').checked=true;
+$$('#modi input').forEach(function(r){ r.checked=S.modus===r.value; r.addEventListener('change',readMenu); });
 nameIn.value=S.name||'';
 function readMenu(){
+  var m=$('#modi input:checked'); S.modus=m?m.value:'challenge'; setModusClass();
   S.ops=opBoxes.filter(function(c){return c.checked;}).map(function(c){return c.value;});
   var r=$('#seg input:checked'); S.start=r?parseInt(r.value,10):1;
   S.name=nameIn.value.replace(/\s+/g,' ').trim().slice(0,14);
@@ -755,6 +825,7 @@ startBtn.addEventListener('click',function(){ readMenu(); startGame(); });
 $('#btnAgain').addEventListener('click',startGame);
 $('#btnMenu').addEventListener('click',showMenu);
 $('#btnResume').addEventListener('click',resume);
+$('#btnFertig').addEventListener('click',gemuetlichEnde);
 $('#btnQuit').addEventListener('click',function(){ document.body.classList.remove('pausiert'); showMenu(); });
 $('#btnPause').addEventListener('click',pause);
 $('#btnSound').addEventListener('click',function(){ S.sound=!S.sound; saveSettings(); updateSound(); if(S.sound) sfx.hit(); });
@@ -786,7 +857,7 @@ window.addEventListener('orientationchange',function(){ setTimeout(resize,200); 
    Einsatz einmal pro Aufgabe: Lüfter fahren aus dem Boden und pusten die Tafeln
    ein paar Sekunden nach oben. Mit Föhn gibt es keinen Tempo-Bonus auf die Punkte. */
 var FOEHN={start:1,max:3,serie:5,dauer:6.5,ein:.5,aus:1.2,lift:1.4};
-function foehnReset(){ G.foehn=FOEHN.start; G.wind=0; G.windUsed=false; G.fanUp=0; G.fanRot=0; G.gusts=[]; G.gustT=0; updateFoehn(); if(typeof foehnTipp==='function') foehnTipp(); }
+function foehnReset(){ G.foehn=FOEHN.start; G.wind=0; G.windUsed=false; G.fanUp=0; G.fanRot=0; G.gusts=[]; G.gustT=0; updateFoehn(); if(!G.gm && typeof foehnTipp==='function') foehnTipp(); }
 function windEnv(){ if(!(G.wind>0)) return 0; var e=Math.min(1,(FOEHN.dauer-G.wind)/FOEHN.ein,G.wind/FOEHN.aus); return e*e*(3-2*e); }
 function windF(b){
   var env=windEnv(); if(!env) return 1;
@@ -806,7 +877,7 @@ function updateFoehn(){
   el.classList.toggle('leer',!akt && !(G.foehn>0));
 }
 function foehnUse(){
-  if(G.state!=='play') return;
+  if(G.state!=='play' || G.gm) return;
   var el=document.getElementById('foehn');
   if(G.phase!=='fall' || G.windUsed || !(G.foehn>0)){ if(!(G.wind>0)){ el.classList.remove('neu'); void el.offsetWidth; } return; }
   G.foehn--; G.windUsed=true; G.wind=FOEHN.dauer; updateFoehn(); document.getElementById('foehnTipp').classList.remove('zeigen');
