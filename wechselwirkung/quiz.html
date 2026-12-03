@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3B47">
+<title>Quiz: Wechselwirkungsprinzip</title>
+<style>
+  :root{--petrol:#0B3B47;--petrol2:#0E7490;--lila:#7A2E8E;--orange:#E97132;--orange-hell:#FDEEE5;--grau:#F2F2F2;
+        --gelb:#FFD23F;--gelb-hell:#FFF6D6;--gruen:#2E8B57;--gruen-hell:#E6F4EC;--rot:#C0392B;--rot-hell:#FDE8E8;
+        --dunkel:#1F2F3D;--text2:#4b5963;--nord:#D9363E;--sued:#3F8A4E;--feld:#5DBB46;--ifeld:#7B45C8;--blau:#1565C0}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html{background:var(--petrol)}
+  body{margin:0;background:var(--petrol);color:var(--dunkel);font-family:Calibri,Carlito,"Segoe UI",Roboto,Arial,sans-serif;
+       font-size:17px;line-height:1.42;padding-bottom:30px;-webkit-tap-highlight-color:transparent}
+  button{font:inherit;color:inherit;cursor:pointer}
+  button:focus-visible,a:focus-visible{outline:3px solid var(--gelb);outline-offset:2px}
+
+  /* ---------- Kopf ---------- */
+  header{color:#fff;max-width:680px;margin:0 auto;padding:12px 14px 4px}
+  header small{opacity:.85;display:block;font-size:13px}
+  header h1{margin:2px 0 8px;font-size:21px;line-height:1.22}
+  .zurStart{display:inline-block;margin:0 0 6px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.22);color:#fff;
+            font-size:14px;font-weight:bold;text-decoration:none}
+  .teile{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 8px}
+  .teile button{border:0;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:bold;background:rgba(255,255,255,.14);color:#fff;min-height:36px}
+  .teile button.an{background:var(--gelb);color:#222}
+  .fort{display:flex;align-items:center;gap:10px;font-size:14px}
+  .balken{flex:1;height:10px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden}
+  .balken i{display:block;height:100%;width:0;background:var(--gelb);border-radius:6px;transition:width .3s}
+  .fort .pkt{white-space:nowrap;opacity:.95}
+
+  main{max-width:680px;margin:0 auto;padding:8px 12px}
+  .karte{background:#fff;border-radius:16px;padding:14px 14px 16px;box-shadow:0 4px 14px rgba(0,0,0,.22);animation:rein .28s ease-out}
+  @keyframes rein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .kopfzeile{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+  .kopfzeile .nr{color:var(--lila);text-decoration:underline;text-underline-offset:3px;font-size:19px}
+  .tag{font-size:12.5px;font-weight:bold;border-radius:999px;padding:3px 10px;white-space:nowrap}
+  .t-ww{background:#E3EEFB;color:var(--blau)} .t-alltag{background:#FBE5EC;color:#AD1457}
+  .t-masse{background:#FCEBDD;color:#A4500F} .t-erkl{background:#F4E8F8;color:var(--lila)}
+  .aufgabe{background:var(--grau);border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:17px}
+  .aufgabe .klein,.klein{font-size:14.5px;color:var(--text2)}
+  h2.titel{margin:0 0 8px;font-size:21px;color:var(--petrol)}
+  p{margin:8px 0}
+
+  /* Merkkasten (wie auf dem AB: orange) */
+  .merke{border:2.5px solid var(--orange);background:var(--orange-hell);border-radius:14px;padding:10px 14px;margin:8px 0}
+  .merke h3{margin:0 0 6px;color:var(--orange);font-size:18px}
+  .merke ol{margin:4px 0;padding-left:22px} .merke li{margin:3px 0}
+  .merke .regel{background:#fff;border-radius:10px;padding:8px 10px;margin:8px 0 4px;font-weight:bold}
+
+  /* Ursache-Wirkungs-Kette (immer 0. = Ursache) */
+  ol.kette{list-style:none;margin:8px 0 4px;padding:0}
+  ol.kette li{display:flex;gap:8px;align-items:flex-start;margin:0 0 6px;opacity:0;animation:kette .35s ease-out forwards}
+  ol.kette .n{flex:none;width:26px;height:26px;border-radius:50%;background:#dfe6ea;color:var(--dunkel);font-weight:bold;
+              display:inline-flex;align-items:center;justify-content:center;font-size:14.5px}
+  ol.kette li.u .n{background:var(--orange);color:#fff}
+  ol.kette li.w .n{background:var(--petrol2);color:#fff}
+  ol.kette .lab{font-weight:bold} ol.kette li.u .lab{color:#B4521A} ol.kette li.w .lab{color:var(--petrol2)}
+  ol.kette li + li::before{content:"";}
+  @keyframes kette{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+  .pn{color:var(--nord);font-weight:bold} .ps{color:var(--sued);font-weight:bold}
+
+  /* Auswahl */
+  .mc{list-style:none;margin:8px 0;padding:0}
+  .mc li{margin:7px 0}
+  .mc button{width:100%;text-align:left;display:flex;gap:10px;align-items:flex-start;border:2px solid #d5dde3;background:#fff;
+    border-radius:12px;padding:10px 12px;font-size:16.5px;min-height:46px}
+  .mc .kx{flex:none;width:22px;height:22px;border:2px solid #9aa8b2;margin-top:1px;display:inline-flex;align-items:center;justify-content:center;font-weight:bold;font-size:14px}
+  .mc.einzel .kx{border-radius:50%} .mc.mehr .kx{border-radius:5px}
+  .mc button.an{border-color:var(--petrol2);background:#eef7fa}
+  .mc button.an .kx{background:var(--petrol2);border-color:var(--petrol2);color:#fff}
+  .mc button.r{border-color:var(--gruen);background:var(--gruen-hell)} .mc button.r .kx{background:var(--gruen);border-color:var(--gruen);color:#fff}
+  .mc button.f{border-color:var(--rot);background:var(--rot-hell)} .mc button.f .kx{background:var(--rot);border-color:var(--rot);color:#fff}
+  .mc button.fehlt{border-style:dashed;border-color:var(--gruen)}
+  .mc button:disabled{cursor:default;color:inherit}
+  .mc .fb{font-size:14.5px;margin:3px 4px 0 34px;color:#444}
+
+  /* Knöpfe und Rückmeldung */
+  .qknopf{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .qknopf button{border:0;border-radius:10px;padding:10px 14px;font-size:15.5px;font-weight:bold;min-height:44px}
+  .qknopf .pr{background:var(--petrol2);color:#fff}
+  .qknopf .zeig,.qknopf .noch{background:#e1e6ea;color:var(--dunkel)}
+  .qknopf .zeig.warn{background:var(--gelb-hell);outline:2px solid #e0a93c}
+  .qknopf button:disabled{opacity:.35;cursor:default}
+  .rueck{margin-top:10px;border-radius:10px;padding:9px 12px;font-size:16px}
+  .rueck:empty{display:none}
+  .rueck.gut{background:var(--gruen-hell);border-left:5px solid var(--gruen)}
+  .rueck.falsch{background:var(--rot-hell);border-left:5px solid var(--rot)}
+  .rueck.fast{background:var(--gelb-hell);border-left:5px solid #e0a93c}
+  .rueck .warum{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(0,0,0,.15);color:#273540}
+
+  /* Lücken */
+  .speicher{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 10px;padding:9px;background:#fff;border:2px dashed #c7d1d8;border-radius:12px}
+  .speicher .ws{width:100%;font-size:13px;font-weight:bold;color:var(--text2);letter-spacing:.04em;text-transform:uppercase}
+  .speicher button{border:2px solid #b9c6cf;background:#fff;border-radius:999px;padding:6px 13px;font-size:16px;min-height:40px}
+  .speicher button.weg{visibility:hidden}
+  .lt p{margin:6px 0;line-height:2.25}
+  .luecke{display:inline-block;min-width:96px;min-height:34px;vertical-align:middle;border:0;border-bottom:2.5px solid #8a99a6;background:#f3f6f8;
+    border-radius:6px 6px 0 0;font-size:16.5px;padding:2px 8px;color:var(--blau);font-weight:bold;line-height:1.5}
+  .luecke.ziel{background:var(--gelb-hell);border-bottom-color:#e0a93c}
+  .luecke.r{background:var(--gruen-hell);border-bottom-color:var(--gruen);color:var(--gruen)}
+  .luecke.f{background:var(--rot-hell);border-bottom-color:var(--rot);color:var(--rot)}
+
+  /* Fehlertext */
+  .fehlertext{font-size:18px;line-height:2.1;background:#fff;border:2px solid #e1e6ea;border-radius:12px;padding:8px 12px}
+  .fehlertext .w{border-radius:6px;padding:2px 1px;cursor:pointer}
+  .fehlertext .w:hover{background:#f1f4f6}
+  .fehlertext .w.zu{background:var(--gelb-hell)}
+  .fehlertext .w.falschtipp{background:var(--rot-hell);transition:background .6s}
+  .fehlertext .w.gefunden{text-decoration:line-through;text-decoration-color:var(--rot);text-decoration-thickness:2.5px;color:#8b1e1e;cursor:default;background:none}
+  .fehlertext .neu{color:var(--gruen);font-weight:bold;margin-left:4px}
+  .ersatz{margin:8px 0;padding:8px 10px;background:var(--gelb-hell);border-radius:12px}
+  .ersatz .ws{font-size:14px;font-weight:bold;color:#6b5400;margin-bottom:4px}
+  .ersatz button{border:2px solid #e0c46c;background:#fff;border-radius:999px;padding:6px 13px;font-size:16px;min-height:40px;margin:3px 6px 3px 0}
+  .ersatz button.f{border-color:var(--rot);background:var(--rot-hell);text-decoration:line-through}
+
+  /* Ordnen */
+  .ord-ziel{list-style:none;margin:6px 0;padding:0;min-height:52px;border:2px dashed #c7d1d8;border-radius:12px;padding:6px}
+  .ord-ziel:empty::before{content:"Tippe unten die Sätze in der richtigen Reihenfolge an.";display:block;color:#8a97a0;font-size:14.5px;padding:8px}
+  .ord-ziel li,.ord-pool button{display:flex;gap:9px;align-items:flex-start;width:100%;text-align:left;border:2px solid #d5dde3;background:#fff;border-radius:12px;padding:8px 10px;font-size:16px;margin:5px 0;min-height:44px}
+  .ord-ziel li{cursor:pointer}
+  .ord-ziel li .n{flex:none;width:26px;height:26px;border-radius:50%;background:#dfe6ea;font-weight:bold;display:inline-flex;align-items:center;justify-content:center;font-size:14.5px}
+  .ord-ziel li.r{border-color:var(--gruen);background:var(--gruen-hell)} .ord-ziel li.f{border-color:var(--rot);background:var(--rot-hell)}
+  .ord-pool{margin-top:8px}
+  .ord-pool .ws{font-size:13px;font-weight:bold;color:var(--text2);letter-spacing:.04em;text-transform:uppercase}
+
+  /* Tabelle / Zuordnen */
+  .zeile{border:2px solid #e1e6ea;border-radius:12px;padding:8px 10px;margin:7px 0}
+  .zeile .tx{margin-bottom:6px}
+  .zeile .spalten{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+  .zeile .sp{display:inline-flex;align-items:center;gap:6px;font-size:14.5px;color:var(--text2)}
+  .seg{display:inline-flex;border:2px solid #d5dde3;border-radius:10px;overflow:hidden;background:#fff}
+  .seg button{border:0;background:#fff;padding:7px 12px;font-size:15.5px;min-height:40px;color:var(--dunkel)}
+  .seg button+button{border-left:2px solid #d5dde3}
+  .seg button.an{background:var(--petrol2);color:#fff;font-weight:bold}
+  .seg button.r{background:var(--gruen);color:#fff;font-weight:bold}
+  .seg button.f{background:var(--rot);color:#fff;font-weight:bold}
+  .seg button.soll{box-shadow:inset 0 0 0 3px var(--gruen)}
+  .zeile.r{border-color:var(--gruen)} .zeile.f{border-color:var(--rot)}
+
+  /* Skizze in der Frage */
+  svg.skizze{display:block;width:100%;max-width:420px;height:auto;margin:8px auto 0}
+  /* Erklären (freier Text, Selbstcheck) */
+  .ohne{background:#F4E8F8;color:var(--lila)}
+  textarea.antwort{width:100%;min-height:120px;font:inherit;font-size:16.5px;line-height:1.45;border:2px solid #c7d1d8;border-radius:12px;padding:10px 12px;resize:vertical}
+  textarea.antwort:focus{outline:3px solid var(--gelb);border-color:#e0a93c}
+  .muster{border:2px solid var(--gruen);background:var(--gruen-hell);border-radius:12px;padding:9px 12px;margin:10px 0}
+  .muster h3{margin:0 0 4px;font-size:16px;color:var(--gruen)}
+  .check{list-style:none;margin:8px 0;padding:0}
+  .check li{margin:6px 0}
+  .check button{width:100%;text-align:left;display:flex;gap:10px;align-items:flex-start;border:2px solid #d5dde3;background:#fff;border-radius:12px;padding:9px 12px;font-size:16px;min-height:44px}
+  .check .kx{flex:none;width:22px;height:22px;border:2px solid #9aa8b2;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-weight:bold;font-size:14px}
+  .check button.an{border-color:var(--gruen);background:var(--gruen-hell)} .check button.an .kx{background:var(--gruen);border-color:var(--gruen);color:#fff}
+  /* Navigation unten */
+  .nav{display:flex;justify-content:space-between;gap:10px;max-width:680px;margin:10px auto 0;padding:0 12px}
+  .nav button{border:0;border-radius:12px;padding:10px 18px;font-size:16.5px;font-weight:bold;min-height:48px;background:rgba(255,255,255,.18);color:#fff}
+  .nav button.vor{background:#fff;color:var(--petrol)}
+  .nav button.vor.jetzt{background:var(--gelb);color:#222;box-shadow:0 0 0 4px rgba(255,210,63,.35)}
+  .nav button:disabled{opacity:.3;cursor:default}
+
+  /* Start und Ende */
+  .fahrplan{list-style:none;padding:0;margin:10px 0}
+  .fahrplan li{display:flex;gap:10px;align-items:flex-start;margin:9px 0}
+  .fahrplan .tag{flex:none;min-width:78px;text-align:center}
+  .los{display:block;width:100%;border:0;border-radius:999px;min-height:52px;font-size:18px;font-weight:bold;color:#fff;margin-top:10px;
+       background:linear-gradient(135deg,#8E3BA6,#5B3FC4)}
+  .los.zweit{background:#e1e6ea;color:var(--dunkel)}
+  table.erg{border-collapse:collapse;width:100%;font-size:15.5px;margin:6px 0}
+  table.erg td{padding:5px 6px;border-bottom:1px solid #e5e9ec}
+  table.erg td:last-child{text-align:right;font-weight:bold;white-space:nowrap}
+  .sterne{font-size:30px;letter-spacing:4px;text-align:center;margin:4px 0}
+  .springe{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+  .springe button{border:2px solid #d5dde3;background:#fff;border-radius:999px;padding:5px 12px;font-size:14.5px;min-height:38px}
+
+  .besten{border:2px solid #E8C14A;background:#FFFBEA;border-radius:14px;padding:10px 12px;margin:10px 0}
+  .besten h3{margin:0 0 6px;font-size:18px;color:#8A6400}
+  .besten .deine{margin:4px 0 8px}
+  .besten .eintragen{display:flex;gap:8px}
+  .besten input{flex:1;min-width:0;font:inherit;font-size:16.5px;padding:8px 10px;border:2px solid #d5c48a;border-radius:10px;background:#fff;min-height:44px}
+  .besten .eintragen button{border:0;border-radius:10px;padding:8px 14px;font-weight:bold;font-size:15.5px;background:var(--petrol2);color:#fff;min-height:44px}
+  .besten .eintragen button:disabled{opacity:.55;cursor:default}
+  .besten .hinweis{margin:5px 0}
+  .netstatus{font-size:14.5px;margin:4px 0}
+  .netstatus:empty{display:none}
+  .netstatus.ok{color:var(--gruen);font-weight:bold} .netstatus.warn{color:#9A3412}
+  .rangliste{list-style:none;margin:8px 0 4px;padding:0;background:#fff;border-radius:10px;border:1.5px solid #eee1b5}
+  .rangliste li{display:grid;grid-template-columns:34px 1fr auto auto;gap:8px;align-items:center;padding:6px 10px;border-bottom:1px solid #f3ecd2;font-size:15.5px}
+  .rangliste li:last-child{border-bottom:0}
+  .rangliste li.leer,.rangliste li.luecke-r{display:block;color:#7b8a95;text-align:center}
+  .rangliste .rg{font-weight:bold;color:#7b8a95} .rangliste .nm{font-weight:bold;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rangliste .pk{font-weight:bold;color:var(--petrol)} .rangliste .zt{color:var(--text2);font-size:14px;min-width:68px;text-align:right}
+  .rangliste li.p1 .rg{color:#C9A227} .rangliste li.p2 .rg{color:#8E9AA4} .rangliste li.p3 .rg{color:#B07A47}
+  .rangliste li.mein{background:#E6F4EC}
+  @media (prefers-reduced-motion:reduce){ .karte,ol.kette li{animation:none;opacity:1} .balken i{transition:none} }
+</style>
+</head>
+<body>
+<header>
+  <a class="zurStart" id="zurStart" href="../p8/">‹ Physik 8b</a>
+  <small id="unterzeile">Physik 8b · 2.7 Wechselwirkungsprinzip · Quiz zum Üben</small>
+  <h1>Quiz: Wechselwirkungsprinzip</h1>
+  <div class="teile" id="teile"></div>
+  <div class="fort"><div class="balken"><i id="balken"></i></div><span class="pkt" id="zaehler"></span></div>
+</header>
+<main><section class="karte" id="karte"></section></main>
+<div class="nav"><button type="button" id="zur">‹ Zurück</button><button type="button" class="vor" id="vor">Weiter ›</button></div>
+
+<script>
+/* =====================================================================
+   Physik 8b (2.7) und 7a (2.8) · Quiz: Wechselwirkungsprinzip (Stand 03.12.2026)
+   Eine Datei für beide Klassen: quiz.html?k=p8 (Standard) oder ?k=p7.
+   Ziel: das Wechselwirkungsprinzip in vielen Formen üben – so, wie es in der Schulaufgabe verlangt wird:
+     Lückentext mit Wortspeicher · Fehlertext · Erklärung in die richtige Reihenfolge bringen · Richtig/Falsch ·
+     Auswahl · Erklären/Stellung nehmen (freier Text mit Selbstcheck, ohne Punkte).
+   Kräftegleichgewicht ist bewusst NICHT Thema (in der 8b nur erwähnt).
+   Kartentypen: merke · einzel · mehr · luecke · fehler · ordnen · tabelle · erklaeren
+   ===================================================================== */
+
+/* ---------- Klasse ---------- */
+var KLASSEN = { p8: { klasse: '8b', stunde: '2.7', seite: '../p8/' }, p7: { klasse: '7a', stunde: '2.8', seite: '../p7/' } };
+var KK = (function () { try { var k = new URLSearchParams(location.search).get('k'); return KLASSEN[k] ? k : 'p8'; } catch (e) { return 'p8'; } })();
+var KL = KLASSEN[KK];
+
+/* ---------- kleine Helfer ---------- */
+/* Kette: Schritte ab 1; Schritt 1 = Ursache (was zuerst passiert), Schritt w = Wirkung */
+function K(schritte, w) {
+  if (w === undefined) w = schritte.length - 1;
+  return '<ol class="kette">' + schritte.map(function (s, i) {
+    var cls = i === 0 ? 'u' : (i === w ? 'w' : ''), lab = i === 0 ? '<span class="lab">Zuerst:</span> ' : (i === w ? '<span class="lab">Folge:</span> ' : '');
+    return '<li class="' + cls + '" style="animation-delay:' + (i * 0.32).toFixed(2) + 's"><span class="n">' + (i + 1) + '</span><span>' + lab + s + '</span></li>';
+  }).join('') + '</ol>';
+}
+var TAGS = { ww: ['t-ww', 'Kraft und Gegenkraft'], alltag: ['t-alltag', 'Im Alltag'], masse: ['t-masse', 'Wer bewegt sich mehr?'],
+             erkl: ['t-erkl', 'Erklären'] };
+var TEILE = { A: 'A · Grundlagen', B: 'B · Im Alltag', C: 'C · Erklären', D: '★ Bonus' };
+
+var MERKE_WW = '<div class="merke"><h3>Merke: Wechselwirkungsprinzip</h3><ol>' +
+  '<li>Übt ein Körper A eine Kraft auf einen Körper B aus, dann übt auch B eine Kraft auf A aus.</li>' +
+  '<li>Beide Kräfte sind <b>gleich groß</b> und zeigen in <b>entgegengesetzte</b> Richtungen.</li>' +
+  '<li>Sie greifen an <b>verschiedenen</b> Körpern an.</li></ol>' +
+  '<div class="regel">→ Kräfte treten immer paarweise auf.</div></div>';
+var MASSE = 'Beide Kräfte sind gleich groß. Wer die <b>kleinere Masse</b> hat, bewegt sich mehr (wird schneller, rollt weiter).';
+
+/* Kleine Skizze: zwei Wagen, Magnet (N rot, S grün) und Eisen */
+var SKIZZE_MAGNET = '<svg class="skizze" viewBox="0 0 360 110" role="img" aria-label="Wagen A mit Magnet, Wagen B mit Eisenstück">' +
+  '<line x1="8" y1="100" x2="352" y2="100" stroke="#7b8a95" stroke-width="2"/>' +
+  '<rect x="30" y="58" width="96" height="30" rx="6" fill="#EBEFF5" stroke="#4b5963" stroke-width="2"/><circle cx="50" cy="92" r="8" fill="#E1E5EB" stroke="#4b5963" stroke-width="2"/><circle cx="106" cy="92" r="8" fill="#E1E5EB" stroke="#4b5963" stroke-width="2"/>' +
+  '<rect x="46" y="36" width="32" height="22" fill="#3F8A4E"/><rect x="78" y="36" width="32" height="22" fill="#D9363E"/>' +
+  '<text x="62" y="52" text-anchor="middle" font-weight="bold" font-size="14" fill="#fff">S</text><text x="94" y="52" text-anchor="middle" font-weight="bold" font-size="14" fill="#fff">N</text>' +
+  '<text x="78" y="79" text-anchor="middle" font-weight="bold" font-size="15" fill="#1F2F3D">A</text>' +
+  '<rect x="234" y="58" width="96" height="30" rx="6" fill="#EBEFF5" stroke="#4b5963" stroke-width="2"/><circle cx="254" cy="92" r="8" fill="#E1E5EB" stroke="#4b5963" stroke-width="2"/><circle cx="310" cy="92" r="8" fill="#E1E5EB" stroke="#4b5963" stroke-width="2"/>' +
+  '<rect x="250" y="36" width="64" height="22" fill="#D5DAE0" stroke="#7b8a95"/><text x="282" y="52" text-anchor="middle" font-size="13" fill="#1F2F3D">Eisen</text>' +
+  '<text x="282" y="79" text-anchor="middle" font-weight="bold" font-size="15" fill="#1F2F3D">B</text></svg>';
+
+/* =====================================================================
+   DIE KARTEN
+   ===================================================================== */
+var KARTEN = [
+  { typ: 'start' },
+
+  /* ---------------- Teil A: Grundlagen ---------------- */
+  { teil: 'A', tag: 'ww', typ: 'einzel', frage: 'Anna und Ben sitzen auf Bürostühlen mit Rollen. Anna zieht am Seil, Ben hält das Seil <b>nur fest</b>. Wer rollt los?',
+    a: [ { t: 'Beide – sie rollen aufeinander zu.', ok: true },
+         { t: 'Nur Anna, weil sie zieht.', fb: 'Anna zieht Ben zu sich – und das Seil zieht Anna genauso stark zu Ben.' },
+         { t: 'Nur Ben, weil an ihm gezogen wird.', fb: 'Auch auf Anna wirkt eine Kraft: Ben „zieht“ über das Seil genauso stark zurück.' },
+         { t: 'Keiner, die Kräfte heben sich auf.', fb: 'Die beiden Kräfte wirken auf <b>verschiedene</b> Körper (Anna und Ben) – beide bewegen sich.' } ],
+    warum: 'Zieht Anna an Ben, zieht auch Ben an Anna – gleich stark, in die Gegenrichtung. Deshalb rollen <b>beide</b> los.' },
+  { teil: 'A', tag: 'ww', typ: 'luecke', frage: 'Ergänze den Merksatz mit dem Wortspeicher.',
+    saetze: [ '1. Übt ein Körper A eine Kraft auf einen Körper B aus, dann übt auch [B] eine Kraft auf [A] aus.',
+              '2. Beide Kräfte sind [gleich groß] und zeigen in [entgegengesetzte] Richtungen.',
+              '3. Sie greifen an [verschiedenen] Körpern an.' ],
+    extra: [ 'unterschiedlich groß', 'dieselbe', 'demselben' ], warum: MERKE_WW },
+  { teil: 'A', typ: 'merke', titel: 'Das Wechselwirkungsprinzip', html: MERKE_WW +
+    '<p class="klein">Kurz gesagt: Es gibt keine Kraft allein. Wer drückt oder zieht, wird selbst gedrückt oder gezogen.</p>' },
+  { teil: 'A', tag: 'ww', typ: 'einzel', frage: 'Station 1: Zwei Kraftmesser sind eingehakt. Lea zieht an Kraftmesser A, bis er <b>3 N</b> anzeigt. Tom hält Kraftmesser B nur fest. Was zeigt Kraftmesser B?',
+    a: [ { t: '3 N', ok: true },
+         { t: '0 N – Tom zieht ja nicht.', fb: 'Auch Festhalten heißt: Tom übt eine Kraft aus – sonst würde Lea ihn wegziehen.' },
+         { t: '1,5 N – die Kraft teilt sich auf.', fb: 'Die Kraft teilt sich nicht auf. Beide Kräfte des Paares sind gleich groß.' },
+         { t: '6 N – beide Kräfte zusammen.', fb: 'Jeder Kraftmesser zeigt die Kraft, die an ihm wirkt – und die ist bei beiden gleich groß.' } ],
+    warum: 'Beide Kraftmesser zeigen immer <b>gleich viel</b> an – egal, wer zieht.' },
+  { teil: 'A', tag: 'ww', typ: 'tabelle', frage: 'Richtig oder falsch? Entscheide bei jeder Aussage.',
+    spalten: [ { titel: '', opt: [ 'richtig', 'falsch' ] } ],
+    zeilen: [ { t: 'Kräfte treten immer paarweise auf.', a: [0] },
+              { t: 'Wer das Seil nur festhält, übt keine Kraft aus.', a: [1] },
+              { t: 'Der schwerere Körper zieht stärker.', a: [1] },
+              { t: 'Kraft und Gegenkraft wirken auf verschiedene Körper.', a: [0] },
+              { t: 'Kraft und Gegenkraft zeigen in dieselbe Richtung.', a: [1] },
+              { t: 'Kraft und Gegenkraft wirken gleichzeitig.', a: [0] } ],
+    warum: MERKE_WW + 'Falsch waren: Auch wer festhält, übt eine Kraft aus. Beide Kräfte sind gleich groß – auch wenn ein Körper schwerer ist. Sie zeigen in <b>entgegengesetzte</b> Richtungen.' },
+  { teil: 'A', tag: 'ww', typ: 'fehler', frage: 'In diesem Text steckt <b>ein</b> Fehler. Tippe auf die falsche Stelle und verbessere sie.',
+    text: 'Der Magnet auf Wagen A zieht das Eisenstück auf Wagen B an. Das Eisenstück zieht den Magneten [[nicht an, weil es kein Magnet ist|genauso stark an|schwächer an|stärker an]].',
+    warum: 'Auch das Eisen zieht den Magneten an – <b>genauso stark</b>. Deshalb rollen <b>beide</b> Wagen los.' },
+  { teil: 'A', tag: 'masse', typ: 'einzel', frage: 'Wechselwirkungs-Labor: Wagen B bekommt ein Massestück und ist jetzt schwerer als Wagen A. Beide werden losgelassen. Was stimmt?' + SKIZZE_MAGNET,
+    a: [ { t: 'Auf beide wirkt gleich viel Kraft – Wagen A rollt weiter.', ok: true },
+         { t: 'Auf Wagen B wirkt mehr Kraft, weil er schwerer ist.', fb: 'Die Kräfte sind immer gleich groß – egal, wie schwer die Wagen sind.' },
+         { t: 'Beide rollen gleich weit.', fb: 'Das war so, als beide Wagen gleich schwer waren.' },
+         { t: 'Wagen B rollt weiter, weil er mehr Schwung hat.', fb: 'Der schwerere Wagen kommt bei gleicher Kraft weniger in Fahrt.' } ],
+    warum: MASSE + ' Im Labor: Wagen A rollt 7 cm, Wagen B nur 3 cm.' },
+  { teil: 'A', tag: 'ww', typ: 'einzel', frage: 'Jetzt wird Wagen A mit der Hand <b>festgehalten</b>. Wirkt trotzdem eine Kraft vom Eisen auf den Magneten?',
+    a: [ { t: 'Ja – die Hand hält nur dagegen, deshalb rollt Wagen A nicht.', ok: true },
+         { t: 'Nein – Wagen A bewegt sich ja nicht.', fb: 'Man sieht keine Bewegung, weil die Hand dagegenhält. Du würdest den Zug in der Hand spüren!' },
+         { t: 'Nein – nur der Magnet zieht.', fb: 'Kräfte treten immer paarweise auf: Zieht der Magnet das Eisen, zieht das Eisen den Magneten.' } ],
+    warum: 'Die Kraft vom Eisen auf den Magneten ist da – auch wenn Wagen A festgehalten wird. Man spürt sie in der Hand.' },
+
+  /* ---------------- Teil B: Im Alltag ---------------- */
+  { teil: 'B', tag: 'alltag', typ: 'einzel', frage: 'Beim Brustschwimmen kommst du nach vorne. Warum?',
+    a: [ { t: 'Hände und Füße drücken das Wasser nach hinten – das Wasser drückt dich nach vorne.', ok: true },
+         { t: 'Das Wasser trägt dich von selbst nach vorne.', fb: 'Ohne Arm- und Beinbewegung bleibst du an der Stelle.' },
+         { t: 'Hände und Füße drücken das Wasser nach vorne.', fb: 'Dann würdest du nach hinten geschoben.' },
+         { t: 'Die Luft über dem Wasser schiebt dich.', fb: 'Die Luft hat damit nichts zu tun.' } ],
+    warum: K([ 'Hände und Füße drücken das Wasser nach hinten.', 'Das Wasser drückt mit gleich großer Kraft zurück – nach vorne.', 'Du bewegst dich nach vorne.' ]) },
+  { teil: 'B', tag: 'alltag', typ: 'ordnen', frage: 'Die Rakete: Bringe die Erklärung in die richtige Reihenfolge. Fang mit dem an, was zuerst passiert.',
+    items: [ 'Die Triebwerke verbrennen Treibstoff.', 'Die Rakete stößt heiße Gase mit großer Kraft nach unten aus.',
+             'Die Gase drücken mit gleich großer Kraft auf die Rakete – nach oben.', 'Die Rakete hebt ab.' ] },
+  { teil: 'B', tag: 'alltag', typ: 'einzel', frage: 'Du springst aus einem Ruderboot an den Steg. Was passiert mit dem Boot?',
+    a: [ { t: 'Es bewegt sich nach hinten – vom Steg weg.', ok: true },
+         { t: 'Es bleibt liegen.', fb: 'Du drückst das Boot mit den Füßen nach hinten – und es kann ausweichen.' },
+         { t: 'Es bewegt sich mit dir zum Steg.', fb: 'Das Boot wird nach hinten gedrückt, nicht nach vorne.' } ],
+    warum: K([ 'Du drückst das Boot mit den Füßen nach hinten.', 'Das Boot drückt dich mit gleich großer Kraft nach vorne.', 'Du springst zum Steg – das Boot rutscht nach hinten weg.' ]) },
+  { teil: 'B', tag: 'masse', typ: 'einzel', frage: 'Ole steht auf dem Skateboard und wirft einen Tennisball. Danach wirft er einen schweren Medizinball – <b>mit viel mehr Kraft</b>. Wann rollt Ole weiter zurück?',
+    a: [ { t: 'Beim Medizinball.', ok: true },
+         { t: 'Beim Tennisball.', fb: 'Beim Tennisball drückt Ole nur wenig – also wird er auch nur wenig zurückgedrückt (im Labor: 1 cm).' },
+         { t: 'Beide Male gleich weit.', fb: 'Je größer die Kraft auf den Ball, desto größer die Kraft auf Ole.' } ],
+    warum: 'Je stärker Ole drückt, desto stärker wird er zurückgedrückt. Im Labor: Tennisball 4 N → 1 cm, Medizinball 40 N → 92 cm.' },
+  { teil: 'B', tag: 'alltag', typ: 'einzel', frage: 'Ein LKW und ein kleines Auto stoßen zusammen. Wie groß sind die Kräfte, die sie aufeinander ausüben?',
+    a: [ { t: 'Gleich groß – das Auto drückt genauso stark auf den LKW wie umgekehrt.', ok: true },
+         { t: 'Der LKW drückt stärker, weil er schwerer ist.', fb: 'Das ist der typische Denkfehler! Die Kräfte sind immer gleich groß.' },
+         { t: 'Das Auto drückt stärker, weil es mehr kaputtgeht.', fb: 'Wie stark etwas kaputtgeht, hängt nicht davon ab, wer stärker drückt.' } ],
+    warum: 'Die Kräfte sind <b>gleich groß</b>. Das Auto wird aber viel stärker abgebremst, weil es die viel kleinere Masse hat.' },
+  { teil: 'B', tag: 'alltag', typ: 'luecke', frage: 'Ergänze die zweite Kraft des Paares.',
+    saetze: [ 'Die Erde zieht einen Apfel an. → Der [Apfel] zieht die [Erde] an.',
+              'Das Paddel drückt das Wasser nach hinten. → Das Wasser drückt das Paddel nach [vorne].',
+              'Die Reifen drücken die Straße nach hinten. → Die [Straße] drückt die [Reifen] nach vorne.' ],
+    extra: [ 'hinten', 'Luft', 'Motor' ],
+    warum: 'Trick: Vertausche die beiden Körper und drehe die Richtung um.' },
+  { teil: 'B', tag: 'alltag', typ: 'einzel', frage: 'Beim Hüpfen drückst du die Erde nach unten. Warum merkt man nicht, dass die Erde weggedrückt wird?',
+    a: [ { t: 'Die Erde hat eine riesige Masse – sie bewegt sich so wenig, dass man es nicht merkt.', ok: true },
+         { t: 'Auf die Erde wirkt keine Kraft.', fb: 'Doch – genauso stark, wie die Erde dich nach oben drückt.' },
+         { t: 'Die Kraft auf die Erde ist viel kleiner.', fb: 'Die Kräfte sind gleich groß. Die Erde ist nur unvorstellbar schwer.' } ],
+    warum: MASSE },
+
+  /* ---------------- Teil C: Erklären (wie in der Schulaufgabe) ---------------- */
+  { teil: 'C', tag: 'erkl', typ: 'ordnen', frage: 'Station 3: Warum saust der Luftballon nach vorne? Bringe die Erklärung in die richtige Reihenfolge.',
+    items: [ 'Die Luft strömt aus der Öffnung.', 'Der Ballon drückt die Luft nach hinten heraus.',
+             'Die Luft drückt mit gleich großer Kraft auf den Ballon – nach vorne.', 'Der Ballon saust am Strohhalm nach vorne.' ] },
+  { teil: 'C', tag: 'erkl', typ: 'einzel', frage: 'Paul (Skateboard) wirft einen Medizinball. Er sagt: „Der Ball übt keine Kraft auf mich aus, er ist ja leichter als ich.“ <b>Welche Stellungnahme ist am besten?</b>',
+    a: [ { t: 'Paul hat nicht recht. Der Ball drückt mit gleich großer Kraft auf Paul zurück – in die Gegenrichtung. Deshalb rollt Paul nach hinten.', ok: true },
+         { t: 'Paul hat recht, weil er schwerer ist.', fb: 'Die Masse ändert nichts daran, dass es die zweite Kraft gibt.' },
+         { t: 'Paul hat nicht recht.', fb: 'Die Entscheidung stimmt – aber ohne Begründung gibt es in der Schulaufgabe kaum Punkte.' },
+         { t: 'Paul hat nicht recht, weil der Ball stärker drückt als Paul.', fb: 'Beide Kräfte sind gleich groß.' } ],
+    warum: '<b>Stellung nehmen</b> heißt: 1. entscheiden (recht oder nicht recht), 2. mit der Physik begründen.' },
+  { teil: 'C', tag: 'erkl', typ: 'fehler', frage: 'Leonie beschreibt Station 2. In ihrem Text stecken <b>zwei</b> Fehler. Finde und verbessere beide.',
+    text: 'Das Spielzeugauto steht auf einem Brett mit Rundstäben. Die Räder drücken das Brett [[nach vorne|nach hinten|nach oben|gar nicht]]. Das Brett drückt das Auto mit [[kleinerer|gleich großer|größerer|gar keiner]] Kraft nach vorne.',
+    warum: 'Die Räder drücken das Brett <b>nach hinten</b> – das Brett drückt das Auto mit <b>gleich großer</b> Kraft nach vorne. Deshalb fährt das Auto nach vorne und das Brett rollt nach hinten.' },
+  { teil: 'C', typ: 'erklaeren', frage: 'Du springst vorne vom Skateboard ab. Das Skateboard rollt nach hinten weg. <b>Erkläre</b> mit dem Wechselwirkungsprinzip.',
+    muster: 'Beim Absprung drücke ich das Skateboard mit den Füßen nach hinten. Das Skateboard drückt mich mit gleich großer Kraft nach vorne. Die eine Kraft wirkt auf mich, die andere auf das Skateboard – deshalb bewege ich mich nach vorne und das Skateboard rollt nach hinten.',
+    punkte: [ 'Ich drücke das Skateboard nach hinten.', 'Das Skateboard drückt mich mit <b>gleich großer</b> Kraft nach vorne.', 'Beide bewegen sich: ich nach vorne, das Skateboard nach hinten.' ] },
+  { teil: 'C', tag: 'erkl', typ: 'einzel', frage: 'Feuerwehrleute müssen den Schlauch gut festhalten, wenn das Wasser herausschießt. Warum?',
+    a: [ { t: 'Der Schlauch drückt das Wasser nach vorne – das Wasser drückt den Schlauch mit gleich großer Kraft nach hinten.', ok: true },
+         { t: 'Der Schlauch ist sehr schwer.', fb: 'Das Gewicht ist nicht das Problem – der Schlauch wird nach hinten gedrückt.' },
+         { t: 'Das Wasser zieht den Schlauch nach vorne.', fb: 'Umgekehrt: Das Wasser wird nach vorne gedrückt, der Schlauch nach hinten.' } ],
+    warum: 'Genau wie bei der Rakete: Wird etwas nach vorne weggedrückt, wird man selbst nach hinten gedrückt.' },
+  { teil: 'C', typ: 'erklaeren', frage: 'Jonas behauptet: „Wenn ich gegen eine Wand drücke, drückt die Wand nicht zurück – sie bewegt sich ja nicht.“ <b>Nimm Stellung.</b>',
+    muster: 'Jonas hat nicht recht. Nach dem Wechselwirkungsprinzip drückt die Wand mit gleich großer Kraft zurück – in die Gegenrichtung. Das merkt man, wenn man auf Inlinern steht: Man rollt nach hinten. Die Wand bewegt sich nicht, weil sie fest mit dem Haus und der Erde verbunden ist (riesige Masse).',
+    punkte: [ 'Entscheidung: Jonas hat <b>nicht</b> recht.', 'Die Wand drückt mit <b>gleich großer</b> Kraft zurück.', 'Begründung, warum sich die Wand nicht bewegt (fest mit der Erde verbunden) oder Beispiel (Inliner).' ] },
+  { typ: 'ende' },
+
+  /* ---------------- Bonus für Schnelle ---------------- */
+  { teil: 'D', tag: 'masse', typ: 'einzel', frage: 'Wagen B ist <b>doppelt so schwer</b> wie Wagen A. Sie stehen 12 cm auseinander und werden gleichzeitig losgelassen. Wie weit rollt jeder Wagen, bis sie zusammenstoßen?' + SKIZZE_MAGNET,
+    a: [ { t: 'A rollt 8 cm, B rollt 4 cm.', ok: true },
+         { t: 'Beide rollen 6 cm.', fb: 'Das wäre so, wenn beide gleich schwer wären.' },
+         { t: 'A rollt 4 cm, B rollt 8 cm.', fb: 'Der schwerere Wagen rollt weniger weit, nicht weiter.' },
+         { t: 'A rollt 12 cm, B bleibt stehen.', fb: 'Auch auf B wirkt eine Kraft – er rollt auch, nur weniger weit.' } ],
+    warum: 'Gleich große Kräfte – Wagen B ist doppelt so schwer und rollt nur halb so weit wie A: 8 cm + 4 cm = 12 cm.' },
+  { teil: 'D', tag: 'masse', typ: 'einzel', frage: 'Ein Astronaut (100 kg) stößt sich im Weltall von einem kleinen Satelliten (50 kg) ab. Was passiert?',
+    a: [ { t: 'Beide bewegen sich auseinander – der Satellit schneller als der Astronaut.', ok: true },
+         { t: 'Nur der Satellit bewegt sich.', fb: 'Auch auf den Astronauten wirkt eine Kraft – er treibt in die Gegenrichtung.' },
+         { t: 'Beide bewegen sich gleich schnell.', fb: 'Gleiche Kräfte, aber der Satellit hat die kleinere Masse.' },
+         { t: 'Der Astronaut ist schneller, weil er drückt.', fb: 'Wer drückt, ist egal. Entscheidend ist die Masse.' } ],
+    warum: MASSE },
+  { teil: 'D', tag: 'ww', typ: 'tabelle', frage: 'Bilden die beiden Kräfte ein <b>Wechselwirkungspaar</b> (Kraft und Gegenkraft)?',
+    spalten: [ { titel: '', opt: [ 'ja', 'nein' ] } ],
+    zeilen: [ { t: 'Die Hand drückt auf den Tisch. – Der Tisch drückt auf die Hand.', a: [0] },
+              { t: 'Die Erde zieht den Apfel an. – Der Apfel zieht die Erde an.', a: [0] },
+              { t: 'Die Erde zieht den Apfel an. – Der Ast hält den Apfel fest.', a: [1] },
+              { t: 'Lisa zieht an Tom. – Tom zieht an Lisa.', a: [0] },
+              { t: 'Der Hund zieht an der Leine. – Der Motor zieht den Bus.', a: [1] } ],
+    warum: 'Ein Wechselwirkungspaar erkennst du so: Dieselben zwei Körper, nur <b>vertauscht</b> (A auf B ↔ B auf A). ' +
+      'Erde–Apfel und Ast–Apfel sind zwei <b>verschiedene</b> Paare – beide Kräfte wirken ja auf den Apfel.' },
+  { teil: 'D', tag: 'alltag', typ: 'ordnen', frage: 'Mia steht mit Inlinern vor einer Wand und drückt sich ab. Bringe die Erklärung in die richtige Reihenfolge.',
+    items: [ 'Mia drückt mit den Händen gegen die Wand.', 'Die Wand drückt mit gleich großer Kraft auf Mia zurück.',
+             'Diese Kraft wirkt auf Mia und zeigt nach hinten.', 'Mia rollt nach hinten.' ] },
+  { teil: 'D', tag: 'erkl', typ: 'fehler', frage: 'Finde den Fehler und verbessere ihn.',
+    text: 'Eine Rakete kann im Weltall [[nicht schneller werden, weil es dort keine Luft zum Abdrücken gibt|schneller werden, weil sie ihre eigenen Gase nach hinten wegdrückt|nur langsamer werden, weil die Luft fehlt|nicht fliegen, weil der Treibstoff nicht brennt]].',
+    warum: 'Die Rakete braucht keine Luft zum Abdrücken. Sie drückt ihre <b>eigenen Gase</b> nach hinten weg – die Gase drücken sie mit gleich großer Kraft nach vorne. Darum klappt es auch im Weltall.' },
+  { typ: 'ende2' }
+];
+
+/* =====================================================================
+   TECHNIK
+   ===================================================================== */
+var SPEICHER = KK + '-quiz-wechselwirkung-v1';
+var STAND = {};   /* Kartenindex → true/false; wird beim Wiederholen einer Frage gelöscht (Übungsstand) */
+var ERST = {};    /* Kartenindex → true/false beim allerersten Versuch – zählt für die Bestenliste, bleibt fest */
+var ZEIT = {};    /* s = Start, e = Ende des Hauptteils (ms) */
+var I = 0;
+try { var g = JSON.parse(localStorage.getItem(SPEICHER) || 'null'); if (g) { STAND = g.stand || {}; ERST = g.erst || {}; ZEIT = g.zeit || {}; I = Math.min(g.i || 0, KARTEN.length - 1); } } catch (e) {}
+function speichern() { try { localStorage.setItem(SPEICHER, JSON.stringify({ i: I, stand: STAND, erst: ERST, zeit: ZEIT })); } catch (e) {} }
+function neuStart() { STAND = {}; ERST = {}; ZEIT = {}; geh(1); }
+
+/* Hauptteil (Teil A–C) und Bonus (Teil D) werden getrennt gezählt; Erklär-Karten (ohne tag) zählen nicht */
+var FRAGEN = [], BONUS = [];
+KARTEN.forEach(function (k, i) { if (!k.tag) return; if (k.teil === 'D') { k.nr = BONUS.length + 1; k.bonus = true; BONUS.push(i); } else { k.nr = FRAGEN.length + 1; FRAGEN.push(i); } });
+var I_ENDE = KARTEN.map(function (k) { return k.typ; }).indexOf('ende');
+function nrText(k) { return (k.bonus ? 'Bonus ' : 'Frage ') + k.nr; }
+var $karte = document.getElementById('karte'), $vor = document.getElementById('vor'), $zur = document.getElementById('zur');
+
+function mischen(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
+
+function merke(ok) {
+  if (!(I in STAND)) STAND[I] = ok;
+  if (!(I in ERST)) ERST[I] = ok;
+  if (ok) $vor.classList.add('jetzt');
+  speichern(); kopf();
+}
+function knoepfe(box) {
+  var w = el('div', 'qknopf', '<button class="pr" type="button">Überprüfen</button><button class="zeig" type="button">Lösung anzeigen</button><button class="noch" type="button" hidden>Nochmal</button>');
+  var rk = el('div', 'rueck'); box.appendChild(w); box.appendChild(rk);
+  var k = { pr: w.children[0], zeig: w.children[1], noch: w.children[2], rk: rk, warn: false };
+  k.zeig.addEventListener('click', function () {
+    if (!k.warn) { k.warn = true; k.zeig.classList.add('warn'); k.zeig.textContent = 'Erst selbst probieren! (nochmal tippen)'; return; }
+    k.warn = false; k.zeig.classList.remove('warn'); k.zeig.textContent = 'Lösung anzeigen';
+    if (!(I in STAND)) STAND[I] = false; if (!(I in ERST)) ERST[I] = false; speichern(); kopf();
+    if (k.loesung) k.loesung();
+  });
+  return k;
+}
+function rueck(k, art, text, warum) {
+  k.rk.className = 'rueck ' + art;
+  k.rk.innerHTML = text + (warum ? '<div class="warum">' + warum + '</div>' : '');
+}
+var LOB = ['Richtig!', 'Genau!', 'Super, stimmt!', 'Sehr gut!', 'Richtig – weiter so!'];
+function lob() { return '<b>' + LOB[Math.floor(Math.random() * LOB.length)] + '</b>'; }
+function fertig(k) { k.pr.disabled = true; k.zeig.disabled = true; k.noch.hidden = false; }
+
+/* ---------- Auswahl (einzel/mehr) ---------- */
+function baueMC(box, q) {
+  box.appendChild(el('div', 'aufgabe', q.frage + (q.typ === 'mehr' ? ' <span class="klein">(mehrere Antworten richtig)</span>' : '')));
+  var ul = el('ul', 'mc ' + q.typ); box.appendChild(ul);
+  var k = knoepfe(box), liste = [];
+  function aufbauen() {
+    ul.innerHTML = ''; liste = []; k.rk.className = 'rueck'; k.rk.innerHTML = '';
+    mischen(q.a).forEach(function (a) {
+      var li = el('li'), b = el('button', '', '<span class="kx"></span><span>' + a.t + '</span>'); b.type = 'button';
+      b.onclick = function () { if (q.typ === 'einzel') liste.forEach(function (x) { if (x.b !== b) x.b.classList.remove('an'); }); b.classList.toggle('an'); };
+      li.appendChild(b); ul.appendChild(li); liste.push({ b: b, a: a, li: li });
+    });
+    k.pr.disabled = false; k.zeig.disabled = false; k.noch.hidden = true;
+  }
+  function zeigen(alleAuf) {
+    var alle = true;
+    liste.forEach(function (x) {
+      var an = x.b.classList.contains('an'); x.b.disabled = true;
+      if (an) { x.b.classList.add(x.a.ok ? 'r' : 'f'); x.b.querySelector('.kx').textContent = x.a.ok ? '✓' : '✗';
+        if (!x.a.ok) alle = false;
+        if (x.a.fb && !x.a.ok) x.li.appendChild(el('div', 'fb', x.a.fb)); }
+      else if (x.a.ok) { alle = false; x.b.classList.add(alleAuf ? 'r' : 'fehlt'); if (alleAuf) x.b.querySelector('.kx').textContent = '✓'; }
+    });
+    return alle;
+  }
+  k.pr.onclick = function () {
+    if (!liste.some(function (x) { return x.b.classList.contains('an'); })) { rueck(k, 'fast', 'Wähle zuerst eine Antwort aus.'); return; }
+    var ok = zeigen(false); merke(ok); fertig(k);
+    if (ok) rueck(k, 'gut', lob(), q.warum);
+    else rueck(k, 'falsch', q.typ === 'mehr' ? '<b>Noch nicht ganz.</b> Gestrichelt umrandet: Das hättest du auch ankreuzen müssen.' : '<b>Leider falsch.</b> Lies die Erklärung und probier es dann nochmal.', q.warum);
+  };
+  k.loesung = function () { liste.forEach(function (x) { x.b.classList.toggle('an', !!x.a.ok); }); zeigen(true); fertig(k); rueck(k, 'fast', '<b>So ist es richtig:</b>', q.warum); };
+  k.noch.onclick = aufbauen;
+  aufbauen();
+}
+
+/* ---------- Lückentext mit Wortspeicher ---------- */
+function baueLuecke(box, q) {
+  box.appendChild(el('div', 'aufgabe', q.frage + ' <span class="klein">Tippe auf ein Wort – es kommt in die gelbe Lücke. Tippe auf eine Lücke, um sie zu leeren.</span>'));
+  var lt = el('div', 'lt'), ws = el('div', 'speicher'); box.appendChild(lt); box.appendChild(ws);
+  var k = knoepfe(box), luecken = [], woerter = [], ziel = null;
+  function aufbauen() {
+    lt.innerHTML = ''; ws.innerHTML = '<div class="ws">Wortspeicher</div>'; luecken = []; woerter = []; k.rk.className = 'rueck'; k.rk.innerHTML = '';
+    q.saetze.forEach(function (s) {
+      var p = el('p'); var teile = s.split(/\[([^\]]+)\]/);
+      teile.forEach(function (t, i) {
+        if (i % 2 === 0) { p.appendChild(document.createTextNode(t)); return; }
+        var b = el('button', 'luecke'); b.type = 'button'; b.dataset.soll = t; b.wort = null;
+        b.onclick = function () { if (b.wort) { b.wort.classList.remove('weg'); b.wort = null; b.textContent = ''; } setZiel(b); };
+        p.appendChild(b); luecken.push(b);
+      });
+      lt.appendChild(p);
+    });
+    var alle = luecken.map(function (b) { return b.dataset.soll; }).concat(q.extra || []);
+    mischen(alle).forEach(function (w) {
+      var b = el('button', '', w); b.type = 'button';
+      b.onclick = function () {
+        var z = ziel && !ziel.wort ? ziel : luecken.filter(function (x) { return !x.wort; })[0];
+        if (!z) return; z.wort = b; z.textContent = w; b.classList.add('weg');
+        setZiel(luecken.filter(function (x) { return !x.wort; })[0] || null);
+      };
+      ws.appendChild(b); woerter.push(b);
+    });
+    setZiel(luecken[0]); k.pr.disabled = false; k.zeig.disabled = false; k.noch.hidden = true;
+  }
+  function setZiel(b) { ziel = b; luecken.forEach(function (x) { x.classList.toggle('ziel', x === b); }); }
+  function sperren() { luecken.concat(woerter).forEach(function (x) { x.disabled = true; }); setZiel(null); }
+  k.pr.onclick = function () {
+    if (luecken.some(function (b) { return !b.wort; })) { rueck(k, 'fast', 'Füll zuerst alle Lücken aus.'); return; }
+    var ok = true;
+    luecken.forEach(function (b) { var r = b.textContent === b.dataset.soll; b.classList.add(r ? 'r' : 'f'); if (!r) ok = false; });
+    sperren(); merke(ok); fertig(k);
+    if (ok) rueck(k, 'gut', lob(), q.warum);
+    else rueck(k, 'falsch', '<b>Noch nicht ganz.</b> Die roten Lücken stimmen nicht. Richtig wäre: ' +
+      luecken.filter(function (b) { return b.classList.contains('f'); }).map(function (b) { return '<b>' + b.dataset.soll + '</b>'; }).join(', ') + '.', q.warum);
+  };
+  k.loesung = function () { luecken.forEach(function (b) { b.textContent = b.dataset.soll; b.classList.remove('f'); b.classList.add('r'); }); sperren(); fertig(k); rueck(k, 'fast', '<b>So ist es richtig.</b>', q.warum); };
+  k.noch.onclick = aufbauen;
+  aufbauen();
+}
+
+/* ---------- Fehlertext: falsche Stelle antippen, dann verbessern ---------- */
+function baueFehler(box, q) {
+  box.appendChild(el('div', 'aufgabe', q.frage));
+  var ft = el('div', 'fehlertext'), ers = el('div', 'ersatz'); ers.hidden = true;
+  box.appendChild(ft); box.appendChild(ers);
+  var k = knoepfe(box), fehler = [], erster = true, offen = 0;
+  function aufbauen() {
+    ft.innerHTML = ''; fehler = []; ers.hidden = true; erster = true; k.rk.className = 'rueck'; k.rk.innerHTML = '';
+    q.text.split(/\[\[([^\]]+)\]\]/).forEach(function (t, i) {
+      if (i % 2 === 1) {
+        var o = t.split('|'), s = el('span', 'w', o[0]);
+        var f = { span: s, falsch: o[0], richtig: o[1], alt: o.slice(1), fertig: false }; fehler.push(f);
+        s.onclick = function () { if (!f.fertig) waehle(f); };
+        ft.appendChild(s); return;
+      }
+      t.split(/(\s+)/).forEach(function (w) {
+        if (!w) return;
+        if (/^\s+$/.test(w) || /^[,.;:–]$/.test(w)) { ft.appendChild(document.createTextNode(w)); return; }
+        var s = el('span', 'w', w);
+        s.onclick = function () {
+          erster = false; s.classList.add('falschtipp'); setTimeout(function () { s.classList.remove('falschtipp'); }, 700);
+          rueck(k, 'fast', '„' + w.replace(/[,.]$/, '') + '“ stimmt. Such weiter!');
+        };
+        ft.appendChild(s);
+      });
+    });
+    offen = fehler.length; k.pr.disabled = true; k.pr.hidden = true; k.zeig.disabled = false; k.noch.hidden = true;
+  }
+  function waehle(f) {
+    fehler.forEach(function (x) { x.span.classList.toggle('zu', x === f); });
+    k.rk.className = 'rueck'; k.rk.innerHTML = '';
+    ers.hidden = false; ers.innerHTML = '<div class="ws">Gefunden! Was muss statt „' + f.falsch + '“ dort stehen?</div>';
+    mischen(f.alt).forEach(function (a) {
+      var b = el('button', '', a); b.type = 'button';
+      b.onclick = function () {
+        if (a !== f.richtig) { b.classList.add('f'); erster = false; return; }
+        f.fertig = true; f.span.classList.remove('zu'); f.span.classList.add('gefunden');
+        f.span.insertAdjacentHTML('afterend', '<span class="neu">' + f.richtig + '</span>');
+        ers.hidden = true; offen--;
+        if (offen === 0) { merke(erster); fertig(k); rueck(k, erster ? 'gut' : 'gut', erster ? lob() + ' Fehler gefunden und verbessert.' : '<b>Geschafft!</b> Jetzt stimmt der Satz.', q.warum); }
+        else rueck(k, 'fast', 'Gut! Es steckt noch ein Fehler im Satz.');
+      };
+      ers.appendChild(b);
+    });
+  }
+  k.loesung = function () {
+    fehler.forEach(function (f) { if (!f.fertig) { f.fertig = true; f.span.classList.remove('zu'); f.span.classList.add('gefunden');
+      f.span.insertAdjacentHTML('afterend', '<span class="neu">' + f.richtig + '</span>'); } });
+    ers.hidden = true; offen = 0; fertig(k); rueck(k, 'fast', '<b>So ist es richtig:</b>', q.warum);
+  };
+  k.noch.onclick = aufbauen;
+  aufbauen();
+}
+
+/* ---------- Ordnen ---------- */
+function baueOrdnen(box, q) {
+  box.appendChild(el('div', 'aufgabe', q.frage));
+  var ziel = el('ol', 'ord-ziel'), pool = el('div', 'ord-pool');
+  box.appendChild(ziel); box.appendChild(pool);
+  var k = knoepfe(box), gelegt = [];
+  function aufbauen() {
+    gelegt = []; k.rk.className = 'rueck'; k.rk.innerHTML = '';
+    var m; do { m = mischen(q.items.map(function (t, i) { return i; })); } while (m.every(function (x, i) { return x === i; }));
+    pool.innerHTML = '<div class="ws">Sätze zum Antippen</div>';
+    m.forEach(function (i) {
+      var b = el('button', '', '<span>' + q.items[i] + '</span>'); b.type = 'button'; b.dataset.i = i;
+      b.onclick = function () { b.hidden = true; gelegt.push(i); zeichne(); };
+      pool.appendChild(b);
+    });
+    zeichne(); k.pr.disabled = false; k.zeig.disabled = false; k.noch.hidden = true;
+  }
+  function zeichne(markieren) {
+    ziel.innerHTML = ''; pool.querySelector('.ws').hidden = gelegt.length === q.items.length;
+    gelegt.forEach(function (i, pos) {
+      var li = el('li', markieren ? (i === pos ? 'r' : 'f') : '', '<span class="n">' + (pos + 1) + '</span><span>' + q.items[i] + '</span>');
+      if (!markieren) li.onclick = function () { gelegt.splice(pos, 1); pool.querySelector('[data-i="' + i + '"]').hidden = false; zeichne(); };
+      ziel.appendChild(li);
+    });
+  }
+  var warum = function () { return 'Die richtige Reihenfolge:' + K(q.items, q.w); };
+  k.pr.onclick = function () {
+    if (gelegt.length < q.items.length) { rueck(k, 'fast', 'Lege zuerst alle Sätze in die Reihenfolge.'); return; }
+    var ok = gelegt.every(function (x, i) { return x === i; });
+    zeichne(true); merke(ok); fertig(k);
+    if (ok) rueck(k, 'gut', lob() + ' Erst das, was zuerst passiert, dann die Folge.', warum());
+    else rueck(k, 'falsch', '<b>Noch nicht ganz.</b> Die roten Sätze stehen an der falschen Stelle. Tipp: Starte immer mit dem, was zuerst passiert.', warum());
+  };
+  k.loesung = function () { gelegt = q.items.map(function (t, i) { return i; }); pool.querySelectorAll('button').forEach(function (b) { b.hidden = true; }); zeichne(true); fertig(k); rueck(k, 'fast', '<b>So ist es richtig.</b>', warum()); };
+  k.noch.onclick = aufbauen;
+  aufbauen();
+}
+
+/* ---------- Tabelle / Zuordnen ---------- */
+function baueTabelle(box, q) {
+  box.appendChild(el('div', 'aufgabe', q.frage));
+  var liste = el('div'); box.appendChild(liste);
+  var k = knoepfe(box), zeilen = [];
+  function aufbauen() {
+    liste.innerHTML = ''; zeilen = []; k.rk.className = 'rueck'; k.rk.innerHTML = '';
+    q.zeilen.forEach(function (z) {
+      var d = el('div', 'zeile', '<div class="tx">' + z.t + '</div>'), sp = el('div', 'spalten'); d.appendChild(sp);
+      var wahl = [];
+      q.spalten.forEach(function (s, si) {
+        var g = el('span', 'sp', s.titel ? s.titel + ' ' : ''), seg = el('span', 'seg'); g.appendChild(seg); sp.appendChild(g);
+        wahl[si] = { v: null, knoepfe: [] };
+        s.opt.forEach(function (o, oi) {
+          var b = el('button', '', o); b.type = 'button';
+          b.onclick = function () { wahl[si].v = oi; wahl[si].knoepfe.forEach(function (x, xi) { x.classList.toggle('an', xi === oi); }); };
+          seg.appendChild(b); wahl[si].knoepfe.push(b);
+        });
+      });
+      liste.appendChild(d); zeilen.push({ d: d, z: z, wahl: wahl });
+    });
+    k.pr.disabled = false; k.zeig.disabled = false; k.noch.hidden = true;
+  }
+  function markiere(loesen) {
+    var alle = true;
+    zeilen.forEach(function (r) {
+      var zok = true;
+      r.wahl.forEach(function (w, si) {
+        if (loesen) w.v = r.z.a[si];
+        w.knoepfe.forEach(function (b, oi) { b.disabled = true; b.classList.remove('an');
+          if (oi === w.v) b.classList.add(oi === r.z.a[si] ? 'r' : 'f');
+          else if (oi === r.z.a[si]) b.classList.add('soll'); });
+        if (w.v !== r.z.a[si]) zok = false;
+      });
+      r.d.classList.add(zok ? 'r' : 'f'); if (!zok) alle = false;
+    });
+    return alle;
+  }
+  k.pr.onclick = function () {
+    if (zeilen.some(function (r) { return r.wahl.some(function (w) { return w.v === null; }); })) { rueck(k, 'fast', 'Entscheide zuerst bei jeder Zeile.'); return; }
+    var ok = markiere(false); merke(ok); fertig(k);
+    var n = zeilen.filter(function (r) { return r.d.classList.contains('f'); }).length;
+    if (ok) rueck(k, 'gut', lob(), q.warum);
+    else rueck(k, 'falsch', '<b>' + n + (n === 1 ? ' Zeile stimmt' : ' Zeilen stimmen') + ' noch nicht.</b> Grün umrandet ist die richtige Antwort.', q.warum);
+  };
+  k.loesung = function () { markiere(true); fertig(k); rueck(k, 'fast', '<b>So ist es richtig.</b>', q.warum); };
+  k.noch.onclick = aufbauen;
+  aufbauen();
+}
+
+/* ---------- Erklären: freier Text, dann mit Musterlösung vergleichen (Selbstcheck, ohne Punkte) ---------- */
+function baueErklaeren(box, q) {
+  box.appendChild(el('div', 'kopfzeile', '<span class="nr">Erklären:</span><span class="tag ohne">ohne Punkte · übt die Schulaufgabe</span>'));
+  box.appendChild(el('div', 'aufgabe', q.frage + ' <span class="klein">Schreib deine Antwort in ganzen Sätzen – wie in der Schulaufgabe. Danach vergleichst du.</span>'));
+  var key = SPEICHER + '-text-' + I, ta = el('textarea', 'antwort'); ta.placeholder = 'Deine Antwort …'; ta.setAttribute('aria-label', 'Deine Antwort');
+  try { ta.value = localStorage.getItem(key) || ''; } catch (e) {}
+  ta.addEventListener('input', function () { try { localStorage.setItem(key, ta.value); } catch (e) {} });
+  box.appendChild(ta);
+  var w = el('div', 'qknopf', '<button class="pr" type="button">Mit der Musterlösung vergleichen</button>'); box.appendChild(w);
+  var aus = el('div'); box.appendChild(aus);
+  w.firstChild.onclick = function () {
+    if (ta.value.trim().length < 15 && !w.warn) { w.warn = true; aus.innerHTML = '<div class="rueck fast">Schreib zuerst selbst ein paar Sätze. (Nochmal tippen, um trotzdem zu vergleichen.)</div>'; return; }
+    w.firstChild.disabled = true;
+    aus.innerHTML = '<div class="muster"><h3>So könnte deine Antwort lauten</h3>' + q.muster + '</div><p><b>Selbstcheck:</b> Was steht schon in deiner Antwort? Tippe an.</p>';
+    var ul = el('ul', 'check'), n = 0; aus.appendChild(ul);
+    var fb = el('div', 'rueck fast', 'Fehlt noch etwas? Ergänze es in deinem Text – genau diese Punkte bringen in der Schulaufgabe Punkte.');
+    q.punkte.forEach(function (p) {
+      var li = el('li'), b = el('button', '', '<span class="kx"></span><span>' + p + '</span>'); b.type = 'button';
+      b.onclick = function () { b.classList.toggle('an'); b.querySelector('.kx').textContent = b.classList.contains('an') ? '✓' : '';
+        n = ul.querySelectorAll('button.an').length;
+        if (n === q.punkte.length) { fb.className = 'rueck gut'; fb.innerHTML = lob() + ' Alles Wichtige steht drin.'; }
+        else { fb.className = 'rueck fast'; fb.textContent = 'Fehlt noch etwas? Ergänze es in deinem Text – genau diese Punkte bringen in der Schulaufgabe Punkte.'; } };
+      li.appendChild(b); ul.appendChild(li);
+    });
+    aus.appendChild(fb); $vor.classList.add('jetzt');
+  };
+}
+
+/* =====================================================================
+   KARTE ANZEIGEN
+   ===================================================================== */
+function kopf() {
+  var k = KARTEN[I], teil = k.teil || '';
+  var t = document.getElementById('teile'); t.innerHTML = '';
+  Object.keys(TEILE).forEach(function (key) {
+    var b = el('button', key === teil ? 'an' : '', TEILE[key]); b.type = 'button';
+    b.onclick = function () { for (var i = 0; i < KARTEN.length; i++) if (KARTEN[i].teil === key) { geh(i); break; } };
+    t.appendChild(b);
+  });
+  var imBonus = I > I_ENDE, L = imBonus ? BONUS : FRAGEN;
+  var beantwortet = L.filter(function (i) { return i in STAND; }).length, richtig = L.filter(function (i) { return STAND[i] === true; }).length;
+  var anteil = imBonus ? (I - I_ENDE) / (KARTEN.length - 1 - I_ENDE) : I / I_ENDE;
+  document.getElementById('balken').style.width = (anteil * 100).toFixed(1) + '%';
+  document.getElementById('zaehler').textContent = (k.nr ? nrText(k) + ' von ' + L.length + ' · ' : (imBonus ? 'Bonus · ' : '')) + '✓ ' + richtig + ' / ' + beantwortet;
+}
+function geh(i) { I = Math.max(0, Math.min(KARTEN.length - 1, i));
+  if (I >= 1 && !ZEIT.s) ZEIT.s = Date.now();
+  if (I === I_ENDE && ZEIT.s && !ZEIT.e) ZEIT.e = Date.now();
+  speichern(); zeige(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+function zeige() {
+  var k = KARTEN[I];
+  $karte.innerHTML = ''; $karte.style.animation = 'none'; void $karte.offsetWidth; $karte.style.animation = '';
+  $vor.classList.remove('jetzt');
+  $zur.disabled = I === 0; $vor.hidden = k.typ === 'ende' || k.typ === 'ende2' || k.typ === 'start'; $zur.hidden = k.typ === 'start';
+  if (k.tag) $karte.appendChild(el('div', 'kopfzeile', '<span class="nr">' + nrText(k) + ':</span><span class="tag ' + TAGS[k.tag][0] + '">' + TAGS[k.tag][1] + '</span>'));
+  if (k.typ === 'start') zeigeStart();
+  else if (k.typ === 'ende') zeigeEnde();
+  else if (k.typ === 'ende2') zeigeEnde2();
+  else if (k.typ === 'merke') { $karte.appendChild(el('h2', 'titel', k.titel)); $karte.insertAdjacentHTML('beforeend', k.html); $vor.classList.add('jetzt'); }
+  else if (k.typ === 'einzel' || k.typ === 'mehr') baueMC($karte, k);
+  else if (k.typ === 'luecke') baueLuecke($karte, k);
+  else if (k.typ === 'fehler') baueFehler($karte, k);
+  else if (k.typ === 'ordnen') baueOrdnen($karte, k);
+  else if (k.typ === 'tabelle') baueTabelle($karte, k);
+  else if (k.typ === 'erklaeren') baueErklaeren($karte, k);
+  kopf();
+}
+function zeigeStart() {
+  var schon = Object.keys(STAND).length, html =
+    '<h2 class="titel">Fit fürs Wechselwirkungsprinzip</h2>' +
+    '<p>Hier übst du die Wechselwirkung – auf viele verschiedene Arten, so wie es auch in der Schulaufgabe drankommt.</p>' +
+    '<ul class="fahrplan">' +
+    '<li><span class="tag t-ww">Kraft und Gegenkraft</span><span>Kräfte treten immer paarweise auf – gleich groß, entgegengesetzt, an verschiedenen Körpern.</span></li>' +
+    '<li><span class="tag t-alltag">Im Alltag</span><span>Schwimmen, Rakete, Boot, Auto: Wer drückt hier wen?</span></li>' +
+    '<li><span class="tag t-masse">Wer bewegt sich mehr?</span><span>Gleiche Kräfte – aber der leichtere Körper bewegt sich mehr.</span></li>' +
+    '<li><span class="tag t-erkl">Erklären</span><span>Erklärungen ordnen, Fehler finden, Stellung nehmen – auch mit eigenem Text.</span></li></ul>' +
+    '<p class="klein">' + FRAGEN.length + ' Fragen in drei Teilen (Lückentext, Fehlertext, Reihenfolge, Richtig/Falsch …) und zwei Erklär-Aufgaben mit Selbstcheck. Wer schnell fertig ist, macht mit ' + BONUS.length + ' Bonusfragen weiter. Dein Stand wird auf diesem Gerät gespeichert.</p>';
+  $karte.insertAdjacentHTML('beforeend', html);
+  var offen = FRAGEN.filter(function (i) { return !(i in STAND); })[0];
+  if (schon && offen) {
+    var w = el('button', 'los', 'Weitermachen bei Frage ' + KARTEN[offen].nr); w.type = 'button';
+    w.onclick = function () { geh(offen); }; $karte.appendChild(w);
+  }
+  var b = el('button', schon ? 'los zweit' : 'los', schon ? 'Neu starten' : 'Los geht’s'); b.type = 'button';
+  b.onclick = neuStart;
+  $karte.appendChild(b);
+  I = 0;
+}
+function zeigeEnde() {
+  var r = FRAGEN.filter(function (i) { return ERST[i] === true; }).length, n = FRAGEN.length;
+  var q = r / n, sterne = q >= .9 ? 3 : (q >= .7 ? 2 : (q >= .4 ? 1 : 0));
+  var html = '<h2 class="titel">Hauptteil geschafft!</h2><div class="sterne">' + '★★★'.slice(0, sterne) + '<span style="color:#d5dde3">' + '★★★'.slice(0, 3 - sterne) + '</span></div>' +
+    '<p style="text-align:center"><b>' + r + ' von ' + n + '</b> Fragen beim ersten Versuch richtig.</p><table class="erg">';
+  Object.keys(TAGS).forEach(function (t) {
+    var f = FRAGEN.filter(function (i) { return KARTEN[i].tag === t; });
+    html += '<tr><td><span class="tag ' + TAGS[t][0] + '">' + TAGS[t][1] + '</span></td><td>' + f.filter(function (i) { return ERST[i] === true; }).length + ' / ' + f.length + '</td></tr>';
+  });
+  html += '</table>';
+  var falsch = FRAGEN.filter(function (i) { return STAND[i] !== true; });
+  if (falsch.length) html += '<p>Diese Fragen solltest du dir nochmal anschauen:</p><div class="springe" id="springe"></div>';
+  else html += '<p>Alles beim ersten Versuch richtig – stark! Jetzt sitzt das Wechselwirkungsprinzip.</p>';
+  html += MERKE_WW.replace('Merke: Wechselwirkungsprinzip', 'Das Wichtigste nochmal');
+  $karte.insertAdjacentHTML('beforeend', html);
+  var sp = document.getElementById('springe');
+  if (sp) falsch.forEach(function (i) { var b = el('button', '', 'Frage ' + KARTEN[i].nr); b.type = 'button'; b.onclick = function () { delete STAND[i]; geh(i); }; sp.appendChild(b); });
+  var bo = el('button', 'los', '★ Bonus für Schnelle (' + BONUS.length + ' Fragen) ›'); bo.type = 'button'; bo.onclick = function () { geh(I_ENDE + 1); };
+  bo.style.marginBottom = '6px'; $karte.querySelector('table.erg').after(bo);
+  bo.before(bestenBox());
+  var n2 = el('button', 'los zweit', 'Alles nochmal von vorn'); n2.type = 'button'; n2.onclick = neuStart;
+  $karte.appendChild(n2);
+}
+function zeigeEnde2() {
+  var r = BONUS.filter(function (i) { return ERST[i] === true; }).length, n = BONUS.length, h = FRAGEN.filter(function (i) { return ERST[i] === true; }).length;
+  var q = r / n, sterne = q >= .9 ? 3 : (q >= .7 ? 2 : (q >= .4 ? 1 : 0));
+  var html = '<h2 class="titel">Bonus geschafft!</h2><div class="sterne">' + '★★★'.slice(0, sterne) + '<span style="color:#d5dde3">' + '★★★'.slice(0, 3 - sterne) + '</span></div>' +
+    '<p style="text-align:center"><b>' + r + ' von ' + n + '</b> Bonusfragen beim ersten Versuch richtig.<br><span class="klein">Hauptteil: ' + h + ' von ' + FRAGEN.length + '</span></p>';
+  var falsch = BONUS.filter(function (i) { return STAND[i] !== true; });
+  if (falsch.length) html += '<p>Diese Bonusfragen kannst du dir nochmal anschauen:</p><div class="springe" id="springe"></div>';
+  else html += '<p>Alles beim ersten Versuch richtig – du bist bereit für die Schulaufgabe!</p>';
+  $karte.insertAdjacentHTML('beforeend', html);
+  var sp = document.getElementById('springe');
+  if (sp) falsch.forEach(function (i) { var b = el('button', '', nrText(KARTEN[i])); b.type = 'button'; b.onclick = function () { delete STAND[i]; geh(i); }; sp.appendChild(b); });
+  $karte.querySelector('p').after(bestenBox());
+  var z = el('button', 'los zweit', '‹ Zur Auswertung des Hauptteils'); z.type = 'button'; z.onclick = function () { geh(I_ENDE); };
+  $karte.appendChild(z);
+}
+/* =====================================================================
+   KLASSEN-BESTENLISTE (Supabase, derselbe Dienst wie bei den Mathe-Spielen)
+   Rangfolge: Punkte (erster Versuch, Hauptteil + Bonus), bei Gleichstand die kürzere Zeit
+   für den Hauptteil. Die Datenbank sortiert nur nach „score“ – deshalb steckt beides darin:
+   score = Punkte · 10000 + (9999 − Sekunden). level = 1 (nur Hauptteil) oder 2 (mit Bonus),
+   ops = Zeit als Text. Name: 2–14 Zeichen, Wortfilter und Mengenbremse prüft die Datenbank.
+   ===================================================================== */
+var NET = { url: 'https://sliitqxickadcoghewli.supabase.co/rest/v1/', key: 'sb_publishable_yWD0GRsIhkx9TGn6SSOCbg_1L0bj2v7', game: KK + '-quiz-wechselwirkung', klasse: KL.klasse };
+var NAME_KEY = 'quiz.spitzname', GESENDET_KEY = KK + '-quiz-wechselwirkung.gesendet';
+function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function wertung() {
+  var h = FRAGEN.filter(function (i) { return ERST[i] === true; }).length, b = BONUS.filter(function (i) { return ERST[i] === true; }).length;
+  var sek = ZEIT.s && ZEIT.e ? Math.max(1, Math.round((ZEIT.e - ZEIT.s) / 1000)) : 0;
+  var mitBonus = BONUS.some(function (i) { return i in ERST; });
+  return { h: h, b: b, p: h + b, sek: sek, mitBonus: mitBonus, score: (h + b) * 10000 + (9999 - Math.min(sek, 9998)) };
+}
+function zeitText(sek) { if (!sek) return '–'; var m = Math.floor(sek / 60), x = sek % 60; return m + ':' + (x < 10 ? '0' : '') + x + ' min'; }
+function netFetch(path, body, extra) {
+  var ctl = window.AbortController ? new AbortController() : null, to = setTimeout(function () { if (ctl) ctl.abort(); }, 7000);
+  var h = { apikey: NET.key, 'Content-Type': 'application/json' }; if (extra) for (var k in extra) h[k] = extra[k];
+  return fetch(NET.url + path, { method: 'POST', headers: h, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined })
+    .then(function (r) { clearTimeout(to); return r; }, function (e) { clearTimeout(to); throw e; });
+}
+function nameOk(n) { return typeof n === 'string' && n.length >= 2 && n.length <= 14 && /^[A-Za-z0-9ÄÖÜäöüß .\-_]+$/.test(n); }
+function bestenBox() {
+  var w = wertung(), box = el('div', 'besten');
+  box.innerHTML = '<h3>🏆 Bestenliste Klasse ' + NET.klasse + '</h3>' +
+    '<p class="deine">Deine Wertung: <b>' + w.p + (w.p === 1 ? ' Punkt' : ' Punkte') + '</b> <span class="klein">(Hauptteil ' + w.h + (w.mitBonus ? ' + Bonus ' + w.b : '') + ')</span> · Zeit für den Hauptteil: <b>' + zeitText(w.sek) + '</b></p>' +
+    '<div class="eintragen"><input type="text" maxlength="14" autocomplete="off" placeholder="Dein Spitzname" aria-label="Spitzname"><button type="button">Eintragen</button></div>' +
+    '<p class="klein hinweis">Nur Spitzname, kein echter Name! Gespeichert werden Spitzname, Punkte und Zeit. <a href="../datenschutz.html#bestenliste">Datenschutz</a></p>' +
+    '<div class="netstatus" role="status"></div><ol class="rangliste"></ol>' +
+    '<p class="klein">Es zählt, was beim ersten Versuch richtig war. Bei gleicher Punktzahl gewinnt die schnellere Zeit.' + (w.mitBonus ? '' : ' Mit den Bonusfragen holst du Extrapunkte – danach kannst du dich nochmal eintragen.') + '</p>';
+  var inp = box.querySelector('input'), knopf = box.querySelector('.eintragen button'), st = box.querySelector('.netstatus'), ol = box.querySelector('.rangliste');
+  inp.value = lsGet(NAME_KEY);
+  function status(art, t) { st.className = 'netstatus ' + art; st.textContent = t; }
+  if (!w.sek || w.p < 1) { knopf.disabled = true; inp.disabled = true; status('warn', w.sek ? 'Mit 0 Punkten gibt es noch keinen Eintrag.' : 'Starte das Quiz von vorne (Startseite), damit deine Zeit gemessen wird.'); }
+  else if (lsGet(GESENDET_KEY) === String(w.score)) { knopf.textContent = 'Eingetragen ✓'; knopf.disabled = true; }
+  inp.addEventListener('input', function () { if (lsGet(GESENDET_KEY) !== String(w.score) || inp.value !== lsGet(NAME_KEY)) { knopf.disabled = !w.sek || w.p < 1; knopf.textContent = 'Eintragen'; } });
+  knopf.onclick = function () {
+    var n = inp.value.trim().replace(/\s+/g, ' ');
+    if (!nameOk(n)) { status('warn', 'Der Spitzname braucht 2 bis 14 Zeichen: Buchstaben, Ziffern, Leerzeichen, Punkt oder Strich.'); return; }
+    knopf.disabled = true; status('', 'Wird eingetragen …');
+    netFetch('scores', { game: NET.game, name: n, score: w.score, level: w.mitBonus ? 2 : 1, ops: zeitText(w.sek) }, { Prefer: 'return=minimal' })
+      .then(function (r) { if (r.ok) return 'ok'; return r.text().then(function (t) { return /nicht erlaubt/.test(t) ? 'name' : (/Zu viele/.test(t) ? 'viele' : 'fehler'); }); }, function () { return 'offline'; })
+      .then(function (res) {
+        if (res === 'ok') { lsSet(NAME_KEY, n); lsSet(GESENDET_KEY, String(w.score)); knopf.textContent = 'Eingetragen ✓'; status('ok', 'Du stehst jetzt in der Bestenliste.'); laden(n); return; }
+        knopf.disabled = false;
+        if (res === 'name') status('warn', 'Dieser Spitzname ist nicht erlaubt. Nimm bitte einen anderen.');
+        else if (res === 'viele') status('warn', 'Gerade tragen sich sehr viele ein – probier es in einer Minute nochmal.');
+        else status('warn', 'Keine Verbindung zur Bestenliste. Probier es später nochmal.');
+      });
+  };
+  function laden(eigen) {
+    eigen = (eigen || lsGet(NAME_KEY)).toLowerCase();
+    ol.innerHTML = '<li class="leer">Lädt …</li>';
+    netFetch('rpc/top_scores', { p_game: NET.game, p_since: null, p_limit: 20 })
+      .then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); })
+      .then(function (rows) {
+        if (!rows.length) { ol.innerHTML = '<li class="leer">Noch kein Eintrag – hol dir den ersten Platz!</li>'; return; }
+        ol.innerHTML = '';
+        rows.forEach(function (z, i) {
+          var mein = eigen && z.name.toLowerCase() === eigen;
+          if (i >= 10 && !mein) return;
+          var pkt = Math.floor(z.score / 10000), sek = 9999 - z.score % 10000;
+          var li = el('li', (mein ? 'mein' : '') + (i < 3 ? ' p' + (i + 1) : ''));
+          li.innerHTML = '<span class="rg">' + (i + 1) + '.</span><span class="nm"></span><span class="pk">' + pkt + ' P.</span><span class="zt">' + zeitText(sek) + '</span>';
+          li.querySelector('.nm').textContent = z.name;
+          if (i >= 10) ol.appendChild(el('li', 'luecke-r', '…'));
+          ol.appendChild(li);
+        });
+      }, function () { ol.innerHTML = '<li class="leer">Die Bestenliste ist gerade nicht erreichbar.</li>'; });
+  }
+  laden();
+  return box;
+}
+/* Kopf je Klasse */
+document.getElementById('zurStart').href = KL.seite;
+document.getElementById('zurStart').textContent = '‹ Physik ' + KL.klasse;
+document.getElementById('unterzeile').textContent = 'Physik ' + KL.klasse + ' · ' + KL.stunde + ' Wechselwirkungsprinzip · Quiz zum Üben';
+document.title = KL.stunde + ' Quiz: Wechselwirkungsprinzip (' + KL.klasse + ')';
+$vor.onclick = function () { geh(I + 1); };
+$zur.onclick = function () { geh(I - 1); };
+zeige();
+</script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7;color:#fff"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>
