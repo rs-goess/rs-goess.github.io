@@ -60,6 +60,28 @@ svg text{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:11px;fil
 .zur{font:inherit;font-size:15px;font-weight:700;border:0;background:none;color:var(--blau-text);cursor:pointer;padding:4px 0}
 .regeln{font-size:15px;line-height:1.5;color:var(--text2);margin:0}
 .regeln b{color:var(--text)}
+
+/* ---- Spielwelt ---- */
+:root{--himmel1:#BFE3FF;--himmel2:#EAF6FF;--wolke:#ffffff;--huegel:#9ED69A;--huegel2:#7CC47A;--gitterw:rgba(40,70,110,.16)}
+@media (prefers-color-scheme:dark){:root{--himmel1:#0E1A33;--himmel2:#1C2C4D;--wolke:#2C3D60;--huegel:#1F4A2E;--huegel2:#173B24;--gitterw:rgba(200,215,240,.13)}}
+svg.feld{background:var(--himmel2)}
+svg .lbl{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:11px;fill:#3D4A5C;font-weight:600}
+@media (prefers-color-scheme:dark){svg .lbl{fill:#B9C4D6}}
+.muenze{transform-box:fill-box;transform-origin:center;animation:dreh 1.6s ease-in-out infinite}
+@keyframes dreh{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.35)}}
+.muenze.weg{animation:plopp .45s ease-out forwards}
+@keyframes plopp{0%{transform:scale(1);opacity:1}60%{transform:scale(1.7) translateY(-6px);opacity:.9}100%{transform:scale(.2) translateY(-18px);opacity:0}}
+.muenze.verfehlt{animation:wackel .5s ease-in-out 2}
+@keyframes wackel{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.nebel{opacity:0}
+.plus{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-weight:800;font-size:13px;fill:#1E8449;animation:hoch .8s ease-out forwards}
+@keyframes hoch{to{transform:translateY(-22px);opacity:0}}
+.konfetti{animation:fall 1.1s ease-in forwards}
+@keyframes fall{to{transform:translate(var(--dx),70px) rotate(220deg);opacity:0}}
+.hud{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--text2);white-space:nowrap}
+.hud b{color:var(--text)}
+.figurinfo{display:flex;align-items:center;gap:10px;margin-top:12px}
+.figurinfo svg{flex:none}
 </style>
 </head>
 <body>
@@ -68,19 +90,20 @@ svg text{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:11px;fil
 <header class="kopf">
   <div class="ober">Mathe 10c · Quadratische Funktionen</div>
   <h1>Parabel-Sprung</h1>
-  <p>Stell die Gleichung so ein, dass der Ball auf seiner Flugbahn alle Münzen einsammelt.</p>
+  <p>Stell die Gleichung so ein, dass Fuchs Flitz auf seiner Bahn alle Münzen einsammelt.</p>
 </header>
 
 <div id="menue">
   <div class="karte">
-    <p class="regeln" id="regeln"><b>So geht's:</b> Wähle ein Level, trage die fehlenden Zahlen ein und tippe auf <b>Los!</b> Der Ball fliegt dann genau auf deiner Parabel. Triffst du alle Münzen im ersten Versuch, gibt es ★★★.</p>
+    <p class="regeln" id="regeln"><b>So geht's:</b> Wähle ein Level, trage die fehlenden Zahlen ein und tippe auf <b>Los!</b> Flitz springt dann genau auf deiner Parabel über den Berg oder rennt durchs Tal. Sammelt er alle Münzen im ersten Versuch, gibt es ★★★.</p>
+    <div class="figurinfo"><svg viewBox="-26 -40 52 44" width="64" height="54" aria-hidden="true" id="fuchsMenue"></svg><span class="regeln">Das ist <b>Flitz</b>. Er läuft nur dort, wo deine Gleichung es sagt – also gut rechnen!</span></div>
   </div>
   <div class="karte" id="liste"></div>
 </div>
 
 <div id="spiel" hidden>
   <div class="karte">
-    <div class="kopfzeile"><h2 id="ltitel"></h2><span class="vers" id="vers"></span></div>
+    <div class="kopfzeile"><h2 id="ltitel"></h2><span class="hud"><span><svg viewBox="0 0 20 20" width="15" height="15" style="vertical-align:-2px" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="#F5B700" stroke="#B98500" stroke-width="2"/></svg> <b id="zaehler">0/0</b></span><span class="vers" id="vers"></span></span></div>
     <p class="auftrag" id="auftrag"></p>
     <svg class="feld" id="feld" xmlns="http://www.w3.org/2000/svg" aria-label="Spielfeld"></svg>
     <div class="gleichung" id="gleichung"></div>
@@ -106,15 +129,17 @@ svg text{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:11px;fil
   // st = Stufe; typ 'n': Normalparabel y = ±(x−xs)²+ys · 's': Scheitelpunktsform y = a(x−xs)²+ys · 'a': y = ax²+bx+c
   const STUFEN={
     1:{name:'Stufe 1 · Normalparabel', ab:null},
-    2:{name:'Stufe 2 · Gestreckt und gestaucht', ab:'2026-12-01T07:00', abText:'ab Di 1.12.'},
-    3:{name:'Stufe 3 · Parabel durch zwei Punkte', ab:'2026-12-04T07:00', abText:'ab Fr 4.12.'}
+    2:{name:'Stufe 2 · Gestreckt und gestaucht', ab:null},
+    3:{name:'Stufe 3 · Allgemeine Form', ab:null},
+    4:{name:'Stufe 4 · Parabel durch zwei Punkte', ab:'2026-12-08T07:00', abText:'ab Di 8.12.'}
   };
+  // nebel: Münzen versteckt, die Bahn steht in allgemeiner Form im Auftrag
   const ALLE=[
     {id:'n1', st:1, typ:'n', fest:{}, m:[[2,4],[3,5],[4,4]],
      auftrag:'Eine Normalparabel: Wähle $+$ oder $-$ vor der Klammer und trage den Scheitelpunkt ein.',
      tipp:'Die Münzen bilden einen Berg – die Parabel ist nach unten geöffnet, also $-$. Die oberste Münze ist der Scheitelpunkt $S$.'},
     {id:'n2', st:1, typ:'n', fest:{}, m:[[3,2],[4,1],[5,2]],
-     auftrag:'Jetzt rollt der Ball durch ein Tal.',
+     auftrag:'Jetzt rennt Flitz durch ein Tal.',
      tipp:'Tal → nach oben geöffnet → $+$. Die tiefste Münze ist der Scheitelpunkt $S$.'},
     {id:'n3', st:1, typ:'n', fest:{}, m:[[0,7],[1,6],[2,3]],
      auftrag:'Der Scheitel liegt genau auf der $y$-Achse.',
@@ -129,13 +154,13 @@ svg text{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:11px;fil
      auftrag:'Der große Normalparabel-Sprung.',
      tipp:'$(5\,|\,2)$ und $(9\,|\,2)$ liegen symmetrisch → Scheitel bei $x=7$. Von dort 1 zur Seite geht es 1 runter: $(6\,|\,5)$, also $y_S=6$.'},
     {id:'s1', st:2, typ:'s', fest:{a:-1}, m:[[3,4],[2,3],[4,3]],
-     auftrag:'Die Form ist vorgegeben ($a=-1$). Verschiebe die Parabel so, dass der Ball alle Münzen trifft.',
+     auftrag:'Die Form ist vorgegeben ($a=-1$). Verschiebe die Parabel so, dass Flitz alle Münzen erwischt.',
      tipp:'Die oberste Münze ist der Scheitelpunkt $S$. Lies seine Koordinaten ab: $x_S$ und $y_S$.'},
     {id:'s2', st:2, typ:'s', fest:{a:-0.5}, m:[[5,6],[3,4],[7,4]],
      auftrag:'Jetzt ist die Parabel weiter ($a=-0{,}5$). Wo muss der Scheitel liegen?',
      tipp:'Höchster Punkt = Scheitelpunkt. Die Münzen links und rechts liegen symmetrisch dazu.'},
     {id:'s3', st:2, typ:'s', fest:{a:-2}, m:[[6,7],[5,5],[7,5]],
-     auftrag:'Eine schmale Parabel ($a=-2$). Bring den Ball ganz nach oben rechts.',
+     auftrag:'Eine schmale Parabel ($a=-2$). Bring Flitz ganz nach oben rechts.',
      tipp:'Probe: Vom Scheitel 1 nach rechts geht es bei $a=-2$ genau 2 nach unten.'},
     {id:'s4', st:2, typ:'s', fest:{}, m:[[4,6],[2,4],[6,4]],
      auftrag:'Jetzt fehlt auch $a$. Stelle die Gleichung in Scheitelpunktsform auf.',
@@ -144,15 +169,33 @@ svg text{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:11px;fil
      auftrag:'Ein weiter Sprung über das ganze Feld.',
      tipp:'$S(5\,|\,7)$ und $P(9\,|\,3)$: $3=a\cdot 4^2+7$.'},
     {id:'s6', st:2, typ:'s', fest:{}, m:[[5,1],[3,3],[7,3]],
-     auftrag:'Achtung, Tal statt Berg: Der Ball rollt durch eine Mulde.',
+     auftrag:'Achtung, Tal statt Berg: Flitz rennt durch eine Mulde.',
      tipp:'Die tiefste Münze ist jetzt der Scheitelpunkt – die Parabel ist nach oben geöffnet, also $a>0$.'},
-    {id:'z1', st:3, typ:'a', fest:{a:-0.5}, m:[[0,2],[4,6]],
+    {id:'f1', st:3, typ:'a', fest:{a:-1}, m:[[3,6],[2,5],[4,5]],
+     auftrag:'Jetzt in allgemeiner Form $y=ax^2+bx+c$ mit $a=-1$. Stell zuerst die Scheitelpunktsform auf und multipliziere dann aus.',
+     tipp:'$S(3\,|\,6)$ ablesen: $y=-(x-3)^2+6$. Binomische Formel: $(x-3)^2=x^2-6x+9$. Das Minus vor der Klammer dreht alle Vorzeichen um!'},
+    {id:'f2', st:3, typ:'a', fest:{a:0.5}, m:[[4,2],[2,4],[6,4]],
+     auftrag:'Ein Tal in allgemeiner Form mit $a=0{,}5$.',
+     tipp:'$y=0{,}5\cdot(x-4)^2+2$. Erst $(x-4)^2=x^2-8x+16$, dann jeden Summanden mit $0{,}5$ multiplizieren und zum Schluss $+2$.'},
+    {id:'f3', st:3, typ:'s', nebel:true, fest:{}, m:[[4,2],[3,3],[5,3]],
+     auftrag:'Die Münzen sind im Nebel versteckt! Ihre Bahn lautet $y=x^2-8x+18$. Gib die Scheitelpunktsform ein.',
+     tipp:'Taschenrechner: MENU → A → 2 → Grad 2 → $a$, $b$, $c$ eingeben. Mit = weiterblättern bis zum $x$-Wert und $y$-Wert des Scheitels.'},
+    {id:'f4', st:3, typ:'s', nebel:true, fest:{}, m:[[3,7],[2,5],[4,5]],
+     auftrag:'Wieder Nebel. Die Bahn: $y=-2x^2+12x-11$. Gib die Scheitelpunktsform ein.',
+     tipp:'TR: $a=-2$, $b=12$, $c=-11$. Der Faktor $a$ ist in beiden Formen gleich.'},
+    {id:'f5', st:3, typ:'a', fest:{}, m:[[4,7],[2,5],[6,5]],
+     auftrag:'Kein Wert vorgegeben: Finde $a$, $b$ und $c$.',
+     tipp:'$S(4\,|\,7)$ und $P(6\,|\,5)$: $a$ wie in 2.4 bestimmen ($5=a\cdot 2^2+7$). Dann die Scheitelpunktsform ausmultiplizieren.'},
+    {id:'f6', st:3, typ:'s', nebel:true, fest:{}, m:[[5,3],[3,5],[7,5]],
+     auftrag:'Der letzte Nebel: $y=0{,}5x^2-5x+15{,}5$. Gib die Scheitelpunktsform ein.',
+     tipp:'TR: $a=0{,}5$, $b=-5$, $c=15{,}5$. Zeigt der TR einen Bruch, hilft die Taste S⇔D.'},
+    {id:'z1', st:4, typ:'a', fest:{a:-0.5}, m:[[0,2],[4,6]],
      auftrag:'Allgemeine Form mit $a=-0{,}5$. Bestimme $b$ und $c$ so, dass beide Münzen getroffen werden.',
      tipp:'Die Münze $(0\,|\,2)$ liegt auf der $y$-Achse – dann ist $c$ sofort klar. Danach $(4\,|\,6)$ einsetzen.'},
-    {id:'z2', st:3, typ:'a', fest:{a:-1}, m:[[1,3],[4,6]],
+    {id:'z2', st:4, typ:'a', fest:{a:-1}, m:[[1,3],[4,6]],
      auftrag:'Allgemeine Form mit $a=-1$. Zwei Münzen, zwei Unbekannte.',
      tipp:'(I) $3=-1+b+c$, (II) $6=-16+4b+c$. Rechne (II) − (I), dann fällt $c$ weg.'},
-    {id:'z3', st:3, typ:'a', fest:{a:0.5}, m:[[2,1],[6,5]],
+    {id:'z3', st:4, typ:'a', fest:{a:0.5}, m:[[2,1],[6,5]],
      auftrag:'Allgemeine Form mit $a=0{,}5$ – diesmal ein Tal.',
      tipp:'(I) $1=2+2b+c$, (II) $5=18+6b+c$. Rechne (II) − (I).'}
   ];
@@ -173,6 +216,20 @@ svg text{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:11px;fil
   const $=id=>document.getElementById(id);
   const T=s=>s.replace(/\$([^$]+)\$/g,(m,t)=>tex(t));
 
+  // ---------- Flitz, der Fuchs (Füße im Ursprung, schaut nach rechts) ----------
+  const FUCHS=`<g class="schwanz"><path d="M-8,-13 C-19,-14 -24,-22 -21,-31 C-17,-25 -12,-21 -6,-18 Z" fill="#E8661C"/><path d="M-21,-31 C-22,-27 -20,-24 -17,-23 C-19,-27 -19,-29 -21,-31 Z" fill="#FFF6EA"/></g>
+    <g class="bein b1"><line x1="-4" y1="-8" x2="-5" y2="0" stroke="#4A260B" stroke-width="3" stroke-linecap="round"/></g>
+    <g class="bein b2"><line x1="5" y1="-8" x2="6" y2="0" stroke="#4A260B" stroke-width="3" stroke-linecap="round"/></g>
+    <ellipse cx="0" cy="-13" rx="11" ry="7.5" fill="#F27B2B"/>
+    <ellipse cx="3" cy="-11" rx="6.5" ry="4.2" fill="#FFF3E4"/>
+    <path d="M5,-26 L6,-36 L11,-28 Z" fill="#E8661C"/><path d="M11,-28 L16,-35 L16,-25 Z" fill="#E8661C"/>
+    <path d="M6.5,-28 L7,-33 L9.5,-28.5 Z" fill="#4A260B" opacity=".55"/>
+    <circle cx="10" cy="-21" r="7.5" fill="#F27B2B"/>
+    <path d="M14,-23 L22,-19.5 L14,-15.5 Z" fill="#FFE2C4"/>
+    <circle cx="21.5" cy="-19.5" r="1.8" fill="#2A1606"/>
+    <circle cx="12" cy="-23" r="1.7" fill="#2A1606"/><circle cx="12.5" cy="-23.6" r=".55" fill="#fff"/>`;
+  try{ document.getElementById('fuchsMenue').innerHTML=FUCHS; }catch(e){}
+
   function liste(){
     let h='', grp='';
     L.forEach((l,i)=>{
@@ -186,30 +243,79 @@ svg text{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:11px;fil
     $('liste').querySelectorAll('button').forEach(b=>b.onclick=()=>{ if(!b.classList.contains('zu')) starte(+b.dataset.i); });
   }
 
-  let akt=0, versuche=0, laeuft=false, letztes=null;
-  function feld(fn, ballX){
-    const l=L[akt];
-    let s='';
-    for(let v=XMIN;v<=XMAX;v++) s+=`<line x1="${X(v)}" y1="${Y(YMIN)}" x2="${X(v)}" y2="${Y(YMAX)}" stroke="var(--gitter)"/>`;
-    for(let v=YMIN;v<=YMAX;v++) s+=`<line x1="${X(XMIN)}" y1="${Y(v)}" x2="${X(XMAX)}" y2="${Y(v)}" stroke="var(--gitter)"/>`;
+  let akt=0, versuche=0, laeuft=false, letztes=null, gesammelt=0, idleRaf=0;
+  const el=(tag,attr,html)=>{const e=document.createElementNS(NS,tag); for(const k in attr) e.setAttribute(k,attr[k]); if(html) e.innerHTML=html; return e;};
+
+  // Szene einmal je Level aufbauen; danach werden nur Bahn, Figur und Münzen verändert
+  function szene(){
+    const l=L[akt], f=$('feld');
+    f.setAttribute('viewBox',`0 0 ${W} ${H}`);
+    let s=`<defs><linearGradient id="himmel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--himmel1)"/><stop offset="1" stop-color="var(--himmel2)"/></linearGradient>
+      <clipPath id="clip"><rect x="${X(XMIN)}" y="${Y(YMAX)-30}" width="${(XMAX-XMIN)*U}" height="${(YMAX-YMIN)*U+30}"/></clipPath></defs>`;
+    s+=`<rect x="0" y="0" width="${W}" height="${H}" fill="url(#himmel)"/>`;
+    const wolke=(cx,cy,k)=>`<g opacity=".85" fill="var(--wolke)"><ellipse cx="${cx}" cy="${cy}" rx="${22*k}" ry="${9*k}"/><ellipse cx="${cx-10*k}" cy="${cy-6*k}" rx="${11*k}" ry="${9*k}"/><ellipse cx="${cx+8*k}" cy="${cy-8*k}" rx="${13*k}" ry="${10*k}"/></g>`;
+    s+=wolke(70,40,1)+wolke(250,62,.8)+wolke(330,28,.6);
+    s+=`<path d="M0 ${Y(0)+4} Q ${W*0.25} ${Y(0)-26} ${W*0.5} ${Y(0)+2} T ${W} ${Y(0)-6} V ${H} H 0 Z" fill="var(--huegel)" opacity=".55"/>`;
+    s+=`<path d="M0 ${Y(-0.4)} Q ${W*0.35} ${Y(0.4)} ${W*0.7} ${Y(-0.3)} T ${W} ${Y(-0.2)} V ${H} H 0 Z" fill="var(--huegel2)" opacity=".5"/>`;
+    for(let v=XMIN;v<=XMAX;v++) s+=`<line x1="${X(v)}" y1="${Y(YMIN)}" x2="${X(v)}" y2="${Y(YMAX)}" stroke="var(--gitterw)"/>`;
+    for(let v=YMIN;v<=YMAX;v++) s+=`<line x1="${X(XMIN)}" y1="${Y(v)}" x2="${X(XMAX)}" y2="${Y(v)}" stroke="var(--gitterw)"/>`;
     s+=`<line x1="${X(XMIN)}" y1="${Y(0)}" x2="${X(XMAX)+6}" y2="${Y(0)}" stroke="var(--achse)" stroke-width="1.6"/>`;
     s+=`<line x1="${X(0)}" y1="${Y(YMIN)}" x2="${X(0)}" y2="${Y(YMAX)-6}" stroke="var(--achse)" stroke-width="1.6"/>`;
-    for(let v=1;v<=XMAX;v++) s+=`<text x="${X(v)}" y="${Y(0)+13}" text-anchor="middle">${v}</text>`;
-    for(let v=1;v<=YMAX;v++) s+=`<text x="${X(0)-5}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
-    s+=`<text x="${X(XMAX)+4}" y="${Y(0)-5}" text-anchor="end" font-style="italic">x</text><text x="${X(0)+6}" y="${Y(YMAX)+4}" font-style="italic">y</text>`;
-    s+=`<clipPath id="clip"><rect x="${X(XMIN)}" y="${Y(YMAX)}" width="${(XMAX-XMIN)*U}" height="${(YMAX-YMIN)*U}"/></clipPath>`;
-    if(fn){
-      let d='', bis=ballX??XMAX;
-      for(let i=0;i<=400;i++){ const x=XMIN+(bis-XMIN)*i/400, y=Math.max(YMIN-3,Math.min(YMAX+3,fn(x))); d+=(i?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1); }
-      s+=`<path d="${d}" fill="none" stroke="var(--bahn)" stroke-width="2.6" stroke-dasharray="6 5" stroke-linecap="round" clip-path="url(#clip)"/>`;
-    }
+    for(let v=1;v<=XMAX;v++) s+=`<text class="lbl" x="${X(v)}" y="${Y(0)+13}" text-anchor="middle">${v}</text>`;
+    for(let v=1;v<=YMAX;v++) s+=`<text class="lbl" x="${X(0)-5}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+    s+=`<text class="lbl" x="${X(XMAX)+4}" y="${Y(0)-5}" text-anchor="end" font-style="italic">x</text><text class="lbl" x="${X(0)+6}" y="${Y(YMAX)+4}" font-style="italic">y</text>`;
+    s+=`<path id="bahn" d="" fill="none" stroke="var(--bahn)" stroke-width="2.6" stroke-dasharray="6 5" stroke-linecap="round" clip-path="url(#clip)"/>`;
+    s+=`<g id="muenzen"></g><g id="fuchs">${FUCHS}</g><g id="effekte"></g>`;
+    f.innerHTML=s;
+    muenzenSetzen();
+    fuchsSetzen(-0.45,0,0,0);
+    gesammelt=0; zaehler();
+    idle();
+  }
+
+  function muenzenSetzen(){
+    const l=L[akt], g=$('muenzen'); g.innerHTML='';
     l.m.forEach(([mx,my],k)=>{
-      const hat=fn&&ballX!==undefined&&ballX>=mx&&Math.abs(fn(mx)-my)<0.05;
-      s+= hat ? `<circle cx="${X(mx)}" cy="${Y(my)}" r="8" fill="none" stroke="var(--gruen)" stroke-width="2.5"/>`
-              : `<circle cx="${X(mx)}" cy="${Y(my)}" r="8" fill="var(--muenze)" stroke="var(--muenze-rand)" stroke-width="2"/><text x="${X(mx)}" y="${Y(my)+4}" text-anchor="middle" style="font-weight:800;fill:#7A5600;font-size:10px">€</text>`;
+      const m=el('g',{class:'muenze'+(l.nebel?' nebel':''),'data-k':k});
+      m.innerHTML=`<circle cx="${X(mx)}" cy="${Y(my)}" r="8.5" fill="var(--muenze)" stroke="var(--muenze-rand)" stroke-width="2"/><circle cx="${X(mx)}" cy="${Y(my)}" r="5" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.2"/><text x="${X(mx)}" y="${Y(my)+3.6}" text-anchor="middle" style="font-weight:800;fill:#7A5600;font-size:10px;font-family:system-ui">€</text>`;
+      m.style.animationDelay=(k*0.25)+'s';
+      g.appendChild(m);
     });
-    if(fn&&ballX!==undefined){ const by=fn(ballX); if(by>YMIN-1&&by<YMAX+1) s+=`<circle cx="${X(ballX)}" cy="${Y(by)}" r="9" fill="var(--ball)" stroke="#fff" stroke-width="2"/>`; }
-    const f=$('feld'); f.setAttribute('viewBox',`0 0 ${W} ${H}`); f.innerHTML=s;
+  }
+  const zaehler=()=>{ $('zaehler').textContent=`${gesammelt}/${L[akt].m.length}`; };
+
+  function fuchsSetzen(x,y,winkel,t,pose){
+    const g=$('fuchs'); if(!g) return;
+    const hopp = pose==='lauf' ? -Math.abs(Math.sin(t*0.025))*2.2 : 0;
+    g.setAttribute('transform',`translate(${X(x).toFixed(1)} ${(Y(y)+hopp).toFixed(1)}) rotate(${winkel.toFixed(1)}) scale(.95)`);
+    const b1=g.querySelector('.b1'), b2=g.querySelector('.b2'), sw=g.querySelector('.schwanz');
+    let w1=0,w2=0;
+    if(pose==='lauf'){ w1=Math.sin(t*0.025)*35; w2=-w1; }
+    else if(pose==='sprung'){ w1=-40; w2=30; }
+    b1.setAttribute('transform',`rotate(${w1.toFixed(1)} -4 -8)`); b2.setAttribute('transform',`rotate(${w2.toFixed(1)} 5 -8)`);
+    sw.setAttribute('transform',`rotate(${(Math.sin(t*0.006)*8).toFixed(1)} -8 -14)`);
+  }
+  function idle(){
+    cancelAnimationFrame(idleRaf);
+    const t0=performance.now();
+    const loop=now=>{ if(laeuft) return; const t=now-t0; fuchsSetzen(-0.45,0,0,t,'steh');
+      const g=$('fuchs'); if(g) g.setAttribute('transform',g.getAttribute('transform').replace(/translate\(([^ ]+) ([^)]+)\)/,(m,a,b)=>`translate(${a} ${(+b-Math.max(0,Math.sin(t*0.004))*2).toFixed(1)})`));
+      idleRaf=requestAnimationFrame(loop); };
+    idleRaf=requestAnimationFrame(loop);
+  }
+
+  function plus(mx,my){
+    const t=el('text',{class:'plus',x:X(mx),y:Y(my)-12,'text-anchor':'middle'}); t.textContent='+1';
+    $('effekte').appendChild(t); setTimeout(()=>t.remove(),900);
+  }
+  function konfetti(x,y){
+    const farben=['#F5B700','#1F5FC4','#E8661C','#27AE60','#C0392B','#8E44AD'];
+    for(let i=0;i<26;i++){
+      const r=el('rect',{x:X(x)+(Math.random()-.5)*16,y:Y(y)-20-Math.random()*20,width:4,height:7,fill:farben[i%farben.length],class:'konfetti'});
+      r.style.setProperty('--dx',((Math.random()-.5)*120).toFixed(0)+'px'); r.style.animationDelay=(Math.random()*.2).toFixed(2)+'s';
+      r.style.transformBox='fill-box'; r.style.transformOrigin='center';
+      $('effekte').appendChild(r); setTimeout(()=>r.remove(),1500);
+    }
   }
 
   function eingabe(){
@@ -235,7 +341,7 @@ svg text{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:11px;fil
     $('tipp').innerHTML=T(l.tipp); $('tipp').classList.remove('auf');
     $('rueck').className='rueck'; $('btnWeiter').style.display='none'; $('btnLos').disabled=false;
     $('vers').textContent='';
-    eingabe(); feld(null);
+    eingabe(); szene();
     window.scrollTo({top:0,behavior:'smooth'});
   }
 
@@ -254,14 +360,55 @@ svg text{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:11px;fil
     if(v.a===0){ $('rueck').className='rueck no'; $('rueck').innerHTML='<b>Mit a = 0 gibt es keine Parabel.</b>Dann wäre es eine Gerade.'; return; }
     const fn = l.typ!=='a' ? (x=>v.a*(x-v.d)**2+v.e) : (x=>v.a*x*x+v.b*x+v.c);
     versuche++; $('vers').textContent=`Versuch ${versuche}`;
-    laeuft=true; $('btnLos').disabled=true; $('rueck').className='rueck';
-    const t0=performance.now(), dauer=1900;
+    laeuft=true; cancelAnimationFrame(idleRaf); $('btnLos').disabled=true; $('rueck').className='rueck';
+    muenzenSetzen(); gesammelt=0; zaehler(); $('effekte').innerHTML=''; $('bahn').setAttribute('d','');
+    // Bahnpunkte im sichtbaren Bereich (etwas Rand), Weg nach Bildschirmlänge
+    const N=700, pts=[];
+    for(let i=0;i<=N;i++){ const x=XMIN+(XMAX-XMIN)*i/N, y=fn(x); pts.push([x,y]); }
+    const sicht=([x,y])=>y>=YMIN-0.6&&y<=YMAX+0.9;
+    let i0=pts.findIndex(sicht), i1=pts.length-1-[...pts].reverse().findIndex(sicht);
+    const erledigt=new Set();
+    if(i0<0){ laeuft=false; $('btnLos').disabled=false; l.m.forEach((m,k)=>verfehlt(k)); return ende(fn,v,true); }
+    const bahn=pts.slice(i0,i1+1), lang=[0];
+    for(let i=1;i<bahn.length;i++){ const a=bahn[i-1], b=bahn[i];
+      const ya=Math.max(YMIN-1,Math.min(YMAX+2,a[1])), yb=Math.max(YMIN-1,Math.min(YMAX+2,b[1]));
+      lang.push(lang[i-1]+Math.hypot((b[0]-a[0])*U,(yb-ya)*U)); }
+    const gesamt=lang[lang.length-1], dauer=Math.max(1300,Math.min(3400,gesamt/0.2)), anlauf=280;
+    const pose = v.a<0 ? 'sprung' : 'lauf';
+    const t0=performance.now();
+    let j=0, dBahn='';
     const schritt=now=>{
-      const p=Math.min(1,(now-t0)/dauer), x=XMIN+(XMAX-XMIN)*p;
-      feld(fn,x);
-      if(p<1) requestAnimationFrame(schritt); else ende(fn,v);
+      const t=now-t0;
+      if(t<anlauf){ // Anlauf: in die Knie gehen
+        const p=bahn[0]; fuchsSetzen(p[0],Math.max(YMIN-0.6,Math.min(YMAX+0.9,p[1])),0,t,'steh');
+        const g=$('fuchs'); g.setAttribute('transform',g.getAttribute('transform').replace('scale(.95)',`scale(.95 ${(0.95*(1-0.18*Math.sin(Math.PI*t/anlauf))).toFixed(3)})`));
+        return requestAnimationFrame(schritt);
+      }
+      const p=Math.min(1,(t-anlauf)/dauer), s=p*gesamt;
+      while(j<lang.length-1&&lang[j+1]<=s){ j++; const q=bahn[j]; dBahn+=(dBahn?'L':'M')+X(q[0]).toFixed(1)+' '+Y(Math.max(YMIN-3,Math.min(YMAX+3,q[1]))).toFixed(1); }
+      $('bahn').setAttribute('d',dBahn);
+      const q=bahn[j], q2=bahn[Math.min(j+3,bahn.length-1)], q1=bahn[Math.max(j-3,0)];
+      const steig=Math.atan2(-(q2[1]-q1[1])*U,(q2[0]-q1[0])*U)*180/Math.PI;
+      const winkel=Math.max(-38,Math.min(38,steig));
+      fuchsSetzen(q[0],q[1],winkel,t,pose);
+      l.m.forEach(([mx,my],k)=>{ if(!erledigt.has(k)&&q[0]>=mx-1e-9){ erledigt.add(k); Math.abs(fn(mx)-my)<0.05 ? sammeln(k,mx,my) : verfehlt(k); } });
+      if(p<1) requestAnimationFrame(schritt);
+      else { l.m.forEach((m,k)=>{ if(!erledigt.has(k)){ erledigt.add(k); verfehlt(k); } });
+        // ganze Bahn zeigen
+        let d=''; pts.forEach((r,i)=>{ d+=(i?'L':'M')+X(r[0]).toFixed(1)+' '+Y(Math.max(YMIN-3,Math.min(YMAX+3,r[1]))).toFixed(1); });
+        $('bahn').setAttribute('d',d);
+        ende(fn,v,false,q); }
     };
     requestAnimationFrame(schritt);
+  }
+
+  function sammeln(k,mx,my){
+    const m=$('muenzen').querySelector(`[data-k="${k}"]`); if(!m) return;
+    m.classList.remove('nebel'); m.style.animationDelay='0s'; m.classList.add('weg'); plus(mx,my); gesammelt++; zaehler();
+  }
+  function verfehlt(k){
+    const m=$('muenzen').querySelector(`[data-k="${k}"]`); if(!m) return;
+    m.classList.remove('nebel'); m.style.animationDelay='0s'; m.classList.add('verfehlt');
   }
 
   function gleichungTex(v){
@@ -273,7 +420,7 @@ svg text{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:11px;fil
     return `y=${v.a===1?'':v.a===-1?'-':z(v.a)}x^2${b}${c}`;
   }
 
-  function ende(fn,v){
+  function ende(fn,v,aussen,q){
     laeuft=false; $('btnLos').disabled=false;
     const l=L[akt];
     const fehl=l.m.filter(([mx,my])=>Math.abs(fn(mx)-my)>=0.05);
@@ -283,15 +430,33 @@ svg text{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:11px;fil
       sterne[l.id]=Math.max(sterne[l.id]||0,s); speichern();
       $('rueck').className='rueck ok';
       $('rueck').innerHTML=`<b>Alle Münzen! ${'★'.repeat(s)}${'☆'.repeat(3-s)}</b>${gl}`;
+      if(q) jubel(q);
       const nx=L[akt+1]; $('btnWeiter').style.display= nx&&stufeOffen(nx.st) ? 'block' : 'none';
       if(!L[akt+1]||L[akt+1].st!==l.st) $('rueck').innerHTML+=`<br>${STUFEN[l.st].name.split(' · ')[0]} geschafft – stark!`;
     } else {
       const m=fehl[0], y=fn(m[0]);
+      if(q) stolpern(q);
       $('rueck').className='rueck no';
       $('rueck').innerHTML=`<b>${fehl.length===1?'Eine Münze fehlt.':fehl.length+' Münzen fehlen.'}</b>${gl}<br>`+
-        `Bei ${tex('x='+fmt(m[0]).replace(',','{,}'))} ist der Ball auf Höhe ${tex(fmt(y).replace('−','-').replace(',','{,}'))} – die Münze liegt bei ${tex(fmt(m[1]).replace(',','{,}'))}.`+
+        (aussen?'Flitz findet seine Bahn nicht – sie liegt ganz außerhalb des Spielfelds.<br>':'')+
+        `Bei ${tex('x='+fmt(m[0]).replace(',','{,}'))} ist Flitz auf Höhe ${tex(fmt(y).replace('−','-').replace(',','{,}'))} – die Münze liegt bei ${tex(fmt(m[1]).replace(',','{,}'))}.`+
         (versuche>=2&&!$('tipp').classList.contains('auf')?'<br>Schau dir den Tipp an!':'');
     }
+  }
+
+  function jubel(q){
+    const x=q[0], y=Math.max(YMIN,Math.min(YMAX,q[1])); konfetti(x,y);
+    const t0=performance.now();
+    const f=now=>{ const t=now-t0, h=Math.max(0,Math.sin(Math.PI*((t%420)/420)))*0.7*(t<1260?1:0);
+      fuchsSetzen(x,y+h,0,t,'sprung'); if(t<1300&&!laeuft) requestAnimationFrame(f); else if(!laeuft) fuchsSetzen(x,y,0,0,'steh'); };
+    requestAnimationFrame(f);
+  }
+  function stolpern(q){
+    const x=q[0], y0=Math.max(YMIN-0.6,Math.min(YMAX+0.9,q[1]));
+    const t0=performance.now();
+    const f=now=>{ const t=now-t0, p=Math.min(1,t/900);
+      fuchsSetzen(x+0.4*p,y0-(p*p*6)+Math.sin(p*Math.PI)*0.8,p*200,t,'sprung'); if(p<1&&!laeuft) requestAnimationFrame(f); };
+    requestAnimationFrame(f);
   }
 
   $('btnLos').onclick=los;
