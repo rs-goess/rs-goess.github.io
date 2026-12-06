@@ -229,6 +229,14 @@
   .check label{display:flex;gap:8px;align-items:flex-start;background:#fff;border-radius:10px;padding:8px 10px;border:1.5px solid #e1e6ea;min-height:44px}
   .check input{width:22px;height:22px;flex:none;margin-top:1px}
   .check .pp{margin-left:auto;font-weight:bold;color:var(--text2);white-space:nowrap}
+  .hilfe{margin:4px 0 8px}
+  .hilfe .birne{border:2px solid #F0A04B;background:#FFF4E6;color:#8A3D07;border-radius:999px;padding:7px 14px;font-weight:bold;font-size:15px;min-height:42px}
+  .hilfe .birne:disabled{opacity:.6;cursor:default}
+  .hilfe .bi{font-size:17px}
+  ol.hilfeliste{margin:8px 0 0;padding-left:22px} ol.hilfeliste li{background:#FFF8EE;border-left:4px solid #F0A04B;border-radius:8px;padding:6px 10px;margin:5px 0;animation:rein .25s ease}
+  .runden{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 8px}
+  .runden a{border:2px solid #d5dde3;border-radius:999px;padding:7px 14px;text-decoration:none;color:var(--dunkel);font-weight:bold;font-size:15px}
+  .runden a.an{background:var(--petrol2);border-color:var(--petrol2);color:#fff}
   .szenebild{width:100%}
   .katex{font-size:1.05em}
 </style>
@@ -299,7 +307,7 @@ function szene(art, pol, richtung) {
 
 var GEN_TAB = vtab([ 'Nr.', 'Windungen', 'Eisenkern', 'Umdr. pro s', 'Spannung' ], [ [ '1', '400', 'nein', '2', '0,1 V' ], [ '2', '400', 'ja', '2', '0,3 V' ], [ '3', '1600', 'ja', '2', '1,2 V' ], [ '4', '1600', 'ja', '4', '2,4 V' ] ]);
 
-var KARTEN = [
+var KARTEN1 = [
   { typ: 'start' },
 
   /* =============== Teil A: Stromkreise =============== */
@@ -315,6 +323,11 @@ var KARTEN = [
       { lab: '$U_1$', einh: 'V', soll: 1.5, tol: 0.02,
         fehler: [ { w: 4.5, t: 'In Reihe teilt sich die Spannung auf. Am Lämpchen 1 liegt nur U₁ = R₁ · I.' },
                   { w: 3.0, rel: 0.01, t: '3,0 V liegen am <b>zweiten</b> Lämpchen (40 Ω). Für U₁ nimm R₁ = 20 Ω.' } ] } ],
+    hilfe: [ { k: 'Reihe erkennen', t: 'Durch beide Lämpchen fließt <b>derselbe Strom</b>. Zuerst brauchst du den Gesamtwiderstand.' },
+             { k: 'Gesamtwiderstand', t: 'In Reihe: $R_{\\mathrm{ges}} = R_1 + R_2$.' },
+             { k: 'Stromstärke', t: '$I = \\dfrac{U_{\\mathrm{ges}}}{R_{\\mathrm{ges}}}$.' },
+             { k: 'Teilspannung', t: '$U_1 = R_1 \\cdot I$ – nur mit dem Widerstand des ersten Lämpchens. Probe: $U_1 + U_2 = 4{,}5\\,\\mathrm{V}$.' },
+             { k: 'Sinnvolle Ziffern', t: '4,5 V hat 2 Ziffern → 0,075 A (Nullen vorne zählen nicht).' } ],
     loesung: heft([ '$R_1 = 20\\,\\Omega$', '$R_2 = 40\\,\\Omega$', '$U_{\\mathrm{ges}} = 4{,}5\\,\\mathrm{V}$' ], '$R_{\\mathrm{ges}};\\ I;\\ U_1$',
       [ '$R_{\\mathrm{ges}} = R_1 + R_2$', '$R_{\\mathrm{ges}} = 20\\,\\Omega + 40\\,\\Omega = ' + '60\\,\\Omega$',
         '$I = \\dfrac{U_{\\mathrm{ges}}}{R_{\\mathrm{ges}}} = \\dfrac{4{,}5\\,\\mathrm{V}}{60\\,\\Omega}$', erg('$I = 0{,}075\\,\\mathrm{A}$'),
@@ -330,6 +343,9 @@ var KARTEN = [
         fehler: [ { w: 15, rel: 0.01, t: '3,0 V : 0,20 A = 15 Ω ist der Widerstand des <b>Motors</b>. Für R₂ brauchst du die Spannung U₂ am Vorwiderstand.' },
                   { w: 22.5, rel: 0.01, t: '4,5 V : 0,20 A = 22,5 Ω ist der <b>Gesamt</b>widerstand. Für R₂ nimm U₂.' },
                   { w: 0.133, rel: 0.03, t: 'Umgekehrt geteilt: R = U : I.' } ] } ],
+    hilfe: [ { k: 'Was bleibt übrig?', t: 'Der Motor braucht 3,0 V. Den Rest der 4,5 V bekommt der Vorwiderstand: $U_2 = U_{\\mathrm{ges}} - U_1$.' },
+             { k: 'Gleicher Strom', t: 'In Reihe fließt durch den Vorwiderstand derselbe Strom: 0,20 A.' },
+             { k: 'Widerstand', t: '$R_2 = \\dfrac{U_2}{I}$ – nur mit der Spannung <b>am Vorwiderstand</b>.' } ],
     loesung: heft([ '$U_1 = 3{,}0\\,\\mathrm{V}$', '$I = 0{,}20\\,\\mathrm{A}$', '$U_{\\mathrm{ges}} = 4{,}5\\,\\mathrm{V}$' ], '$U_2;\\ R_2$',
       [ '$U_{\\mathrm{ges}} = U_1 + U_2 \\quad | -U_1$', '$U_2 = U_{\\mathrm{ges}} - U_1 = 4{,}5\\,\\mathrm{V} - 3{,}0\\,\\mathrm{V} = 1{,}5\\,\\mathrm{V}$',
         '$R_2 = \\dfrac{U_2}{I} = \\dfrac{1{,}5\\,\\mathrm{V}}{0{,}20\\,\\mathrm{A}}$', erg('$R_2 = 7{,}5\\,\\Omega$') ]),
@@ -348,6 +364,10 @@ var KARTEN = [
       { lab: '$R_{\\mathrm{ges}}$', einh: 'Ω', soll: 15, tol: 0.35,
         fehler: [ { w: 69, rel: 0.01, t: 'Addieren gilt nur in Reihe. Parallel wird der Gesamtwiderstand <b>kleiner</b> als der kleinste Einzelwiderstand.' },
                   { w: 15.33, rel: 0.004, t: 'Richtig gerechnet – aber runde auf sinnvolle Ziffern: 46 Ω und 23 Ω haben 2 Ziffern → 15 Ω.' } ] } ],
+    hilfe: [ { k: 'Parallel erkennen', t: 'Beide Geräte hängen direkt an der Steckdose: An jedem liegen die vollen 230 V.' },
+             { k: 'Einzelströme', t: '$I_1 = \\dfrac{U}{R_1}$ und $I_2 = \\dfrac{U}{R_2}$.' },
+             { k: 'Gesamtstrom', t: 'Parallel addieren sich die Ströme: $I_{\\mathrm{ges}} = I_1 + I_2$.' },
+             { k: 'Gesamtwiderstand', t: '$R_{\\mathrm{ges}} = \\dfrac{U}{I_{\\mathrm{ges}}}$ – er muss kleiner sein als 23 Ω.' } ],
     loesung: heft([ '$U = 230\\,\\mathrm{V}$', '$R_1 = 46\\,\\Omega$', '$R_2 = 23\\,\\Omega$' ], '$I_1;\\ I_2;$<br>$I_{\\mathrm{ges}};\\ R_{\\mathrm{ges}}$',
       [ '$I_1 = \\dfrac{U}{R_1} = \\dfrac{230\\,\\mathrm{V}}{46\\,\\Omega} = 5{,}0\\,\\mathrm{A}$', '$I_2 = \\dfrac{U}{R_2} = \\dfrac{230\\,\\mathrm{V}}{23\\,\\Omega} = 10\\,\\mathrm{A}$',
         '$I_{\\mathrm{ges}} = I_1 + I_2 = 5{,}0\\,\\mathrm{A} + 10\\,\\mathrm{A} = ' + '15\\,\\mathrm{A}$',
@@ -369,6 +389,8 @@ var KARTEN = [
   { teil: 'A', tag: 'rechnen', typ: 'zahl', frage: 'Am Fahrrad-Rücklicht liegt die Spannung $U = 6{,}0\\,\\mathrm{V}$. Es fließt $I = 0{,}40\\,\\mathrm{A}$.<br><b>Berechne</b> den Widerstand des Rücklichts.',
     felder: [ { lab: '$R$', einh: 'Ω', soll: 15, tol: 0.05,
         fehler: [ { w: 2.4, rel: 0.01, t: 'Das ist U · I. Der Widerstand ist R = U : I.' }, { w: 0.0667, rel: 0.05, t: 'Umgekehrt geteilt: R = U : I, also Spannung durch Stromstärke.' } ] } ],
+    hilfe: [ { k: 'Formel', t: '$R = \\dfrac{U}{I}$ – Spannung durch Stromstärke.' },
+             { k: 'Einsetzen', t: 'Mit Einheiten: $\\dfrac{6{,}0\\,\\mathrm{V}}{0{,}40\\,\\mathrm{A}}$. V durch A ergibt Ω.' } ],
     loesung: heft([ '$U = 6{,}0\\,\\mathrm{V}$', '$I = 0{,}40\\,\\mathrm{A}$' ], '$R$',
       [ '$R = \\dfrac{U}{I} = \\dfrac{6{,}0\\,\\mathrm{V}}{0{,}40\\,\\mathrm{A}}$', erg('$R = 15\\,\\Omega$') ]),
     warum: '$R = \\dfrac{U}{I}$ steht so in der Formelsammlung – Punkte gibt es fürs richtige Einsetzen und das Ergebnis mit Einheit.' },
@@ -380,6 +402,9 @@ var KARTEN = [
       { lab: '$R_1$', einh: 'Ω', soll: 12, tol: 0.05,
         fehler: [ { w: 6, rel: 0.01, t: '12 V : 2,0 A = 6 Ω ist der <b>Gesamt</b>widerstand. Für einen Scheinwerfer nimm I₁.' },
                   { w: 24, rel: 0.01, t: 'Prüf nochmal: An jedem Scheinwerfer liegen die vollen 12 V, also R₁ = U : I₁ = 12 V : 1,0 A.' } ] } ],
+    hilfe: [ { k: 'Aufteilen', t: 'Parallel: $I_{\\mathrm{ges}} = I_1 + I_2$. Bei zwei gleichen Scheinwerfern bekommt jeder die Hälfte.' },
+             { k: 'Spannung', t: 'An jedem Scheinwerfer liegen die vollen 12 V.' },
+             { k: 'Widerstand', t: '$R_1 = \\dfrac{U}{I_1}$ – mit dem Strom durch <b>einen</b> Scheinwerfer.' } ],
     loesung: heft([ '$U = 12\\,\\mathrm{V}$', '$I_{\\mathrm{ges}} = 2{,}0\\,\\mathrm{A}$', '$I_1 = I_2$' ], '$I_1;\\ R_1$',
       [ '$I_{\\mathrm{ges}} = I_1 + I_2 = 2 \\cdot I_1 \\quad | :2$', '$I_1 = \\dfrac{I_{\\mathrm{ges}}}{2} = \\dfrac{2{,}0\\,\\mathrm{A}}{2} = 1{,}0\\,\\mathrm{A}$',
         '$R_1 = \\dfrac{U}{I_1} = \\dfrac{12\\,\\mathrm{V}}{1{,}0\\,\\mathrm{A}}$', erg('$R_1 = 12\\,\\Omega$') ]),
@@ -537,6 +562,209 @@ var KARTEN = [
 ];
 
 
+
+/* ===================== RUNDE 2: neue Zusammenhänge, neue Zahlen ===================== */
+var EM_TAB = vtab([ 'Nr.', 'Windungen', 'Strom', 'Eisenkern', 'Klammern' ],
+  [ [ '1', '400', '0,5 A', 'ja', '24' ], [ '2', '200', '0,5 A', 'nein', '2' ], [ '3', '400', '1,0 A', 'ja', '48' ], [ '4', '200', '0,5 A', 'ja', '12' ] ]);
+
+var KARTEN2 = [
+  { typ: 'start' },
+
+  /* ---------- Teil A: Stromkreise ---------- */
+  { teil: 'A', tag: 'rechnen', typ: 'zahl', frage: 'Eine Autositzheizung hat zwei Heizdrähte <b>in Reihe</b>: $R_1 = 2{,}0\\,\\Omega$ und $R_2 = 4{,}0\\,\\Omega$. Die Autobatterie liefert $U_{\\mathrm{ges}} = 12\\,\\mathrm{V}$.<br><b>Berechne</b> den Gesamtwiderstand, die Stromstärke und die Spannung $U_2$ am zweiten Heizdraht.',
+    felder: [
+      { lab: '$R_{\\mathrm{ges}}$', einh: 'Ω', soll: 6, tol: 0.05,
+        fehler: [ { w: 1.33, rel: 0.02, t: 'Das ist die Formel der Parallelschaltung. In Reihe werden die Widerstände addiert.' } ] },
+      { lab: '$I$', einh: 'A', soll: 2, tol: 0.02,
+        fehler: [ { w: 6, t: 'Du hast 12 V : 2,0 Ω gerechnet. Der Strom fließt durch <b>beide</b> Drähte – nimm R<sub>ges</sub>.' }, { w: 3, t: '12 V : 4,0 Ω – nimm den <b>Gesamt</b>widerstand.' }, { w: 0.5, rel: 0.01, t: 'Umgekehrt geteilt: I = U : R.' } ] },
+      { lab: '$U_2$', einh: 'V', soll: 8, tol: 0.05,
+        fehler: [ { w: 12, t: 'In Reihe teilt sich die Spannung auf. U₂ = R₂ · I.' }, { w: 4, t: '4,0 V liegen am <b>ersten</b> Draht (2,0 Ω). Für U₂ nimm R₂ = 4,0 Ω.' } ] } ],
+    hilfe: [ { k: 'Reihe erkennen', t: 'Durch beide Drähte fließt <b>derselbe Strom</b>. Deshalb brauchst du zuerst den Gesamtwiderstand.' },
+             { k: 'Gesamtwiderstand', t: 'In Reihe: $R_{\\mathrm{ges}} = R_1 + R_2$.' },
+             { k: 'Stromstärke', t: '$I = \\dfrac{U_{\\mathrm{ges}}}{R_{\\mathrm{ges}}}$ – Spannung durch Widerstand.' },
+             { k: 'Teilspannung', t: 'Für den zweiten Draht nur seine Werte: $U_2 = R_2 \\cdot I$. Probe: $U_1 + U_2$ muss 12 V ergeben.' } ],
+    loesung: heft([ '$R_1 = 2{,}0\\,\\Omega$', '$R_2 = 4{,}0\\,\\Omega$', '$U_{\\mathrm{ges}} = 12\\,\\mathrm{V}$' ], '$R_{\\mathrm{ges}};\\ I;$<br>$U_2$',
+      [ '$R_{\\mathrm{ges}} = R_1 + R_2 = 2{,}0\\,\\Omega + 4{,}0\\,\\Omega = 6{,}0\\,\\Omega$',
+        '$I = \\dfrac{U_{\\mathrm{ges}}}{R_{\\mathrm{ges}}} = \\dfrac{12\\,\\mathrm{V}}{6{,}0\\,\\Omega}$', erg('$I = 2{,}0\\,\\mathrm{A}$'),
+        '$U_2 = R_2 \\cdot I = 4{,}0\\,\\Omega \\cdot 2{,}0\\,\\mathrm{A}$', erg('$U_2 = 8{,}0\\,\\mathrm{V}$') ]),
+    warum: 'Probe: $U_1 = 2{,}0\\,\\Omega \\cdot 2{,}0\\,\\mathrm{A} = 4{,}0\\,\\mathrm{V}$ und $4{,}0\\,\\mathrm{V} + 8{,}0\\,\\mathrm{V} = 12\\,\\mathrm{V}$. Am größeren Widerstand liegt die größere Spannung.' },
+
+  { teil: 'A', tag: 'rechnen', typ: 'zahl', frage: 'Ein kleiner Ventilator braucht $U_1 = 6{,}0\\,\\mathrm{V}$, dabei fließt $I = 0{,}30\\,\\mathrm{A}$. Er soll an einem 9-V-Block laufen. Dazu kommt ein Vorwiderstand $R_2$ <b>in Reihe</b>.<br><b>Berechne</b> die Spannung $U_2$ am Vorwiderstand und den Vorwiderstand $R_2$.',
+    felder: [
+      { lab: '$U_2$', einh: 'V', soll: 3, tol: 0.02, fehler: [ { w: 9, t: 'Die 9,0 V teilen sich auf: U₂ = U<sub>ges</sub> − U₁.' } ] },
+      { lab: '$R_2$', einh: 'Ω', soll: 10, tol: 0.05,
+        fehler: [ { w: 20, rel: 0.01, t: '6,0 V : 0,30 A = 20 Ω ist der Widerstand des <b>Ventilators</b>. Für R₂ nimm U₂.' },
+                  { w: 30, rel: 0.01, t: '9,0 V : 0,30 A = 30 Ω ist der <b>Gesamt</b>widerstand. Für R₂ nimm U₂.' } ] } ],
+    hilfe: [ { k: 'Was bleibt übrig?', t: 'Der Ventilator braucht 6,0 V. Die restliche Spannung „schluckt“ der Vorwiderstand: $U_2 = U_{\\mathrm{ges}} - U_1$.' },
+             { k: 'Gleicher Strom', t: 'In Reihe fließt durch den Vorwiderstand derselbe Strom wie durch den Ventilator: 0,30 A.' },
+             { k: 'Widerstand', t: '$R_2 = \\dfrac{U_2}{I}$ – nur mit der Spannung <b>am Vorwiderstand</b>.' } ],
+    loesung: heft([ '$U_1 = 6{,}0\\,\\mathrm{V}$', '$I = 0{,}30\\,\\mathrm{A}$', '$U_{\\mathrm{ges}} = 9{,}0\\,\\mathrm{V}$' ], '$U_2;\\ R_2$',
+      [ '$U_2 = U_{\\mathrm{ges}} - U_1 = 9{,}0\\,\\mathrm{V} - 6{,}0\\,\\mathrm{V} = 3{,}0\\,\\mathrm{V}$',
+        '$R_2 = \\dfrac{U_2}{I} = \\dfrac{3{,}0\\,\\mathrm{V}}{0{,}30\\,\\mathrm{A}}$', erg('$R_2 = 10\\,\\Omega$') ]),
+    warum: 'Vorwiderstand: erst die übrige Spannung, dann $R = \\dfrac{U}{I}$ mit genau dieser Spannung.' },
+
+  { teil: 'A', tag: 'rechnen', typ: 'zahl', frage: 'Im Wohnzimmer hängen ein Heizlüfter ($R_1 = 115\\,\\Omega$) und eine Stehlampe ($R_2 = 230\\,\\Omega$) <b>parallel</b> an $U = 230\\,\\mathrm{V}$.<br><b>Berechne</b> $I_1$, $I_2$, die Gesamtstromstärke und den Gesamtwiderstand.',
+    felder: [
+      { lab: '$I_1$', einh: 'A', soll: 2, tol: 0.02, fehler: [ { w: 0.5, rel: 0.01, t: 'Umgekehrt geteilt: I = U : R.' }, { w: 0.667, rel: 0.02, t: 'Parallel liegt am Heizlüfter die <b>volle</b> Spannung 230 V.' } ] },
+      { lab: '$I_2$', einh: 'A', soll: 1, tol: 0.02 },
+      { lab: '$I_{\\mathrm{ges}}$', einh: 'A', soll: 3, tol: 0.02, fehler: [ { w: 0.667, rel: 0.02, t: '230 V : 345 Ω wäre eine Reihenschaltung. Parallel addieren sich die Ströme.' } ] },
+      { lab: '$R_{\\mathrm{ges}}$', einh: 'Ω', soll: 77, tol: 0.5,
+        fehler: [ { w: 345, t: 'Addieren gilt nur in Reihe. Parallel ist R<sub>ges</sub> kleiner als der kleinste Einzelwiderstand.' }, { w: 76.67, rel: 0.002, t: 'Richtig gerechnet – runde auf sinnvolle Ziffern: 77 Ω.' } ] } ],
+    hilfe: [ { k: 'Parallel erkennen', t: 'Jedes Gerät hängt direkt an der Steckdose: An <b>jedem</b> liegen die vollen 230 V.' },
+             { k: 'Einzelströme', t: '$I_1 = \\dfrac{U}{R_1}$ und $I_2 = \\dfrac{U}{R_2}$.' },
+             { k: 'Gesamtstrom', t: 'Parallel addieren sich die Ströme: $I_{\\mathrm{ges}} = I_1 + I_2$.' },
+             { k: 'Gesamtwiderstand', t: 'Am einfachsten mit dem Gesamtstrom: $R_{\\mathrm{ges}} = \\dfrac{U}{I_{\\mathrm{ges}}}$. Er muss kleiner als 115 Ω sein.' } ],
+    loesung: heft([ '$U = 230\\,\\mathrm{V}$', '$R_1 = 115\\,\\Omega$', '$R_2 = 230\\,\\Omega$' ], '$I_1;\\ I_2;$<br>$I_{\\mathrm{ges}};\\ R_{\\mathrm{ges}}$',
+      [ '$I_1 = \\dfrac{U}{R_1} = \\dfrac{230\\,\\mathrm{V}}{115\\,\\Omega} = 2{,}0\\,\\mathrm{A}$', '$I_2 = \\dfrac{U}{R_2} = \\dfrac{230\\,\\mathrm{V}}{230\\,\\Omega} = 1{,}0\\,\\mathrm{A}$',
+        '$I_{\\mathrm{ges}} = I_1 + I_2 = 3{,}0\\,\\mathrm{A}$', '$R_{\\mathrm{ges}} = \\dfrac{U}{I_{\\mathrm{ges}}} = \\dfrac{230\\,\\mathrm{V}}{3{,}0\\,\\mathrm{A}}$', erg('$R_{\\mathrm{ges}} \\approx 77\\,\\Omega$') ]),
+    warum: 'Parallel: gleiche Spannung, die Ströme addieren sich, der Gesamtwiderstand wird kleiner als jeder Einzelwiderstand.' },
+
+  { teil: 'A', tag: 'rechnen', typ: 'zahl', frage: 'Eine Herdplatte hat den Widerstand $R = 46\\,\\Omega$ und hängt an $U = 230\\,\\mathrm{V}$.<br><b>Berechne</b> die Stromstärke.',
+    felder: [ { lab: '$I$', einh: 'A', soll: 5, tol: 0.02, fehler: [ { w: 0.2, rel: 0.01, t: 'Umgekehrt geteilt: I = U : R, also 230 V durch 46 Ω.' }, { w: 10580, rel: 0.01, t: 'Mal genommen statt geteilt: I = U : R.' } ] } ],
+    hilfe: [ { k: 'Formel', t: '$R = \\dfrac{U}{I}$ steht in der Formelsammlung. Gesucht ist $I$.' },
+             { k: 'Umstellen', t: 'Mal $I$, dann durch $R$: $I = \\dfrac{U}{R}$.' } ],
+    loesung: heft([ '$R = 46\\,\\Omega$', '$U = 230\\,\\mathrm{V}$' ], '$I$',
+      [ '$R = \\dfrac{U}{I} \\quad | \\cdot I \\quad | :R$', '$I = \\dfrac{U}{R} = \\dfrac{230\\,\\mathrm{V}}{46\\,\\Omega}$', erg('$I = 5{,}0\\,\\mathrm{A}$') ]),
+    warum: 'Punkte gibt es fürs Umstellen, Einsetzen mit Einheiten und das Ergebnis mit Einheit und sinnvollen Ziffern.' },
+
+  { teil: 'A', tag: 'rechnen', typ: 'zahl', frage: 'An einem 6,0-V-Netzteil hängen drei <b>gleiche</b> Lämpchen <b>parallel</b> (Lichterleiste im Puppenhaus). Zusammen fließen $I_{\\mathrm{ges}} = 1{,}5\\,\\mathrm{A}$.<br><b>Berechne</b> die Stromstärke durch ein Lämpchen und seinen Widerstand.',
+    felder: [
+      { lab: '$I_1$', einh: 'A', soll: 0.5, tol: 0.01, fehler: [ { w: 0.75, rel: 0.01, t: 'Es sind <b>drei</b> Lämpchen – der Strom teilt sich durch 3.' }, { w: 1.5, t: 'Das ist der Gesamtstrom.' } ] },
+      { lab: '$R_1$', einh: 'Ω', soll: 12, tol: 0.05, fehler: [ { w: 4, rel: 0.01, t: '6,0 V : 1,5 A = 4,0 Ω ist der <b>Gesamt</b>widerstand.' } ] } ],
+    hilfe: [ { k: 'Aufteilen', t: 'Parallel: $I_{\\mathrm{ges}} = I_1 + I_2 + I_3$. Bei gleichen Lämpchen bekommt jedes ein Drittel.' },
+             { k: 'Spannung', t: 'An jedem Lämpchen liegen die vollen 6,0 V.' },
+             { k: 'Widerstand', t: '$R_1 = \\dfrac{U}{I_1}$.' } ],
+    loesung: heft([ '$U = 6{,}0\\,\\mathrm{V}$', '$I_{\\mathrm{ges}} = 1{,}5\\,\\mathrm{A}$', '$I_1 = I_2 = I_3$' ], '$I_1;\\ R_1$',
+      [ '$I_1 = \\dfrac{I_{\\mathrm{ges}}}{3} = \\dfrac{1{,}5\\,\\mathrm{A}}{3} = 0{,}50\\,\\mathrm{A}$', '$R_1 = \\dfrac{U}{I_1} = \\dfrac{6{,}0\\,\\mathrm{V}}{0{,}50\\,\\mathrm{A}}$', erg('$R_1 = 12\\,\\Omega$') ]),
+    warum: 'Parallel: jedes Lämpchen hat die volle Spannung, der Gesamtstrom teilt sich auf.' },
+
+  { teil: 'A', tag: 'kreis', typ: 'fehler', frage: 'Zwei Erklärungen sind vertauscht. Tippe auf die falschen Stellen und verbessere sie.',
+    text: 'Der [[Spannung|Widerstand|Strom|Energie]] gibt an, wie stark die Elektronen im Stromkreis angetrieben werden. Die [[Widerstand|Spannung|Leistung|Masse]] gibt an, wie stark ein Bauteil den Stromfluss hemmt. Die Stromstärke gibt an, wie viele Elektronen pro Sekunde fließen.',
+    warum: 'Richtig: Die <b>Spannung</b> treibt die Elektronen an, der <b>Widerstand</b> hemmt den Stromfluss, die <b>Stromstärke</b> zählt die Elektronen pro Sekunde.' },
+
+  { teil: 'A', tag: 'kreis', typ: 'tabelle', frage: '<b>Ordne zu</b>: Reihenschaltung oder Parallelschaltung?',
+    spalten: [ { opt: [ 'Reihe', 'Parallel' ] } ],
+    zeilen: [ { t: 'An allen Geräten liegt dieselbe Spannung.', a: [ 1 ] }, { t: 'Durch alle Geräte fließt derselbe Strom.', a: [ 0 ] },
+              { t: 'Fällt ein Gerät aus, laufen die anderen weiter.', a: [ 1 ] }, { t: 'Der Gesamtwiderstand ist größer als jeder Einzelwiderstand.', a: [ 0 ] },
+              { t: 'Der Gesamtwiderstand ist kleiner als der kleinste Einzelwiderstand.', a: [ 1 ] }, { t: 'Die Teilspannungen ergeben zusammen die Gesamtspannung.', a: [ 0 ] } ],
+    warum: '<b>Reihe:</b> ein Weg, gleicher Strom, Spannung teilt sich auf, Widerstände addieren sich.<br><b>Parallel:</b> mehrere Wege, gleiche Spannung, Ströme addieren sich, Gesamtwiderstand sinkt.' },
+
+  { teil: 'A', tag: 'kreis', typ: 'fehler', frage: 'Lena erklärt die Steckdosen im Haus. Es stecken <b>zwei</b> Fehler darin.',
+    text: 'Alle Geräte im Haus sind in [[Reihe|Parallelschaltung|Gruppen|Serie]] geschaltet. Deshalb liegt an jedem Gerät die volle Spannung von 230 V. Je mehr Geräte eingeschaltet sind, desto [[kleiner|größer|langsamer|wärmer]] wird der Gesamtstrom in der Leitung.',
+    warum: 'Im Haus ist alles <b>parallel</b>. Jedes neue Gerät öffnet einen weiteren Weg – der Gesamtstrom wird <b>größer</b>. Deshalb gibt es Sicherungen.' },
+
+  /* --- Versuche auswerten: Elektromagnet --- */
+  { teil: 'A', tag: 'versuch', typ: 'einzel', frage: 'Lena untersucht, wie stark ein Elektromagnet ist. Sie zählt, wie viele Büroklammern er hält:' + EM_TAB + '<b>Gib</b> die zwei Versuche <b>an</b>, die den Einfluss der <b>Stromstärke</b> zeigen.',
+    a: [ { t: 'Versuch 1 und Versuch 3', ok: true },
+         { t: 'Versuch 2 und Versuch 3', fb: 'Hier sind Windungen, Stromstärke <b>und</b> Eisenkern verschieden.' },
+         { t: 'Versuch 1 und Versuch 4', fb: 'Hier ändert sich die Windungszahl, die Stromstärke bleibt 0,5 A.' },
+         { t: 'Versuch 2 und Versuch 4', fb: 'Hier ändert sich nur der Eisenkern.' } ],
+    warum: 'Bei Versuch 1 und 3 ist <b>nur die Stromstärke</b> anders (0,5 A → 1,0 A). Windungen (400) und Eisenkern (ja) bleiben gleich.' },
+  { teil: 'A', tag: 'versuch', typ: 'einzel', frage: 'Dieselben Messwerte:' + EM_TAB + '<b>Wähle</b> den Je-desto-Satz, den Versuch 1 und Versuch 3 belegen.',
+    a: [ { t: 'Je größer die Stromstärke, desto stärker der Elektromagnet.', ok: true },
+         { t: 'Je mehr Windungen, desto stärker der Elektromagnet.', fb: 'Die Windungszahl ist bei 1 und 3 gleich (400).' },
+         { t: 'Je stärker der Elektromagnet, desto größer die Stromstärke.', fb: 'Umgedreht: Vorne steht die Größe, die man verändert hat (Stromstärke).' },
+         { t: 'Mit Eisenkern hält er mehr Klammern.', fb: 'Stimmt zwar – aber das zeigen Versuch 2 und 4, nicht 1 und 3.' } ],
+    warum: 'Je-desto-Satz: vorne die veränderte Größe, hinten die Wirkung. Doppelte Stromstärke → doppelt so viele Klammern.' },
+  { teil: 'A', tag: 'versuch', typ: 'einzel', frage: 'Dieselben Messwerte:' + EM_TAB + 'Tom vergleicht Versuch 2 (2 Klammern) mit Versuch 1 (24 Klammern) und sagt: „Doppelte Windungszahl macht den Magneten zwölfmal so stark.“<br><b>Wähle</b> die beste Begründung, warum das nicht stimmt.',
+    a: [ { t: 'Zwischen Versuch 2 und 1 wurden zwei Dinge geändert: Windungszahl und Eisenkern.', ok: true },
+         { t: 'Tom hat sich verzählt: 24 ist nur zehnmal so viel wie 2.', fb: 'Rechnerisch stimmt das Zwölffache. Das Problem ist der Vergleich.' },
+         { t: 'Die Windungszahl hat keinen Einfluss.', fb: 'Doch – das zeigen Versuch 4 und 1: 200 → 400 Windungen, 12 → 24 Klammern.' },
+         { t: 'Die Stromstärke war verschieden.', fb: 'Beide Male 0,5 A.' } ],
+    warum: 'Nur <b>eine</b> Größe verändern! Für die Windungszahl allein vergleicht man <b>Versuch 4 und 1</b>: doppelt so viele Windungen → doppelt so viele Klammern.' },
+
+  { teil: 'A', tag: 'text', typ: 'frei', frage: 'Bei einer alten Weihnachtsbeleuchtung sind 3 gleiche Lampen <b>parallel</b> an 230 V angeschlossen. Eine Lampe geht kaputt – die anderen leuchten genauso hell weiter.<br><b>Erkläre</b> beide Beobachtungen.',
+    muster: 'Die Lampen sind parallel geschaltet. Jede Lampe liegt in einem eigenen Stromkreis an der vollen Spannung von 230 V. Fällt eine Lampe aus, ist nur ihr Zweig unterbrochen – durch die anderen fließt weiter Strom. Weil an ihnen weiterhin 230 V liegen, leuchten sie genauso hell.',
+    punkte: [ [ 'Parallelschaltung: jede Lampe hat einen eigenen Zweig.', 1 ], [ 'Nur der Zweig der kaputten Lampe ist unterbrochen.', 0.5 ], [ 'Die anderen haben weiter die volle Spannung (230 V).', 1 ], [ '→ gleich hell.', 0.5 ] ] },
+
+  /* ---------- Teil B: Induktion ---------- */
+  { teil: 'B', tag: 'ind', typ: 'tabelle', frage: 'Eine Leiterschleife hängt zwischen den Polen eines Hufeisenmagneten. Sie ist über einen Schalter mit einem Messgerät verbunden.<br><b>Entscheide</b> für jede Situation, was auftritt.',
+    spalten: [ { opt: [ 'Spannung und Strom', 'nur Spannung', 'keines' ] } ],
+    zeilen: [ { t: 'Schalter zu, die Schleife schwingt in das Magnetfeld hinein.', a: [ 0 ] },
+              { t: 'Schalter zu, die Schleife hängt ruhig im Magnetfeld.', a: [ 2 ] },
+              { t: 'Schalter offen, die Schleife schwingt aus dem Magnetfeld heraus.', a: [ 1 ] },
+              { t: 'Schalter zu, der Magnet wird weggezogen, die Schleife bleibt hängen.', a: [ 0 ] } ],
+    warum: 'Entscheidend ist, ob sich die <b>Magnetfeldstärke</b> in der Schleife ändert – egal, ob sich Schleife oder Magnet bewegt. Strom fließt nur, wenn der Kreis <b>geschlossen</b> ist.' },
+
+  { teil: 'B', tag: 'ind', typ: 'fehler', frage: 'In der Erklärung stecken <b>zwei</b> Fehler. Finde und verbessere sie.',
+    text: 'In einer Spule entsteht nur dann eine Induktionsspannung, wenn sich die [[Temperatur|Magnetfeldstärke|Länge|Farbe]] in ihr ändert. Ein Eisenkern in der Spule macht die Spannung [[kleiner|größer|langsamer|kälter]].',
+    warum: 'Ursache jeder Induktion: Die <b>Magnetfeldstärke</b> in der Spule ändert sich. Ein Eisenkern verstärkt das Magnetfeld – die Spannung wird <b>größer</b>.' },
+
+  { teil: 'B', tag: 'ind', typ: 'mehr', frage: 'Neben einer Spule mit Messgerät steht ein Elektromagnet. <b>Kreuze</b> alle Fälle <b>an</b>, in denen in der Spule eine Spannung entsteht.',
+    a: [ { t: 'Der Elektromagnet wird eingeschaltet.', ok: true }, { t: 'Der Elektromagnet wird ausgeschaltet.', ok: true },
+         { t: 'Im Elektromagneten fließt Wechselstrom.', ok: true },
+         { t: 'Im Elektromagneten fließt seit Minuten derselbe Gleichstrom.', fb: 'Gleichbleibender Strom → gleichbleibendes Magnetfeld → keine Induktion.' },
+         { t: 'Der Elektromagnet ist aus und bleibt aus.', fb: 'Kein Magnetfeld, keine Änderung.' } ],
+    warum: 'Ein- und Ausschalten und Wechselstrom <b>ändern</b> die Magnetfeldstärke – nur dann entsteht Spannung.' },
+
+  { teil: 'B', tag: 'ind', typ: 'luecke', frage: 'Elektromagnetismus oder Induktion? Ergänze mit dem Wortspeicher.',
+    saetze: [ 'Fließt Strom durch eine Spule, wird sie zu einem [Elektromagneten].', 'Bewegt man einen Magneten in einer Spule, entsteht eine [Induktionsspannung].', 'Ist der Stromkreis geschlossen, fließt ein [Induktionsstrom].' ],
+    extra: [ 'Dauermagneten', 'Gleichspannung', 'Kurzschluss' ],
+    warum: '<b>Elektromagnetismus:</b> Strom → Magnetfeld. <b>Induktion:</b> sich änderndes Magnetfeld → Spannung (und bei geschlossenem Kreis Strom).' },
+
+  { teil: 'B', tag: 'text', typ: 'frei', frage: 'Tom sagt: „Ich lege einen sehr starken Magneten ruhig in eine Spule mit 10 000 Windungen. Dann zeigt das Messgerät eine riesige Spannung.“<br><b>Nimm Stellung</b> zu Toms Aussage.',
+    muster: 'Tom hat nicht recht. Eine Induktionsspannung entsteht nur, wenn sich die Magnetfeldstärke in der Spule ändert. Liegt der Magnet ruhig, bleibt die Magnetfeldstärke gleich – das Messgerät zeigt 0 V. Starker Magnet und viele Windungen machen die Spannung nur größer, wenn sich etwas ändert, z. B. beim Hineinschieben.',
+    punkte: [ [ 'Urteil: Tom hat nicht recht.', 0.5 ], [ 'Spannung nur bei Änderung der Magnetfeldstärke.', 1 ], [ 'Ruhender Magnet → keine Änderung → 0 V.', 0.5 ], [ 'Stärke/Windungen wirken nur bei Bewegung.', 0.5 ] ] },
+
+  /* ---------- Teil C: Lenz und Wirbelströme ---------- */
+  { teil: 'C', tag: 'lenz', typ: 'einzel', frage: 'Der ' + NP + ' eines Magneten wird schnell in eine Spule hineingeschoben. Die Spule ist über ein Lämpchen geschlossen.' + szene('spule', 'N', 'hin') +
+      '<b>Gib an</b>, welcher Pol am rechten Spulenende (zum Magneten) entsteht.',
+    a: [ { t: NP + ' – die Spule stößt den Magneten ab.', ok: true },
+         { t: SP + ' – die Spule zieht den Magneten an.', fb: 'Dann würde die Spule das Hineinschieben noch unterstützen. Lenz: Der Induktionsstrom wirkt der Ursache <b>entgegen</b>.' },
+         { t: 'Gar keiner.', fb: 'Im geschlossenen Kreis fließt ein Induktionsstrom – die Spule wird zum Elektromagneten.' } ],
+    warum: K([ 'Der Nordpol wird hineingeschoben.', 'Die Magnetfeldstärke in der Spule ändert sich.', 'Induktionsstrom → die Spule wird zum Elektromagneten.', 'Lenz: Sie wirkt dem Hineinschieben entgegen – Nordpol gegen Nordpol, Abstoßung.' ]) },
+
+  { teil: 'C', tag: 'lenz', typ: 'einzel', frage: 'Der ' + SP + ' eines Magneten wird schnell auf einen hängenden, geschlossenen Aluminiumring zugeschoben.' + szene('ring', 'S', 'hin') +
+      '<b>Gib an</b>, wie sich der Ring bewegt.',
+    a: [ { t: 'Er weicht vom Magneten weg.', ok: true },
+         { t: 'Er bewegt sich zum Magneten hin.', fb: 'Das passiert beim <b>Wegziehen</b>.' },
+         { t: 'Nichts – Aluminium ist nicht magnetisch.', fb: 'Im geschlossenen Ring fließt ein Induktionsstrom mit eigenem Magnetfeld.' } ],
+    warum: 'Regel von Lenz: <b>Der Induktionsstrom ist stets so gerichtet, dass er der Ursache seiner Entstehung entgegenwirkt.</b> Annähern → Abstoßung (zum Magneten hin entsteht ein Südpol).' },
+
+  { teil: 'C', tag: 'lenz', typ: 'ordnen', frage: 'Ein Induktionsherd erwärmt einen Topf. Bringe die Erklärung in die richtige Reihenfolge. Fang mit der <b>Ursache</b> an.',
+    items: [ 'In der Herdspule fließt Wechselstrom.', 'Die Magnetfeldstärke im Topfboden ändert sich ständig.', 'Es entsteht eine Induktionsspannung – im Topfboden fließen Wirbelströme.', 'Die Wirbelströme erwärmen den Topfboden.' ], w: 2 },
+
+  { teil: 'C', tag: 'text', typ: 'frei', frage: 'Im Getränkeautomaten rollt jede Münze an einem starken Magneten vorbei. Echte Münzen werden dabei abgebremst und fallen in die Kasse. Tom meint: „Mit einer Münze aus Kunststoff in Metallfarbe kann man den Automaten austricksen.“<br><b>Beurteile</b> Toms Idee.',
+    muster: 'Toms Idee funktioniert nicht. Kunststoff leitet keinen Strom. In der Kunststoffmünze entstehen deshalb keine Wirbelströme und keine eigenen Magnetfelder. Sie wird nicht abgebremst, rollt anders und landet in der Rückgabe.',
+    punkte: [ [ 'Urteil: funktioniert nicht.', 0.5 ], [ 'Kunststoff leitet nicht.', 0.5 ], [ '→ keine Wirbelströme, keine Magnetfelder', 0.5 ], [ '→ nicht abgebremst → Rückgabe.', 0.5 ] ] },
+
+  { teil: 'C', tag: 'lenz', typ: 'einzel', frage: 'Eine Wirbelstrombremse bremst einen Zug. <b>Wähle</b> die richtige Energieumwandlung.',
+    a: [ { t: 'Bewegungsenergie → innere Energie (die Schiene bzw. Platte wird warm).', ok: true },
+         { t: 'Innere Energie → Bewegungsenergie.', fb: 'Beim Bremsen wird Bewegungsenergie <b>abgegeben</b>.' },
+         { t: 'Die Energie verschwindet einfach.', fb: 'Energie geht nie verloren, sie wird umgewandelt.' },
+         { t: 'Bewegungsenergie → Lageenergie.', fb: 'Der Zug wird nicht angehoben.' } ],
+    warum: 'Die Wirbelströme erwärmen das Metall: <b>Bewegungsenergie → innere Energie</b>. Darum werden Wirbelstrombremsen heiß.' },
+
+  { teil: 'C', tag: 'lenz', typ: 'tabelle', frage: '<b>Entscheide</b>: Spielen hier Wirbelströme eine Rolle?',
+    spalten: [ { opt: [ 'ja', 'nein' ] } ],
+    zeilen: [ { t: 'Münzprüfer im Getränkeautomaten', a: [ 0 ] }, { t: 'Taschenlampe mit Batterie', a: [ 1 ] },
+              { t: 'Wirbelstrombremse im ICE', a: [ 0 ] }, { t: 'Kompassnadel zeigt nach Norden', a: [ 1 ] },
+              { t: 'Induktionsherd', a: [ 0 ] } ],
+    warum: 'Wirbelströme: <b>Leiter</b> + sich <b>ändernde Magnetfeldstärke</b>. Batterielampe und Kompass haben damit nichts zu tun.' },
+
+  /* ---------- Teil D: Generator (leicht) ---------- */
+  { teil: 'D', tag: 'gen', typ: 'tabelle', frage: 'Was passiert mit der <b>Spannung</b> und der <b>Frequenz</b>? Entscheide beides.',
+    spalten: [ { titel: 'Spannung', opt: [ 'größer', 'kleiner', 'gleich' ] }, { titel: 'Frequenz', opt: [ 'höher', 'niedriger', 'gleich' ] } ],
+    zeilen: [ { t: 'Die Kurbel-Taschenlampe wird schneller gekurbelt.', a: [ 0, 0 ] },
+              { t: 'Gleiche Drehzahl, aber die Spule bekommt einen Eisenkern.', a: [ 0, 2 ] },
+              { t: 'Gleiche Drehzahl, aber eine Spule mit weniger Windungen.', a: [ 1, 2 ] } ],
+    warum: 'Die <b>Frequenz</b> hängt nur von der Drehzahl ab. Die <b>Spannung</b> hängt von Drehzahl, Magnet, Windungszahl und Eisenkern ab.' },
+  { teil: 'D', tag: 'gen', typ: 'einzel', frage: 'Im Wasserkraftwerk treibt das fließende Wasser eine Turbine und damit den Generator an. <b>Wähle</b> die richtige Energieumwandlung im Generator.',
+    a: [ { t: 'Bewegungsenergie → elektrische Energie', ok: true }, { t: 'Elektrische Energie → Bewegungsenergie', fb: 'Das macht ein Motor.' },
+         { t: 'Innere Energie → Lageenergie', fb: 'Hat mit dem Generator nichts zu tun.' } ],
+    warum: 'Generator = Bewegungsenergie → elektrische Energie (Motor: umgekehrt).' },
+  { teil: 'D', tag: 'gen', typ: 'luecke', frage: 'Ergänze mit dem Wortspeicher.',
+    saetze: [ 'Im Generator dreht sich der [Rotor].', 'Die feststehenden Spulen bilden den [Stator].', 'Weil sich die Polung ständig ändert, entsteht [Wechselspannung].' ],
+    extra: [ 'Gleichspannung', 'Akku', 'Schalter' ],
+    warum: 'Rotor = dreht sich (rotieren), Stator = steht. Abwechselnd Nord- und Südpol → wechselnde Polung.' },
+
+  { typ: 'ende' }
+];
+
+var RUNDE = 1;
+try { var mR = location.search.match(/runde=(\d)/); if (mR && mR[1] === '2') RUNDE = 2; } catch (e) {}
+var KARTEN = RUNDE === 2 ? KARTEN2 : KARTEN1;
+
 /* ---------- Formeln: $…$ in allen Texten einmal beim Laden mit KaTeX setzen ---------- */
 function tex(x) { if (window.katex) { try { return katex.renderToString(x, { throwOnError: false, strict: 'ignore' }); } catch (e) {} } return x; }
 function fmt(s) { return s.replace(/\$([^$]+)\$/g, function (_, x) { return tex(x); }); }
@@ -553,6 +781,16 @@ function fmt(s) { return s.replace(/\$([^$]+)\$/g, function (_, x) { return tex(
 function zahlLesen(s) { s = (s || '').replace(/\s/g, '').replace(',', '.'); if (!/^-?\d*\.?\d+$/.test(s)) return null; return parseFloat(s); }
 function baueZahl(box, q) {
   box.appendChild(el('div', 'aufgabe', q.frage + '<span class="klein" style="display:block;margin-top:6px">Rechne im Heft mit geg./ges., Formel, Einsetzen mit Einheiten. Trag hier nur die Ergebnisse ein (sinnvoll gerundet, Komma oder Punkt).</span>'));
+  if (q.hilfe) {
+    var hb = el('div', 'hilfe'), hk = el('button', 'birne', '<span class="bi">💡</span> Hilfe – Schritt für Schritt'), hl = el('ol', 'hilfeliste'), hn = 0;
+    hk.type = 'button'; hb.appendChild(hk); hb.appendChild(hl); box.appendChild(hb);
+    hk.onclick = function () {
+      if (hn >= q.hilfe.length) return;
+      var h = q.hilfe[hn++]; hl.appendChild(el('li', '', '<b>' + h.k + ':</b> ' + h.t));
+      hk.innerHTML = hn < q.hilfe.length ? '<span class="bi">💡</span> Nächster Hinweis (' + hn + '/' + q.hilfe.length + ')' : '<span class="bi">💡</span> Alle Hinweise angezeigt';
+      if (hn >= q.hilfe.length) hk.disabled = true;
+    };
+  }
   var form = el('div', 'zfelder'); box.appendChild(form);
   var k = knoepfe(box), felder = [], erster = true;
   function aufbauen() {
@@ -628,7 +866,7 @@ function baueFrei(box, q) {
 /* =====================================================================
    TECHNIK
    ===================================================================== */
-var SPEICHER = 'p10-quiz-sa1-v1';
+var SPEICHER = 'p10-quiz-sa1-v1' + (RUNDE === 2 ? '-r2' : '');
 var STAND = {};   /* Kartenindex → true/false; wird beim Wiederholen einer Frage gelöscht (Übungsstand) */
 var ERST = {};    /* Kartenindex → true/false beim allerersten Versuch – zählt für die Bestenliste, bleibt fest */
 var ZEIT = {};    /* s = Start, e = Ende des Hauptteils (ms) */
@@ -944,8 +1182,9 @@ function zeige() {
 }
 function zeigeStart() {
   var schon = Object.keys(STAND).length, html =
-    '<h2 class="titel">Fit für die Schulaufgabe</h2>' +
-    '<p>Hier kommen <b>alle Aufgabentypen</b> der Schulaufgabe dran – mit anderen Beispielen. Wenn du hier sicher bist, kennst du jede Art von Aufgabe.</p>' +
+    '<h2 class="titel">Fit für die Schulaufgabe' + (RUNDE === 2 ? ' – Runde 2' : '') + '</h2>' +
+    '<div class="runden"><a class="' + (RUNDE === 1 ? 'an' : '') + '" href="?runde=1">Runde 1</a><a class="' + (RUNDE === 2 ? 'an' : '') + '" href="?runde=2">Runde 2 – neue Aufgaben</a></div>' +
+    '<p>Hier kommen <b>alle Aufgabentypen</b> der Schulaufgabe dran – mit anderen Beispielen. Wenn du hier sicher bist, kennst du jede Art von Aufgabe.' + (RUNDE === 2 ? ' <b>Runde 2</b> hat ganz neue Aufgaben und Zahlen – ideal für einen zweiten Durchgang.' : ' Danach gibt es eine <b>Runde 2</b> mit neuen Aufgaben.') + '</p>' +
     '<ul class="fahrplan">' +
     '<li><span class="tag t-em">Rechnen</span><span>Reihen- und Parallelschaltung – Rechenweg im Heft, Ergebnis hier eintragen.</span></li>' +
     '<li><span class="tag t-ind">Versuche auswerten</span><span>Welche zwei Versuche muss man vergleichen? Je-desto-Satz. Wo liegt Toms Denkfehler?</span></li>' +
@@ -982,11 +1221,15 @@ function zeigeEnde() {
   $karte.insertAdjacentHTML('beforeend', html);
   var sp = document.getElementById('springe');
   if (sp) falsch.forEach(function (i) { var b = el('button', '', 'Aufgabe ' + KARTEN[i].nr); b.type = 'button'; b.onclick = function () { delete STAND[i]; geh(i); }; sp.appendChild(b); });
-  var n2 = el('button', 'los zweit', 'Alles nochmal von vorn'); n2.type = 'button'; n2.onclick = neuStart;
+  var rw = el('a', 'los', RUNDE === 1 ? 'Weiter mit Runde 2 – neue Aufgaben' : 'Zurück zu Runde 1'); rw.href = RUNDE === 1 ? '?runde=2' : '?runde=1';
+  rw.style.cssText = 'text-align:center;text-decoration:none;line-height:52px';
+  $karte.appendChild(rw);
+  var n2 = el('button', 'los zweit', 'Diese Runde nochmal von vorn'); n2.type = 'button'; n2.onclick = neuStart;
   $karte.appendChild(n2);
 }
 $vor.onclick = function () { geh(I + 1); };
 $zur.onclick = function () { geh(I - 1); };
+if (RUNDE === 2) { document.querySelector('header h1').textContent = 'Großes Quiz zur 1. SA – Runde 2'; document.title += ' (Runde 2)'; }
 zeige();
 </script>
 <script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
