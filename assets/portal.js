@@ -14,7 +14,8 @@ var TERMINE = [
   { klasse: 'm6',  datum: '2027-06-17', titel: '5. Leistungstest' },
   { klasse: 'p9',  datum: '2026-12-02', titel: '1. Schulaufgabe', stunde: '1. Stunde', link: 'wdh-sa1.html', linktext: 'Zum Wiederholungs-Lernpfad' },
   { klasse: 'p10', datum: '2026-12-09', titel: '1. Schulaufgabe', stunde: '3. Stunde', link: 'material.html', linktext: 'Zum Material' },
-  { klasse: 'p8',  datum: '2026-12-18', titel: '1. Schulaufgabe', stunde: '3. Stunde', link: 'material.html', linktext: 'Zum Material' }
+  { klasse: 'p8',  datum: '2026-12-18', titel: '1. Schulaufgabe', stunde: '3. Stunde', link: 'material.html', linktext: 'Zum Material' },
+  { klasse: 'p7',  datum: '2026-12-10', titel: '2. Leistungstest', stunde: '3. Stunde', link: 'wdh-lt2.html', linktext: 'Zum Wiederholungs-Lernpfad' }
 ];
 
 (function () {
