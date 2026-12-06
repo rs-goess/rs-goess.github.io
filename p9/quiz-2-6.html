@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3B47">
+<title>2.6 Quiz: Leistung einer Wärmequelle</title>
+<link href="../assets/schriften/schriften.css" rel="stylesheet">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<script src="../assets/katex/katex.min.js"></script>
+<style>
+  /* Physik 9b · 2.6 Quiz Leistung (06.12.2026) – Petrol-Design wie die Lernpfade, Vorlage quiz-2-5.html */
+  :root{--petrol:#0B3B47;--petrol2:#0E7490;--hell:#BFE3EA;--tinte:#111827;--grau:#F2F2F2;--rand:#D5DDE3;
+        --gelb:#FFC83D;--gruen:#1F7A4D;--gruen-hell:#E3F4EA;--rot:#C62828;--rot-hell:#FDE8E8;--orange:#C2410C;
+        --orange-hell:#FFF1E8;--lila:#6A2C9E}
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--petrol);color:var(--tinte);font-family:Nunito,system-ui,"Segoe UI",Roboto,Arial,sans-serif;
+       font-size:17.5px;line-height:1.45;min-height:100vh;padding-bottom:40px;-webkit-tap-highlight-color:transparent}
+  header{max-width:640px;margin:0 auto;padding:12px 16px 6px;color:#fff}
+  .zurStart{display:inline-block;margin:0 0 6px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.18);
+            color:#fff;font-size:14px;font-weight:700;text-decoration:none}
+  header small{display:block;color:var(--hell);font-size:13.5px;font-weight:700}
+  header h1{font-family:Unbounded,Nunito,sans-serif;font-weight:700;font-size:21px;line-height:1.25;margin:4px 0 10px}
+  .fortschritt{display:flex;gap:5px;margin:4px 0 2px}
+  .fortschritt span{flex:1;height:9px;border-radius:999px;background:rgba(255,255,255,.2)}
+  .fortschritt span.jetzt{background:var(--gelb)}
+  .fortschritt span.r{background:#5CC08A}
+  .fortschritt span.f{background:#F07B7B}
+  main{max-width:640px;margin:0 auto;padding:6px 12px}
+  .karte{background:#fff;border-radius:18px;padding:18px 16px 16px;box-shadow:0 6px 18px rgba(0,0,0,.25);animation:rein .25s ease}
+  @keyframes rein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .nr{display:inline-flex;align-items:center;gap:8px;font-weight:800;color:var(--petrol2);font-size:14px;letter-spacing:.04em;text-transform:uppercase}
+  .nr b{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;
+        background:var(--petrol2);color:#fff;font-size:15px;letter-spacing:0}
+  .art{font-weight:700;color:#6b7780;text-transform:none;letter-spacing:0}
+  .frage{font-size:19px;font-weight:700;margin:10px 0 12px}
+  .frage .klein{display:block;font-weight:500;font-size:15.5px;color:#4b5563;margin-top:4px}
+  .ctab{width:100%;border-collapse:collapse;font-size:14.5px;margin:2px 0 12px}
+  .ctab th,.ctab td{border:1px solid var(--rand);padding:4px 5px;text-align:center}
+  .ctab th{background:var(--grau);font-weight:700}
+  .mc{list-style:none;margin:0;padding:0}
+  .mc li{margin:8px 0}
+  .mc button{width:100%;min-height:52px;text-align:left;display:flex;gap:12px;align-items:center;border:2px solid var(--rand);
+             background:#fff;border-radius:14px;padding:10px 12px;font:inherit;font-size:17px;color:var(--tinte);cursor:pointer}
+  .mc button .bu{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid #9aa8b2;display:inline-flex;
+                 align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#4b5563}
+  .mc button:not(:disabled):hover{border-color:var(--petrol2);background:#F2FAFC}
+  .mc button.r{border-color:var(--gruen);background:var(--gruen-hell)}
+  .mc button.r .bu{background:var(--gruen);border-color:var(--gruen);color:#fff}
+  .mc button.f{border-color:var(--rot);background:var(--rot-hell)}
+  .mc button.f .bu{background:var(--rot);border-color:var(--rot);color:#fff}
+  .mc button:disabled{cursor:default}
+  .mc button.blass{opacity:.55}
+  .mc .katex{font-size:1.12em}
+  .fx{display:inline-block;white-space:nowrap}
+  .mc button.r .bu::after{content:'✓'} .mc button.f .bu::after{content:'✗'}
+  .rueck{margin:12px 0 0;border-radius:12px;padding:10px 12px;font-size:16px;animation:rein .25s ease}
+  .rueck.gut{background:var(--gruen-hell);border-left:5px solid var(--gruen)}
+  .rueck.schlecht{background:var(--orange-hell);border-left:5px solid var(--orange)}
+  .rueck b.t{display:block;margin-bottom:2px}
+  .rueck.gut b.t{color:var(--gruen)} .rueck.schlecht b.t{color:var(--orange)}
+  .weiter{display:block;width:100%;margin-top:14px;border:0;border-radius:14px;min-height:56px;font:inherit;font-size:18px;
+          font-weight:800;background:var(--gelb);color:#222;cursor:pointer;box-shadow:0 3px 0 #D9A21E}
+  .start ul{margin:8px 0 14px;padding-left:22px} .start li{margin:5px 0}
+  .diagramm{display:block;margin:0 auto 10px;width:100%;max-width:360px;height:auto}
+  /* Ergebnisbildschirm zum Hochhalten */
+  .ergebnis{text-align:center;color:#fff;border-radius:22px;padding:22px 16px 18px;box-shadow:0 6px 18px rgba(0,0,0,.3);animation:rein .3s ease}
+  .ergebnis.gruen{background:#1F7A4D} .ergebnis.gelb{background:#B7791F} .ergebnis.rot{background:#B42318}
+  .ergebnis .kopf{font-weight:800;font-size:15px;letter-spacing:.05em;text-transform:uppercase;opacity:.9}
+  .ergebnis .punkte{font-family:Unbounded,Nunito,sans-serif;font-weight:700;font-size:86px;line-height:1;margin:10px 0 4px}
+  .ergebnis .punkte small{font-size:38px;opacity:.85}
+  .ergebnis .urteil{font-size:22px;font-weight:800;margin:4px 0 12px}
+  .haken{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;max-width:360px;margin:0 auto 12px}
+  .haken span{background:rgba(255,255,255,.18);border-radius:10px;padding:5px 0;font-weight:800;font-size:15px}
+  .haken span.r{background:#fff;color:#1F7A4D} .haken span.f{background:rgba(0,0,0,.28);color:#fff}
+  .ergebnis .meta{font-size:15px;opacity:.95}
+  .ergebnis .meta b{font-size:17px}
+  .ergebnis .meta .versuch2{display:inline-block;background:#fff;color:#B42318;border-radius:999px;padding:1px 10px;font-weight:800}
+  .zeigen{display:inline-block;margin-top:10px;background:rgba(255,255,255,.2);border-radius:999px;padding:6px 14px;font-weight:800}
+  .knoepfe{display:flex;gap:10px;margin-top:14px}
+  .knoepfe button{flex:1;border:0;border-radius:14px;min-height:50px;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
+  .k-fehler{background:#fff;color:var(--petrol)} .k-nochmal{background:rgba(255,255,255,.2);color:#fff}
+  .fehlerliste{margin-top:14px}
+  .fehlerliste .karte{margin-top:10px}
+  .fehlerliste h3{margin:0 0 4px;font-size:16px;color:var(--petrol2)}
+  .fehlerliste p{margin:4px 0}
+  .fehlerliste .klein{display:block;color:#4b5563}
+  .ok{color:var(--gruen);font-weight:800}
+  @media (max-width:420px){ .ergebnis .punkte{font-size:72px} .frage{font-size:18px} }
+</style>
+</head>
+<body>
+<header>
+  <a class="zurStart" href="material.html">‹ Material</a>
+  <small>Physik 9b · 2.6 Leistung einer Wärmequelle</small>
+  <h1>Quiz: Wie schnell kommt die Wärme?</h1>
+  <div class="fortschritt" id="fortschritt" aria-hidden="true"></div>
+</header>
+<main id="main"></main>
+
+<script>
+/* =====================================================================
+   Physik 9b · 2.6 Quiz Leistung einer Wärmequelle (Backup für Mo 07.12.2026)
+   12 Fragen: Verständnis, Umrechnen, Umstellen, Überschlag. Gewertet wird nur der erste Klick.
+   Ergebnisbildschirm zum Hochhalten (grün 10–12, gelb 6–9, rot 0–5) mit Versuchsnummer und Uhrzeit.
+   Bewusst andere Zahlen und Kontexte als AB 2.6 (Lösung dort erst ab 10.12.).
+   Gespeichert wird nur die Zahl der Versuche auf diesem Gerät (localStorage), nichts wird gesendet.
+   ===================================================================== */
+var C = '\\,{}^{\\circ}\\mathrm{C}';
+var W = 'W_{\\mathrm{th}}';
+var DT = '\\Delta\\vartheta';
+var CU = '\\,\\tfrac{\\mathrm{kJ}}{\\mathrm{kg}\\cdot{}^{\\circ}\\mathrm{C}}';
+var CUL = '\\,\\mathrm{kJ}/(\\mathrm{kg}\\cdot{}^{\\circ}\\mathrm{C})';
+var U = function (e) { return '\\,\\mathrm{' + e + '}'; };
+
+function tex(x) {
+  if (window.katex) { try { return katex.renderToString(x, { throwOnError: false, strict: 'ignore' }); } catch (e) {} }
+  return x;
+}
+function fmt(s) { return (s || '').replace(/\$([^$]+)\$/g, function (_, x) { return '<span class="fx">' + tex(x) + '</span>'; }); }
+function mischen(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+var P = 'P';
+var KW = '\\,\\mathrm{kW}';
+
+/* r = Index der richtigen Antwort in a (vor dem Mischen) */
+var FRAGEN = [
+  { art: 'Verstehen', f: 'Was gibt die Leistung $P$ einer Wärmequelle an?',
+    a: ['Wie viel Wärme sie pro Sekunde abgibt.',
+        'Wie viel Wärme sie insgesamt abgibt.',
+        'Wie heiß sie höchstens werden kann.',
+        'Wie lange sie heizen kann.'], r: 0,
+    e: 'Die Leistung sagt, wie **schnell** eine Wärmequelle Wärme abgibt: Wärme **pro Sekunde**. Ein Wasserkocher mit 2 kW gibt in jeder Sekunde 2 kJ ab.' },
+
+  { art: 'Formel', f: 'Welche Formel gehört zur Leistung einer Wärmequelle?',
+    a: ['$P = \\dfrac{' + W + '}{t}$', '$P = ' + W + ' \\cdot t$', '$P = \\dfrac{t}{' + W + '}$', '$P = m \\cdot c \\cdot ' + DT + '$'], r: 0,
+    e: 'Leistung = Wärme durch Zeit: $P = \\dfrac{' + W + '}{t}$. Die Wärme selbst berechnest du mit $' + W + ' = m \\cdot c \\cdot ' + DT + '$.' },
+
+  { art: 'Einheit', f: 'Was bedeutet die Einheit 1&nbsp;Watt?',
+    a: ['$1' + U('W') + ' = 1\\,\\tfrac{\\mathrm{J}}{\\mathrm{s}}$', '$1' + U('W') + ' = 1' + U('J') + '\\cdot 1' + U('s') + '$',
+        '$1' + U('W') + ' = 1\\,\\tfrac{\\mathrm{s}}{\\mathrm{J}}$', '$1' + U('W') + ' = 1\\,\\tfrac{\\mathrm{kJ}}{\\mathrm{h}}$'], r: 0,
+    e: 'Ein Watt heißt: **1 Joule pro Sekunde**. Genauso: $1' + KW + ' = 1\\,\\tfrac{\\mathrm{kJ}}{\\mathrm{s}}$.' },
+
+  { art: 'Umrechnen', f: 'Ein Heizstrahler hat eine Leistung von 2,4&nbsp;kW.<span class="klein">Wie viel Wärme gibt er in einer Sekunde ab?</span>',
+    a: ['2400&nbsp;J', '240&nbsp;J', '24&nbsp;J', '2,4&nbsp;J'], r: 0,
+    e: '$2{,}4' + KW + ' = 2400' + U('W') + ' = 2400\\,\\tfrac{\\mathrm{J}}{\\mathrm{s}}$ – also 2400 J (= 2,4 kJ) in jeder Sekunde.' },
+
+  { art: 'Überschlag', f: 'Eine Herdplatte gibt in 10&nbsp;s eine Wärme von 15&nbsp;kJ an einen Topf Wasser ab.<span class="klein">Welche Leistung nimmt das Wasser auf?</span>',
+    a: ['1,5&nbsp;kW', '150&nbsp;kW', '0,67&nbsp;kW', '15&nbsp;kW'], r: 0,
+    e: '$P = \\dfrac{' + W + '}{t} = \\dfrac{15' + U('kJ') + '}{10' + U('s') + '} = 1{,}5\\,\\tfrac{\\mathrm{kJ}}{\\mathrm{s}} = 1{,}5' + KW + '$<br>150 kW kommt heraus, wenn man malnimmt; 0,67 kW, wenn man Zeit durch Wärme rechnet.' },
+
+  { art: 'Umstellen', f: 'Ein Heizlüfter mit 2&nbsp;kW läuft genau 1 Minute.<span class="klein">Wie viel Wärme gibt er ab?</span>',
+    a: ['120&nbsp;kJ', '2&nbsp;kJ', '30&nbsp;kJ', '120&nbsp;J'], r: 0,
+    e: '$' + W + ' = P \\cdot t = 2' + KW + '\\cdot 60' + U('s') + ' = 120' + U('kJ') + '$<br>Achtung: Die Zeit muss in **Sekunden** stehen (1 min = 60 s) – sonst kommen 2 kJ heraus.' },
+
+  { art: 'Umstellen', f: 'Ein Tauchsieder mit 500&nbsp;W soll 100&nbsp;kJ Wärme an Wasser abgeben.<span class="klein">Wie lange dauert das mindestens?</span>',
+    a: ['200&nbsp;s', '50&nbsp;s', '0,2&nbsp;s', '5&nbsp;s'], r: 0,
+    e: '$t = \\dfrac{' + W + '}{P} = \\dfrac{100' + U('kJ') + '}{0{,}5' + KW + '} = 200' + U('s') + '$ (gut 3 Minuten).<br>Wer 500 W nicht in 0,5 kW umrechnet, bekommt 0,2 s heraus.' },
+
+  { art: 'Messung', f: 'Du willst die Leistung einer Kochplatte messen. Du erwärmst damit Wasser.<span class="klein">Was musst du messen? ($c$ von Wasser steht in der Tabelle.)</span>',
+    a: ['Masse des Wassers, Anfangs- und Endtemperatur, Zeit',
+        'nur die Zeit, bis das Wasser kocht',
+        'nur Anfangs- und Endtemperatur',
+        'Masse des Wassers und Volumen des Topfes'], r: 0,
+    e: 'Für die Wärme brauchst du $m$, $c$ und $' + DT + '$ (also Anfangs- **und** Endtemperatur). Für die Leistung teilst du noch durch die Zeit $t$.' },
+
+  { art: 'Vergleich', f: 'Zwei Wasserkocher erwärmen je 1&nbsp;l Wasser von 20&nbsp;°C auf 100&nbsp;°C. Kocher A braucht 2&nbsp;min, Kocher B braucht 4&nbsp;min.<span class="klein">Was stimmt?</span>',
+    a: ['A hat die doppelte Leistung von B.',
+        'B hat die doppelte Leistung von A.',
+        'Beide haben dieselbe Leistung, weil sie gleich viel Wärme abgeben.',
+        'A gibt mehr Wärme ab als B.'], r: 0,
+    e: 'Beide geben **dieselbe Wärme** ab (gleiches $m$, gleiches $' + DT + '$). A schafft das in der halben Zeit → $P = \\dfrac{' + W + '}{t}$ ist doppelt so groß.' },
+
+  { art: 'Kosten', f: 'Ein Heizlüfter mit 2&nbsp;kW läuft 30&nbsp;min. 1&nbsp;kWh kostet 35&nbsp;ct.<span class="klein">Was kostet das?</span>',
+    a: ['35&nbsp;ct', '70&nbsp;ct', '17,5&nbsp;ct', '21&nbsp;€'], r: 0,
+    e: '$2' + KW + '\\cdot 0{,}5' + U('h') + ' = 1' + U('kWh') + '$ → 35 ct.<br>21 € kommt heraus, wenn man 30 min nicht in 0,5 h umrechnet.' },
+
+  { art: 'Knobeln', f: 'Eine Heizplatte gibt 2,1&nbsp;kW an 1&nbsp;kg Wasser ab.<span class="klein">Um wie viel Grad wird das Wasser in 20&nbsp;s wärmer? Rechne mit $c \\approx 4{,}2' + CUL + '$.</span>',
+    a: ['um etwa 10&nbsp;°C', 'um 42&nbsp;°C', 'um etwa 5&nbsp;°C', 'um etwa 176&nbsp;°C'], r: 0,
+    e: 'Erst die Wärme: $' + W + ' = P \\cdot t = 2{,}1' + KW + '\\cdot 20' + U('s') + ' = 42' + U('kJ') + '$<br>Dann $' + DT + ' = \\dfrac{' + W + '}{m \\cdot c} = \\dfrac{42' + U('kJ') + '}{1' + U('kg') + '\\cdot 4{,}2' + CU + '} = 10' + C + '$' },
+
+  { art: 'Rückblick', f: 'Der Whirlpool aus Stunde 2.5 braucht rund 90&nbsp;000&nbsp;kJ Wärme. Er wird mit 3&nbsp;kW geheizt.<span class="klein">Wie lange dauert das Aufheizen ungefähr?</span>',
+    a: ['etwa 8 Stunden', 'etwa 8 Minuten', 'etwa 30 Minuten', 'etwa 3 Tage'], r: 0,
+    e: '$t = \\dfrac{' + W + '}{P} = \\dfrac{90\\,000' + U('kJ') + '}{3' + KW + '} = 30\\,000' + U('s') + '$<br>$30\\,000' + U('s') + ' = \\dfrac{30\\,000}{3600}' + U('h') + ' \\approx 8' + U('h') + '$ – deshalb heizt man einen Whirlpool schon morgens an.' }
+];
+
+var main = document.getElementById('main');
+var leiste = document.getElementById('fortschritt');
+var nr = 0, antworten = [];
+var KEY = 'p9-quiz-2-6-versuche';
+
+function versuche(neu) {
+  var v = 0;
+  try { v = parseInt(localStorage.getItem(KEY) || '0', 10) || 0; if (neu) { v++; localStorage.setItem(KEY, String(v)); } } catch (e) { if (neu) v = 1; }
+  return v;
+}
+function fett(s) { return s.replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>'); }
+
+function zeichneLeiste() {
+  leiste.innerHTML = FRAGEN.map(function (_, i) {
+    var k = antworten[i] === undefined ? (i === nr ? 'jetzt' : '') : (antworten[i] ? 'r' : 'f');
+    return '<span class="' + k + '"></span>';
+  }).join('');
+}
+
+function start() {
+  nr = 0; antworten = [];
+  leiste.innerHTML = '';
+  main.innerHTML = '<section class="karte start">' +
+    '<div class="nr"><b>12</b> Fragen · ca. 10 Minuten</div>' +
+    '<p class="frage">So geht’s</p>' +
+    '<ul><li>Fast alles geht im Kopf – Taschenrechner und Heft dürfen trotzdem helfen.</li>' +
+    '<li>Es zählt nur dein <b>erster</b> Klick.</li>' +
+    '<li>Nach jeder Frage siehst du die Erklärung.</li>' +
+    '<li>Am Ende: Bildschirm hochhalten und Herrn Gößmann zeigen.</li></ul>' +
+    '<p style="margin:0 0 4px">Das brauchst du: ' + fmt('$P = \\dfrac{' + W + '}{t}$') + ' · ' + fmt('$' + W + ' = m \\cdot c \\cdot ' + DT + '$') + ' · Wasser: ' + fmt('$c = 4{,}19' + CUL + '$') + '</p>' +
+    '<button class="weiter" type="button" id="los">Los geht’s ▶</button></section>';
+  document.getElementById('los').onclick = function () { zeigeFrage(); };
+}
+
+function zeigeFrage() {
+  var q = FRAGEN[nr];
+  zeichneLeiste();
+  var opts = mischen(q.a.map(function (t, i) { return { t: t, ok: i === q.r }; }));
+  var bu = 'ABCD';
+  main.innerHTML = '<section class="karte">' +
+    '<div class="nr"><b>' + (nr + 1) + '</b> von ' + FRAGEN.length + ' <span class="art">· ' + q.art + '</span></div>' +
+    '<div class="frage">' + fmt(q.f) + '</div>' +
+    '<ul class="mc">' + opts.map(function (o, i) {
+      return '<li><button type="button" data-i="' + i + '"><span class="bu"></span><span>' + fmt(o.t) + '</span></button></li>';
+    }).join('') + '</ul><div id="rueck"></div></section>';
+  window.scrollTo(0, 0);
+  var knoepfe = main.querySelectorAll('.mc button');
+  knoepfe.forEach(function (b) {
+    b.onclick = function () {
+      var i = +b.dataset.i, richtig = opts[i].ok;
+      antworten[nr] = richtig;
+      knoepfe.forEach(function (k, j) {
+        k.disabled = true;
+        if (opts[j].ok) k.classList.add('r');
+        else if (j === i) k.classList.add('f');
+        else k.classList.add('blass');
+      });
+      zeichneLeiste();
+      var letzte = nr === FRAGEN.length - 1;
+      document.getElementById('rueck').innerHTML =
+        '<div class="rueck ' + (richtig ? 'gut' : 'schlecht') + '"><b class="t">' + (richtig ? 'Richtig!' : 'Leider nicht – so geht’s:') + '</b>' + fett(fmt(q.e)) + '</div>' +
+        '<button class="weiter" type="button" id="weiter">' + (letzte ? 'Zum Ergebnis ▶' : 'Nächste Frage ▶') + '</button>';
+      var w = document.getElementById('weiter');
+      w.onclick = function () { nr++; if (nr < FRAGEN.length) zeigeFrage(); else ergebnis(); };
+      w.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    };
+  });
+}
+
+function ergebnis() {
+  var p = antworten.filter(Boolean).length;
+  var v = versuche(true);
+  var stufe = p >= 10 ? 'gruen' : (p >= 6 ? 'gelb' : 'rot');
+  var urteil = p >= 10 ? 'Stark – das sitzt!' : (p >= 6 ? 'Gut – schau dir deine Fehler noch an.' : 'Übe noch: AB 2.6 Rückseite + Merkkasten!');
+  var jetzt = new Date();
+  var uhr = ('0' + jetzt.getHours()).slice(-2) + ':' + ('0' + jetzt.getMinutes()).slice(-2);
+  zeichneLeiste();
+  main.innerHTML = '<section class="ergebnis ' + stufe + '">' +
+    '<div class="kopf">Quiz 2.6 · Leistung einer Wärmequelle</div>' +
+    '<div class="punkte">' + p + '<small> / 12</small></div>' +
+    '<div class="urteil">' + urteil + '</div>' +
+    '<div class="haken">' + antworten.map(function (a, i) { return '<span class="' + (a ? 'r' : 'f') + '">' + (i + 1) + (a ? ' ✓' : ' ✗') + '</span>'; }).join('') + '</div>' +
+    '<div class="meta">' + (v > 1 ? '<span class="versuch2">' + v + '. Versuch</span>' : '<b>1. Versuch</b>') + ' · ' + uhr + ' Uhr</div>' +
+    '<div class="zeigen">Bildschirm hochhalten!</div>' +
+    '<div class="knoepfe">' + (p < FRAGEN.length ? '<button class="k-fehler" type="button" id="fehler">Meine Fehler ansehen</button>' : '') +
+    '<button class="k-nochmal" type="button" id="nochmal">Nochmal</button></div></section>' +
+    '<div class="fehlerliste" id="liste"></div>';
+  window.scrollTo(0, 0);
+  var f = document.getElementById('fehler');
+  if (f) f.onclick = function () {
+    document.getElementById('liste').innerHTML = FRAGEN.map(function (q, i) {
+      if (antworten[i]) return '';
+      return '<section class="karte"><h3>Frage ' + (i + 1) + ' · ' + q.art + '</h3><p>' + fmt(q.f) + '</p>' +
+        '<p class="ok">Richtig: ' + fmt(q.a[q.r]) + '</p><p>' + fett(fmt(q.e)) + '</p></section>';
+    }).join('');
+    f.disabled = true;
+    document.getElementById('liste').scrollIntoView({ behavior: 'smooth' });
+  };
+  document.getElementById('nochmal').onclick = start;
+}
+
+start();
+</script>
+</body>
+</html>
