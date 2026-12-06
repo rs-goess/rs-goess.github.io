@@ -2,20 +2,24 @@
    Hier nur Schulaufgaben und Leistungstests eintragen (keine Stegreifaufgaben/Exen).
    klasse = Ordnername (m5, m6, m10, p7, p8, p9, p10), datum = JJJJ-MM-TT.
    stunde, link/linktext sind freiwillig. Vergangene Termine verschwinden von selbst. */
+/* lnw: Kürzel für die Stoff-Markierung auf der Material-Seite (data-lnw an den Stunden, siehe material.js).
+   datum: null = Termin steht noch nicht fest (kein Countdown, aber Stoff wird markiert). */
 var TERMINE = [
   { klasse: 'm10', datum: '2026-11-17', titel: '1. Schulaufgabe', link: 'material.html', linktext: 'Zum Übungsmaterial' },
+  { klasse: 'm10', datum: null,         titel: '2. Schulaufgabe', lnw: 'sa2' },
   { klasse: 'm5',  datum: '2026-12-17', titel: '2. Leistungstest' },
   { klasse: 'm5',  datum: '2027-02-22', titel: '3. Leistungstest' },
   { klasse: 'm5',  datum: '2027-04-26', titel: '4. Leistungstest' },
   { klasse: 'm5',  datum: '2027-06-24', titel: '5. Leistungstest' },
   { klasse: 'm6',  datum: '2026-11-19', titel: '2. Leistungstest' },
-  { klasse: 'm6',  datum: '2027-02-25', titel: '3. Leistungstest' },
+  { klasse: 'm6',  datum: '2027-02-25', titel: '3. Leistungstest', lnw: 'lt3' },
   { klasse: 'm6',  datum: '2027-04-29', titel: '4. Leistungstest' },
   { klasse: 'm6',  datum: '2027-06-17', titel: '5. Leistungstest' },
   { klasse: 'p9',  datum: '2026-12-02', titel: '1. Schulaufgabe', stunde: '1. Stunde', link: 'wdh-sa1.html', linktext: 'Zum Wiederholungs-Lernpfad' },
-  { klasse: 'p10', datum: '2026-12-09', titel: '1. Schulaufgabe', stunde: '3. Stunde', link: 'quiz-sa1.html', linktext: 'Zum großen Quiz' },
-  { klasse: 'p8',  datum: '2026-12-18', titel: '1. Schulaufgabe', stunde: '3. Stunde', link: 'material.html', linktext: 'Zum Material' },
-  { klasse: 'p7',  datum: '2026-12-10', titel: '2. Leistungstest', stunde: '3. Stunde', link: 'wdh-lt2.html', linktext: 'Zum Wiederholungs-Lernpfad' }
+  { klasse: 'p9',  datum: null,         titel: '2. Schulaufgabe', lnw: 'sa2' },
+  { klasse: 'p10', datum: '2026-12-09', titel: '1. Schulaufgabe', stunde: '3. Stunde', link: 'quiz-sa1.html', linktext: 'Zum großen Quiz', lnw: 'sa1' },
+  { klasse: 'p8',  datum: '2026-12-18', titel: '1. Schulaufgabe', stunde: '3. Stunde', link: 'material.html', linktext: 'Zum Material', lnw: 'sa1' },
+  { klasse: 'p7',  datum: '2026-12-10', titel: '2. Leistungstest', stunde: '3. Stunde', link: 'wdh-lt2.html', linktext: 'Zum Wiederholungs-Lernpfad', lnw: 'lt2' }
 ];
 
 (function () {
