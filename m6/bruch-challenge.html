@@ -129,6 +129,8 @@ h2{font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;c
 .hs td.o{color:var(--mute);font-size:14px;white-space:nowrap;text-align:right}
 .hs td.s{text-align:right;font-weight:800;font-variant-numeric:tabular-nums;width:60px}
 .hs td.n{max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hs tr.ziel td{color:#6b5a1e;font-style:italic}
+.hs tr.ziel td.o{font-style:normal}
 .hs tr.me td{background:#ffe9a8}
 .hs tr.me td:first-child{border-radius:10px 0 0 10px}
 .hs tr.me td:last-child{border-radius:0 10px 10px 0}
@@ -1998,8 +2000,8 @@ function renderHs(el,list,meT,max){
   if(!list.length){ var p=document.createElement('p'); p.className='empty'; p.textContent='Noch kein Eintrag. Hol dir den ersten Platz!'; el.appendChild(p); return; }
   var tb=document.createElement('table'); tb.className='hs';
   list.slice(0,max).forEach(function(e,i){
-    var tr=document.createElement('tr'); if(e.t===meT) tr.className='me';
-    [[(i+1)+'.',''],[e.n,'n'],[e.o+' | St. '+e.l,'o'],[e.s,'s']].forEach(function(c){ var td=document.createElement('td'); td.textContent=c[0]; if(c[1]) td.className=c[1]; tr.appendChild(td); });
+    var tr=document.createElement('tr'); if(e.t===meT) tr.className='me'; else if(e.t==='ziel') tr.className='ziel';
+    [[(i+1)+'.',''],[e.n,'n'],[(e.o?e.o+' | ':'')+'St. '+e.l,'o'],[e.s,'s']].forEach(function(c){ var td=document.createElement('td'); td.textContent=c[0]; if(c[1]) td.className=c[1]; tr.appendChild(td); });
     tb.appendChild(tr);
   });
   el.appendChild(tb);
@@ -2010,7 +2012,8 @@ function showMenu(){
   var bc=$('#btnClear'); bc.textContent='Bestenliste löschen'; bc.dataset.sure='';
   renderBoard('menu');
 }
-function opsLabel(ops){ return ops.length===1?OPS[ops[0]].sym:OP_ORDER.filter(function(o){return ops.indexOf(o)>=0;}).map(function(o){return o==='kuerzen'?'K':(o==='bilder'?'B':(o==='gemischt'?'G':(o==='dezimal'?'D':(o==='dplus'?'D±':(o==='ordnen'?'O':(o==='runden'?'R':(o==='dmal'?'D·':(o==='dgeteilt'?'D:':OPS[o].sym))))))));}).join(' '); }
+function opsLabel(ops){ var l=opsLabel0(ops); return l.length>24?l.replace(/ /g,''):l; }
+function opsLabel0(ops){ return ops.length===1?OPS[ops[0]].sym:OP_ORDER.filter(function(o){return ops.indexOf(o)>=0;}).map(function(o){return o==='kuerzen'?'K':(o==='bilder'?'B':(o==='gemischt'?'G':(o==='dezimal'?'D':(o==='dplus'?'D±':(o==='ordnen'?'O':(o==='runden'?'R':(o==='dmal'?'D·':(o==='dgeteilt'?'D:':OPS[o].sym))))))));}).join(' '); }
 function gameOver(){
   G.state='over'; G.boards=[]; document.body.classList.remove('playing'); $('#hud').hidden=true; sfx.over();
   var entry={n:S.name||'Anonym',s:G.score,l:G.level,o:opsLabel(G.ops),t:Date.now()};
@@ -2046,7 +2049,7 @@ function resume(){ if(G.state!=='pause') return; G.state='play'; document.body.c
 var opBoxes=$$('#ops input'), startBtn=$('#btnStart'), nameIn=$('#name');
 opBoxes.forEach(function(cb){ cb.checked=S.ops.indexOf(cb.value)>=0; cb.addEventListener('change',readMenu); });
 $$('#seg input').forEach(function(r){ r.checked=String(S.start)===r.value; r.addEventListener('change',readMenu); });
-$$('#modus input').forEach(function(r){ r.checked=S.modus===r.value; r.addEventListener('change',function(){ readMenu(); renderBoard('menu'); }); });
+$$('#modus input').forEach(function(r){ r.checked=S.modus===r.value; r.addEventListener('change',readMenu); });
 if(!$('#seg input:checked')) $('#seg input').checked=true;
 nameIn.value=S.name||'';
 function readMenu(){
@@ -2058,6 +2061,7 @@ function readMenu(){
   startBtn.disabled=!S.ops.length; $('#warn').hidden=!!S.ops.length;
   $('#opsinfo').textContent=S.ops.length?OP_ORDER.filter(function(o){return S.ops.indexOf(o)>=0;}).map(function(o){return OPS[o].name;}).join(' · '):'';
   if(S.ops.length) saveSettings();
+  var kat=S.modus+'|'+opsLabel(S.ops); if(kat!==readMenu.kat){ var erst=!readMenu.kat; readMenu.kat=kat; if(!erst && G.state==='menu' && S.ops.length) renderBoard('menu'); }
 }
 nameIn.addEventListener('input',readMenu);
 nameIn.addEventListener('keydown',function(e){ if(e.key==='Enter'){ nameIn.blur(); readMenu(); startGame(); } });
@@ -2208,9 +2212,38 @@ function netFetch(path,body,extra){
   return fetch(NET.url+path,{method:'POST',headers:h,body:JSON.stringify(body),signal:ctl?ctl.signal:undefined})
     .then(function(r){ clearTimeout(to); return r; },function(e){ clearTimeout(to); throw e; });
 }
+/* ===== Getrennte Bestenlisten (06.12.2026) =====
+   Jede Auswahl an Bereichen hat ihre eigene Klassen-Bestenliste (Schlüssel = Spalte ops),
+   damit leichte Bereiche nicht alle anderen verdrängen. In jeder Liste steht ein Zielwert
+   „Herr Gößmann“: ZIEL_N = richtige Aufgaben, die man dafür schaffen muss (Mischung = Mittelwert).
+   Punkte je Treffer wie im Spiel: 10 + 2·(Stufe−1) + Tempo (hier 3 von 5, im Ruhe-Modus 0) + Serie (bis 10). */
+var ZIEL_N={kuerzen:34,bilder:45,plus:26,mal:32,geteilt:26,gemischt:28,dezimal:32,dplus:30,dmal:28,dgeteilt:26,ordnen:32,runden:32};
+function katName(ops){ return ops.length>3?ops.length+' Bereiche ('+opsLabel(ops)+')':OP_ORDER.filter(function(o){return ops.indexOf(o)>=0;}).map(function(o){return OPS[o].name;}).join(' · '); }
+var LEHRER_RE=/^(herr|hr\.?)\s*g(ö|oe|o)(ss|ß)mann$|^hrg$/i;
+function zielEintrag(ops,ruhe){
+  if(!ops.length) return null;
+  var n=0; ops.forEach(function(o){ n+=ZIEL_N[o]||30; }); n=Math.round(n/ops.length)+(ruhe?5:0);
+  var s=0; for(var i=0;i<n;i++){ var L=1+Math.floor(i/5); s+=10+2*(L-1)+(ruhe?0:3)+2*Math.min(i,5); }
+  return {name:'Herr Gößmann',score:s,level:1+Math.floor(n/5),ziel:true};
+}
+function netGet(q){
+  var ctl=window.AbortController?new AbortController():null, to=setTimeout(function(){ if(ctl) ctl.abort(); },7000);
+  return fetch(NET.url+q,{headers:{apikey:NET.key},signal:ctl?ctl.signal:undefined})
+    .then(function(r){ clearTimeout(to); return r; },function(e){ clearTimeout(to); throw e; });
+}
 function netTop(view){
-  return netFetch('rpc/top_scores',{p_game:netGame(),p_since:view==='woche'?wochenStart().toISOString():null,p_limit:10})
-    .then(function(r){ if(!r.ok) throw new Error('http'); return r.json(); });
+  var q='scores?select=name,score,level,ops&game=eq.'+encodeURIComponent(netGame())+'&ops=eq.'+encodeURIComponent(opsLabel(S.ops))
+      +(view==='woche'?'&created_at=gte.'+encodeURIComponent(wochenStart().toISOString()):'')+'&order=score.desc,created_at.asc&limit=300';
+  return netGet(q).then(function(r){ if(!r.ok) throw new Error('http'); return r.json(); }).then(function(rows){
+    var seen={}, list=[], lehrer=null;
+    rows.forEach(function(r){ var k=String(r.name).toLowerCase(); if(seen[k]) return; seen[k]=1;
+      if(LEHRER_RE.test(String(r.name).trim())){ if(!lehrer) lehrer=r; return; } list.push(r); });
+    var z=zielEintrag(S.ops,S.modus==='ruhe');
+    if(lehrer && (!z || lehrer.score>z.score)) z=lehrer;
+    if(z) list.push(z);
+    list.sort(function(a,b){ return b.score-a.score; });
+    return list.slice(0,10);
+  });
 }
 function nameOk(n){ return typeof n==='string' && n.length>=2 && n.length<=14 && /^[A-Za-z0-9ÄÖÜäöüß .\-_]+$/.test(n); }
 function netSend(e){
@@ -2222,7 +2255,7 @@ var HSCAP={woche:'Klasse '+NET.klasse+' – diese Woche (ab Montag)',gesamt:'Kla
 function renderBoard(where,me){
   var el=document.getElementById(where==='menu'?'menuHs':'overHs'), box=el.parentNode;
   $$('.hstabs button').forEach(function(b){ b.classList.toggle('an',b.getAttribute('data-v')===HSV); b.setAttribute('aria-selected',b.getAttribute('data-v')===HSV?'true':'false'); });
-  box.querySelector('.hscap').textContent=HSCAP[HSV]+(S.modus==='ruhe'?' · Ganz in Ruhe':' · Challenge');
+  box.querySelector('.hscap').textContent=HSCAP[HSV]+(S.modus==='ruhe'?' · Ganz in Ruhe':' · Challenge')+(HSV==='geraet'?'':' · '+katName(S.ops));
   var max=where==='menu'?8:10, bc=$('#btnClear');
   if(where==='menu'){ bc.hidden=!(HSV==='geraet' && store.get(hsKey(),[]).length); }
   if(HSV==='geraet'){ renderHs(el,store.get(hsKey(),[]),me&&me.t?me.t:0,max); return; }
@@ -2231,9 +2264,9 @@ function renderBoard(where,me){
   var myName=((me&&me.n)||S.name||'').toLowerCase();
   netTop(HSV).then(function(rows){
     if(id!==netReq[where]) return;
-    var list=rows.map(function(r){ var mine=myName && r.name.toLowerCase()===myName && (!me || !me.s || r.score===me.s || where==='menu'); return {n:r.name,s:r.score,l:r.level,o:r.ops,t:mine?'du':0}; });
+    var list=rows.map(function(r){ var mine=myName && r.name.toLowerCase()===myName && (!me || !me.s || r.score===me.s || where==='menu'); return {n:r.name,s:r.score,l:r.level,o:r.ziel?'Ziel':'',t:r.ziel?'ziel':(mine?'du':0)}; });
     renderHs(el,list,'du',max);
-    if(!rows.length) el.querySelector('.empty').textContent=HSV==='woche'?'Diese Woche noch kein Eintrag. Hol dir den ersten Platz!':'Noch kein Eintrag. Hol dir den ersten Platz!';
+    if(!rows.length && el.querySelector('.empty')) el.querySelector('.empty').textContent=HSV==='woche'?'Diese Woche noch kein Eintrag. Hol dir den ersten Platz!':'Noch kein Eintrag. Hol dir den ersten Platz!';
   },function(){
     if(id!==netReq[where]) return;
     el.textContent=''; var q=document.createElement('p'); q.className='empty'; q.textContent='Die Klassen-Bestenliste ist gerade nicht erreichbar. Schau unter „Mein Gerät“.'; el.appendChild(q);
