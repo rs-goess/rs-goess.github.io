@@ -83,7 +83,8 @@ h1,h2,p{margin:0}
 .logo small{display:block;font-size:15px;font-weight:700;color:var(--mute);letter-spacing:.3px;margin-top:4px}
 .how{font-size:15px;line-height:1.35;text-align:center;margin:8px 0 2px;color:#3c4763}
 h2{font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:var(--mute);margin:16px 0 8px}
-.ops{display:grid;grid-template-columns:repeat(4,1fr);grid-gap:8px}
+.ops{display:grid;grid-template-columns:repeat(3,1fr);grid-gap:8px 8px}
+.op-potenz .tile b,.op-klapops .tile b{font-size:30px;line-height:1.33}
 @media (max-width:420px){.tile b{font-size:32px}.tile span{font-size:12px}}
 .op-quadrat .tile b{font-size:28px;line-height:1.43}
 .op,.seg label{position:relative;display:block;cursor:pointer}
@@ -99,7 +100,7 @@ h2{font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;c
   font-size:15px;font-weight:900;line-height:19px}
 .op input:focus-visible + .tile,.seg input:focus-visible + span{outline:3px solid var(--yellow);outline-offset:2px}
 .op-mal .tile b{transform:scale(2)}
-.op-plus{--c:#2fa866}.op-minus{--c:#2f86d6}.op-mal{--c:#ff8a3d}.op-geteilt{--c:#8e5bd6}.op-quadrat{--c:#e5484d}
+.op-plus{--c:#2fa866}.op-minus{--c:#2f86d6}.op-mal{--c:#ff8a3d}.op-geteilt{--c:#8e5bd6}.op-quadrat{--c:#e5484d}.op-potenz{--c:#e5484d}.op-klapops{--c:#14a89a}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);grid-gap:8px}
 .seg span{display:block;text-align:center;font-weight:800;font-size:16px;padding:8px 4px;border-radius:14px;
   border:3px solid var(--line);background:#f4f0e4;color:#9a9484}
@@ -246,10 +247,10 @@ body.modus-gm #lives,body.modus-gm #foehn,body.modus-gm #foehnTipp{display:none!
         <h2>Wie willst du spielen?</h2>
         <div class="modi" id="modi">
           <label class="m-ch"><input type="radio" name="modus" value="challenge"><span class="mt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 01-10 0V4zM7 6H4v1a3 3 0 003 3M17 6h3v1a3 3 0 01-3 3M12 14v3M8 20h8M9.5 17h5"/></svg><b>Challenge</b><small>mit Tempo, Leben und Bestenliste</small></span></label>
-          <label class="m-gm"><input type="radio" name="modus" value="gemuetlich"><span class="mt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10h11v4a5 5 0 01-5 5h-1a5 5 0 01-5-5v-4zM16 11h1.5a2.5 2.5 0 010 5H16M8 3c-.8 1 .8 2 0 3M11.5 3c-.8 1 .8 2 0 3"/></svg><b>Gemütlich</b><small>ohne Zeitdruck, in deinem Tempo</small></span></label>
+          <label class="m-gm"><input type="radio" name="modus" value="gemuetlich"><span class="mt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10h11v4a5 5 0 01-5 5h-1a5 5 0 01-5-5v-4zM16 11h1.5a2.5 2.5 0 010 5H16M8 3c-.8 1 .8 2 0 3M11.5 3c-.8 1 .8 2 0 3"/></svg><b>Gemütlich</b><small>Tafeln schweben, ohne Zeitdruck</small></span></label>
         </div>
         <p class="how nur-ch">Rechne im Kopf und triff die Tafel mit dem richtigen Ergebnis. Falsche Tafel getroffen oder die richtige verpasst? Dann ist ein Leben weg.</p>
-        <p class="how nur-gm">Die Tafeln schweben herunter und warten auf dich. Daneben getroffen? Kein Problem, versuch es einfach nochmal. Aufhören kannst du jederzeit mit der Pause-Taste.</p>
+        <p class="how nur-gm">Die Tafeln fallen nicht, sie schweben ruhig auf einer Höhe und warten auf dich. Daneben getroffen? Kein Problem, versuch es einfach nochmal. Aufhören kannst du jederzeit mit der Pause-Taste.</p>
         <p class="foehn-info nur-ch"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><path d="M12 12C11.2 8 12.4 3.6 15.6 3.4c2.3-.1 2.8 2.6 1 4.6C15.3 9.8 13.8 11.2 12 12z"/><path d="M12 12C11.2 8 12.4 3.6 15.6 3.4c2.3-.1 2.8 2.6 1 4.6C15.3 9.8 13.8 11.2 12 12z" transform="rotate(90 12 12)"/><path d="M12 12C11.2 8 12.4 3.6 15.6 3.4c2.3-.1 2.8 2.6 1 4.6C15.3 9.8 13.8 11.2 12 12z" transform="rotate(180 12 12)"/><path d="M12 12C11.2 8 12.4 3.6 15.6 3.4c2.3-.1 2.8 2.6 1 4.6C15.3 9.8 13.8 11.2 12 12z" transform="rotate(270 12 12)"/></g><circle cx="12" cy="12" r="2.3" fill="#ff8a3d" stroke="#1d2b4a" stroke-width="1.2"/></svg><span><b>Föhn-Booster:</b> Tipp unten links auf den Föhn (PC: Taste F) – er pustet die Tafeln kurz nach oben. Einen hast du am Start, für 5 Richtige in Folge gibt es einen neuen (höchstens 3).</span></p>
 
         <h2>Was willst du üben?</h2>
@@ -258,6 +259,8 @@ body.modus-gm #lives,body.modus-gm #foehn,body.modus-gm #foehnTipp{display:none!
           <label class="op op-minus"><input type="checkbox" value="minus"><span class="tile"><b>−</b><span>Minus</span></span></label>
           <label class="op op-mal"><input type="checkbox" value="mal"><span class="tile"><b>·</b><span>Mal</span></span></label>
           <label class="op op-geteilt"><input type="checkbox" value="geteilt"><span class="tile"><b>:</b><span>Geteilt</span></span></label>
+          <label class="op op-potenz"><input type="checkbox" value="potenz"><span class="tile"><b>2³</b><span>Potenzen</span></span></label>
+          <label class="op op-klapops"><input type="checkbox" value="klapops"><span class="tile"><b>( )</b><span>KlaPoPS</span></span></label>
         </div>
         <p class="warn" id="warn" hidden>Wähle mindestens eine Rechenart aus.</p>
 
@@ -351,8 +354,8 @@ var store = {
 };
 var HS_KEY='tafeljagd.m5.bestenliste.v1', SET_KEY='tafeljagd.m5.einstellungen.v1';
 
-var OPS = { plus:{sym:'+',name:'Plus'}, minus:{sym:'−',name:'Minus'}, mal:{sym:'·',name:'Mal'}, geteilt:{sym:':',name:'Geteilt'}, quadrat:{sym:'x²',name:'Quadrat & Wurzel'} };
-var OP_ORDER = ['plus','minus','mal','geteilt','quadrat'];
+var OPS = { plus:{sym:'+',name:'Plus'}, minus:{sym:'−',name:'Minus'}, mal:{sym:'·',name:'Mal'}, geteilt:{sym:':',name:'Geteilt'}, quadrat:{sym:'x²',name:'Quadrat & Wurzel'}, potenz:{sym:'xⁿ',name:'Potenzen'}, klapops:{sym:'()',name:'KlaPoPS'} };
+var OP_ORDER = ['plus','minus','mal','geteilt','quadrat','potenz','klapops'];
 var LIVES = 5, PER_LEVEL = 5;
 /* Gemütlicher Modus: Tafeln schweben langsam herab und bleiben über dem Boden stehen,
    keine Leben, keine Punkte, keine Bestenliste; neue Stufe alle 8 Richtigen (Zahlen größer, Tempo gleich). */
@@ -372,7 +375,7 @@ function setModusClass(){ document.body.classList.toggle('modus-gm', S.modus==='
 (function(){ // Voreinstellung per Link, z. B. ?ops=mal oder ?ops=plus,minus
   var q=''; try{ q=new URLSearchParams(location.search).get('ops')||''; }catch(e){}
   if(!q) return;
-  var alias={plus:'plus','+':'plus',minus:'minus','-':'minus',mal:'mal',x:'mal','*':'mal',geteilt:'geteilt',durch:'geteilt',':':'geteilt',quadrat:'quadrat',wurzel:'quadrat',x2:'quadrat'};
+  var alias={potenz:'potenz',potenzen:'potenz',hoch:'potenz',klapops:'klapops',klammer:'klapops',regeln:'klapops',plus:'plus','+':'plus',minus:'minus','-':'minus',mal:'mal',x:'mal','*':'mal',geteilt:'geteilt',durch:'geteilt',':':'geteilt',quadrat:'quadrat',wurzel:'quadrat',x2:'quadrat'};
   var list=[]; q.toLowerCase().split(/[,; ]+/).forEach(function(k){ var o=alias[k]; if(o&&list.indexOf(o)<0) list.push(o); });
   if(list.length) S.ops=list;
 })();
@@ -414,9 +417,47 @@ function makeQuadrat(L){
   if(Math.random()<.5) return {op:'quadrat',q:'sq',n:n,text:n+'²',ans:n*n};
   return {op:'quadrat',q:'rt',n:n,text:'√'+(n*n),ans:n};
 }
+/* Potenzen (Kapitel 3.7): Basis hoch Exponent, Zehnerpotenzen */
+var HOCH={'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+function hoch(n){ return String(n).split('').map(function(c){ return HOCH[c]; }).join(''); }
+function makePotenz(L){
+  var pool;
+  if(L<=2) pool=[[2,2],[2,3],[2,4],[2,5],[3,2],[3,3],[4,2],[5,2],[6,2],[7,2],[8,2],[9,2],[10,2],[10,3],[1,5]];
+  else if(L<=5) pool=[[2,6],[2,7],[2,8],[3,4],[4,3],[5,3],[11,2],[12,2],[13,2],[15,2],[10,4],[10,5],[10,6],[6,3],[1,9]];
+  else pool=[[2,9],[2,10],[3,5],[4,4],[5,4],[14,2],[16,2],[20,2],[25,2],[7,3],[9,3],[10,7],[3,4],[6,3],[30,2]];
+  var e=pick(pool), a=e[0], n=e[1];
+  return {op:'potenz',a:a,n:n,text:a+hoch(n),ans:Math.pow(a,n)};
+}
+/* KlaPoPS (Kapitel 3.8): Klammer vor Potenz vor Punkt vor Strich.
+   Jede Aufgabe kennt typische Fehler (z. B. von links nach rechts gerechnet). */
+function makeKla(L){
+  var a,b,c,d,t,tries=0;
+  do{
+    var typ = L<=2 ? ri(0,3) : (L<=5 ? ri(0,7) : ri(4,11));
+    a=ri(2,9); b=ri(2,9); c=ri(2,9); d=ri(2,6);
+    switch(typ){
+      case 0: t={text:a+' + '+b+' · '+c, ans:a+b*c, f:[(a+b)*c]}; break;
+      case 1: t={text:a*b+' − '+c+' · '+d, ans:a*b-c*d, f:[(a*b-c)*d]}; if(a*b-c*d<0) t=null; break;
+      case 2: t={text:'('+a+' + '+b+') · '+c, ans:(a+b)*c, f:[a+b*c]}; break;
+      case 3: a=ri(20,60); t={text:a+' − '+b+' · '+c, ans:a-b*c, f:[(a-b)*c]}; if(a-b*c<0) t=null; break;
+      case 4: t={text:a+' + '+b*c+' : '+c, ans:a+b, f:[a+b*c]}; if((a+b*c)%c===0) t.f.push((a+b*c)/c); break;
+      case 5: t={text:'('+(a*c)+' + '+(b*c)+') : '+c, ans:a+b, f:[a*c+b, a+b+c]}; break;
+      case 6: t={text:a+' · '+b+' + '+c+' · '+d, ans:a*b+c*d, f:[(a*b+c)*d]}; break;
+      case 7: a=ri(30,60); t={text:a+' − ('+b+' + '+c+')', ans:a-b-c, f:[a-b+c]}; break;
+      case 8: t={text:a+' + '+b+'²', ans:a+b*b, f:[(a+b)*(a+b), a+2*b]}; break;
+      case 9: t={text:a+' · '+b+'²', ans:a*b*b, f:[(a*b)*(a*b), a*b*2]}; break;
+      case 10: b=ri(2,6); c=ri(2,6); t={text:'('+b+' + '+c+')²', ans:(b+c)*(b+c), f:[b*b+c*c, (b+c)*2]}; break;
+      case 11: a=ri(2,5); b=ri(10,20); c=ri(2,4); t={text:a+' · ('+b+' − '+c+'²)', ans:a*(b-c*c), f:[a*(b-c)*(b-c), a*b-c*c]}; if(b-c*c<=0) t=null; break;
+    }
+  } while((!t || t.ans<=0 || t.ans>400) && ++tries<20);
+  if(!t){ t={text:'2 + 3 · 4',ans:14,f:[20]}; }
+  t.op='klapops'; return t;
+}
 function makeTask(op,L){
   var p,m;
   if(op==='quadrat') return makeQuadrat(L);
+  if(op==='potenz') return makePotenz(L);
+  if(op==='klapops') return makeKla(L);
   if(op==='plus'){ p=genPlus(L); return {op:op,a:p.a,b:p.b,text:p.a+' + '+p.b,ans:p.s}; }
   if(op==='minus'){ p=genPlus(L); var sub=(L<=3||L>=7)?Math.min(p.a,p.b):p.a; return {op:op,a:p.s,b:sub,text:p.s+' − '+sub,ans:p.s-sub}; }
   m=genMal(L);
@@ -426,7 +467,13 @@ function makeTask(op,L){
 /* Falsche Ergebnisse: typische Rechenfehler (Nachbarreihe, um 1/10 daneben, Zahlendreher) */
 function wrongAnswers(t,n){
   var c=t.ans, cand;
-  if(t.op==='quadrat'){
+  if(t.op==='potenz'){
+    var A=t.a, N=t.n;
+    cand=[A*N, A+N, Math.pow(A,N+1), Math.pow(A,Math.max(1,N-1)), Math.pow(N,A)<=100000?Math.pow(N,A):c+10, c+1, c-1, c*10];
+    if(A===10) cand=[Math.pow(10,N+1), Math.pow(10,N-1), 10*N, c+10];
+  } else if(t.op==='klapops'){
+    cand=(t.f||[]).concat([c+1,c-1,c+2,c-2,c+10,c-10]);
+  } else if(t.op==='quadrat'){
     var q=t.n;
     cand = t.q==='sq' ? [(q+1)*(q+1),(q-1)*(q-1),2*q,c+10,c-10,c+1,c-1,q*10+q]
                       : [q+1,q-1,q+2,q-2,Math.round(c/2),q+10,q*2];
@@ -559,14 +606,16 @@ function nextTask(){
   G.fall=G.gm?GM.fall:fallTime(L); G.tries=0;
   G.boards=vals.map(function(v,i){
     var b={val:v,correct:v===t.ans,xf:(i+.5)/n+(Math.random()-.5)*.16/n,ph:Math.random()*6.28,col:pick(CHUTES),alpha:0,fade:1};
-    sizeBoard(b,n); b.x=b.xf*W; b.y=hudH*.45-stag[i]*H; b.vy=groundLine/G.fall; return b;
+    sizeBoard(b,n); b.x=b.xf*W; b.y=G.gm?hoverY(b):hudH*.45-stag[i]*H; b.vy=groundLine/G.fall; if(G.gm) b.alpha=-stag[i]*3; return b;
   });
   G.phase='fall'; G.windUsed=false; G.wind=0; updateFoehn(); setTask(t.text+' = ?','');
 }
-function restY(b){ return groundLine-Math.max(70,H*.16)-b.bh/2; }   /* Gemütlich: hier bleiben die Tafeln stehen */
+function restY(b){ return groundLine-Math.max(70,H*.16)-b.bh/2; }
+function hoverY(b){ var top=hudH+b.bw*1.25+b.bh/2+10; return Math.max(top,Math.min(restY(b),groundLine*.58)); }   /* Gemütlich: die Tafeln schweben auf einer Höhe */
 function boardX(b){ return b.x+Math.sin(G.time*1.6+b.ph)*b.bw*.06; }
 function fail(t){ if(!t.failed){ t.failed=true; G.misses.push({text:t.text,ans:t.ans}); } }
-function endRound(sec,cls){ var t=G.task; G.phase='between'; G.phaseT=sec; if(G.wind>FOEHN.aus) G.wind=FOEHN.aus; setTask(t.text+' = '+t.ans,cls); G.boards.forEach(function(b){ b.fade=-1; }); }
+function zahl(v){ return v>=10000 ? String(v).replace(/\B(?=(\d{3})+(?!\d))/g,'\u202f') : String(v); }
+function endRound(sec,cls){ var t=G.task; G.phase='between'; G.phaseT=sec; if(G.wind>FOEHN.aus) G.wind=FOEHN.aus; setTask(t.text+' = '+zahl(t.ans),cls); G.boards.forEach(function(b){ b.fade=-1; }); }
 function loseLife(){
   G.lives--; G.streak=0; G.shake=.35; replay($('#flash')); sfx.wrong(); updateHud();
 }
@@ -576,7 +625,7 @@ function shoot(x,y,touch){
   if(G.phase!=='fall'){ dust(x,y,5); return; }
   var pad=touch?14:6, hit=null, bx;
   for(var i=G.boards.length-1;i>=0;i--){
-    var b=G.boards[i]; bx=boardX(b);
+    var b=G.boards[i]; bx=boardX(b); if(b.alpha<.3) continue;
     if(x>=bx-b.bw/2-pad && x<=bx+b.bw/2+pad && y<=b.y+b.bh/2+pad && y>=b.y-b.bh/2-b.bw*1.12-pad){ hit=b; break; }
   }
   if(!hit){ dust(x,y,6); return; }
@@ -619,7 +668,7 @@ function missed(b){
 function update(dt){
   var i,b; foehnTick(dt);
   if(G.phase==='fall' && G.gm){
-    for(i=0;i<G.boards.length;i++){ b=G.boards[i]; b.y=Math.min(b.y+b.vy*dt*(b.y>restY(b)-40?.5:1),restY(b)); b.alpha=Math.min(1,b.alpha+dt*4); }
+    for(i=0;i<G.boards.length;i++){ b=G.boards[i]; b.y=hoverY(b)+Math.sin(G.time*1.3+b.ph)*Math.max(4,H*.008); b.alpha=Math.min(1,b.alpha+dt*3); }
   } else if(G.phase==='fall'){
     for(i=G.boards.length-1;i>=0;i--){
       b=G.boards[i]; b.y+=b.vy*dt*windF(b); b.alpha=Math.min(1,b.alpha+dt*4);
@@ -690,7 +739,7 @@ function drawBoard(b){
   var f=bw*.065; ctx.fillStyle='#2f5d50'; rr(ctx,-bw/2+f,top+f,bw-2*f,bh-2*f,bw*.045); ctx.fill();
   ctx.fillStyle='rgba(255,255,255,.07)'; rr(ctx,-bw/2+f,top+f,bw-2*f,(bh-2*f)*.42,bw*.045); ctx.fill();
   // Zahl
-  var s=String(b.val), fs=bh*.6; ctx.font='800 '+fs+'px '+FONT;
+  var s=zahl(b.val), fs=bh*.6; ctx.font='800 '+fs+'px '+FONT;
   var tw=ctx.measureText(s).width, maxW=bw*.74; if(tw>maxW){ fs*=maxW/tw; ctx.font='800 '+fs+'px '+FONT; }
   ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillStyle='#fdfdf5'; ctx.fillText(s,0,fs*.05);
   ctx.restore();
