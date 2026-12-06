@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3B47">
+<title>Großes Quiz zur 1. Schulaufgabe – Physik 10c</title>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<script src="../assets/katex/katex.min.js"></script>
+<style>
+  :root{--petrol:#0B3B47;--petrol2:#0E7490;--lila:#7A2E8E;--orange:#E97132;--orange-hell:#FDEEE5;--grau:#F2F2F2;
+        --gelb:#FFD23F;--gelb-hell:#FFF6D6;--gruen:#2E8B57;--gruen-hell:#E6F4EC;--rot:#C0392B;--rot-hell:#FDE8E8;
+        --dunkel:#1F2F3D;--text2:#4b5963;--nord:#D9363E;--sued:#3F8A4E;--feld:#5DBB46;--ifeld:#7B45C8;--blau:#1565C0}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html{background:var(--petrol)}
+  body{margin:0;background:var(--petrol);color:var(--dunkel);font-family:Calibri,Carlito,"Segoe UI",Roboto,Arial,sans-serif;
+       font-size:17px;line-height:1.42;padding-bottom:30px;-webkit-tap-highlight-color:transparent}
+  button{font:inherit;color:inherit;cursor:pointer}
+  button:focus-visible,a:focus-visible{outline:3px solid var(--gelb);outline-offset:2px}
+
+  /* ---------- Kopf ---------- */
+  header{color:#fff;max-width:680px;margin:0 auto;padding:12px 14px 4px}
+  header small{opacity:.85;display:block;font-size:13px}
+  header h1{margin:2px 0 8px;font-size:21px;line-height:1.22}
+  .zurStart{display:inline-block;margin:0 0 6px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.22);color:#fff;
+            font-size:14px;font-weight:bold;text-decoration:none}
+  .teile{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 8px}
+  .teile button{border:0;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:bold;background:rgba(255,255,255,.14);color:#fff;min-height:36px}
+  .teile button.an{background:var(--gelb);color:#222}
+  .fort{display:flex;align-items:center;gap:10px;font-size:14px}
+  .balken{flex:1;height:10px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden}
+  .balken i{display:block;height:100%;width:0;background:var(--gelb);border-radius:6px;transition:width .3s}
+  .fort .pkt{white-space:nowrap;opacity:.95}
+
+  main{max-width:680px;margin:0 auto;padding:8px 12px}
+  .karte{background:#fff;border-radius:16px;padding:14px 14px 16px;box-shadow:0 4px 14px rgba(0,0,0,.22);animation:rein .28s ease-out}
+  @keyframes rein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .kopfzeile{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+  .kopfzeile .nr{color:var(--lila);text-decoration:underline;text-underline-offset:3px;font-size:19px}
+  .tag{font-size:12.5px;font-weight:bold;border-radius:999px;padding:3px 10px;white-space:nowrap}
+  .t-em{background:#E3EEFB;color:var(--blau)} .t-ind{background:#DFF1F5;color:var(--petrol2)}
+  .t-strom{background:#FCEBDD;color:#A4500F} .t-lenz{background:#F4E8F8;color:var(--lila)} .t-pole{background:#FBE5EC;color:#AD1457}
+  .aufgabe{background:var(--grau);border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:17px}
+  .aufgabe .klein,.klein{font-size:14.5px;color:var(--text2)}
+  h2.titel{margin:0 0 8px;font-size:21px;color:var(--petrol)}
+  p{margin:8px 0}
+
+  /* Merkkasten (wie auf dem AB: orange) */
+  .merke{border:2.5px solid var(--orange);background:var(--orange-hell);border-radius:14px;padding:10px 14px;margin:8px 0}
+  .merke h3{margin:0 0 6px;color:var(--orange);font-size:18px}
+  .merke ol{margin:4px 0;padding-left:22px} .merke li{margin:3px 0}
+  .merke .regel{background:#fff;border-radius:10px;padding:8px 10px;margin:8px 0 4px;font-weight:bold}
+
+  /* Ursache-Wirkungs-Kette (immer 0. = Ursache) */
+  ol.kette{list-style:none;margin:8px 0 4px;padding:0}
+  ol.kette li{display:flex;gap:8px;align-items:flex-start;margin:0 0 6px;opacity:0;animation:kette .35s ease-out forwards}
+  ol.kette .n{flex:none;width:26px;height:26px;border-radius:50%;background:#dfe6ea;color:var(--dunkel);font-weight:bold;
+              display:inline-flex;align-items:center;justify-content:center;font-size:14.5px}
+  ol.kette li.u .n{background:var(--orange);color:#fff}
+  ol.kette li.w .n{background:var(--petrol2);color:#fff}
+  ol.kette .lab{font-weight:bold} ol.kette li.u .lab{color:#B4521A} ol.kette li.w .lab{color:var(--petrol2)}
+  ol.kette li + li::before{content:"";}
+  @keyframes kette{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+  .pn{color:var(--nord);font-weight:bold} .ps{color:var(--sued);font-weight:bold}
+
+  /* Auswahl */
+  .mc{list-style:none;margin:8px 0;padding:0}
+  .mc li{margin:7px 0}
+  .mc button{width:100%;text-align:left;display:flex;gap:10px;align-items:flex-start;border:2px solid #d5dde3;background:#fff;
+    border-radius:12px;padding:10px 12px;font-size:16.5px;min-height:46px}
+  .mc .kx{flex:none;width:22px;height:22px;border:2px solid #9aa8b2;margin-top:1px;display:inline-flex;align-items:center;justify-content:center;font-weight:bold;font-size:14px}
+  .mc.einzel .kx{border-radius:50%} .mc.mehr .kx{border-radius:5px}
+  .mc button.an{border-color:var(--petrol2);background:#eef7fa}
+  .mc button.an .kx{background:var(--petrol2);border-color:var(--petrol2);color:#fff}
+  .mc button.r{border-color:var(--gruen);background:var(--gruen-hell)} .mc button.r .kx{background:var(--gruen);border-color:var(--gruen);color:#fff}
+  .mc button.f{border-color:var(--rot);background:var(--rot-hell)} .mc button.f .kx{background:var(--rot);border-color:var(--rot);color:#fff}
+  .mc button.fehlt{border-style:dashed;border-color:var(--gruen)}
+  .mc button:disabled{cursor:default;color:inherit}
+  .mc .fb{font-size:14.5px;margin:3px 4px 0 34px;color:#444}
+
+  /* Knöpfe und Rückmeldung */
+  .qknopf{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .qknopf button{border:0;border-radius:10px;padding:10px 14px;font-size:15.5px;font-weight:bold;min-height:44px}
+  .qknopf .pr{background:var(--petrol2);color:#fff}
+  .qknopf .zeig,.qknopf .noch{background:#e1e6ea;color:var(--dunkel)}
+  .qknopf .zeig.warn{background:var(--gelb-hell);outline:2px solid #e0a93c}
+  .qknopf button:disabled{opacity:.35;cursor:default}
+  .rueck{margin-top:10px;border-radius:10px;padding:9px 12px;font-size:16px}
+  .rueck:empty{display:none}
+  .rueck.gut{background:var(--gruen-hell);border-left:5px solid var(--gruen)}
+  .rueck.falsch{background:var(--rot-hell);border-left:5px solid var(--rot)}
+  .rueck.fast{background:var(--gelb-hell);border-left:5px solid #e0a93c}
+  .rueck .warum{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(0,0,0,.15);color:#273540}
+
+  /* Lücken */
+  .speicher{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 10px;padding:9px;background:#fff;border:2px dashed #c7d1d8;border-radius:12px}
+  .speicher .ws{width:100%;font-size:13px;font-weight:bold;color:var(--text2);letter-spacing:.04em;text-transform:uppercase}
+  .speicher button{border:2px solid #b9c6cf;background:#fff;border-radius:999px;padding:6px 13px;font-size:16px;min-height:40px}
+  .speicher button.weg{visibility:hidden}
+  .lt p{margin:6px 0;line-height:2.25}
+  .luecke{display:inline-block;min-width:96px;min-height:34px;vertical-align:middle;border:0;border-bottom:2.5px solid #8a99a6;background:#f3f6f8;
+    border-radius:6px 6px 0 0;font-size:16.5px;padding:2px 8px;color:var(--blau);font-weight:bold;line-height:1.5}
+  .luecke.ziel{background:var(--gelb-hell);border-bottom-color:#e0a93c}
+  .luecke.r{background:var(--gruen-hell);border-bottom-color:var(--gruen);color:var(--gruen)}
+  .luecke.f{background:var(--rot-hell);border-bottom-color:var(--rot);color:var(--rot)}
+
+  /* Fehlertext */
+  .fehlertext{font-size:18px;line-height:2.1;background:#fff;border:2px solid #e1e6ea;border-radius:12px;padding:8px 12px}
+  .fehlertext .w{border-radius:6px;padding:2px 1px;cursor:pointer}
+  .fehlertext .w:hover{background:#f1f4f6}
+  .fehlertext .w.zu{background:var(--gelb-hell)}
+  .fehlertext .w.falschtipp{background:var(--rot-hell);transition:background .6s}
+  .fehlertext .w.gefunden{text-decoration:line-through;text-decoration-color:var(--rot);text-decoration-thickness:2.5px;color:#8b1e1e;cursor:default;background:none}
+  .fehlertext .neu{color:var(--gruen);font-weight:bold;margin-left:4px}
+  .ersatz{margin:8px 0;padding:8px 10px;background:var(--gelb-hell);border-radius:12px}
+  .ersatz .ws{font-size:14px;font-weight:bold;color:#6b5400;margin-bottom:4px}
+  .ersatz button{border:2px solid #e0c46c;background:#fff;border-radius:999px;padding:6px 13px;font-size:16px;min-height:40px;margin:3px 6px 3px 0}
+  .ersatz button.f{border-color:var(--rot);background:var(--rot-hell);text-decoration:line-through}
+
+  /* Ordnen */
+  .ord-ziel{list-style:none;margin:6px 0;padding:0;min-height:52px;border:2px dashed #c7d1d8;border-radius:12px;padding:6px}
+  .ord-ziel:empty::before{content:"Tippe unten die Sätze in der richtigen Reihenfolge an.";display:block;color:#8a97a0;font-size:14.5px;padding:8px}
+  .ord-ziel li,.ord-pool button{display:flex;gap:9px;align-items:flex-start;width:100%;text-align:left;border:2px solid #d5dde3;background:#fff;border-radius:12px;padding:8px 10px;font-size:16px;margin:5px 0;min-height:44px}
+  .ord-ziel li{cursor:pointer}
+  .ord-ziel li .n{flex:none;width:26px;height:26px;border-radius:50%;background:#dfe6ea;font-weight:bold;display:inline-flex;align-items:center;justify-content:center;font-size:14.5px}
+  .ord-ziel li.r{border-color:var(--gruen);background:var(--gruen-hell)} .ord-ziel li.f{border-color:var(--rot);background:var(--rot-hell)}
+  .ord-pool{margin-top:8px}
+  .ord-pool .ws{font-size:13px;font-weight:bold;color:var(--text2);letter-spacing:.04em;text-transform:uppercase}
+
+  /* Tabelle / Zuordnen */
+  .zeile{border:2px solid #e1e6ea;border-radius:12px;padding:8px 10px;margin:7px 0}
+  .zeile .tx{margin-bottom:6px}
+  .zeile .spalten{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+  .zeile .sp{display:inline-flex;align-items:center;gap:6px;font-size:14.5px;color:var(--text2)}
+  .seg{display:inline-flex;border:2px solid #d5dde3;border-radius:10px;overflow:hidden;background:#fff}
+  .seg button{border:0;background:#fff;padding:7px 12px;font-size:15.5px;min-height:40px;color:var(--dunkel)}
+  .seg button+button{border-left:2px solid #d5dde3}
+  .seg button.an{background:var(--petrol2);color:#fff;font-weight:bold}
+  .seg button.r{background:var(--gruen);color:#fff;font-weight:bold}
+  .seg button.f{background:var(--rot);color:#fff;font-weight:bold}
+  .seg button.soll{box-shadow:inset 0 0 0 3px var(--gruen)}
+  .zeile.r{border-color:var(--gruen)} .zeile.f{border-color:var(--rot)}
+
+  /* Szenen (Pole eintragen) */
+  .szene{background:#fbfcfd;border:2px solid #e1e6ea;border-radius:12px;padding:4px;margin:6px 0}
+  .szene svg{display:block;width:100%;height:auto;max-height:340px;user-select:none;-webkit-user-select:none}
+  .szene .box{cursor:pointer}
+  .szene .box rect{fill:#fff;stroke:#7b8a95;stroke-width:2;stroke-dasharray:4 3}
+  .szene .box.N rect{fill:var(--nord);stroke:var(--nord);stroke-dasharray:none}
+  .szene .box.S rect{fill:var(--sued);stroke:var(--sued);stroke-dasharray:none}
+  .szene .box.r rect{stroke:var(--gruen);stroke-width:4;stroke-dasharray:none}
+  .szene .box.f rect{stroke:#111;stroke-width:4;stroke-dasharray:3 2}
+  .szene .box text{font-weight:bold;font-size:17px;fill:#fff;pointer-events:none}
+  .szene .box .frag{fill:#7b8a95;font-size:15px}
+  .tipphinweis{font-size:14px;color:var(--text2);margin:2px 2px 6px}
+  .f2{margin-top:8px} .f2 .seg button{font-size:16px}
+
+  /* Erkunden (Mini-Simulationen) */
+  .sim{background:#fbfcfd;border:2px solid #e1e6ea;border-radius:12px;padding:6px;margin:8px 0}
+  .sim svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  .sim .regler{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:6px 2px}
+  .sim .knopf{border:0;border-radius:10px;padding:8px 13px;font-size:15px;font-weight:bold;background:var(--orange);color:#fff;min-height:42px}
+  .sim .knopf.grau{background:#e1e6ea;color:var(--dunkel)}
+  .sim .knopf:disabled{opacity:.35;cursor:default}
+  .sim input[type=range]{flex:1;min-width:160px;accent-color:var(--orange);height:32px}
+  .status{background:var(--grau);border-radius:10px;padding:8px 11px;font-size:15.5px;min-height:3.2em;margin-top:6px}
+  .messer{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;font-size:14px;margin:6px 2px}
+  .messer .rohr{position:relative;height:14px;border-radius:7px;background:#e1e6ea;overflow:hidden}
+  .messer .rohr i{position:absolute;top:0;bottom:0;left:0;width:0;background:var(--feld);border-radius:7px}
+  .messer .rohr.mitte::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:#7b8a95}
+  .messer .rohr.mitte i{border-radius:0}
+  .auftrag{background:#EEF6F8;border:1.5px solid #9cc9d4;border-radius:12px;padding:8px 12px;margin:6px 0 4px;font-size:16px}
+  .groß{display:inline-block;margin-top:6px;font-weight:bold;color:var(--petrol2)}
+  .frage-nach{margin-top:14px;border-top:2px solid #eef1f3;padding-top:10px}
+
+  /* Navigation unten */
+  .nav{display:flex;justify-content:space-between;gap:10px;max-width:680px;margin:10px auto 0;padding:0 12px}
+  .nav button{border:0;border-radius:12px;padding:10px 18px;font-size:16.5px;font-weight:bold;min-height:48px;background:rgba(255,255,255,.18);color:#fff}
+  .nav button.vor{background:#fff;color:var(--petrol)}
+  .nav button.vor.jetzt{background:var(--gelb);color:#222;box-shadow:0 0 0 4px rgba(255,210,63,.35)}
+  .nav button:disabled{opacity:.3;cursor:default}
+
+  /* Start und Ende */
+  .fahrplan{list-style:none;padding:0;margin:10px 0}
+  .fahrplan li{display:flex;gap:10px;align-items:flex-start;margin:9px 0}
+  .fahrplan .tag{flex:none;min-width:78px;text-align:center}
+  .los{display:block;width:100%;border:0;border-radius:999px;min-height:52px;font-size:18px;font-weight:bold;color:#fff;margin-top:10px;
+       background:linear-gradient(135deg,#8E3BA6,#5B3FC4)}
+  .los.zweit{background:#e1e6ea;color:var(--dunkel)}
+  table.erg{border-collapse:collapse;width:100%;font-size:15.5px;margin:6px 0}
+  table.erg td{padding:5px 6px;border-bottom:1px solid #e5e9ec}
+  table.erg td:last-child{text-align:right;font-weight:bold;white-space:nowrap}
+  .sterne{font-size:30px;letter-spacing:4px;text-align:center;margin:4px 0}
+  .springe{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+  .springe button{border:2px solid #d5dde3;background:#fff;border-radius:999px;padding:5px 12px;font-size:14.5px;min-height:38px}
+
+  .mc button svg.mini{display:block;max-width:100%;height:auto}
+  .mc button span:last-child{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .refbild{background:#fff;border:2px solid #e1e6ea;border-radius:10px;padding:4px;margin:6px 0;display:block;width:max-content;max-width:100%}
+  .refbild svg{display:block;max-width:100%;height:auto}
+  .sim .regler b{min-width:2.2em;text-align:right}
+  .merke ol[start="0"]{padding-left:26px}
+  @media (prefers-reduced-motion:reduce){ .karte,ol.kette li{animation:none;opacity:1} .balken i{transition:none} }
+
+  /* SA-Quiz: Messwerttabellen, Rechnen, Freitext */
+  .vwrap{overflow-x:auto;margin:8px 0 10px}
+  @media (max-width:440px){table.vtab{font-size:13px} table.vtab th,table.vtab td{padding:4px 3px}}
+  table.vtab{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0 10px;background:#fff}
+  table.vtab th,table.vtab td{border:1px solid #c9d2d8;padding:5px 6px;text-align:center}
+  table.vtab th{background:#F2F2F2;font-weight:bold}
+  .zfelder{display:flex;flex-direction:column;gap:8px;margin:6px 0}
+  .zfeld{display:flex;align-items:center;gap:8px;border:2px solid #e1e6ea;border-radius:12px;padding:6px 10px;font-size:18px}
+  .zfeld .zl{min-width:70px}
+  .zfeld input{width:9em;max-width:45%;font:inherit;font-size:18px;padding:6px 8px;border:2px solid #b9c6cf;border-radius:8px;min-height:44px}
+  .zfeld .ze{font-weight:bold;color:var(--text2)}
+  .zfeld.r{border-color:var(--gruen);background:var(--gruen-hell)} .zfeld.f{border-color:var(--rot);background:var(--rot-hell)}
+  ul.tipps{margin:6px 0 0;padding-left:20px} ul.tipps li{margin:3px 0}
+  .heft{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);margin:8px 0;border:1px dashed #c9d2d8;border-radius:8px;
+        background-color:#fff;background-image:linear-gradient(#eef1f4 1px,transparent 1px),linear-gradient(90deg,#eef1f4 1px,transparent 1px);background-size:14px 14px;color:#1d3fa3;overflow-x:auto}
+  .heft .li{border-right:2px solid #333;padding:6px 8px;display:flex;flex-direction:column;gap:6px}
+  .heft .re{padding:6px 10px;display:flex;flex-direction:column;gap:8px}
+  .heft .ges{margin-top:auto;overflow-wrap:anywhere}
+  .heft .lab{color:#9C2A86;font-weight:bold}
+  .heft .erg{border-bottom:3px double #1d3fa3}
+  textarea.frei{width:100%;font:inherit;font-size:16.5px;border:2px solid #b9c6cf;border-radius:12px;padding:8px 10px;margin:4px 0}
+  .muster{background:#fff;border-radius:10px;padding:8px 10px;margin:6px 0 10px;border-left:4px solid var(--petrol2)}
+  .check{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+  .check label{display:flex;gap:8px;align-items:flex-start;background:#fff;border-radius:10px;padding:8px 10px;border:1.5px solid #e1e6ea;min-height:44px}
+  .check input{width:22px;height:22px;flex:none;margin-top:1px}
+  .check .pp{margin-left:auto;font-weight:bold;color:var(--text2);white-space:nowrap}
+  .szenebild{width:100%}
+  .katex{font-size:1.05em}
+</style>
+</head>
+<body>
+<header>
+  <a class="zurStart" href="material.html">‹ Material</a>
+  <small>Physik 10c · Vorbereitung auf die 1. Schulaufgabe</small>
+  <h1>Großes Quiz zur 1. Schulaufgabe</h1>
+  <div class="teile" id="teile"></div>
+  <div class="fort"><div class="balken"><i id="balken"></i></div><span class="pkt" id="zaehler"></span></div>
+</header>
+<main><section class="karte" id="karte"></section></main>
+<div class="nav"><button type="button" id="zur">‹ Zurück</button><button type="button" class="vor" id="vor">Weiter ›</button></div>
+
+<script>
+/* Physik 10c · Großes Quiz zur 1. Schulaufgabe (Stand 06.12.2026). Kartentypen: merke · einzel · mehr · luecke · fehler · ordnen · tabelle · zahl · frei. Stand nur auf diesem Gerät (localStorage). */
+var NP = '<span class="pn">Nordpol</span>', SP = '<span class="ps">Südpol</span>';
+function K(schritte, w) {
+  if (w === undefined) w = 2;
+  return '<ol class="kette">' + schritte.map(function (s, i) {
+    var cls = i === 0 ? 'u' : (i === w ? 'w' : ''), lab = i === 0 ? '<span class="lab">Ursache:</span> ' : (i === w ? '<span class="lab">Wirkung:</span> ' : '');
+    return '<li class="' + cls + '" style="animation-delay:' + (i * 0.32).toFixed(2) + 's"><span class="n">' + i + '</span><span>' + lab + s + '</span></li>';
+  }).join('') + '</ol>';
+}
+var TAGS = { rechnen: ['t-em', 'Rechnen'], kreis: ['t-strom', 'Stromkreise'], versuch: ['t-ind', 'Versuche auswerten'],
+             ind: ['t-ind', 'Induktion'], lenz: ['t-lenz', 'Lenz und Wirbelströme'], text: ['t-pole', 'Erklären und Beurteilen'],
+             gen: ['t-strom', 'Generator'] };
+var TEILE = { A: 'A · Stromkreise', B: 'B · Induktion', C: 'C · Lenz und Wirbelströme', D: 'D · Generator' };
+
+function vtab(kopf, zeilen) {
+  return '<div class="vwrap"><table class="vtab"><tr>' + kopf.map(function (k) { return '<th>' + k + '</th>'; }).join('') + '</tr>' +
+    zeilen.map(function (z) { return '<tr>' + z.map(function (k) { return '<td>' + k + '</td>'; }).join('') + '</tr>'; }).join('') + '</table></div>';
+}
+/* Rechenweg im Heft-Look: links geg./ges., rechts Rechnung */
+function heft(geg, ges, rechts) {
+  return '<div class="heft"><div class="li">' + geg.map(function (g) { return '<div>' + g + '</div>'; }).join('') +
+    '<div class="ges"><span class="lab">ges.:</span> ' + ges + '</div></div><div class="re">' +
+    rechts.map(function (r) { return '<div>' + r + '</div>'; }).join('') + '</div></div>';
+}
+function erg(x) { return '<span class="erg">' + x + '</span>'; }
+
+/* Szene: Magnet vor Spule bzw. Ring (Blick von der Seite) */
+function szene(art, pol, richtung) {
+  /* art: 'spule' | 'ring'; pol: Pol, der zum Leiter zeigt ('N'|'S'); richtung: 'hin'|'weg' */
+  var nah = pol === 'N' ? '#D9363E' : '#3F8A4E', fern = pol === 'N' ? '#3F8A4E' : '#D9363E', fp = pol === 'N' ? 'S' : 'N';
+  var s = '<svg viewBox="0 0 420 150" width="420" height="150">';
+  if (art === 'spule') {
+    s += '<rect x="40" y="45" width="130" height="60" rx="6" fill="#F4D9C0" stroke="#9C5B2A" stroke-width="2"/>';
+    for (var i = 0; i < 9; i++) s += '<line x1="' + (52 + i * 13) + '" y1="45" x2="' + (58 + i * 13) + '" y2="105" stroke="#9C5B2A" stroke-width="2"/>';
+    s += '<path d="M60 105 V130 H150 V105" fill="none" stroke="#555" stroke-width="2"/><circle cx="105" cy="130" r="9" fill="#FFF4D1" stroke="#555" stroke-width="2"/>' +
+         '<text x="105" y="22" font-size="13" text-anchor="middle" fill="#555">Spule mit Lämpchen (geschlossen)</text>' +
+         '<rect x="176" y="62" width="30" height="26" rx="4" fill="#fff" stroke="#7b8a95" stroke-width="2" stroke-dasharray="4 3"/><text x="191" y="80" font-size="15" text-anchor="middle" fill="#7b8a95">?</text>';
+  } else {
+    s += '<ellipse cx="120" cy="75" rx="14" ry="50" fill="none" stroke="#9aa8b2" stroke-width="7"/>' +
+         '<line x1="120" y1="25" x2="120" y2="5" stroke="#999" stroke-width="1.5"/>' +
+         '<text x="120" y="145" font-size="13" text-anchor="middle" fill="#555">Aluminiumring (geschlossen)</text>';
+  }
+  s += '<rect x="250" y="58" width="65" height="34" fill="' + nah + '"/><rect x="315" y="58" width="65" height="34" fill="' + fern + '"/>' +
+       '<text x="282" y="81" font-size="17" font-weight="bold" fill="#fff" text-anchor="middle">' + pol + '</text>' +
+       '<text x="347" y="81" font-size="17" font-weight="bold" fill="#fff" text-anchor="middle">' + fp + '</text>';
+  s += richtung === 'hin'
+    ? '<path d="M370 40 H262" stroke="#333" stroke-width="2.5" marker-end="url(#pf)"/><text x="315" y="22" font-size="14" text-anchor="middle">wird schnell hingeschoben</text>'
+    : '<path d="M262 40 H370" stroke="#333" stroke-width="2.5" marker-end="url(#pf)"/><text x="315" y="22" font-size="14" text-anchor="middle">wird schnell weggezogen</text>';
+  s += '<defs><marker id="pf" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs></svg>';
+  return '<div class="refbild szenebild">' + s + '</div>';
+}
+
+var GEN_TAB = vtab([ 'Nr.', 'Windungen', 'Eisenkern', 'Umdr. pro s', 'Spannung' ], [ [ '1', '400', 'nein', '2', '0,1 V' ], [ '2', '400', 'ja', '2', '0,3 V' ], [ '3', '1600', 'ja', '2', '1,2 V' ], [ '4', '1600', 'ja', '4', '2,4 V' ] ]);
+
+var KARTEN = [
+  { typ: 'start' },
+
+  /* =============== Teil A: Stromkreise =============== */
+  { teil: 'A', tag: 'rechnen', typ: 'zahl', frage: 'In einer Taschenlampe sind zwei Lämpchen <b>in Reihe</b> geschaltet: $R_1 = 20\\,\\Omega$ und $R_2 = 40\\,\\Omega$. Die Batterie liefert $U_{\\mathrm{ges}} = 4{,}5\\,\\mathrm{V}$.<br><b>Berechne</b> den Gesamtwiderstand, die Stromstärke und die Spannung $U_1$ am ersten Lämpchen.',
+    felder: [
+      { lab: '$R_{\\mathrm{ges}}$', einh: 'Ω', soll: 60, tol: 0.5,
+        fehler: [ { w: 13.3, rel: 0.02, t: 'Das ist die Formel der Parallelschaltung. In Reihe werden die Widerstände einfach addiert.' },
+                  { w: 20, t: 'Du hast nur R₁ genommen. In Reihe gilt R<sub>ges</sub> = R₁ + R₂.' } ] },
+      { lab: '$I$', einh: 'A', soll: 0.075, tol: 0.0006,
+        fehler: [ { w: 0.225, rel: 0.02, t: 'Du hast 4,5 V : 20 Ω gerechnet. Der Strom muss aber durch <b>beide</b> Lämpchen – nimm R<sub>ges</sub>.' },
+                  { w: 13.3, rel: 0.02, t: 'Umgekehrt geteilt: I = U : R, also Spannung durch Widerstand.' },
+                  { w: 0.08, rel: 0.001, t: 'Fast! Aber 0,08 A ist zu stark gerundet. 4,5 V hat 2 Ziffern → 0,075 A (Nullen vorne zählen nicht).' } ] },
+      { lab: '$U_1$', einh: 'V', soll: 1.5, tol: 0.02,
+        fehler: [ { w: 4.5, t: 'In Reihe teilt sich die Spannung auf. Am Lämpchen 1 liegt nur U₁ = R₁ · I.' },
+                  { w: 3.0, rel: 0.01, t: '3,0 V liegen am <b>zweiten</b> Lämpchen (40 Ω). Für U₁ nimm R₁ = 20 Ω.' } ] } ],
+    loesung: heft([ '$R_1 = 20\\,\\Omega$', '$R_2 = 40\\,\\Omega$', '$U_{\\mathrm{ges}} = 4{,}5\\,\\mathrm{V}$' ], '$R_{\\mathrm{ges}};\\ I;\\ U_1$',
+      [ '$R_{\\mathrm{ges}} = R_1 + R_2$', '$R_{\\mathrm{ges}} = 20\\,\\Omega + 40\\,\\Omega = ' + '60\\,\\Omega$',
+        '$I = \\dfrac{U_{\\mathrm{ges}}}{R_{\\mathrm{ges}}} = \\dfrac{4{,}5\\,\\mathrm{V}}{60\\,\\Omega}$', erg('$I = 0{,}075\\,\\mathrm{A}$'),
+        '$U_1 = R_1 \\cdot I = 20\\,\\Omega \\cdot 0{,}075\\,\\mathrm{A}$', erg('$U_1 = 1{,}5\\,\\mathrm{V}$') ]),
+    warum: 'In der Reihenschaltung fließt durch alle Bauteile <b>dieselbe Stromstärke</b>. Deshalb brauchst du den <b>Gesamt</b>widerstand.' },
+
+  { teil: 'A', tag: 'rechnen', typ: 'zahl', frage: 'Der Motor eines Spielzeugautos braucht $U_1 = 3{,}0\\,\\mathrm{V}$. Dabei fließt $I = 0{,}20\\,\\mathrm{A}$. Die Batterie hat aber $U_{\\mathrm{ges}} = 4{,}5\\,\\mathrm{V}$. Deshalb kommt ein Vorwiderstand $R_2$ <b>in Reihe</b> dazu.<br><b>Berechne</b> die Spannung $U_2$ am Vorwiderstand und den Vorwiderstand $R_2$.',
+    felder: [
+      { lab: '$U_2$', einh: 'V', soll: 1.5, tol: 0.01,
+        fehler: [ { w: 7.5, rel: 0.01, t: 'Das ist schon R₂ in Ohm. Gesucht ist zuerst die Spannung: U₂ = U<sub>ges</sub> − U₁.' },
+                  { w: 4.5, t: 'Die 4,5 V teilen sich in Reihe auf Motor und Vorwiderstand auf: U₂ = U<sub>ges</sub> − U₁.' } ] },
+      { lab: '$R_2$', einh: 'Ω', soll: 7.5, tol: 0.05,
+        fehler: [ { w: 15, rel: 0.01, t: '3,0 V : 0,20 A = 15 Ω ist der Widerstand des <b>Motors</b>. Für R₂ brauchst du die Spannung U₂ am Vorwiderstand.' },
+                  { w: 22.5, rel: 0.01, t: '4,5 V : 0,20 A = 22,5 Ω ist der <b>Gesamt</b>widerstand. Für R₂ nimm U₂.' },
+                  { w: 0.133, rel: 0.03, t: 'Umgekehrt geteilt: R = U : I.' } ] } ],
+    loesung: heft([ '$U_1 = 3{,}0\\,\\mathrm{V}$', '$I = 0{,}20\\,\\mathrm{A}$', '$U_{\\mathrm{ges}} = 4{,}5\\,\\mathrm{V}$' ], '$U_2;\\ R_2$',
+      [ '$U_{\\mathrm{ges}} = U_1 + U_2 \\quad | -U_1$', '$U_2 = U_{\\mathrm{ges}} - U_1 = 4{,}5\\,\\mathrm{V} - 3{,}0\\,\\mathrm{V} = 1{,}5\\,\\mathrm{V}$',
+        '$R_2 = \\dfrac{U_2}{I} = \\dfrac{1{,}5\\,\\mathrm{V}}{0{,}20\\,\\mathrm{A}}$', erg('$R_2 = 7{,}5\\,\\Omega$') ]),
+    warum: 'Rückwärts rechnen in der Reihenschaltung: erst die Spannung, die für den Vorwiderstand „übrig bleibt“, dann $R = \\dfrac{U}{I}$ mit genau dieser Spannung.' },
+
+  { teil: 'A', tag: 'rechnen', typ: 'zahl', frage: 'In der Küche hängen ein Toaster ($R_1 = 46\\,\\Omega$) und ein Wasserkocher ($R_2 = 23\\,\\Omega$) <b>parallel</b> an der Steckdose mit $U = 230\\,\\mathrm{V}$.<br><b>Berechne</b> die Stromstärken $I_1$ und $I_2$, die Gesamtstromstärke und den Gesamtwiderstand.',
+    felder: [
+      { lab: '$I_1$', einh: 'A', soll: 5, tol: 0.02,
+        fehler: [ { w: 0.2, rel: 0.02, t: 'Umgekehrt geteilt: I = U : R.' }, { w: 3.33, rel: 0.02, t: 'Parallel liegt am Toaster die <b>volle</b> Spannung von 230 V.' } ] },
+      { lab: '$I_2$', einh: 'A', soll: 10, tol: 0.03,
+        fehler: [ { w: 0.1, rel: 0.02, t: 'Umgekehrt geteilt: I = U : R.' } ] },
+      { lab: '$I_{\\mathrm{ges}}$', einh: 'A', soll: 15, tol: 0.05,
+        fehler: [ { w: 3.33, rel: 0.02, t: '230 V : 69 Ω – das wäre eine Reihenschaltung. Parallel hat jedes Gerät die vollen 230 V: I₁ = 5,0 A, I₂ = 10 A.' },
+                  { w: 5, t: 'Das ist nur der Toaster. Parallel addieren sich die Ströme: I<sub>ges</sub> = I₁ + I₂.' },
+                  { w: 10, t: 'Das ist nur der Wasserkocher. Parallel addieren sich die Ströme: I<sub>ges</sub> = I₁ + I₂.' } ] },
+      { lab: '$R_{\\mathrm{ges}}$', einh: 'Ω', soll: 15, tol: 0.35,
+        fehler: [ { w: 69, rel: 0.01, t: 'Addieren gilt nur in Reihe. Parallel wird der Gesamtwiderstand <b>kleiner</b> als der kleinste Einzelwiderstand.' },
+                  { w: 15.33, rel: 0.004, t: 'Richtig gerechnet – aber runde auf sinnvolle Ziffern: 46 Ω und 23 Ω haben 2 Ziffern → 15 Ω.' } ] } ],
+    loesung: heft([ '$U = 230\\,\\mathrm{V}$', '$R_1 = 46\\,\\Omega$', '$R_2 = 23\\,\\Omega$' ], '$I_1;\\ I_2;$<br>$I_{\\mathrm{ges}};\\ R_{\\mathrm{ges}}$',
+      [ '$I_1 = \\dfrac{U}{R_1} = \\dfrac{230\\,\\mathrm{V}}{46\\,\\Omega} = 5{,}0\\,\\mathrm{A}$', '$I_2 = \\dfrac{U}{R_2} = \\dfrac{230\\,\\mathrm{V}}{23\\,\\Omega} = 10\\,\\mathrm{A}$',
+        '$I_{\\mathrm{ges}} = I_1 + I_2 = 5{,}0\\,\\mathrm{A} + 10\\,\\mathrm{A} = ' + '15\\,\\mathrm{A}$',
+        '$R_{\\mathrm{ges}} = \\dfrac{U}{I_{\\mathrm{ges}}} = \\dfrac{230\\,\\mathrm{V}}{15\\,\\mathrm{A}}$', erg('$R_{\\mathrm{ges}} \\approx 15\\,\\Omega$') ]),
+    warum: 'In der Parallelschaltung liegt an jedem Gerät die <b>volle Spannung</b>, die Ströme addieren sich. Übrigens: Die Sicherung in der Küche hat meist 16 A – mit noch einem Gerät würde sie auslösen.' },
+
+  { teil: 'A', tag: 'kreis', typ: 'fehler', frage: 'Zwei Erklärungen sind vertauscht. Tippe auf die falschen Stellen und verbessere sie.',
+    text: 'Die [[Spannung|Stromstärke|Leistung|Energie]] gibt an, wie viele Elektronen pro Sekunde durch einen Leiterquerschnitt fließen. Die [[Stromstärke|Spannung|Masse|Wärme]] gibt an, wie stark die Elektronen im Stromkreis angetrieben werden. Der Widerstand gibt an, wie stark ein Bauteil den Stromfluss hemmt.',
+    warum: '<b>Stromstärke</b> $I$ (in A): wie viele Elektronen pro Sekunde fließen. <b>Spannung</b> $U$ (in V): wie stark die Elektronen angetrieben werden. <b>Widerstand</b> $R$ (in Ω): wie stark der Stromfluss gehemmt wird.' },
+
+  { teil: 'A', tag: 'kreis', typ: 'tabelle', frage: '<b>Ordne zu</b>: Gilt das Gesetz in der Reihenschaltung, in der Parallelschaltung oder in beiden?',
+    spalten: [ { opt: [ 'Reihe', 'Parallel', 'beide' ] } ],
+    zeilen: [ { t: '$I_{\\mathrm{ges}} = I_1 = I_2$', a: [ 0 ] }, { t: '$U_{\\mathrm{ges}} = U_1 + U_2$', a: [ 0 ] },
+              { t: '$U_{\\mathrm{ges}} = U_1 = U_2$', a: [ 1 ] }, { t: '$I_{\\mathrm{ges}} = I_1 + I_2$', a: [ 1 ] },
+              { t: '$R_{\\mathrm{ges}} = R_1 + R_2$', a: [ 0 ] }, { t: '$\\dfrac{1}{R_{\\mathrm{ges}}} = \\dfrac{1}{R_1} + \\dfrac{1}{R_2}$', a: [ 1 ] },
+              { t: '$R = \\dfrac{U}{I}$ für jedes einzelne Bauteil', a: [ 2 ] } ],
+    warum: '<b>Reihe:</b> gleiche Stromstärke, Spannungen und Widerstände addieren sich.<br><b>Parallel:</b> gleiche Spannung, Stromstärken addieren sich, der Gesamtwiderstand wird kleiner.<br>$R = \\dfrac{U}{I}$ gilt immer.' },
+
+  { teil: 'A', tag: 'rechnen', typ: 'zahl', frage: 'Am Fahrrad-Rücklicht liegt die Spannung $U = 6{,}0\\,\\mathrm{V}$. Es fließt $I = 0{,}40\\,\\mathrm{A}$.<br><b>Berechne</b> den Widerstand des Rücklichts.',
+    felder: [ { lab: '$R$', einh: 'Ω', soll: 15, tol: 0.05,
+        fehler: [ { w: 2.4, rel: 0.01, t: 'Das ist U · I. Der Widerstand ist R = U : I.' }, { w: 0.0667, rel: 0.05, t: 'Umgekehrt geteilt: R = U : I, also Spannung durch Stromstärke.' } ] } ],
+    loesung: heft([ '$U = 6{,}0\\,\\mathrm{V}$', '$I = 0{,}40\\,\\mathrm{A}$' ], '$R$',
+      [ '$R = \\dfrac{U}{I} = \\dfrac{6{,}0\\,\\mathrm{V}}{0{,}40\\,\\mathrm{A}}$', erg('$R = 15\\,\\Omega$') ]),
+    warum: '$R = \\dfrac{U}{I}$ steht so in der Formelsammlung – Punkte gibt es fürs richtige Einsetzen und das Ergebnis mit Einheit.' },
+
+  { teil: 'A', tag: 'rechnen', typ: 'zahl', frage: 'Zwei <b>gleiche</b> Scheinwerfer sind am 12-V-Akku eines Quads <b>parallel</b> geschaltet. Zusammen fließen $I_{\\mathrm{ges}} = 2{,}0\\,\\mathrm{A}$.<br><b>Berechne</b> die Stromstärke durch einen Scheinwerfer und seinen Widerstand.',
+    felder: [
+      { lab: '$I_1$', einh: 'A', soll: 1.0, tol: 0.02,
+        fehler: [ { w: 2, t: 'Das ist der Gesamtstrom. Parallel teilt er sich auf: I<sub>ges</sub> = I₁ + I₂, bei gleichen Lampen je die Hälfte.' } ] },
+      { lab: '$R_1$', einh: 'Ω', soll: 12, tol: 0.05,
+        fehler: [ { w: 6, rel: 0.01, t: '12 V : 2,0 A = 6 Ω ist der <b>Gesamt</b>widerstand. Für einen Scheinwerfer nimm I₁.' },
+                  { w: 24, rel: 0.01, t: 'Prüf nochmal: An jedem Scheinwerfer liegen die vollen 12 V, also R₁ = U : I₁ = 12 V : 1,0 A.' } ] } ],
+    loesung: heft([ '$U = 12\\,\\mathrm{V}$', '$I_{\\mathrm{ges}} = 2{,}0\\,\\mathrm{A}$', '$I_1 = I_2$' ], '$I_1;\\ R_1$',
+      [ '$I_{\\mathrm{ges}} = I_1 + I_2 = 2 \\cdot I_1 \\quad | :2$', '$I_1 = \\dfrac{I_{\\mathrm{ges}}}{2} = \\dfrac{2{,}0\\,\\mathrm{A}}{2} = 1{,}0\\,\\mathrm{A}$',
+        '$R_1 = \\dfrac{U}{I_1} = \\dfrac{12\\,\\mathrm{V}}{1{,}0\\,\\mathrm{A}}$', erg('$R_1 = 12\\,\\Omega$') ]),
+    warum: 'Parallel liegt an <b>jedem</b> Scheinwerfer die volle Spannung von 12 V. Der Strom teilt sich auf.' },
+
+  { teil: 'A', tag: 'kreis', typ: 'fehler', frage: 'Tom hat die Gesetze der Schaltungen aufgeschrieben. Es stecken <b>zwei</b> Fehler darin. Tippe auf die falschen Stellen und verbessere sie.',
+    text: 'In der Reihenschaltung ist die [[Spannung|Stromstärke|Leistung|Wärme]] an allen Stellen gleich groß. Die Spannungen der einzelnen Bauteile addieren sich zur Gesamtspannung. In der Parallelschaltung addieren sich die [[Spannungen|Stromstärken|Widerstände|Leistungen]]. Dort liegt an jedem Bauteil die volle Spannung.',
+    warum: '<b>Reihe:</b> überall dieselbe <b>Stromstärke</b>, die Spannung teilt sich auf.<br><b>Parallel:</b> überall dieselbe <b>Spannung</b>, die <b>Stromstärken</b> addieren sich.' },
+
+  { teil: 'A', tag: 'kreis', typ: 'einzel', frage: 'In Lenas Zimmer hängen Deckenlampe und Schreibtischlampe an derselben Steckdosenleitung. Die Deckenlampe geht kaputt, die Schreibtischlampe leuchtet weiter.<br><b>Wähle</b> die richtige Erklärung.',
+    a: [ { t: 'Die Lampen sind parallel geschaltet: Jede hat ihren eigenen Stromkreis mit der vollen Spannung.', ok: true },
+         { t: 'Die Lampen sind in Reihe geschaltet: Der Strom fließt einfach an der kaputten Lampe vorbei.', fb: 'In Reihe gibt es nur einen einzigen Weg für den Strom. Ist er unterbrochen, ist alles aus.' },
+         { t: 'Die Schreibtischlampe bekommt jetzt die doppelte Spannung und leuchtet heller.', fb: 'Parallel liegt an jeder Lampe immer die volle Spannung, egal ob die andere geht.' },
+         { t: 'Die Schreibtischlampe hat einen eigenen Akku.', fb: 'Sie hängt am Netz. Entscheidend ist die Schaltung.' } ],
+    warum: 'Im Haus ist alles <b>parallel</b> geschaltet: Jedes Gerät bekommt die vollen 230 V und hat einen eigenen Stromweg.' },
+
+  /* --- Versuche auswerten: Stromkreis --- */
+  { teil: 'A', tag: 'versuch', typ: 'einzel', frage: 'Lena untersucht im Schülerversuch, wovon die Stromstärke abhängt:' +
+      vtab([ 'Versuch', 'Widerstand', 'Spannung', 'Stromstärke' ], [ [ '1', '20 Ω', '6,0 V', '0,30 A' ], [ '2', '10 Ω', '3,0 V', '0,30 A' ], [ '3', '20 Ω', '12 V', '0,60 A' ], [ '4', '10 Ω', '6,0 V', '0,60 A' ] ]) +
+      '<b>Gib</b> die zwei Versuche <b>an</b>, die den Einfluss des <b>Widerstands</b> zeigen.',
+    a: [ { t: 'Versuch 1 und Versuch 4', ok: true },
+         { t: 'Versuch 2 und Versuch 3', fb: 'Hier sind Widerstand <b>und</b> Spannung verschieden. Man darf nur <b>eine</b> Größe ändern.' },
+         { t: 'Versuch 1 und Versuch 3', fb: 'Hier ändert sich die Spannung, der Widerstand bleibt gleich. Das zeigt den Einfluss der Spannung.' },
+         { t: 'Versuch 2 und Versuch 4', fb: 'Hier ändert sich die Spannung, der Widerstand bleibt gleich (10 Ω).' } ],
+    warum: 'Vergleiche Spalte für Spalte: Bei Versuch 1 und 4 ist <b>nur der Widerstand</b> anders (20 Ω und 10 Ω), die Spannung ist beide Male 6,0 V. So sieht man, was der Widerstand allein bewirkt.' },
+  { teil: 'A', tag: 'versuch', typ: 'einzel', frage: 'Versuch 4 und 1: Der Widerstand wird doppelt so groß (10 Ω → 20 Ω), die Stromstärke sinkt von 0,60 A auf 0,30 A.<br><b>Wähle</b> den passenden Je-desto-Satz.',
+    a: [ { t: 'Je größer der Widerstand, desto kleiner die Stromstärke.', ok: true },
+         { t: 'Je größer der Widerstand, desto größer die Stromstärke.', fb: 'Schau auf die Werte: Die Stromstärke wird kleiner.' },
+         { t: 'Je größer die Stromstärke, desto größer die Spannung.', fb: 'Die Spannung ist in Versuch 1 und 4 gleich – darüber sagen sie nichts.' },
+         { t: 'Je kleiner die Spannung, desto größer der Widerstand.', fb: 'Die Spannung wurde hier gar nicht verändert.' } ],
+    warum: 'Ein Je-desto-Satz hat immer die <b>veränderte Größe</b> vorne und die <b>gemessene Größe</b> hinten: <b>Je größer der Widerstand, desto kleiner die Stromstärke.</b>' },
+  { teil: 'A', tag: 'versuch', typ: 'einzel', frage: 'Tom vergleicht Versuch 2 (10 Ω, 0,30 A) mit Versuch 3 (20 Ω, 0,60 A) und sagt: „Mit größerem Widerstand fließt mehr Strom.“<br><b>Wähle</b> die beste Begründung, warum man das so nicht schließen kann.',
+    a: [ { t: 'Zwischen Versuch 2 und 3 wurden zwei Dinge gleichzeitig verändert: Widerstand und Spannung. Man weiß nicht, woran es liegt.', ok: true },
+         { t: 'Tom hat recht, die Messwerte zeigen es doch.', fb: 'Die Stromstärke ist zwar größer – aber auch die Spannung ist viermal so groß. Was davon wirkt?' },
+         { t: 'Man darf nie zwei Versuche vergleichen.', fb: 'Vergleichen ist genau richtig – aber nur, wenn sich <b>eine</b> Größe unterscheidet.' },
+         { t: 'Bei Versuch 4 war das Messgerät falsch eingestellt.', fb: 'Dafür gibt es keinen Hinweis. Das Problem liegt im Vergleich selbst.' } ],
+    warum: 'Regel für jeden Versuch: <b>Immer nur eine Größe verändern</b>, alle anderen gleich lassen. Bei Versuch 2 und 3 haben sich Widerstand <b>und</b> Spannung geändert.' },
+
+  { teil: 'A', tag: 'text', typ: 'frei', frage: 'Ein Lämpchen leuchtet an einer 6-V-Batterie hell. Schaltet man ein zweites, gleiches Lämpchen <b>in Reihe</b> dazu, leuchten beide nur noch schwach.<br><b>Erkläre</b> die Beobachtung.',
+    muster: 'In der Reihenschaltung teilt sich die Spannung auf beide Lämpchen auf. Jedes bekommt nur noch 3 V statt 6 V. Außerdem ist der Gesamtwiderstand größer, deshalb fließt ein kleinerer Strom. Darum leuchten beide schwächer.',
+    punkte: [ [ 'Reihenschaltung: Die Spannung teilt sich auf.', 1 ], [ 'Jedes Lämpchen bekommt nur 3 V.', 0.5 ], [ 'Größerer Gesamtwiderstand → kleinere Stromstärke.', 1 ], [ 'Deshalb leuchten beide schwächer.', 0.5 ] ] },
+
+  /* =============== Teil B: Induktion =============== */
+  { teil: 'B', tag: 'ind', typ: 'tabelle', frage: 'Zwei Spulen stecken auf einem gemeinsamen Eisenkern. Spule 1 hängt über einen Schalter an einer Batterie. Spule 2 ist über einen zweiten Schalter mit einem Lämpchen verbunden.<br><b>Entscheide</b> für jede Situation, was in Spule 2 auftritt.',
+    spalten: [ { opt: [ 'Spannung und Strom', 'nur Spannung', 'keines' ] } ],
+    zeilen: [ { t: 'Spule 1 wird eingeschaltet, Schalter von Spule 2 geschlossen.', a: [ 0 ] },
+              { t: 'In Spule 1 fließt schon lange ein gleichbleibender Strom, Schalter 2 geschlossen.', a: [ 2 ] },
+              { t: 'Spule 1 wird ausgeschaltet, Schalter von Spule 2 offen.', a: [ 1 ] },
+              { t: 'Spule 1 bleibt aus, Schalter von Spule 2 offen.', a: [ 2 ] } ],
+    warum: 'Induktionsspannung gibt es nur, solange sich die <b>Magnetfeldstärke ändert</b> – beim Ein- und Ausschalten. Ein Induktions<b>strom</b> fließt nur zusätzlich, wenn der Stromkreis <b>geschlossen</b> ist. Gleichbleibender Strom = gleichbleibendes Magnetfeld = keine Induktion.' },
+
+  { teil: 'B', tag: 'ind', typ: 'fehler', frage: 'In der Erklärung zur Schütteltaschenlampe stecken <b>zwei</b> Fehler. Tippe auf die falschen Stellen und verbessere sie.',
+    text: 'In der Taschenlampe rutscht beim Schütteln ein Magnet durch eine Spule. Dabei ändert sich die Magnetfeldstärke in der Spule und es entsteht eine Induktionsspannung. Je [[langsamer|schneller|länger|leiser]] man schüttelt, desto größer ist die Spannung. Eine Spule mit [[weniger|mehr|kürzeren|dünneren]] Windungen würde die Spannung ebenfalls vergrößern.',
+    warum: 'Induktionsgesetz: Die Spannung ist umso größer, je <b>schneller</b> sich die Magnetfeldstärke ändert, je <b>stärker</b> der Magnet ist und je <b>mehr Windungen</b> die Spule hat.' },
+
+  { teil: 'B', tag: 'ind', typ: 'mehr', frage: 'Ein Magnet wird in eine Spule geschoben. <b>Kreuze</b> alle Möglichkeiten <b>an</b>, mit denen die Induktionsspannung größer wird.',
+    a: [ { t: 'Den Magneten schneller bewegen.', ok: true }, { t: 'Einen stärkeren Magneten nehmen.', ok: true },
+         { t: 'Eine Spule mit mehr Windungen nehmen.', ok: true },
+         { t: 'Den Magneten ruhig in der Spule liegen lassen.', fb: 'Ohne Änderung der Magnetfeldstärke gibt es gar keine Spannung.' },
+         { t: 'Eine Spule mit weniger Windungen nehmen.', fb: 'Weniger Windungen → kleinere Spannung.' } ],
+    warum: 'Induktionsgesetz: Die Spannung wird größer, je <b>schneller</b> sich die Magnetfeldstärke ändert, je <b>stärker</b> der Magnet und je <b>mehr Windungen</b> die Spule hat.' },
+
+  { teil: 'B', tag: 'ind', typ: 'tabelle', frage: '<b>Prüfe</b> die Aussagen: richtig oder falsch?',
+    spalten: [ { opt: [ 'richtig', 'falsch' ] } ],
+    zeilen: [ { t: 'Im offenen Ring fließt ein Induktionsstrom.', a: [ 1 ] },
+              { t: 'Ein Generator liefert Wechselspannung, weil die Polung ständig wechselt.', a: [ 0 ] },
+              { t: 'Ein Induktionsherd erwärmt auch Töpfe aus Glas.', a: [ 1 ] },
+              { t: 'Ruht ein Magnet in einer Spule, entsteht keine Spannung.', a: [ 0 ] } ],
+    warum: 'Offener Ring: nur Spannung, kein Strom. Glas leitet nicht → keine Wirbelströme → der Topf bleibt kalt. Ohne Änderung der Magnetfeldstärke keine Induktion.' },
+
+  { teil: 'B', tag: 'ind', typ: 'luecke', frage: 'Ergänze mit dem Wortspeicher.',
+    saetze: [ 'Immer wenn ein Strom fließt, entsteht ein [Magnetfeld].', 'Ändert sich die [Magnetfeldstärke] in einer Spule, entsteht eine Induktionsspannung.', 'Kehrt sich die Bewegung um, kehrt sich auch die [Polung] der Spannung um.' ],
+    extra: [ 'Wärme', 'Windungszahl', 'Stromstärke' ],
+    warum: 'Die zwei Grundsätze der Einheit: <b>Strom → Magnetfeld</b> (Elektromagnetismus) und <b>sich änderndes Magnetfeld → Spannung</b> (Induktion).' },
+
+  /* --- Versuche auswerten: Generator --- */
+  { teil: 'B', tag: 'versuch', typ: 'einzel', frage: 'Im Lehrerversuch dreht sich ein Magnet vor einer Spule. Gemessen wird die größte Spannung:' +
+      GEN_TAB +
+      '<b>Gib</b> die zwei Versuche <b>an</b>, die den Einfluss der <b>Drehgeschwindigkeit</b> zeigen.',
+    a: [ { t: 'Versuch 3 und Versuch 4', ok: true },
+         { t: 'Versuch 2 und Versuch 4', fb: 'Hier ändern sich Windungszahl <b>und</b> Drehgeschwindigkeit.' },
+         { t: 'Versuch 1 und Versuch 2', fb: 'Hier ändert sich nur, ob ein Eisenkern drin ist.' },
+         { t: 'Versuch 1 und Versuch 4', fb: 'Hier ändert sich fast alles gleichzeitig.' } ],
+    warum: 'Nur bei Versuch 3 und 4 ist allein die <b>Drehgeschwindigkeit</b> anders (2 → 4 Umdrehungen pro Sekunde). Windungen und Eisenkern sind gleich.' },
+  { teil: 'B', tag: 'versuch', typ: 'einzel', frage: 'Dieselben Messwerte:' + GEN_TAB + '<b>Wähle</b> die Aussage, die Versuch 1 und Versuch 2 zeigen.',
+    a: [ { t: 'Mit Eisenkern ist die Spannung größer.', ok: true },
+         { t: 'Je mehr Windungen, desto größer die Spannung.', fb: 'Die Windungszahl ist bei 1 und 2 gleich (400).' },
+         { t: 'Je schneller der Magnet dreht, desto größer die Spannung.', fb: 'Bei 1 und 2 dreht er gleich schnell.' },
+         { t: 'Der Eisenkern hat keinen Einfluss.', fb: 'Die Spannung steigt von 0,1 V auf 0,3 V – nur der Eisenkern ist anders.' } ],
+    warum: 'Der Eisenkern verstärkt das Magnetfeld in der Spule – dadurch ändert sich die Magnetfeldstärke stärker und die Spannung wird größer.' },
+  { teil: 'B', tag: 'versuch', typ: 'einzel', frage: 'Tom vergleicht Versuch 1 (0,1 V) mit Versuch 3 (1,2 V) und sagt: „Mit viermal so vielen Windungen wird die Spannung zwölfmal so groß.“<br><b>Wähle</b> die beste Begründung, warum das nicht stimmt.',
+    a: [ { t: 'Zwischen Versuch 1 und 3 wurden zwei Dinge geändert: Windungszahl und Eisenkern.', ok: true },
+         { t: 'Tom hat sich verrechnet: 1,2 V ist nur zehnmal so viel wie 0,1 V.', fb: 'Rechnerisch stimmt das Zwölffache. Das Problem ist der Vergleich.' },
+         { t: 'Die Windungszahl hat überhaupt keinen Einfluss.', fb: 'Doch – aber das zeigt erst ein Vergleich, bei dem nur die Windungszahl anders ist (Versuch 2 und 3).' },
+         { t: 'Die Drehgeschwindigkeit war verschieden.', fb: 'Schau nochmal: Beide Male 2 Umdrehungen pro Sekunde.' } ],
+    warum: 'Für die Windungszahl allein vergleicht man <b>Versuch 2 und 3</b>: 400 → 1600 Windungen (4-mal), 0,3 V → 1,2 V (4-mal). Bei 1 und 3 kam noch der Eisenkern dazu.' },
+
+  { teil: 'B', tag: 'text', typ: 'frei', frage: 'Lena sagt: „Ich stelle einen Elektromagneten neben eine Spule mit Lämpchen. Solange im Elektromagneten ein gleichbleibender Strom fließt, leuchtet das Lämpchen.“<br><b>Nimm Stellung</b> zu Lenas Aussage.',
+    muster: 'Lena hat nicht recht. Ein gleichbleibender Strom erzeugt ein gleichbleibendes Magnetfeld. Die Magnetfeldstärke in der Spule ändert sich also nicht. Deshalb entsteht keine Induktionsspannung und das Lämpchen leuchtet nicht. Nur beim Ein- oder Ausschalten (oder mit Wechselstrom) leuchtet es kurz auf.',
+    punkte: [ [ 'Urteil: Lena hat nicht recht.', 0.5 ], [ 'Gleichbleibender Strom → gleichbleibende Magnetfeldstärke.', 0.5 ], [ 'Keine Änderung → keine Induktionsspannung → kein Licht.', 1 ], [ 'Nur beim Ein-/Ausschalten oder mit Wechselstrom.', 0.5 ] ] },
+
+  /* =============== Teil C: Lenz und Wirbelströme =============== */
+  { teil: 'C', tag: 'lenz', typ: 'einzel', frage: 'Der ' + SP + ' eines Magneten wird schnell zur Spule hin geschoben. Die Spule ist über ein Lämpchen geschlossen.' + szene('spule', 'S', 'hin') +
+      '<b>Gib an</b>, welcher Pol am rechten Spulenende (zum Magneten) entsteht.',
+    a: [ { t: SP + ' – die Spule stößt den Magneten ab.', ok: true },
+         { t: NP + ' – die Spule zieht den Magneten an.', fb: 'Dann würde die Spule das Hineinschieben noch unterstützen. Nach Lenz wirkt der Induktionsstrom der Ursache <b>entgegen</b>.' },
+         { t: 'Gar keiner – die Spule ist ja nicht magnetisch.', fb: 'Im geschlossenen Kreis fließt ein Induktionsstrom – und jeder Strom erzeugt ein Magnetfeld.' } ],
+    warum: K([ 'Der Südpol wird zur Spule geschoben.', 'Die Magnetfeldstärke in der Spule ändert sich.', 'Induktionsstrom → die Spule wird zum Elektromagneten.', 'Nach Lenz wirkt sie dem Hineinschieben entgegen: Südpol gegenüber Südpol → Abstoßung.' ]) },
+
+  { teil: 'C', tag: 'lenz', typ: 'einzel', frage: 'Der ' + NP + ' eines Magneten wird schnell auf einen hängenden, geschlossenen Ring zugeschoben.' + szene('ring', 'N', 'hin') +
+      '<b>Gib an</b>, wie sich der Ring bewegt.',
+    a: [ { t: 'Er weicht vom Magneten weg (wird abgestoßen).', ok: true },
+         { t: 'Er bewegt sich zum Magneten hin.', fb: 'Das passiert beim <b>Wegziehen</b>. Beim Hinschieben wirkt der Ring dem Annähern entgegen.' },
+         { t: 'Er bleibt in Ruhe, Aluminium ist nicht magnetisch.', fb: 'Aluminium wird nicht angezogen – aber im geschlossenen Ring fließt ein Induktionsstrom mit eigenem Magnetfeld.' } ],
+    warum: 'Regel von Lenz: <b>Der Induktionsstrom ist stets so gerichtet, dass er der Ursache seiner Entstehung entgegenwirkt.</b> Ursache = Annähern → der Ring stößt ab (zum Magneten hin entsteht ein Nordpol).' },
+
+  { teil: 'C', tag: 'lenz', typ: 'mehr', frage: 'Der Versuch von eben wird mit einem <b>aufgeschnittenen</b> Ring wiederholt.<br><b>Kreuze</b> alle richtigen Aussagen <b>an</b>.',
+    a: [ { t: 'Im Ring entsteht eine Induktionsspannung.', ok: true },
+         { t: 'Es fließt kein Induktionsstrom.', ok: true },
+         { t: 'Der Ring bewegt sich nicht.', ok: true },
+         { t: 'Der Ring wird stärker abgestoßen.', fb: 'Ohne Strom kein eigenes Magnetfeld – also auch keine Abstoßung.' } ],
+    warum: 'Offener Ring: Die Magnetfeldstärke ändert sich → <b>Spannung ja</b>. Aber der Stromkreis ist unterbrochen → <b>kein Strom</b> → kein eigenes Magnetfeld → keine Bewegung.' },
+
+  { teil: 'C', tag: 'lenz', typ: 'ordnen', frage: 'Ein starker Magnet rutscht eine schräge Kupferplatte hinunter – ganz langsam. Bringe die Erklärung in die richtige Reihenfolge. Fang mit der <b>Ursache</b> an.',
+    items: [ 'Der Magnet rutscht über die Kupferplatte.', 'Die Magnetfeldstärke in der Platte ändert sich.', 'Es entsteht eine Induktionsspannung – in der Platte fließen Wirbelströme.', 'Die Wirbelströme erzeugen eigene Magnetfelder, die der Bewegung entgegenwirken (Lenz): Der Magnet wird gebremst.' ], w: 2 },
+
+  { teil: 'C', tag: 'text', typ: 'frei', frage: 'Ein Hersteller baut eine Wirbelstrombremse für Fahrräder: Ein starker Magnet sitzt nah an der Felge aus Aluminium. Tom schlägt vor: „Nehmt eine Felge aus Kunststoff, die ist leichter. Gebremst wird dann genauso.“<br><b>Beurteile</b> Toms Vorschlag.',
+    muster: 'Der Vorschlag ist nicht gut. Kunststoff leitet den Strom nicht. Zwar ändert sich die Magnetfeldstärke in der Felge, aber es können keine Wirbelströme fließen. Ohne Wirbelströme gibt es keine eigenen Magnetfelder, die der Drehung entgegenwirken – die Bremse würde gar nicht bremsen.',
+    punkte: [ [ 'Urteil: Der Vorschlag ist nicht gut.', 0.5 ], [ 'Kunststoff leitet nicht.', 0.5 ], [ '→ keine Wirbelströme', 0.5 ], [ '→ keine eigenen Magnetfelder (Lenz)', 0.5 ], [ '→ die Bremse bremst nicht.', 0.5 ] ] },
+
+  { teil: 'C', tag: 'lenz', typ: 'tabelle', frage: '<b>Entscheide</b>: Wird hier mit Wirbelströmen gearbeitet?',
+    spalten: [ { opt: [ 'ja', 'nein' ] } ],
+    zeilen: [ { t: 'Induktionsherd erwärmt den Topfboden', a: [ 0 ] }, { t: 'Glühlampe leuchtet', a: [ 1 ] },
+              { t: 'Recyclinganlage schleudert Aludosen vom Band', a: [ 0 ] }, { t: 'Freefall-Tower bremst ohne Berührung', a: [ 0 ] },
+              { t: 'Kühlschrankmagnet hält einen Zettel', a: [ 1 ] } ],
+    warum: 'Wirbelströme brauchen einen <b>Leiter</b>, in dem sich die <b>Magnetfeldstärke ändert</b>. Glühlampe und Kühlschrankmagnet haben damit nichts zu tun.' },
+
+  /* =============== Teil D: Generator (leicht) =============== */
+  { teil: 'D', tag: 'gen', typ: 'tabelle', frage: 'Was passiert mit der <b>Spannung</b> und mit der <b>Frequenz</b> des Generators? Entscheide beides.',
+    spalten: [ { titel: 'Spannung', opt: [ 'größer', 'kleiner', 'gleich' ] }, { titel: 'Frequenz', opt: [ 'höher', 'niedriger', 'gleich' ] } ],
+    zeilen: [ { t: 'Das Windrad dreht sich langsamer.', a: [ 1, 1 ] },
+              { t: 'Gleiche Drehzahl, aber eine Spule mit mehr Windungen.', a: [ 0, 2 ] },
+              { t: 'Gleiche Drehzahl, aber ein stärkerer Magnet.', a: [ 0, 2 ] } ],
+    warum: 'Die <b>Frequenz</b> hängt nur davon ab, wie oft sich der Rotor pro Sekunde dreht. Die <b>Spannung</b> wird größer mit schnellerem Drehen, mehr Windungen oder einem stärkeren Magneten.' },
+  { teil: 'D', tag: 'gen', typ: 'luecke', frage: 'Im Kraftwerk treibt eine Turbine den Generator an. Ergänze mit dem Wortspeicher.',
+    saetze: [ 'Der Teil, der sich dreht, heißt [Rotor].', 'Die feststehenden Spulen heißen [Stator].', 'Weil sich die Polung ständig ändert, liefert der Generator [Wechselspannung].', 'Der Generator wandelt Bewegungsenergie in [elektrische Energie] um.' ],
+    extra: [ 'Gleichspannung', 'innere Energie', 'Motor' ],
+    warum: 'Rotor = dreht sich, Stator = steht. Wechselspannung, weil abwechselnd Nord- und Südpol vorbeikommen. Energieumwandlung: <b>Bewegungsenergie → elektrische Energie</b>.' },
+  { teil: 'D', tag: 'gen', typ: 'einzel', frage: 'Die Steckdose liefert Wechselspannung mit $f = 50\\,\\mathrm{Hz}$. <b>Wähle</b> die richtige Bedeutung.',
+    a: [ { t: '50 volle Schwingungen pro Sekunde.', ok: true }, { t: '50 Volt Spannung.', fb: 'Hz (Hertz) ist die Einheit der Frequenz, nicht der Spannung. Die Steckdose hat 230 V.' },
+         { t: 'Der Strom fließt 50 Sekunden lang.', fb: 'Frequenz = Schwingungen <b>pro Sekunde</b>.' } ],
+    warum: '<b>Frequenz</b> = Anzahl der Schwingungen pro Sekunde. 50 Hz: 50-mal pro Sekunde einmal hin und her.' },
+
+  { typ: 'ende' }
+];
+
+
+/* ---------- Formeln: $…$ in allen Texten einmal beim Laden mit KaTeX setzen ---------- */
+function tex(x) { if (window.katex) { try { return katex.renderToString(x, { throwOnError: false, strict: 'ignore' }); } catch (e) {} } return x; }
+function fmt(s) { return s.replace(/\$([^$]+)\$/g, function (_, x) { return tex(x); }); }
+(function umwandeln(o) {
+  var roh = { text: 1, saetze: 1, items: 1, einh: 1, extra: 1 };
+  Object.keys(o).forEach(function (key) {
+    var v = o[key];
+    if (typeof v === 'string' && !roh[key]) o[key] = fmt(v);
+    else if (v && typeof v === 'object' && !roh[key]) umwandeln(v);
+  });
+})(KARTEN);
+
+/* ---------- Rechnen mit Eingabefeldern ---------- */
+function zahlLesen(s) { s = (s || '').replace(/\s/g, '').replace(',', '.'); if (!/^-?\d*\.?\d+$/.test(s)) return null; return parseFloat(s); }
+function baueZahl(box, q) {
+  box.appendChild(el('div', 'aufgabe', q.frage + '<span class="klein" style="display:block;margin-top:6px">Rechne im Heft mit geg./ges., Formel, Einsetzen mit Einheiten. Trag hier nur die Ergebnisse ein (sinnvoll gerundet, Komma oder Punkt).</span>'));
+  var form = el('div', 'zfelder'); box.appendChild(form);
+  var k = knoepfe(box), felder = [], erster = true;
+  function aufbauen() {
+    form.innerHTML = ''; felder = []; erster = true; k.rk.className = 'rueck'; k.rk.innerHTML = '';
+    q.felder.forEach(function (f) {
+      var z = el('label', 'zfeld', '<span class="zl">' + f.lab + ' =</span>');
+      var inp = el('input'); inp.type = 'text'; inp.inputMode = 'decimal'; inp.autocomplete = 'off'; inp.placeholder = '?';
+      z.appendChild(inp); z.appendChild(el('span', 'ze', f.einh)); form.appendChild(z);
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') k.pr.click(); });
+      felder.push({ f: f, inp: inp, z: z, ok: false });
+    });
+    k.pr.disabled = false; k.zeig.disabled = false; k.noch.hidden = true;
+  }
+  k.pr.onclick = function () {
+    var tipps = [], alle = true, leer = false;
+    felder.forEach(function (x) {
+      if (x.ok) return;
+      var v = zahlLesen(x.inp.value);
+      x.z.classList.remove('r', 'f');
+      if (v === null) { leer = true; alle = false; return; }
+      var f = x.f;
+      var tipp = (f.fehler || []).filter(function (t) { var tol = t.rel ? Math.abs(t.w) * t.rel : 1e-9; return Math.abs(v - t.w) <= tol + 1e-9; })[0];
+      if (tipp) { x.z.classList.add('f'); alle = false; tipps.push(tipp.t); return; }
+      if (Math.abs(v - f.soll) <= f.tol) { x.ok = true; x.z.classList.add('r'); x.inp.disabled = true; return; }
+      x.z.classList.add('f'); alle = false;
+      tipps.push(f.lab + ': Das stimmt noch nicht. Prüf die Formel und ob du die richtigen Werte eingesetzt hast.');
+    });
+    if (leer && !tipps.length) { rueck(k, 'fast', 'Trag zuerst in jedes Feld eine Zahl ein.'); return; }
+    if (alle) { merke(erster); fertig(k); rueck(k, 'gut', lob() + (erster ? '' : ' Jetzt stimmt alles.'), '<b>So sieht der Rechenweg im Heft aus:</b>' + q.loesung + (q.warum ? '<p>' + q.warum + '</p>' : '')); return; }
+    erster = false;
+    rueck(k, 'falsch', '<b>Noch nicht ganz.</b> Grün = richtig, rot = nochmal rechnen.<ul class="tipps">' + tipps.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>');
+  };
+  k.loesung = function () {
+    felder.forEach(function (x) { x.inp.value = String(x.f.soll).replace('.', ','); x.inp.disabled = true; x.z.classList.remove('f'); x.z.classList.add('r'); });
+    fertig(k); rueck(k, 'fast', '<b>So ist es richtig:</b>' + q.loesung + (q.warum ? '<p>' + q.warum + '</p>' : ''));
+  };
+  k.noch.onclick = aufbauen;
+  aufbauen();
+}
+
+/* ---------- Freitext mit Selbstcheck (wie in der Schulaufgabe bepunktet) ---------- */
+function baueFrei(box, q) {
+  box.appendChild(el('div', 'aufgabe', q.frage));
+  var ta = el('textarea', 'frei'); ta.rows = 5; ta.placeholder = 'Schreib deine Antwort hier (oder ins Heft) – in ganzen Sätzen, Schritt für Schritt.';
+  box.appendChild(ta);
+  var w = el('div', 'qknopf', '<button class="pr" type="button">Fertig – mit der Musterantwort vergleichen</button><button class="noch" type="button" hidden>Nochmal</button>');
+  var rk = el('div', 'rueck'); box.appendChild(w); box.appendChild(rk);
+  var pr = w.children[0], noch = w.children[1];
+  var summe = q.punkte.reduce(function (a, p) { return a + p[1]; }, 0);
+  function komma(x) { return String(x).replace('.', ','); }
+  pr.onclick = function () {
+    if (ta.value.trim().length < 15) { rk.className = 'rueck fast'; rk.innerHTML = 'Schreib zuerst selbst eine Antwort – mindestens ein, zwei Sätze. Genau das übst du für die Schulaufgabe.'; return; }
+    pr.disabled = true; ta.readOnly = true;
+    rk.className = 'rueck fast';
+    rk.innerHTML = '<b>Musterantwort:</b><div class="muster">' + q.muster + '</div>' +
+      '<b>Selbstcheck:</b> Hake ab, was in <b>deiner</b> Antwort steht – so ähnlich würde Herr Gößmann Punkte geben.' +
+      '<div class="check">' + q.punkte.map(function (p, i) { return '<label><input type="checkbox" data-p="' + p[1] + '"> <span>' + p[0] + '</span><span class="pp">' + komma(p[1]) + ' P</span></label>'; }).join('') + '</div>' +
+      '<button type="button" class="los zweit auswerten">Auswerten</button><div class="ergfrei"></div>';
+    rk.querySelector('.auswerten').onclick = function () {
+      var p = 0; rk.querySelectorAll('input[type=checkbox]').forEach(function (c) { if (c.checked) p += +c.dataset.p; c.disabled = true; });
+      this.disabled = true;
+      var ok = p >= summe * 0.6;
+      merke(ok);
+      rk.className = 'rueck ' + (ok ? 'gut' : 'falsch');
+      rk.querySelector('.ergfrei').innerHTML = '<p><b>' + komma(p) + ' von ' + komma(summe) + ' Punkten.</b> ' +
+        (p === summe ? 'Volle Punktzahl – genau so!' : ok ? 'Gut! Schau, was noch gefehlt hat.' : 'Lies die Musterantwort nochmal genau und schreib sie mit eigenen Worten ins Heft.') + '</p>';
+      noch.hidden = false;
+    };
+  };
+  noch.onclick = function () { ta.readOnly = false; pr.disabled = false; noch.hidden = true; rk.className = 'rueck'; rk.innerHTML = ''; ta.focus(); };
+}
+
+/* =====================================================================
+   TECHNIK
+   ===================================================================== */
+var SPEICHER = 'p10-quiz-sa1-v1';
+var STAND = {};   /* Kartenindex → true/false; wird beim Wiederholen einer Frage gelöscht (Übungsstand) */
+var ERST = {};    /* Kartenindex → true/false beim allerersten Versuch – zählt für die Bestenliste, bleibt fest */
+var ZEIT = {};    /* s = Start, e = Ende des Hauptteils (ms) */
+var I = 0;
+try { var g = JSON.parse(localStorage.getItem(SPEICHER) || 'null'); if (g) { STAND = g.stand || {}; ERST = g.erst || {}; ZEIT = g.zeit || {}; I = Math.min(g.i || 0, KARTEN.length - 1); } } catch (e) {}
+function speichern() { try { localStorage.setItem(SPEICHER, JSON.stringify({ i: I, stand: STAND, erst: ERST, zeit: ZEIT })); } catch (e) {} }
+function neuStart() { STAND = {}; ERST = {}; ZEIT = {}; geh(1); }
+
+/* Alle Fragen zählen zum Hauptteil (kein Bonus) */
+var FRAGEN = [], BONUS = [];
+KARTEN.forEach(function (k, i) { if (!k.tag) return; if (k.teil === 'BONUS') { k.nr = BONUS.length + 1; k.bonus = true; BONUS.push(i); } else { k.nr = FRAGEN.length + 1; FRAGEN.push(i); } });
+var I_ENDE = KARTEN.map(function (k) { return k.typ; }).indexOf('ende');
+function nrText(k) { return (k.bonus ? 'Bonus ' : 'Aufgabe ') + k.nr; }
+var $karte = document.getElementById('karte'), $vor = document.getElementById('vor'), $zur = document.getElementById('zur');
+
+function mischen(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
+
+function merke(ok) {
+  if (!(I in STAND)) STAND[I] = ok;
+  if (!(I in ERST)) ERST[I] = ok;
+  if (ok) $vor.classList.add('jetzt');
+  speichern(); kopf();
+}
+function knoepfe(box) {
+  var w = el('div', 'qknopf', '<button class="pr" type="button">Überprüfen</button><button class="zeig" type="button">Lösung anzeigen</button><button class="noch" type="button" hidden>Nochmal</button>');
+  var rk = el('div', 'rueck'); box.appendChild(w); box.appendChild(rk);
+  var k = { pr: w.children[0], zeig: w.children[1], noch: w.children[2], rk: rk, warn: false };
+  k.zeig.addEventListener('click', function () {
+    if (!k.warn) { k.warn = true; k.zeig.classList.add('warn'); k.zeig.textContent = 'Erst selbst probieren! (nochmal tippen)'; return; }
+    k.warn = false; k.zeig.classList.remove('warn'); k.zeig.textContent = 'Lösung anzeigen';
+    if (!(I in STAND)) STAND[I] = false; if (!(I in ERST)) ERST[I] = false; speichern(); kopf();
+    if (k.loesung) k.loesung();
+  });
+  return k;
+}
+function rueck(k, art, text, warum) {
+  k.rk.className = 'rueck ' + art;
+  k.rk.innerHTML = text + (warum ? '<div class="warum">' + warum + '</div>' : '');
+}
+var LOB = ['Richtig!', 'Genau!', 'Super, stimmt!', 'Sehr gut!', 'Richtig – weiter so!'];
+function lob() { return '<b>' + LOB[Math.floor(Math.random() * LOB.length)] + '</b>'; }
+function fertig(k) { k.pr.disabled = true; k.zeig.disabled = true; k.noch.hidden = false; }
+
+/* ---------- Auswahl (einzel/mehr) ---------- */
+function baueMC(box, q) {
+  box.appendChild(el('div', 'aufgabe', q.frage + (q.typ === 'mehr' ? ' <span class="klein">(mehrere Antworten richtig)</span>' : '')));
+  var ul = el('ul', 'mc ' + q.typ); box.appendChild(ul);
+  var k = knoepfe(box), liste = [];
+  function aufbauen() {
+    ul.innerHTML = ''; liste = []; k.rk.className = 'rueck'; k.rk.innerHTML = '';
+    mischen(q.a).forEach(function (a) {
+      var li = el('li'), b = el('button', '', '<span class="kx"></span><span>' + a.t + '</span>'); b.type = 'button';
+      b.onclick = function () { if (q.typ === 'einzel') liste.forEach(function (x) { if (x.b !== b) x.b.classList.remove('an'); }); b.classList.toggle('an'); };
+      li.appendChild(b); ul.appendChild(li); liste.push({ b: b, a: a, li: li });
+    });
+    k.pr.disabled = false; k.zeig.disabled = false; k.noch.hidden = true;
+  }
+  function zeigen(alleAuf) {
+    var alle = true;
+    liste.forEach(function (x) {
+      var an = x.b.classList.contains('an'); x.b.disabled = true;
+      if (an) { x.b.classList.add(x.a.ok ? 'r' : 'f'); x.b.querySelector('.kx').textContent = x.a.ok ? '✓' : '✗';
+        if (!x.a.ok) alle = false;
+        if (x.a.fb && !x.a.ok) x.li.appendChild(el('div', 'fb', x.a.fb)); }
+      else if (x.a.ok) { alle = false; x.b.classList.add(alleAuf ? 'r' : 'fehlt'); if (alleAuf) x.b.querySelector('.kx').textContent = '✓'; }
+    });
+    return alle;
+  }
+  k.pr.onclick = function () {
+    if (!liste.some(function (x) { return x.b.classList.contains('an'); })) { rueck(k, 'fast', 'Wähle zuerst eine Antwort aus.'); return; }
+    var ok = zeigen(false); merke(ok); fertig(k);
+    if (ok) rueck(k, 'gut', lob(), q.warum);
+    else rueck(k, 'falsch', q.typ === 'mehr' ? '<b>Noch nicht ganz.</b> Gestrichelt umrandet: Das hättest du auch ankreuzen müssen.' : '<b>Leider falsch.</b> Lies die Erklärung und probier es dann nochmal.', q.warum);
+  };
+  k.loesung = function () { liste.forEach(function (x) { x.b.classList.toggle('an', !!x.a.ok); }); zeigen(true); fertig(k); rueck(k, 'fast', '<b>So ist es richtig:</b>', q.warum); };
+  k.noch.onclick = aufbauen;
+  aufbauen();
+}
+
+/* ---------- Lückentext mit Wortspeicher ---------- */
+function baueLuecke(box, q) {
+  box.appendChild(el('div', 'aufgabe', q.frage + ' <span class="klein">Tippe auf ein Wort – es kommt in die gelbe Lücke. Tippe auf eine Lücke, um sie zu leeren.</span>'));
+  var lt = el('div', 'lt'), ws = el('div', 'speicher'); box.appendChild(lt); box.appendChild(ws);
+  var k = knoepfe(box), luecken = [], woerter = [], ziel = null;
+  function aufbauen() {
+    lt.innerHTML = ''; ws.innerHTML = '<div class="ws">Wortspeicher</div>'; luecken = []; woerter = []; k.rk.className = 'rueck'; k.rk.innerHTML = '';
+    q.saetze.forEach(function (s) {
+      var p = el('p'); var teile = s.split(/\[([^\]]+)\]/);
+      teile.forEach(function (t, i) {
+        if (i % 2 === 0) { p.appendChild(document.createTextNode(t)); return; }
+        var b = el('button', 'luecke'); b.type = 'button'; b.dataset.soll = t; b.wort = null;
+        b.onclick = function () { if (b.wort) { b.wort.classList.remove('weg'); b.wort = null; b.textContent = ''; } setZiel(b); };
+        p.appendChild(b); luecken.push(b);
+      });
+      lt.appendChild(p);
+    });
+    var alle = luecken.map(function (b) { return b.dataset.soll; }).concat(q.extra || []);
+    mischen(alle).forEach(function (w) {
+      var b = el('button', '', w); b.type = 'button';
+      b.onclick = function () {
+        var z = ziel && !ziel.wort ? ziel : luecken.filter(function (x) { return !x.wort; })[0];
+        if (!z) return; z.wort = b; z.textContent = w; b.classList.add('weg');
+        setZiel(luecken.filter(function (x) { return !x.wort; })[0] || null);
+      };
+      ws.appendChild(b); woerter.push(b);
+    });
+    setZiel(luecken[0]); k.pr.disabled = false; k.zeig.disabled = false; k.noch.hidden = true;
+  }
+  function setZiel(b) { ziel = b; luecken.forEach(function (x) { x.classList.toggle('ziel', x === b); }); }
+  function sperren() { luecken.concat(woerter).forEach(function (x) { x.disabled = true; }); setZiel(null); }
+  k.pr.onclick = function () {
+    if (luecken.some(function (b) { return !b.wort; })) { rueck(k, 'fast', 'Füll zuerst alle Lücken aus.'); return; }
+    var ok = true;
+    luecken.forEach(function (b) { var r = b.textContent === b.dataset.soll; b.classList.add(r ? 'r' : 'f'); if (!r) ok = false; });
+    sperren(); merke(ok); fertig(k);
+    if (ok) rueck(k, 'gut', lob(), q.warum);
+    else rueck(k, 'falsch', '<b>Noch nicht ganz.</b> Die roten Lücken stimmen nicht. Richtig wäre: ' +
+      luecken.filter(function (b) { return b.classList.contains('f'); }).map(function (b) { return '<b>' + b.dataset.soll + '</b>'; }).join(', ') + '.', q.warum);
+  };
+  k.loesung = function () { luecken.forEach(function (b) { b.textContent = b.dataset.soll; b.classList.remove('f'); b.classList.add('r'); }); sperren(); fertig(k); rueck(k, 'fast', '<b>So ist es richtig.</b>', q.warum); };
+  k.noch.onclick = aufbauen;
+  aufbauen();
+}
+
+/* ---------- Fehlertext: falsche Stelle antippen, dann verbessern ---------- */
+function baueFehler(box, q) {
+  box.appendChild(el('div', 'aufgabe', q.frage));
+  var ft = el('div', 'fehlertext'), ers = el('div', 'ersatz'); ers.hidden = true;
+  box.appendChild(ft); box.appendChild(ers);
+  var k = knoepfe(box), fehler = [], erster = true, offen = 0;
+  function aufbauen() {
+    ft.innerHTML = ''; fehler = []; ers.hidden = true; erster = true; k.rk.className = 'rueck'; k.rk.innerHTML = '';
+    q.text.split(/\[\[([^\]]+)\]\]/).forEach(function (t, i) {
+      if (i % 2 === 1) {
+        var o = t.split('|'), s = el('span', 'w', o[0]);
+        var f = { span: s, falsch: o[0], richtig: o[1], alt: o.slice(1), fertig: false }; fehler.push(f);
+        s.onclick = function () { if (!f.fertig) waehle(f); };
+        ft.appendChild(s); return;
+      }
+      t.split(/(\s+)/).forEach(function (w) {
+        if (!w) return;
+        if (/^\s+$/.test(w) || /^[,.;:–]$/.test(w)) { ft.appendChild(document.createTextNode(w)); return; }
+        var s = el('span', 'w', w);
+        s.onclick = function () {
+          erster = false; s.classList.add('falschtipp'); setTimeout(function () { s.classList.remove('falschtipp'); }, 700);
+          rueck(k, 'fast', '„' + w.replace(/[,.]$/, '') + '“ stimmt. Such weiter!');
+        };
+        ft.appendChild(s);
+      });
+    });
+    offen = fehler.length; k.pr.disabled = true; k.pr.hidden = true; k.zeig.disabled = false; k.noch.hidden = true;
+  }
+  function waehle(f) {
+    fehler.forEach(function (x) { x.span.classList.toggle('zu', x === f); });
+    k.rk.className = 'rueck'; k.rk.innerHTML = '';
+    ers.hidden = false; ers.innerHTML = '<div class="ws">Gefunden! Was muss statt „' + f.falsch + '“ dort stehen?</div>';
+    mischen(f.alt).forEach(function (a) {
+      var b = el('button', '', a); b.type = 'button';
+      b.onclick = function () {
+        if (a !== f.richtig) { b.classList.add('f'); erster = false; return; }
+        f.fertig = true; f.span.classList.remove('zu'); f.span.classList.add('gefunden');
+        f.span.insertAdjacentHTML('afterend', '<span class="neu">' + f.richtig + '</span>');
+        ers.hidden = true; offen--;
+        if (offen === 0) { merke(erster); fertig(k); rueck(k, erster ? 'gut' : 'gut', erster ? lob() + ' Fehler gefunden und verbessert.' : '<b>Geschafft!</b> Jetzt stimmt der Satz.', q.warum); }
+        else rueck(k, 'fast', 'Gut! Es steckt noch ein Fehler im Satz.');
+      };
+      ers.appendChild(b);
+    });
+  }
+  k.loesung = function () {
+    fehler.forEach(function (f) { if (!f.fertig) { f.fertig = true; f.span.classList.remove('zu'); f.span.classList.add('gefunden');
+      f.span.insertAdjacentHTML('afterend', '<span class="neu">' + f.richtig + '</span>'); } });
+    ers.hidden = true; offen = 0; fertig(k); rueck(k, 'fast', '<b>So ist es richtig:</b>', q.warum);
+  };
+  k.noch.onclick = aufbauen;
+  aufbauen();
+}
+
+/* ---------- Ordnen ---------- */
+function baueOrdnen(box, q) {
+  box.appendChild(el('div', 'aufgabe', q.frage));
+  var ziel = el('ol', 'ord-ziel'), pool = el('div', 'ord-pool');
+  box.appendChild(ziel); box.appendChild(pool);
+  var k = knoepfe(box), gelegt = [];
+  function aufbauen() {
+    gelegt = []; k.rk.className = 'rueck'; k.rk.innerHTML = '';
+    var m; do { m = mischen(q.items.map(function (t, i) { return i; })); } while (m.every(function (x, i) { return x === i; }));
+    pool.innerHTML = '<div class="ws">Sätze zum Antippen</div>';
+    m.forEach(function (i) {
+      var b = el('button', '', '<span>' + q.items[i] + '</span>'); b.type = 'button'; b.dataset.i = i;
+      b.onclick = function () { b.hidden = true; gelegt.push(i); zeichne(); };
+      pool.appendChild(b);
+    });
+    zeichne(); k.pr.disabled = false; k.zeig.disabled = false; k.noch.hidden = true;
+  }
+  function zeichne(markieren) {
+    ziel.innerHTML = ''; pool.querySelector('.ws').hidden = gelegt.length === q.items.length;
+    gelegt.forEach(function (i, pos) {
+      var li = el('li', markieren ? (i === pos ? 'r' : 'f') : '', '<span class="n">' + pos + '</span><span>' + q.items[i] + '</span>');
+      if (!markieren) li.onclick = function () { gelegt.splice(pos, 1); pool.querySelector('[data-i="' + i + '"]').hidden = false; zeichne(); };
+      ziel.appendChild(li);
+    });
+  }
+  var warum = function () { return 'Die richtige Reihenfolge:' + K(q.items, q.w); };
+  k.pr.onclick = function () {
+    if (gelegt.length < q.items.length) { rueck(k, 'fast', 'Lege zuerst alle Sätze in die Reihenfolge.'); return; }
+    var ok = gelegt.every(function (x, i) { return x === i; });
+    zeichne(true); merke(ok); fertig(k);
+    if (ok) rueck(k, 'gut', lob() + ' Erst die Ursache, dann die Wirkung.', warum());
+    else rueck(k, 'falsch', '<b>Noch nicht ganz.</b> Die roten Sätze stehen an der falschen Stelle. Tipp: Starte immer mit dem, was zuerst passiert (0. Ursache).', warum());
+  };
+  k.loesung = function () { gelegt = q.items.map(function (t, i) { return i; }); pool.querySelectorAll('button').forEach(function (b) { b.hidden = true; }); zeichne(true); fertig(k); rueck(k, 'fast', '<b>So ist es richtig.</b>', warum()); };
+  k.noch.onclick = aufbauen;
+  aufbauen();
+}
+
+/* ---------- Tabelle / Zuordnen ---------- */
+function baueTabelle(box, q) {
+  box.appendChild(el('div', 'aufgabe', q.frage));
+  var liste = el('div'); box.appendChild(liste);
+  var k = knoepfe(box), zeilen = [];
+  function aufbauen() {
+    liste.innerHTML = ''; zeilen = []; k.rk.className = 'rueck'; k.rk.innerHTML = '';
+    q.zeilen.forEach(function (z) {
+      var d = el('div', 'zeile', '<div class="tx">' + z.t + '</div>'), sp = el('div', 'spalten'); d.appendChild(sp);
+      var wahl = [];
+      q.spalten.forEach(function (s, si) {
+        var g = el('span', 'sp', s.titel ? s.titel + ' ' : ''), seg = el('span', 'seg'); g.appendChild(seg); sp.appendChild(g);
+        wahl[si] = { v: null, knoepfe: [] };
+        s.opt.forEach(function (o, oi) {
+          var b = el('button', '', o); b.type = 'button';
+          b.onclick = function () { wahl[si].v = oi; wahl[si].knoepfe.forEach(function (x, xi) { x.classList.toggle('an', xi === oi); }); };
+          seg.appendChild(b); wahl[si].knoepfe.push(b);
+        });
+      });
+      liste.appendChild(d); zeilen.push({ d: d, z: z, wahl: wahl });
+    });
+    k.pr.disabled = false; k.zeig.disabled = false; k.noch.hidden = true;
+  }
+  function markiere(loesen) {
+    var alle = true;
+    zeilen.forEach(function (r) {
+      var zok = true;
+      r.wahl.forEach(function (w, si) {
+        if (loesen) w.v = r.z.a[si];
+        w.knoepfe.forEach(function (b, oi) { b.disabled = true; b.classList.remove('an');
+          if (oi === w.v) b.classList.add(oi === r.z.a[si] ? 'r' : 'f');
+          else if (oi === r.z.a[si]) b.classList.add('soll'); });
+        if (w.v !== r.z.a[si]) zok = false;
+      });
+      r.d.classList.add(zok ? 'r' : 'f'); if (!zok) alle = false;
+    });
+    return alle;
+  }
+  k.pr.onclick = function () {
+    if (zeilen.some(function (r) { return r.wahl.some(function (w) { return w.v === null; }); })) { rueck(k, 'fast', 'Entscheide zuerst bei jeder Zeile.'); return; }
+    var ok = markiere(false); merke(ok); fertig(k);
+    var n = zeilen.filter(function (r) { return r.d.classList.contains('f'); }).length;
+    if (ok) rueck(k, 'gut', lob(), q.warum);
+    else rueck(k, 'falsch', '<b>' + n + (n === 1 ? ' Zeile stimmt' : ' Zeilen stimmen') + ' noch nicht.</b> Grün umrandet ist die richtige Antwort.', q.warum);
+  };
+  k.loesung = function () { markiere(true); fertig(k); rueck(k, 'fast', '<b>So ist es richtig.</b>', q.warum); };
+  k.noch.onclick = aufbauen;
+  aufbauen();
+}
+
+/* =====================================================================
+   MINI-SIMULATION: Magnet dreht sich vor der Spule
+   ===================================================================== */
+var LAUF = [];
+function stopAlle() { LAUF.forEach(function (f) { f(); }); LAUF = []; }
+/* =====================================================================
+   KARTE ANZEIGEN
+   ===================================================================== */
+function kopf() {
+  var k = KARTEN[I], teil = k.teil || '';
+  var t = document.getElementById('teile'); t.innerHTML = '';
+  Object.keys(TEILE).forEach(function (key) {
+    var b = el('button', key === teil ? 'an' : '', TEILE[key]); b.type = 'button';
+    b.onclick = function () { for (var i = 0; i < KARTEN.length; i++) if (KARTEN[i].teil === key) { geh(i); break; } };
+    t.appendChild(b);
+  });
+  var imBonus = I > I_ENDE, L = imBonus ? BONUS : FRAGEN;
+  var beantwortet = L.filter(function (i) { return i in STAND; }).length, richtig = L.filter(function (i) { return STAND[i] === true; }).length;
+  var anteil = imBonus ? (I - I_ENDE) / (KARTEN.length - 1 - I_ENDE) : I / I_ENDE;
+  document.getElementById('balken').style.width = (anteil * 100).toFixed(1) + '%';
+  document.getElementById('zaehler').textContent = (k.nr ? nrText(k) + ' von ' + L.length + ' · ' : (imBonus ? 'Bonus · ' : '')) + '✓ ' + richtig + ' / ' + beantwortet;
+}
+function geh(i) { stopAlle(); I = Math.max(0, Math.min(KARTEN.length - 1, i));
+  if (I >= 1 && !ZEIT.s) ZEIT.s = Date.now();
+  if (I === I_ENDE && ZEIT.s && !ZEIT.e) ZEIT.e = Date.now();
+  speichern(); zeige(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+function zeige() {
+  var k = KARTEN[I];
+  $karte.innerHTML = ''; $karte.style.animation = 'none'; void $karte.offsetWidth; $karte.style.animation = '';
+  $vor.classList.remove('jetzt');
+  $zur.disabled = I === 0; $vor.hidden = k.typ === 'ende' || k.typ === 'ende2' || k.typ === 'start'; $zur.hidden = k.typ === 'start';
+  if (k.tag) $karte.appendChild(el('div', 'kopfzeile', '<span class="nr">' + nrText(k) + ':</span><span class="tag ' + TAGS[k.tag][0] + '">' + TAGS[k.tag][1] + '</span>'));
+  if (k.typ === 'start') zeigeStart();
+  else if (k.typ === 'ende') zeigeEnde();
+  else if (k.typ === 'ende2') zeigeEnde2();
+  else if (k.typ === 'merke') { $karte.appendChild(el('h2', 'titel', k.titel)); $karte.insertAdjacentHTML('beforeend', k.html); $vor.classList.add('jetzt'); }
+  else if (k.typ === 'einzel' || k.typ === 'mehr') baueMC($karte, k);
+  else if (k.typ === 'luecke') baueLuecke($karte, k);
+  else if (k.typ === 'fehler') baueFehler($karte, k);
+  else if (k.typ === 'ordnen') baueOrdnen($karte, k);
+  else if (k.typ === 'tabelle') baueTabelle($karte, k);
+  else if (k.typ === 'zahl') baueZahl($karte, k);
+  else if (k.typ === 'frei') baueFrei($karte, k);
+  kopf();
+}
+function zeigeStart() {
+  var schon = Object.keys(STAND).length, html =
+    '<h2 class="titel">Fit für die Schulaufgabe</h2>' +
+    '<p>Hier kommen <b>alle Aufgabentypen</b> der Schulaufgabe dran – mit anderen Beispielen. Wenn du hier sicher bist, kennst du jede Art von Aufgabe.</p>' +
+    '<ul class="fahrplan">' +
+    '<li><span class="tag t-em">Rechnen</span><span>Reihen- und Parallelschaltung – Rechenweg im Heft, Ergebnis hier eintragen.</span></li>' +
+    '<li><span class="tag t-ind">Versuche auswerten</span><span>Welche zwei Versuche muss man vergleichen? Je-desto-Satz. Wo liegt Toms Denkfehler?</span></li>' +
+    '<li><span class="tag t-ind">Induktion</span><span>Spannung, Strom oder keines? Fehlertexte, Lücken.</span></li>' +
+    '<li><span class="tag t-lenz">Lenz und Wirbelströme</span><span>Pole bestimmen, Abfolge 0. bis 3.</span></li>' +
+    '<li><span class="tag t-pole">Erklären und Beurteilen</span><span>Selbst formulieren, dann mit der Musterantwort vergleichen und Punkte zählen.</span></li>' +
+    '<li><span class="tag t-strom">Generator</span><span>Ein paar leichte Fragen zum Schluss.</span></li></ul>' +
+    '<p class="klein">' + FRAGEN.length + ' Aufgaben in vier Teilen. Du brauchst Heft und Taschenrechner. Dein Stand wird auf diesem Gerät gespeichert.</p>';
+  $karte.insertAdjacentHTML('beforeend', html);
+  var offen = FRAGEN.filter(function (i) { return !(i in STAND); })[0];
+  if (schon && offen) {
+    var w = el('button', 'los', 'Weitermachen bei Aufgabe ' + KARTEN[offen].nr); w.type = 'button';
+    w.onclick = function () { geh(offen); }; $karte.appendChild(w);
+  }
+  var b = el('button', schon ? 'los zweit' : 'los', schon ? 'Neu starten' : 'Los geht’s'); b.type = 'button';
+  b.onclick = neuStart;
+  $karte.appendChild(b);
+  I = 0;
+}
+function zeigeEnde() {
+  var r = FRAGEN.filter(function (i) { return ERST[i] === true; }).length, n = FRAGEN.length;
+  var q = r / n, sterne = q >= .9 ? 3 : (q >= .7 ? 2 : (q >= .4 ? 1 : 0));
+  var html = '<h2 class="titel">Quiz geschafft!</h2><div class="sterne">' + '★★★'.slice(0, sterne) + '<span style="color:#d5dde3">' + '★★★'.slice(0, 3 - sterne) + '</span></div>' +
+    '<p style="text-align:center"><b>' + r + ' von ' + n + '</b> Aufgaben beim ersten Versuch richtig.</p><table class="erg">';
+  Object.keys(TAGS).forEach(function (t) {
+    var f = FRAGEN.filter(function (i) { return KARTEN[i].tag === t; });
+    html += '<tr><td><span class="tag ' + TAGS[t][0] + '">' + TAGS[t][1] + '</span></td><td>' + f.filter(function (i) { return ERST[i] === true; }).length + ' / ' + f.length + '</td></tr>';
+  });
+  html += '</table>';
+  var falsch = FRAGEN.filter(function (i) { return STAND[i] !== true; });
+  if (falsch.length) html += '<p>Diese Aufgaben solltest du dir nochmal anschauen:</p><div class="springe" id="springe"></div>';
+  else html += '<p>Alles beim ersten Versuch richtig – stark! Du bist bereit für die Schulaufgabe.</p>';
+  html += '<p class="klein">Zum Wiederholen: <a href="quiz-2-3-induktion.html">Quiz Induktion und Lenz</a> · <a href="sim-2-4-wirbelstroeme.html">Simulation Wirbelströme</a> · <a href="quiz-2-5-generator.html">Quiz Generator</a></p>';
+  $karte.insertAdjacentHTML('beforeend', html);
+  var sp = document.getElementById('springe');
+  if (sp) falsch.forEach(function (i) { var b = el('button', '', 'Aufgabe ' + KARTEN[i].nr); b.type = 'button'; b.onclick = function () { delete STAND[i]; geh(i); }; sp.appendChild(b); });
+  var n2 = el('button', 'los zweit', 'Alles nochmal von vorn'); n2.type = 'button'; n2.onclick = neuStart;
+  $karte.appendChild(n2);
+}
+$vor.onclick = function () { geh(I + 1); };
+$zur.onclick = function () { geh(I - 1); };
+zeige();
+</script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7;color:#fff"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>
