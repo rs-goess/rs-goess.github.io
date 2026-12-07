@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#3B77A8">
+<title>2.6 Übungsblatt Parabel durch zwei Punkte – Lernpfad</title>
+<link href="../assets/schriften/schriften.css" rel="stylesheet">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<script src="../assets/katex/katex.min.js"></script>
+<link rel="stylesheet" href="../assets/ab-pfad.css">
+</head>
+<body>
+<script>
+/* =====================================================================
+   Mathe 10c · 2.6 Übungsblatt Parabel durch zwei Punkte – Lernpfad
+   Bilder: bilder/ueb-2-6/s1.webp und s2.webp = Seite 1 und 2 des Übungsblatts (21 cm breit)
+   Alle Werte nachgerechnet (Python/sympy). Gleichsetzungsverfahren wie im Unterricht.
+   ===================================================================== */
+var S1 = 'bilder/ueb-2-6/s1.webp', S2 = 'bilder/ueb-2-6/s2.webp';
+function TEIL(src, y0, y1, zeilen) { return { bild: src, top: 0, y0: y0, y1: y1, zeilen: zeilen || [] }; }
+
+/* ---------- Erklärungen (Glühbirnen) ---------- */
+var E_BINOM = { schritte: [
+  { k: '2. binomische Formel', f: '$(a - b)^2 = a^2 - 2ab + b^2$' },
+  { k: 'Hier', f: '$(x - 4)^2 = x^2 - 8x + 16$' },
+  { k: 'Dann mal 0,5', t: 'Jeden Summanden der Klammer mit $0{,}5$ multiplizieren – auch die $16$!', f: '$0{,}5x^2 - 4x + 8$' },
+  { k: 'Zum Schluss', t: 'Die $-3$ dazurechnen: $8 - 3 = 5$.' }] };
+var E_TR = { schritte: [
+  { k: 'TR-Menü', t: 'Gleichung/Funktion → Polynom → Grad 2. Dann $a$, $b$ und $c$ eingeben.' },
+  { k: 'Weiterdrücken', t: 'Nach den Lösungen zeigt der TR den Scheitelpunkt: $x$-Wert und $y$-Wert des Maximums bzw. Minimums.' },
+  { k: 'Hier', t: '$a = -2$, $b = 8$, $c = -5$ → $S\\,(2 \\,|\\, 3)$.' },
+  { k: 'Wertemenge', t: '$a < 0$: nach unten geöffnet, $S$ ist der höchste Punkt.', f: '$\\mathbb{W} = \\{y \\,|\\, y \\leq 3\\}$' }] };
+var E_SPF = { schritte: [
+  { k: 'Bauplan', f: '$y = a \\cdot (x - x_S)^2 + y_S$' },
+  { k: 'Scheitel einsetzen', t: '$S\\,(-1 \\,|\\, 4)$: in der Klammer steht dann $x + 1$.', f: '$y = a \\cdot (x + 1)^2 + 4$' },
+  { k: 'Punkt einsetzen', t: '$P\\,(1 \\,|\\, 2)$ liegt auf der Parabel: $x = 1$, $y = 2$ einsetzen. Dann bleibt nur $a$ unbekannt.' }] };
+var E_GLEICH = { schritte: [
+  { k: 'Zwei Unbekannte', t: '$b$ und $c$ sind unbekannt. Jeder Punkt liefert eine Gleichung – zwei Punkte, zwei Gleichungen.' },
+  { k: '1. Einsetzen', t: 'Koordinaten in $y = x^2 + bx + c$ einsetzen. Negative Zahlen mit Klammer: $(-1)^2 = 1$.' },
+  { k: '2. Nach c auflösen', t: 'Beide Gleichungen so umformen, dass $c = \\ldots$ dasteht.' },
+  { k: '3. Gleichsetzen', t: 'Zweimal $c$ – also sind die beiden rechten Seiten gleich.', f: '$5 + b = -7 - 3b$' },
+  { k: '4. Rückwärts', t: '$b$ ausrechnen, dann in eine der $c$-Gleichungen einsetzen.' }] };
+var E_MINUSA = { schritte: [
+  { k: 'Erst quadrieren', t: 'Bei $-0{,}5 \\cdot (-2)^2$ zuerst quadrieren: $(-2)^2 = 4$.' },
+  { k: 'Dann mal −0,5', f: '$-0{,}5 \\cdot 4 = -2$' },
+  { k: 'Achtung', t: 'Das Ergebnis ist bei beiden Punkten $-2$ – egal ob $x = 2$ oder $x = -2$.' }] };
+var E_OBEN = { schritte: [
+  { k: 'Form der Gleichung', t: '$a = -0{,}5 < 0$: Die Parabel ist nach unten geöffnet.' },
+  { k: 'Scheitel', t: 'Dann ist $S\\,(3 \\,|\\, 4)$ der <b>höchste</b> Punkt. Kein Punkt liegt höher als $y = 4$.' },
+  { k: 'Also', t: '$R$ hat den $y$-Wert $6 > 4$ – zu hoch.' }] };
+var E_SYMM = { schritte: [
+  { k: 'Symmetrieachse', t: 'Jede Parabel ist symmetrisch zur senkrechten Geraden durch den Scheitel, hier $x = 3$.' },
+  { k: 'Abstand', t: '$P$ liegt bei $x = 1$, also $2$ links von der Achse.' },
+  { k: 'Spiegeln', t: '$2$ rechts von der Achse: $x = 5$. Der $y$-Wert bleibt gleich.', f: '$P\'\\,(5 \\,|\\, 2)$' }] };
+var E_TIM = { schritte: [
+  { k: 'Wo ist der Fehler?', t: 'Tim hat $(-2)^2$ als $-4$ gerechnet.' },
+  { k: 'Richtig', t: 'Minus mal minus ergibt plus.', f: '$(-2)^2 = (-2) \\cdot (-2) = 4$' },
+  { k: 'Achtung', t: 'Anders ist es bei $-2^2 = -4$ – dort gehört das Minus nicht zur Zahl, die quadriert wird.' },
+  { k: 'Tipp', t: 'Ein krummes Ergebnis wie $-3{,}666\\ldots$ ist oft ein Hinweis auf einen Rechenfehler.' }] };
+var E_SUB = { schritte: [
+  { k: 'Idee', t: 'In beiden Gleichungen steht genau ein $c$. Zieht man die Gleichungen voneinander ab, ist $c - c = 0$.' },
+  { k: 'Spaltenweise', t: 'Links minus links, rechts minus rechts:', f: '$(3b + c) - (b + c) = -3 - 3$' },
+  { k: 'Klammer auflösen', f: '$3b + c - b - c = 2b$' },
+  { k: 'Warum darf man das?', t: 'Beide Seiten von (II) sind gleich groß. Man zieht also auf beiden Seiten von (I) gleich viel ab.' }] };
+
+window.PFAD = {
+  fach: 'Mathe 10c', titel: '2.6 Übungsblatt Parabel durch zwei Punkte', zurueck: 'material.html', thema: 'mathe', breite: 21,
+  ueberschrift: 'Übungsblatt – Lösung Zeile für Zeile',
+  karten: [
+
+  { chip: 'Start', start: true, titel: '2.6 Übungsblatt: Parabel durch zwei Punkte',
+    html:
+    '<p>Hier siehst du das Übungsblatt. Mit <span class="mini" style="background:var(--petrol2);color:#fff">Nächster Schritt</span> erscheint die Lösung <b>Zeile für Zeile</b> in Blau.</p>' +
+    '<ol class="start"><li>Erst <b>selbst</b> rechnen – auf deinem Blatt.</li>' +
+    '<li>Hängst du fest? <span class="mini" style="background:var(--gelb)">Tipp</span> hilft beim nächsten Schritt.</li>' +
+    '<li><span class="mini" style="background:var(--orange);color:#fff">Glühbirne</span> = Erklärung zu einer schwierigen Stelle.</li>' +
+    '<li>Mit <b>Bewertung einblenden</b> siehst du grüne Haken – so würde in der Prüfung korrigiert.</li></ol>' +
+    '<div class="box"><b>Reihenfolge:</b> Alle machen Aufgabe 1 und 2. Dann 3, 4 und 5. Aufgabe 6 ist für Füchse.</div>' +
+    '<div class="box">📱 Am Handy: <b>quer halten</b> oder die <b>Lupe</b> nehmen.</div>' },
+
+  /* ===================== Aufgabe 1 a) b) ===================== */
+  { chip: 'A1 a–b', name: 'Aufgabe 1 a) und b)',
+    check: { frage: 'a) Ergebnis prüfen: Welche Zahl steht in der allgemeinen Form am Ende (der Wert von $c$)?', einh: '', ok: [5], exakt: 5, bsp: '5',
+      fehler: [{ w: 13, rel: 0.001, t: 'Du hast die $16$ nicht mit $0{,}5$ multipliziert: $0{,}5 \\cdot 16 = 8$, dann $8 - 3 = 5$.' },
+               { w: 11, rel: 0.001, t: 'Hast du $(x-4)^2$ als $x^2 + 16$ gerechnet? Mit der binomischen Formel: $x^2 - 8x + 16$.' },
+               { w: -1, rel: 0.001, t: 'Hast du $(x-4)^2 = x^2 - 4$ gerechnet? Es ist $x^2 - 8x + 16$.' }] },
+    teile: [
+      TEIL(S1, 1.1, 7.85),
+      { loesung: { spalten: [
+        { x: 1.4, zeilen: [
+          { tl: 'a)', z: '$y = 0{,}5 \\cdot (x^2 - 8x + 16) - 3$', s: 'a) Binomische Formel', p: 1, tipp: '2. binomische Formel: $(x - 4)^2 = x^2 - 8x + 16$', erkl: E_BINOM },
+          { z: '$y = 0{,}5x^2 - 4x + 8 - 3$', s: 'a) Ausmultiplizieren', tipp: 'Jeden Summanden in der Klammer mal $0{,}5$.' },
+          { z: '<span class="unter">$y = 0{,}5x^2 - 4x + 5$</span>', s: 'a) Ergebnis', p: 1, tipp: '$8 - 3 = 5$' }] },
+        { x: 10.9, zeilen: [
+          { tl: 'b)', z: 'TR: <span class="unter">$S\\,(2 \\,|\\, 3)$</span>', s: 'b) Scheitelpunkt', p: 1, tipp: 'Im TR: Polynom Grad 2 mit $a = -2$, $b = 8$, $c = -5$.', erkl: E_TR },
+          { z: '<span class="unter">$y = -2 \\cdot (x - 2)^2 + 3$</span>', s: 'b) Scheitelpunktsform', p: 1, tipp: '$a$ bleibt $-2$. Scheitel in $y = a \\cdot (x - x_S)^2 + y_S$ einsetzen.' },
+          { z: '<span class="unter">$\\mathbb{W} = \\{y \\,|\\, y \\leq 3\\}$</span>', s: 'b) Wertemenge', p: 1, tipp: 'Nach unten geöffnet → $S$ ist der höchste Punkt.' }] }] } }
+    ] },
+
+  /* ===================== Aufgabe 1 c) d) ===================== */
+  { chip: 'A1 c–d', name: 'Aufgabe 1 c) und d)',
+    check: { frage: 'c) Ergebnis prüfen: Welchen Wert hat $a$?', einh: '', ok: [-0.5], exakt: -0.5, bsp: '−0,5',
+      fehler: [{ w: 0.5, rel: 0.001, t: 'Vorzeichen prüfen: $2 - 4 = -2$, also $-2 = 4a$.' },
+               { w: -1, rel: 0.001, t: 'Hast du $(1 + 1)^2$ als $2$ gerechnet? $(1 + 1)^2 = 2^2 = 4$.' },
+               { w: 1.5, rel: 0.001, t: 'Hast du $2 + 4$ gerechnet? Die $4$ muss auf die andere Seite: $2 - 4 = -2$.' }] },
+    teile: [
+      TEIL(S1, 1.1, 7.85),
+      { loesung: { spalten: [
+        { x: 1.4, zeilen: [
+          { tl: 'c)', z: '$y = a \\cdot (x + 1)^2 + 4$', s: 'c) Ansatz', p: 1, tipp: 'Scheitel $S\\,(-1 \\,|\\, 4)$ in die Scheitelpunktsform einsetzen.', erkl: E_SPF },
+          { z: '$2 = a \\cdot (1 + 1)^2 + 4$', s: 'c) P einsetzen', tipp: '$P\\,(1 \\,|\\, 2)$: $x = 1$, $y = 2$.' },
+          { z: '$2 = 4a + 4$', cmd: '-\\,4', s: 'c) Zusammenfassen', tipp: '$(1 + 1)^2 = 4$' },
+          { z: '$-2 = 4a$', cmd: ':4', s: 'c) Umformen', tipp: '$4$ auf beiden Seiten abziehen.' },
+          { z: '$a = -0{,}5$', s: 'c) a', p: 1, tipp: '$-2 : 4 = -0{,}5$' },
+          { z: '<span class="unter">$y = -0{,}5 \\cdot (x + 1)^2 + 4$</span>', s: 'c) Scheitelpunktsform', tipp: '$a$ in den Ansatz einsetzen.' }] },
+        { x: 10.9, zeilen: [
+          { z: '$y = -0{,}5 \\cdot (x^2 + 2x + 1) + 4$', s: 'c) Binomische Formel', tipp: '1. binomische Formel: $(x + 1)^2 = x^2 + 2x + 1$', erkl: E_BINOM },
+          { z: '$y = -0{,}5x^2 - x - 0{,}5 + 4$', s: 'c) Ausmultiplizieren', tipp: 'Jeden Summanden mal $-0{,}5$.' },
+          { z: '<span class="unter">$y = -0{,}5x^2 - x + 3{,}5$</span>', s: 'c) Allgemeine Form', p: 1, tipp: '$-0{,}5 + 4 = 3{,}5$' },
+          { tl: 'd)', z: '$y = -0{,}5 \\cdot (3 + 1)^2 + 4$', s: 'd) Q einsetzen', p: 1, tipp: '$x = 3$ in die Gleichung aus c) einsetzen.' },
+          { z: '$y = -0{,}5 \\cdot 16 + 4 = -4$', s: 'd) Ausrechnen', tipp: 'Erst die Klammer, dann quadrieren, dann mal $-0{,}5$.' },
+          { z: '$-4 = -4$ ✓ ⇒ <span class="unter">$Q$ liegt auf der Parabel.</span>', s: 'd) Antwort', p: 1, tipp: 'Vergleiche mit dem $y$-Wert von $Q$.' }] }] } }
+    ] },
+
+  /* ===================== Aufgabe 2 a) ===================== */
+  { chip: 'A2 a', name: 'Aufgabe 2 a)',
+    check: { frage: 'a) Ergebnis prüfen: Welchen Wert hat $b$?', einh: '', ok: [-3], exakt: -3, bsp: '−3',
+      fehler: [{ w: 3, rel: 0.001, t: 'Vorzeichen prüfen: $4b = -12$, also $b = -3$.' },
+               { w: -3.5, rel: 0.001, t: 'Hast du $(-1)^2 = -1$ gerechnet? Es ist $(-1)^2 = 1$.' },
+               { w: 2, rel: 0.001, t: 'Das ist $c$. Gefragt ist $b$.' }] },
+    teile: [
+      TEIL(S1, 13.15, 17.3),
+      { loesung: { spalten: [
+        { x: 1.4, zeilen: [
+          { tl: 'a)', z: '(I) $6 = (-1)^2 + b \\cdot (-1) + c$', s: 'a) P einsetzen', p: 1, tipp: '$P\\,(-1 \\,|\\, 6)$ in $y = x^2 + bx + c$ einsetzen – mit Klammer!', erkl: E_GLEICH },
+          { z: '$6 = 1 - b + c$', cmd: '-\\,1 + b', s: 'a) (I) zusammenfassen', tipp: '$(-1)^2 = 1$ und $b \\cdot (-1) = -b$' },
+          { z: '$c = 5 + b$', s: 'a) (I) nach c', p: 0.5, tipp: '$c$ allein auf eine Seite bringen.' },
+          { z: '(II) $2 = 3^2 + 3b + c$', s: 'a) Q einsetzen', p: 1, tipp: '$Q\\,(3 \\,|\\, 2)$ einsetzen.' },
+          { z: '$2 = 9 + 3b + c$', cmd: '-\\,9 - 3b', s: 'a) (II) zusammenfassen', tipp: '$3^2 = 9$' },
+          { z: '$c = -7 - 3b$', s: 'a) (II) nach c', p: 0.5, tipp: '$2 - 9 = -7$' }] },
+        { x: 10.9, zeilen: [
+          { z: '$5 + b = -7 - 3b$', cmd: '+\\,3b - 5', s: 'a) Gleichsetzen', p: 1, tipp: 'Beide Gleichungen beginnen mit $c = \\ldots$ – also rechte Seiten gleichsetzen.', erkl: E_GLEICH },
+          { z: '$4b = -12$', cmd: ':4', s: 'a) Umformen', tipp: '$b$ auf eine Seite, Zahlen auf die andere.' },
+          { z: '$b = -3$', s: 'a) b', tipp: '$-12 : 4 = -3$' },
+          { z: '$c = 5 + (-3) = 2$', s: 'a) c', p: 1, tipp: '$b = -3$ in $c = 5 + b$ einsetzen.' },
+          { z: '<span class="unter">$y = x^2 - 3x + 2$</span>', s: 'a) Gleichung', p: 0.5, tipp: '$b$ und $c$ in $y = x^2 + bx + c$ einsetzen.' },
+          { z: 'TR: <span class="unter">$S\\,(1{,}5 \\,|\\, {-0{,}25})$</span>', s: 'a) Scheitel', p: 1, tipp: 'TR: Polynom Grad 2 mit $1$, $-3$, $2$.', erkl: E_TR }] }] } }
+    ] },
+
+  /* ===================== Aufgabe 2 b) ===================== */
+  { chip: 'A2 b', name: 'Aufgabe 2 b)',
+    check: { frage: 'b) Ergebnis prüfen: Welchen Wert hat $b$?', einh: '', ok: [2], exakt: 2, bsp: '2',
+      fehler: [{ w: 3, rel: 0.001, t: 'Hast du $-0{,}5 \\cdot (-2)^2$ als $+2$ gerechnet? Es ist $-0{,}5 \\cdot 4 = -2$.' },
+               { w: -2, rel: 0.001, t: 'Vorzeichen prüfen: $8 = 4b$, also $b = 2$.' }] },
+    teile: [
+      TEIL(S1, 13.15, 17.3),
+      { loesung: { spalten: [
+        { x: 1.4, zeilen: [
+          { tl: 'b)', z: '(I) $4 = -0{,}5 \\cdot 2^2 + 2b + c$', s: 'b) P einsetzen', p: 1, tipp: '$P\\,(2 \\,|\\, 4)$ in $y = -0{,}5x^2 + bx + c$ einsetzen.', erkl: E_MINUSA },
+          { z: '$4 = -2 + 2b + c$', cmd: '+\\,2 - 2b', s: 'b) (I) zusammenfassen', tipp: '$-0{,}5 \\cdot 4 = -2$' },
+          { z: '$c = 6 - 2b$', s: 'b) (I) nach c', p: 0.5, tipp: '$4 + 2 = 6$' },
+          { z: '(II) $-4 = -0{,}5 \\cdot (-2)^2 + b \\cdot (-2) + c$', s: 'b) Q einsetzen', p: 1, tipp: '$Q\\,(-2 \\,|\\, {-4})$ einsetzen – Klammern!', erkl: E_MINUSA },
+          { z: '$-4 = -2 - 2b + c$', cmd: '+\\,2 + 2b', s: 'b) (II) zusammenfassen', tipp: '$-0{,}5 \\cdot (-2)^2 = -0{,}5 \\cdot 4 = -2$' },
+          { z: '$c = -2 + 2b$', s: 'b) (II) nach c', p: 0.5, tipp: '$-4 + 2 = -2$' }] },
+        { x: 10.9, zeilen: [
+          { z: '$6 - 2b = -2 + 2b$', cmd: '+\\,2b + 2', s: 'b) Gleichsetzen', p: 1, tipp: 'Die beiden rechten Seiten gleichsetzen.' },
+          { z: '$8 = 4b$', cmd: ':4', s: 'b) Umformen', tipp: '$b$ auf eine Seite bringen.' },
+          { z: '$b = 2$', s: 'b) b', tipp: '$8 : 4 = 2$' },
+          { z: '$c = 6 - 2 \\cdot 2 = 2$', s: 'b) c', p: 1, tipp: '$b = 2$ in $c = 6 - 2b$ einsetzen.' },
+          { z: '<span class="unter">$y = -0{,}5x^2 + 2x + 2$</span>', s: 'b) Gleichung', p: 0.5, tipp: '$a = -0{,}5$ bleibt stehen.' },
+          { z: 'TR: <span class="unter">$S\\,(2 \\,|\\, 4)$</span> – das ist $P$!', s: 'b) Scheitel', p: 1, tipp: 'TR: Polynom Grad 2 mit $-0{,}5$, $2$, $2$.' }] }] } }
+    ] },
+
+  /* ===================== Aufgabe 3 ===================== */
+  { chip: 'A3', name: 'Aufgabe 3',
+    check: { frage: 'c) Ergebnis prüfen: Welchen Wert hat $c$?', einh: '', ok: [-0.5], exakt: -0.5, bsp: '−0,5',
+      fehler: [{ w: 13, rel: 0.001, t: 'Die $9$ muss auch mit $-0{,}5$ multipliziert werden: $-0{,}5 \\cdot 9 = -4{,}5$.' },
+               { w: 8.5, rel: 0.001, t: 'Vorzeichen: $-0{,}5 \\cdot 9 = -4{,}5$, dann $-4{,}5 + 4 = -0{,}5$.' },
+               { w: 4, rel: 0.001, t: 'Das ist $y_S$. Du musst erst ausmultiplizieren.' },
+               { w: 3, rel: 0.001, t: 'Das ist $b$. Gefragt ist $c$.' }] },
+    teile: [
+      TEIL(S1, 21.6, 25.3),
+      { loesung: { spalten: [{ x: 1.4, zeilen: [
+        { tl: 'a)', z: '$a = -0{,}5 < 0$ ⇒ nach unten geöffnet, $S$ ist der höchste Punkt: $\\mathbb{W} = \\{y \\,|\\, y \\leq 4\\}$', cls: 'satz', s: 'a) Begründung', p: 1, tipp: 'Ist die Parabel nach oben oder unten geöffnet? Was bedeutet das für den Scheitel?', erkl: E_OBEN },
+        { z: '$6 > 4$ ⇒ <span class="unter">$R$ kann nicht auf $q$ liegen.</span>', cls: 'satz', s: 'a) Antwort', p: 1, tipp: 'Vergleiche den $y$-Wert von $R$ mit $y_S$.' },
+        { tl: 'b)', z: '<span class="unter">$P\'\\,(5 \\,|\\, 2)$</span>: symmetrisch zur Achse $x = 3$ ($1$ liegt $2$ links, $5$ liegt $2$ rechts)', cls: 'satz', s: 'b) Spiegelpunkt', p: 1, tipp: 'Die Parabel ist symmetrisch zur senkrechten Geraden durch $S$.', erkl: E_SYMM },
+        { tl: 'c)', z: '$y = -0{,}5 \\cdot (x - 3)^2 + 4$', s: 'c) Scheitelpunktsform', p: 1, tipp: 'Du kennst $a$ und $S$ – Scheitelpunktsform aufstellen.', erkl: E_SPF },
+        { z: '$y = -0{,}5 \\cdot (x^2 - 6x + 9) + 4$', s: 'c) Binomische Formel', tipp: '$(x - 3)^2 = x^2 - 6x + 9$', erkl: E_BINOM },
+        { z: '$y = -0{,}5x^2 + 3x - 4{,}5 + 4$', s: 'c) Ausmultiplizieren', tipp: 'Jeden Summanden mal $-0{,}5$: $-0{,}5 \\cdot (-6x) = +3x$' },
+        { z: '$y = -0{,}5x^2 + 3x - 0{,}5$ ⇒ <span class="unter">$b = 3$; $c = -0{,}5$</span>', s: 'c) Ergebnis', p: 1, tipp: '$-4{,}5 + 4 = -0{,}5$' }] }] } }
+    ] },
+
+  /* ===================== Aufgabe 4 ===================== */
+  { chip: 'A4', name: 'Aufgabe 4 – Fehlersuche',
+    check: { frage: 'Ergebnis prüfen: Welchen Wert hat $b$ richtig?', einh: '', ok: [-1], exakt: -1, bsp: '−1',
+      fehler: [{ w: -11 / 3, rel: 0.002, t: 'Das ist Tims Ergebnis. Schau dir seine erste Zeile genau an: Was ist $(-2)^2$?' },
+               { w: 1, rel: 0.001, t: 'Vorzeichen prüfen: $3 = -3b$, also $b = -1$.' }] },
+    teile: [
+      TEIL(S2, 0.9, 6.95),
+      { loesung: { spalten: [
+        { x: 1.4, zeilen: [
+          { z: 'Fehler in (I): <span class="unter">$(-2)^2 = 4$, nicht $-4$.</span>', cls: 'satz', s: 'Fehler gefunden', p: 1, tipp: 'Prüfe Tims erste Zeile: Was ergibt $(-2)^2$?', erkl: E_TIM },
+          { z: '(I) $7 = (-2)^2 + b \\cdot (-2) + c$', s: '(I) richtig einsetzen', tipp: '$P\\,(-2 \\,|\\, 7)$ mit Klammern einsetzen.' },
+          { z: '$7 = 4 - 2b + c$', cmd: '-\\,4 + 2b', s: '(I) zusammenfassen', tipp: '$(-2)^2 = 4$' },
+          { z: '$c = 3 + 2b$', s: '(I) nach c', p: 1, tipp: '$7 - 4 = 3$' },
+          { z: '(II) $c = -b$ (stimmt bei Tim)', cls: 'satz', s: '(II) übernehmen', tipp: 'Bei $Q\\,(1 \\,|\\, 1)$ hat Tim richtig gerechnet: $1 = 1 + b + c$.' }] },
+        { x: 10.9, zeilen: [
+          { z: '$3 + 2b = -b$', cmd: '-\\,2b', s: 'Gleichsetzen', p: 1, tipp: 'Die beiden rechten Seiten gleichsetzen.' },
+          { z: '$3 = -3b$', cmd: ':(-3)', s: 'Umformen', tipp: '$-b - 2b = -3b$' },
+          { z: '$b = -1$', s: 'b', tipp: '$3 : (-3) = -1$' },
+          { z: '$c = -(-1) = 1$', s: 'c', p: 0.5, tipp: '$b = -1$ in $c = -b$ einsetzen.' },
+          { z: '<span class="unter">$y = x^2 - x + 1$</span>', s: 'Gleichung', p: 0.5, tipp: '$b = -1$, $c = 1$ einsetzen.' }] }] } }
+    ] },
+
+  /* ===================== Aufgabe 5 a) ===================== */
+  { chip: 'A5 a', name: 'Aufgabe 5 a) – wie in der Abschlussprüfung',
+    check: { frage: 'a) Ergebnis prüfen: Welchen Wert hat $b$?', einh: '', ok: [0.5], exakt: 0.5, bsp: '0,5',
+      fehler: [{ w: 11 / 6, rel: 0.002, t: 'Hast du $-0{,}25 \\cdot (-4)^2$ als $+4$ gerechnet? Es ist $-0{,}25 \\cdot 16 = -4$.' },
+               { w: -0.5, rel: 0.001, t: 'Vorzeichen prüfen: $6b = 3$, also $b = +0{,}5$.' },
+               { w: 5, rel: 0.001, t: 'Das ist $c$. Gefragt ist $b$.' }] },
+    teile: [
+      TEIL(S2, 10.25, 14.5),
+      { loesung: { spalten: [
+        { x: 1.4, zeilen: [
+          { tl: 'a)', z: '(I) $-1 = -0{,}25 \\cdot (-4)^2 + b \\cdot (-4) + c$', s: 'a) P einsetzen', p: 1, tipp: '$P\\,(-4 \\,|\\, {-1})$ einsetzen – mit Klammern!', erkl: E_MINUSA },
+          { z: '$-1 = -4 - 4b + c$', cmd: '+\\,4 + 4b', s: 'a) (I) zusammenfassen', tipp: '$-0{,}25 \\cdot 16 = -4$' },
+          { z: '$c = 3 + 4b$', s: 'a) (I) nach c', p: 0.5, tipp: '$-1 + 4 = 3$' },
+          { z: '(II) $5 = -0{,}25 \\cdot 2^2 + 2b + c$', s: 'a) Q einsetzen', p: 1, tipp: '$Q\\,(2 \\,|\\, 5)$ einsetzen.' },
+          { z: '$5 = -1 + 2b + c$', cmd: '+\\,1 - 2b', s: 'a) (II) zusammenfassen', tipp: '$-0{,}25 \\cdot 4 = -1$' },
+          { z: '$c = 6 - 2b$', s: 'a) (II) nach c', p: 0.5, tipp: '$5 + 1 = 6$' }] },
+        { x: 10.9, zeilen: [
+          { z: '$3 + 4b = 6 - 2b$', cmd: '+\\,2b - 3', s: 'a) Gleichsetzen', p: 1, tipp: 'Rechte Seiten gleichsetzen.', erkl: E_GLEICH },
+          { z: '$6b = 3$', cmd: ':6', s: 'a) Umformen', tipp: '$4b + 2b = 6b$ und $6 - 3 = 3$' },
+          { z: '$b = 0{,}5$', s: 'a) b', tipp: '$3 : 6 = 0{,}5$' },
+          { z: '$c = 3 + 4 \\cdot 0{,}5 = 5$', s: 'a) c', p: 1, tipp: '$b = 0{,}5$ in $c = 3 + 4b$ einsetzen.' },
+          { z: '<span class="unter">$p\\colon\\ y = -0{,}25x^2 + 0{,}5x + 5$</span>', s: 'a) Gleichung', p: 0.5, tipp: 'Vergleiche mit der Angabe – es muss genau diese Gleichung herauskommen.' }] }] } }
+    ] },
+
+  /* ===================== Aufgabe 5 b) c) ===================== */
+  { chip: 'A5 b–c', name: 'Aufgabe 5 b) und c)',
+    check: { frage: 'c) Ergebnis prüfen: Welchen $y$-Wert hat die Parabel bei $x = -6$?', einh: '', ok: [-7], exakt: -7, bsp: '−7',
+      fehler: [{ w: 11, rel: 0.001, t: 'Hast du $(-6)^2$ als $-36$ gerechnet? $(-6)^2 = 36$, dann $-0{,}25 \\cdot 36 = -9$.' },
+               { w: -1, rel: 0.001, t: 'Prüfe $0{,}5 \\cdot (-6) = -3$ – das Vorzeichen.' },
+               { w: -6, rel: 0.001, t: 'Das ist der $y$-Wert von $R$. Setze $x = -6$ in die Gleichung ein.' }] },
+    teile: [
+      TEIL(S2, 10.25, 14.5),
+      { loesung: { spalten: [{ x: 1.4, zeilen: [
+        { tl: 'b)', z: 'TR: <span class="unter">$S\\,(1 \\,|\\, 5{,}25)$</span>', s: 'b) Scheitel', p: 1, tipp: 'TR: Polynom Grad 2 mit $-0{,}25$, $0{,}5$, $5$.', erkl: E_TR },
+        { z: '<span class="unter">$\\mathbb{W} = \\{y \\,|\\, y \\leq 5{,}25\\}$</span>', s: 'b) Wertemenge', p: 1, tipp: '$a < 0$: nach unten geöffnet, $S$ ist der höchste Punkt.' },
+        { tl: 'c)', z: '$y = -0{,}25 \\cdot (-6)^2 + 0{,}5 \\cdot (-6) + 5$', s: 'c) R einsetzen', p: 1, tipp: '$x = -6$ in die Gleichung von $p$ einsetzen.' },
+        { z: '$y = -9 - 3 + 5 = -7$', s: 'c) Ausrechnen', tipp: '$-0{,}25 \\cdot 36 = -9$ und $0{,}5 \\cdot (-6) = -3$' },
+        { z: '$-7 \\neq -6$ ⇒ <span class="unter">$R$ liegt nicht auf $p$.</span>', cls: 'satz', s: 'c) Antwort', p: 1, tipp: 'Vergleiche mit dem $y$-Wert von $R\\,(-6 \\,|\\, {-6})$.' }] }] } }
+    ] },
+
+  /* ===================== Aufgabe 6 (Füchse) ===================== */
+  { chip: 'A6 🦊', name: 'Aufgabe 6 – für Füchse',
+    check: { frage: 'b) Ergebnis prüfen: Welchen Wert hat $c$?', einh: '', ok: [6], exakt: 6, bsp: '6',
+      fehler: [{ w: 0, rel: 0.001, t: 'Hast du $b = 3$ erhalten? Prüfe: $-3 - 3 = -6$, also $2b = -6$.' },
+               { w: -3, rel: 0.001, t: 'Das ist $b$. Setze $b = -3$ in $b + c = 3$ ein.' }] },
+    teile: [
+      TEIL(S2, 18.85, 25.45),
+      { loesung: { spalten: [
+        { x: 1.4, zeilen: [
+          { tl: 'a)', z: 'In (I) und (II) steht genau ein $c$.', cls: 'satz', s: 'a) Erklärung (1)', tipp: 'Schau, was in beiden Gleichungen gleich ist.', erkl: E_SUB },
+          { z: 'Bei (II) − (I) gilt $c - c = 0$.', cls: 'satz', s: 'a) Erklärung (2)', p: 1, tipp: 'Rechne $c - c$.' },
+          { tl: 'b)', z: '(I) $4 = 1 + b + c$ ⇒ $b + c = 3$', s: 'b) P einsetzen', p: 1, tipp: '$P\\,(1 \\,|\\, 4)$ einsetzen, Zahlen nach rechts.' },
+          { z: '(II) $6 = 9 + 3b + c$ ⇒ $3b + c = -3$', s: 'b) Q einsetzen', p: 1, tipp: '$Q\\,(3 \\,|\\, 6)$ einsetzen: $6 - 9 = -3$' }] },
+        { x: 10.9, zeilen: [
+          { z: '(II) − (I): $3b - b = -3 - 3$', s: 'b) Abziehen', p: 1, tipp: 'Links minus links, rechts minus rechts. $c$ fällt weg.', erkl: E_SUB },
+          { z: '$2b = -6$', cmd: ':2', s: 'b) Zusammenfassen', tipp: '$-3 - 3 = -6$' },
+          { z: '$b = -3$', s: 'b) b', tipp: '$-6 : 2 = -3$' },
+          { z: 'in (I): $-3 + c = 3$ ⇒ $c = 6$', s: 'b) c', p: 1, tipp: '$b = -3$ in $b + c = 3$ einsetzen.' },
+          { z: '<span class="unter">$y = x^2 - 3x + 6$</span>', s: 'b) Gleichung', p: 0.5, tipp: '$b$ und $c$ einsetzen.' }] }] } }
+    ] },
+
+  { chip: 'Ende', start: true, titel: 'Geschafft! 🎉',
+    html: '<p>Checkliste:</p><ul>' +
+      '<li>Ich setze beide Punkte in die Gleichung ein – negative Zahlen <b>mit Klammer</b>.</li>' +
+      '<li>Ich löse beide Gleichungen nach $c$ auf und setze sie gleich.</li>' +
+      '<li>Ich rechne $b$ aus, setze es ein und erhalte $c$.</li>' +
+      '<li>Den Scheitelpunkt bestimme ich mit dem TR, die Wertemenge lese ich am Scheitel ab.</li>' +
+      '<li>Ob ein Punkt auf der Parabel liegt, prüfe ich durch Einsetzen.</li></ul>' +
+      '<p><a href="parabel-sprung.html?stufe=4" style="color:#3B77A8;font-weight:bold">Zum Parabel-Sprung · Stufe 4</a> · <a href="material.html" style="color:#3B77A8;font-weight:bold">Zum Material</a></p>' }
+  ] };
+</script>
+<script src="../assets/ab-pfad.js"></script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>
