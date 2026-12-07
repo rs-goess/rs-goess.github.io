@@ -207,7 +207,7 @@ body.modus-gm .nur-ch,body:not(.modus-gm) .nur-gm{display:none!important}
 body.playing .recht,body.pausiert .recht{display:none}
 body.modus-gm .cols{grid-template-columns:1fr}
 body.modus-gm .card.wide{max-width:560px}
-body.modus-gm #lives,body.modus-gm #foehn,body.modus-gm #foehnTipp{display:none!important}
+body.modus-gm #foehn,body.modus-gm #foehnTipp{display:none!important}
 </style>
 </head>
 <body>
@@ -252,7 +252,7 @@ body.modus-gm #lives,body.modus-gm #foehn,body.modus-gm #foehnTipp{display:none!
           <label class="m-gm"><input type="radio" name="modus" value="gemuetlich"><span class="mt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10h11v4a5 5 0 01-5 5h-1a5 5 0 01-5-5v-4zM16 11h1.5a2.5 2.5 0 010 5H16M8 3c-.8 1 .8 2 0 3M11.5 3c-.8 1 .8 2 0 3"/></svg><b>Gemütlich</b><small>Tafeln schweben, ohne Zeitdruck</small></span></label>
         </div>
         <p class="how nur-ch">Rechne im Kopf und triff die Tafel mit dem richtigen Ergebnis. Falsche Tafel getroffen oder die richtige verpasst? Dann ist ein Leben weg.</p>
-        <p class="how nur-gm">Die Tafeln fallen nicht, sie schweben ruhig auf einer Höhe und warten auf dich. Daneben getroffen? Kein Problem, versuch es einfach nochmal. Aufhören kannst du jederzeit mit der Pause-Taste.</p>
+        <p class="how nur-gm">Die Tafeln fallen nicht, sie schweben ruhig auf einer Höhe und warten auf dich. Falsche Tafel getroffen? Dann ist ein Leben weg – also erst rechnen, dann schießen. Nach zwei Fehlversuchen leuchtet die richtige Tafel. Aufhören kannst du jederzeit mit der Pause-Taste.</p>
         <p class="foehn-info nur-ch"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><path d="M12 12C11.2 8 12.4 3.6 15.6 3.4c2.3-.1 2.8 2.6 1 4.6C15.3 9.8 13.8 11.2 12 12z"/><path d="M12 12C11.2 8 12.4 3.6 15.6 3.4c2.3-.1 2.8 2.6 1 4.6C15.3 9.8 13.8 11.2 12 12z" transform="rotate(90 12 12)"/><path d="M12 12C11.2 8 12.4 3.6 15.6 3.4c2.3-.1 2.8 2.6 1 4.6C15.3 9.8 13.8 11.2 12 12z" transform="rotate(180 12 12)"/><path d="M12 12C11.2 8 12.4 3.6 15.6 3.4c2.3-.1 2.8 2.6 1 4.6C15.3 9.8 13.8 11.2 12 12z" transform="rotate(270 12 12)"/></g><circle cx="12" cy="12" r="2.3" fill="#ff8a3d" stroke="#1d2b4a" stroke-width="1.2"/></svg><span><b>Föhn-Booster:</b> Tipp unten links auf den Föhn (PC: Taste F) – er pustet die Tafeln kurz nach oben. Einen hast du am Start, für 5 Richtige in Folge gibt es einen neuen (höchstens 3).</span></p>
 
         <h2>Was willst du üben?</h2>
@@ -655,9 +655,10 @@ function shootGm(hit,bx,t){
     endRound(.8,'ok');
     if(G.correct%GM.perLevel===0 && G.level<GM.maxLevel){ G.level++; toast('Stufe '+G.level,'Die Zahlen werden etwas größer.'); sfx.level(); } else sfx.hit();
   } else {
-    fail(t); G.wrong++; G.tries++; G.streak=0;
-    explode(hit,bx,false); G.floats.push({x:bx,y:hit.y,text:'Nochmal!',col:'#ffb3ae',life:1});
-    tone(230,.18,'triangle',.08,160);
+    fail(t); G.wrong++; G.tries++;
+    explode(hit,bx,false); G.floats.push({x:bx,y:hit.y,text:'Falsch!',col:'#ffb3ae',life:1});
+    loseLife();   // auch im gemütlichen Modus kostet ein Fehlschuss ein Leben (Lehrerwunsch 07.12.2026: kein Durchklicken)
+    if(G.lives<=0){ endRound(1.5,'bad'); updateHud(); return; }
     setTask(t.text+' = ?','bad'); setTimeout(function(){ if(G.task===t && G.phase==='fall') setTask(t.text+' = ?',''); },450);
     if(G.tries>=2) G.boards.forEach(function(b){ if(b.correct) b.hint=true; });   // nach zwei Fehlversuchen leuchtet die richtige Tafel
   }
@@ -682,7 +683,7 @@ function update(dt){
   } else {
     for(i=G.boards.length-1;i>=0;i--){ b=G.boards[i]; b.y+=b.vy*dt*.4; b.alpha-=dt*3; if(b.alpha<=0) G.boards.splice(i,1); }
     G.phaseT-=dt;
-    if(G.phaseT<=0){ if(G.lives<=0) gameOver(); else nextTask(); }
+    if(G.phaseT<=0){ if(G.lives<=0){ if(G.gm) gemuetlichEnde(); else gameOver(); } else nextTask(); }
   }
 }
 function updateDeco(dt){
@@ -830,7 +831,7 @@ function showMenu(){
 }
 function gemuetlichEnde(){
   G.state='over'; G.boards=[]; document.body.classList.remove('playing','pausiert'); $('#hud').hidden=true; $('#pause').hidden=true;
-  $('#overTitle').textContent=G.correct>=10?'Super geübt!':(G.correct>0?'Gut geübt!':'Bis zum nächsten Mal!');
+  $('#overTitle').textContent=G.lives<=0?'Keine Leben mehr!':G.correct>=10?'Super geübt!':(G.correct>0?'Gut geübt!':'Bis zum nächsten Mal!');
   $('#overScore').textContent=G.correct; $('#overUnit').textContent=G.correct===1?'Aufgabe richtig':'Aufgaben richtig';
   $('#stLevel').textContent=G.level; $('#stCorrect').textContent=G.wrong; $('#stCorrectL').textContent='Fehlversuche'; $('#stStreak').textContent=G.best;
   showMisses(); $('#over').hidden=false;
