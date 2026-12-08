@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3B47">
+<title>Quiz zur 1. Schulaufgabe (8b)</title>
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<script src="../assets/katex/katex.min.js"></script>
+<link href="../assets/schriften/schriften.css" rel="stylesheet">
+<style>
+  :root{--petrol:#0B3B47;--petrol2:#0E7490;--lila:#7A2E8E;--orange:#E97132;--orange-hell:#FDEEE5;--grau:#F2F2F2;
+        --gelb:#FFD23F;--gelb-hell:#FFF6D6;--gruen:#2E8B57;--gruen-hell:#E6F4EC;--rot:#C0392B;--rot-hell:#FDE8E8;
+        --dunkel:#1F2F3D;--text2:#4b5963;--nord:#D9363E;--sued:#3F8A4E;--feld:#5DBB46;--ifeld:#7B45C8;--blau:#1565C0}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html{background:var(--petrol)}
+  body{margin:0;background:var(--petrol);color:var(--dunkel);font-family:Calibri,Carlito,"Segoe UI",Roboto,Arial,sans-serif;
+       font-size:17px;line-height:1.42;padding-bottom:30px;-webkit-tap-highlight-color:transparent}
+  button{font:inherit;color:inherit;cursor:pointer}
+  button:focus-visible,a:focus-visible{outline:3px solid var(--gelb);outline-offset:2px}
+
+  /* ---------- Kopf ---------- */
+  header{color:#fff;max-width:680px;margin:0 auto;padding:12px 14px 4px}
+  header small{opacity:.85;display:block;font-size:13px}
+  header h1{margin:2px 0 8px;font-size:21px;line-height:1.22}
+  .zurStart{display:inline-block;margin:0 0 6px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.22);color:#fff;
+            font-size:14px;font-weight:bold;text-decoration:none}
+  .teile{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 8px}
+  .teile button{border:0;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:bold;background:rgba(255,255,255,.14);color:#fff;min-height:36px}
+  .teile button.an{background:var(--gelb);color:#222}
+  .fort{display:flex;align-items:center;gap:10px;font-size:14px}
+  .balken{flex:1;height:10px;border-radius:6px;background:rgba(255,255,255,.18);overflow:hidden}
+  .balken i{display:block;height:100%;width:0;background:var(--gelb);border-radius:6px;transition:width .3s}
+  .fort .pkt{white-space:nowrap;opacity:.95}
+
+  main{max-width:680px;margin:0 auto;padding:8px 12px}
+  .karte{background:#fff;border-radius:16px;padding:14px 14px 16px;box-shadow:0 4px 14px rgba(0,0,0,.22);animation:rein .28s ease-out}
+  @keyframes rein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .kopfzeile{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+  .kopfzeile .nr{color:var(--lila);text-decoration:underline;text-underline-offset:3px;font-size:19px}
+  .tag{font-size:12.5px;font-weight:bold;border-radius:999px;padding:3px 10px;white-space:nowrap}
+  .t-ww{background:#E3EEFB;color:var(--blau)} .t-alltag{background:#FBE5EC;color:#AD1457}
+  .t-masse{background:#FCEBDD;color:#A4500F} .t-erkl{background:#F4E8F8;color:var(--lila)}
+  .aufgabe{background:var(--grau);border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:17px}
+  .aufgabe .klein,.klein{font-size:14.5px;color:var(--text2)}
+  h2.titel{margin:0 0 8px;font-size:21px;color:var(--petrol)}
+  p{margin:8px 0}
+
+  /* Merkkasten (wie auf dem AB: orange) */
+  .merke{border:2.5px solid var(--orange);background:var(--orange-hell);border-radius:14px;padding:10px 14px;margin:8px 0}
+  .merke h3{margin:0 0 6px;color:var(--orange);font-size:18px}
+  .merke ol{margin:4px 0;padding-left:22px} .merke li{margin:3px 0}
+  .merke .regel{background:#fff;border-radius:10px;padding:8px 10px;margin:8px 0 4px;font-weight:bold}
+
+  /* Ursache-Wirkungs-Kette (immer 0. = Ursache) */
+  ol.kette{list-style:none;margin:8px 0 4px;padding:0}
+  ol.kette li{display:flex;gap:8px;align-items:flex-start;margin:0 0 6px;opacity:0;animation:kette .35s ease-out forwards}
+  ol.kette .n{flex:none;width:26px;height:26px;border-radius:50%;background:#dfe6ea;color:var(--dunkel);font-weight:bold;
+              display:inline-flex;align-items:center;justify-content:center;font-size:14.5px}
+  ol.kette li.u .n{background:var(--orange);color:#fff}
+  ol.kette li.w .n{background:var(--petrol2);color:#fff}
+  ol.kette .lab{font-weight:bold} ol.kette li.u .lab{color:#B4521A} ol.kette li.w .lab{color:var(--petrol2)}
+  ol.kette li + li::before{content:"";}
+  @keyframes kette{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+  .pn{color:var(--nord);font-weight:bold} .ps{color:var(--sued);font-weight:bold}
+
+  /* Auswahl */
+  .mc{list-style:none;margin:8px 0;padding:0}
+  .mc li{margin:7px 0}
+  .mc button{width:100%;text-align:left;display:flex;gap:10px;align-items:flex-start;border:2px solid #d5dde3;background:#fff;
+    border-radius:12px;padding:10px 12px;font-size:16.5px;min-height:46px}
+  .mc .kx{flex:none;width:22px;height:22px;border:2px solid #9aa8b2;margin-top:1px;display:inline-flex;align-items:center;justify-content:center;font-weight:bold;font-size:14px}
+  .mc.einzel .kx{border-radius:50%} .mc.mehr .kx{border-radius:5px}
+  .mc button.an{border-color:var(--petrol2);background:#eef7fa}
+  .mc button.an .kx{background:var(--petrol2);border-color:var(--petrol2);color:#fff}
+  .mc button.r{border-color:var(--gruen);background:var(--gruen-hell)} .mc button.r .kx{background:var(--gruen);border-color:var(--gruen);color:#fff}
+  .mc button.f{border-color:var(--rot);background:var(--rot-hell)} .mc button.f .kx{background:var(--rot);border-color:var(--rot);color:#fff}
+  .mc button.fehlt{border-style:dashed;border-color:var(--gruen)}
+  .mc button:disabled{cursor:default;color:inherit}
+  .mc .fb{font-size:14.5px;margin:3px 4px 0 34px;color:#444}
+
+  /* Knöpfe und Rückmeldung */
+  .qknopf{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .qknopf button{border:0;border-radius:10px;padding:10px 14px;font-size:15.5px;font-weight:bold;min-height:44px}
+  .qknopf .pr{background:var(--petrol2);color:#fff}
+  .qknopf .zeig,.qknopf .noch{background:#e1e6ea;color:var(--dunkel)}
+  .qknopf .zeig.warn{background:var(--gelb-hell);outline:2px solid #e0a93c}
+  .qknopf button:disabled{opacity:.35;cursor:default}
+  .rueck{margin-top:10px;border-radius:10px;padding:9px 12px;font-size:16px}
+  .rueck:empty{display:none}
+  .rueck.gut{background:var(--gruen-hell);border-left:5px solid var(--gruen)}
+  .rueck.falsch{background:var(--rot-hell);border-left:5px solid var(--rot)}
+  .rueck.fast{background:var(--gelb-hell);border-left:5px solid #e0a93c}
+  .rueck .warum{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(0,0,0,.15);color:#273540}
+
+  /* Lücken */
+  .speicher{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 10px;padding:9px;background:#fff;border:2px dashed #c7d1d8;border-radius:12px}
+  .speicher .ws{width:100%;font-size:13px;font-weight:bold;color:var(--text2);letter-spacing:.04em;text-transform:uppercase}
+  .speicher button{border:2px solid #b9c6cf;background:#fff;border-radius:999px;padding:6px 13px;font-size:16px;min-height:40px}
+  .speicher button.weg{visibility:hidden}
+  .lt p{margin:6px 0;line-height:2.25}
+  .luecke{display:inline-block;min-width:96px;min-height:34px;vertical-align:middle;border:0;border-bottom:2.5px solid #8a99a6;background:#f3f6f8;
+    border-radius:6px 6px 0 0;font-size:16.5px;padding:2px 8px;color:var(--blau);font-weight:bold;line-height:1.5}
+  .luecke.ziel{background:var(--gelb-hell);border-bottom-color:#e0a93c}
+  .luecke.r{background:var(--gruen-hell);border-bottom-color:var(--gruen);color:var(--gruen)}
+  .luecke.f{background:var(--rot-hell);border-bottom-color:var(--rot);color:var(--rot)}
+
+  /* Fehlertext */
+  .fehlertext{font-size:18px;line-height:2.1;background:#fff;border:2px solid #e1e6ea;border-radius:12px;padding:8px 12px}
+  .fehlertext .w{border-radius:6px;padding:2px 1px;cursor:pointer}
+  .fehlertext .w:hover{background:#f1f4f6}
+  .fehlertext .w.zu{background:var(--gelb-hell)}
+  .fehlertext .w.falschtipp{background:var(--rot-hell);transition:background .6s}
+  .fehlertext .w.gefunden{text-decoration:line-through;text-decoration-color:var(--rot);text-decoration-thickness:2.5px;color:#8b1e1e;cursor:default;background:none}
+  .fehlertext .neu{color:var(--gruen);font-weight:bold;margin-left:4px}
+  .ersatz{margin:8px 0;padding:8px 10px;background:var(--gelb-hell);border-radius:12px}
+  .ersatz .ws{font-size:14px;font-weight:bold;color:#6b5400;margin-bottom:4px}
+  .ersatz button{border:2px solid #e0c46c;background:#fff;border-radius:999px;padding:6px 13px;font-size:16px;min-height:40px;margin:3px 6px 3px 0}
+  .ersatz button.f{border-color:var(--rot);background:var(--rot-hell);text-decoration:line-through}
+
+  /* Ordnen */
+  .ord-ziel{list-style:none;margin:6px 0;padding:0;min-height:52px;border:2px dashed #c7d1d8;border-radius:12px;padding:6px}
+  .ord-ziel:empty::before{content:"Tippe unten die Sätze in der richtigen Reihenfolge an.";display:block;color:#8a97a0;font-size:14.5px;padding:8px}
+  .ord-ziel li,.ord-pool button{display:flex;gap:9px;align-items:flex-start;width:100%;text-align:left;border:2px solid #d5dde3;background:#fff;border-radius:12px;padding:8px 10px;font-size:16px;margin:5px 0;min-height:44px}
+  .ord-ziel li{cursor:pointer}
+  .ord-ziel li .n{flex:none;width:26px;height:26px;border-radius:50%;background:#dfe6ea;font-weight:bold;display:inline-flex;align-items:center;justify-content:center;font-size:14.5px}
+  .ord-ziel li.r{border-color:var(--gruen);background:var(--gruen-hell)} .ord-ziel li.f{border-color:var(--rot);background:var(--rot-hell)}
+  .ord-pool{margin-top:8px}
+  .ord-pool .ws{font-size:13px;font-weight:bold;color:var(--text2);letter-spacing:.04em;text-transform:uppercase}
+
+  /* Tabelle / Zuordnen */
+  .zeile{border:2px solid #e1e6ea;border-radius:12px;padding:8px 10px;margin:7px 0}
+  .zeile .tx{margin-bottom:6px}
+  .zeile .spalten{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+  .zeile .sp{display:inline-flex;align-items:center;gap:6px;font-size:14.5px;color:var(--text2)}
+  .seg{display:inline-flex;border:2px solid #d5dde3;border-radius:10px;overflow:hidden;background:#fff}
+  .seg button{border:0;background:#fff;padding:7px 12px;font-size:15.5px;min-height:40px;color:var(--dunkel)}
+  .seg button+button{border-left:2px solid #d5dde3}
+  .seg button.an{background:var(--petrol2);color:#fff;font-weight:bold}
+  .seg button.r{background:var(--gruen);color:#fff;font-weight:bold}
+  .seg button.f{background:var(--rot);color:#fff;font-weight:bold}
+  .seg button.soll{box-shadow:inset 0 0 0 3px var(--gruen)}
+  .zeile.r{border-color:var(--gruen)} .zeile.f{border-color:var(--rot)}
+
+  /* Skizze in der Frage */
+  svg.skizze{display:block;width:100%;max-width:420px;height:auto;margin:8px auto 0}
+  /* Erklären (freier Text, Selbstcheck) */
+  .ohne{background:#F4E8F8;color:var(--lila)}
+  textarea.antwort{width:100%;min-height:120px;font:inherit;font-size:16.5px;line-height:1.45;border:2px solid #c7d1d8;border-radius:12px;padding:10px 12px;resize:vertical}
+  textarea.antwort:focus{outline:3px solid var(--gelb);border-color:#e0a93c}
+  .muster{border:2px solid var(--gruen);background:var(--gruen-hell);border-radius:12px;padding:9px 12px;margin:10px 0}
+  .muster h3{margin:0 0 4px;font-size:16px;color:var(--gruen)}
+  .check{list-style:none;margin:8px 0;padding:0}
+  .check li{margin:6px 0}
+  .check button{width:100%;text-align:left;display:flex;gap:10px;align-items:flex-start;border:2px solid #d5dde3;background:#fff;border-radius:12px;padding:9px 12px;font-size:16px;min-height:44px}
+  .check .kx{flex:none;width:22px;height:22px;border:2px solid #9aa8b2;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-weight:bold;font-size:14px}
+  .check button.an{border-color:var(--gruen);background:var(--gruen-hell)} .check button.an .kx{background:var(--gruen);border-color:var(--gruen);color:#fff}
+  /* Navigation unten */
+  .nav{display:flex;justify-content:space-between;gap:10px;max-width:680px;margin:10px auto 0;padding:0 12px}
+  .nav button{border:0;border-radius:12px;padding:10px 18px;font-size:16.5px;font-weight:bold;min-height:48px;background:rgba(255,255,255,.18);color:#fff}
+  .nav button.vor{background:#fff;color:var(--petrol)}
+  .nav button.vor.jetzt{background:var(--gelb);color:#222;box-shadow:0 0 0 4px rgba(255,210,63,.35)}
+  .nav button:disabled{opacity:.3;cursor:default}
+
+  /* Start und Ende */
+  .fahrplan{list-style:none;padding:0;margin:10px 0}
+  .fahrplan li{display:flex;gap:10px;align-items:flex-start;margin:9px 0}
+  .fahrplan .tag{flex:none;min-width:78px;text-align:center}
+  .los{display:block;width:100%;border:0;border-radius:999px;min-height:52px;font-size:18px;font-weight:bold;color:#fff;margin-top:10px;
+       background:linear-gradient(135deg,#8E3BA6,#5B3FC4)}
+  .los.zweit{background:#e1e6ea;color:var(--dunkel)}
+  table.erg{border-collapse:collapse;width:100%;font-size:15.5px;margin:6px 0}
+  table.erg td{padding:5px 6px;border-bottom:1px solid #e5e9ec}
+  table.erg td:last-child{text-align:right;font-weight:bold;white-space:nowrap}
+  .sterne{font-size:30px;letter-spacing:4px;text-align:center;margin:4px 0}
+  .springe{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+  .springe button{border:2px solid #d5dde3;background:#fff;border-radius:999px;padding:5px 12px;font-size:14.5px;min-height:38px}
+
+  .besten{border:2px solid #E8C14A;background:#FFFBEA;border-radius:14px;padding:10px 12px;margin:10px 0}
+  .besten h3{margin:0 0 6px;font-size:18px;color:#8A6400}
+  .besten .deine{margin:4px 0 8px}
+  .besten .eintragen{display:flex;gap:8px}
+  .besten input{flex:1;min-width:0;font:inherit;font-size:16.5px;padding:8px 10px;border:2px solid #d5c48a;border-radius:10px;background:#fff;min-height:44px}
+  .besten .eintragen button{border:0;border-radius:10px;padding:8px 14px;font-weight:bold;font-size:15.5px;background:var(--petrol2);color:#fff;min-height:44px}
+  .besten .eintragen button:disabled{opacity:.55;cursor:default}
+  .besten .hinweis{margin:5px 0}
+  .netstatus{font-size:14.5px;margin:4px 0}
+  .netstatus:empty{display:none}
+  .netstatus.ok{color:var(--gruen);font-weight:bold} .netstatus.warn{color:#9A3412}
+  .rangliste{list-style:none;margin:8px 0 4px;padding:0;background:#fff;border-radius:10px;border:1.5px solid #eee1b5}
+  .rangliste li{display:grid;grid-template-columns:34px 1fr auto auto;gap:8px;align-items:center;padding:6px 10px;border-bottom:1px solid #f3ecd2;font-size:15.5px}
+  .rangliste li:last-child{border-bottom:0}
+  .rangliste li.leer,.rangliste li.luecke-r{display:block;color:#7b8a95;text-align:center}
+  .rangliste .rg{font-weight:bold;color:#7b8a95} .rangliste .nm{font-weight:bold;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rangliste .pk{font-weight:bold;color:var(--petrol)} .rangliste .zt{color:var(--text2);font-size:14px;min-width:68px;text-align:right}
+  .rangliste li.p1 .rg{color:#C9A227} .rangliste li.p2 .rg{color:#8E9AA4} .rangliste li.p3 .rg{color:#B07A47}
+  .rangliste li.mein{background:#E6F4EC}
+  @media (prefers-reduced-motion:reduce){ .karte,ol.kette li{animation:none;opacity:1} .balken i{transition:none} }
+  /* ---------- Ergänzungen SA-Quiz ---------- */
+  .t-grund{background:#E6F4EC;color:#1E7A47} .t-bew{background:#E3EEFB;color:var(--blau)}
+  .t-kraft{background:#FCEBDD;color:#A4500F} .t-ww{background:#FBE5EC;color:#AD1457} .t-traeg{background:#F4E8F8;color:var(--lila)}
+  .seg.viele{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));width:100%}
+  .zeile .sp.voll{width:100%}
+  .lt p.zeil{line-height:2.25;margin:4px 0;padding:2px 8px;border-radius:8px;background:#f7f9fa}
+  .lt p.zeil b{display:inline-block;min-width:118px}
+  .luecke sub,.speicher sub{font-size:.7em}
+  /* Rechnen */
+  .eingabe{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:10px 0 4px;padding:10px;border:2px solid #e1e6ea;border-radius:12px}
+  .eingabe .vor{font-size:19px}
+  .eingabe input{width:120px;font:inherit;font-size:19px;padding:7px 10px;border:2px solid #b9c6cf;border-radius:10px;min-height:44px;text-align:right}
+  .eingabe input:focus{outline:3px solid var(--gelb);border-color:#e0a93c}
+  .eingabe input.r{border-color:var(--gruen);background:var(--gruen-hell)} .eingabe input.f{border-color:var(--rot);background:var(--rot-hell)}
+  .eingabe .fest{font-size:19px}
+  .qknopf .tipp{background:var(--orange-hell);color:#8a3d10}
+  .tippbox{margin-top:8px;border-left:5px solid var(--orange);background:var(--orange-hell);border-radius:10px;padding:8px 12px;font-size:16px}
+  .tippbox:empty{display:none}
+  /* Rechenweg im Heft-Look (Kästchen 0,5 cm, Mittelstrich wie auf dem AB) */
+  .heft{margin:10px 0 2px;border:1.5px solid #c9d2d8;border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:0 14px;
+        background-color:#fff;background-image:linear-gradient(#e3e8ec 1px,transparent 1px),linear-gradient(90deg,#e3e8ec 1px,transparent 1px);background-size:19px 19px;color:#1546A8}
+  .heft .hl{border-right:2.5px solid #5f6b73;padding-right:10px}
+  .heft .lab{font-family:'Caveat',cursive;font-weight:700;color:#A0307E;font-size:21px;line-height:1.1}
+  .heft .z{margin:2px 0 8px;font-size:16px}
+  .heft .hr .z{margin:0 0 10px}
+  .heft .hr{overflow-x:auto;overflow-y:hidden;min-width:0}
+  .heft.breit{grid-template-columns:1fr}
+  .heft.breit .hl{border-right:0;border-bottom:2.5px solid #5f6b73;padding:0 0 6px;margin-bottom:8px;display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline}
+  .heft.breit .hl .z{margin:0 8px 0 0}
+  .seg.viele{border:0;gap:6px;background:none;overflow:visible}
+  .seg.viele button,.seg.viele button+button{border:2px solid #d5dde3!important;border-radius:9px;margin:0}
+  .heft .ant{grid-column:1 / -1;margin-top:6px;padding-top:4px;font-family:'Caveat',cursive;font-size:22px;line-height:1.2;color:#1546A8}
+  .heft .katex{color:#1546A8}
+  .aufgabe .katex,.mc .katex{font-size:1.06em}
+  /* Diagramme und Skizzen */
+  svg.dia{display:block;width:100%;max-width:400px;height:auto;margin:8px auto 2px}
+  .mc svg.dia{max-width:250px;margin:0}
+  .mc button .bildopt{display:flex;flex-direction:column;gap:2px}
+  .messtab{border-collapse:collapse;margin:8px auto;font-size:16px;background:#fff}
+  .messtab td,.messtab th{border:1.5px solid #9aa8b2;padding:4px 9px;text-align:center}
+  .messtab th{background:#eef2f4;font-weight:bold;white-space:nowrap}
+  /* Fehler-Lückentext */
+  .fehlertext .w.korr{text-decoration:line-through;text-decoration-color:var(--rot);text-decoration-thickness:2.5px;color:#8b1e1e}
+  .fehlertext .neu.blau{color:var(--blau)}
+  .fehlertext .w.verpasst{background:var(--gelb-hell);box-shadow:inset 0 -3px 0 #e0a93c}
+  .fehlertext .neu.f{color:var(--rot);text-decoration:line-through}
+  .fehlertext .luecke{min-width:110px}
+  .sa-check{border:2.5px solid var(--petrol2);background:#E8F5F8;border-radius:14px;padding:10px 14px;margin:10px 0}
+  .sa-check h3{margin:0 0 6px;color:var(--petrol2);font-size:18px}
+  .sa-check ul{margin:4px 0;padding-left:20px} .sa-check li{margin:3px 0}
+</style>
+</head>
+<body>
+<header>
+  <a class="zurStart" id="zurStart" href="./">‹ Physik 8b</a>
+  <small id="unterzeile">Physik 8b · Fit für die 1. Schulaufgabe · Quiz zum Üben</small>
+  <h1>Quiz zur 1. Schulaufgabe</h1>
+  <div class="teile" id="teile"></div>
+  <div class="fort"><div class="balken"><i id="balken"></i></div><span class="pkt" id="zaehler"></span></div>
+</header>
+<main><section class="karte" id="karte"></section></main>
+<div class="nav"><button type="button" id="zur">‹ Zurück</button><button type="button" class="vor" id="vor">Weiter ›</button></div>
+<script>
+/* =====================================================================
+   Physik 8b · Quiz zur 1. Schulaufgabe (Stand 08.12.2026)
+   Alle Themen 1.1 bis 2.9 (ohne Kräftegleichgewicht – in der 8b nicht behandelt).
+   Aufgabentypen wie in der Schulaufgabe, aber in anderen Situationen; nur die Rechenaufgaben
+   (Mittelwert, v = s : t, Umrechnen in km/h) üben bewusst denselben Rahmen (50-m-Lauf).
+   Kartentypen: merke · einzel · mehr · luecke · fehler · fehlerluecke · ordnen · tabelle · rechnen · erklaeren
+   Teil X = Bonus (zählt getrennt).
+   ===================================================================== */
+
+/* ---------- Klasse ---------- */
+var KLASSEN = { p8: { klasse: '8b', stunde: '1. SA', seite: './' } };
+var KK = 'p8';
+var KL = KLASSEN[KK];
+
+/* ---------- kleine Helfer ---------- */
+function M(x) { try { return katex.renderToString(x.replace(/\\cdot(?!\\nobreak)/g, '\\cdot\\nobreak '), { throwOnError: false }); } catch (e) { return x; } }
+/* Kette: Schritte ab 1; Schritt 1 = Ursache (was zuerst passiert), Schritt w = Wirkung */
+function K(schritte, w) {
+  if (w === undefined) w = schritte.length - 1;
+  return '<ol class="kette">' + schritte.map(function (s, i) {
+    var cls = i === 0 ? 'u' : (i === w ? 'w' : ''), lab = i === 0 ? '<span class="lab">Zuerst:</span> ' : (i === w ? '<span class="lab">Folge:</span> ' : '');
+    return '<li class="' + cls + '" style="animation-delay:' + (i * 0.32).toFixed(2) + 's"><span class="n">' + (i + 1) + '</span><span>' + lab + s + '</span></li>';
+  }).join('') + '</ol>';
+}
+/* Rechenweg im Heft-Look: links geg./ges., rechts Formel → Einsetzen → Ergebnis, unten Antwortsatz */
+function RW(o) {
+  function z(x) { return '<div class="z">' + M(x) + '</div>'; }
+  return '<div class="heft' + (o.breit ? ' breit' : '') + '"><div class="hl"><div class="lab">geg.:</div>' + o.geg.map(z).join('') +
+    '<div class="lab">ges.:</div>' + z(o.ges) + '</div><div class="hr">' + o.rechts.map(z).join('') + '</div>' +
+    (o.antwort ? '<div class="ant">' + o.antwort + '</div>' : '') + '</div>';
+}
+function TAB(kopf, zeilen) {
+  return '<table class="messtab">' + zeilen.map(function (z, i) { return '<tr><th>' + kopf[i] + '</th>' + z.map(function (x) { return '<td>' + x + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>';
+}
+/* s-t-Diagramm als SVG. o: tmax, smax, tstep, sstep, sl (Achse s), pkte [[t,s]], linien [{p:[[t,s],…], f:Farbe, n:Name}], klein */
+function DIAG(o) {
+  var W = o.klein ? 250 : 380, H = o.klein ? 180 : 250, L = o.klein ? 34 : 44, Bm = o.klein ? 30 : 36, R = 16, T = 14, pw = W - L - R, ph = H - T - Bm;
+  function X(t) { return (L + t / o.tmax * pw).toFixed(1); } function Y(s) { return (T + ph - s / o.smax * ph).toFixed(1); }
+  var fs = o.klein ? 11 : 13, g = '';
+  for (var t = 0; t <= o.tmax + 1e-9; t += o.tstep) { g += '<line x1="' + X(t) + '" y1="' + T + '" x2="' + X(t) + '" y2="' + (T + ph) + '" stroke="#e2e7eb"/>';
+    if (!o.ohneZahlen) g += '<text x="' + X(t) + '" y="' + (T + ph + fs + 3) + '" font-size="' + fs + '" text-anchor="middle" fill="#4b5963">' + String(t).replace('.', ',') + '</text>'; }
+  for (var s = 0; s <= o.smax + 1e-9; s += o.sstep) { g += '<line x1="' + L + '" y1="' + Y(s) + '" x2="' + (L + pw) + '" y2="' + Y(s) + '" stroke="#e2e7eb"/>';
+    if (!o.ohneZahlen && s > 0) g += '<text x="' + (L - 5) + '" y="' + (+Y(s) + 4) + '" font-size="' + fs + '" text-anchor="end" fill="#4b5963">' + String(s).replace('.', ',') + '</text>'; }
+  g += '<path d="M' + L + ' ' + (T + ph) + 'H' + (L + pw + 8) + 'M' + L + ' ' + (T + ph) + 'V' + (T - 6) + '" stroke="#1F2F3D" stroke-width="1.8" fill="none"/>' +
+       '<path d="M' + (L + pw + 8) + ' ' + (T + ph) + 'l-7 -4v8z M' + L + ' ' + (T - 6) + 'l-4 7h8z" fill="#1F2F3D"/>' +
+       '<text x="' + (L + pw + 6) + '" y="' + (T + ph + fs + 15) + '" font-size="' + fs + '" text-anchor="end" fill="#1F2F3D" font-style="italic">t in s</text>' +
+       '<text x="' + (L + 6) + '" y="' + (T + 2) + '" font-size="' + fs + '" fill="#1F2F3D" font-style="italic">' + (o.sl || 's in m') + '</text>';
+  (o.linien || []).forEach(function (l) {
+    g += '<polyline points="' + l.p.map(function (q) { return X(q[0]) + ',' + Y(q[1]); }).join(' ') + '" fill="none" stroke="' + (l.f || '#1565C0') + '" stroke-width="2.6" stroke-linejoin="round"/>';
+    if (l.n) { var q = l.p[l.p.length - 1]; g += '<text x="' + (+X(q[0]) - 4) + '" y="' + (+Y(q[1]) - 6) + '" font-size="' + (fs + 2) + '" font-weight="bold" text-anchor="end" fill="' + l.f + '">' + l.n + '</text>'; }
+  });
+  (o.pkte || []).forEach(function (q) { var x = +X(q[0]), y = +Y(q[1]);
+    g += '<path d="M' + (x - 4) + ' ' + (y - 4) + 'l8 8M' + (x - 4) + ' ' + (y + 4) + 'l8 -8" stroke="#C0392B" stroke-width="2.2"/>'; });
+  return '<svg class="dia" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="s-t-Diagramm">' + g + '</svg>';
+}
+var SCHNECKE = [[0, 0], [10, 2.1], [20, 3.9], [30, 6.0], [40, 8.0]];
+function SD(linien) { return DIAG({ tmax: 40, smax: 10, tstep: 10, sstep: 2, sl: 's in cm', pkte: SCHNECKE, linien: linien, klein: true }); }
+
+/* Kraftpfeil auf Kästchenpapier (1 Kästchen = 0,5 cm) */
+var PFEIL = (function () {
+  var k = 22, nx = 12, ny = 4, W = nx * k, H = ny * k, g = '';
+  for (var i = 0; i <= nx; i++) g += '<line x1="' + i * k + '" y1="0" x2="' + i * k + '" y2="' + H + '" stroke="#cfd8de" stroke-dasharray="3 3"/>';
+  for (var j = 0; j <= ny; j++) g += '<line x1="0" y1="' + j * k + '" x2="' + W + '" y2="' + j * k + '" stroke="#cfd8de" stroke-dasharray="3 3"/>';
+  var y = 2 * k, x0 = 2 * k, x1 = 9 * k;
+  g += '<line x1="' + x0 + '" y1="' + y + '" x2="' + (x1 - 14) + '" y2="' + y + '" stroke="#C0392B" stroke-width="4"/>' +
+       '<path d="M' + x1 + ' ' + y + 'l-16 -8v16z" fill="#C0392B"/><circle cx="' + x0 + '" cy="' + y + '" r="5" fill="#1F2F3D"/>' +
+       '<text x="' + ((x0 + x1) / 2) + '" y="' + (y - 10) + '" font-size="16" font-style="italic" font-weight="bold" fill="#C0392B" text-anchor="middle">F</text>';
+  return '<svg class="dia" viewBox="-4 -4 ' + (W + 8) + ' ' + (H + 8) + '" role="img" aria-label="Kraftpfeil auf Kästchenpapier, 7 Kästchen lang">' + g + '</svg>';
+})();
+
+/* Federkraftmesser 0–5 N, Teilstriche alle 0,2 N, Anzeige bei 2,6 N */
+var KRAFTMESSER = (function () {
+  var x = 120, y0 = 30, h = 200, g = '';
+  g += '<rect x="' + (x - 24) + '" y="' + (y0 - 18) + '" width="48" height="' + (h + 36) + '" rx="10" fill="#FFF6D6" stroke="#1F2F3D" stroke-width="2"/>' +
+       '<path d="M' + x + ' ' + (y0 - 18) + 'v-14" stroke="#1F2F3D" stroke-width="2.5"/><circle cx="' + x + '" cy="' + (y0 - 36) + '" r="5" fill="none" stroke="#1F2F3D" stroke-width="2.5"/>';
+  for (var i = 0; i <= 25; i++) { var yy = y0 + i * h / 25, lang = i % 5 === 0;
+    g += '<line x1="' + (x + 24 - (lang ? 16 : 9)) + '" y1="' + yy + '" x2="' + (x + 24) + '" y2="' + yy + '" stroke="#1F2F3D" stroke-width="' + (lang ? 2 : 1.2) + '"/>';
+    if (lang) g += '<text x="' + (x + 32) + '" y="' + (yy + 5) + '" font-size="15" fill="#1F2F3D">' + (i / 5) + '</text>'; }
+  g += '<text x="' + (x + 32) + '" y="' + (y0 - 22) + '" font-size="14" fill="#1F2F3D">N</text>';
+  var yz = y0 + 2.6 / 5 * h;
+  g += '<rect x="' + (x - 18) + '" y="' + (yz - 3) + '" width="30" height="6" fill="#C0392B"/>' +
+       '<path d="M' + (x - 2) + ' ' + (yz + 3) + 'V' + (y0 + h + 18) + 'v12" stroke="#1F2F3D" stroke-width="2.5"/>' +
+       '<path d="M' + (x - 8) + ' ' + (y0 + h + 30) + 'q6 14 12 0" fill="none" stroke="#1F2F3D" stroke-width="2.5"/>';
+  return '<svg class="dia" style="max-width:220px" viewBox="40 -50 160 330" role="img" aria-label="Federkraftmesser von 0 bis 5 Newton, die rote Markierung zeigt den Messwert">' + g + '</svg>';
+})();
+
+/* ---------- Etiketten und Teile ---------- */
+var TAGS = { grund: ['t-grund', 'Grundlagen'], bew: ['t-bew', 'Bewegung'], kraft: ['t-kraft', 'Kräfte'], ww: ['t-ww', 'Wechselwirkung'], traeg: ['t-traeg', 'Trägheit'] };
+var TEILE = { A: 'A · Grundlagen', B: 'B · Bewegung', C: 'C · Kräfte', D: 'D · Wechselwirkung & Trägheit', X: '★ Bonus' };
+var CHECK = '<div class="sa-check"><h3>Checkliste für die Schulaufgabe</h3><ul>' +
+  '<li>Rechnen: <b>geg./ges.</b> → <b>Formel</b> → <b>Einsetzen mit Einheiten</b> → <b>Ergebnis mit Einheit</b>.</li>' +
+  '<li><b>Sinnvolle Ziffern:</b> so genau wie die ungenaueste Angabe (50 m und 8,3 s → 2 Ziffern: 6,0 m/s).</li>' +
+  '<li>Erklären immer als <b>Kette</b>: Was passiert zuerst? Welche Kraft wirkt – auf wen? Was folgt daraus?</li>' +
+  '<li>Wechselwirkung: gleich groß · entgegengesetzt · an <b>verschiedenen</b> Körpern. Trägheit: Je größer die Masse, desto träger.</li></ul></div>';
+var MERKE_TRAEG = '<div class="merke"><h3>Merke: Trägheit</h3>Jeder Körper ist träge: Er bleibt in Ruhe oder bewegt sich gleichförmig geradeaus weiter, solange keine Kraft auf ihn wirkt. ' +
+  '<div class="regel">Je größer die Masse, desto größer die Trägheit.</div></div>';
+var MERKE_WW = '<div class="merke"><h3>Merke: Wechselwirkungsprinzip</h3>Übt ein Körper A eine Kraft auf einen Körper B aus, so übt auch B eine Kraft auf A aus. ' +
+  'Die beiden Kräfte sind <b>gleich groß</b>, <b>entgegengesetzt gerichtet</b> und greifen an <b>verschiedenen Körpern</b> an.</div>';
+
+/* =====================================================================
+   KARTEN
+   ===================================================================== */
+var KARTEN = [
+  { typ: 'start' },
+
+  /* ---------------- A · Grundlagen ---------------- */
+  { teil: 'A', tag: 'grund', typ: 'tabelle', frage: 'Nora beobachtet etwas an ihrem Basketball und geht der Sache nach. Ordne jeden Satz dem passenden Schritt des <b>naturwissenschaftlichen Erkenntnisprozesses</b> zu.',
+    spalten: [ { titel: '', viele: true, opt: [ 'Beobachtung', 'Fragestellung', 'Hypothese', 'Versuchsplanung', 'Durchführung', 'Ergebnis' ] } ],
+    zeilen: [ { t: '„Ich vermute, dass ein warmer Ball höher springt als ein kalter.“', a: [2] },
+              { t: 'Im Mittel springt der warme Ball 62 cm hoch, der kalte nur 41 cm. Die Vermutung stimmt.', a: [5] },
+              { t: 'Im Winter springt Noras Basketball in der kalten Garage kaum noch hoch.', a: [0] },
+              { t: 'Nora lässt jeden Ball dreimal aus 1 m Höhe fallen und notiert die Sprunghöhen.', a: [4] },
+              { t: 'Hängt die Sprunghöhe eines Balls von seiner Temperatur ab?', a: [1] },
+              { t: 'Nora legt fest: Ein Ball kommt eine Stunde in den Kühlschrank, ein gleicher Ball bleibt im warmen Zimmer. Beide fallen aus derselben Höhe.', a: [3] } ],
+    warum: 'Die Reihenfolge ist immer: <b>Beobachtung → Fragestellung → Hypothese</b> (Vermutung) <b>→ Versuchsplanung → Durchführung → Ergebnis</b>. ' +
+      'Tipp: Eine Frage endet mit „?“, eine Hypothese erkennst du an „Ich vermute …“, beim Ergebnis wird die Vermutung bestätigt oder widerlegt.' },
+  { teil: 'A', tag: 'grund', typ: 'luecke', frage: 'Ergänze die Tabelle: <b>Größe – Symbol – Einheit</b>.',
+    zeilen: true,
+    saetze: [ '<b>Zeit</b> Symbol: [t] Einheit: [s]', '<b>Strecke (Weg)</b> Symbol: [s] Einheit: [m]', '<b>Gewichtskraft</b> Symbol: [F<sub>G</sub>] Einheit: [N]', '<b>Ortsfaktor</b> Symbol: [g] Einheit: [N/kg]' ],
+    extra: [ 'v', 'kg', 'm/s' ],
+    warum: 'Achtung Verwechslungsgefahr: <b>s</b> ist das Symbol für die Strecke, aber auch die Einheit der Zeit (Sekunde). ' +
+      'Die Gewichtskraft ist eine Kraft → Einheit <b>Newton (N)</b>. Der Ortsfaktor gibt an, wie viel Newton auf 1 kg wirken → <b>N/kg</b>.' },
+  { teil: 'A', tag: 'grund', typ: 'einzel', frage: 'Bei einer Messung steht im Heft: ' + M('m = 2{,}5\\,\\mathrm{kg}') + '. Was stimmt?',
+    a: [ { t: '<i>m</i> ist das Symbol (Formelzeichen), 2,5 der Zahlenwert und kg die Einheit.', ok: true },
+         { t: '<i>m</i> steht für Meter, 2,5 ist die Einheit.', fb: '<i>m</i> (kursiv) ist hier das Symbol für die Masse. Die Einheit steht hinter der Zahl: kg.' },
+         { t: '2,5 kg ist der Zahlenwert, <i>m</i> die Einheit.', fb: 'Der Zahlenwert ist nur die Zahl 2,5. Die Einheit ist kg.' },
+         { t: 'Die Einheit kann man weglassen, wenn man das Symbol hinschreibt.', fb: 'Ohne Einheit weiß niemand, ob 2,5 g, kg oder t gemeint sind.' } ],
+    warum: 'Größe = Zahlenwert · Einheit. ' + M('m = 2{,}5\\,\\mathrm{kg}') + ' heißt: Die Masse beträgt 2,5 Kilogramm.' },
+
+  /* ---------------- B · Bewegung ---------------- */
+  { teil: 'B', tag: 'bew', typ: 'rechnen', frage: 'Bei den Bundesjugendspielen stoppen fünf Mitschüler gleichzeitig die Zeit, die Mia für den 50-m-Lauf braucht.' +
+      TAB([ 't in s' ], [ [ '8,4', '8,2', '8,5', '8,1', '8,3' ] ]) + '<b>Berechne</b> den wahrscheinlichsten Wert für Mias Laufzeit.',
+    felder: [ { vor: M('t ='), einh: 's', wert: 8.3, soll: [ '8,3' ], ziffern: 'Alle Messwerte haben eine Nachkommastelle – das Ergebnis auch.',
+      fehler: [ { w: 41.5, t: 'Du hast alle Werte addiert – jetzt noch durch die <b>Anzahl der Messwerte</b> (5) teilen.' },
+                { w: 8.1, t: 'Das ist nur der kleinste Messwert. Der wahrscheinlichste Wert ist der <b>Mittelwert</b> aller fünf.' },
+                { w: 8.5, t: 'Das ist nur der größte Messwert. Berechne den <b>Mittelwert</b> aller fünf.' } ] } ],
+    tipp: 'Der wahrscheinlichste Wert ist der <b>Mittelwert</b>: alle Messwerte addieren und durch ihre Anzahl teilen.',
+    weg: RW({ breit: true, geg: [ '5 \\text{ Messwerte von } t' ], ges: 't \\text{ (Mittelwert)}',
+      rechts: [ 't = \\dfrac{\\begin{gathered}8{,}4\\,\\mathrm{s} + 8{,}2\\,\\mathrm{s} + 8{,}5\\,\\mathrm{s}\\\\ + 8{,}1\\,\\mathrm{s} + 8{,}3\\,\\mathrm{s}\\end{gathered}}{5}', 't = \\dfrac{41{,}5\\,\\mathrm{s}}{5}', 't = \\underline{\\underline{8{,}3\\,\\mathrm{s}}}' ],
+      antwort: 'Mia braucht wahrscheinlich 8,3 s.' }) },
+  { teil: 'B', tag: 'bew', typ: 'mehr', frage: 'Drei Gruppen lassen einen Ball vom Fenster im 1. Stock fallen und stoppen die Fallzeit mit der Handy-Stoppuhr. Jede Gruppe misst einen etwas anderen Wert. <b>Was sind mögliche Ursachen</b> für die unterschiedlichen Messwerte?',
+    a: [ { t: 'Die Reaktionszeit beim Starten und Stoppen ist nicht immer gleich.', ok: true },
+         { t: 'Der Ball wird nicht immer genau gleich losgelassen (z. B. leicht geworfen statt fallen gelassen).', ok: true },
+         { t: 'Die Stoppuhr wird zu früh oder zu spät gedrückt, weil man den Aufprall schlecht sieht.', ok: true },
+         { t: 'Der Ball wird mit jedem Wurf schwerer.', fb: 'Die Masse des Balls ändert sich nicht.' },
+         { t: 'Bei der dritten Gruppe läuft die Zeit schneller.', fb: 'Die Zeit läuft für alle gleich – die Abweichungen kommen vom Messen.' } ],
+    warum: 'Messwerte schwanken immer ein bisschen – vor allem durch den <b>Menschen</b> (Reaktionszeit, Ablesen, Bedienen) und die <b>Durchführung</b>. Deshalb misst man mehrmals und bildet den Mittelwert.' },
+  { teil: 'B', tag: 'bew', typ: 'rechnen', frage: 'Mia läuft die 50-m-Strecke in 8,3 s. <b>Berechne</b> ihre Geschwindigkeit in ' + M('\\tfrac{\\mathrm{m}}{\\mathrm{s}}') + '. Achte auf sinnvolle Ziffern.',
+    felder: [ { vor: M('v ='), einh: [ 'm/s', 'km/h', 's', 'm' ], e: 0, wert: 50 / 8.3, soll: [ '6,0' ],
+      ziffern: 'Die Angaben 50 m und 8,3 s haben je <b>2 Ziffern</b> – also auch das Ergebnis: <b>6,0</b> (die Null gehört dazu!).',
+      fehler: [ { w: 8.3 / 50, t: 'Du hast Zeit durch Strecke gerechnet. Die Formel heißt ' + M('v = \\dfrac{s}{t}') + ': <b>Strecke durch Zeit</b>.' },
+                { w: 415, t: 'Du hast multipliziert. Die Geschwindigkeit ist <b>Strecke geteilt durch Zeit</b>.' } ] } ],
+    tipp: M('v = \\dfrac{s}{t}') + ' – Strecke durch Zeit. Einheit: ' + M('\\tfrac{\\mathrm{m}}{\\mathrm{s}}') + '.',
+    weg: RW({ geg: [ 's = 50\\,\\mathrm{m}', 't = 8{,}3\\,\\mathrm{s}' ], ges: 'v',
+      rechts: [ 'v = \\dfrac{s}{t}', 'v = \\dfrac{50\\,\\mathrm{m}}{8{,}3\\,\\mathrm{s}}', 'v = 6{,}02\\,\\tfrac{\\mathrm{m}}{\\mathrm{s}} \\approx \\underline{\\underline{6{,}0\\,\\tfrac{\\mathrm{m}}{\\mathrm{s}}}}' ],
+      antwort: 'Mia läuft mit einer Geschwindigkeit von 6,0 m/s.' }) },
+  { teil: 'B', tag: 'bew', typ: 'rechnen', frage: 'Mia läuft mit ' + M('v = 6{,}0\\,\\tfrac{\\mathrm{m}}{\\mathrm{s}}') + '. <b>Rechne</b> ihre Geschwindigkeit in ' + M('\\tfrac{\\mathrm{km}}{\\mathrm{h}}') + ' um.',
+    felder: [ { vor: M('v ='), einh: [ 'km/h', 'm/s' ], e: 0, wert: 21.6, soll: [ '22' ],
+      ziffern: '6,0 m/s hat 2 Ziffern → <b>22</b> km/h.',
+      fehler: [ { w: 6.0 / 3.6, t: 'Von m/s nach km/h wird <b>mit 3,6 multipliziert</b> (km/h ist die „größere Zahl“).' } ] } ],
+    tipp: 'm/s → km/h: <b>· 3,6</b> &nbsp;·&nbsp; km/h → m/s: <b>: 3,6</b>',
+    weg: RW({ geg: [ 'v = 6{,}0\\,\\tfrac{\\mathrm{m}}{\\mathrm{s}}' ], ges: 'v \\text{ in } \\tfrac{\\mathrm{km}}{\\mathrm{h}}',
+      rechts: [ 'v = 6{,}0 \\cdot 3{,}6\\,\\tfrac{\\mathrm{km}}{\\mathrm{h}}', 'v = 21{,}6\\,\\tfrac{\\mathrm{km}}{\\mathrm{h}} \\approx \\underline{\\underline{22\\,\\tfrac{\\mathrm{km}}{\\mathrm{h}}}}' ],
+      antwort: 'Mia läuft etwa 22 km/h schnell.' }) },
+  { teil: 'B', tag: 'bew', typ: 'einzel', frage: 'Eine Schnecke kriecht an einem Lineal entlang. Alle 10 s wird ihre Position markiert:' +
+      TAB([ 't in s', 's in cm' ], [ [ '0', '10', '20', '30', '40' ], [ '0', '2,1', '3,9', '6,0', '8,0' ] ]) + 'Die Messwerte sind schon eingetragen. <b>Welches Diagramm zeigt die richtige Ausgleichsgerade?</b>',
+    a: [ { t: '<span class="bildopt">' + SD([ { p: [ [0, 0], [40, 8] ] } ]) + '</span>', ok: true },
+         { t: '<span class="bildopt">' + SD([ { p: SCHNECKE } ]) + '</span>', fb: 'Hier sind nur die Punkte verbunden. Eine Ausgleichs<b>gerade</b> ist ein gerades Lineal-Stück, das möglichst gut zwischen allen Punkten liegt.' },
+         { t: '<span class="bildopt">' + SD([ { p: [ [0, 1.2], [40, 8.6] ] } ]) + '</span>', fb: 'Bei t = 0 s hat die Schnecke noch keine Strecke zurückgelegt. Die Gerade muss im <b>Ursprung</b> beginnen.' },
+         { t: '<span class="bildopt">' + SD([ { p: [ [0, 0], [32, 10] ] } ]) + '</span>', fb: 'Diese Gerade ist zu steil – die meisten Punkte liegen deutlich darunter.' } ],
+    warum: 'Die Ausgleichsgerade beginnt im Ursprung und läuft so, dass die Messpunkte möglichst gleichmäßig um sie herum liegen. Kleine Abweichungen sind Messungenauigkeiten.' },
+  { teil: 'B', tag: 'bew', typ: 'mehr', frage: 'Woran erkennst du im Diagramm, dass die Schnecke <b>gleichförmig</b> kriecht?' + SD([ { p: [ [0, 0], [40, 8] ] } ]),
+    a: [ { t: 'Die Messpunkte liegen (ungefähr) auf einer Geraden durch den Ursprung.', ok: true },
+         { t: 'In gleichen Zeiten legt die Schnecke gleiche Strecken zurück (alle 10 s etwa 2 cm).', ok: true },
+         { t: 'Die Schnecke bewegt sich.', fb: 'Das reicht nicht – sie könnte sich ja auch immer schneller bewegen.' },
+         { t: 'Die Gerade ist sehr flach.', fb: 'Flach heißt nur: langsam. Gleichförmig erkennt man an der <b>Geraden</b>, nicht an der Steigung.' } ],
+    warum: 'Gleichförmig = gleich schnell. Im s-t-Diagramm: <b>Ursprungsgerade</b> – in gleichen Zeitabschnitten kommen gleiche Strecken dazu.' },
+  { teil: 'B', tag: 'bew', typ: 'rechnen', frage: 'Lies aus der Ausgleichsgeraden ab und <b>berechne</b> die Geschwindigkeit der Schnecke in ' + M('\\tfrac{\\mathrm{cm}}{\\mathrm{s}}') + '.' + SD([ { p: [ [0, 0], [40, 8] ] } ]),
+    felder: [ { vor: M('v ='), einh: 'cm/s', wert: 0.2, soll: [ '0,20', '0,2' ], ziffern: '8,0 cm und 40 s haben 2 Ziffern → 0,20 cm/s.',
+      fehler: [ { w: 5, t: 'Du hast Zeit durch Strecke gerechnet. Es heißt ' + M('v = \\dfrac{s}{t}') + '.' },
+                { w: 320, t: 'Du hast multipliziert – die Geschwindigkeit ist Strecke <b>geteilt</b> durch Zeit.' } ] } ],
+    tipp: 'Nimm einen gut ablesbaren Punkt auf der Geraden, z. B. bei t = 40 s. Dann ' + M('v = \\dfrac{s}{t}') + '.',
+    weg: RW({ geg: [ 's = 8{,}0\\,\\mathrm{cm}', 't = 40\\,\\mathrm{s}' ], ges: 'v',
+      rechts: [ 'v = \\dfrac{s}{t}', 'v = \\dfrac{8{,}0\\,\\mathrm{cm}}{40\\,\\mathrm{s}}', 'v = \\underline{\\underline{0{,}20\\,\\tfrac{\\mathrm{cm}}{\\mathrm{s}}}}' ],
+      antwort: 'Die Schnecke kriecht mit 0,20 cm/s.' }) },
+  { teil: 'B', tag: 'bew', typ: 'einzel', frage: 'Zwei Radfahrer A und B fahren gleichförmig. <b>Wer ist schneller?</b>' +
+      DIAG({ tmax: 60, smax: 400, tstep: 10, sstep: 100, sl: 's in m', linien: [ { p: [ [0, 0], [50, 400] ], f: '#1565C0', n: 'A' }, { p: [ [0, 0], [60, 240] ], f: '#E97132', n: 'B' } ] }),
+    a: [ { t: 'Radfahrer A – seine Gerade ist steiler.', ok: true },
+         { t: 'Radfahrer B – seine Gerade ist länger.', fb: 'Die Länge der Linie sagt nur, wie lange gemessen wurde.' },
+         { t: 'Beide gleich schnell – beide fahren gleichförmig.', fb: 'Gleichförmig heißt nur: jeder fährt immer gleich schnell. Die beiden können trotzdem verschieden schnell sein.' } ],
+    warum: 'Je <b>steiler</b> die Gerade, desto schneller. A schafft in 50 s 400 m (8 m/s), B in 60 s nur 240 m (4 m/s).' },
+
+  /* ---------------- C · Kräfte ---------------- */
+  { teil: 'C', tag: 'kraft', typ: 'einzel', frage: 'Eine Astronautin hat mit Raumanzug eine Masse von 120 kg. Sie landet auf dem Mars (' + M('g_{\\mathrm{Mars}} = 3{,}7\\,\\tfrac{\\mathrm{N}}{\\mathrm{kg}}') + '). <b>Kreuze die richtige Aussage an.</b>',
+    a: [ { t: 'Auf dem Mars hat sie immer noch 120 kg Masse, aber eine kleinere Gewichtskraft als auf der Erde.', ok: true },
+         { t: 'Auf dem Mars ist ihre Masse kleiner, weil sie dort leichter ist.', fb: 'Die Masse hängt nicht vom Ort ab. Nur die <b>Gewichtskraft</b> ändert sich.' },
+         { t: 'Auf der Erde wird sie mit einer Gewichtskraft von etwa 120 N angezogen.', fb: 'Auf der Erde wirken auf 1 kg etwa 10 N – also etwa 1200 N.' },
+         { t: 'Die Gewichtskraft misst man in Kilogramm.', fb: 'Die Gewichtskraft ist eine Kraft – Einheit Newton (N).' } ],
+    warum: '<b>Masse</b> (kg) = überall gleich. <b>Gewichtskraft</b> (N) = ' + M('F_{\\mathrm{G}} = m \\cdot g') + ' – hängt vom Ortsfaktor ab. Auf dem Mars: ' + M('120\\,\\mathrm{kg} \\cdot 3{,}7\\,\\tfrac{\\mathrm{N}}{\\mathrm{kg}} \\approx 440\\,\\mathrm{N}') + '.' },
+  { teil: 'C', tag: 'kraft', typ: 'rechnen', frage: 'Eine Schultasche hat eine Masse von 2,5 kg. <b>Berechne</b> ihre Gewichtskraft auf der Erde (' + M('g = 9{,}81\\,\\tfrac{\\mathrm{N}}{\\mathrm{kg}}') + ').',
+    felder: [ { vor: M('F_{\\mathrm{G}} ='), einh: [ 'N', 'kg', 'N/kg' ], e: 0, wert: 24.525, soll: [ '25' ], ziffern: '2,5 kg hat 2 Ziffern → <b>25 N</b>.',
+      fehler: [ { w: 2.5 / 9.81, t: 'Du hast geteilt. Die Formel heißt ' + M('F_{\\mathrm{G}} = m \\cdot g') + ' – Masse <b>mal</b> Ortsfaktor.' },
+                { w: 2.5, t: 'Das ist die Masse. Die Gewichtskraft bekommst du mit ' + M('F_{\\mathrm{G}} = m \\cdot g') + '.' } ] } ],
+    tipp: M('F_{\\mathrm{G}} = m \\cdot g') + ' – beim Einsetzen kürzt sich kg weg, übrig bleibt N.',
+    weg: RW({ geg: [ 'm = 2{,}5\\,\\mathrm{kg}', 'g = 9{,}81\\,\\tfrac{\\mathrm{N}}{\\mathrm{kg}}' ], ges: 'F_{\\mathrm{G}}',
+      rechts: [ 'F_{\\mathrm{G}} = m \\cdot g', 'F_{\\mathrm{G}} = 2{,}5\\,\\mathrm{kg} \\cdot 9{,}81\\,\\tfrac{\\mathrm{N}}{\\mathrm{kg}}', 'F_{\\mathrm{G}} = 24{,}5\\,\\mathrm{N} \\approx \\underline{\\underline{25\\,\\mathrm{N}}}' ],
+      antwort: 'Die Schultasche wird mit 25 N angezogen.' }) },
+  { teil: 'C', tag: 'kraft', typ: 'rechnen', frage: 'Ein Messgerät wird auf dem Mond mit einer Gewichtskraft von 81 N angezogen (' + M('g_{\\mathrm{Mond}} = 1{,}62\\,\\tfrac{\\mathrm{N}}{\\mathrm{kg}}') + '). <b>Berechne</b> seine Masse.',
+    felder: [ { vor: M('m ='), einh: [ 'kg', 'N', 'N/kg' ], e: 0, wert: 50, soll: [ '50' ], ziffern: '81 N hat 2 Ziffern → 50 kg.',
+      fehler: [ { w: 81 * 1.62, t: 'Du hast multipliziert. Die Masse bekommst du mit ' + M('m = \\dfrac{F_{\\mathrm{G}}}{g}') + '.' },
+                { w: 1.62 / 81, t: 'Umgekehrt: ' + M('m = \\dfrac{F_{\\mathrm{G}}}{g}') + ' – Gewichtskraft durch Ortsfaktor.' },
+                { w: 8.1, t: 'Mit ' + M('g \\approx 10\\,\\tfrac{\\mathrm{N}}{\\mathrm{kg}}') + ' rechnet man nur auf der Erde. Auf dem Mond ist ' + M('g = 1{,}62\\,\\tfrac{\\mathrm{N}}{\\mathrm{kg}}') + '.' } ] } ],
+    tipp: 'Stelle ' + M('F_{\\mathrm{G}} = m \\cdot g') + ' nach <i>m</i> um: ' + M('m = \\dfrac{F_{\\mathrm{G}}}{g}') + '. Der Formel-Umsteller auf der Startseite hilft beim Üben.',
+    weg: RW({ geg: [ 'F_{\\mathrm{G}} = 81\\,\\mathrm{N}', 'g = 1{,}62\\,\\tfrac{\\mathrm{N}}{\\mathrm{kg}}' ], ges: 'm',
+      rechts: [ 'F_{\\mathrm{G}} = m \\cdot g \\quad | :g', 'm = \\dfrac{F_{\\mathrm{G}}}{g}', 'm = \\dfrac{81\\,\\mathrm{N}}{1{,}62\\,\\tfrac{\\mathrm{N}}{\\mathrm{kg}}}', 'm = \\underline{\\underline{50\\,\\mathrm{kg}}}' ],
+      antwort: 'Das Messgerät hat eine Masse von 50 kg.' }) },
+  { teil: 'C', tag: 'kraft', typ: 'tabelle', frage: 'Welche Wirkung hat die Kraft? <b>Kreuze in jeder Zeile genau eine Wirkung an.</b>',
+    spalten: [ { titel: '', viele: true, opt: [ 'elastisch verformt', 'plastisch verformt', 'schneller', 'langsamer', 'ändert Richtung' ] } ],
+    zeilen: [ { t: 'Ein Golfball wird vom Abschlag weggeschlagen.', a: [2] },
+              { t: 'Eine Torhüterin fängt einen Elfmeter.', a: [3] },
+              { t: 'Beim Sprung wird das Tuch eines Trampolins eingedellt.', a: [0] },
+              { t: 'Ein Kopfball lenkt den Fußball ins Tor ab.', a: [4] },
+              { t: 'Eine leere Getränkedose wird zerdrückt.', a: [1] } ],
+    warum: '<b>Elastisch</b>: geht danach wieder in die alte Form zurück (Trampolin). <b>Plastisch</b>: bleibt verformt (Dose). ' +
+      'Außerdem kann eine Kraft einen Körper <b>schneller</b> (Golfball), <b>langsamer</b> (Torhüterin) machen oder seine <b>Richtung ändern</b> (Kopfball).' },
+  { teil: 'C', tag: 'kraft', typ: 'luecke', frage: 'Ergänze den Text zu den <b>Bestimmungsstücken einer Kraft</b>.',
+    saetze: [ 'Eine Kraft ist durch drei Bestimmungsstücke festgelegt: ihren [Betrag], ihre [Richtung] und ihren [Angriffspunkt].',
+              'Man zeichnet eine Kraft als [Kraftpfeil]. Seine [Länge] gibt den Betrag an.' ],
+    extra: [ 'Masse', 'Geschwindigkeit', 'Farbe' ],
+    warum: 'Betrag (wie stark?), Richtung (wohin?), Angriffspunkt (wo greift sie an?). Der Pfeil beginnt am Angriffspunkt, zeigt in die Richtung, und seine Länge passt zum Betrag (Maßstab).' },
+  { teil: 'C', tag: 'kraft', typ: 'rechnen', frage: 'Der Kraftpfeil ist im Maßstab <b>1 cm ≙ 20 N</b> gezeichnet. Ein Kästchen ist 0,5 cm breit. <b>Bestimme</b> den Betrag der Kraft.' + PFEIL,
+    felder: [ { vor: M('F ='), einh: [ 'N', 'cm', 'kg' ], e: 0, wert: 70, soll: [ '70' ],
+      fehler: [ { w: 140, t: 'Du hast <b>Kästchen</b> gezählt (7) und mal 20 N gerechnet. Aber 1 Kästchen ist nur 0,5 cm – der Pfeil ist 3,5 cm lang.' },
+                { w: 3.5, t: '3,5 cm ist die Länge des Pfeils. Jetzt noch mit dem Maßstab umrechnen: 1 cm ≙ 20 N.' },
+                { w: 7, t: 'Der Pfeil ist 7 Kästchen = 3,5 cm lang. Rechne mit dem Maßstab: 1 cm ≙ 20 N.' } ] } ],
+    tipp: 'Zähle die Kästchen von der Spitze bis zum Punkt (Angriffspunkt), rechne in cm um und dann mit dem Maßstab in N.',
+    weg: '<div class="muster">7 Kästchen · 0,5 cm = <b>3,5 cm</b> &nbsp;→&nbsp; 3,5 · 20 N = <b>70 N</b></div>' },
+  { teil: 'C', tag: 'kraft', typ: 'einzel', frage: 'Ein Federkraftmesser hängt am Stativ, unten hängt ein Gegenstand. <b>Lies die Kraft ab.</b>' + KRAFTMESSER,
+    a: [ { t: '2,6 N', ok: true },
+         { t: '2,3 N', fb: 'Zwischen zwei Zahlen sind 5 Abschnitte – ein Teilstrich ist also <b>0,2 N</b>, nicht 0,1 N.' },
+         { t: '26 N', fb: 'Der Kraftmesser geht nur bis 5 N.' } ],
+    warum: 'Erst den Wert eines Teilstrichs bestimmen: 1 N ist in 5 Abschnitte geteilt → 1 Teilstrich = 0,2 N. Die Markierung steht 3 Striche unter der 2: 2 N + 3 · 0,2 N = 2,6 N.' },
+  { teil: 'C', tag: 'kraft', typ: 'tabelle', frage: 'Richtig oder falsch? Entscheide bei jeder Aussage.',
+    spalten: [ { titel: '', opt: [ 'richtig', 'falsch' ] } ],
+    zeilen: [ { t: 'Kräfte kann man nicht sehen – nur ihre Wirkungen.', a: [0] },
+              { t: 'Die Einheit der Kraft ist Kilogramm.', a: [1] },
+              { t: 'Auf eine Tafel Schokolade (100 g) wirkt auf der Erde eine Gewichtskraft von etwa 1 N.', a: [0] },
+              { t: 'Die Gewichtskraft zeigt immer zum Erdmittelpunkt hin.', a: [0] },
+              { t: 'Der Ortsfaktor ist überall im Weltall gleich groß.', a: [1] },
+              { t: 'Ein Kraftmesser enthält eine Feder, die sich bei größerer Kraft weiter dehnt.', a: [0] } ],
+    warum: 'Die Einheit der Kraft ist das <b>Newton (N)</b>. Der Ortsfaktor ist auf jedem Himmelskörper anders (Erde 9,81 N/kg, Mond 1,62 N/kg). ' +
+      '100 g = 0,1 kg → ' + M('0{,}1\\,\\mathrm{kg} \\cdot 9{,}81\\,\\tfrac{\\mathrm{N}}{\\mathrm{kg}} \\approx 1\\,\\mathrm{N}') + '.' },
+
+  /* ---------------- D · Wechselwirkung & Trägheit ---------------- */
+  { teil: 'D', tag: 'traeg', typ: 'fehlerluecke', frage: 'In der Erklärung stecken <b>zwei fachliche Fehler</b> und <b>zwei Lücken</b>. Finde die Fehler und verbessere sie. Ergänze die Lücken.',
+    text: 'Jeder Körper ist träge: Er behält seinen Bewegungszustand bei, solange keine {Kraft} auf ihn wirkt. Ein ruhender Körper bleibt in Ruhe. Ein fahrender Körper [[wird von selbst immer langsamer|bewegt sich gleich schnell geradeaus weiter|bleibt sofort stehen|wird immer schneller]]. ' +
+      'Je [[kleiner|größer|schneller|leichter]] die Masse eines Körpers ist, desto größer ist seine Trägheit. Die Trägheit hängt nicht vom Ort ab, sondern nur von der {Masse} des Körpers.',
+    extra: [ 'Gewichtskraft', 'Geschwindigkeit', 'Richtung' ],
+    warum: MERKE_TRAEG + 'Dass ein rollender Ball irgendwann liegen bleibt, liegt an der Reibung – das ist eine <b>Kraft</b>. Ohne sie würde er immer weiterrollen. ' +
+      'Die Gewichtskraft hängt vom Ort ab (Mond!), die Trägheit nicht – sie hängt nur von der Masse ab.' },
+  { teil: 'D', tag: 'bew', typ: 'fehlerluecke', frage: 'Auch hier: <b>zwei Fehler</b> verbessern und <b>zwei Lücken</b> ergänzen.',
+    text: 'Die Geschwindigkeit gibt an, welche {Strecke} ein Körper in einer bestimmten Zeit zurücklegt. Man berechnet sie, indem man die Strecke [[mit der Zeit multipliziert|durch die Zeit teilt|von der Zeit abzieht|zur Zeit addiert]]. ' +
+      'Die Einheit der Geschwindigkeit ist [[km|m/s|m|s]]. Um eine Geschwindigkeit von m/s in km/h umzurechnen, {multipliziert} man mit 3,6.',
+    extra: [ 'dividiert', 'Masse', 'Kraft' ],
+    warum: M('v = \\dfrac{s}{t}') + ' – Strecke <b>durch</b> Zeit. Einheit: ' + M('\\tfrac{\\mathrm{m}}{\\mathrm{s}}') + ' (oder km/h). km ist nur eine Einheit der Strecke. m/s → km/h: · 3,6.' },
+  { teil: 'D', tag: 'ww', typ: 'einzel', frage: 'Eine Schwimmerin stößt sich nach der Wende kräftig vom Beckenrand ab. <b>Welche Kraft bringt sie nach vorne?</b>',
+    a: [ { t: 'Die Kraft, mit der der Beckenrand auf ihre Füße drückt.', ok: true },
+         { t: 'Die Kraft, mit der sie auf den Beckenrand drückt.', fb: 'Diese Kraft wirkt auf den <b>Beckenrand</b>, nicht auf die Schwimmerin.' },
+         { t: 'Gar keine – sie ist ja schon in Bewegung.', fb: 'Nach der Wende steht sie fast still. Um schneller zu werden, braucht sie eine Kraft.' } ],
+    warum: 'Sie drückt mit den Füßen gegen den Beckenrand. <b>Gleichzeitig</b> drückt der Beckenrand mit <b>gleich großer</b> Kraft <b>in die Gegenrichtung</b> auf sie – diese Kraft wirkt auf sie und schiebt sie nach vorne.' },
+  { teil: 'D', tag: 'ww', typ: 'mehr', frage: 'Ein Tennisschläger trifft den Ball: Der Schläger drückt auf den Ball, der Ball drückt auf den Schläger. Was gilt für diese beiden Kräfte nach dem <b>Wechselwirkungsprinzip</b>?',
+    a: [ { t: 'Sie sind gleich groß.', ok: true },
+         { t: 'Sie zeigen in entgegengesetzte Richtungen.', ok: true },
+         { t: 'Sie greifen an verschiedenen Körpern an.', ok: true },
+         { t: 'Der Schläger drückt stärker, weil er schwerer ist.', fb: 'Kraft und Gegenkraft sind <b>immer</b> gleich groß – egal, wer schwerer ist.' },
+         { t: 'Erst drückt der Schläger, danach drückt der Ball zurück.', fb: 'Beide Kräfte wirken <b>gleichzeitig</b>.' } ],
+    warum: MERKE_WW },
+  { teil: 'D', tag: 'traeg', typ: 'einzel', frage: 'Der Kopf eines Hammers sitzt locker. Man stößt den Hammer mit dem Stiel nach unten kräftig auf den Boden – danach sitzt der Kopf fester. <b>Warum?</b>',
+    a: [ { t: 'Der Stiel wird am Boden abrupt gestoppt, der Kopf bewegt sich wegen seiner Trägheit weiter nach unten auf den Stiel.', ok: true },
+         { t: 'Der Boden drückt den Kopf nach oben auf den Stiel.', fb: 'Der Boden berührt nur den Stiel, nicht den Kopf.' },
+         { t: 'Der Kopf wird beim Aufprall schwerer.', fb: 'Die Masse des Kopfes ändert sich nicht.' } ],
+    warum: K([ 'Stiel und Kopf bewegen sich gemeinsam nach unten.', 'Der Boden stoppt den Stiel – eine Kraft wirkt auf den Stiel.', 'Auf den Kopf wirkt diese Kraft nicht.', 'Wegen seiner Trägheit bewegt sich der Kopf weiter nach unten – er rutscht auf den Stiel.' ]) },
+  { teil: 'D', tag: 'traeg', typ: 'ordnen', frage: 'Ein Radfahrer fährt gegen einen hohen Bordstein. Das Fahrrad stoppt sofort, der Radfahrer fliegt nach vorne über den Lenker. <b>Bringe die Erklärung in die richtige Reihenfolge.</b>',
+    items: [ 'Fahrrad und Radfahrer fahren gleich schnell.', 'Das Vorderrad stößt gegen den Bordstein – eine Kraft bremst das Fahrrad ab.',
+             'Auf den Radfahrer wirkt diese Kraft nicht – er ist nicht festgeschnallt.', 'Wegen seiner Trägheit bewegt er sich mit der alten Geschwindigkeit weiter.', 'Deshalb fliegt er nach vorne über den Lenker.' ] },
+  { teil: 'D', typ: 'erklaeren', frage: 'Leo sagt: „Die Kopfstütze im Auto ist nur dazu da, damit man auf langen Fahrten bequem den Kopf anlehnen kann.“ <b>Nimm Stellung</b> zu Leos Aussage. Denk an einen Unfall, bei dem ein Auto von hinten auf ein stehendes Auto auffährt.',
+    muster: 'Leo hat nicht recht. Fährt ein Auto von hinten auf, wird mein Auto mitsamt Sitz plötzlich nach vorne geschoben. Auf meinen Körper wirkt über die Lehne eine Kraft, auf meinen Kopf aber nicht. ' +
+      'Wegen seiner Trägheit bleibt der Kopf zunächst in Ruhe, während der Körper nach vorne geschoben wird – der Kopf würde nach hinten wegknicken. Die Kopfstütze fängt den Kopf ab und schützt den Nacken.',
+    punkte: [ 'Leo hat <b>nicht recht</b> (klare Stellungnahme).', 'Das Auto und der Körper werden plötzlich nach vorne geschoben – auf den Kopf wirkt zunächst keine Kraft.',
+              'Wegen der <b>Trägheit</b> bleibt der Kopf in Ruhe und knickt nach hinten.', 'Die Kopfstütze fängt den Kopf ab und schützt den Nacken.' ] },
+  { teil: 'D', typ: 'erklaeren', frage: 'Mara steht auf einem Skateboard und stößt sich von einem <b>leeren Einkaufswagen</b> ab: Der Wagen rollt weit weg. Stößt sie sich genauso stark von einem <b>voll beladenen</b> Einkaufswagen ab, bewegt sich dieser kaum.<br><b>Erkläre</b> mithilfe des Wechselwirkungsprinzips, warum der leere Wagen wegrollt, und <b>begründe</b>, warum sich der volle Wagen kaum bewegt.',
+    muster: 'Mara drückt mit ihren Händen auf den Einkaufswagen. Gleichzeitig drückt der Wagen mit gleich großer Kraft in die entgegengesetzte Richtung auf Mara. Die Kraft von Mara wirkt auf den Wagen – deshalb rollt er weg (und Mara rollt in die andere Richtung). ' +
+      'Der volle Wagen hat eine viel größere Masse und damit eine größere Trägheit. Bei gleich großer Kraft wird er deshalb viel weniger in Bewegung gesetzt.',
+    punkte: [ 'Mara drückt auf den Wagen, der Wagen drückt <b>gleich stark</b> und <b>entgegengesetzt</b> auf Mara.', 'Die Kraft von Mara wirkt auf den Wagen – er rollt weg.',
+              'Der volle Wagen hat eine <b>größere Masse</b>.', 'Größere Masse → <b>größere Trägheit</b> → bei gleicher Kraft bewegt er sich kaum.' ] },
+  { typ: 'ende' },
+
+  /* ---------------- ★ Bonus ---------------- */
+  { teil: 'X', tag: 'bew', typ: 'rechnen', frage: 'Ein Gepard sprintet mit ' + M('v = 25\\,\\tfrac{\\mathrm{m}}{\\mathrm{s}}') + '. <b>Berechne</b>, wie weit er in 4,0 s kommt.',
+    felder: [ { vor: M('s ='), einh: [ 'm', 's', 'm/s' ], e: 0, wert: 100, soll: [ '100', '1,0·10²' ],
+      fehler: [ { w: 6.25, t: 'Du hast geteilt. Stelle ' + M('v = \\dfrac{s}{t}') + ' nach <i>s</i> um: ' + M('s = v \\cdot t') + '.' },
+                { w: 0.16, t: 'Stelle ' + M('v = \\dfrac{s}{t}') + ' nach <i>s</i> um: ' + M('s = v \\cdot t') + '.' } ] } ],
+    tipp: M('v = \\dfrac{s}{t} \\quad | \\cdot t') + ' &nbsp;→&nbsp; ' + M('s = v \\cdot t'),
+    weg: RW({ geg: [ 'v = 25\\,\\tfrac{\\mathrm{m}}{\\mathrm{s}}', 't = 4{,}0\\,\\mathrm{s}' ], ges: 's',
+      rechts: [ 'v = \\dfrac{s}{t} \\quad | \\cdot t', 's = v \\cdot t', 's = 25\\,\\tfrac{\\mathrm{m}}{\\mathrm{s}} \\cdot 4{,}0\\,\\mathrm{s}', 's = \\underline{\\underline{100\\,\\mathrm{m}}}' ],
+      antwort: 'Der Gepard kommt 100 m weit.' }) },
+  { teil: 'X', tag: 'kraft', typ: 'rechnen', frage: 'Ein Messgerät hat eine Masse von 15 kg. <b>Berechne</b> seine Gewichtskraft auf dem Mars (' + M('g_{\\mathrm{Mars}} = 3{,}7\\,\\tfrac{\\mathrm{N}}{\\mathrm{kg}}') + ').',
+    felder: [ { vor: M('F_{\\mathrm{G}} ='), einh: [ 'N', 'kg' ], e: 0, wert: 55.5, soll: [ '56' ], ziffern: '15 kg und 3,7 N/kg haben 2 Ziffern → 56 N.',
+      fehler: [ { w: 15 / 3.7, t: 'Masse <b>mal</b> Ortsfaktor: ' + M('F_{\\mathrm{G}} = m \\cdot g') + '.' }, { w: 147.15, t: 'Das wäre die Gewichtskraft auf der <b>Erde</b>. Auf dem Mars gilt ' + M('g = 3{,}7\\,\\tfrac{\\mathrm{N}}{\\mathrm{kg}}') + '.' } ] } ],
+    weg: RW({ geg: [ 'm = 15\\,\\mathrm{kg}', 'g = 3{,}7\\,\\tfrac{\\mathrm{N}}{\\mathrm{kg}}' ], ges: 'F_{\\mathrm{G}}',
+      rechts: [ 'F_{\\mathrm{G}} = m \\cdot g', 'F_{\\mathrm{G}} = 15\\,\\mathrm{kg} \\cdot 3{,}7\\,\\tfrac{\\mathrm{N}}{\\mathrm{kg}}', 'F_{\\mathrm{G}} = 55{,}5\\,\\mathrm{N} \\approx \\underline{\\underline{56\\,\\mathrm{N}}}' ],
+      antwort: 'Auf dem Mars wird das Gerät mit 56 N angezogen.' }) },
+  { teil: 'X', tag: 'kraft', typ: 'einzel', frage: 'Du willst die Gewichtskraft einer vollen 1,5-Liter-Wasserflasche (Masse etwa 1,5 kg) möglichst genau messen. <b>Welchen Kraftmesser nimmst du?</b>',
+    a: [ { t: 'Messbereich 0 bis 20 N', ok: true },
+         { t: 'Messbereich 0 bis 5 N', fb: 'Die Flasche wird mit etwa 15 N angezogen – das ist zu viel für diesen Kraftmesser. Die Feder kann kaputtgehen.' },
+         { t: 'Messbereich 0 bis 1 N', fb: 'Viel zu klein – etwa 15 N passen nicht in diesen Messbereich.' },
+         { t: 'Messbereich 0 bis 500 N', fb: 'Passt zwar, aber 15 N wären nur ein winziger Ausschlag – das lässt sich kaum genau ablesen.' } ],
+    warum: M('F_{\\mathrm{G}} \\approx 1{,}5\\,\\mathrm{kg} \\cdot 10\\,\\tfrac{\\mathrm{N}}{\\mathrm{kg}} = 15\\,\\mathrm{N}') + '. Der Messbereich muss größer sein als die Kraft – aber nicht viel größer, damit man genau ablesen kann.' },
+  { teil: 'X', tag: 'bew', typ: 'einzel', frage: 'Ein Bus fährt zuerst gleichförmig und steht dann an einer Haltestelle. <b>Welches s-t-Diagramm passt?</b>',
+    a: [ { t: '<span class="bildopt">' + DIAG({ tmax: 60, smax: 400, tstep: 20, sstep: 100, ohneZahlen: true, linien: [ { p: [ [0, 0], [35, 300], [60, 300] ] } ], klein: true }) + '</span>', ok: true },
+         { t: '<span class="bildopt">' + DIAG({ tmax: 60, smax: 400, tstep: 20, sstep: 100, ohneZahlen: true, linien: [ { p: [ [0, 0], [35, 300], [60, 0] ] } ], klein: true }) + '</span>', fb: 'Hier fährt der Bus am Ende wieder zurück zum Start – die Strecke wird kleiner.' },
+         { t: '<span class="bildopt">' + DIAG({ tmax: 60, smax: 400, tstep: 20, sstep: 100, ohneZahlen: true, linien: [ { p: [ [0, 0], [35, 0], [60, 300] ] } ], klein: true }) + '</span>', fb: 'Hier steht der Bus zuerst und fährt dann los – umgekehrt.' } ],
+    warum: 'Im s-t-Diagramm bedeutet eine <b>waagrechte Linie</b>: Die Strecke ändert sich nicht – der Körper steht.' },
+  { teil: 'X', tag: 'traeg', typ: 'ordnen', frage: 'Ein Pick-up fährt an der Ampel ruckartig los. Eine lose Kiste auf der Ladefläche rutscht nach hinten. <b>Bringe die Erklärung in die richtige Reihenfolge.</b>',
+    items: [ 'Pick-up und Kiste stehen still.', 'Der Motor treibt den Pick-up an – eine Kraft setzt ihn nach vorne in Bewegung.',
+             'Auf die Kiste wirkt diese Kraft (fast) nicht – sie ist nicht festgemacht.', 'Wegen ihrer Trägheit bleibt die Kiste zunächst in Ruhe.', 'Der Pick-up fährt unter ihr weg – die Kiste rutscht auf der Ladefläche nach hinten.' ] },
+  { teil: 'X', tag: 'ww', typ: 'einzel', frage: 'Paula (30 kg) und ihr Vater (90 kg) stehen auf Inlinern und stoßen sich mit den Händen voneinander ab. <b>Was stimmt?</b>',
+    a: [ { t: 'Beide werden mit gleich großer Kraft gestoßen – Paula rollt schneller weg.', ok: true },
+         { t: 'Der Vater stößt stärker, weil er schwerer ist – deshalb rollt Paula weiter.', fb: 'Kraft und Gegenkraft sind immer gleich groß. Paula rollt weiter, weil sie die <b>kleinere Masse</b> hat.' },
+         { t: 'Nur Paula rollt weg, der Vater bleibt stehen.', fb: 'Auch auf den Vater wirkt eine Kraft – er rollt (langsamer) in die andere Richtung.' } ],
+    warum: 'Gleich große Kräfte – aber Paula hat die kleinere Masse und damit die kleinere Trägheit. Sie wird stärker in Bewegung gesetzt.' },
+  { typ: 'ende2' }
+];
+
+/* =====================================================================
+   TECHNIK
+   ===================================================================== */
+var SPEICHER = KK + '-quiz-sa1-v1';
+var STAND = {};   /* Kartenindex → true/false; wird beim Wiederholen einer Frage gelöscht (Übungsstand) */
+var ERST = {};    /* Kartenindex → true/false beim allerersten Versuch – zählt für die Bestenliste, bleibt fest */
+var ZEIT = {};    /* s = Start, e = Ende des Hauptteils (ms) */
+var I = 0;
+try { var g = JSON.parse(localStorage.getItem(SPEICHER) || 'null'); if (g) { STAND = g.stand || {}; ERST = g.erst || {}; ZEIT = g.zeit || {}; I = Math.min(g.i || 0, KARTEN.length - 1); } } catch (e) {}
+function speichern() { try { localStorage.setItem(SPEICHER, JSON.stringify({ i: I, stand: STAND, erst: ERST, zeit: ZEIT })); } catch (e) {} }
+function neuStart() { STAND = {}; ERST = {}; ZEIT = {}; geh(1); }
+
+/* Hauptteil (Teil A–C) und Bonus (Teil D) werden getrennt gezählt; Erklär-Karten (ohne tag) zählen nicht */
+var FRAGEN = [], BONUS = [];
+KARTEN.forEach(function (k, i) { if (!k.tag) return; if (k.teil === 'X') { k.nr = BONUS.length + 1; k.bonus = true; BONUS.push(i); } else { k.nr = FRAGEN.length + 1; FRAGEN.push(i); } });
+var I_ENDE = KARTEN.map(function (k) { return k.typ; }).indexOf('ende');
+function nrText(k) { return (k.bonus ? 'Bonus ' : 'Frage ') + k.nr; }
+var $karte = document.getElementById('karte'), $vor = document.getElementById('vor'), $zur = document.getElementById('zur');
+
+function mischen(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
+
+function merke(ok) {
+  if (!(I in STAND)) STAND[I] = ok;
+  if (!(I in ERST)) ERST[I] = ok;
+  if (ok) $vor.classList.add('jetzt');
+  speichern(); kopf();
+}
+function knoepfe(box) {
+  var w = el('div', 'qknopf', '<button class="pr" type="button">Überprüfen</button><button class="zeig" type="button">Lösung anzeigen</button><button class="noch" type="button" hidden>Nochmal</button>');
+  var rk = el('div', 'rueck'); box.appendChild(w); box.appendChild(rk);
+  var k = { pr: w.children[0], zeig: w.children[1], noch: w.children[2], rk: rk, warn: false };
+  k.zeig.addEventListener('click', function () {
+    if (!k.warn) { k.warn = true; k.zeig.classList.add('warn'); k.zeig.textContent = 'Erst selbst probieren! (nochmal tippen)'; return; }
+    k.warn = false; k.zeig.classList.remove('warn'); k.zeig.textContent = 'Lösung anzeigen';
+    if (!(I in STAND)) STAND[I] = false; if (!(I in ERST)) ERST[I] = false; speichern(); kopf();
+    if (k.loesung) k.loesung();
+  });
+  return k;
+}
+function rueck(k, art, text, warum) {
+  k.rk.className = 'rueck ' + art;
+  k.rk.innerHTML = text + (warum ? '<div class="warum">' + warum + '</div>' : '');
+}
+var LOB = ['Richtig!', 'Genau!', 'Super, stimmt!', 'Sehr gut!', 'Richtig – weiter so!'];
+function lob() { return '<b>' + LOB[Math.floor(Math.random() * LOB.length)] + '</b>'; }
+function fertig(k) { k.pr.disabled = true; k.zeig.disabled = true; k.noch.hidden = false; }
+
+/* ---------- Auswahl (einzel/mehr) ---------- */
+function baueMC(box, q) {
+  box.appendChild(el('div', 'aufgabe', q.frage + (q.typ === 'mehr' ? ' <span class="klein">(mehrere Antworten richtig)</span>' : '')));
+  var ul = el('ul', 'mc ' + q.typ); box.appendChild(ul);
+  var k = knoepfe(box), liste = [];
+  function aufbauen() {
+    ul.innerHTML = ''; liste = []; k.rk.className = 'rueck'; k.rk.innerHTML = '';
+    mischen(q.a).forEach(function (a) {
+      var li = el('li'), b = el('button', '', '<span class="kx"></span><span>' + a.t + '</span>'); b.type = 'button';
+      b.onclick = function () { if (q.typ === 'einzel') liste.forEach(function (x) { if (x.b !== b) x.b.classList.remove('an'); }); b.classList.toggle('an'); };
+      li.appendChild(b); ul.appendChild(li); liste.push({ b: b, a: a, li: li });
+    });
+    k.pr.disabled = false; k.zeig.disabled = false; k.noch.hidden = true;
+  }
+  function zeigen(alleAuf) {
+    var alle = true;
+    liste.forEach(function (x) {
+      var an = x.b.classList.contains('an'); x.b.disabled = true;
+      if (an) { x.b.classList.add(x.a.ok ? 'r' : 'f'); x.b.querySelector('.kx').textContent = x.a.ok ? '✓' : '✗';
+        if (!x.a.ok) alle = false;
+        if (x.a.fb && !x.a.ok) x.li.appendChild(el('div', 'fb', x.a.fb)); }
+      else if (x.a.ok) { alle = false; x.b.classList.add(alleAuf ? 'r' : 'fehlt'); if (alleAuf) x.b.querySelector('.kx').textContent = '✓'; }
+    });
+    return alle;
+  }
+  k.pr.onclick = function () {
+    if (!liste.some(function (x) { return x.b.classList.contains('an'); })) { rueck(k, 'fast', 'Wähle zuerst eine Antwort aus.'); return; }
+    var ok = zeigen(false); merke(ok); fertig(k);
+    if (ok) rueck(k, 'gut', lob(), q.warum);
+    else rueck(k, 'falsch', q.typ === 'mehr' ? '<b>Noch nicht ganz.</b> Gestrichelt umrandet: Das hättest du auch ankreuzen müssen.' : '<b>Leider falsch.</b> Lies die Erklärung und probier es dann nochmal.', q.warum);
+  };
+  k.loesung = function () { liste.forEach(function (x) { x.b.classList.toggle('an', !!x.a.ok); }); zeigen(true); fertig(k); rueck(k, 'fast', '<b>So ist es richtig:</b>', q.warum); };
+  k.noch.onclick = aufbauen;
+  aufbauen();
+}
+
+/* ---------- Lückentext mit Wortspeicher ---------- */
+function baueLuecke(box, q) {
+  box.appendChild(el('div', 'aufgabe', q.frage + ' <span class="klein">Tippe auf ein Wort – es kommt in die gelbe Lücke. Tippe auf eine Lücke, um sie zu leeren.</span>'));
+  var lt = el('div', 'lt'), ws = el('div', 'speicher'); box.appendChild(lt); box.appendChild(ws);
+  var k = knoepfe(box), luecken = [], woerter = [], ziel = null;
+  function aufbauen() {
+    lt.innerHTML = ''; ws.innerHTML = '<div class="ws">Wortspeicher</div>'; luecken = []; woerter = []; k.rk.className = 'rueck'; k.rk.innerHTML = '';
+    q.saetze.forEach(function (s) {
+      var p = el('p', q.zeilen ? 'zeil' : ''); var teile = s.split(/\[([^\]]+)\]/);
+      teile.forEach(function (t, i) {
+        if (i % 2 === 0) { p.insertAdjacentHTML('beforeend', t); return; }
+        var b = el('button', 'luecke'); b.type = 'button'; b.dataset.soll = t; b.wort = null;
+        b.onclick = function () { if (b.wort) { b.wort.classList.remove('weg'); b.wort = null; b.innerHTML = ''; } setZiel(b); };
+        p.appendChild(b); luecken.push(b);
+      });
+      lt.appendChild(p);
+    });
+    var alle = luecken.map(function (b) { return b.dataset.soll; }).concat(q.extra || []);
+    mischen(alle).forEach(function (w) {
+      var b = el('button', '', w); b.type = 'button';
+      b.onclick = function () {
+        var z = ziel && !ziel.wort ? ziel : luecken.filter(function (x) { return !x.wort; })[0];
+        if (!z) return; z.wort = b; z.innerHTML = w; b.classList.add('weg');
+        setZiel(luecken.filter(function (x) { return !x.wort; })[0] || null);
+      };
+      ws.appendChild(b); woerter.push(b);
+    });
+    setZiel(luecken[0]); k.pr.disabled = false; k.zeig.disabled = false; k.noch.hidden = true;
+  }
+  function setZiel(b) { ziel = b; luecken.forEach(function (x) { x.classList.toggle('ziel', x === b); }); }
+  function sperren() { luecken.concat(woerter).forEach(function (x) { x.disabled = true; }); setZiel(null); }
+  k.pr.onclick = function () {
+    if (luecken.some(function (b) { return !b.wort; })) { rueck(k, 'fast', 'Füll zuerst alle Lücken aus.'); return; }
+    var ok = true;
+    luecken.forEach(function (b) { var r = b.innerHTML === b.dataset.soll; b.classList.add(r ? 'r' : 'f'); if (!r) ok = false; });
+    sperren(); merke(ok); fertig(k);
+    if (ok) rueck(k, 'gut', lob(), q.warum);
+    else rueck(k, 'falsch', '<b>Noch nicht ganz.</b> Die roten Lücken stimmen nicht. Richtig wäre: ' +
+      luecken.filter(function (b) { return b.classList.contains('f'); }).map(function (b) { return '<b>' + b.dataset.soll + '</b>'; }).join(', ') + '.', q.warum);
+  };
+  k.loesung = function () { luecken.forEach(function (b) { b.innerHTML = b.dataset.soll; b.classList.remove('f'); b.classList.add('r'); }); sperren(); fertig(k); rueck(k, 'fast', '<b>So ist es richtig.</b>', q.warum); };
+  k.noch.onclick = aufbauen;
+  aufbauen();
+}
+
+/* ---------- Fehlertext: falsche Stelle antippen, dann verbessern ---------- */
+function baueFehler(box, q) {
+  box.appendChild(el('div', 'aufgabe', q.frage));
+  var ft = el('div', 'fehlertext'), ers = el('div', 'ersatz'); ers.hidden = true;
+  box.appendChild(ft); box.appendChild(ers);
+  var k = knoepfe(box), fehler = [], erster = true, offen = 0;
+  function aufbauen() {
+    ft.innerHTML = ''; fehler = []; ers.hidden = true; erster = true; k.rk.className = 'rueck'; k.rk.innerHTML = '';
+    q.text.split(/\[\[([^\]]+)\]\]/).forEach(function (t, i) {
+      if (i % 2 === 1) {
+        var o = t.split('|'), s = el('span', 'w', o[0]);
+        var f = { span: s, falsch: o[0], richtig: o[1], alt: o.slice(1), fertig: false }; fehler.push(f);
+        s.onclick = function () { if (!f.fertig) waehle(f); };
+        ft.appendChild(s); return;
+      }
+      t.split(/(\s+)/).forEach(function (w) {
+        if (!w) return;
+        if (/^\s+$/.test(w) || /^[,.;:–]$/.test(w)) { ft.appendChild(document.createTextNode(w)); return; }
+        var s = el('span', 'w', w);
+        s.onclick = function () {
+          erster = false; s.classList.add('falschtipp'); setTimeout(function () { s.classList.remove('falschtipp'); }, 700);
+          rueck(k, 'fast', '„' + w.replace(/[,.]$/, '') + '“ stimmt. Such weiter!');
+        };
+        ft.appendChild(s);
+      });
+    });
+    offen = fehler.length; k.pr.disabled = true; k.pr.hidden = true; k.zeig.disabled = false; k.noch.hidden = true;
+  }
+  function waehle(f) {
+    fehler.forEach(function (x) { x.span.classList.toggle('zu', x === f); });
+    k.rk.className = 'rueck'; k.rk.innerHTML = '';
+    ers.hidden = false; ers.innerHTML = '<div class="ws">Gefunden! Was muss statt „' + f.falsch + '“ dort stehen?</div>';
+    mischen(f.alt).forEach(function (a) {
+      var b = el('button', '', a); b.type = 'button';
+      b.onclick = function () {
+        if (a !== f.richtig) { b.classList.add('f'); erster = false; return; }
+        f.fertig = true; f.span.classList.remove('zu'); f.span.classList.add('gefunden');
+        f.span.insertAdjacentHTML('afterend', '<span class="neu">' + f.richtig + '</span>');
+        ers.hidden = true; offen--;
+        if (offen === 0) { merke(erster); fertig(k); rueck(k, erster ? 'gut' : 'gut', erster ? lob() + ' Fehler gefunden und verbessert.' : '<b>Geschafft!</b> Jetzt stimmt der Satz.', q.warum); }
+        else rueck(k, 'fast', 'Gut! Es steckt noch ein Fehler im Satz.');
+      };
+      ers.appendChild(b);
+    });
+  }
+  k.loesung = function () {
+    fehler.forEach(function (f) { if (!f.fertig) { f.fertig = true; f.span.classList.remove('zu'); f.span.classList.add('gefunden');
+      f.span.insertAdjacentHTML('afterend', '<span class="neu">' + f.richtig + '</span>'); } });
+    ers.hidden = true; offen = 0; fertig(k); rueck(k, 'fast', '<b>So ist es richtig:</b>', q.warum);
+  };
+  k.noch.onclick = aufbauen;
+  aufbauen();
+}
+
+/* ---------- Ordnen ---------- */
+function baueOrdnen(box, q) {
+  box.appendChild(el('div', 'aufgabe', q.frage));
+  var ziel = el('ol', 'ord-ziel'), pool = el('div', 'ord-pool');
+  box.appendChild(ziel); box.appendChild(pool);
+  var k = knoepfe(box), gelegt = [];
+  function aufbauen() {
+    gelegt = []; k.rk.className = 'rueck'; k.rk.innerHTML = '';
+    var m; do { m = mischen(q.items.map(function (t, i) { return i; })); } while (m.every(function (x, i) { return x === i; }));
+    pool.innerHTML = '<div class="ws">Sätze zum Antippen</div>';
+    m.forEach(function (i) {
+      var b = el('button', '', '<span>' + q.items[i] + '</span>'); b.type = 'button'; b.dataset.i = i;
+      b.onclick = function () { b.hidden = true; gelegt.push(i); zeichne(); };
+      pool.appendChild(b);
+    });
+    zeichne(); k.pr.disabled = false; k.zeig.disabled = false; k.noch.hidden = true;
+  }
+  function zeichne(markieren) {
+    ziel.innerHTML = ''; pool.querySelector('.ws').hidden = gelegt.length === q.items.length;
+    gelegt.forEach(function (i, pos) {
+      var li = el('li', markieren ? (i === pos ? 'r' : 'f') : '', '<span class="n">' + (pos + 1) + '</span><span>' + q.items[i] + '</span>');
+      if (!markieren) li.onclick = function () { gelegt.splice(pos, 1); pool.querySelector('[data-i="' + i + '"]').hidden = false; zeichne(); };
+      ziel.appendChild(li);
+    });
+  }
+  var warum = function () { return 'Die richtige Reihenfolge:' + K(q.items, q.w); };
+  k.pr.onclick = function () {
+    if (gelegt.length < q.items.length) { rueck(k, 'fast', 'Lege zuerst alle Sätze in die Reihenfolge.'); return; }
+    var ok = gelegt.every(function (x, i) { return x === i; });
+    zeichne(true); merke(ok); fertig(k);
+    if (ok) rueck(k, 'gut', lob() + ' Erst das, was zuerst passiert, dann die Folge.', warum());
+    else rueck(k, 'falsch', '<b>Noch nicht ganz.</b> Die roten Sätze stehen an der falschen Stelle. Tipp: Starte immer mit dem, was zuerst passiert.', warum());
+  };
+  k.loesung = function () { gelegt = q.items.map(function (t, i) { return i; }); pool.querySelectorAll('button').forEach(function (b) { b.hidden = true; }); zeichne(true); fertig(k); rueck(k, 'fast', '<b>So ist es richtig.</b>', warum()); };
+  k.noch.onclick = aufbauen;
+  aufbauen();
+}
+
+/* ---------- Tabelle / Zuordnen ---------- */
+function baueTabelle(box, q) {
+  box.appendChild(el('div', 'aufgabe', q.frage));
+  var liste = el('div'); box.appendChild(liste);
+  var k = knoepfe(box), zeilen = [];
+  function aufbauen() {
+    liste.innerHTML = ''; zeilen = []; k.rk.className = 'rueck'; k.rk.innerHTML = '';
+    q.zeilen.forEach(function (z) {
+      var d = el('div', 'zeile', '<div class="tx">' + z.t + '</div>'), sp = el('div', 'spalten'); d.appendChild(sp);
+      var wahl = [];
+      q.spalten.forEach(function (s, si) {
+        var g = el('span', 'sp' + (s.viele ? ' voll' : ''), s.titel ? s.titel + ' ' : ''), seg = el('span', 'seg' + (s.viele ? ' viele' : '')); g.appendChild(seg); sp.appendChild(g);
+        wahl[si] = { v: null, knoepfe: [] };
+        s.opt.forEach(function (o, oi) {
+          var b = el('button', '', o); b.type = 'button';
+          b.onclick = function () { wahl[si].v = oi; wahl[si].knoepfe.forEach(function (x, xi) { x.classList.toggle('an', xi === oi); }); };
+          seg.appendChild(b); wahl[si].knoepfe.push(b);
+        });
+      });
+      liste.appendChild(d); zeilen.push({ d: d, z: z, wahl: wahl });
+    });
+    k.pr.disabled = false; k.zeig.disabled = false; k.noch.hidden = true;
+  }
+  function markiere(loesen) {
+    var alle = true;
+    zeilen.forEach(function (r) {
+      var zok = true;
+      r.wahl.forEach(function (w, si) {
+        if (loesen) w.v = r.z.a[si];
+        w.knoepfe.forEach(function (b, oi) { b.disabled = true; b.classList.remove('an');
+          if (oi === w.v) b.classList.add(oi === r.z.a[si] ? 'r' : 'f');
+          else if (oi === r.z.a[si]) b.classList.add('soll'); });
+        if (w.v !== r.z.a[si]) zok = false;
+      });
+      r.d.classList.add(zok ? 'r' : 'f'); if (!zok) alle = false;
+    });
+    return alle;
+  }
+  k.pr.onclick = function () {
+    if (zeilen.some(function (r) { return r.wahl.some(function (w) { return w.v === null; }); })) { rueck(k, 'fast', 'Entscheide zuerst bei jeder Zeile.'); return; }
+    var ok = markiere(false); merke(ok); fertig(k);
+    var n = zeilen.filter(function (r) { return r.d.classList.contains('f'); }).length;
+    if (ok) rueck(k, 'gut', lob(), q.warum);
+    else rueck(k, 'falsch', '<b>' + n + (n === 1 ? ' Zeile stimmt' : ' Zeilen stimmen') + ' noch nicht.</b> Grün umrandet ist die richtige Antwort.', q.warum);
+  };
+  k.loesung = function () { markiere(true); fertig(k); rueck(k, 'fast', '<b>So ist es richtig.</b>', q.warum); };
+  k.noch.onclick = aufbauen;
+  aufbauen();
+}
+
+/* ---------- Erklären: freier Text, dann mit Musterlösung vergleichen (Selbstcheck, ohne Punkte) ---------- */
+function baueErklaeren(box, q) {
+  box.appendChild(el('div', 'kopfzeile', '<span class="nr">Erklären:</span><span class="tag ohne">ohne Punkte · übt die Schulaufgabe</span>'));
+  box.appendChild(el('div', 'aufgabe', q.frage + ' <span class="klein">Schreib deine Antwort in ganzen Sätzen – wie in der Schulaufgabe. Danach vergleichst du.</span>'));
+  var key = SPEICHER + '-text-' + I, ta = el('textarea', 'antwort'); ta.placeholder = 'Deine Antwort …'; ta.setAttribute('aria-label', 'Deine Antwort');
+  try { ta.value = localStorage.getItem(key) || ''; } catch (e) {}
+  ta.addEventListener('input', function () { try { localStorage.setItem(key, ta.value); } catch (e) {} });
+  box.appendChild(ta);
+  var w = el('div', 'qknopf', '<button class="pr" type="button">Mit der Musterlösung vergleichen</button>'); box.appendChild(w);
+  var aus = el('div'); box.appendChild(aus);
+  w.firstChild.onclick = function () {
+    if (ta.value.trim().length < 15 && !w.warn) { w.warn = true; aus.innerHTML = '<div class="rueck fast">Schreib zuerst selbst ein paar Sätze. (Nochmal tippen, um trotzdem zu vergleichen.)</div>'; return; }
+    w.firstChild.disabled = true;
+    aus.innerHTML = '<div class="muster"><h3>So könnte deine Antwort lauten</h3>' + q.muster + '</div><p><b>Selbstcheck:</b> Was steht schon in deiner Antwort? Tippe an.</p>';
+    var ul = el('ul', 'check'), n = 0; aus.appendChild(ul);
+    var fb = el('div', 'rueck fast', 'Fehlt noch etwas? Ergänze es in deinem Text – genau diese Punkte bringen in der Schulaufgabe Punkte.');
+    q.punkte.forEach(function (p) {
+      var li = el('li'), b = el('button', '', '<span class="kx"></span><span>' + p + '</span>'); b.type = 'button';
+      b.onclick = function () { b.classList.toggle('an'); b.querySelector('.kx').textContent = b.classList.contains('an') ? '✓' : '';
+        n = ul.querySelectorAll('button.an').length;
+        if (n === q.punkte.length) { fb.className = 'rueck gut'; fb.innerHTML = lob() + ' Alles Wichtige steht drin.'; }
+        else { fb.className = 'rueck fast'; fb.textContent = 'Fehlt noch etwas? Ergänze es in deinem Text – genau diese Punkte bringen in der Schulaufgabe Punkte.'; } };
+      li.appendChild(b); ul.appendChild(li);
+    });
+    aus.appendChild(fb); $vor.classList.add('jetzt');
+  };
+}
+
+
+/* ---------- Rechnen: Ergebnis eintippen, Einheit wählen; danach Rechenweg im Heft-Look ---------- */
+function zahl(s) { s = String(s).trim().replace(/\s*[a-zA-Z\/]+$/, '').replace(/\s/g, '').replace(/·10\^?²/, 'e2').replace(',', '.'); return s === '' || isNaN(+s) ? null : +s; }
+function norm(s) { return String(s).trim().replace(/\s*[a-zA-Z\/]+$/, '').replace(/\s/g, '').replace('.', ','); }
+function baueRechnen(box, q) {
+  box.appendChild(el('div', 'aufgabe', q.frage + ' <span class="klein">Rechne im Heft mit geg./ges., Formel und Einsetzen. Gib hier dein Ergebnis ein.</span>'));
+  var felder = [];
+  q.felder.forEach(function (f) {
+    var d = el('div', 'eingabe'); d.appendChild(el('span', 'vor', f.vor));
+    var inp = el('input'); inp.type = 'text'; inp.inputMode = 'decimal'; inp.autocomplete = 'off'; inp.setAttribute('aria-label', 'Ergebnis'); d.appendChild(inp);
+    var fe = { f: f, inp: inp, e: null, knoepfe: [] };
+    if (typeof f.einh === 'string') d.appendChild(el('span', 'fest', f.einh));
+    else { var seg = el('span', 'seg'); f.einh.forEach(function (u, ui) { var b = el('button', '', u); b.type = 'button';
+        b.onclick = function () { if (fe.zu) return; fe.e = ui; fe.knoepfe.forEach(function (x, xi) { x.classList.toggle('an', xi === ui); }); }; seg.appendChild(b); fe.knoepfe.push(b); });
+      d.appendChild(seg); }
+    inp.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') k.pr.click(); });
+    box.appendChild(d); felder.push(fe);
+  });
+  var k = knoepfe(box), tb = el('div', 'tippbox'), weg = el('div');
+  if (q.tipp) { var t = el('button', 'tipp', 'Tipp'); t.type = 'button'; k.pr.after(t); t.onclick = function () { tb.innerHTML = '💡 ' + q.tipp; }; k.rk.before(tb); }
+  box.appendChild(weg);
+  function aufbauen() {
+    felder.forEach(function (fe) { fe.inp.value = ''; fe.inp.disabled = false; fe.inp.className = ''; fe.e = null; fe.zu = false; fe.knoepfe.forEach(function (b) { b.className = ''; b.disabled = false; }); });
+    k.rk.className = 'rueck'; k.rk.innerHTML = ''; tb.innerHTML = ''; weg.innerHTML = ''; k.pr.disabled = false; k.zeig.disabled = false; k.noch.hidden = true;
+  }
+  function pruefeFeld(fe) {
+    var f = fe.f, x = zahl(fe.inp.value);
+    if (x === null) return { art: 'leer', t: 'Gib zuerst eine Zahl ein.' };
+    if (fe.knoepfe.length && fe.e === null) return { art: 'leer', t: 'Wähle noch die Einheit aus.' };
+    var einhOk = !fe.knoepfe.length || fe.e === f.e;
+    var nah = function (w) { return Math.abs(x - w) <= Math.abs(w) * 0.03 + 1e-9; };
+    if (f.soll.map(norm).indexOf(norm(fe.inp.value)) >= 0 || f.soll.some(function (s) { return zahl(s) === x && /e2|·10/.test(s); })) {
+      return einhOk ? { art: 'ok' } : { art: 'einh', t: 'Die Zahl stimmt, aber die <b>Einheit</b> nicht. Überleg, was für eine Größe du ausrechnest.' };
+    }
+    for (var i = 0; i < (f.fehler || []).length; i++) if (nah(f.fehler[i].w)) return { art: 'falsch', t: f.fehler[i].t };
+    if (nah(f.wert)) return { art: 'ziffern', t: '<b>Fast!</b> Die Rechnung stimmt, aber runde auf sinnvolle Ziffern. ' + (f.ziffern || '') };
+    return { art: 'falsch', t: '<b>Das stimmt noch nicht.</b> Prüfe Formel, Einsetzen und Einheiten. Tipp: Nutze den Tipp-Knopf.' };
+  }
+  function abschluss(ok, text) {
+    felder.forEach(function (fe) { fe.zu = true; fe.inp.disabled = true; fe.knoepfe.forEach(function (b) { b.disabled = true; }); });
+    fertig(k); weg.innerHTML = '<p><b>So sieht der Rechenweg in der Schulaufgabe aus:</b></p>' + q.weg;
+    rueck(k, ok ? 'gut' : 'fast', text);
+  }
+  k.pr.onclick = function () {
+    var res = felder.map(pruefeFeld), leer = res.filter(function (r) { return r.art === 'leer'; })[0];
+    if (leer) { rueck(k, 'fast', leer.t); return; }
+    var ok = res.every(function (r) { return r.art === 'ok'; });
+    felder.forEach(function (fe, i) { fe.inp.className = res[i].art === 'ok' ? 'r' : 'f'; });
+    merke(ok);
+    if (ok) { felder.forEach(function (fe) { if (fe.e !== null) fe.knoepfe[fe.e].className = 'r'; }); abschluss(true, lob()); return; }
+    var r = res.filter(function (r) { return r.art !== 'ok'; })[0];
+    rueck(k, r.art === 'falsch' ? 'falsch' : 'fast', r.t + ' <span class="klein">Verbessere dein Ergebnis und prüfe nochmal.</span>');
+  };
+  k.loesung = function () {
+    felder.forEach(function (fe) { fe.inp.value = fe.f.soll[0]; fe.inp.className = 'r'; if (fe.knoepfe.length) { fe.e = fe.f.e; fe.knoepfe.forEach(function (b, bi) { b.className = bi === fe.f.e ? 'r' : ''; }); } });
+    abschluss(false, '<b>So ist es richtig.</b>');
+  };
+  k.noch.onclick = aufbauen;
+  aufbauen();
+}
+
+/* ---------- Fehler-Lückentext (wie in der Schulaufgabe): Fehler antippen und verbessern, Lücken aus dem Wortspeicher füllen ---------- */
+function baueFehlerLuecke(box, q) {
+  box.appendChild(el('div', 'aufgabe', q.frage + ' <span class="klein">Tippe auf eine falsche Stelle und wähle die Verbesserung. Tippe auf eine Lücke und dann auf ein Wort aus dem Wortspeicher. Erst am Ende wird geprüft – wie in der Schulaufgabe.</span>'));
+  var ft = el('div', 'fehlertext'), ers = el('div', 'ersatz'), ws = el('div', 'speicher'); ers.hidden = true;
+  box.appendChild(ft); box.appendChild(ers); box.appendChild(ws);
+  var k = knoepfe(box), fehler = [], luecken = [], woerter = [], ziel = null, patzer = 0, zu = false;
+  function aufbauen() {
+    ft.innerHTML = ''; ws.innerHTML = '<div class="ws">Wortspeicher für die Lücken</div>'; fehler = []; luecken = []; woerter = []; patzer = 0; zu = false;
+    ers.hidden = true; k.rk.className = 'rueck'; k.rk.innerHTML = '';
+    q.text.split(/(\[\[[^\]]+\]\]|\{[^}]+\})/).forEach(function (t) {
+      if (!t) return;
+      if (t.slice(0, 2) === '[[') {
+        var o = t.slice(2, -2).split('|'), s = el('span', 'w', o[0]), f = { span: s, falsch: o[0], richtig: o[1], alt: o.slice(1), wahl: null, neu: null };
+        fehler.push(f); s.onclick = function () { if (!zu) waehle(f); }; ft.appendChild(s); return;
+      }
+      if (t.charAt(0) === '{') {
+        var b = el('button', 'luecke'); b.type = 'button'; b.dataset.soll = t.slice(1, -1); b.wort = null;
+        b.onclick = function () { if (zu) return; if (b.wort) { b.wort.classList.remove('weg'); b.wort = null; b.innerHTML = ''; } setZiel(b); };
+        ft.appendChild(b); luecken.push(b); return;
+      }
+      t.split(/(\s+)/).forEach(function (w) {
+        if (!w) return;
+        if (/^\s+$/.test(w) || /^[,.;:–]$/.test(w)) { ft.appendChild(document.createTextNode(w)); return; }
+        var s = el('span', 'w', w);
+        s.onclick = function () { if (zu) return; patzer++; s.classList.add('falschtipp'); setTimeout(function () { s.classList.remove('falschtipp'); }, 700);
+          ers.hidden = true; rueck(k, 'fast', '„' + w.replace(/[,.:]$/, '') + '“ ist richtig. Such weiter! <span class="klein">(In der Schulaufgabe würde eine falsche Markierung Punkte kosten.)</span>'); };
+        ft.appendChild(s);
+      });
+    });
+    mischen(luecken.map(function (b) { return b.dataset.soll; }).concat(q.extra || [])).forEach(function (w) {
+      var b = el('button', '', w); b.type = 'button';
+      b.onclick = function () { if (zu) return; var z = ziel && !ziel.wort ? ziel : luecken.filter(function (x) { return !x.wort; })[0];
+        if (!z) return; z.wort = b; z.innerHTML = w; b.classList.add('weg'); setZiel(luecken.filter(function (x) { return !x.wort; })[0] || null); };
+      ws.appendChild(b); woerter.push(b);
+    });
+    setZiel(luecken[0]); k.pr.disabled = false; k.zeig.disabled = false; k.noch.hidden = true;
+  }
+  function setZiel(b) { ziel = b; luecken.forEach(function (x) { x.classList.toggle('ziel', x === b); }); }
+  function setzeNeu(f, text, cls) {
+    if (f.neu) f.neu.remove();
+    f.span.classList.add('korr'); f.neu = el('span', 'neu ' + (cls === undefined ? 'blau' : cls), text); f.span.after(f.neu);
+  }
+  function waehle(f) {
+    fehler.forEach(function (x) { x.span.classList.toggle('zu', x === f); });
+    k.rk.className = 'rueck'; k.rk.innerHTML = '';
+    ers.hidden = false; ers.innerHTML = '<div class="ws">Was muss statt „' + f.falsch + '“ dort stehen?</div>';
+    mischen(f.alt).concat(['(war doch richtig)']).forEach(function (a) {
+      var b = el('button', '', a); b.type = 'button';
+      b.onclick = function () {
+        f.span.classList.remove('zu'); ers.hidden = true;
+        if (a === '(war doch richtig)') { f.wahl = null; f.span.classList.remove('korr'); if (f.neu) { f.neu.remove(); f.neu = null; } return; }
+        f.wahl = a; setzeNeu(f, a);
+      };
+      ers.appendChild(b);
+    });
+  }
+  k.pr.onclick = function () {
+    if (luecken.some(function (b) { return !b.wort; })) { rueck(k, 'fast', 'Füll zuerst beide Lücken aus.'); return; }
+    zu = true; ers.hidden = true; setZiel(null); woerter.forEach(function (b) { b.disabled = true; });
+    var fRichtig = 0, lRichtig = 0, hinweise = [];
+    fehler.forEach(function (f) {
+      if (f.wahl === f.richtig) { fRichtig++; f.neu.className = 'neu'; }
+      else if (f.wahl) { f.neu.className = 'neu f'; f.neu.after(el('span', 'neu', ' ' + f.richtig)); hinweise.push('„' + f.falsch + '“ → <b>' + f.richtig + '</b>'); }
+      else { f.span.classList.add('verpasst'); setzeNeu(f, f.richtig, ''); hinweise.push('nicht gefunden: „' + f.falsch + '“ → <b>' + f.richtig + '</b>'); }
+    });
+    luecken.forEach(function (b) { var r = b.innerHTML === b.dataset.soll; b.classList.add(r ? 'r' : 'f'); b.disabled = true; if (r) lRichtig++; else { b.innerHTML += ' → ' + b.dataset.soll; hinweise.push('Lücke: <b>' + b.dataset.soll + '</b>'); } });
+    var ok = fRichtig === fehler.length && lRichtig === luecken.length && patzer === 0;
+    merke(ok); fertig(k);
+    var bilanz = 'Fehler verbessert: <b>' + fRichtig + ' von ' + fehler.length + '</b> · Lücken richtig: <b>' + lRichtig + ' von ' + luecken.length + '</b>.';
+    if (ok) rueck(k, 'gut', lob() + ' ' + bilanz, q.warum);
+    else rueck(k, 'falsch', bilanz + (hinweise.length ? '<br>' + hinweise.join(' · ') : '') + (patzer && fRichtig === fehler.length && lRichtig === luecken.length ? '<br>Alles richtig – aber du hast unterwegs auf richtige Wörter getippt. In der Schulaufgabe kostet eine falsche Markierung Punkte.' : ''), q.warum);
+  };
+  k.loesung = function () {
+    zu = true; ers.hidden = true; setZiel(null); woerter.forEach(function (b) { b.disabled = true; });
+    fehler.forEach(function (f) { f.span.classList.remove('zu'); setzeNeu(f, f.richtig, ''); });
+    luecken.forEach(function (b) { b.innerHTML = b.dataset.soll; b.classList.remove('f'); b.classList.add('r'); b.disabled = true; });
+    fertig(k); rueck(k, 'fast', '<b>So ist es richtig:</b>', q.warum);
+  };
+  k.noch.onclick = aufbauen;
+  aufbauen();
+}
+
+/* =====================================================================
+   KARTE ANZEIGEN
+   ===================================================================== */
+function kopf() {
+  var k = KARTEN[I], teil = k.teil || '';
+  var t = document.getElementById('teile'); t.innerHTML = '';
+  Object.keys(TEILE).forEach(function (key) {
+    var b = el('button', key === teil ? 'an' : '', TEILE[key]); b.type = 'button';
+    b.onclick = function () { for (var i = 0; i < KARTEN.length; i++) if (KARTEN[i].teil === key) { geh(i); break; } };
+    t.appendChild(b);
+  });
+  var imBonus = I > I_ENDE, L = imBonus ? BONUS : FRAGEN;
+  var beantwortet = L.filter(function (i) { return i in STAND; }).length, richtig = L.filter(function (i) { return STAND[i] === true; }).length;
+  var anteil = imBonus ? (I - I_ENDE) / (KARTEN.length - 1 - I_ENDE) : I / I_ENDE;
+  document.getElementById('balken').style.width = (anteil * 100).toFixed(1) + '%';
+  document.getElementById('zaehler').textContent = (k.nr ? nrText(k) + ' von ' + L.length + ' · ' : (imBonus ? 'Bonus · ' : '')) + '✓ ' + richtig + ' / ' + beantwortet;
+}
+function geh(i) { I = Math.max(0, Math.min(KARTEN.length - 1, i));
+  if (I >= 1 && !ZEIT.s) ZEIT.s = Date.now();
+  if (I === I_ENDE && ZEIT.s && !ZEIT.e) ZEIT.e = Date.now();
+  speichern(); zeige(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+function zeige() {
+  var k = KARTEN[I];
+  $karte.innerHTML = ''; $karte.style.animation = 'none'; void $karte.offsetWidth; $karte.style.animation = '';
+  $vor.classList.remove('jetzt');
+  $zur.disabled = I === 0; $vor.hidden = k.typ === 'ende' || k.typ === 'ende2' || k.typ === 'start'; $zur.hidden = k.typ === 'start';
+  if (k.tag) $karte.appendChild(el('div', 'kopfzeile', '<span class="nr">' + nrText(k) + ':</span><span class="tag ' + TAGS[k.tag][0] + '">' + TAGS[k.tag][1] + '</span>'));
+  if (k.typ === 'start') zeigeStart();
+  else if (k.typ === 'ende') zeigeEnde();
+  else if (k.typ === 'ende2') zeigeEnde2();
+  else if (k.typ === 'merke') { $karte.appendChild(el('h2', 'titel', k.titel)); $karte.insertAdjacentHTML('beforeend', k.html); $vor.classList.add('jetzt'); }
+  else if (k.typ === 'einzel' || k.typ === 'mehr') baueMC($karte, k);
+  else if (k.typ === 'luecke') baueLuecke($karte, k);
+  else if (k.typ === 'fehler') baueFehler($karte, k);
+  else if (k.typ === 'ordnen') baueOrdnen($karte, k);
+  else if (k.typ === 'tabelle') baueTabelle($karte, k);
+  else if (k.typ === 'erklaeren') baueErklaeren($karte, k);
+  else if (k.typ === 'rechnen') baueRechnen($karte, k);
+  else if (k.typ === 'fehlerluecke') baueFehlerLuecke($karte, k);
+  kopf();
+}
+function zeigeStart() {
+  var schon = Object.keys(STAND).length, html =
+    '<h2 class="titel">Fit für die 1. Schulaufgabe</h2>' +
+    '<p>Hier übst du <b>alle Themen</b> von 1.1 bis 2.9 – mit denselben Aufgabentypen wie in der Schulaufgabe, aber in anderen Situationen.</p>' +
+    '<ul class="fahrplan">' +
+    '<li><span class="tag t-grund">Grundlagen</span><span>Erkenntnisprozess, Größen mit Symbol und Einheit</span></li>' +
+    '<li><span class="tag t-bew">Bewegung</span><span>Mittelwert, Geschwindigkeit, km/h, s-t-Diagramm und Ausgleichsgerade</span></li>' +
+    '<li><span class="tag t-kraft">Kräfte</span><span>Wirkungen, Kraftpfeil, Kraftmesser, Masse und Gewichtskraft</span></li>' +
+    '<li><span class="tag t-ww">Wechselwirkung</span><span>Kraft und Gegenkraft – wer drückt hier wen?</span></li>' +
+    '<li><span class="tag t-traeg">Trägheit</span><span>Erklärketten, Fehler-Lückentext, Stellung nehmen</span></li></ul>' +
+    '<p class="klein">' + FRAGEN.length + ' Fragen in vier Teilen und zwei Erklär-Aufgaben mit Selbstcheck. Bei Rechenaufgaben rechnest du im Heft und tippst das Ergebnis ein – danach siehst du den ganzen Rechenweg. Wer schnell fertig ist, macht mit ' + BONUS.length + ' Bonusfragen weiter. Dein Stand wird auf diesem Gerät gespeichert.</p>';
+  $karte.insertAdjacentHTML('beforeend', html);
+  var offen = FRAGEN.filter(function (i) { return !(i in STAND); })[0];
+  if (schon && offen) {
+    var w = el('button', 'los', 'Weitermachen bei Frage ' + KARTEN[offen].nr); w.type = 'button';
+    w.onclick = function () { geh(offen); }; $karte.appendChild(w);
+  }
+  var b = el('button', schon ? 'los zweit' : 'los', schon ? 'Neu starten' : 'Los geht’s'); b.type = 'button';
+  b.onclick = neuStart;
+  $karte.appendChild(b);
+  I = 0;
+}
+function zeigeEnde() {
+  var r = FRAGEN.filter(function (i) { return ERST[i] === true; }).length, n = FRAGEN.length;
+  var q = r / n, sterne = q >= .9 ? 3 : (q >= .7 ? 2 : (q >= .4 ? 1 : 0));
+  var html = '<h2 class="titel">Hauptteil geschafft!</h2><div class="sterne">' + '★★★'.slice(0, sterne) + '<span style="color:#d5dde3">' + '★★★'.slice(0, 3 - sterne) + '</span></div>' +
+    '<p style="text-align:center"><b>' + r + ' von ' + n + '</b> Fragen beim ersten Versuch richtig.</p><table class="erg">';
+  Object.keys(TAGS).forEach(function (t) {
+    var f = FRAGEN.filter(function (i) { return KARTEN[i].tag === t; });
+    html += '<tr><td><span class="tag ' + TAGS[t][0] + '">' + TAGS[t][1] + '</span></td><td>' + f.filter(function (i) { return ERST[i] === true; }).length + ' / ' + f.length + '</td></tr>';
+  });
+  html += '</table>';
+  var falsch = FRAGEN.filter(function (i) { return STAND[i] !== true; });
+  if (falsch.length) html += '<p>Diese Fragen solltest du dir nochmal anschauen:</p><div class="springe" id="springe"></div>';
+  else html += '<p>Alles beim ersten Versuch richtig – stark! Du bist gut vorbereitet.</p>';
+  html += CHECK;
+  $karte.insertAdjacentHTML('beforeend', html);
+  var sp = document.getElementById('springe');
+  if (sp) falsch.forEach(function (i) { var b = el('button', '', 'Frage ' + KARTEN[i].nr); b.type = 'button'; b.onclick = function () { delete STAND[i]; geh(i); }; sp.appendChild(b); });
+  var bo = el('button', 'los', '★ Bonus für Schnelle (' + BONUS.length + ' Fragen) ›'); bo.type = 'button'; bo.onclick = function () { geh(I_ENDE + 1); };
+  bo.style.marginBottom = '6px'; $karte.querySelector('table.erg').after(bo);
+  bo.before(bestenBox());
+  var n2 = el('button', 'los zweit', 'Alles nochmal von vorn'); n2.type = 'button'; n2.onclick = neuStart;
+  $karte.appendChild(n2);
+}
+function zeigeEnde2() {
+  var r = BONUS.filter(function (i) { return ERST[i] === true; }).length, n = BONUS.length, h = FRAGEN.filter(function (i) { return ERST[i] === true; }).length;
+  var q = r / n, sterne = q >= .9 ? 3 : (q >= .7 ? 2 : (q >= .4 ? 1 : 0));
+  var html = '<h2 class="titel">Bonus geschafft!</h2><div class="sterne">' + '★★★'.slice(0, sterne) + '<span style="color:#d5dde3">' + '★★★'.slice(0, 3 - sterne) + '</span></div>' +
+    '<p style="text-align:center"><b>' + r + ' von ' + n + '</b> Bonusfragen beim ersten Versuch richtig.<br><span class="klein">Hauptteil: ' + h + ' von ' + FRAGEN.length + '</span></p>';
+  var falsch = BONUS.filter(function (i) { return STAND[i] !== true; });
+  if (falsch.length) html += '<p>Diese Bonusfragen kannst du dir nochmal anschauen:</p><div class="springe" id="springe"></div>';
+  else html += '<p>Alles beim ersten Versuch richtig – du bist bereit für die Schulaufgabe!</p>';
+  $karte.insertAdjacentHTML('beforeend', html);
+  var sp = document.getElementById('springe');
+  if (sp) falsch.forEach(function (i) { var b = el('button', '', nrText(KARTEN[i])); b.type = 'button'; b.onclick = function () { delete STAND[i]; geh(i); }; sp.appendChild(b); });
+  $karte.querySelector('p').after(bestenBox());
+  var z = el('button', 'los zweit', '‹ Zur Auswertung des Hauptteils'); z.type = 'button'; z.onclick = function () { geh(I_ENDE); };
+  $karte.appendChild(z);
+}
+/* =====================================================================
+   KLASSEN-BESTENLISTE (Supabase, derselbe Dienst wie bei den Mathe-Spielen)
+   Rangfolge: Punkte (erster Versuch, Hauptteil + Bonus), bei Gleichstand die kürzere Zeit
+   für den Hauptteil. Die Datenbank sortiert nur nach „score“ – deshalb steckt beides darin:
+   score = Punkte · 10000 + (9999 − Sekunden). level = 1 (nur Hauptteil) oder 2 (mit Bonus),
+   ops = Zeit als Text. Name: 2–14 Zeichen, Wortfilter und Mengenbremse prüft die Datenbank.
+   ===================================================================== */
+var NET = { url: 'https://sliitqxickadcoghewli.supabase.co/rest/v1/', key: 'sb_publishable_yWD0GRsIhkx9TGn6SSOCbg_1L0bj2v7', game: KK + '-quiz-sa1', klasse: KL.klasse };
+var NAME_KEY = 'quiz.spitzname', GESENDET_KEY = KK + '-quiz-sa1.gesendet';
+function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function wertung() {
+  var h = FRAGEN.filter(function (i) { return ERST[i] === true; }).length, b = BONUS.filter(function (i) { return ERST[i] === true; }).length;
+  var sek = ZEIT.s && ZEIT.e ? Math.max(1, Math.round((ZEIT.e - ZEIT.s) / 1000)) : 0;
+  var mitBonus = BONUS.some(function (i) { return i in ERST; });
+  return { h: h, b: b, p: h + b, sek: sek, mitBonus: mitBonus, score: (h + b) * 10000 + (9999 - Math.min(sek, 9998)) };
+}
+function zeitText(sek) { if (!sek) return '–'; var m = Math.floor(sek / 60), x = sek % 60; return m + ':' + (x < 10 ? '0' : '') + x + ' min'; }
+function netFetch(path, body, extra) {
+  var ctl = window.AbortController ? new AbortController() : null, to = setTimeout(function () { if (ctl) ctl.abort(); }, 7000);
+  var h = { apikey: NET.key, 'Content-Type': 'application/json' }; if (extra) for (var k in extra) h[k] = extra[k];
+  return fetch(NET.url + path, { method: 'POST', headers: h, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined })
+    .then(function (r) { clearTimeout(to); return r; }, function (e) { clearTimeout(to); throw e; });
+}
+function nameOk(n) { return typeof n === 'string' && n.length >= 2 && n.length <= 14 && /^[A-Za-z0-9ÄÖÜäöüß .\-_]+$/.test(n); }
+function bestenBox() {
+  var w = wertung(), box = el('div', 'besten');
+  box.innerHTML = '<h3>🏆 Bestenliste Klasse ' + NET.klasse + '</h3>' +
+    '<p class="deine">Deine Wertung: <b>' + w.p + (w.p === 1 ? ' Punkt' : ' Punkte') + '</b> <span class="klein">(Hauptteil ' + w.h + (w.mitBonus ? ' + Bonus ' + w.b : '') + ')</span> · Zeit für den Hauptteil: <b>' + zeitText(w.sek) + '</b></p>' +
+    '<div class="eintragen"><input type="text" maxlength="14" autocomplete="off" placeholder="Dein Spitzname" aria-label="Spitzname"><button type="button">Eintragen</button></div>' +
+    '<p class="klein hinweis">Nur Spitzname, kein echter Name! Gespeichert werden Spitzname, Punkte und Zeit. <a href="../datenschutz.html#bestenliste">Datenschutz</a></p>' +
+    '<div class="netstatus" role="status"></div><ol class="rangliste"></ol>' +
+    '<p class="klein">Es zählt, was beim ersten Versuch richtig war. Bei gleicher Punktzahl gewinnt die schnellere Zeit.' + (w.mitBonus ? '' : ' Mit den Bonusfragen holst du Extrapunkte – danach kannst du dich nochmal eintragen.') + '</p>';
+  var inp = box.querySelector('input'), knopf = box.querySelector('.eintragen button'), st = box.querySelector('.netstatus'), ol = box.querySelector('.rangliste');
+  inp.value = lsGet(NAME_KEY);
+  function status(art, t) { st.className = 'netstatus ' + art; st.textContent = t; }
+  if (!w.sek || w.p < 1) { knopf.disabled = true; inp.disabled = true; status('warn', w.sek ? 'Mit 0 Punkten gibt es noch keinen Eintrag.' : 'Starte das Quiz von vorne (Startseite), damit deine Zeit gemessen wird.'); }
+  else if (lsGet(GESENDET_KEY) === String(w.score)) { knopf.textContent = 'Eingetragen ✓'; knopf.disabled = true; }
+  inp.addEventListener('input', function () { if (lsGet(GESENDET_KEY) !== String(w.score) || inp.value !== lsGet(NAME_KEY)) { knopf.disabled = !w.sek || w.p < 1; knopf.textContent = 'Eintragen'; } });
+  knopf.onclick = function () {
+    var n = inp.value.trim().replace(/\s+/g, ' ');
+    if (!nameOk(n)) { status('warn', 'Der Spitzname braucht 2 bis 14 Zeichen: Buchstaben, Ziffern, Leerzeichen, Punkt oder Strich.'); return; }
+    knopf.disabled = true; status('', 'Wird eingetragen …');
+    netFetch('scores', { game: NET.game, name: n, score: w.score, level: w.mitBonus ? 2 : 1, ops: zeitText(w.sek) }, { Prefer: 'return=minimal' })
+      .then(function (r) { if (r.ok) return 'ok'; return r.text().then(function (t) { return /nicht erlaubt/.test(t) ? 'name' : (/Zu viele/.test(t) ? 'viele' : (/game_check/.test(t) ? 'neu' : 'fehler')); }); }, function () { return 'offline'; })
+      .then(function (res) {
+        if (res === 'ok') { lsSet(NAME_KEY, n); lsSet(GESENDET_KEY, String(w.score)); knopf.textContent = 'Eingetragen ✓'; status('ok', 'Du stehst jetzt in der Bestenliste.'); laden(n); return; }
+        knopf.disabled = false;
+        if (res === 'name') status('warn', 'Dieser Spitzname ist nicht erlaubt. Nimm bitte einen anderen.');
+        else if (res === 'viele') status('warn', 'Gerade tragen sich sehr viele ein – probier es in einer Minute nochmal.');
+        else if (res === 'neu') status('warn', 'Die Bestenliste für dieses Quiz wird gerade noch eingerichtet – probier es in ein paar Tagen nochmal.');
+        else status('warn', 'Keine Verbindung zur Bestenliste. Probier es später nochmal.');
+      });
+  };
+  function laden(eigen) {
+    eigen = (eigen || lsGet(NAME_KEY)).toLowerCase();
+    ol.innerHTML = '<li class="leer">Lädt …</li>';
+    netFetch('rpc/top_scores', { p_game: NET.game, p_since: null, p_limit: 20 })
+      .then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); })
+      .then(function (rows) {
+        if (!rows.length) { ol.innerHTML = '<li class="leer">Noch kein Eintrag – hol dir den ersten Platz!</li>'; return; }
+        ol.innerHTML = '';
+        rows.forEach(function (z, i) {
+          var mein = eigen && z.name.toLowerCase() === eigen;
+          if (i >= 10 && !mein) return;
+          var pkt = Math.floor(z.score / 10000), sek = 9999 - z.score % 10000;
+          var li = el('li', (mein ? 'mein' : '') + (i < 3 ? ' p' + (i + 1) : ''));
+          li.innerHTML = '<span class="rg">' + (i + 1) + '.</span><span class="nm"></span><span class="pk">' + pkt + ' P.</span><span class="zt">' + zeitText(sek) + '</span>';
+          li.querySelector('.nm').textContent = z.name;
+          if (i >= 10) ol.appendChild(el('li', 'luecke-r', '…'));
+          ol.appendChild(li);
+        });
+      }, function () { ol.innerHTML = '<li class="leer">Die Bestenliste ist gerade nicht erreichbar.</li>'; });
+  }
+  laden();
+  return box;
+}
+/* Kopf je Klasse */
+
+
+$vor.onclick = function () { geh(I + 1); };
+$zur.onclick = function () { geh(I - 1); };
+zeige();
+</script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7;color:#fff"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>
