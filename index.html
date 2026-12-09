@@ -1,67 +1,43 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-klasse="" data-seite="start">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#FFF9F0" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#12151C" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F4F4F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1013" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="assets/app.webmanifest">
 <link rel="apple-touch-icon" href="assets/bilder/app-180.png">
 <title>Übungsseiten</title>
-<link href="assets/schriften/schriften.css" rel="stylesheet">
-<link rel="stylesheet" href="assets/portal.css">
+<link rel="stylesheet" href="assets/app.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237A2E8E'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23fff' stroke-width='5'/%3E%3Cpath d='M32 32 L45 19' stroke='%23FFD23F' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
 </head>
 <body>
 <div class="seite">
-<header class="kopf">
-  <div class="ober">Mathe und Physik</div>
-  <h1>Übungsseiten</h1>
-  <p>Wähle deine Klasse.</p>
+<header class="wahl">
+  <h1>In welche Klasse gehst du?</h1>
+  <p>Übungsseiten für Mathe und Physik. Deine Klasse merkt sich die Seite – beim nächsten Mal bist du mit einem Tipp dort.</p>
 </header>
-<div class="abschnitt fach mathe"><h2>Mathe</h2></div>
-<nav class="kacheln">
-  <a class="kachel f-m1" href="m5/">
-    <span class="bild">5a</span>
-    <span><b>Mathe 5a</b><small>Kopfrechen-Challenge</small></span>
-    <svg class="pf" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4l6 6-6 6"/></svg>
-  </a>
-  <a class="kachel f-m2" href="m6/">
-    <span class="bild">6c</span>
-    <span><b>Mathe 6c</b><small>Bruch-Challenge</small></span>
-    <svg class="pf" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4l6 6-6 6"/></svg>
-  </a>
-  <a class="kachel f-m3" href="m10/">
-    <span class="bild">10c</span>
-    <span><b>Mathe 10c</b><small>Walk-in-Quiz, Spiele und Material zu den Stunden</small></span>
-    <svg class="pf" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4l6 6-6 6"/></svg>
-  </a>
-</nav>
-<div class="abschnitt fach physik"><h2>Physik</h2></div>
-<nav class="kacheln">
-  <a class="kachel f-p1" href="p7/">
-    <span class="bild">7a</span>
-    <span><b>Physik 7a</b><small>Material, Physik-Reels und Formel-Umsteller</small></span>
-    <svg class="pf" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4l6 6-6 6"/></svg>
-  </a>
-  <a class="kachel f-p2" href="p8/">
-    <span class="bild">8b</span>
-    <span><b>Physik 8b</b><small>Material, Physik-Reels und Formel-Umsteller</small></span>
-    <svg class="pf" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4l6 6-6 6"/></svg>
-  </a>
-  <a class="kachel f-p3" href="p9/">
-    <span class="bild">9b</span>
-    <span><b>Physik 9b</b><small>Material, Physik-Reels und Formel-Umsteller</small></span>
-    <svg class="pf" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4l6 6-6 6"/></svg>
-  </a>
-  <a class="kachel f-p4" href="p10/">
-    <span class="bild">10c</span>
-    <span><b>Physik 10c</b><small>Material, Physik-Reels und Formel-Umsteller</small></span>
-    <svg class="pf" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 4l6 6-6 6"/></svg>
-  </a>
-</nav>
-<p class="fuss">Diese Seite zählt Aufrufe anonym – ohne Cookies und ohne Namen.</p>
+<section class="gruppe">
+  <h2>Mathe</h2>
+  <nav class="knoepfe" aria-label="Mathe-Klassen">
+    <a class="kw k-m5" href="m5/" data-k="m5"><b>5a</b><small>Mathe 5a</small></a>
+    <a class="kw k-m6" href="m6/" data-k="m6"><b>6c</b><small>Mathe 6c</small></a>
+    <a class="kw k-m10" href="m10/" data-k="m10"><b>10c</b><small>Mathe 10c</small></a>
+  </nav>
+</section>
+<section class="gruppe">
+  <h2>Physik</h2>
+  <nav class="knoepfe" aria-label="Physik-Klassen">
+    <a class="kw k-p7" href="p7/" data-k="p7"><b>7a</b><small>Physik 7a</small></a>
+    <a class="kw k-p8" href="p8/" data-k="p8"><b>8b</b><small>Physik 8b</small></a>
+    <a class="kw k-p9" href="p9/" data-k="p9"><b>9b</b><small>Physik 9b</small></a>
+    <a class="kw k-p10" href="p10/" data-k="p10"><b>10c</b><small>Physik 10c</small></a>
+  </nav>
+</section>
+<p class="fuss">Deine Klasse bleibt nur auf deinem Gerät gespeichert. Die Seite zählt Aufrufe anonym – ohne Cookies und ohne Namen.</p>
 </div>
+<script src="assets/portal.js"></script>
+<script src="assets/app.js"></script>
 <script data-goatcounter="https://goess-met.goatcounter.com/count" async src="assets/count.js"></script>
 <footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7"><a href="impressum.html" style="color:inherit">Impressum</a> · <a href="datenschutz.html" style="color:inherit">Datenschutz</a> · <a href="lehrkraefte/" style="color:inherit">Für Lehrkräfte</a></footer>
 </body>

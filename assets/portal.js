@@ -22,8 +22,48 @@ var TERMINE = [
   { klasse: 'p7',  datum: '2026-12-10', titel: '2. Leistungstest', stunde: '3. Stunde', link: 'wdh-lt2.html', linktext: 'Zum Wiederholungs-Lernpfad', lnw: 'lt2' }
 ];
 
+/* Hilfen für app.js und material.js (Startseite, Klassenseiten, Material) */
+window.LNW = (function () {
+  function heute() { var j = new Date(); return new Date(j.getFullYear(), j.getMonth(), j.getDate()); }
+  function datum(t) { if (!t.datum) return null; var p = String(t.datum).split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]); return isNaN(d) ? null : d; }
+  function info(t, d) {
+    var tage = Math.round((d - heute()) / 86400000);
+    return { t: t, d: d, tage: tage, wann: d.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' }) };
+  }
+  /* nächster Termin mit Datum in den nächsten 60 Tagen */
+  function termin(klasse) {
+    var best = null, h = heute();
+    TERMINE.forEach(function (t) {
+      if (t.klasse !== klasse) return;
+      var d = datum(t); if (!d || d < h) return;
+      var x = info(t, d); if (x.tage > 60) return;
+      if (!best || x.tage < best.tage) best = x;
+    });
+    return best;
+  }
+  /* nächster Leistungsnachweis mit Stoff-Kürzel (auch ohne Datum) */
+  function stoff(klasse) {
+    var k = [], h = heute();
+    TERMINE.forEach(function (t) {
+      if (t.klasse !== klasse || !t.lnw) return;
+      var d = datum(t); if (t.datum && (!d || d < h)) return;
+      k.push(d ? info(t, d) : { t: t, d: null, ohneDatum: true });
+    });
+    k.sort(function (a, b) { return a.d && b.d ? a.d - b.d : a.d ? -1 : b.d ? 1 : 0; });
+    return k[0] || null;
+  }
+  function alle() {
+    var r = [];
+    ['m5', 'm6', 'm10', 'p7', 'p8', 'p9', 'p10'].forEach(function (k) { var t = termin(k); if (t) r.push({ k: k, x: t }); });
+    return r.sort(function (a, b) { return a.x.tage - b.x.tage; });
+  }
+  return { termin: termin, stoff: stoff, alle: alle };
+})();
+
+/* Alter Countdown-Kasten: nur noch auf Seiten ohne app.js */
 (function () {
   try {
+    if (document.documentElement.hasAttribute('data-klasse')) return;
     var teile = location.pathname.split('/').filter(Boolean);
     if (teile.length && /\.html?$/.test(teile[teile.length - 1])) {
       if (teile[teile.length - 1] !== 'index.html') return;

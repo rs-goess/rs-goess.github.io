@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3B47">
+<title>2.7 Schätzduell: Mischungstemperatur</title>
+<link href="../assets/schriften/schriften.css" rel="stylesheet">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<script src="../assets/katex/katex.min.js"></script>
+<style>
+  /* Physik 9b · 2.7 Schätzduell (06.12.2026) – für den Beamer gedacht, keine Tablets nötig */
+  :root{--petrol:#0B3B47;--petrol2:#0E7490;--hell:#BFE3EA;--tinte:#111827;--rand:#D5DDE3;--gelb:#FFC83D;
+        --kalt:#1565C0;--kalt-hell:#E3EEFB;--heiss:#C62828;--heiss-hell:#FDE8E8;--gruen:#1F7A4D;--mint:#BFEBD3}
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--petrol);color:var(--tinte);font-family:Nunito,system-ui,"Segoe UI",Roboto,Arial,sans-serif;
+       font-size:20px;line-height:1.4;min-height:100vh;padding-bottom:30px}
+  header{max-width:1200px;margin:0 auto;padding:12px 18px 4px;color:#fff;display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px 18px}
+  .zurStart{display:inline-block;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;font-size:15px;font-weight:700;text-decoration:none}
+  header .titel small{display:block;color:var(--hell);font-size:15px;font-weight:700}
+  header h1{font-family:Unbounded,Nunito,sans-serif;font-size:28px;margin:2px 0 4px}
+  .punkte{margin-left:auto;display:flex;gap:10px;align-items:center}
+  .team{background:rgba(255,255,255,.14);border-radius:14px;padding:6px 10px;display:flex;align-items:center;gap:8px;font-weight:800}
+  .team b{font-family:Unbounded,Nunito,sans-serif;font-size:28px;min-width:34px;text-align:center}
+  .team button{border:0;border-radius:10px;width:40px;height:40px;font:inherit;font-size:22px;font-weight:900;cursor:pointer;background:#fff;color:var(--petrol)}
+  .runde{color:var(--hell);font-weight:800}
+  main{max-width:1200px;margin:0 auto;padding:6px 14px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .karte{background:#fff;border-radius:20px;padding:16px 18px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+  .becher{position:relative}
+  .becher.kalt{border-top:10px solid var(--kalt)} .becher.heiss{border-top:10px solid var(--heiss)}
+  .becher h2{margin:0 0 6px;font-size:24px}
+  .kalt h2{color:var(--kalt)} .heiss h2{color:var(--heiss)}
+  .wert{display:flex;align-items:center;gap:12px;margin:10px 0}
+  .wert label{width:140px;font-weight:800}
+  .wert input[type=range]{flex:1;height:34px;accent-color:var(--petrol2)}
+  .wert output{min-width:130px;text-align:right;font-family:Unbounded,Nunito,sans-serif;font-size:26px;font-weight:700}
+  .stoffe{display:flex;flex-wrap:wrap;gap:6px}
+  .stoffe button{border:2px solid var(--rand);background:#fff;border-radius:12px;padding:6px 12px;font:inherit;font-size:18px;font-weight:700;cursor:pointer;min-height:44px}
+  .stoffe button.an{border-color:var(--petrol2);background:#E6F4F7;color:var(--petrol)}
+  .stoffe small{font-weight:600;color:#6b7780}
+  .bild{display:flex;justify-content:center;margin-top:6px}
+  .mitte{grid-column:1 / -1;display:grid;grid-template-columns:1.2fr 1fr;gap:16px;align-items:stretch}
+  .aktionen{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .knopf{border:0;border-radius:16px;padding:12px 22px;font:inherit;font-size:22px;font-weight:900;min-height:60px;cursor:pointer;background:var(--gelb);color:#222;box-shadow:0 3px 0 #D9A21E}
+  .knopf.zwei{background:#fff;color:var(--petrol);box-shadow:0 3px 0 #b8c4cc;border:2px solid var(--rand)}
+  .knopf:disabled{opacity:.45;cursor:default}
+  .schaetz{font-size:22px;font-weight:800;color:var(--petrol)}
+  .loes{display:flex;gap:18px;align-items:center}
+  .loes .ergebnis{font-family:Unbounded,Nunito,sans-serif;font-size:64px;font-weight:700;color:var(--gruen);line-height:1}
+  .loes .grau{color:#c3cbd1}
+  .rechnung{font-size:20px;overflow-x:auto;margin-top:10px}
+  .rechnung .katex{font-size:1.15em}
+  .tipp{margin-top:8px;background:#FFF8DB;border-left:6px solid #F2B705;border-radius:10px;padding:8px 12px;font-size:19px}
+  .regeln{font-size:18px} .regeln ol{margin:6px 0 0;padding-left:24px} .regeln li{margin:3px 0}
+  @media (max-width:820px){ main{grid-template-columns:1fr} .mitte{grid-template-columns:1fr} body{font-size:17px} }
+</style>
+</head>
+<body>
+<header>
+  <a class="zurStart" href="material.html">‹ Material</a>
+  <div class="titel"><small>Physik 9b · 2.7 Das Mischungsgesetz · für den Beamer</small>
+    <h1>Schätzduell: Wie warm wird’s?</h1></div>
+  <div class="punkte">
+    <span class="runde" id="runde">Runde 1</span>
+    <div class="team">Team A <button type="button" data-t="0" data-d="-1">−</button><b id="pa">0</b><button type="button" data-t="0" data-d="1">+</button></div>
+    <div class="team">Team B <button type="button" data-t="1" data-d="-1">−</button><b id="pb">0</b><button type="button" data-t="1" data-d="1">+</button></div>
+  </div>
+</header>
+<main>
+  <section class="karte becher kalt" id="b1"></section>
+  <section class="karte becher heiss" id="b2"></section>
+  <div class="mitte">
+    <section class="karte">
+      <div class="aktionen">
+        <button class="knopf zwei" type="button" id="neu">🎲 Neue Runde</button>
+        <button class="knopf" type="button" id="aufloesen">Auflösen</button>
+        <span class="schaetz" id="frage">Schätzt die Mischungstemperatur – aufs Blockblatt!</span>
+      </div>
+      <div class="loes" style="margin-top:14px">
+        <svg id="thermo" width="84" height="230" viewBox="0 0 84 230" aria-hidden="true"></svg>
+        <div><div class="ergebnis grau" id="erg">? °C</div>
+          <div class="rechnung" id="rechnung"></div></div>
+      </div>
+      <div class="tipp" id="tipp" hidden></div>
+    </section>
+    <section class="karte regeln">
+      <b>So geht’s</b>
+      <ol>
+        <li>Lehrkraft stellt die Becher ein (oder 🎲).</li>
+        <li>Alle schätzen <b>ohne Rechner</b> und schreiben die Zahl auf.</li>
+        <li>Auflösen: Wer höchstens <b>3&nbsp;°C</b> daneben liegt, holt einen Punkt fürs Team.</li>
+      </ol>
+      <p style="margin:8px 0 0;font-size:16px;color:#4b5563">Wärmeverluste werden vernachlässigt.
+        Spezifische Wärmekapazität $c$ in kJ/(kg·°C): Wasser 4,19 · Öl 2,0 · Aluminium 0,90 · Eisen 0,45 · Kupfer 0,38.</p>
+    </section>
+  </div>
+</main>
+<script>
+/* Physik 9b · 2.7 Schätzduell – Mischungstemperatur schätzen, dann auflösen.
+   Nur am Beamer gedacht (keine Tablets). Nichts wird gespeichert oder gesendet. */
+var STOFFE = { 'Wasser': 4.19, 'Öl': 2.0, 'Aluminium': 0.90, 'Eisen': 0.45, 'Kupfer': 0.38 };
+var B = [ { stoff: 'Wasser', m: 300, t: 20 }, { stoff: 'Wasser', m: 100, t: 80 } ];
+var runde = 1, punkte = [0, 0], aufgeloest = false;
+/* Vorbereitete Runden: erst gleicher Stoff, dann Metall/Öl */
+var RUNDEN = [
+  [{ stoff: 'Wasser', m: 200, t: 20 }, { stoff: 'Wasser', m: 200, t: 60 }],
+  [{ stoff: 'Wasser', m: 400, t: 10 }, { stoff: 'Wasser', m: 100, t: 90 }],
+  [{ stoff: 'Wasser', m: 100, t: 15 }, { stoff: 'Wasser', m: 300, t: 75 }],
+  [{ stoff: 'Wasser', m: 500, t: 20 }, { stoff: 'Eisen', m: 500, t: 100 }],
+  [{ stoff: 'Wasser', m: 250, t: 20 }, { stoff: 'Aluminium', m: 500, t: 100 }],
+  [{ stoff: 'Öl', m: 300, t: 20 }, { stoff: 'Wasser', m: 300, t: 80 }],
+  [{ stoff: 'Wasser', m: 100, t: 20 }, { stoff: 'Kupfer', m: 1000, t: 90 }]
+];
+var rIdx = 0;
+
+function tex(x) { try { return katex.renderToString(x, { throwOnError: false, strict: 'ignore' }); } catch (e) { return x; } }
+function fmtZahl(z, n) { return z.toFixed(n).replace('.', ','); }
+function texZahl(z, n) { return z.toFixed(n).replace('.', '{,}'); }
+function fx(s) { return s.replace(/\$([^$]+)\$/g, function (_, x) { return tex(x); }); }
+
+function becherHTML(i) {
+  var b = B[i], kalt = i === 0;
+  return '<h2>' + (kalt ? 'Becher 1 (kälter)' : 'Becher 2 (wärmer)') + '</h2>' +
+    '<div class="stoffe">' + Object.keys(STOFFE).map(function (s) {
+      return '<button type="button" data-b="' + i + '" data-s="' + s + '" class="' + (s === b.stoff ? 'an' : '') + '">' + s + '</button>';
+    }).join('') + '</div>' +
+    '<div class="wert"><label>Masse</label><input type="range" min="50" max="1000" step="50" value="' + b.m + '" data-b="' + i + '" data-k="m"><output>' + b.m + '&nbsp;g</output></div>' +
+    '<div class="wert"><label>Temperatur</label><input type="range" min="0" max="100" step="5" value="' + b.t + '" data-b="' + i + '" data-k="t"><output>' + b.t + '&nbsp;°C</output></div>' +
+    '<div class="bild">' + becherSVG(b, kalt) + '</div>';
+}
+function becherSVG(b, kalt) {
+  var h = 30 + b.m / 1000 * 110, fl = b.stoff === 'Wasser' ? (kalt ? '#9CC7F0' : '#F2A3A3') : b.stoff === 'Öl' ? '#F6D77A' : '#B9C2CB';
+  var metall = b.stoff !== 'Wasser' && b.stoff !== 'Öl';
+  var inhalt = metall
+    ? '<rect x="' + (90 - Math.sqrt(b.m) * 1.6) + '" y="' + (160 - Math.sqrt(b.m) * 3.2) + '" width="' + Math.sqrt(b.m) * 3.2 + '" height="' + Math.sqrt(b.m) * 3.2 + '" rx="4" fill="' + fl + '" stroke="#5f6b75" stroke-width="2"/>'
+    : '<rect x="44" y="' + (162 - h) + '" width="92" height="' + h + '" fill="' + fl + '"/>';
+  return '<svg width="180" height="175" viewBox="0 0 180 175">' + inhalt +
+    '<path d="M40 15 V162 H140 V15" fill="none" stroke="#3b4651" stroke-width="4" stroke-linejoin="round"/>' +
+    '<text x="90" y="174" text-anchor="middle" font-size="15" font-weight="800" fill="#3b4651">' + b.stoff + '</text></svg>';
+}
+function zeichneBecher() {
+  document.getElementById('b1').innerHTML = becherHTML(0);
+  document.getElementById('b2').innerHTML = becherHTML(1);
+  document.querySelectorAll('.stoffe button').forEach(function (k) {
+    k.onclick = function () { B[+k.dataset.b].stoff = k.dataset.s; verdecken(); zeichneBecher(); };
+  });
+  document.querySelectorAll('input[type=range]').forEach(function (r) {
+    r.oninput = function () {
+      var b = B[+r.dataset.b]; b[r.dataset.k] = +r.value;
+      r.nextElementSibling.innerHTML = r.value + (r.dataset.k === 'm' ? '&nbsp;g' : '&nbsp;°C');
+      verdecken();
+      r.closest('.becher').querySelector('.bild').innerHTML = becherSVG(b, r.dataset.b === '0');
+    };
+  });
+}
+function mischtemp() {
+  var c1 = STOFFE[B[0].stoff], c2 = STOFFE[B[1].stoff];
+  var k1 = c1 * B[0].m / 1000, k2 = c2 * B[1].m / 1000;
+  return { tm: (k1 * B[0].t + k2 * B[1].t) / (k1 + k2), k1: k1, k2: k2, c1: c1, c2: c2 };
+}
+function thermo(t) {
+  var y = 190 - (t === null ? 0 : t / 100 * 170);
+  var s = '<rect x="27" y="12" width="16" height="182" rx="8" fill="#fff" stroke="#3b4651" stroke-width="3"/>' +
+    '<circle cx="35" cy="205" r="17" fill="#C62828" stroke="#3b4651" stroke-width="3"/>';
+  if (t !== null) s += '<rect x="31" y="' + y + '" width="8" height="' + (205 - y) + '" fill="#C62828"><animate attributeName="y" from="190" to="' + y + '" dur="1.2s"/><animate attributeName="height" from="15" to="' + (205 - y) + '" dur="1.2s"/></rect>';
+  for (var i = 0; i <= 10; i++) s += '<line x1="45" x2="' + (i % 5 ? 51 : 56) + '" y1="' + (190 - i * 17) + '" y2="' + (190 - i * 17) + '" stroke="#3b4651" stroke-width="2"/>';
+  s += '<text x="58" y="25" font-size="12" font-weight="700" fill="#3b4651">100</text><text x="58" y="194" font-size="12" font-weight="700" fill="#3b4651">0</text>';
+  document.getElementById('thermo').innerHTML = s;
+}
+function verdecken() {
+  aufgeloest = false;
+  var e = document.getElementById('erg'); e.textContent = '? °C'; e.classList.add('grau');
+  document.getElementById('rechnung').innerHTML = '';
+  document.getElementById('tipp').hidden = true;
+  thermo(null);
+}
+function aufloesen() {
+  var r = mischtemp(), C = '\\,{}^{\\circ}\\mathrm{C}', KC = '\\,\\tfrac{\\mathrm{kJ}}{{}^{\\circ}\\mathrm{C}}';
+  var e = document.getElementById('erg');
+  e.textContent = fmtZahl(r.tm, 0) + ' °C'; e.classList.remove('grau');
+  thermo(r.tm);
+  var gleich = B[0].stoff === B[1].stoff;
+  var zeile;
+  if (gleich) {
+    zeile = '\\vartheta_{\\mathrm{m}}=\\dfrac{' + texZahl(B[0].m / 1000, 2) + '\\,\\mathrm{kg}\\cdot ' + B[0].t + C + '+' + texZahl(B[1].m / 1000, 2) + '\\,\\mathrm{kg}\\cdot ' + B[1].t + C + '}{' + texZahl((B[0].m + B[1].m) / 1000, 2) + '\\,\\mathrm{kg}}\\approx ' + texZahl(r.tm, 1) + C;
+  } else {
+    zeile = '\\vartheta_{\\mathrm{m}}=\\dfrac{' + texZahl(r.k1, 2) + KC + '\\cdot ' + B[0].t + C + '+' + texZahl(r.k2, 2) + KC + '\\cdot ' + B[1].t + C + '}{' + texZahl(r.k1, 2) + KC + '+' + texZahl(r.k2, 2) + KC + '}\\approx ' + texZahl(r.tm, 1) + C;
+  }
+  document.getElementById('rechnung').innerHTML = tex(zeile).replace(/\./g, '.');
+  var t = document.getElementById('tipp');
+  var mitte = (B[0].t + B[1].t) / 2;
+  t.innerHTML = Math.abs(r.tm - mitte) < 0.5
+    ? 'Genau die Mitte: Beide Becher brauchen gleich viel Wärme für 1&nbsp;°C.'
+    : 'Näher an <b>Becher ' + (r.k1 > r.k2 ? '1' : '2') + '</b>: Er braucht mehr Wärme für 1&nbsp;°C (' + fx('$c\\cdot m$') + ' ist größer) – seine Temperatur ändert sich weniger.';
+  t.hidden = false;
+  aufgeloest = true;
+}
+document.getElementById('aufloesen').onclick = aufloesen;
+document.getElementById('neu').onclick = function () {
+  var r = RUNDEN[rIdx % RUNDEN.length]; rIdx++;
+  if (rIdx > RUNDEN.length) {   // danach zufällig
+    var s2 = Object.keys(STOFFE)[Math.floor(Math.random() * 5)];
+    r = [{ stoff: 'Wasser', m: 50 * (2 + Math.floor(Math.random() * 15)), t: 5 * Math.floor(Math.random() * 6) },
+         { stoff: s2, m: 50 * (2 + Math.floor(Math.random() * 15)), t: 50 + 5 * Math.floor(Math.random() * 11) }];
+  }
+  B = [Object.assign({}, r[0]), Object.assign({}, r[1])];
+  runde++; document.getElementById('runde').textContent = 'Runde ' + runde;
+  verdecken(); zeichneBecher();
+};
+document.querySelectorAll('.team button').forEach(function (k) {
+  k.onclick = function () { var i = +k.dataset.t; punkte[i] = Math.max(0, punkte[i] + +k.dataset.d);
+    document.getElementById(i ? 'pb' : 'pa').textContent = punkte[i]; };
+});
+document.querySelector('.regeln p').innerHTML = fx(document.querySelector('.regeln p').innerHTML);
+zeichneBecher(); thermo(null);
+</script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="color:#CFE7EE;text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>

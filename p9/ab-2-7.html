@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3B47">
+<title>2.7 Das Mischungsgesetz – Lernpfad</title>
+<link href="../assets/schriften/schriften.css" rel="stylesheet">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<script src="../assets/katex/katex.min.js"></script>
+<link rel="stylesheet" href="../assets/ab-pfad.css">
+<style>
+.mini-check .reihe{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mini-check input{font:inherit;font-size:17px;padding:7px 10px;border:2px solid #c9d3d8;border-radius:10px;width:9em}
+.mini-check button,.knopf-labor{font:inherit;font-weight:700;border:0;border-radius:10px;padding:9px 14px;background:var(--petrol2);color:#fff;cursor:pointer;text-decoration:none;display:inline-block}
+</style>
+</head>
+<body>
+<script>
+/* =====================================================================
+   Physik 9b · 2.7 Das Mischungsgesetz – Lernpfad auf dem Blatt (AB vom 09./10.12.2026)
+   Bilder: bilder/2-7/*.webp (aus dem AB, 104 px/cm) · Maße in cm wie in der PowerPoint (21 × 29,7 cm)
+   Messwerte im Versuch = Beispielwerte (wie auf der Lösungsfolie der Präsi).
+   Regel: jede Zeile mit Einheit; Divisionen als Bruch; sinnvolle Ziffern.
+   ===================================================================== */
+var U = function (e) { return '\\,\\mathrm{' + e + '}'; };
+var C = '\\,{}^{\\circ}\\mathrm{C}';
+var PF = '\\,\\rightarrow\\,';
+var CU = '\\,\\dfrac{\\mathrm{kJ}}{\\mathrm{kg}\\cdot{}^{\\circ}\\mathrm{C}}';
+var CUL = '\\,\\mathrm{kJ}/(\\mathrm{kg}\\cdot{}^{\\circ}\\mathrm{C})';
+var KJC = '\\,\\dfrac{\\mathrm{kJ}}{{}^{\\circ}\\mathrm{C}}';
+var WA = 'W_{\\mathrm{th,auf}}', WB = 'W_{\\mathrm{th,ab}}', TM = '\\vartheta_{\\mathrm{m}}';
+var FORMEL = '$' + TM + ' = \\dfrac{c_1 \\cdot m_1 \\cdot \\vartheta_1 + c_2 \\cdot m_2 \\cdot \\vartheta_2}{c_1 \\cdot m_1 + c_2 \\cdot m_2}$';
+var FORMEL_GLEICH = '$' + TM + ' = \\dfrac{m_1 \\cdot \\vartheta_1 + m_2 \\cdot \\vartheta_2}{m_1 + m_2}$';
+
+/* ---------- Erklärungen (Glühbirne) ---------- */
+var E_RICHTUNG = { schritte: [
+  { k: 'Wer gibt ab, wer nimmt auf?', t: 'Der <b>wärmere</b> Körper kühlt ab und gibt Wärme ab. Der <b>kältere</b> erwärmt sich und nimmt sie auf.' },
+  { k: 'Temperaturunterschied immer positiv', t: 'Groß minus klein: beim kalten Wasser $(' + TM + ' - \\vartheta_1)$, beim heißen $(\\vartheta_2 - ' + TM + ')$.' },
+  { k: 'Typischer Fehler', t: 'Wer nur $' + TM + '$ oder nur $\\vartheta_2$ einsetzt, vergisst, dass es um den <b>Unterschied</b> geht.' }] };
+var E_ANSATZ = { schritte: [
+  { k: 'Mischungsgesetz', t: 'Ohne Wärmeverluste nimmt das kalte Wasser genau so viel Wärme auf, wie das heiße abgibt:', f: '$' + WA + ' = ' + WB + '$' },
+  { k: 'Was ist bekannt?', t: 'Das Badewasser kennst du ganz ($m_1$, $\\vartheta_1$, $' + TM + '$) – also kannst du $' + WA + '$ ausrechnen.' },
+  { k: 'Und dann?', t: 'Genau diese Wärme muss das heiße Wasser abgeben. Daraus bekommst du seine Masse $m_2$.' }] };
+var E_UMSTELLEN = { schritte: [
+  { k: 'Ausgangsformel', f: '$' + WB + ' = c \\cdot m_2 \\cdot (\\vartheta_2 - ' + TM + ')$' },
+  { k: 'm₂ steht mit zwei Faktoren zusammen', t: 'Teile beide Seiten durch $c \\cdot (\\vartheta_2 - ' + TM + ')$:',
+    f: '$\\dfrac{' + WB + '}{c \\cdot (\\vartheta_2 - ' + TM + ')} = m_2$' },
+  { k: 'Seiten tauschen', f: '$m_2 = \\dfrac{' + WB + '}{c \\cdot (\\vartheta_2 - ' + TM + ')}$' }] };
+var E_GLEICH = { schritte: [
+  { k: 'Gleicher Stoff', t: 'Tee verhält sich wie Wasser. Beide haben dasselbe $c$.' },
+  { k: 'c kürzt sich', f: '$' + TM + ' = \\dfrac{\\weg{c} \\cdot m_1 \\cdot \\vartheta_1 + \\weg{c} \\cdot m_2 \\cdot \\vartheta_2}{\\weg{c} \\cdot m_1 + \\weg{c} \\cdot m_2}$' },
+  { k: 'Übrig bleibt', f: FORMEL_GLEICH },
+  { k: 'Bonus', t: 'Weil sich auch die Einheit der Masse kürzt, dürftest du hier sogar mit Gramm rechnen.' }] };
+var E_PRODUKT = { schritte: [
+  { k: 'Wärmebedarf pro Grad', t: '$c \\cdot m$ sagt, wie viel Wärme ein Körper für <b>1 °C</b> braucht.' },
+  { k: 'Wasser', f: '$c_1 \\cdot m_1 = 4{,}19' + CU + ' \\cdot 8{,}0' + U('kg') + ' = 33{,}52' + KJC + '$' },
+  { k: 'Pfanne', f: '$c_2 \\cdot m_2 = 0{,}45' + CU + ' \\cdot 1{,}2' + U('kg') + ' = 0{,}54' + KJC + '$' },
+  { k: 'Vergleich', t: 'Das Wasser braucht über <b>60-mal</b> so viel Wärme pro Grad – darum bleibt $' + TM + '$ nahe bei 20 °C.' }] };
+var E_ZIFFERN = function (angaben, erg) { return { schritte: [
+  { k: 'Regel', t: 'Das Ergebnis bekommt so viele Ziffern wie die Angabe mit den <b>wenigsten Ziffern</b> – aber mindestens 2.' },
+  { k: 'Ziffern zählen', t: angaben },
+  { k: 'Also', f: erg }] }; };
+
+/* ---------- Kleiner Ergebnis-Check als Zusatz ---------- */
+function miniCheck(titel, einh, ok, exakt, fehler) {
+  return { titel: titel,
+    html: '<div class="mini-check"><div class="reihe"><input type="text" inputmode="decimal" autocomplete="off" placeholder="z. B. 1,23"><span>' + einh + '</span><button type="button">Prüfen</button></div><div class="ort"></div></div>',
+    init: function (s, fmt) {
+      var inp = s.querySelector('input'), ort = s.querySelector('.ort');
+      function zahl(t) { t = (t || '').trim().replace(/\s/g, '').replace('−', '-').replace(',', '.'); var m = t.match(/^(-?\d*\.?\d+)(?:[·*x]10\^?(-?\d+))?$/i); return m ? parseFloat(m[1]) * (m[2] ? Math.pow(10, +m[2]) : 1) : NaN; }
+      function nah(a, b, r) { return Math.abs(a - b) <= Math.abs(b) * r + 1e-9; }
+      function rm(art, t) { ort.innerHTML = '<div class="rm ' + art + '">' + fmt(t) + '</div>'; }
+      function pruef() {
+        var x = zahl(inp.value);
+        if (isNaN(x)) return rm('nein', 'Gib nur eine Zahl ein. Die Einheit steht schon dahinter.');
+        if (ok.some(function (o) { return nah(x, o, 0.0001); })) return rm('gut', '<b>Richtig!</b> Vergleiche trotzdem deinen Rechenweg.');
+        if (nah(x, exakt, 0.012)) return rm('fast', '<b>Richtig gerechnet</b> – aber noch nicht sinnvoll gerundet.');
+        for (var i = 0; i < fehler.length; i++) if (nah(x, fehler[i].w, 0.012)) return rm('nein', fehler[i].t);
+        rm('nein', '<b>Das stimmt noch nicht.</b> Deck oben die Lösung Zeile für Zeile auf.');
+      }
+      s.querySelector('button').onclick = pruef;
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') pruef(); });
+    } };
+}
+var SPIEL_DUELL = { titel: 'Ausprobieren: Schätzduell',
+  html: '<p>Stell zwei Becher mit verschiedenen Stoffen, Massen und Temperaturen ein und schätze die Mischungstemperatur, bevor du auflöst.</p><p><a class="knopf-labor" href="misch-duell.html">Zum Schätzduell ›</a></p>' };
+var SPIEL_QUIZ = { titel: 'Noch fit?',
+  html: '<p>12 Fragen zum Mischungsgesetz – mit Erklärung zu jeder Antwort.</p><p><a class="knopf-labor" href="quiz-2-7.html">Zum Quiz ›</a></p>' };
+
+window.PFAD = {
+  fach: 'Physik 9b', titel: '2.7 Das Mischungsgesetz', zurueck: 'material.html', breite: 21,
+  ueberschrift: 'Lernpfad zum Arbeitsblatt – Lösung Zeile für Zeile',
+  karten: [
+
+  /* ===================== Start ===================== */
+  { chip: 'Start', start: true, titel: '2.7 Das Mischungsgesetz',
+    html:
+    '<p>Hier siehst du dein Arbeitsblatt. Mit <span class="mini" style="background:var(--petrol2);color:#fff">Nächster Schritt</span> erscheint die Lösung <b>Zeile für Zeile</b> in Blau.</p>' +
+    '<ol class="start"><li>Erst <b>selbst</b> lösen, dann vergleichen.</li><li>Bei den Rechenaufgaben: Ergebnis bei <b>Ergebnis prüfen</b> eingeben.</li>' +
+    '<li>Hängst du fest? <span class="mini" style="background:var(--gelb)">Tipp</span> hilft beim nächsten Schritt. Der gelbe Rahmen zeigt, wo die nächste Zeile hinkommt.</li>' +
+    '<li><span class="mini" style="background:var(--orange);color:#fff">Glühbirne</span> = Erklärung zu einer schwierigen Zeile.</li>' +
+    '<li>Grüne Haken zeigen, wofür es Punkte gibt – so wie in einer Ex oder Schulaufgabe korrigiert wird: <span class="mini-haken"><svg viewBox="0 0 26 24"><path d="M2 13 L9 20 L24 2" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span> = 1 Punkt, <span class="mini-haken"><svg viewBox="0 0 26 24"><path d="M2 12 L8 18.5 L18 3.5 M9 10 L18.5 12.6" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span> = ½ Punkt.</li></ol>' +
+    '<div class="box">📱 Am Handy: <b>quer halten</b> oder die <b>Lupe</b> nehmen. Zoomen mit zwei Fingern geht auch.</div>' +
+    '<div class="box"><b>Versuch:</b> Hier stehen <b>Beispielwerte</b> (0,300 kg Wasser mit 15,0 °C und 0,200 kg mit 70,0 °C). Mit euren Messwerten aus der Stunde kommen etwas andere Zahlen heraus – der Rechenweg ist derselbe.</div>' +
+    '<div class="merk"><b>Das brauchst du</b><br>Mischungsgesetz: $' + WA + ' = ' + WB + '$<br>' +
+    'Mischungstemperatur: ' + FORMEL + '<br>Index 1 = kälterer Körper, Index 2 = wärmerer Körper<br>' +
+    'Wasser: $1' + U('l') + PF + '1' + U('kg') + '$; &nbsp;$c_{\\mathrm{Wasser}} = 4{,}19' + CUL + '$</div>' },
+
+  /* ===================== Versuch ===================== */
+  { chip: 'Versuch', name: 'Experiment: Wärmeaustausch in der Thermoskanne',
+    check: { frage: 'Ergebnis prüfen: Wie viel Wärme nimmt das <b>kalte</b> Wasser auf?', einh: 'kJ', ok: [26.4, 26], exakt: 26.397, bsp: '12,3',
+      runden: 'Sinnvoll sind 3 Ziffern wie bei den Messwerten: 26,4 kJ.',
+      fehler: [{ w: 45.252, t: '<b>Mit 36,0 °C gerechnet?</b> Du brauchst den Temperatur<b>unterschied</b>: $' + TM + ' - \\vartheta_1 = 21{,}0' + C + '$.' },
+               { w: 26397, t: '<b>Masse in Gramm eingesetzt?</b> $0{,}300' + U('kg') + '$ – nicht 300.' },
+               { w: 18.856, t: 'Das ist die Rechnung mit 15,0 °C. Gesucht ist die <b>Erwärmung</b> 15,0 °C → 36,0 °C.' }] },
+    teile: [
+      { bild: 'bilder/2-7/versuch.webp', top: 2.0, y0: 2.0, y1: 9.72,
+        zeilen: [
+          { x: 2.75, y: 7.82, mitte: true, z: '0,300', s: 'Messwert m₁', tipp: 'Kaltes Wasser (Beispielwert).' },
+          { x: 5.45, y: 7.82, mitte: true, z: '15,0', s: 'Messwert ϑ₁' },
+          { x: 8.15, y: 7.82, mitte: true, z: '0,200', s: 'Messwert m₂', tipp: 'Heißes Wasser (Beispielwert).' },
+          { x: 10.85, y: 7.82, mitte: true, z: '70,0', s: 'Messwert ϑ₂' },
+          { x: 14.05, y: 7.82, mitte: true, z: '?', s: 'Vermutung', tipp: 'Deine eigene Vermutung aus der Stunde – hier gibt es kein Richtig oder Falsch.' },
+          { x: 17.75, y: 7.82, mitte: true, z: '36,0', s: 'Messwert ϑₘ', tipp: 'Abgelesen, als sich die Temperatur nicht mehr änderte.' }
+        ] },
+      { rechnung: { x0: 0.55, w: 19.9, strich: 7.6,
+        links: [
+          { z: '$m_1 = 0{,}300' + U('kg') + '$', tipp: 'Kaltes Wasser: Index 1.' },
+          { z: '$\\vartheta_1 = 15{,}0' + C + '$' },
+          { z: '$m_2 = 0{,}200' + U('kg') + '$', tipp: 'Heißes Wasser: Index 2.' },
+          { z: '$\\vartheta_2 = 70{,}0' + C + '$' },
+          { z: '$' + TM + ' = 36{,}0' + C + '$' },
+          { z: '$c = 4{,}19' + CU + '$', tipp: 'Steht über der Tabelle.' }],
+        ges: { z: '$' + WA + '$; &nbsp;$' + WB + '$' },
+        rechts: [
+          { z: 'a) $' + WA + ' = c \\cdot m_1 \\cdot (' + TM + ' - \\vartheta_1)$', s: 'a) Formel', tipp: 'Erwärmungsgesetz – das kalte Wasser erwärmt sich von $\\vartheta_1$ auf $' + TM + '$.', erkl: E_RICHTUNG },
+          { z: '$' + WA + ' = 4{,}19' + CU + ' \\cdot 0{,}300' + U('kg') + ' \\cdot 21{,}0' + C + '$', s: 'a) Einsetzen', tipp: '$(36{,}0 - 15{,}0)' + C + ' = 21{,}0' + C + '$ – mit Einheiten einsetzen.' },
+          { z: '$' + WA + ' =$&nbsp;<span class="unter">$26{,}4' + U('kJ') + '$</span>', s: 'a) Ergebnis', tipp: 'Taschenrechner: 4,19 · 0,300 · 21,0.' },
+          { z: 'b) $' + WB + ' = c \\cdot m_2 \\cdot (\\vartheta_2 - ' + TM + ')$', s: 'b) Formel', tipp: 'Das heiße Wasser kühlt von $\\vartheta_2$ auf $' + TM + '$ ab.', erkl: E_RICHTUNG },
+          { z: '$' + WB + ' = 4{,}19' + CU + ' \\cdot 0{,}200' + U('kg') + ' \\cdot 34{,}0' + C + '$', s: 'b) Einsetzen', tipp: '$(70{,}0 - 36{,}0)' + C + ' = 34{,}0' + C + '$.' },
+          { z: '$' + WB + ' =$&nbsp;<span class="unter">$28{,}5' + U('kJ') + '$</span>', s: 'b) Ergebnis', tipp: 'Taschenrechner: 4,19 · 0,200 · 34,0.' }],
+        antwort: { z: 'Das kalte Wasser nimmt 26,4 kJ auf, das heiße Wasser gibt 28,5 kJ ab.' } } },
+      { bild: 'bilder/2-7/versuch-c.webp', top: 15.82, y0: 15.82, y1: 18.30,
+        zeilen: [
+          { x: 2.05, y: 16.42, z: '$' + WB + '$ ist etwas größer als $' + WA + '$.', s: 'c) Vergleich', cls: 'satz', tipp: '28,5 kJ und 26,4 kJ – welcher Wert ist größer?' },
+          { x: 2.05, y: 17.18, z: 'Ein Teil der Wärme erwärmt auch die Kanne und die Luft (Wärmeverluste).', s: 'c) Begründung', cls: 'satz', birne: [19.3, 17.1],
+            tipp: 'Wohin könnte die „fehlende“ Wärme gegangen sein?',
+            erkl: { schritte: [
+              { k: 'Differenz', t: '$28{,}5' + U('kJ') + ' - 26{,}4' + U('kJ') + ' = 2{,}1' + U('kJ') + '$ hat das kalte Wasser <b>nicht</b> bekommen.' },
+              { k: 'Wohin?', t: 'Die Thermoskanne selbst, das Thermometer und die Luft in der Kanne werden auch ein bisschen warm.' },
+              { k: 'Ohne Verluste', t: 'Wäre nichts verloren gegangen, gälte genau $' + WA + ' = ' + WB + '$ – das Mischungsgesetz.' }] } }
+        ] }
+    ],
+    spiele: [miniCheck('Ergebnis prüfen: Wie viel Wärme gibt das heiße Wasser ab?', 'kJ', [28.5, 28], 28.492, [
+      { w: 58.66, t: '<b>Mit 70,0 °C gerechnet?</b> Das heiße Wasser kühlt nur um $(70{,}0 - 36{,}0)' + C + ' = 34{,}0' + C + '$ ab.' },
+      { w: 28492, t: '<b>Masse in Gramm eingesetzt?</b> $0{,}200' + U('kg') + '$ – nicht 200.' },
+      { w: 30.168, t: '<b>Mit 36,0 °C gerechnet?</b> Du brauchst den Unterschied $\\vartheta_2 - ' + TM + '$.' }])] },
+
+  /* ===================== Merke 1 ===================== */
+  { chip: 'Merke 1', name: 'Merke: Das Mischungsgesetz', bild: { src: 'bilder/2-7/merke1.webp', y0: 18.35, y1: 24.25 },
+    zeilen: [
+      { x: 1.55, y: 19.33, z: '1. Wärme fließt immer vom wärmeren zum kälteren Körper.', s: '1.', tipp: 'In welche Richtung floss die Wärme in der Thermoskanne?' },
+      { x: 1.55, y: 20.09, z: '2. Der wärmere Körper kühlt ab und gibt Wärme ab ($' + WB + '$).', s: '2. (abgeben)', tipp: 'Was passiert mit dem heißen Wasser?' },
+      { x: 1.95, y: 20.85, z: 'Der kältere Körper erwärmt sich und nimmt Wärme auf ($' + WA + '$).', s: '2. (aufnehmen)', tipp: 'Und mit dem kalten Wasser?' },
+      { x: 1.55, y: 21.61, z: '3. Am Ende haben beide dieselbe Temperatur: die Mischungstemperatur $' + TM + '$.', s: '3.', tipp: 'Wann hast du das Thermometer abgelesen?' },
+      { x: 1.55, y: 22.37, z: '4. Ohne Wärmeverluste gilt das Mischungsgesetz: $' + WA + ' = ' + WB + '$', s: '4. Mischungsgesetz',
+        tipp: 'Vergleiche a) und b) im Versuch – und denk die Verluste weg.', erkl: { schritte: [
+          { k: 'Im Versuch', t: '26,4 kJ aufgenommen, 28,5 kJ abgegeben – fast gleich.' },
+          { k: 'Ohne Verluste', t: 'Die Wärme, die das heiße Wasser abgibt, kann nur ins kalte Wasser gehen.' },
+          { k: 'Mischungsgesetz', f: '$' + WA + ' = ' + WB + '$' }] } }
+    ] },
+
+  /* ===================== Merke 2 ===================== */
+  { chip: 'Merke 2', name: 'Merke: So berechnest du die Mischungstemperatur', bild: { src: 'bilder/2-7/merke2.webp', y0: 24.30, y1: 29.20 },
+    zeilen: [
+      { x: 1.65, y: 25.24, z: '$' + WA + ' = ' + WB + '$', s: 'Mischungsgesetz', tipp: 'Wie im Merkkasten oben.' },
+      { x: 1.65, y: 26.24, z: '$c_1 \\cdot m_1 \\cdot (' + TM + ' - \\vartheta_1) = c_2 \\cdot m_2 \\cdot (\\vartheta_2 - ' + TM + ')$', s: 'Einsetzen',
+        tipp: 'Setze für beide Wärmen das Erwärmungsgesetz ein.', erkl: E_RICHTUNG },
+      { x: 12.9, y: 26.24, z: '1: kälterer Körper, 2: wärmerer Körper', s: 'Indizes', cls: 'satz' },
+      { x: 1.65, y: 27.24, z: FORMEL, s: 'Nach ϑₘ aufgelöst', birne: [7.2, 27.6],
+        tipp: 'Diese Formel musst du nicht selbst umstellen können – aber anwenden.', erkl: { schritte: [
+          { k: 'Klammern ausmultiplizieren', f: '$c_1 m_1 ' + TM + ' - c_1 m_1 \\vartheta_1 = c_2 m_2 \\vartheta_2 - c_2 m_2 ' + TM + '$' },
+          { k: 'Alles mit ϑₘ nach links', f: '$c_1 m_1 ' + TM + ' + c_2 m_2 ' + TM + ' = c_1 m_1 \\vartheta_1 + c_2 m_2 \\vartheta_2$' },
+          { k: 'ϑₘ ausklammern und teilen', f: FORMEL }] } },
+      { x: 10.45, y: 27.74, z: 'Gleicher Stoff: $c$ kürzt sich weg.', s: 'Gleicher Stoff', cls: 'satz', tipp: 'Was passiert, wenn $c_1 = c_2$ ist?', erkl: E_GLEICH }
+    ] },
+
+  /* ===================== Aufgabe 1 ===================== */
+  { chip: 'A1', name: 'Aufgabe 1: Das perfekte Badewasser',
+    check: { frage: 'Ergebnis prüfen: Wie viel heißes Wasser muss dazulaufen?', einh: 'l', ok: [52], exakt: 52.17, bsp: '12',
+      runden: 'Sinnvoll sind 2 Ziffern wie bei 80 l und 22 °C.',
+      fehler: [{ w: 20, t: '<b>Mit 60 °C gerechnet?</b> Das heiße Wasser kühlt nur von 60 °C auf 37 °C ab – also um 23 °C.' },
+               { w: 80, t: '<b>Mit 15 °C beim heißen Wasser gerechnet?</b> 15 °C ist die Erwärmung des <b>Badewassers</b>. Das heiße Wasser kühlt um $(60 - 37)' + C + ' = 23' + C + '$ ab.' },
+               { w: 32.43, t: '<b>Mit 37 °C gerechnet?</b> Du brauchst den Temperatur<b>unterschied</b> des heißen Wassers: 60 °C − 37 °C.' }] },
+    teile: [
+      { bild: 'bilder/2-7/a1.webp', top: 1.05, y0: 1.05, y1: 3.12 },
+      { rechnung: { x0: 0.55, w: 19.9, strich: 7.6,
+        links: [
+          { z: '$V_1 = 80' + U('l') + PF + 'm_1 = 80' + U('kg') + '$', p: 0.5, pl: 'Umrechnen', tipp: 'Wie schwer sind 80 l Wasser? 1 l Wasser wiegt 1 kg.' },
+          { z: '$\\vartheta_1 = 22' + C + '$', tipp: 'Das Badewasser ist der kältere Körper: Index 1.' },
+          { z: '$\\vartheta_2 = 60' + C + '$', tipp: 'Heißes Wasser aus dem Hahn: Index 2.' },
+          { z: '$' + TM + ' = 37' + C + '$', tipp: 'So warm soll das Badewasser am Ende sein.' },
+          { z: '$c = 4{,}19' + CU + '$' }],
+        ges: { z: '$m_2$', tipp: 'Gesucht ist die Masse (und damit die Menge) des heißen Wassers.' },
+        rechts: [
+          { z: '$' + WA + ' = c \\cdot m_1 \\cdot (' + TM + ' - \\vartheta_1)$', s: 'Badewasser: Formel', tipp: 'Zuerst die Wärme, die das Badewasser aufnimmt.', erkl: E_ANSATZ },
+          { z: '$' + WA + ' = 4{,}19' + CU + ' \\cdot 80' + U('kg') + ' \\cdot 15' + C + ' = 5028' + U('kJ') + '$', s: 'Badewasser: Wärme', p: 1, pl: [[0.5, 'Einsetzen'], [0.5, 'Wert']],
+            tipp: '$(37 - 22)' + C + ' = 15' + C + '$.' },
+          { z: '$' + WB + ' = ' + WA + ' = 5028' + U('kJ') + '$', s: 'Mischungsgesetz', p: 1, pl: 'Ansatz', tipp: 'Ohne Wärmeverluste: Wie viel Wärme muss das heiße Wasser abgeben?', erkl: E_ANSATZ },
+          { z: '$' + WB + ' = c \\cdot m_2 \\cdot (\\vartheta_2 - ' + TM + ')$', cmd: ':(c\\cdot(\\vartheta_2-' + TM + '))', s: 'Heißes Wasser: Formel', tipp: 'Das Erwärmungsgesetz für das heiße Wasser – darin steckt das gesuchte $m_2$.' },
+          { z: '$m_2 = \\dfrac{' + WB + '}{c \\cdot (\\vartheta_2 - ' + TM + ')}$', s: 'Umstellen', p: 1, pl: 'Umstellen', tipp: 'Teile durch alles, was bei $m_2$ steht.', erkl: E_UMSTELLEN },
+          { z: '$m_2 = \\dfrac{5028' + U('kJ') + '}{4{,}19' + CU + ' \\cdot 23' + C + '}$', s: 'Einsetzen', rows: 3, p: 0.5, pl: 'Einsetzen', tipp: '$(60 - 37)' + C + ' = 23' + C + '$ – mit Einheiten einsetzen.' },
+          { z: '$m_2 = 52{,}17' + U('kg') + ' \\approx$&nbsp;<span class="unter">$52' + U('kg') + '$</span>', s: 'Ergebnis', p: 1.5, pl: [[0.5, 'Wert'], [0.5, 'Einheit'], [0.5, 'Ziffern']],
+            tipp: 'Taschenrechner: 5028 : (4,19 · 23). Wie viele Ziffern sind sinnvoll?',
+            erkl: E_ZIFFERN('$80' + U('l') + '$, $22' + C + '$, $60' + C + '$ und $37' + C + '$ haben 2 Ziffern.', '$m_2 = 52{,}17' + U('kg') + ' \\approx 52' + U('kg') + PF + 'V_2 \\approx 52' + U('l') + '$') }],
+        antwort: { z: 'Es müssen etwa 52 l heißes Wasser dazulaufen.', tipp: '52 kg Wasser sind 52 l.' } } }
+    ] },
+
+  /* ===================== Aufgabe 2 ===================== */
+  { chip: 'A2', name: 'Aufgabe 2: Tee zu heiß?',
+    check: { frage: 'Ergebnis prüfen: Welche Temperatur hat der Tee nach dem Mischen?', einh: '°C', ok: [74], exakt: 74, bsp: '12',
+      fehler: [{ w: 50, t: '<b>Einfach den Mittelwert genommen?</b> Das stimmt nur bei gleichen Massen. Hier ist viel mehr heißer Tee als kaltes Wasser.' },
+               { w: 26, t: '<b>Massen vertauscht?</b> 200 ml sind der <b>heiße</b> Tee (90 °C), 50 ml das kalte Wasser (10 °C).' },
+               { w: 18.5, t: '<b>Nicht durch die Gesamtmasse geteilt?</b> Unten im Bruch steht $m_1 + m_2$.' }] },
+    teile: [
+      { bild: 'bilder/2-7/a2.webp', top: 9.42, y0: 9.42, y1: 12.02 },
+      { rechnung: { x0: 0.55, w: 19.9, strich: 7.6,
+        links: [
+          { z: '$V_1 = 50' + U('ml') + PF + 'm_1 = 0{,}050' + U('kg') + '$', p: 0.5, pl: 'Umrechnen', tipp: 'Das kalte Wasser ist der kältere Körper: Index 1. 50 ml Wasser wiegen 50 g = 0,050 kg.' },
+          { z: '$\\vartheta_1 = 10' + C + '$' },
+          { z: '$V_2 = 200' + U('ml') + PF + 'm_2 = 0{,}200' + U('kg') + '$', tipp: 'Der heiße Tee: Index 2.' },
+          { z: '$\\vartheta_2 = 90' + C + '$' }],
+        ges: { z: '$' + TM + '$', tipp: 'Gesucht ist die Mischungstemperatur.' },
+        rechts: [
+          { z: FORMEL_GLEICH, s: 'Formel', p: 1, pl: 'Formel', tipp: 'Gleicher Stoff (Tee ≈ Wasser) – was passiert mit $c$?', erkl: E_GLEICH },
+          { z: '$' + TM + ' = \\dfrac{0{,}050' + U('kg') + ' \\cdot 10' + C + ' + 0{,}200' + U('kg') + ' \\cdot 90' + C + '}{0{,}050' + U('kg') + ' + 0{,}200' + U('kg') + '}$', s: 'Einsetzen', p: 0.5, pl: 'Einsetzen',
+            tipp: 'Oben: jeweils Masse mal Temperatur. Unten: die Gesamtmasse.' },
+          { z: '$' + TM + ' =$&nbsp;<span class="unter">$74' + C + '$</span>', s: 'Ergebnis', p: 1.5, pl: [[0.5, 'Wert'], [0.5, 'Einheit'], [0.5, 'Ziffern']],
+            tipp: 'Taschenrechner: Zähler und Nenner getrennt ausrechnen – oder Klammern setzen.' }],
+        antwort: { z: 'Der Tee hat nach dem Mischen etwa 74 °C.', tipp: 'Noch ganz schön heiß – passt das zu Aufgabe b)?' } } },
+      { bild: 'bilder/2-7/a2b.webp', top: 16.55, y0: 16.55, y1: 18.05,
+        zeilen: [
+          { x: 1.8, y: 17.16, z: 'Mehr kaltes Wasser: Dann muss der Tee mehr Wärme abgeben und kühlt stärker ab.', s: 'b) Begründung', cls: 'satz', p: 1, pl: 'Begründung',
+            tipp: 'Mit 50 ml wurden es 74 °C. Wie kommt man weiter nach unten?' }
+        ] }
+    ] },
+
+  /* ===================== Aufgabe 3 ===================== */
+  { chip: 'A3', name: 'Aufgabe 3: Heiße Pfanne im Spülbecken',
+    check: { frage: 'Ergebnis prüfen: Welche Temperatur hat das Wasser danach?', einh: '°C', ok: [23], exakt: 23.17, bsp: '12',
+      runden: 'Sinnvoll sind 2 Ziffern wie bei 8,0 l und 1,2 kg.',
+      fehler: [{ w: 46.09, t: '<b>c weggelassen?</b> Eisen und Wasser sind <b>verschiedene Stoffe</b> – hier kürzt sich $c$ nicht.' },
+               { w: 136.55, t: '<b>c vertauscht?</b> Wasser: $c_1 = 4{,}19' + CUL + '$, Eisen: $c_2 = 0{,}45' + CUL + '$.' },
+               { w: 120, t: '<b>Einfach den Mittelwert genommen?</b> Das stimmt nur bei gleichen $c \\cdot m$. Das Wasser „gewinnt“ hier klar.' }] },
+    teile: [
+      { bild: 'bilder/2-7/a3.webp', top: 18.22, y0: 18.22, y1: 21.0 },
+      { rechnung: { x0: 0.55, w: 19.9, strich: 7.6,
+        links: [
+          { z: '$V_1 = 8{,}0' + U('l') + PF + 'm_1 = 8{,}0' + U('kg') + '$', p: 0.5, pl: 'Umrechnen', tipp: 'Das Wasser ist kälter: Index 1.' },
+          { z: '$\\vartheta_1 = 20' + C + '$' },
+          { z: '$c_1 = 4{,}19' + CU + '$', tipp: 'Wasser – steht nicht in der Aufgabe, das kennst du.' },
+          { z: '$m_2 = 1{,}2' + U('kg') + '$', tipp: 'Die Pfanne ist wärmer: Index 2.' },
+          { z: '$\\vartheta_2 = 220' + C + '$' },
+          { z: '$c_2 = 0{,}45' + CU + '$', tipp: 'Eisen – steht in der Aufgabe.' }],
+        ges: { z: '$' + TM + '$', tipp: 'Gesucht ist die Temperatur am Ende.' },
+        rechts: [
+          { z: '$c_1 \\cdot m_1 = 4{,}19' + CU + ' \\cdot 8{,}0' + U('kg') + ' = 33{,}52' + KJC + '$', s: 'Wasser: c · m', tipp: 'Tipp: Rechne die Produkte $c \\cdot m$ vorher aus – das macht den Bruch übersichtlich.', erkl: E_PRODUKT },
+          { z: '$c_2 \\cdot m_2 = 0{,}45' + CU + ' \\cdot 1{,}2' + U('kg') + ' = 0{,}54' + KJC + '$', s: 'Pfanne: c · m', tipp: 'Dasselbe für die Pfanne.' },
+          { z: FORMEL, s: 'Formel', p: 1, pl: 'Formel', tipp: 'Verschiedene Stoffe – also die ganze Formel mit $c$.' },
+          { z: '$' + TM + ' = \\dfrac{33{,}52' + KJC + ' \\cdot 20' + C + ' + 0{,}54' + KJC + ' \\cdot 220' + C + '}{33{,}52' + KJC + ' + 0{,}54' + KJC + '}$', s: 'Einsetzen', rows: 3, p: 0.5, pl: 'Einsetzen',
+            tipp: 'Die Produkte von oben einsetzen.' },
+          { z: '$' + TM + ' = \\dfrac{789{,}2' + U('kJ') + '}{34{,}06' + KJC + '} = 23{,}17' + C + '$', s: 'Ergebnis', rows: 3, p: 1, pl: [[0.5, 'Wert'], [0.5, 'Einheit']],
+            tipp: 'Zähler: 33,52 · 20 + 0,54 · 220. Nenner: 33,52 + 0,54.' },
+          { z: '$' + TM + ' \\approx$&nbsp;<span class="unter">$23' + C + '$</span>', s: 'Sinnvoll runden', p: 0.5, pl: 'Ziffern', tipp: 'Wie viele Ziffern haben 8,0 l und 1,2 kg?' }],
+        antwort: { z: 'Das Wasser hat danach nur etwa 23 °C.', tipp: 'Überrascht? Dann schau dir b) an.' } } },
+      { bild: 'bilder/2-7/a3b.webp', top: 27.02, y0: 27.02, y1: 29.30,
+        zeilen: [
+          { x: 1.8, y: 27.53, z: 'Das Wasser hat eine viel größere Masse und eine fast zehnmal so große spezifische Wärme-', s: 'b) Grund', cls: 'satz', p: 1, pl: 'm und c', birne: [19.75, 27.6],
+            tipp: 'Vergleiche Masse und $c$ von Wasser und Eisen.', erkl: E_PRODUKT },
+          { x: 1.8, y: 28.29, z: 'kapazität. Die Wärme der Pfanne reicht nur, um das Wasser um etwa 3 °C zu erwärmen.', s: 'b) Folge', cls: 'satz', p: 1, pl: 'Folge',
+            tipp: 'Um wie viel Grad wird das Wasser wärmer?' }
+        ] }
+    ],
+    spiele: [SPIEL_DUELL, SPIEL_QUIZ] },
+
+  /* ===================== Ende ===================== */
+  { chip: 'Ende', start: true, titel: 'Geschafft! 🎉',
+    html: '<p>Checkliste – das solltest du jetzt können:</p><ul>' +
+      '<li>Ich kann erklären, in welche Richtung die Wärme fließt und was die <b>Mischungstemperatur</b> ist.</li>' +
+      '<li>Ich kenne das Mischungsgesetz $' + WA + ' = ' + WB + '$ und weiß, warum es in echt nicht ganz stimmt (Wärmeverluste).</li>' +
+      '<li>Ich kann mit der Formel ' + FORMEL + ' die Mischungstemperatur berechnen – und weiß, dass sich $c$ bei gleichem Stoff kürzt.</li>' +
+      '<li>Ich kann ohne Rechnung abschätzen: Die Mischungstemperatur liegt näher beim Körper mit dem größeren $c \\cdot m$.</li>' +
+      '<li>Jede Zeile hat eine <b>Einheit</b>, ich runde <b>sinnvoll</b> und schreibe einen <b>Antwortsatz</b>.</li></ul>' +
+      '<p><a href="quiz-2-7.html" style="color:var(--petrol2);font-weight:bold">Quiz 2.7</a> &nbsp;|&nbsp; <a href="misch-duell.html" style="color:var(--petrol2);font-weight:bold">Schätzduell</a> &nbsp;|&nbsp; <a href="material.html" style="color:var(--petrol2);font-weight:bold">Zum Material</a></p>' }
+  ] };
+</script>
+<script src="../assets/ab-pfad.js"></script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>
