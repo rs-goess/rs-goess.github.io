@@ -29,6 +29,40 @@
     if (!/^(Lernpfad|Übung|Versuch|Merk)/i.test(t)) { a.classList.remove('pfad'); a.classList.add('extra'); }
   });
 
+  /* ---------- Blatt und Lösung als Paar in einer Zeile, alles andere darunter ---------- */
+  var setzeText = function (el, neu) {
+    var n = [].filter.call(el.childNodes, function (x) { return x.nodeType === 3 && x.textContent.trim(); }).pop();
+    if (n && n.textContent.trim() !== neu) { el.setAttribute('aria-label', el.textContent.trim()); n.textContent = neu; }
+  };
+  var kurz = function (el) {   /* „Lösung Übungsblatt“ → „Lösung“, „Lösung ab Di 08.12.“ → „Lösung ab 08.12.“ */
+    var t = el.textContent.trim(), ab = t.match(/^(.*?)\s*\bab\s+(?:(?:Mo|Di|Mi|Do|Fr|Sa|So)\.?\s+)?(.*)$/);
+    var wort = el.classList.contains('loes') ? 'Lösung' : (ab ? ab[1] : t);
+    setzeText(el, ab ? wort + ' ab ' + ab[2] : wort);
+  };
+  [].forEach.call(seite.querySelectorAll('.stunde .kn'), function (kn) {
+    var kinder = [].slice.call(kn.children), zeilen = [], rest = [];
+    for (var i = 0; i < kinder.length; i++) {
+      var el = kinder[i];
+      if (el.classList.contains('blatt')) {
+        var paar = [el];
+        if (kinder[i + 1] && kinder[i + 1].classList.contains('loes')) { paar.push(kinder[i + 1]); i++; }
+        zeilen.push(paar);
+      } else if (el.classList.contains('loes')) zeilen.push([el]);
+      else rest.push(el);
+    }
+    if (!zeilen.length) return;
+    zeilen.forEach(function (paar) {
+      var z = document.createElement('div'); z.className = 'paar';
+      paar.forEach(function (el) { kurz(el); z.appendChild(el); });
+      kn.appendChild(z);
+    });
+    if (rest.length) {
+      var r = document.createElement('div'); r.className = 'rest';
+      rest.forEach(function (el) { r.appendChild(el); });
+      kn.appendChild(r);
+    }
+  });
+
   /* ---------- 1. Reihenfolge umdrehen ---------- */
   var bloecke = [];
   try {
@@ -76,7 +110,7 @@
     var h2 = b.kopf.querySelector('h2'); if (!h2 || !b.stunden.length) return;
     var s = b.stunden.filter(function (x) { return x.classList.contains('stoff'); }).length;
     var sm = document.createElement('small');
-    sm.textContent = b.stunden.length + (b.stunden.length === 1 ? ' Stunde' : ' Stunden') + (s ? (s === b.stunden.length ? ' · alles Stoff der ' : ' · ' + s + ' davon Stoff der ') + lnw.t.titel : '');
+    sm.textContent = b.stunden.length + (b.stunden.length === 1 ? ' Stunde' : ' Stunden') + (s ? (s === b.stunden.length ? ' · alles Stoff ' : ' · ' + s + ' davon Stoff ') + (/aufgabe/i.test(lnw.t.titel) ? 'der ' + lnw.t.titel : 'des ' + lnw.t.titel + 's') : '');
     h2.appendChild(sm);
   });
 

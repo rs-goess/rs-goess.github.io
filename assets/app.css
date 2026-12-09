@@ -219,7 +219,12 @@ h1,h2,h3{letter-spacing:-.02em}
 @media (prefers-color-scheme:dark){.stunde.stoff .nr{background:#2A2414;border-color:#8F7130}}
 .stunde .tt{display:flex;flex-direction:column;justify-content:center;min-height:44px;font-weight:600;font-size:17px;line-height:1.3}
 .stunde .tt small{display:block;font-weight:400;color:var(--text2);font-size:14.5px;line-height:1.35;margin-top:2px}
-.stunde .kn{grid-column:2;display:flex;flex-wrap:wrap;gap:7px;padding:8px 0 4px}
+.stunde .kn{grid-column:2;display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:8px 0 4px}
+/* je Zeile ein Blatt mit seiner Lösung; Lernpfad, Quiz … gesammelt darunter */
+.kn .paar{display:flex;gap:7px;max-width:100%}
+.kn .paar>*{flex:0 1 auto;min-width:0;white-space:nowrap}
+.kn .paar .gesperrt{padding:0 11px;font-size:13.5px;white-space:normal}
+.kn .rest{display:flex;flex-wrap:wrap;gap:7px}
 .stunde .auf{display:none}
 .zu-modus .stunde{padding:3px 0;cursor:pointer}
 .zu-modus .stunde .tt small,.zu-modus .stunde .kn{display:none}
