@@ -6,7 +6,7 @@
    datum: null = Termin steht noch nicht fest (kein Countdown, aber Stoff wird markiert). */
 var TERMINE = [
   { klasse: 'm10', datum: '2026-11-17', titel: '1. Schulaufgabe', link: 'material.html', linktext: 'Zum Übungsmaterial' },
-  { klasse: 'm10', datum: null,         titel: '2. Schulaufgabe', lnw: 'sa2' },
+  { klasse: 'm10', datum: '2027-02-02', titel: '2. Schulaufgabe', stunde: '2. Stunde', lnw: 'sa2' },
   { klasse: 'm5',  datum: '2026-12-17', titel: '2. Leistungstest' },
   { klasse: 'm5',  datum: '2027-02-22', titel: '3. Leistungstest' },
   { klasse: 'm5',  datum: '2027-04-26', titel: '4. Leistungstest' },
