@@ -6,6 +6,12 @@
 <meta name="theme-color" content="#070B1A">
 <title>Größen-Runner – Größe, Einheit, Symbole</title>
 <link href="../assets/schriften/schriften.css" rel="stylesheet">
+<script>
+/* Vorschau: Design wählen (?stil=stadion|autobahn|heft|original), sonst zuletzt gewähltes */
+(function(){ var m=/[?&]stil=([a-z]+)/.exec(location.search), s=m&&m[1]; try{ if(!s) s=localStorage.getItem('runner.stil'); }catch(e){}
+  if(['stadion','autobahn','heft','original'].indexOf(s)<0) s='stadion'; document.documentElement.setAttribute('data-stil',s);
+  var tc={stadion:'#101418',autobahn:'#0E518D',heft:'#F4F6F2',original:'#070B1A'}[s]; var mt=document.querySelector('meta[name=theme-color]'); if(mt) mt.content=tc; })();
+</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23BB283F'/%3E%3Cpath d='M14 50L28 14h8l14 36' fill='none' stroke='%23fff' stroke-width='5' stroke-linejoin='round'/%3E%3Cpath d='M32 22v28' stroke='%23FFD23F' stroke-width='4' stroke-dasharray='5 5'/%3E%3C/svg%3E">
 <style>
 :root{
@@ -260,6 +266,184 @@ details.mehr summary{cursor:pointer;font-weight:900;margin-top:12px;min-height:4
   .prompt{font-size:23px;margin-bottom:6px}
   .chip{height:54px;font-size:14.5px}.chip.kurz{font-size:20px}.chip.mittel{font-size:13px}.chip.lang{font-size:12px}
 }
+
+/* =====================================================================
+   DESIGNS (Vorschau) – gemeinsame Teile
+   ===================================================================== */
+.herzen span{display:inline-grid;width:22px;height:22px;color:var(--herz,#FF5C6C)}
+.herzen svg{width:100%;height:100%;display:block}
+.herzen span.weg{opacity:.22;transform:scale(.78) translateY(2px);filter:none;color:var(--herz-weg,currentColor)}
+.stilwahl{display:flex;gap:4px;padding:4px;border-radius:14px;margin:2px 0 12px;background:var(--wahl-bg,rgba(255,255,255,.06));border:1px solid var(--rand)}
+.stilwahl button{flex:1;min-height:36px;border-radius:10px;font-size:13.5px;font-weight:800;color:var(--text2);transition:background-color .18s ease-out,color .18s ease-out}
+.stilwahl button[aria-pressed="true"]{background:var(--wahl-an,rgba(255,255,255,.16));color:var(--wahl-an-text,var(--text))}
+.stilwahl-titel{font-size:12px;font-weight:800;color:var(--text2);margin:0 0 4px}
+.held{position:relative;height:178px;margin:12px -6px 4px;border-radius:18px;overflow:hidden;background:var(--held-bg,transparent);touch-action:pan-y;cursor:grab}
+.held canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+html:not([data-stil="original"]) #startBild{display:none}
+html[data-stil="original"] .held{display:none}
+.knopf{transition:transform .16s ease-out,filter .16s ease-out}
+@media (hover:hover){ .knopf:hover{filter:brightness(1.08)} .chip:hover{filter:brightness(1.1)} }
+::selection{background:var(--auswahl,rgba(63,208,212,.35));color:inherit}
+:focus-visible{outline:3px solid var(--fokus,#3FD0D4);outline-offset:2px}
+
+/* ---------- STADION: Tartanbahn, Anzeigetafel, Flutlicht ---------- */
+html[data-stil="stadion"]{
+  --nacht:#101418; --glas:rgba(14,16,18,.9); --rand:rgba(255,255,255,.12); --text:#F5F3EE; --text2:#B9B6AE;
+  --rot:#C8462E; --rot2:#9E3220; --cyan:#FFB000; --gelb:#FFB000; --orange:#FF8A3D; --ok:#3FCB6E; --no:#FF5A4A;
+  --herz:#FF5A4A; --fokus:#FFB000; --auswahl:rgba(255,176,0,.35);
+  --f-text:"Saira Condensed",Lexend,system-ui,sans-serif; --f-disp:"Saira Condensed",Lexend,system-ui,sans-serif;
+  --held-bg:linear-gradient(180deg,#1B2533,#2E2A36 55%,#4A3428);
+}
+html[data-stil="stadion"] body{font-family:var(--f-text);font-weight:600;letter-spacing:.005em}
+html[data-stil="stadion"] h1,html[data-stil="stadion"] h2,html[data-stil="stadion"] .gross,html[data-stil="stadion"] .punkte b,html[data-stil="stadion"] .werte b,html[data-stil="stadion"] .bestwert b{font-family:var(--f-disp);font-weight:800;letter-spacing:.01em;text-transform:uppercase}
+html[data-stil="stadion"] h1{background:none;color:#F5F3EE;font-size:42px;line-height:.95}
+html[data-stil="stadion"] .panel{background:#0E1012;border:1px solid rgba(255,255,255,.08);border-radius:10px;box-shadow:0 30px 60px -30px #000}
+html[data-stil="stadion"] .ober{color:#FFB000;letter-spacing:.14em}
+html[data-stil="stadion"] .knopf{background:#C8462E;border-radius:8px;box-shadow:0 10px 22px -14px #C8462E;font-family:var(--f-disp);font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:21px}
+html[data-stil="stadion"] .knopf.zweit{background:#1C2024;border:1px solid rgba(255,255,255,.12);box-shadow:none;text-transform:none;letter-spacing:.01em;font-size:17px}
+html[data-stil="stadion"] .karte{background:#0B0C0D;border:2px solid #2A2D31;border-radius:8px;backdrop-filter:none;-webkit-backdrop-filter:none;
+  background-image:radial-gradient(rgba(255,176,0,.07) 1px,transparent 1.4px);background-size:5px 5px}
+html[data-stil="stadion"] .karte.ok{border-color:#3FCB6E;background-color:#06140B}
+html[data-stil="stadion"] .karte.no{border-color:#FF5A4A;background-color:#1A0807}
+html[data-stil="stadion"] .anweisung{color:#FFB000;font-family:var(--f-disp);font-weight:800;text-transform:uppercase;letter-spacing:.03em}
+html[data-stil="stadion"] .prompt{font-family:var(--f-disp);font-weight:800}
+html[data-stil="stadion"] .chip{border-radius:6px;border:0;background:#F5F3EE;color:#121314;font-family:var(--f-disp);font-weight:800;box-shadow:inset 0 5px 0 #121314,0 8px 16px -10px #000}
+html[data-stil="stadion"] .chip .pf{color:#121314;opacity:.5}
+html[data-stil="stadion"] .chip.hier{background:#FFB000;box-shadow:inset 0 5px 0 #121314,0 0 0 3px rgba(255,176,0,.35)}
+html[data-stil="stadion"] .chip.richtig{background:#3FCB6E;color:#06140B}
+html[data-stil="stadion"] .chip.falsch{background:#FF5A4A;color:#1A0807}
+html[data-stil="stadion"] #spuren.bombe .chip,html[data-stil="stadion"] #spuren.polizei .chip{background:#E9E4D8;border:0}
+html[data-stil="stadion"] #spuren.polizei .chip.hier{background:#FFB000}
+html[data-stil="stadion"] .zeitbalken i{background:#FFB000}
+html[data-stil="stadion"] .zeitbalken.knapp i{background:#FF5A4A}
+html[data-stil="stadion"] .rund,html[data-stil="stadion"] .punkte,html[data-stil="stadion"] .mission,html[data-stil="stadion"] .stufe,html[data-stil="stadion"] .effekte span{background:#0E1012;border-color:rgba(255,255,255,.1);backdrop-filter:none}
+html[data-stil="stadion"] .combo{background:#FFB000;color:#121314}
+html[data-stil="stadion"] .b-groesse{color:#C9B8FF}html[data-stil="stadion"] .b-gsym{color:#7FE3E6}html[data-stil="stadion"] .b-einheit{color:#8CF0B4}html[data-stil="stadion"] .b-esym{color:#FF9C8F}html[data-stil="stadion"] .b-zahl{color:#FFB000}
+html[data-stil="stadion"] .chip .b-groesse,html[data-stil="stadion"] .chip .b-gsym{color:inherit}
+html[data-stil="stadion"] .bsp,html[data-stil="stadion"] .steuer div,html[data-stil="stadion"] .werte div,html[data-stil="stadion"] .abz button{border-radius:8px;background:#16191C}
+html[data-stil="stadion"] .stilwahl{border-radius:10px;background:#16191C}
+html[data-stil="stadion"] .stilwahl button{border-radius:7px;text-transform:uppercase;letter-spacing:.05em}
+html[data-stil="stadion"] .stilwahl button[aria-pressed="true"]{background:#FFB000;color:#121314}
+
+/* ---------- AUTOBAHN: Verkehrsblau, weißer Rand, Schilderschrift ---------- */
+html[data-stil="autobahn"]{
+  --nacht:#0E518D; --glas:#0E518D; --rand:rgba(255,255,255,.9); --text:#FFFFFF; --text2:#D4E2F0;
+  --rot:#F7B500; --rot2:#E2A100; --cyan:#FFFFFF; --gelb:#F7B500; --orange:#F7B500; --ok:#3CCB7F; --no:#FF6B5E;
+  --herz:#FF6B5E; --fokus:#F7B500; --auswahl:rgba(247,181,0,.45);
+  --f-text:"Barlow Semi Condensed",Lexend,system-ui,sans-serif; --f-disp:"Barlow Semi Condensed",Lexend,system-ui,sans-serif;
+  --held-bg:linear-gradient(180deg,#9CC3E4,#CFE1EE 62%,#6E8F5A 62.5%,#5C7B4B);
+}
+html[data-stil="autobahn"] body{font-family:var(--f-text);font-weight:500}
+html[data-stil="autobahn"] h1,html[data-stil="autobahn"] h2,html[data-stil="autobahn"] .gross,html[data-stil="autobahn"] .punkte b,html[data-stil="autobahn"] .werte b,html[data-stil="autobahn"] .bestwert b{font-family:var(--f-disp);font-weight:700;letter-spacing:0}
+html[data-stil="autobahn"] h1{background:none;color:#fff;font-size:40px}
+html[data-stil="autobahn"] .panel,html[data-stil="autobahn"] .karte{background:#0E518D;border:0;border-radius:12px;box-shadow:inset 0 0 0 5px #0E518D,inset 0 0 0 8px #fff,0 26px 50px -28px rgba(0,0,0,.8);backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-stil="autobahn"] .panel{padding:24px 22px 22px}
+html[data-stil="autobahn"] .karte{padding:12px 14px 13px!important}
+html[data-stil="autobahn"] .karte.ok{background:#167A46;box-shadow:inset 0 0 0 5px #167A46,inset 0 0 0 8px #fff,0 26px 50px -28px rgba(0,0,0,.8)}
+html[data-stil="autobahn"] .karte.no{background:#B3261E;box-shadow:inset 0 0 0 5px #B3261E,inset 0 0 0 8px #fff,0 26px 50px -28px rgba(0,0,0,.8)}
+html[data-stil="autobahn"] .karte.bombe,html[data-stil="autobahn"] .karte.polizei{background:#F7B500;color:#1A1A1A;box-shadow:inset 0 0 0 5px #F7B500,inset 0 0 0 8px #1A1A1A,0 26px 50px -28px rgba(0,0,0,.8)}
+html[data-stil="autobahn"] .karte.bombe .anweisung,html[data-stil="autobahn"] .karte.polizei .anweisung,html[data-stil="autobahn"] .karte.bombe .prompt,html[data-stil="autobahn"] .karte.polizei .prompt{color:#1A1A1A}
+html[data-stil="autobahn"] .karte.bombe .prompt .zu,html[data-stil="autobahn"] .karte.polizei .prompt .zu{color:#3A3A3A}
+html[data-stil="autobahn"] .karte.bombe [class^="b-"],html[data-stil="autobahn"] .karte.polizei [class^="b-"]{color:#1A1A1A;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:3px}
+html[data-stil="autobahn"] .ober{color:#F7B500}
+html[data-stil="autobahn"] .panel p,html[data-stil="autobahn"] .klein,html[data-stil="autobahn"] .bsp dd{color:#D4E2F0}
+html[data-stil="autobahn"] .knopf{background:#F7B500;color:#1A1A1A;border-radius:8px;box-shadow:0 10px 22px -12px rgba(0,0,0,.6);font-weight:700;font-size:22px}
+html[data-stil="autobahn"] .knopf.zweit{background:transparent;color:#fff;border:2px solid #fff;font-size:18px;box-shadow:none}
+html[data-stil="autobahn"] .chip{border-radius:8px;border:0;background:#0E518D;color:#fff;font-family:var(--f-disp);font-weight:700;box-shadow:inset 0 0 0 3px #0E518D,inset 0 0 0 5px #fff,0 8px 16px -10px rgba(0,0,0,.6)}
+html[data-stil="autobahn"] .chip .pf{opacity:.8}
+html[data-stil="autobahn"] .chip.hier{background:#1767B0;box-shadow:inset 0 0 0 3px #1767B0,inset 0 0 0 5px #F7B500,0 0 0 3px rgba(247,181,0,.45)}
+html[data-stil="autobahn"] .chip.richtig{background:#167A46;box-shadow:inset 0 0 0 3px #167A46,inset 0 0 0 5px #fff}
+html[data-stil="autobahn"] .chip.falsch{background:#B3261E;box-shadow:inset 0 0 0 3px #B3261E,inset 0 0 0 5px #fff}
+html[data-stil="autobahn"] #spuren.polizei .chip{background:#F7B500;color:#1A1A1A;box-shadow:inset 0 0 0 3px #F7B500,inset 0 0 0 5px #1A1A1A}
+html[data-stil="autobahn"] .zeitbalken{background:rgba(255,255,255,.2)}
+html[data-stil="autobahn"] .zeitbalken i{background:#fff}
+html[data-stil="autobahn"] .karte.bombe .zeitbalken i,html[data-stil="autobahn"] .karte.polizei .zeitbalken i{background:#1A1A1A}
+html[data-stil="autobahn"] .zeitbalken.knapp i{background:#FF6B5E}
+html[data-stil="autobahn"] .rund,html[data-stil="autobahn"] .punkte,html[data-stil="autobahn"] .mission,html[data-stil="autobahn"] .stufe,html[data-stil="autobahn"] .effekte span{background:#fff;color:#1A1A1A;border:2px solid #1A1A1A;backdrop-filter:none}
+html[data-stil="autobahn"] .punkte small,html[data-stil="autobahn"] .stufe{color:#3A3A3A}
+html[data-stil="autobahn"] .combo{background:#F7B500;color:#1A1A1A}
+html[data-stil="autobahn"] .b-groesse{color:#D9CCFF}html[data-stil="autobahn"] .b-gsym{color:#A6F3F5}html[data-stil="autobahn"] .b-einheit{color:#B5F7CC}html[data-stil="autobahn"] .b-esym{color:#FFC4BC}html[data-stil="autobahn"] .b-zahl{color:#FFD35C}
+html[data-stil="autobahn"] .prompt .zu{color:#D4E2F0}
+html[data-stil="autobahn"] .bsp,html[data-stil="autobahn"] .steuer div,html[data-stil="autobahn"] .werte div,html[data-stil="autobahn"] .abz button{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.35);border-radius:6px}
+html[data-stil="autobahn"] .stilwahl{background:rgba(0,0,0,.18);border-color:rgba(255,255,255,.5);border-radius:8px}
+html[data-stil="autobahn"] .stilwahl button{color:#fff;border-radius:6px}
+html[data-stil="autobahn"] .stilwahl button[aria-pressed="true"]{background:#fff;color:#0E518D}
+html[data-stil="autobahn"] .toast,html[data-stil="autobahn"] .hinweis{text-shadow:0 1px 0 rgba(0,0,0,.7),0 2px 10px rgba(0,0,0,.8)}
+
+/* ---------- HEFT: Karopapier, Füller, Textmarker, Haftzettel ---------- */
+html[data-stil="heft"]{
+  --nacht:#F4F6F2; --glas:rgba(252,253,250,.96); --rand:rgba(27,47,122,.18); --text:#1B2F7A; --text2:#56628C;
+  --rot:#1B2F7A; --rot2:#13215A; --cyan:#1B2F7A; --gelb:#C98A00; --orange:#C25A00; --ok:#16804A; --no:#C8283A;
+  --herz:#D6334A; --herz-weg:#8A93B5; --fokus:#1B2F7A; --auswahl:rgba(255,230,80,.7);
+  --f-text:Lexend,system-ui,sans-serif; --f-disp:Caveat,Lexend,cursive;
+  --karo:linear-gradient(rgba(120,160,200,.28) 1px,transparent 1px) 0 0/14px 14px,linear-gradient(90deg,rgba(120,160,200,.28) 1px,transparent 1px) 0 0/14px 14px;
+  --held-bg:#F7F8F3;
+}
+html[data-stil="heft"] body{font-family:var(--f-text);font-weight:500;color:var(--text)}
+html[data-stil="heft"] h1{font-family:var(--f-disp);font-weight:600;font-size:52px;line-height:.95;letter-spacing:0;background:linear-gradient(transparent 58%,rgba(255,226,60,.85) 58%,rgba(255,226,60,.85) 90%,transparent 90%) no-repeat 0 0/100% 100%;color:#1B2F7A;display:inline-block;padding:0 6px;margin-left:-6px;-webkit-background-clip:border-box;background-clip:border-box}
+html[data-stil="heft"] h2{font-family:var(--f-disp);font-weight:600;font-size:30px}
+html[data-stil="heft"] .gross,html[data-stil="heft"] .punkte b,html[data-stil="heft"] .werte b,html[data-stil="heft"] .bestwert b{font-family:var(--f-disp);font-weight:600;letter-spacing:0}
+html[data-stil="heft"] .gross{font-size:72px}
+html[data-stil="heft"] .punkte b{font-size:26px}
+html[data-stil="heft"] .schirm{background:rgba(220,226,214,.55)}
+html[data-stil="heft"] .panel{background:#FCFDFA;background-image:linear-gradient(90deg,transparent 30px,rgba(214,51,74,.55) 30px,rgba(214,51,74,.55) 32px,transparent 32px),var(--karo);border:0;border-radius:3px;
+  box-shadow:0 1px 0 #E3E6DD,0 3px 0 #FCFDFA,0 4px 0 #E3E6DD,0 22px 40px -22px rgba(27,47,122,.45);padding-left:44px}
+html[data-stil="heft"] .ober{color:#C8283A;font-family:var(--f-disp);font-size:22px;letter-spacing:0;text-transform:none}
+html[data-stil="heft"] .panel p,html[data-stil="heft"] .klein{color:#56628C}
+html[data-stil="heft"] .knopf{background:#1B2F7A;color:#fff;border-radius:6px;box-shadow:0 8px 18px -10px rgba(27,47,122,.8)}
+html[data-stil="heft"] .knopf.zweit{background:#fff;color:#1B2F7A;border:1.5px solid rgba(27,47,122,.35);box-shadow:none}
+html[data-stil="heft"] .karte{background:#FCFDFA;background-image:var(--karo);border:0;border-radius:3px;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 14px 30px -18px rgba(27,47,122,.55)}
+html[data-stil="heft"] .karte.ok{background-color:#E7F6EC;box-shadow:0 0 0 2.5px #16804A,0 14px 30px -18px rgba(27,47,122,.55)}
+html[data-stil="heft"] .karte.no{background-color:#FBE7EA;box-shadow:0 0 0 2.5px #C8283A,0 14px 30px -18px rgba(27,47,122,.55)}
+html[data-stil="heft"] .karte.bombe{box-shadow:0 0 0 2.5px #E07A00,0 14px 30px -18px rgba(27,47,122,.55)}
+html[data-stil="heft"] .karte.polizei{box-shadow:0 0 0 2.5px #2E66D0,0 14px 30px -18px rgba(27,47,122,.55)}
+html[data-stil="heft"] .anweisung,html[data-stil="heft"] .prompt{color:#1B2F7A}
+html[data-stil="heft"] .prompt .zu{color:#56628C}
+html[data-stil="heft"] .b-groesse,html[data-stil="heft"] .b-gsym,html[data-stil="heft"] .b-einheit,html[data-stil="heft"] .b-esym,html[data-stil="heft"] .b-zahl{color:#1B2F7A;padding:0 .12em;border-radius:.2em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+html[data-stil="heft"] .b-groesse{background:linear-gradient(transparent 22%,rgba(200,170,255,.75) 22%,rgba(200,170,255,.75) 88%,transparent 88%)}
+html[data-stil="heft"] .b-gsym{background:linear-gradient(transparent 22%,rgba(120,220,240,.7) 22%,rgba(120,220,240,.7) 88%,transparent 88%)}
+html[data-stil="heft"] .b-einheit{background:linear-gradient(transparent 22%,rgba(150,240,150,.8) 22%,rgba(150,240,150,.8) 88%,transparent 88%)}
+html[data-stil="heft"] .b-esym{background:linear-gradient(transparent 22%,rgba(255,160,190,.8) 22%,rgba(255,160,190,.8) 88%,transparent 88%)}
+html[data-stil="heft"] .b-zahl{background:linear-gradient(transparent 22%,rgba(255,226,60,.9) 22%,rgba(255,226,60,.9) 88%,transparent 88%)}
+html[data-stil="heft"] .chip .b-groesse,html[data-stil="heft"] .chip .b-gsym,html[data-stil="heft"] .chip .b-einheit{background:none}
+html[data-stil="heft"] .chip{border:0;border-radius:2px;color:#1B2F7A;font-weight:700;box-shadow:0 10px 14px -10px rgba(27,47,122,.6);background:linear-gradient(180deg,var(--zettel) 0%,var(--zettel) 82%,var(--zettel2) 100%)}
+html[data-stil="heft"] .chip:nth-child(1){--zettel:#FFE97A;--zettel2:#F2D457;transform:rotate(-1.4deg)}
+html[data-stil="heft"] .chip:nth-child(2){--zettel:#FFB8D4;--zettel2:#F59CBF;transform:rotate(.8deg)}
+html[data-stil="heft"] .chip:nth-child(3){--zettel:#BFF2A8;--zettel2:#A3E08A;transform:rotate(-.6deg)}
+html[data-stil="heft"] .chip.hier{box-shadow:0 0 0 3px #1B2F7A,0 12px 16px -10px rgba(27,47,122,.7)}
+html[data-stil="heft"] .chip.richtig{--zettel:#7EDB9E;--zettel2:#5FC683;box-shadow:0 0 0 3px #16804A}
+html[data-stil="heft"] .chip.falsch{--zettel:#FF9AA6;--zettel2:#F07C8A;box-shadow:0 0 0 3px #C8283A}
+html[data-stil="heft"] #spuren.bombe .chip,html[data-stil="heft"] #spuren.polizei .chip{border:0}
+html[data-stil="heft"] #spuren.polizei .chip.hier,html[data-stil="heft"] #spuren.profi .chip.hier{box-shadow:0 0 0 3px #1B2F7A}
+html[data-stil="heft"] #unten::before{background:linear-gradient(180deg,rgba(244,246,242,0),rgba(244,246,242,.92) 26%)}
+html[data-stil="heft"] .zeitbalken{background:rgba(27,47,122,.12)}
+html[data-stil="heft"] .zeitbalken i{background:#1B2F7A}
+html[data-stil="heft"] .zeitbalken.knapp i{background:#C8283A}
+html[data-stil="heft"] .rund,html[data-stil="heft"] .punkte,html[data-stil="heft"] .mission,html[data-stil="heft"] .stufe,html[data-stil="heft"] .effekte span{background:#FCFDFA;border-color:rgba(27,47,122,.2);color:#1B2F7A;backdrop-filter:none;box-shadow:0 6px 12px -8px rgba(27,47,122,.5)}
+html[data-stil="heft"] .punkte small,html[data-stil="heft"] .stufe{color:#56628C}
+html[data-stil="heft"] .combo{background:#FFE23C;color:#1B2F7A}
+html[data-stil="heft"] .toast,html[data-stil="heft"] .hinweis{color:#1B2F7A;text-shadow:0 0 6px #fff,0 0 12px #fff,0 0 2px #fff}
+html[data-stil="heft"] #sortinfo{background:#FFF3D6;border-color:#E0A040;color:#1B2F7A}
+html[data-stil="heft"] .bsp,html[data-stil="heft"] .steuer div,html[data-stil="heft"] .werte div,html[data-stil="heft"] .abz button{background:rgba(255,255,255,.75);border-color:rgba(27,47,122,.18);border-radius:4px}
+html[data-stil="heft"] .steuer b,html[data-stil="heft"] .werte b{color:#1B2F7A}
+html[data-stil="heft"] .bestwert b{color:#C25A00;font-size:26px}
+html[data-stil="heft"] .stilwahl{background:#fff;border-color:rgba(27,47,122,.2);border-radius:6px}
+html[data-stil="heft"] .stilwahl button{color:#56628C;border-radius:4px}
+html[data-stil="heft"] .stilwahl button[aria-pressed="true"]{background:#FFE23C;color:#1B2F7A}
+html[data-stil="heft"] .neu-liste li{background:#FFF7CC;border-color:#E6C640}
+html[data-stil="heft"] .merke li{background:#FFF0E2;color:#1B2F7A}
+html[data-stil="heft"] .besten{background:#FFFBEA;border-color:#E6C640}
+html[data-stil="heft"] .besten h3{color:#8A5E00}
+html[data-stil="heft"] .besten input{background:#fff;color:#1B2F7A}
+html[data-stil="heft"] .ding,html[data-stil="heft"] .bonus,html[data-stil="heft"] .sk,html[data-stil="heft"] .pz{background:rgba(255,255,255,.8);border-color:rgba(27,47,122,.2)}
+html[data-stil="heft"] .pz.k-groesse,html[data-stil="heft"] .pz.k-symbol,html[data-stil="heft"] .pz.k-angabe{color:#1B2F7A}
+html[data-stil="heft"] .dknopf{background:#fff;border-color:rgba(27,47,122,.25);color:#1B2F7A}
+html[data-stil="heft"] .kristpill,html[data-stil="heft"] .krist{color:#1B6E8A!important}
+html[data-stil="heft"] .rangliste li:nth-child(odd){background:rgba(27,47,122,.05)}
+html[data-stil="heft"] .reiter button{color:#56628C}
+
+/* Bewegung: wer weniger Bewegung möchte, bekommt Ruhe */
+@media (prefers-reduced-motion:reduce){ .held{cursor:default} *{scroll-behavior:auto!important} }
 </style>
 </head>
 <body>
@@ -297,7 +481,12 @@ details.mehr summary{cursor:pointer;font-weight:900;margin-top:12px;min-height:4
       <div class="oben"><a class="rund" id="zurueck1" href="../" aria-label="Zurück zur Klassenseite"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4l-6 6 6 6"/></svg></a><span class="ober" id="klassenName">Physik</span></div>
       <h1>Größen-Runner</h1>
       <p>Unten steht <b>ein</b> Begriff – steuere durch das Tor mit dem, was dazu passt.</p>
+      <div class="held" id="held" aria-hidden="true"><canvas id="heldCv"></canvas></div>
       <canvas id="startBild" class="startbild" aria-hidden="true"></canvas>
+      <p class="stilwahl-titel">Design wählen</p>
+      <div class="stilwahl" id="stilwahl" role="group" aria-label="Design wählen">
+        <button type="button" data-stil="stadion">Stadion</button><button type="button" data-stil="autobahn">Autobahn</button><button type="button" data-stil="heft">Heft</button><button type="button" data-stil="original">Original</button>
+      </div>
       <div class="startinfo" id="startInfo"></div>
       <div class="bestwert"><span>Bestwert auf diesem Gerät</span><b id="bestStart">0</b></div>
       <div class="bestwert"><span>Deine Kristalle</span><b class="krist">💎 <span id="kristStart">0</span></b></div>
@@ -325,6 +514,7 @@ details.mehr summary{cursor:pointer;font-weight:900;margin-top:12px;min-height:4
         <li>Stufe für Stufe kommt Neues dazu: Einheiten, Größensymbole, Vorsätze (kN, hPa), ausgeschriebene Einheiten …</li>
         <li>❤️ 3 Leben · Serie gibt ×2 bis ×5 · alle 8 in Serie ein Herz zurück</li>
         <li>💣 Ab Stufe 2: „Schieß alle Größensymbole ab“ – aber nur die! · 🚨 Einheiten-Polizei: die falsch geschriebene Einheit abschießen</li>
+        <li>🔢 Ab Stufe 2: Wie viele sinnvolle Ziffern hat <i class="gs">F</i> = 5,67 N? (3) – Nullen vorne zählen nicht, Nullen hinten nach dem Komma schon.</li>
         <li>🧩 Bei jedem Stufenwechsel: Drillings-Puzzle (Größe · Größensymbol · Angabe) – für Sterne und 💎</li>
         <li>💎 Kristalle gibt es für richtige Antworten, Puzzles, Missionen und Abzeichen – damit kaufst du im Hangar Fahrzeuge, Welten und Boni.</li>
       </ul>
@@ -479,9 +669,10 @@ var ARTEN = [
   { typ:'ein2g',    ab:5, w:9 },    // Einheit ausgeschrieben → Größe
   { typ:'g2ein',    ab:5, w:9 },    // Größe              → Einheit ausgeschrieben
   { typ:'symang2g', ab:6, w:12 },   // F_A = 4,9 N        → Auftriebskraft / Gewichtskraft / Kraft
-  { typ:'g2symang', ab:6, w:9 }     // Gewichtskraft      → F_G = 680 N / F_A = 680 N / F = 680 N
+  { typ:'g2symang', ab:6, w:9 },    // Gewichtskraft      → F_G = 680 N / F_A = 680 N / F = 680 N
+  { typ:'ziffern',  ab:2, w:14 }    // F = 5,67 N         → 3 sinnvolle Ziffern
 ];
-var STUFEN_NEU = { 2:'💣 Bomben-Runden und Einheiten ohne Zahl', 3:'🔣 Jetzt kommen Größensymbole', 4:'🔎 Angaben mit Vorsätzen (kN, hPa, cm³ …)',
+var STUFEN_NEU = { 2:'💣 Bomben-Runden, Einheiten ohne Zahl und sinnvolle Ziffern', 3:'🔣 Jetzt kommen Größensymbole', 4:'🔎 Angaben mit Vorsätzen (kN, hPa, cm³ …)',
                    5:'✍️ Einheiten ausgeschrieben', 6:'🧠 Profi: gleiche Einheit – das Größensymbol entscheidet' };
 
 var SPIEL = { V0:8.5, VPLUS:0.3, VMAX:14, ZFERN:70, ZP:5, CAMH:1.4, LEBEN:3, HERZ_SERIE:8, PRO_STUFE:6,
@@ -804,6 +995,37 @@ function baueFrage(typ,g,stf){
 }
 
 var verlauf=[], wiederholen=[];
+/* Sinnvolle Ziffern: „F = 5,67 N → 3“. Gezählt wird ab der ersten Ziffer, die nicht 0 ist;
+   Nullen vorne zählen nicht, Nullen hinten nach dem Komma schon. Ganze Zahlen mit Endnullen (2500) kommen nicht vor – die sind mehrdeutig. */
+function zifferWert(stf){
+  var n=1+rnd(stf>=4?4:3), d=[1+rnd(9)];
+  for(var i=1;i<n;i++) d.push(rnd(10));
+  var art=Math.random(), txt, fall;
+  if(art<0.3 && stf>=2){                              // führende Nullen: 0,0xy
+    var nul=rnd(3); txt='0,'+'0'.repeat(nul)+d.join(''); fall=nul>0?'vorne':'null';
+  } else {
+    var k=1+rnd(n);                                   // Ziffern vor dem Komma
+    if(k===n && n>1 && d[n-1]===0) d[n-1]=1+rnd(9);
+    if(k<n && Math.random()<0.45) d[n-1]=0;           // Endnull nach dem Komma – zählt mit!
+    txt=d.slice(0,k).join('')+(k<n?','+d.slice(k).join(''):'');
+    fall=(k<n && d[n-1]===0)?'hinten':'normal';
+  }
+  return { t:txt, n:n, fall:fall, alle:txt.replace(/[^0-9]/g,'').length };
+}
+function zifferFrage(stf){
+  var kand=POOL.filter(function(g){ return g.es && !/^°/.test(g.es); }); if(!kand.length) return null;
+  var g=pick(kand), w=zifferWert(stf), sym=g.sym, es=g.es;
+  var falsch=uniq([w.n-1,w.n+1,w.alle,w.n+2].filter(function(x){ return x>=1 && x<=7 && x!==w.n; }).map(String));
+  falsch=mischen(falsch).slice(0,2); if(falsch.length<2) return null;
+  if(w.alle!==w.n && falsch.indexOf(String(w.alle))<0) falsch[0]=String(w.alle);   // typischer Fehler: alle Ziffern gezählt
+  var korr={ k:'zahl', t:String(w.n), h:String(w.n) };
+  var bs=mischen([korr].concat(falsch.map(function(x){ return { k:'zahl', t:x, h:x }; })));
+  var angabe=html(sym,true)+' = '+w.t.replace(/,/g,',')+'&#8239;'+html(es);
+  var warum=w.fall==='vorne'||w.fall==='null'?'Nullen vorne zählen nicht.':(w.fall==='hinten'?'Die Null hinten nach dem Komma zählt mit.':'Alle Ziffern zählen.');
+  return { typ:'ziffern', gid:null, gesucht:'Ziffern', gegeben:'Angabe', angabe:angabe, prompt:angabe,
+           bs:bs, antw:bs.map(function(b){ return b.t; }), ok:bs.indexOf(korr),
+           merk:angabe+' hat <b class="b-zahl">'+w.n+'</b> sinnvolle Ziffer'+(w.n===1?'':'n')+'. '+warum };
+}
 function artenFuer(stf){ return ARTEN.filter(function(a){ return a.ab<=stf; }).map(function(a){ return { typ:a.typ, w:a.w*(a.ab===stf&&stf>1?1.6:1) }; }); }
 function gewicht(g){
   var w=1;
@@ -827,6 +1049,7 @@ function neueFrage(){
   var arten=artenFuer(stf);
   for(var v=0; v<80; v++){
     var typ=ziehe(arten).typ;
+    if(typ==='ziffern'){ var qz=zifferFrage(stf); if(qz) return qz; continue; }
     var kand=POOL.filter(function(g){ return verlauf.indexOf(g.id)<0; });
     if(!kand.length) kand=POOL;
     var g=ziehe(kand.map(function(x){ return { g:x, w:gewicht(x) }; })).g, q=null;
@@ -916,6 +1139,10 @@ var HINWEIS_LENKEN=TOUCH?'⬇ Tippe unten auf die richtige Antwort':'⬇ Antwort
 var HINWEIS_BOMBE=TOUCH?'💣 Tippe die falsch geschriebene Einheit an':'💣 Bombe anklicken oder Taste 1 / 2 / 3';
 var HINWEIS_SORT=TOUCH?'💣 Tippe ALLE passenden Bomben an – sonst nichts!':'💣 Alle passenden Bomben anklicken (Tasten 1–6)';
 var kartenUnten=0;
+/* Design-Vorschau und Kamera */
+var STIL=document.documentElement.getAttribute('data-stil')||'stadion';
+var RUHIG=!!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+var camX=0, kamRoll=0, kick=0, kickT=0;      // Kamera folgt dem Gleiter seitlich, neigt sich in die Kurve, kurzer Zoom-Stoß bei richtig
 
 function preis(x){ return Math.round((x.preis||0)*SPIEL.PREISFAKTOR); }
 function frei(x){ return !!daten.besitz[x.id] || (x.abz && !!daten.abz[x.abz]); }
@@ -968,7 +1195,7 @@ function groesse(){
   }
   baueHintergrund();
 }
-function P(x,y,z){ return [cx+x*FX/z, yh+(SPIEL.CAMH*FY)/z - y*FX/z]; }
+function P(x,y,z){ var f=FX*(1+kick); return [cx+(x-camX)*f/z, yh+(SPIEL.CAMH*FY)/z - y*f/z]; }
 function bodenY(z){ return yh+(SPIEL.CAMH*FY)/z; }
 
 /* ---------- Welt (Hintergrund) – einmal pro Größe gezeichnet, auch für die Vorschau im Hangar ---------- */
@@ -1061,12 +1288,200 @@ function maleWelt(c,W,yh,cx,w){
   }
   c.fillStyle='rgba('+w.horizont+',.75)'; c.fillRect(0,yh-1.5,W,1.5);
 }
+/* =====================================================================
+   DESIGN-WELTEN: Stadion, Autobahn, Heft (Hintergrund einmal je Größe, Boden jedes Bild)
+   ===================================================================== */
+var WA_STIL={
+  stadion: { akzent:'255,176,0',  rand:'245,243,238', gitter:'245,243,238', grund:'#2A2F3A' },
+  autobahn:{ akzent:'255,255,255', rand:'255,255,255', gitter:'255,255,255', grund:'#BFD7EA' },
+  heft:    { akzent:'27,47,122',  rand:'27,47,122',   gitter:'120,160,200', grund:'#EEF1EA' }
+};
+function zufall(seed){ return function(){ seed=(seed*9301+49297)%233280; return seed/233280; }; }
+/* Quad am Boden von z1 bis z2 zwischen x1 und x2 (perspektivisch richtig) */
+function bodenQuad(x1,x2,z1,z2,farbe){
+  var a=P(x1,0,z1), b=P(x2,0,z1), c=P(x2,0,z2), d=P(x1,0,z2);
+  ctx.fillStyle=farbe; ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.lineTo(c[0],c[1]); ctx.lineTo(d[0],d[1]); ctx.closePath(); ctx.fill();
+}
+function bodenLinie(x,breite,farbe,z1,z2){ bodenQuad(x-breite/2,x+breite/2,z1||0.9,z2||90,farbe); }
+
+/* ---------- STADION ---------- */
+function maleStadion(c,W,yh,cx){
+  var g=c.createLinearGradient(0,0,0,yh);
+  g.addColorStop(0,'#0D1522'); g.addColorStop(0.45,'#1C2638'); g.addColorStop(0.8,'#463A48'); g.addColorStop(1,'#7A4E3C');
+  c.fillStyle=g; c.fillRect(0,0,W,yh+4);
+  var z=zufall(11), top=yh*0.5, dach=yh*0.42;
+  // Flutlichtmasten hinter der Tribüne
+  [0.1,0.9].forEach(function(fx){
+    var x=W*fx, my=yh*0.1, mb=Math.max(26,W*0.07), mh=Math.max(14,yh*0.07);
+    var gl=c.createRadialGradient(x,my+mh/2,2,x,my+mh/2,Math.max(W,yh)*0.32); gl.addColorStop(0,'rgba(255,244,214,.55)'); gl.addColorStop(0.3,'rgba(255,230,180,.12)'); gl.addColorStop(1,'rgba(255,230,180,0)');
+    c.fillStyle=gl; c.fillRect(0,0,W,yh);
+    c.fillStyle='#0B0F16'; c.fillRect(x-1.5,my,3,dach-my);
+    c.fillStyle='#1A1F28'; c.fillRect(x-mb/2-2,my-2,mb+4,mh+4);
+    for(var r=0;r<3;r++) for(var k=0;k<6;k++){ c.fillStyle='#FFF7E2'; c.fillRect(x-mb/2+1+k*mb/6,my+1+r*mh/3,mb/6-2,mh/3-2); }
+  });
+  // Tribüne: Dach, Ränge mit Publikum
+  c.fillStyle='#0F131A'; c.fillRect(0,dach,W,yh-dach+2);
+  c.fillStyle='#1E2430'; c.fillRect(0,dach,W,Math.max(4,yh*0.035));
+  c.fillStyle='rgba(255,240,210,.35)'; c.fillRect(0,dach+Math.max(4,yh*0.035),W,1);
+  var r0=dach+Math.max(6,yh*0.05), reihen=7, rh=(yh*0.93-r0)/reihen;
+  for(var rr2=0;rr2<reihen;rr2++){
+    var y=r0+rr2*rh; c.fillStyle=rr2%2?'#1B2130':'#202738'; c.fillRect(0,y,W,rh);
+    for(var x=0;x<W;x+=3+z()*3){ if(z()<0.55){ var f=['rgba(230,80,60,.75)','rgba(240,240,235,.6)','rgba(255,190,60,.6)','rgba(90,150,230,.55)','rgba(200,200,210,.35)'][Math.floor(z()*5)]; c.fillStyle=f; c.fillRect(x,y+rh*0.2+z()*rh*0.35,2,Math.max(2,rh*0.35)); } }
+  }
+  // Bandenwerbung am Spielfeldrand
+  var by=yh*0.93, bh=yh*0.07, x2=0;
+  var banden=['#C8462E','#F5F3EE','#1F5FBF','#FFB000','#2B8A4B','#F5F3EE'];
+  while(x2<W){ var bw=40+z()*70; c.fillStyle=banden[Math.floor(z()*banden.length)]; c.fillRect(x2,by,bw-2,bh); x2+=bw; }
+  c.fillStyle='rgba(0,0,0,.25)'; c.fillRect(0,by+bh*0.6,W,bh*0.4);
+}
+function bodenStadion(){
+  var weg=st?st.weg:zeit*6;
+  var g=ctx.createLinearGradient(0,yh,0,H); g.addColorStop(0,'#2E5A31'); g.addColorStop(1,'#3F7D3C');
+  ctx.fillStyle=g; ctx.fillRect(-W,yh,W*3,H-yh+40);
+  // Mährasen-Streifen
+  var o=weg%6;
+  for(var n=0;n<16;n++){ var z1=n*6-o+0.9, z2=z1+3; if(z2<0.9) continue; z1=Math.max(0.9,z1); var y1=bodenY(z1), y2=bodenY(z2); ctx.fillStyle='rgba(255,255,255,.045)'; ctx.fillRect(-W,y2,W*3,y1-y2); }
+  // Tartanbahn
+  var tg=ctx.createLinearGradient(0,yh,0,H); tg.addColorStop(0,'#8E3826'); tg.addColorStop(0.35,'#B2432C'); tg.addColorStop(1,'#C84E33');
+  bodenQuad(-3.4,3.4,0.9,90,tg);
+  bodenLinie(-3.45,0.08,'rgba(245,243,238,.95)'); bodenLinie(3.45,0.08,'rgba(245,243,238,.95)');
+  [-2.5,-1.5,-0.5,0.5,1.5,2.5].forEach(function(x){ bodenLinie(x,0.05,'rgba(245,243,238,.92)'); });
+  // Bahnnummern, die auf einen zukommen
+  var abst=36, oo=weg%abst;
+  for(var m=0;m<3;m++){
+    var zz=m*abst-oo+6; if(zz<1.4||zz>60) continue;
+    for(var l=-1;l<=1;l++){
+      var p=P(l,0,zz), p2=P(l,0,zz+0.7), sz=FX/zz*0.55, sy=Math.max(0.05,(p[1]-p2[1])/sz);
+      ctx.save(); ctx.translate(p[0],p[1]); ctx.scale(1,sy*1.4); ctx.font='800 '+sz.toFixed(1)+'px "Saira Condensed", sans-serif';
+      ctx.textAlign='center'; ctx.textBaseline='bottom'; ctx.fillStyle='rgba(245,243,238,'+(0.85*sichtbar(zz)).toFixed(3)+')'; ctx.fillText(String(l+2),0,0); ctx.restore();
+    }
+  }
+  // Startmarkierungen in den Farben der Bahnen
+  var d=12, o2=weg%d;
+  for(var q=0;q<9;q++){ var zm=q*d-o2+2; if(zm<1.1) continue; [-1.5,-0.5,0.5,1.5].forEach(function(x,i){ bodenQuad(x-0.05,x+0.05,zm,zm+0.12,'rgba(255,214,0,'+(0.8*sichtbar(zm)).toFixed(3)+')'); }); }
+  ctx.textAlign='left';
+}
+
+/* ---------- AUTOBAHN ---------- */
+var WINDRAEDER=[];
+function maleAutobahn(c,W,yh,cx){
+  var g=c.createLinearGradient(0,0,0,yh);
+  g.addColorStop(0,'#5F9BD0'); g.addColorStop(0.6,'#A8CBE6'); g.addColorStop(1,'#E2ECEF');
+  c.fillStyle=g; c.fillRect(0,0,W,yh+4);
+  var z=zufall(5);
+  // Wolken: weiche Haufen
+  for(var w=0;w<6;w++){
+    var wx=z()*W, wy=yh*(0.12+z()*0.4), s=Math.max(30,W*0.06)*(0.6+z());
+    for(var k=0;k<6;k++){ var gx=wx+(k-2.5)*s*0.45, gy=wy-Math.sin(k/5*Math.PI)*s*0.35, r=s*(0.32+z()*0.22);
+      var gr=c.createRadialGradient(gx,gy,0,gx,gy,r); gr.addColorStop(0,'rgba(255,255,255,.85)'); gr.addColorStop(1,'rgba(255,255,255,0)'); c.fillStyle=gr; c.fillRect(gx-r,gy-r,2*r,2*r); }
+  }
+  // Hügel, zwei Ebenen
+  [[0.2,'#93AFA0',1.7],[0.12,'#6F8F62',2.6]].forEach(function(l,i){
+    c.fillStyle=l[1]; c.beginPath(); c.moveTo(0,yh+2);
+    for(var x=0;x<=W+8;x+=8) c.lineTo(x,yh-yh*l[0]*(0.6+0.4*Math.sin(x/W*Math.PI*l[2]+i*2)));
+    c.lineTo(W,yh+2); c.closePath(); c.fill();
+  });
+  // Baumreihe
+  c.fillStyle='#4D6B43'; for(var x=0;x<W;x+=5+z()*7){ var r=3+z()*5; c.beginPath(); c.arc(x,yh-r*0.6,r,0,Math.PI*2); c.fill(); }
+  c.fillStyle='#4D6B43'; c.fillRect(0,yh-3,W,4);
+  // Windräder (Flügel drehen sich live)
+  WINDRAEDER=[0.16,0.27,0.82].map(function(fx,i){ return { x:W*fx, y:yh-yh*(0.12+0.06*i%2), h:yh*(0.34-i*0.06), ph:i*1.3 }; });
+  WINDRAEDER.forEach(function(r){ c.strokeStyle='rgba(245,248,250,.95)'; c.lineWidth=Math.max(1.5,r.h*0.03); c.beginPath(); c.moveTo(r.x,r.y); c.lineTo(r.x,r.y-r.h); c.stroke(); });
+}
+function windraederDrehen(){
+  WINDRAEDER.forEach(function(r){
+    var nx=r.x, ny=r.y-r.h, L=r.h*0.55, w=zeit*1.4+r.ph;
+    ctx.strokeStyle='rgba(250,252,253,.95)'; ctx.lineWidth=Math.max(1.2,r.h*0.022); ctx.lineCap='round'; ctx.beginPath();
+    for(var k=0;k<3;k++){ var a=w+k*Math.PI*2/3; ctx.moveTo(nx,ny); ctx.lineTo(nx+Math.cos(a)*L,ny+Math.sin(a)*L); }
+    ctx.stroke(); ctx.lineCap='butt'; ctx.fillStyle='#F4F6F7'; ctx.beginPath(); ctx.arc(nx,ny,Math.max(1.5,r.h*0.03),0,Math.PI*2); ctx.fill();
+  });
+}
+function bodenAutobahn(){
+  var weg=st?st.weg:zeit*6;
+  var g=ctx.createLinearGradient(0,yh,0,H); g.addColorStop(0,'#7E9A5E'); g.addColorStop(1,'#5D7B43');
+  ctx.fillStyle=g; ctx.fillRect(-W,yh,W*3,H-yh+40);
+  var ag=ctx.createLinearGradient(0,yh,0,H); ag.addColorStop(0,'#8C9196'); ag.addColorStop(0.3,'#5E6369'); ag.addColorStop(1,'#46494E');
+  bodenQuad(-2.15,2.6,0.9,90,ag);
+  bodenLinie(-1.55,0.06,'rgba(250,250,250,.95)'); bodenLinie(1.55,0.06,'rgba(250,250,250,.95)');
+  // Leitlinien: gestrichelt, kommen auf einen zu
+  var per=4.6, o=weg%per;
+  for(var n=0;n<22;n++){ var z1=n*per-o+0.9, z2=z1+1.7; if(z2<0.9) continue; z1=Math.max(0.9,z1); [-0.5,0.5].forEach(function(x){ bodenQuad(x-0.03,x+0.03,z1,z2,'rgba(250,250,250,'+(0.95*Math.min(1,(80-z1)/40)).toFixed(3)+')'); }); }
+  // Leitplanken links und rechts mit Pfosten
+  [-2.3,2.75].forEach(function(x){
+    var a1=P(x,0.62,0.9), a2=P(x,0.62,90), b1=P(x,0.42,0.9), b2=P(x,0.42,90);
+    ctx.fillStyle='#B9C1C7'; ctx.beginPath(); ctx.moveTo(a1[0],a1[1]); ctx.lineTo(a2[0],a2[1]); ctx.lineTo(b2[0],b2[1]); ctx.lineTo(b1[0],b1[1]); ctx.closePath(); ctx.fill();
+    var m1=P(x,0.52,0.9), m2=P(x,0.52,90); linie(m1[0],m1[1],m2[0],m2[1],'rgba(110,118,125,.7)',1);
+    var pd=2, po=weg%pd;
+    for(var k=0;k<36;k++){ var zp=k*pd-po+1; if(zp<1) continue; var f=P(x,0,zp), t=P(x,0.45,zp); linie(f[0],f[1],t[0],t[1],'rgba(80,86,92,'+(0.9*sichtbar(zp)).toFixed(3)+')',Math.max(1,FX/zp*0.025)); }
+  });
+  // Leitpfosten: weiß, schwarzes Band, Rückstrahler
+  var lp=12.5, lo=weg%lp;
+  for(var j=0;j<8;j++){ var zl=j*lp-lo+2; if(zl<1.1) continue; [-2.55,3.0].forEach(function(x,i){
+    var f=P(x,0,zl), t=P(x,0.75,zl), d=Math.max(1.5,FX/zl*0.06), bd=P(x,0.6,zl);
+    ctx.fillStyle='rgba(248,248,248,'+sichtbar(zl).toFixed(3)+')'; ctx.fillRect(f[0]-d/2,t[1],d,f[1]-t[1]);
+    ctx.fillStyle='#1A1A1A'; ctx.fillRect(f[0]-d/2,t[1],d,bd[1]-t[1]);
+    ctx.fillStyle=i?'#FF9F1A':'#FFFFFF'; ctx.fillRect(f[0]-d*0.3,t[1]+(bd[1]-t[1])*0.3,d*0.6,(bd[1]-t[1])*0.4);
+  }); }
+}
+
+/* ---------- HEFT ---------- */
+var FORMELN=['F = m · g','ρ = m : V','p = F : A','W = F · s','P = W : t','v = s : t','E = m · g · h','η = 75 %','F = D · s','Q = c · m · Δϑ'];
+function maleHeft(c,W,yh,cx){
+  c.fillStyle='#EEF1EA'; c.fillRect(0,0,W,yh+4);
+  // nächste Heftseite: Karo
+  c.strokeStyle='rgba(120,160,200,.22)'; c.lineWidth=1; c.beginPath();
+  var k=Math.max(12,Math.round(W/34));
+  for(var x=(cx%k);x<W;x+=k){ c.moveTo(x+0.5,0); c.lineTo(x+0.5,yh); }
+  for(var y=yh;y>0;y-=k){ c.moveTo(0,y+0.5); c.lineTo(W,y+0.5); }
+  c.stroke();
+  // Textmarker-Sonne
+  var sx=W*0.8, sy=yh*0.3, r=Math.min(W,yh)*0.09;
+  c.fillStyle='rgba(255,226,60,.75)'; c.beginPath(); c.arc(sx,sy,r,0,Math.PI*2); c.fill();
+  c.strokeStyle='rgba(230,190,20,.8)'; c.lineWidth=Math.max(2,r*0.12); c.lineCap='round'; c.beginPath();
+  for(var a=0;a<10;a++){ var w=a/10*Math.PI*2; c.moveTo(sx+Math.cos(w)*r*1.3,sy+Math.sin(w)*r*1.3); c.lineTo(sx+Math.cos(w)*r*1.75,sy+Math.sin(w)*r*1.75); }
+  c.stroke(); c.lineCap='butt';
+  // Bleistift-Horizont, leicht krakelig
+  var z=zufall(9); c.strokeStyle='rgba(60,64,75,.55)'; c.lineWidth=1.6; c.beginPath(); c.moveTo(0,yh-1);
+  for(var xx=0;xx<=W;xx+=12) c.lineTo(xx,yh-1-(z()-0.5)*1.6); c.stroke();
+  // Skizzierte Hügel am Horizont
+  c.strokeStyle='rgba(60,64,75,.4)'; c.lineWidth=1.3; c.beginPath(); c.moveTo(0,yh-2);
+  for(var x3=0;x3<=W;x3+=10) c.lineTo(x3,yh-2-yh*0.06*(0.5+0.5*Math.sin(x3/W*9+1))*(0.7+z()*0.3)); c.stroke();
+}
+function formelnSchweben(){
+  var n=5, s=Math.max(16,Math.min(30,W*0.045));
+  ctx.font='600 '+s+'px Caveat, cursive'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  for(var i=0;i<n;i++){
+    var x=((i*0.23+0.08)*W+zeit*(6+i*2))%(W+160)-80, y=yh*(0.18+0.13*(i%4)), t=FORMELN[(i*3)%FORMELN.length];
+    ctx.fillStyle='rgba(60,64,90,'+(0.28+0.06*(i%2)).toFixed(2)+')'; ctx.fillText(t,x,y);
+  }
+  ctx.textAlign='left';
+}
+function bodenHeft(){
+  var weg=st?st.weg:zeit*6;
+  var g=ctx.createLinearGradient(0,yh,0,H); g.addColorStop(0,'#E9ECE5'); g.addColorStop(0.3,'#F6F8F3'); g.addColorStop(1,'#FBFCF9');
+  ctx.fillStyle=g; ctx.fillRect(-W,yh,W*3,H-yh+40);
+  // Karos in Perspektive
+  ctx.strokeStyle='rgba(120,160,200,.38)'; ctx.lineWidth=1; ctx.beginPath();
+  for(var k=-16;k<=16;k++){ var x=k*0.5, a=P(x,0,0.9), b=P(x,0,60); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); }
+  var q=0.5, o=weg%q;
+  for(var n=0;n<70;n++){ var zz=0.9+n*q-o; if(zz<0.9) continue; if(zz>36) break; var y=bodenY(zz); ctx.moveTo(-W,y); ctx.lineTo(W*2,y); }
+  ctx.stroke();
+  // roter Heftrand (doppelt)
+  bodenLinie(-2.25,0.035,'rgba(214,51,74,.75)'); bodenLinie(-2.36,0.035,'rgba(214,51,74,.55)');
+  // Bleistiftlinien zwischen den Spuren, leicht zittrig
+  [-1.5,-0.5,0.5,1.5].forEach(function(x,i){
+    ctx.strokeStyle='rgba(55,60,72,.72)'; ctx.lineWidth=1.7; ctx.lineJoin='round'; ctx.beginPath();
+    for(var zz=0.9;zz<60;zz*=1.05){ var wob=Math.sin((zz+weg)*0.9+i*3)*0.012+Math.sin((zz+weg)*2.3+i)*0.005, p=P(x+wob,0,zz); if(zz===0.9) ctx.moveTo(p[0],p[1]); else ctx.lineTo(p[0],p[1]); }
+    ctx.stroke();
+  });
+}
+
 function baueHintergrund(){
-  WA=welt();
+  WA=STIL==='original'?welt():WA_STIL[STIL];
   hintergrund=document.createElement('canvas');
   hintergrund.width=cv.width; hintergrund.height=Math.ceil((yh+4)*DPR);
   var c=hintergrund.getContext('2d'); c.setTransform(DPR,0,0,DPR,0,0);
-  maleWelt(c,W,yh,cx,WA);
+  if(STIL==='stadion') maleStadion(c,W,yh,W/2); else if(STIL==='autobahn') maleAutobahn(c,W,yh,W/2); else if(STIL==='heft') maleHeft(c,W,yh,W/2); else maleWelt(c,W,yh,cx,WA);
 }
 /* Vorschau für den Hangar: Himmel + einfache Fahrbahn */
 function weltVorschau(cnv,w){
@@ -1090,6 +1505,9 @@ function sichtbar(z){ return Math.max(0,Math.min(1,(SPIEL.ZFERN+6-z)/14)); }
 function rundRechteck(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y); ctx.quadraticCurveTo(x+w,y,x+w,y+r); ctx.lineTo(x+w,y+h-r); ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h); ctx.lineTo(x+r,y+h); ctx.quadraticCurveTo(x,y+h,x,y+h-r); ctx.lineTo(x,y+r); ctx.quadraticCurveTo(x,y,x+r,y); ctx.closePath(); }
 
 function zeichneBoden(){
+  if(STIL==='stadion') return bodenStadion();
+  if(STIL==='autobahn') return bodenAutobahn();
+  if(STIL==='heft') return bodenHeft();
   var g=ctx.createLinearGradient(0,yh,0,H); g.addColorStop(0,WA.boden[0]); g.addColorStop(0.25,WA.boden[1]); g.addColorStop(1,WA.boden[2]);
   ctx.fillStyle=g; ctx.fillRect(0,yh,W,H-yh);
   var weg=st?st.weg:zeit*6;
@@ -1128,6 +1546,9 @@ function zeichneBoden(){
 /* Besondere Welten: Blasen (Tiefsee) und Blitze (Gewitter) */
 var blitz={ t:4, l:0, x:0 };
 function zeichneWeltEffekte(dt){
+  if(STIL==='autobahn') windraederDrehen();
+  if(STIL==='heft') formelnSchweben();
+  if(STIL!=='original') return;
   if(WA.blasen){
     for(var i=0;i<16;i++){
       var x=(i*137.5)%W, y=yh-((zeit*(14+i%5*4)+i*61)%(yh*0.95)), r=1.2+(i%4)*0.8;
@@ -1151,7 +1572,16 @@ function zeichneWeltEffekte(dt){
 
 /* Text auf Toren und Zielen: kleiner werden, bei Bedarf zweizeilig */
 var kursivAn=false;   // Größensymbole kursiv (wie im Heft)
-function schrift(px,sub){ return kursivAn ? 'italic 700 '+(px*1.06).toFixed(1)+'px Georgia, "Times New Roman", serif' : '800 '+px.toFixed(1)+'px Nunito, sans-serif'; }
+var TEXT_MIN=5.5;     // auf dem Spielfeld: winziger Text wird weggelassen (Texturen: immer zeichnen)
+var SCHRIFT={ original:['800','Nunito, system-ui, sans-serif'], stadion:['800','"Saira Condensed", Lexend, system-ui, sans-serif'],
+  autobahn:['700','"Barlow Semi Condensed", Lexend, system-ui, sans-serif'], heft:['700','Lexend, system-ui, sans-serif'] };
+function schrift(px,sub){ var f=SCHRIFT[STIL]||SCHRIFT.original; return kursivAn ? 'italic 700 '+(px*1.06).toFixed(1)+'px Georgia, "Times New Roman", serif' : f[0]+' '+px.toFixed(1)+'px '+f[1]; }
+function anzeigeSchrift(px){
+  if(STIL==='stadion') return '800 '+Math.round(px*1.1)+'px "Saira Condensed", Lexend, sans-serif';
+  if(STIL==='autobahn') return '700 '+Math.round(px*1.05)+'px "Barlow Semi Condensed", Lexend, sans-serif';
+  if(STIL==='heft') return '600 '+Math.round(px*1.3)+'px Caveat, Lexend, cursive';
+  return '900 '+px+'px Unbounded, Nunito, sans-serif';
+}
 function textBreite(t,px){
   var w=0; teile(t).forEach(function(s){ ctx.font=schrift(s.sub?px*0.66:px,s.sub); w+=ctx.measureText(s.s).width; }); return w;
 }
@@ -1182,15 +1612,158 @@ function textImRahmen0(t,x,y,bw,bh){
     if(z.length*px*1.15>bh*0.9) px=bh*0.9/(z.length*1.15);
     if(!beste||px>beste.px+0.3) beste={z:z,px:px};
   });
-  if(!beste||beste.px<5.5) return;
+  if(!beste||beste.px<TEXT_MIN) return;
   ctx.textBaseline='middle';
   var y0=y-beste.z.length*beste.px*1.12/2+beste.px*0.56;
   beste.z.forEach(function(l,i){ textZeile(l,x,y0+i*beste.px*1.12,beste.px); });
 }
 
+/* =====================================================================
+   SCHILDER ALS TEXTUR
+   Jedes Antwortschild wird beim Erzeugen des Tors EINMAL in eine eigene Bildfläche gemalt
+   (Grund, Rahmen, Text). Danach wird es nur noch perspektivisch skaliert gezeichnet.
+   Darum stehen alle drei Antworten sofort und gleichzeitig auf den Schildern – egal wie weit
+   weg das Tor ist (früher erschien der Text erst ab einer Mindestgröße, lange Wörter später).
+   ===================================================================== */
+var TAFEL={   // Maße in Welt-Einheiten (eine Spur = 1): halbe Breite b, Unterkante y0, Höhe h, Scharnierhöhe hy
+  original:{ b:0.43, y0:0.6,  h:0.62, hy:0.6 },
+  stadion: { b:0.45, y0:0.56, h:0.5,  hy:0 },      // Hürde: kippt um ihre Füße am Boden
+  autobahn:{ b:0.44, y0:1.16, h:0.6,  hy:1.76 },   // hängt an der Schilderbrücke: schwingt um die Oberkante
+  heft:    { b:0.40, y0:0.56, h:0.62, hy:1.18 }    // Haftzettel: klebt oben, flattert unten
+};
+var ZETTEL=['#FFE97A','#FFB8D4','#BFF2A8'], ZETTEL2=['#F2D457','#F59CBF','#A3E08A'];
+function rr(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+function schildFlaeche(text,i,kursiv,stil){
+  stil=stil||STIL; var T=TAFEL[stil], tw=400, th=Math.round(tw*T.h/(2*T.b));
+  var c=document.createElement('canvas'); c.width=tw; c.height=th; var g=c.getContext('2d');
+  var ty=th/2, tbh=th*0.88, tbw=tw*0.92;
+  if(stil==='stadion'){
+    g.fillStyle='#F5F3EE'; g.fillRect(0,0,tw,th);
+    var band=Math.round(th*0.17); for(var k=0;k<8;k++){ g.fillStyle=k%2?'#F5F3EE':'#17191B'; g.fillRect(Math.floor(k*tw/8),0,Math.ceil(tw/8)+1,band); }
+    g.strokeStyle='#17191B'; g.lineWidth=10; g.strokeRect(5,5,tw-10,th-10);
+    ty=band+(th-band)/2; tbh=(th-band)*0.86; tbw=tw*0.9; g.fillStyle='#17191B';
+  } else if(stil==='autobahn'){
+    g.fillStyle='#0E518D'; rr(g,0,0,tw,th,28); g.fill();
+    g.strokeStyle='#fff'; g.lineWidth=11; rr(g,15,15,tw-30,th-30,16); g.stroke();
+    var ax=tw/2, ay=th-34; g.fillStyle='#fff';
+    g.beginPath(); g.moveTo(ax-24,ay-24); g.lineTo(ax+24,ay-24); g.lineTo(ax,ay); g.closePath(); g.fill(); g.fillRect(ax-7,ay-50,14,28);
+    ty=th*0.4; tbh=th*0.56; tbw=tw*0.84; g.fillStyle='#fff';
+  } else if(stil==='heft'){
+    var gr=g.createLinearGradient(0,0,0,th); gr.addColorStop(0,ZETTEL[i]); gr.addColorStop(0.78,ZETTEL[i]); gr.addColorStop(1,ZETTEL2[i]);
+    g.fillStyle=gr; g.fillRect(0,0,tw,th);
+    g.fillStyle='rgba(0,0,0,.05)'; g.fillRect(0,0,tw,Math.round(th*0.13));
+    ty=th*0.56; tbh=th*0.74; tbw=tw*0.86; g.fillStyle='#1B2F7A';
+  } else g.fillStyle='#fff';                      // original: nur der Text, Rahmen wird live gezeichnet
+  var alt=ctx, altS=STIL; ctx=g; STIL=stil; TEXT_MIN=0;
+  try{ textImRahmen(text,tw/2,ty,tbw,tbh,kursiv); } finally { ctx=alt; STIL=altS; TEXT_MIN=5.5; }
+  return c;
+}
+
+/* Ein Schild in 3D zeichnen: Mitte xm, Unterkante y0, halbe Breite b, Höhe h, Tiefe z.
+   rx = Kippen um die waagrechte Scharnierlinie auf Höhe hy (positiv: oben/unten weg vom Betrachter),
+   ry = Drehen um die senkrechte Mittelachse. Ohne Drehung: ein einziges drawImage.
+   Mit Drehung: in Streifen zerlegt, jeder Streifen perspektivisch richtig – echtes 3D ohne WebGL. */
+function tafel3D(img,xm,y0,b,h,z,rx,ry,hy,tint,tintA,rueck){
+  var iw=img.width, ih=img.height, N=14, k;
+  if(!rx && !ry){
+    var o=P(xm-b,y0+h,z), u=P(xm+b,y0,z), w=u[0]-o[0], hh=u[1]-o[1];
+    ctx.drawImage(img,o[0],o[1],w,hh);
+    if(tint){ ctx.fillStyle='rgba('+tint+','+tintA+')'; ctx.fillRect(o[0],o[1],w,hh); }
+    return;
+  }
+  if(ry){
+    var cs=Math.cos(ry), sn=Math.sin(ry);
+    for(k=0;k<N;k++){
+      var u0=-1+2*k/N, u1=-1+2*(k+1)/N;
+      var a0=P(xm+u0*b*cs,y0+h,z+u0*b*sn), b0=P(xm+u0*b*cs,y0,z+u0*b*sn), a1=P(xm+u1*b*cs,y0+h,z+u1*b*sn), b1=P(xm+u1*b*cs,y0,z+u1*b*sn);
+      var xl=Math.min(a0[0],a1[0]), ww=Math.abs(a1[0]-a0[0])+0.7, top=Math.min(a0[1],a1[1]), bot=Math.max(b0[1],b1[1]);
+      if(cs>0) ctx.drawImage(img,iw*k/N,0,iw/N+0.6,ih,xl,top,ww,bot-top);
+      else { ctx.fillStyle=rueck||'#ddd'; ctx.fillRect(xl,top,ww,bot-top); }
+      if(tint){ ctx.fillStyle='rgba('+tint+','+tintA+')'; ctx.fillRect(xl,top,ww,bot-top); }
+    }
+    return;
+  }
+  var cr=Math.cos(rx), sr=Math.sin(rx);
+  function punkt(yy){ var d=yy-hy; return { y:hy+d*cr, z:z+(hy>y0?-d:d)*sr }; }
+  for(k=0;k<N;k++){
+    var yA=y0+h-h*k/N, yB=y0+h-h*(k+1)/N;           // Bildzeile k von oben nach unten
+    var A=punkt(yA), B=punkt(yB);
+    if(A.z<0.6||B.z<0.6) continue;
+    var aL=P(xm-b,A.y,A.z), aR=P(xm+b,A.y,A.z), bL=P(xm-b,B.y,B.z), bR=P(xm+b,B.y,B.z);
+    var yt=Math.min(aL[1],bL[1]), yb=Math.max(aL[1],bL[1]), x0=Math.min(aL[0],bL[0]), x1=Math.max(aR[0],bR[0]);
+    if(yb-yt<0.2) continue;
+    ctx.drawImage(img,0,ih*k/N,iw,ih/N+0.6,x0,yt,x1-x0,yb-yt+0.7);
+    if(tint){ ctx.fillStyle='rgba('+tint+','+tintA+')'; ctx.fillRect(x0,yt,x1-x0,yb-yt+0.7); }
+  }
+}
+function ausKreuz(o,u,lw){
+  var bw=u[0]-o[0], bh=u[1]-o[1];
+  linie(o[0]+bw*0.15,o[1]+bh*0.15,o[0]+bw*0.85,o[1]+bh*0.85,'rgba(220,40,60,.85)',lw*1.5);
+  linie(o[0]+bw*0.85,o[1]+bh*0.15,o[0]+bw*0.15,o[1]+bh*0.85,'rgba(220,40,60,.85)',lw*1.5);
+}
+function easeOutCubic(x){ return 1-Math.pow(1-x,3); }
+function easeOutBack(x){ var c=1.70158; return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2); }
+function abprall(x){ var n=7.5625,d=2.75; if(x<1/d) return n*x*x; if(x<2/d) return n*(x-=1.5/d)*x+0.75; if(x<2.5/d) return n*(x-=2.25/d)*x+0.9375; return n*(x-=2.625/d)*x+0.984375; }
+
+/* Zustand und 3D-Bewegung eines Schilds */
+function schildZustand(tor,i,z){
+  var s={ ta:1, rx:0, ry:0, tint:null, tintA:0, hier:false };
+  var tE=tor.tErl!=null ? zeit-tor.tErl : -1;
+  if(tor.erledigt){
+    var gewaehlt=i===tor.gewaehlt, ok=i===tor.ok;
+    if(ok){ s.tint='47,208,127'; s.tintA=0.32; }
+    else if(gewaehlt){ s.tint='235,60,70'; s.tintA=0.38; }
+    else s.ta=0.45;
+    if(!RUHIG && tE>=0){
+      var f=Math.min(1,tE/0.45);
+      if(gewaehlt && ok) s.ry=easeOutCubic(f)*Math.PI*2;                       // richtig: Schild dreht sich einmal
+      else if(gewaehlt){
+        if(STIL==='stadion') s.rx=1.45*abprall(Math.min(1,tE/0.38));             // Hürde fällt nach hinten um
+        else s.rx=0.75*Math.sin(tE*13)*Math.exp(-tE*4.2);                         // Schild schwingt an der Aufhängung
+      }
+    }
+  } else {
+    if(i===tor.aus) s.ta=0.32;
+    else if(i===st.spur+1 && z<SPIEL.ZFERN*0.6) s.hier=true;
+    if(STIL==='heft' && !RUHIG && z<36) s.rx=0.07*Math.sin(zeit*3.1+i*2.1+z*0.2);   // Zettel flattern leicht
+  }
+  if(tor.tSpawn!=null && !RUHIG){                                                  // alle drei klappen GLEICHZEITIG auf
+    var e=(zeit-tor.tSpawn)/0.5;
+    if(e<1){ var k=easeOutBack(Math.max(0,e)); s.rx=(1-k)*(STIL==='stadion'?1.5:-1.5); }
+  }
+  return s;
+}
+
 function zeichneTor(tor){
   var z=tor.z; if(z<1.05 || z>SPIEL.ZFERN+6) return;
   var a=sichtbar(z)*Math.min(1,(z-1.05)/1.2+0.15);
+  if(STIL==='original'){ zeichneTorOriginal(tor,z,a); return; }
+  var T=TAFEL[STIL], lw=Math.max(1,FX/z*0.03);
+  ctx.globalAlpha=a;
+  if(STIL==='autobahn') schilderbruecke(z,lw);
+  for(var i=0;i<3;i++){
+    var xm=i-1, s=schildZustand(tor,i,z), zi=z, lift=0, fade=1;
+    /* Das gewählte Schild bleibt kurz über dem Gleiter stehen, damit man sieht, was passiert:
+       richtig = es dreht sich und steigt auf, falsch = die Hürde fällt um bzw. das Schild schwingt */
+    if(tor.erledigt && i===tor.gewaehlt && tor.tErl!=null && !RUHIG){
+      var tE=zeit-tor.tErl; if(tE<0.55){ zi=Math.max(z,SPIEL.ZP+0.7); fade=1-Math.max(0,(tE-0.3)/0.25); if(i===tor.ok) lift=tE*0.9; }
+    }
+    ctx.globalAlpha=a*s.ta*fade;
+    if(STIL==='stadion' && !lift) huerdenBeine(xm,zi,T,s.rx,lw);
+    else if(STIL==='heft' && !lift) bleistift(xm,zi,T,lw);
+    tafel3D(tor.tex[i],xm,T.y0+lift,T.b,T.h,zi,s.rx,s.ry,T.hy+lift,s.tint,s.tintA,STIL==='heft'?ZETTEL2[i]:(STIL==='autobahn'?'#9AA3AB':'#E9E6DE'));
+    var o=P(xm-T.b,T.y0+T.h,zi), u=P(xm+T.b,T.y0,zi);
+    if(s.hier && !s.rx){
+      var hf=STIL==='heft'?'27,47,122':'255,176,0', d=Math.max(2,lw*1.3);
+      ctx.strokeStyle='rgba('+hf+','+(0.95*a).toFixed(3)+')'; ctx.lineWidth=Math.max(2,lw*1.6); ctx.strokeRect(o[0]-d,o[1]-d,u[0]-o[0]+2*d,u[1]-o[1]+2*d);
+    }
+    if(STIL==='heft' && !s.ry){ var pin=P(xm,T.y0+T.h-0.06,z), pr=Math.max(1.5,FX/z*0.035); ctx.fillStyle='#D6334A'; ctx.beginPath(); ctx.arc(pin[0],pin[1],pr,0,Math.PI*2); ctx.fill(); ctx.fillStyle='rgba(255,255,255,.7)'; ctx.beginPath(); ctx.arc(pin[0]-pr*0.3,pin[1]-pr*0.3,pr*0.35,0,Math.PI*2); ctx.fill(); }
+    if(i===tor.aus && !tor.erledigt) ausKreuz(o,u,lw);
+  }
+  ctx.globalAlpha=1;
+}
+/* Original-Design (Neon), jetzt ebenfalls mit Textur – derselbe Fix */
+function zeichneTorOriginal(tor,z,a){
   for(var i=0;i<3;i++){
     var xm=i-1, b=0.43;
     var fl=P(xm-b,0,z), fr=P(xm+b,0,z), ol=P(xm-b,1.22,z), or=P(xm+b,1.22,z), ul=P(xm-b,0.6,z);
@@ -1209,9 +1782,39 @@ function zeichneTor(tor){
     ctx.strokeStyle='rgba('+farbe+','+(a*0.35).toFixed(3)+')'; ctx.lineWidth=lw*3.2; ctx.strokeRect(bx,by,bw,bh);
     ctx.strokeStyle='rgba('+farbe+','+a.toFixed(3)+')'; ctx.lineWidth=lw; ctx.strokeRect(bx,by,bw,bh);
     ctx.fillStyle='rgba('+farbe+','+(a*0.07).toFixed(3)+')'; ctx.fillRect(fl[0],ul[1],fr[0]-fl[0],fl[1]-ul[1]);
-    if(bh>9){ ctx.fillStyle='rgba(255,255,255,'+(a*ta).toFixed(3)+')'; textImRahmen(tor.q.antw[i],bx+bw/2,by+bh/2,bw,bh,tor.q.bs&&tor.q.bs[i].kursiv); }
-    if(i===tor.aus && !tor.erledigt){ linie(bx+bw*0.15,by+bh*0.15,bx+bw*0.85,by+bh*0.85,'rgba(255,92,108,'+(a*0.8).toFixed(3)+')',lw*1.5); linie(bx+bw*0.85,by+bh*0.15,bx+bw*0.15,by+bh*0.85,'rgba(255,92,108,'+(a*0.8).toFixed(3)+')',lw*1.5); }
+    ctx.globalAlpha=a*ta; ctx.drawImage(tor.tex[i],bx,by,bw,bh); ctx.globalAlpha=1;
+    if(i===tor.aus && !tor.erledigt) ausKreuz([bx,by],[bx+bw,by+bh],lw);
   }
+}
+/* Hürdenbeine (Stadion): kippen mit der Hürde */
+function huerdenBeine(xm,z,T,rx,lw){
+  var cr=Math.cos(rx||0), sr=Math.sin(rx||0);
+  [-1,1].forEach(function(s){
+    var x=xm+s*(T.b-0.05), fuss=P(x,0,z), top=P(x,T.y0*cr,z+T.y0*sr), vor=P(x,0,z-0.32);
+    linie(fuss[0],fuss[1],vor[0],vor[1],'#2B2E33',Math.max(1.5,lw*1.5));
+    linie(fuss[0],fuss[1],top[0],top[1],'#E9E6DE',Math.max(1.2,lw*1.1));
+  });
+}
+/* Bleistift als Pfosten (Heft) */
+function bleistift(xm,z,T,lw){
+  var f=P(xm,0,z), sp=P(xm,0.1,z), o=P(xm,T.y0+0.06,z), d=Math.max(1.5,FX/z*0.05);
+  ctx.fillStyle='#E6B422'; ctx.fillRect(o[0]-d/2,o[1],d,sp[1]-o[1]);
+  ctx.fillStyle='#C9981A'; ctx.fillRect(o[0]+d*0.15,o[1],d*0.2,sp[1]-o[1]);
+  ctx.fillStyle='#E8C9A0'; ctx.beginPath(); ctx.moveTo(sp[0]-d/2,sp[1]); ctx.lineTo(sp[0]+d/2,sp[1]); ctx.lineTo(f[0],f[1]); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#3A3D45'; ctx.beginPath(); ctx.moveTo(f[0]-d*0.18,f[1]-(f[1]-sp[1])*0.35); ctx.lineTo(f[0]+d*0.18,f[1]-(f[1]-sp[1])*0.35); ctx.lineTo(f[0],f[1]); ctx.closePath(); ctx.fill();
+}
+/* Schilderbrücke (Autobahn): Stahlfachwerk über allen Spuren */
+function schilderbruecke(z,lw){
+  var sx=2.05, y1=1.76, y2=1.98;
+  var pl=P(-sx,0,z), plo=P(-sx,y2,z), pr=P(sx,0,z), pro=P(sx,y2,z);
+  var dp=Math.max(2,FX/z*0.09);
+  ctx.fillStyle='#8E979F'; ctx.fillRect(pl[0]-dp/2,plo[1],dp,pl[1]-plo[1]); ctx.fillRect(pr[0]-dp/2,pro[1],dp,pr[1]-pro[1]);
+  var a=P(-sx,y2,z), b=P(sx,y1,z);
+  ctx.fillStyle='#A7B0B7'; ctx.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);
+  ctx.strokeStyle='#7A838B'; ctx.lineWidth=Math.max(1,lw*0.7); ctx.beginPath();
+  var n=16; for(var k=0;k<n;k++){ var xa=a[0]+(b[0]-a[0])*k/n, xb=a[0]+(b[0]-a[0])*(k+1)/n; ctx.moveTo(xa,k%2?a[1]:b[1]); ctx.lineTo(xb,k%2?b[1]:a[1]); }
+  ctx.stroke();
+  ctx.strokeStyle='#6C747C'; ctx.lineWidth=Math.max(1,lw*0.9); ctx.strokeRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);
 }
 
 /* Bomben schweben über der Fahrbahn – gleiche Größe, feste Plätze, Zündschnur als Countdown */
@@ -1269,7 +1872,7 @@ function zeichneBombenSatz(a){
     ctx.lineWidth=Math.max(1.5,r*((a.erledigt&&ziel)?0.09:0.04));
     ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.stroke();
     ctx.fillStyle='#fff'; textImRahmen(label,x,y,r*1.5,r*1.05,kursiv);
-    if(!TOUCH && sort && !a.erledigt){ ctx.fillStyle='rgba(255,255,255,.45)'; ctx.font='800 '+Math.round(r*0.24)+'px Nunito, sans-serif'; ctx.textAlign='center'; ctx.fillText(String(i+1),x,y+r*0.72); ctx.textAlign='left'; }
+    if(!TOUCH && sort && !a.erledigt){ ctx.fillStyle='rgba(255,255,255,.45)'; ctx.font=schrift(Math.round(r*0.24)); ctx.textAlign='center'; ctx.fillText(String(i+1),x,y+r*0.72); ctx.textAlign='left'; }
     if(aus){ linie(x-r*0.6,y-r*0.6,x+r*0.6,y+r*0.6,'rgba(255,92,108,.9)',3); linie(x+r*0.6,y-r*0.6,x-r*0.6,y+r*0.6,'rgba(255,92,108,.9)',3); }
     ctx.globalAlpha=1;
   }
@@ -1326,7 +1929,119 @@ function flamme(c,x,y,r,t){
 }
 function koerperVerlauf(c,sk,y0,y1){ var g=c.createLinearGradient(0,y0,0,y1); g.addColorStop(0,sk.c[0]); g.addColorStop(0.5,sk.c[1]); g.addColorStop(1,sk.c[2]); return g; }
 function kanzel(c,x,y,rx,ry){ var kg=c.createLinearGradient(0,y-ry,0,y+ry); kg.addColorStop(0,'#D8FDFF'); kg.addColorStop(1,'#2BA9B8'); c.fillStyle=kg; c.beginPath(); c.ellipse(x,y,rx,ry,0,0,Math.PI*2); c.fill(); }
+/* ---------- Fahrzeuge je Design: Stadion = rennender Affe, Autobahn = Rennwagen, Heft = Papierflieger.
+   Die gekaufte Farbe (sk.c) bleibt, die Form richtet sich nach dem Design. Ursprung = Mitte unten. ---------- */
+var FARBWORT={ rot:'Feuerrot', petrol:'Petrol', blitz:'Blau', ufo:'Lila', rakete:'Weiß', manta:'Grün', gold:'Gold', neon:'Neon', nacht:'Tarnfarbe' };
+var AUTO_FORM={ gleiter:'coupe', pfeil:'keil', ufo:'kombi', rakete:'formel', manta:'rallye' };
+var AUTO_NAME={ coupe:'Sportcoupé', keil:'Supersportwagen', kombi:'Kombi-Rakete', formel:'Formelwagen', rallye:'Rallyeauto' };
+function fahrzeugName(x){
+  if(!x || !x.form || STIL==='original') return x?x.name:'';
+  var f=FARBWORT[x.id]||'';
+  if(STIL==='stadion') return 'Affe im Trikot '+f;
+  if(STIL==='autobahn') return AUTO_NAME[AUTO_FORM[x.form]||'coupe']+' '+f;
+  return 'Papierflieger '+f;
+}
+function affe(c,sk,w,t){
+  var s=w*1.1, ph=t*15, bob=-Math.abs(Math.sin(ph))*0.05*s, fell='#6E4527', fell2='#5A361D', hell='#C89A6C';
+  c.save(); c.translate(0,bob);
+  // Schwanz
+  var sw=Math.sin(ph*0.5)*0.12*s;
+  c.strokeStyle=fell2; c.lineWidth=0.07*s; c.lineCap='round'; c.beginPath(); c.moveTo(0,-0.5*s);
+  c.bezierCurveTo(0.3*s+sw,-0.45*s,0.45*s+sw,-0.85*s,0.3*s+sw,-1.0*s); c.stroke();
+  // Beine abwechselnd
+  [-1,1].forEach(function(sd,i){
+    var hub=Math.max(0,Math.sin(ph+i*Math.PI))*0.16*s;
+    c.strokeStyle=fell; c.lineWidth=0.13*s; c.beginPath(); c.moveTo(sd*0.11*s,-0.5*s); c.lineTo(sd*0.15*s,-0.08*s-hub); c.stroke();
+    c.fillStyle='#F4F4F4'; c.beginPath(); c.ellipse(sd*0.15*s,-0.05*s-hub,0.1*s,0.06*s,0,0,Math.PI*2); c.fill();
+    c.fillStyle=sk.f; c.fillRect(sd*0.15*s-0.09*s,-0.06*s-hub,0.18*s,0.025*s);
+  });
+  // Arme schwingen gegengleich
+  [-1,1].forEach(function(sd,i){
+    var sch=Math.sin(ph+i*Math.PI+Math.PI)*0.14*s;
+    c.strokeStyle=fell; c.lineWidth=0.1*s; c.beginPath(); c.moveTo(sd*0.22*s,-1.02*s); c.quadraticCurveTo(sd*0.36*s,-0.9*s,sd*0.3*s,-0.74*s+sch); c.stroke();
+  });
+  // Trikot mit Klassennummer
+  var tg=c.createLinearGradient(0,-1.15*s,0,-0.5*s); tg.addColorStop(0,sk.c[0]); tg.addColorStop(0.5,sk.c[1]); tg.addColorStop(1,sk.c[2]);
+  c.fillStyle=tg; c.beginPath(); c.ellipse(0,-0.82*s,0.24*s,0.33*s,0,0,Math.PI*2); c.fill();
+  c.fillStyle='rgba(255,255,255,.92)'; c.font='800 '+(0.2*s).toFixed(1)+'px "Saira Condensed", sans-serif'; c.textAlign='center'; c.textBaseline='middle';
+  c.fillText(KL.klasse||'9b',0,-0.84*s); c.textAlign='left';
+  // Kopf von hinten, Ohren
+  c.fillStyle=fell; c.beginPath(); c.arc(0,-1.3*s,0.2*s,0,Math.PI*2); c.fill();
+  [-1,1].forEach(function(sd){ c.fillStyle=fell; c.beginPath(); c.arc(sd*0.2*s,-1.33*s,0.085*s,0,Math.PI*2); c.fill(); c.fillStyle=hell; c.beginPath(); c.arc(sd*0.2*s,-1.33*s,0.045*s,0,Math.PI*2); c.fill(); });
+  c.fillStyle=sk.c[1]; c.fillRect(-0.2*s,-1.38*s,0.4*s,0.06*s);    // Stirnband
+  c.lineCap='butt'; c.restore();
+}
+function rennwagen(c,sk,w,t,form){
+  var s=w*1.05, v=Math.sin(t*38)*0.006*s;
+  c.save(); c.translate(0,v);
+  var reifen=function(x,b,hh){ c.fillStyle='#16181B'; rr(c,x-b/2,-hh,b,hh,b*0.18); c.fill(); c.fillStyle='rgba(255,255,255,.12)'; c.fillRect(x-b/2+b*0.15,-hh*0.9,b*0.12,hh*0.8); };
+  var kg=c.createLinearGradient(0,-0.7*s,0,0); kg.addColorStop(0,sk.c[0]); kg.addColorStop(0.45,sk.c[1]); kg.addColorStop(1,sk.c[2]);
+  if(form==='formel'){
+    reifen(-0.62*s,0.3*s,0.36*s); reifen(0.62*s,0.3*s,0.36*s);
+    c.fillStyle=kg; c.beginPath(); c.moveTo(-0.32*s,-0.08*s); c.lineTo(-0.22*s,-0.42*s); c.lineTo(0.22*s,-0.42*s); c.lineTo(0.32*s,-0.08*s); c.closePath(); c.fill();
+    c.fillStyle=sk.f; c.fillRect(-0.06*s,-0.36*s,0.12*s,0.28*s);
+    c.fillStyle=sk.c[0]; c.beginPath(); c.arc(0,-0.52*s,0.12*s,Math.PI,0); c.fill(); c.fillStyle='#1F2A36'; c.fillRect(-0.12*s,-0.53*s,0.24*s,0.04*s);
+    c.fillStyle='#2A2D31'; c.fillRect(-0.04*s,-0.78*s,0.025*s,0.3*s); c.fillRect(0.015*s,-0.78*s,0.025*s,0.3*s);
+    c.fillStyle=sk.c[1]; c.fillRect(-0.55*s,-0.86*s,1.1*s,0.1*s); c.fillStyle=sk.f; c.fillRect(-0.55*s,-0.79*s,1.1*s,0.025*s);
+    c.fillStyle='#FF3B30'; c.fillRect(-0.04*s,-0.2*s,0.08*s,0.06*s);
+    c.restore(); return;
+  }
+  var hoch=form==='kombi'?1.12:(form==='keil'?0.82:1), breit=form==='keil'?1.08:1;
+  reifen(-0.6*s*breit,0.24*s,0.22*s); reifen(0.6*s*breit,0.24*s,0.22*s);
+  // Karosserie (Heck)
+  c.fillStyle=kg; c.beginPath();
+  c.moveTo(-0.76*s*breit,-0.1*s); c.lineTo(-0.74*s*breit,-0.42*s*hoch); c.quadraticCurveTo(-0.7*s*breit,-0.5*s*hoch,-0.55*s,-0.52*s*hoch);
+  c.lineTo(0.55*s,-0.52*s*hoch); c.quadraticCurveTo(0.7*s*breit,-0.5*s*hoch,0.74*s*breit,-0.42*s*hoch); c.lineTo(0.76*s*breit,-0.1*s); c.closePath(); c.fill();
+  // Kabine / Heckscheibe
+  var kt=form==='kombi'?-0.95*s:-0.8*s*hoch;
+  c.fillStyle=sk.c[1]; c.beginPath(); c.moveTo(-0.5*s,-0.52*s*hoch); c.lineTo(-0.36*s,kt); c.lineTo(0.36*s,kt); c.lineTo(0.5*s,-0.52*s*hoch); c.closePath(); c.fill();
+  var sg=c.createLinearGradient(0,kt,0,-0.52*s*hoch); sg.addColorStop(0,'#3B4A5C'); sg.addColorStop(1,'#141B24');
+  c.fillStyle=sg; c.beginPath(); c.moveTo(-0.43*s,-0.55*s*hoch); c.lineTo(-0.32*s,kt+0.04*s); c.lineTo(0.32*s,kt+0.04*s); c.lineTo(0.43*s,-0.55*s*hoch); c.closePath(); c.fill();
+  c.fillStyle='rgba(255,255,255,.18)'; c.beginPath(); c.moveTo(-0.28*s,kt+0.06*s); c.lineTo(-0.1*s,kt+0.06*s); c.lineTo(-0.2*s,-0.56*s*hoch); c.lineTo(-0.36*s,-0.56*s*hoch); c.closePath(); c.fill();
+  // Rennstreifen
+  if(form==='coupe'||form==='rallye'){ c.fillStyle=sk.f; c.fillRect(-0.13*s,-0.52*s*hoch,0.08*s,0.42*s*hoch); c.fillRect(0.05*s,-0.52*s*hoch,0.08*s,0.42*s*hoch); }
+  // Rückleuchten als Band
+  c.fillStyle='#B3121B'; c.fillRect(-0.7*s*breit,-0.4*s*hoch,0.38*s,0.07*s);  c.fillRect(0.7*s*breit-0.38*s,-0.4*s*hoch,0.38*s,0.07*s);
+  c.fillStyle='#FF4A3D'; c.fillRect(-0.68*s*breit,-0.39*s*hoch,0.2*s,0.04*s); c.fillRect(0.68*s*breit-0.2*s,-0.39*s*hoch,0.2*s,0.04*s);
+  if(form==='keil'){ c.fillStyle='#FF4A3D'; c.fillRect(-0.32*s,-0.38*s*hoch,0.64*s,0.02*s); }
+  // Kennzeichen (Fantasie)
+  c.fillStyle='#F4F4F4'; c.fillRect(-0.2*s,-0.28*s,0.4*s,0.1*s); c.fillStyle='#1D4FA0'; c.fillRect(-0.2*s,-0.28*s,0.05*s,0.1*s);
+  c.fillStyle='#1A1A1A'; c.font='700 '+(0.07*s).toFixed(1)+'px "Barlow Semi Condensed", sans-serif'; c.textAlign='center'; c.textBaseline='middle'; c.fillText('GR·'+String(KL.klasse||'9b').toUpperCase(),0.02*s,-0.228*s); c.textAlign='left';
+  // Diffusor + Auspuff
+  c.fillStyle='#1E2126'; c.fillRect(-0.5*s,-0.12*s,1.0*s,0.05*s);
+  [-0.38,0.38].forEach(function(x){ c.fillStyle='#8E959C'; c.beginPath(); c.arc(x*s,-0.13*s,0.04*s,0,Math.PI*2); c.fill(); });
+  if(kick>0.01){ [-0.38,0.38].forEach(function(x){ flamme(c,x*s,-0.13*s,0.12*s,t); }); }
+  // Heckflügel
+  if(form==='keil'||form==='rallye'){
+    var fy=form==='rallye'?kt+0.02*s:-0.66*s;
+    c.fillStyle='#202327'; c.fillRect(-0.4*s,fy,0.04*s,-0.52*s*hoch-fy); c.fillRect(0.36*s,fy,0.04*s,-0.52*s*hoch-fy);
+    c.fillStyle=form==='rallye'?sk.f:'#202327'; c.fillRect(-0.7*s,fy-0.06*s,1.4*s,0.07*s);
+  }
+  c.restore();
+}
+function papierflieger(c,sk,w,t){
+  var s=w*1.05, n=-1.05*s, hr=-0.3*s;
+  var g1=c.createLinearGradient(-0.7*s,0,0.7*s,0); g1.addColorStop(0,sk.c[0]); g1.addColorStop(0.5,'#FFFFFF'); g1.addColorStop(1,sk.c[0]);
+  // Kiel unten
+  c.fillStyle=sk.c[2]; c.beginPath(); c.moveTo(-0.05*s,hr); c.lineTo(0.05*s,hr); c.lineTo(0,-0.08*s); c.closePath(); c.fill();
+  // Flügel (von schräg oben gesehen)
+  c.fillStyle=g1; c.beginPath(); c.moveTo(0,n); c.lineTo(-0.72*s,-0.36*s); c.lineTo(0,hr); c.lineTo(0.72*s,-0.36*s); c.closePath(); c.fill();
+  c.fillStyle='rgba(27,47,122,.12)'; c.beginPath(); c.moveTo(0,n); c.lineTo(0.72*s,-0.36*s); c.lineTo(0,hr); c.closePath(); c.fill();
+  c.strokeStyle='rgba(27,47,122,.55)'; c.lineWidth=Math.max(1,0.018*s); c.beginPath();
+  c.moveTo(0,n); c.lineTo(0,hr); c.moveTo(0,n); c.lineTo(-0.3*s,-0.34*s); c.moveTo(0,n); c.lineTo(0.3*s,-0.34*s); c.stroke();
+  c.strokeStyle='rgba(27,47,122,.35)'; c.beginPath(); c.moveTo(0,n); c.lineTo(-0.72*s,-0.36*s); c.lineTo(0,hr); c.lineTo(0.72*s,-0.36*s); c.closePath(); c.stroke();
+  // Bleistift-Bewegungslinien
+  c.strokeStyle='rgba(27,47,122,.3)'; c.lineWidth=Math.max(1,0.015*s); c.beginPath();
+  for(var k=0;k<3;k++){ var o=(t*3+k*0.33)%1; c.moveTo(-0.8*s-o*0.2*s,-0.3*s+k*0.07*s); c.lineTo(-0.95*s-o*0.2*s,-0.28*s+k*0.07*s); c.moveTo(0.8*s+o*0.2*s,-0.3*s+k*0.07*s); c.lineTo(0.95*s+o*0.2*s,-0.28*s+k*0.07*s); }
+  c.stroke();
+}
+function zeichneFahrzeugStil(c,sk,w,h,t){
+  if(STIL==='stadion') affe(c,sk,w,t);
+  else if(STIL==='autobahn') rennwagen(c,sk,w,t,AUTO_FORM[sk.form||'gleiter']||'coupe');
+  else papierflieger(c,sk,w,t);
+}
 function zeichneFahrzeug(c,sk,w,h,t){
+  if(STIL!=='original'){ zeichneFahrzeugStil(c,sk,w,h,t); return; }
   var f=sk.form||'gleiter';
   if(f==='gleiter'){
     [-0.28,0.28].forEach(function(dx){ flamme(c,dx*w,h*0.05,w*0.22,t); });
@@ -1386,13 +2101,14 @@ function zeichneFahrzeug(c,sk,w,h,t){
 }
 function zeichneGleiter(){
   var px=st?st.px:Math.sin(zeit*0.8)*0.35, spur=st?st.spur:0, sk=fahrzeug();
-  var u=FX/SPIEL.ZP, schweb=0.16+0.035*Math.sin(zeit*5.5);
+  var u=FX/SPIEL.ZP, schweb=(STIL==='stadion'||STIL==='autobahn')?0:(STIL==='heft'?0.34+0.05*Math.sin(zeit*2.6):0.16+0.035*Math.sin(zeit*5.5));
   var bo=P(px,0,SPIEL.ZP), p=P(px,schweb,SPIEL.ZP);
   var schild=st&&st.schild;
   var sg=ctx.createRadialGradient(bo[0],bo[1],1,bo[0],bo[1],u*0.5);
-  sg.addColorStop(0,'rgba('+WA.akzent+',.55)'); sg.addColorStop(1,'rgba('+WA.akzent+',0)');
+  var schatten=STIL==='original'?WA.akzent:(STIL==='heft'?'27,47,122':'0,0,0'), sa=STIL==='original'?0.55:(STIL==='heft'?0.22:0.45);
+  sg.addColorStop(0,'rgba('+schatten+','+sa+')'); sg.addColorStop(1,'rgba('+schatten+',0)');
   ctx.fillStyle=sg; ctx.beginPath(); ctx.ellipse(bo[0],bo[1],u*0.48,u*0.12,0,0,Math.PI*2); ctx.fill();
-  ctx.save(); ctx.translate(p[0],p[1]); ctx.rotate((spur-px)*0.32);
+  ctx.save(); ctx.translate(p[0],p[1]); ctx.rotate((spur-px)*(STIL==='stadion'?0.18:(STIL==='autobahn'?0.1:0.32)));
   var w=u*0.62, h=u*0.3;
   zeichneFahrzeug(ctx,sk,w,h,zeit);
   if(schild){
@@ -1421,7 +2137,7 @@ function zeichneTeilchen(dt){
   });
   st.popups=st.popups.filter(function(p){ return p.l>0; });
   st.popups.forEach(function(p){
-    p.l-=dt; p.y-=40*dt; ctx.font='900 '+p.px+'px Unbounded, Nunito, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    p.l-=dt; p.y-=40*dt; ctx.font=anzeigeSchrift(p.px); ctx.textAlign='center'; ctx.textBaseline='middle';
     var hb=ctx.measureText(p.t).width/2+8; p.x=Math.max(hb,Math.min(W-hb,p.x));
     ctx.lineWidth=4; ctx.strokeStyle='rgba(7,11,26,'+Math.min(0.8,p.l*1.6).toFixed(3)+')'; ctx.strokeText(p.t,p.x,p.y);
     ctx.fillStyle='rgba('+p.f+','+Math.min(1,p.l*2).toFixed(3)+')'; ctx.fillText(p.t,p.x,p.y); ctx.textAlign='left';
@@ -1436,12 +2152,23 @@ function popup(t,farbe,gross){
   st.popups.push({t:t,x:p[0],y:p[1]-st.popups.length%3*px*1.2,l:1.0,f:farbe,px:px});
 }
 
+/* kurze Tempo-Streifen aus dem Fluchtpunkt bei richtiger Antwort */
+function tempoLinien(){
+  var a=Math.min(1,kick/0.03), n=18, f=STIL==='heft'?'27,47,122':'255,255,255';
+  ctx.strokeStyle='rgba('+f+','+(0.28*a).toFixed(3)+')'; ctx.lineWidth=2; ctx.beginPath();
+  for(var i=0;i<n;i++){ var w=(i/n)*Math.PI*2+0.3, r1=Math.max(W,H)*(0.32+0.1*((i*7)%3)), r2=r1+Math.max(W,H)*0.18*a;
+    ctx.moveTo(cx+Math.cos(w)*r1,yh+Math.sin(w)*r1*0.7); ctx.lineTo(cx+Math.cos(w)*r2,yh+Math.sin(w)*r2*0.7); }
+  ctx.stroke();
+}
 function zeichne(dt){
   ctx.setTransform(DPR,0,0,DPR,0,0);
   var wx=0,wy=0;
   if(st && st.wackeln>0){ wx=(Math.random()-0.5)*10*st.wackeln; wy=(Math.random()-0.5)*8*st.wackeln; }
+  if(STIL!=='original'){ ctx.fillStyle=WA.grund||'#000'; ctx.fillRect(0,0,W,H); }
   ctx.translate(wx,wy);
-  if(hintergrund) ctx.drawImage(hintergrund,0,0,W,hintergrund.height/DPR);
+  ctx.save();
+  if(kamRoll){ ctx.translate(cx,yp); ctx.rotate(kamRoll); ctx.translate(-cx,-yp); }
+  if(hintergrund){ var ub=Math.abs(kamRoll)*W*0.6; ctx.drawImage(hintergrund,-ub,-ub*0.4,W+2*ub,hintergrund.height/DPR+ub*0.4); }
   zeichneWeltEffekte(dt);
   zeichneBoden();
   if(st){
@@ -1455,13 +2182,15 @@ function zeichne(dt){
     o.forEach(function(x){ if(x.z>=SPIEL.ZP) x.f(); else vorne.push(x); });
     zeichneGleiter();
     vorne.forEach(function(x){ x.f(); });
-    zeichneBomben(); zeichneLaser();
   } else zeichneGleiter();
+  if(kick>0.004) tempoLinien();
+  ctx.restore();
+  if(st){ zeichneBomben(); zeichneLaser(); }
   zeichneTeilchen(dt);
   if(modus==='countdown'){
     var n=Math.ceil(countdown), f=countdown-Math.floor(countdown);
-    ctx.font='700 '+Math.round(Math.min(W,H)*0.22*(0.8+0.3*f))+'px Unbounded, Nunito, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
-    ctx.fillStyle='rgba(255,255,255,'+(0.4+0.6*f).toFixed(3)+')'; ctx.fillText(String(n),W/2,(yh+H)/2); ctx.textAlign='left';
+    ctx.font=anzeigeSchrift(Math.round(Math.min(W,H)*0.22*(0.8+0.3*f))); ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillStyle=STIL==='heft'?'rgba(27,47,122,'+(0.4+0.6*f).toFixed(3)+')':'rgba(255,255,255,'+(0.4+0.6*f).toFixed(3)+')'; ctx.fillText(String(n),W/2,(yh+H)/2); ctx.textAlign='left';
   }
   ctx.setTransform(1,0,0,1,0,0);
 }
@@ -1482,7 +2211,8 @@ function falscheIndex(a){
   return [0,1,2].filter(function(i){ return i!==a.q.ok; });
 }
 function macheTor(q,z,aid){
-  var t={ aid:aid, z:z, q:q, ok:q.ok, erledigt:false, gewaehlt:-1, aus:-1 };
+  var t={ aid:aid, z:z, q:q, ok:q.ok, erledigt:false, gewaehlt:-1, aus:-1, tSpawn:zeit, tErl:null };
+  t.tex=[0,1,2].map(function(i){ return schildFlaeche(q.antw[i],i,q.bs&&q.bs[i].kursiv); });
   if(st.fifty){ t.aus=pick([0,1,2].filter(function(i){ return i!==q.ok; })); st.fifty=false; effekteZeigen(); }
   return t;
 }
@@ -1606,6 +2336,9 @@ function zeigeKarte(a){
     $('anweisung').innerHTML='💣 Schieß alle <span class="'+K.cls+'">'+K.mehr+'</span> ab';
     $('prompt').innerHTML='<span class="zu">Nur die – jede falsche Bombe kostet ein Herz.</span>';
     sortInfo(a);
+  } else if(q.typ==='ziffern'){
+    $('anweisung').innerHTML='Wie viele <span class="b-zahl">sinnvolle Ziffern</span>?';
+    $('prompt').innerHTML='<span class="gl">'+q.angabe+'</span>';
   } else {
     frageZeile(q.gesucht,q.gegeben,q.prompt);
   }
@@ -1616,7 +2349,16 @@ function zeigeKarte(a){
   else if(a.variante==='polizei' && !st.bombenHinweis){ st.bombenHinweis=true; zeigeHinweis(HINWEIS_BOMBE,'bombe'); }
   markiereSpur(); passeChips(); toast('');
   zeitbalken(1); effekteZeigen();
+  karteAnimieren(bombe&&sort);
 }
+/* Frage und alle drei Antworten klappen im selben Moment in 3D herein (wie die Schilder) */
+function karteAnimieren(ohneChips){
+  if(RUHIG || !k3d) return;
+  var e=[$('anweisung'),$('prompt')];
+  if(!ohneChips) Array.prototype.forEach.call(document.querySelectorAll('#spuren .chip .t'),function(c){ e.push(c); });
+  e.forEach(function(x){ x.animate([{transform:'perspective(500px) rotateX(-75deg)',opacity:0},{transform:'perspective(500px) rotateX(8deg)',opacity:1,offset:.7},{transform:'perspective(500px) rotateX(0)',opacity:1}],{duration:380,easing:'cubic-bezier(.2,.75,.25,1)'}); });
+}
+var k3d=!!(document.body.animate);
 function markiereSpur(){
   var a=st&&st.aufgabe; if(!a||a.art!=='tor'||a.tor.erledigt) return;
   var chips=document.querySelectorAll('.chip');
@@ -1625,6 +2367,10 @@ function markiereSpur(){
 function faerbeChips(ok,gewaehlt){
   var chips=document.querySelectorAll('.chip');
   for(var i=0;i<3;i++){ chips[i].classList.remove('hier'); if(i===ok) chips[i].classList.add('richtig'); else if(i===gewaehlt) chips[i].classList.add('falsch'); else chips[i].classList.add('blass'); }
+  if(!RUHIG && k3d){
+    if(chips[ok]) chips[ok].animate([{transform:'translateY(0) scale(1)'},{transform:'translateY(-6px) scale(1.04)'},{transform:'translateY(0) scale(1)'}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)',composite:'add'});
+    if(gewaehlt>=0 && gewaehlt!==ok && chips[gewaehlt]) chips[gewaehlt].animate([{transform:'translateX(0)'},{transform:'translateX(-7px)'},{transform:'translateX(6px)'},{transform:'translateX(-3px)'},{transform:'translateX(0)'}],{duration:340,easing:'ease-out',composite:'add'});
+  }
 }
 /* ---------- Punkte, Missionen, Abzeichen ---------- */
 function punkteDazu(n){
@@ -1720,11 +2466,11 @@ function nachAntwort(ok){
   effekteZeigen(); hudWerte(); missionPruefen();
 }
 function torAuswerten(t){
-  t.erledigt=true; t.gewaehlt=st.spur+1;
+  t.erledigt=true; t.gewaehlt=st.spur+1; t.tErl=zeit;
   var a=st.aufgabe, aktiv=a && a.aid===t.aid, ok=t.gewaehlt===t.ok, p=P(st.px,0.9,SPIEL.ZP);
   if(aktiv) faerbeChips(t.ok,t.gewaehlt);
-  if(ok){ var plus=richtigGeantwortet(t.q); popup('+'+plus,'140,255,190'); funken(p[0],p[1],'47,208,127',18); }
-  else { falschGeantwortet(t.q,'Richtig wäre: '+t.q.bs[t.ok].h); funken(p[0],p[1],'255,92,108',14); }
+  if(ok){ var plus=richtigGeantwortet(t.q); popup('+'+plus,'140,255,190'); funken(p[0],p[1],'47,208,127',18); kickT=1; }
+  else { falschGeantwortet(t.q,t.q.typ==='ziffern'?t.q.merk:'Richtig wäre: '+t.q.bs[t.ok].h); funken(p[0],p[1],'255,92,108',14); }
   if(aktiv) nachAntwort(ok);
   else { effekteZeigen(); hudWerte(); }
 }
@@ -1826,6 +2572,11 @@ function update(dt){
   if(modus==='vorbei') st.v=Math.max(0,st.v-st.v*2.2*dt); else st.v+=(vSoll()-st.v)*Math.min(1,dt*1.5);
   var d=st.v*dt; st.weg+=d;
   st.px+=(st.spur-st.px)*Math.min(1,dt*14);
+  if(!RUHIG){
+    camX+=(st.px*0.38-camX)*Math.min(1,dt*6);
+    kamRoll+=((st.px-st.spur)*0.045-kamRoll)*Math.min(1,dt*10);
+    kickT=Math.max(0,kickT-dt*2.4); kick=0.05*Math.sin(Math.PI*(1-kickT))*kickT;
+  }
   st.wackeln=Math.max(0,st.wackeln-dt);
   if(st.laser){ st.laser.l-=dt; if(st.laser.l<=0) st.laser=null; }
   var lauf=modus==='lauf';
@@ -1884,8 +2635,12 @@ function zeitbalkenAktualisieren(){
 /* ---------- HUD ---------- */
 function hudWerte(){
   if(!st) return;
-  $('punkte').textContent=st.punkte;
-  var h=''; for(var i=0;i<SPIEL.LEBEN;i++) h+='<span'+(i>=st.leben?' class="weg"':'')+'>❤️</span>'; $('herzen').innerHTML=h;
+  var pe=$('punkte'); if(pe.textContent!==String(st.punkte)){ pe.textContent=st.punkte; if(!RUHIG && st.punkte>0) pe.animate([{transform:'scale(1.18)'},{transform:'scale(1)'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'}); }
+  var box=$('herzen'), alt=box.children.length?Array.prototype.map.call(box.children,function(e){ return !e.classList.contains('weg'); }):null;
+  var h=''; for(var i=0;i<SPIEL.LEBEN;i++) h+='<span'+(i>=st.leben?' class="weg"':'')+'>'+(STIL==='original'?'❤️':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.2s-7.6-4.7-9.7-9.4C.8 8.3 3 4.3 6.8 4.3c2.1 0 3.9 1.2 5.2 3 1.3-1.8 3.1-3 5.2-3 3.8 0 6 4 4.5 7.5-2.1 4.7-9.7 9.4-9.7 9.4z" fill="currentColor"/></svg>')+'</span>'; box.innerHTML=h; box.setAttribute('aria-label',st.leben+' Leben');
+  if(alt && !RUHIG) for(var j=0;j<SPIEL.LEBEN;j++){ var e=box.children[j], jetzt=j<st.leben;
+    if(alt[j] && !jetzt) e.animate([{transform:'scale(1.35)',opacity:1},{transform:'scale(.78) translateY(2px)',opacity:.22}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});
+    else if(!alt[j] && jetzt) e.animate([{transform:'scale(.3)'},{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:380,easing:'cubic-bezier(.2,.8,.2,1)'}); }
   var mult=multi(), c=$('combo'); c.textContent='×'+mult; c.classList.toggle('an',mult>1);
   $('rekordKlein').textContent=st.rekordGeknackt?'Neuer Rekord!':(st.rekordAlt>0?'Rekord '+st.rekordAlt:'');
 }
@@ -1937,7 +2692,7 @@ function spielTipp(cxp,cyp){
 function spurBeiPunkt(x,y){
   var z=y>yh+4 ? (SPIEL.CAMH*FY)/(y-yh) : 40;
   z=Math.max(SPIEL.ZP*0.6,Math.min(40,z));
-  var xw=(x-cx)*z/FX;
+  var xw=(x-cx)*z/FX+camX;
   return xw<-0.5?-1:(xw>0.5?1:0);
 }
 cv.addEventListener('pointerdown',function(e){ zeiger={ x:e.clientX, y:e.clientY, id:e.pointerId, zug:false }; try{ cv.setPointerCapture(e.pointerId); }catch(x){} });
@@ -1995,7 +2750,7 @@ function startseite(){
   $('kristStart').textContent=daten.kristalle;
   $('albumZahl').textContent=albumZahl()+'/'+POOL.length;
   var ak=daten.aktiv.filter(function(id){ return daten.boni[id]; }).map(function(id){ var b=BONI.filter(function(x){ return x.id===id; })[0]; return b?b.i+' '+b.name:''; });
-  $('startInfo').textContent=fahrzeug().name+' · '+welt().name+(ak.length?' · '+ak.join(' · '):'');
+  $('startInfo').textContent=fahrzeugName(fahrzeug())+' · '+(STIL==='original'?welt().name:{stadion:'Stadion',autobahn:'Autobahn',heft:'Karoheft'}[STIL])+(ak.length?' · '+ak.join(' · '):'');
   zeigeAbzeichen(); startVorschau();
 }
 
@@ -2017,7 +2772,7 @@ function kaufen(x,art,knopf){
 function dingKarte(x,art){
   var d=document.createElement('div'), hat=frei(x), aktiv=(art==='fahrzeug'?fahrzeug():welt()).id===x.id;
   d.className='ding'+(aktiv?' aktiv':'')+(hat?'':' gesperrt');
-  d.innerHTML='<canvas></canvas><div class="dname">'+esc(x.name)+'</div><button type="button" class="dknopf"></button>';
+  d.innerHTML='<canvas></canvas><div class="dname">'+esc(art==='fahrzeug'?fahrzeugName(x):x.name)+'</div><button type="button" class="dknopf"></button>';
   var k=d.querySelector('button');
   if(aktiv){ k.textContent='Aktiv ✓'; k.disabled=true; }
   else if(hat){ k.textContent='Auswählen'; k.onclick=function(){ if(art==='fahrzeug') daten.skin=x.id; else { daten.welt=x.id; baueHintergrund(); } speichern(); ton(660,0.06); hangarRendern(); }; }
@@ -2028,6 +2783,8 @@ function dingKarte(x,art){
 function hangarRendern(){
   $('hKrist').textContent=daten.kristalle;
   Array.prototype.forEach.call(document.querySelectorAll('#hangar .reiter button'),function(b){ b.setAttribute('aria-selected',b.getAttribute('data-r')===hangarReiter); });
+  var wk=document.querySelector('#hangar .reiter button[data-r="welten"]'); if(wk) wk.classList.toggle('hidden',STIL!=='original');
+  if(STIL!=='original' && hangarReiter==='welten') hangarReiter='fahrzeuge';
   var box=$('hListe'); box.innerHTML=''; box.className='hliste'+(hangarReiter==='boni'?' boni':'');
   if(hangarReiter==='fahrzeuge'||hangarReiter==='welten'){
     var liste=hangarReiter==='fahrzeuge'?FAHRZEUGE:WELTEN, art=hangarReiter==='fahrzeuge'?'fahrzeug':'welt';
@@ -2161,7 +2918,11 @@ function puzzleWeiter(){
 }
 
 /* ---------- Bildschirme ---------- */
-function zeige(id){ ['start','pause','ende','hangar','album','puzzle'].forEach(function(s){ $(s).classList.toggle('hidden',s!==id); }); }
+function zeige(id){
+  ['start','pause','ende','hangar','album','puzzle'].forEach(function(s){ $(s).classList.toggle('hidden',s!==id); });
+  if(id && !RUHIG && k3d){ var pn=$(id).querySelector('.panel'); if(pn) pn.animate([{opacity:0,transform:'translateY(14px) scale(.98)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'}); }
+  if(window.__held) window.__held(id==='start');
+}
 function start(){
   neueRunde(); modus='lauf'; zeige(null);
   $('hud').classList.remove('hidden'); $('hinweis').classList.remove('hidden'); $('unten').classList.remove('hidden'); $('unten').classList.remove('unsichtbar');
@@ -2358,6 +3119,18 @@ function schleife(t){
 
 /* ---------- Start ---------- */
 $('klassenName').textContent=KL.titel;
+function stilSetzen(s){
+  STIL=s; document.documentElement.setAttribute('data-stil',s); lsSet('runner.stil',s);
+  var mt=document.querySelector('meta[name=theme-color]'); if(mt) mt.content={stadion:'#101418',autobahn:'#0E518D',heft:'#F4F6F2',original:'#070B1A'}[s];
+  Array.prototype.forEach.call(document.querySelectorAll('#stilwahl button'),function(b){ b.setAttribute('aria-pressed',b.getAttribute('data-stil')===s?'true':'false'); });
+  try{ history.replaceState(null,'',location.pathname+'?'+(K!=='p9'?'k='+K+'&':'')+'stil='+s); }catch(e){}
+  groesse(); startseite(); if(window.__held) window.__held(true);
+}
+Array.prototype.forEach.call(document.querySelectorAll('#stilwahl button'),function(b){ b.onclick=function(){ stilSetzen(b.getAttribute('data-stil')); }; });
+Array.prototype.forEach.call(document.querySelectorAll('#stilwahl button'),function(b){ b.setAttribute('aria-pressed',b.getAttribute('data-stil')===STIL?'true':'false'); });
+/* für die 3D-Szene auf der Startseite */
+if(document.fonts && document.fonts.load) ['800 20px "Saira Condensed"','700 20px "Barlow Semi Condensed"','700 20px Lexend','600 20px Caveat'].forEach(function(f){ document.fonts.load(f).then(function(){ if(window.__held && modus==='start') window.__held(true); },function(){}); });
+window.__runnerStil={ stil:function(){ return STIL; }, flaeche:function(t,i,kursiv){ return schildFlaeche(t,i,kursiv); }, tafel:function(){ return TAFEL[STIL]; }, ruhig:RUHIG };
 $('zurueck1').href=KL.zurueck; $('zurueck2').href=KL.zurueck;
 zurStartseite();
 tonKnopf();
@@ -2368,7 +3141,7 @@ if(document.fonts && document.fonts.ready) document.fonts.ready.then(function(){
 requestAnimationFrame(schleife);
 
 /* nur zum Testen */
-window.__runner={ spurBeiPunkt:spurBeiPunkt, geo:function(){ return {W:W,H:H,yh:yh,yp:yp,FX:FX,FY:FY,cx:cx,kartenUnten:kartenUnten}; }, P:P,
+window.__runner={ tick:function(n,dt){ dt=dt||0.016; for(var i=0;i<n;i++){ zeit+=dt; if(modus==='countdown'){ countdown-=dt; if(countdown<=0){ countdown=0; modus='lauf'; } } update(dt); } zeichne(dt); }, spurBeiPunkt:spurBeiPunkt, zifferFrage:zifferFrage, zifferWert:zifferWert, geo:function(){ return {W:W,H:H,yh:yh,yp:yp,FX:FX,FY:FY,cx:cx,kartenUnten:kartenUnten}; }, P:P,
   neueFrage:neueFrage, baueFrage:baueFrage, refs:refs, sortFrage:sortFrage, puzzleGroessen:puzzleGroessen, ARTEN:ARTEN, TYPEN:TYPEN, POOL:POOL, GM:GM, plain:plain,
   update:update, setzeSpur:setzeSpur, schiesseBombe:schiesseBombe, antwortTaste:antwortTaste, bombenPlatz:bombenPlatz, jokerNutzen:jokerNutzen,
   pausieren:pausieren, fortsetzen:fortsetzen, erzwinge:function(a){ naechsteArt=a; }, setzeRichtig:function(n){ st.richtig=n; st.stufeAlt=stufe(); },
@@ -2376,6 +3149,100 @@ window.__runner={ spurBeiPunkt:spurBeiPunkt, geo:function(){ return {W:W,H:H,yh:
   daten:function(){ return daten; }, speichern:speichern, startseite:startseite, hangarZeigen:hangarZeigen, albumZeigen:albumZeigen, baueHintergrund:baueHintergrund,
   zustand:function(){ return { modus:modus, st:st, countdown:countdown }; }, countdownTick:function(dt){ if(modus==='countdown'){ countdown-=dt; if(countdown<=0){ countdown=0; modus='lauf'; } } } };
 })();
+</script>
+<script type="module">
+/* Startseite: das Schild-Tor des gewählten Designs als echtes 3D-Modell (three.js, lokal).
+   Langsam schwenkende Kamera, mit dem Finger drehbar; alle paar Sekunden dreht sich das richtige Schild. */
+import * as THREE from '../assets/three/three.module.min.js';
+const R=window.__runnerStil, box=document.getElementById('held'), cv=document.getElementById('heldCv');
+if(R && box && cv){
+  let renderer=null, scene, kamera, gruppe, mitte, laeuft=false, stilJetzt='', t0=performance.now(), gier=0, gierZiel=0, zieh=null, frei=[];
+  try{ renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'low-power'}); }catch(e){ renderer=null; }
+  if(!renderer){ box.style.display='none'; }
+  else{
+    renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+    renderer.outputColorSpace=THREE.SRGBColorSpace;
+    renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+    kamera=new THREE.PerspectiveCamera(30,2.5,0.1,100);
+    const merk=o=>{ frei.push(o); return o; };
+    const tex=c=>{ const t=merk(new THREE.CanvasTexture(c)); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4; return t; };
+    const mat=(o)=>merk(new THREE.MeshStandardMaterial(o));
+    const kiste=(w,h,d,m)=>{ const g=merk(new THREE.BoxGeometry(w,h,d)); const x=new THREE.Mesh(g,m); x.castShadow=true; x.receiveShadow=true; return x; };
+    function bodenTextur(stil){
+      const c=document.createElement('canvas'); c.width=512; c.height=512; const g=c.getContext('2d');
+      if(stil==='stadion'){ g.fillStyle='#B8462F'; g.fillRect(0,0,512,512); for(let i=0;i<2500;i++){ g.fillStyle='rgba(0,0,0,'+(Math.random()*0.08)+')'; g.fillRect(Math.random()*512,Math.random()*512,2,2); }
+        g.fillStyle='#F5F3EE'; [64,192,320,448].forEach(x=>g.fillRect(x-3,0,6,512)); }
+      else if(stil==='autobahn'){ g.fillStyle='#55595F'; g.fillRect(0,0,512,512); for(let i=0;i<3000;i++){ g.fillStyle='rgba(255,255,255,'+(Math.random()*0.06)+')'; g.fillRect(Math.random()*512,Math.random()*512,2,2); }
+        g.fillStyle='#F4F4F4'; [192,320].forEach(x=>{ g.fillRect(x-4,40,8,180); g.fillRect(x-4,300,8,180); }); [64,448].forEach(x=>g.fillRect(x-5,0,10,512)); }
+      else { g.fillStyle='#FAFBF7'; g.fillRect(0,0,512,512); g.strokeStyle='rgba(120,160,200,.55)'; g.lineWidth=2; g.beginPath(); for(let k=0;k<=512;k+=32){ g.moveTo(k,0); g.lineTo(k,512); g.moveTo(0,k); g.lineTo(512,k); } g.stroke();
+        g.strokeStyle='rgba(55,60,72,.8)'; g.lineWidth=4; [128,384].forEach(x=>{ g.beginPath(); for(let y=0;y<=512;y+=16) g.lineTo(x+Math.sin(y*0.05)*3,y); g.stroke(); }); }
+      const t=tex(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; return t;
+    }
+    function bauen(){
+      frei.forEach(o=>o.dispose&&o.dispose()); frei=[];
+      const stil=R.stil(); stilJetzt=stil; const T=R.tafel();
+      scene=new THREE.Scene();
+      scene.add(new THREE.HemisphereLight(stil==='heft'?0xffffff:0xcfe0ff, stil==='stadion'?0x3a2a22:0x667055, stil==='heft'?1.6:1.15));
+      const sonne=new THREE.DirectionalLight(stil==='stadion'?0xfff1d6:0xffffff, stil==='heft'?1.6:2.2);
+      sonne.position.set(stil==='stadion'?-3:3,6,4); sonne.castShadow=true; sonne.shadow.mapSize.set(1024,1024);
+      Object.assign(sonne.shadow.camera,{left:-4,right:4,top:4,bottom:-4,near:1,far:20}); sonne.shadow.bias=-0.0015; scene.add(sonne);
+      const bt=bodenTextur(stil); const breite=stil==='stadion'?4:(stil==='autobahn'?4:5);
+      bt.repeat.set(1,3);
+      const boden=new THREE.Mesh(merk(new THREE.PlaneGeometry(breite,12)), mat({map:bt,roughness:stil==='heft'?0.95:0.85}));
+      boden.rotation.x=-Math.PI/2; boden.position.set(0,0,-3); boden.receiveShadow=true; scene.add(boden);
+      if(stil!=='heft'){ const gras=new THREE.Mesh(merk(new THREE.PlaneGeometry(40,40)), mat({color:stil==='stadion'?0x2F6232:0x6A8A4C,roughness:1})); gras.rotation.x=-Math.PI/2; gras.position.y=-0.01; gras.receiveShadow=true; scene.add(gras); }
+      else { const papier=new THREE.Mesh(merk(new THREE.PlaneGeometry(40,40)), mat({color:0xF1F3EE,roughness:1})); papier.rotation.x=-Math.PI/2; papier.position.y=-0.01; papier.receiveShadow=true; scene.add(papier); }
+      gruppe=new THREE.Group(); scene.add(gruppe); mitte=null;
+      const texte=[['Kraft',false],['F',true],['35 N',false]];
+      const metall=mat({color:0xA7B0B7,roughness:0.45,metalness:0.6});
+      if(stil==='autobahn'){ [-2.05,2.05].forEach(x=>{ const p=kiste(0.1,1.98,0.1,metall); p.position.set(x,0.99,0); gruppe.add(p); }); const tr=kiste(4.2,0.22,0.12,metall); tr.position.set(0,1.87,0); gruppe.add(tr); }
+      texte.forEach((tx,i)=>{
+        const xm=i-1, tafel=new THREE.Group();
+        const vorne=mat({map:tex(R.flaeche(tx[0],i,tx[1])),roughness:stil==='autobahn'?0.35:0.7});
+        const hinten=mat({color:stil==='heft'?0xF2D457:(stil==='autobahn'?0x9AA3AB:0xE9E6DE),roughness:0.8});
+        const dicke=stil==='heft'?0.01:0.035;
+        const platte=new THREE.Mesh(merk(new THREE.BoxGeometry(T.b*2,T.h,dicke)),[hinten,hinten,hinten,hinten,vorne,hinten]);
+        platte.castShadow=true; platte.receiveShadow=true;
+        // Drehpunkt in die Mitte der Tafel legen, damit sie sich um sich selbst dreht
+        tafel.position.set(xm,T.y0+T.h/2,0); tafel.add(platte);
+        if(stil==='heft'){ tafel.rotation.z=[-0.05,0.03,-0.02][i]; const pin=new THREE.Mesh(merk(new THREE.SphereGeometry(0.035,16,12)),mat({color:0xD6334A,roughness:0.3})); pin.position.set(0,T.h/2-0.06,0.03); tafel.add(pin); }
+        gruppe.add(tafel);
+        if(i===1) mitte=tafel;
+        if(stil==='stadion'){ const weiss=mat({color:0xEDEBE5,roughness:0.6}), dunkel=mat({color:0x2B2E33,roughness:0.7});
+          [-1,1].forEach(s=>{ const bein=kiste(0.035,T.y0,0.035,weiss); bein.position.set(xm+s*(T.b-0.05),T.y0/2,0); gruppe.add(bein); const fuss=kiste(0.05,0.04,0.36,dunkel); fuss.position.set(xm+s*(T.b-0.05),0.02,0.16); gruppe.add(fuss); }); }
+        if(stil==='autobahn'){ [-0.25,0.25].forEach(s=>{ const h=kiste(0.025,1.76-(T.y0+T.h),0.025,metall); h.position.set(xm+s,(1.76+T.y0+T.h)/2,0); gruppe.add(h); }); }
+        if(stil==='heft'){ const holz=mat({color:0xE6B422,roughness:0.6}); const stift=new THREE.Mesh(merk(new THREE.CylinderGeometry(0.035,0.035,T.y0-0.08,6)),holz); stift.position.set(xm,(T.y0-0.08)/2+0.08,-0.01); stift.castShadow=true; gruppe.add(stift);
+          const spitze=new THREE.Mesh(merk(new THREE.ConeGeometry(0.035,0.08,6)),mat({color:0xE8C9A0,roughness:0.8})); spitze.rotation.x=Math.PI; spitze.position.set(xm,0.04,-0.01); gruppe.add(spitze); }
+      });
+      groesse();
+    }
+    function groesse(){ const w=box.clientWidth||300, h=box.clientHeight||170; renderer.setSize(w,h,false); kamera.aspect=w/h; kamera.fov=w/h<2?38:30; kamera.updateProjectionMatrix(); }
+    function bild(jetzt){
+      const t=(jetzt-t0)/1000;
+      if(!zieh) gier+=(gierZiel-gier)*0.06;
+      const schwenk=R.ruhig?0.35:Math.sin(t*0.35)*0.42+gier;
+      const r=stilJetzt==='autobahn'?4.9:4.2, hoch=stilJetzt==='autobahn'?1.45:1.05;
+      kamera.position.set(Math.sin(schwenk)*r, hoch+0.5, Math.cos(schwenk)*r);
+      kamera.lookAt(0,stilJetzt==='autobahn'?1.3:0.68,0);
+      if(mitte && !R.ruhig){ const p=(t%4.5)/0.9; mitte.rotation.y=p<1?(1-Math.pow(1-p,3))*Math.PI*2:0; }
+      renderer.render(scene,kamera);
+      if(laeuft && !R.ruhig) requestAnimationFrame(bild);
+    }
+    window.__held=function(an){
+      if(!an){ laeuft=false; return; }
+      if(R.stil()==='original'){ laeuft=false; return; }
+      bauen();
+      if(!laeuft||R.ruhig){ laeuft=true; requestAnimationFrame(bild); }
+    };
+    box.addEventListener('pointerdown',e=>{ zieh={x:e.clientX,g:gier}; try{ box.setPointerCapture(e.pointerId); }catch(x){} });
+    box.addEventListener('pointermove',e=>{ if(zieh){ gier=zieh.g+(e.clientX-zieh.x)/box.clientWidth*2.2; gierZiel=gier; } });
+    const los=()=>{ zieh=null; gierZiel=0; };
+    box.addEventListener('pointerup',los); box.addEventListener('pointercancel',los);
+    window.addEventListener('resize',()=>{ if(laeuft) groesse(); });
+    const startSichtbar=!document.getElementById('start').classList.contains('hidden');
+    window.__held(startSichtbar);
+  }
+}
 </script>
 <script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
 </body>
