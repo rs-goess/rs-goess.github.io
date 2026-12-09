@@ -210,10 +210,13 @@ h1,h2,h3{letter-spacing:-.02em}
 .stunde{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 14px;padding:10px 0;border-radius:14px}
 .stunde.aus{display:none}
 .stunde{scroll-margin:90px 0 110px}
+/* Kreis deckend + schmaler Ring in Seitenfarbe: die Zeitlinie endet sauber davor, statt durchzuscheinen */
 .stunde .nr{position:relative;z-index:1;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--flaeche);border:2px solid var(--linie);
+  box-shadow:0 0 0 5px var(--grund);
   font-weight:700;font-size:13.5px;color:var(--k);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 @media (prefers-color-scheme:dark){.stunde .nr{color:color-mix(in srgb,var(--k) 60%,#fff)}}
-.stunde.stoff .nr{background:var(--gold-bg);border-color:var(--gold-rand);color:var(--gold)}
+.stunde.stoff .nr{background:linear-gradient(var(--gold-bg),var(--gold-bg)),var(--flaeche);border-color:var(--gold-rand);color:var(--gold)}
+@media (prefers-color-scheme:dark){.stunde.stoff .nr{background:#2A2414;border-color:#8F7130}}
 .stunde .tt{display:flex;flex-direction:column;justify-content:center;min-height:44px;font-weight:600;font-size:17px;line-height:1.3}
 .stunde .tt small{display:block;font-weight:400;color:var(--text2);font-size:14.5px;line-height:1.35;margin-top:2px}
 .stunde .kn{grid-column:2;display:flex;flex-wrap:wrap;gap:7px;padding:8px 0 4px}
