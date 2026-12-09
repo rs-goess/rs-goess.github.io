@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="de" data-klasse="m10">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFCF2">
+<title>Beispiel-Mindmap Trigonometrie – Mathe 10c</title>
+<link href="../assets/schriften/schriften.css" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235B3FC4'/%3E%3Cpath d='M14 46 L50 46 L50 18 Z' fill='none' stroke='%23fff' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#FFFCF2;-webkit-text-size-adjust:100%}
+body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:#1B1F2A}
+#buehne{position:fixed;inset:0;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;
+  background-color:#FFFCF2;background-image:radial-gradient(rgba(70,90,140,.13) 1.2px,transparent 1.3px);background-size:22px 22px}
+#buehne.zieht{cursor:grabbing}
+#welt{position:absolute;left:0;top:0;width:4400px;height:3400px;transform-origin:0 0}
+#linien{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.hand{font-family:"Caveat","Segoe Print","Bradley Hand","Comic Sans MS",cursive;color:#1D2B4F}
+.notiz{position:absolute;padding:6px 10px 10px;font-size:25px;line-height:1.18;cursor:pointer;border-radius:16px}
+.notiz .t{font-weight:700;font-size:31px;line-height:1.05;margin-bottom:6px;display:inline-block;position:relative}
+.notiz .z{white-space:nowrap}
+.notiz .klein{font-size:21px;color:#4A5675}
+.notiz svg{display:block;margin:4px 0 2px}
+.notiz td{padding:3px 8px;text-align:center}
+.notiz.aktiv{background:rgba(255,236,150,.35);box-shadow:0 0 0 3px rgba(255,200,40,.55)}
+.ast{position:absolute;font-size:62px;font-weight:700;padding:10px 30px 14px;white-space:nowrap;cursor:pointer;line-height:1}
+.mitte{position:absolute;font-size:104px;font-weight:700;padding:40px 70px;white-space:nowrap;cursor:pointer;line-height:1}
+.zettel{position:absolute;font-size:30px;font-weight:700;background:#FFF2A8;padding:14px 20px 16px;transform:rotate(-4deg);
+  box-shadow:2px 5px 10px rgba(0,0,0,.15);line-height:1.1;cursor:pointer}
+.zettel small{display:block;font-size:22px;font-weight:500}
+.link{position:absolute;font-size:22px;font-weight:700;background:#FFF6BF;padding:3px 12px 5px;border-radius:10px;white-space:nowrap;
+  transform:translate(-50%,-50%) rotate(-2deg);box-shadow:0 2px 0 rgba(0,0,0,.06);pointer-events:none}
+.br{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1;margin:0 3px}
+.br>span:first-child{border-bottom:2.5px solid currentColor;padding:0 3px 2px}
+.br>span:last-child{padding:2px 3px 0}
+.gr{font-family:"Times New Roman",Times,serif;font-style:italic;font-size:.92em}
+.rt{color:#C0392B}.gn{color:#1E8449}.bl{color:#1F5FC4}.or{color:#D35400}
+.unter{border-bottom:3px double currentColor}
+/* Bedienung */
+.leiste{position:fixed;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;padding:max(10px,env(safe-area-inset-top)) 12px 10px;
+  pointer-events:none;z-index:5}
+.leiste>*{pointer-events:auto}
+.knopf{font:inherit;font-size:15px;font-weight:700;display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:8px 14px;border-radius:999px;
+  border:1px solid #E6DCC5;background:rgba(255,255,255,.94);color:#1B1F2A;cursor:pointer;box-shadow:0 4px 14px -6px rgba(60,40,10,.35);text-decoration:none;
+  -webkit-tap-highlight-color:transparent}
+.knopf svg{width:17px;height:17px}
+.knopf.rund{width:44px;padding:0;justify-content:center}
+.titel{flex:1;min-width:0;font-weight:800;font-size:15px;color:#6B6252;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.unten{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:8px;align-items:center;z-index:5}
+.hinweis{position:fixed;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 56px);transform:translateX(-50%);z-index:5;
+  background:#1B1F2A;color:#fff;font-size:14.5px;font-weight:600;padding:9px 14px;border-radius:12px;white-space:nowrap;transition:opacity .5s;pointer-events:none}
+.hinweis.weg{opacity:0}
+@media (prefers-reduced-motion:reduce){.hinweis{transition:none}}
+</style>
+</head>
+<body>
+<div id="buehne"><div id="welt"><svg id="linien"></svg></div></div>
+<div class="leiste">
+  <a class="knopf" href="parabel-navi.html"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4l-6 6 6 6"/></svg>Parabel-Navi</a>
+  <div class="titel">Beispiel-Mindmap · Trigonometrie</div>
+</div>
+<div class="unten">
+  <button class="knopf rund" id="zurueck" type="button" aria-label="Vorheriger Ast"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 4l-6 6 6 6"/></svg></button>
+  <button class="knopf" id="ganz" type="button"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg>Übersicht</button>
+  <button class="knopf rund" id="vor" type="button" aria-label="Nächster Ast"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 4l6 6-6 6"/></svg></button>
+</div>
+<div class="hinweis" id="hinweis">Tippe auf einen Ast – dann zoomt die Mindmap hinein.</div>
+
+<script>
+(function(){
+'use strict';
+/* ================= Hilfen für die Handschrift ================= */
+function fr(z,n){ return '<span class="br"><span>'+z+'</span><span>'+n+'</span></span>'; }
+var a='<span class="gr">α</span>', b='<span class="gr">β</span>', g='<span class="gr">γ</span>', p='<span class="gr">φ</span>', e='<span class="gr">ε</span>';
+var TINTE='#1D2B4F';
+
+/* ---- kleine Skizzen (Tinte) ---- */
+var SK={
+ dreieck:'<svg width="250" height="150" viewBox="0 0 250 150" fill="none" stroke-linecap="round" stroke-linejoin="round">'+
+   '<path d="M18 128 L232 127" stroke="#C0392B" stroke-width="4"/><path d="M232 127 L72 33" stroke="#1E8449" stroke-width="4"/><path d="M72 33 L18 128" stroke="#D35400" stroke-width="4"/>'+
+   '<path d="M84 41 L77 52 L66 45" stroke="'+TINTE+'" stroke-width="2.2"/><circle cx="73" cy="44" r="2" fill="'+TINTE+'"/>'+
+   '<path d="M46 128 A28 28 0 0 0 33 103" stroke="'+TINTE+'" stroke-width="2.4"/>'+
+   '<g font-family="Caveat,cursive" font-size="24" font-weight="700"><text x="4" y="146" fill="'+TINTE+'">A</text><text x="232" y="146" fill="'+TINTE+'">B</text><text x="62" y="24" fill="'+TINTE+'">C</text>'+
+   '<text x="50" y="118" fill="'+TINTE+'" font-family="Times New Roman" font-style="italic" font-size="20">α</text>'+
+   '<text x="112" y="148" fill="#C0392B">H</text><text x="160" y="70" fill="#1E8449">GK</text><text x="10" y="80" fill="#D35400">AK</text></g></svg>',
+ kreis:'<svg width="230" height="200" viewBox="0 0 230 200" fill="none" stroke-linecap="round">'+
+   '<path d="M10 110 H220 M105 192 V8" stroke="'+TINTE+'" stroke-width="2"/><path d="M214 105 l7 5 -7 5 M100 14 l5 -7 5 7" stroke="'+TINTE+'" stroke-width="2"/>'+
+   '<path d="M105 30 C150 29 186 64 185 110 C186 155 150 190 105 190 C60 190 25 155 25 110 C25 66 60 31 105 30" stroke="#E0661F" stroke-width="3"/>'+
+   '<path d="M105 110 L157 49" stroke="'+TINTE+'" stroke-width="3"/><path d="M157 49 L157 110" stroke="#C0392B" stroke-width="4"/><path d="M105 110 L157 110" stroke="#1F5FC4" stroke-width="4"/>'+
+   '<path d="M130 110 A25 25 0 0 0 121 91" stroke="'+TINTE+'" stroke-width="2"/><circle cx="157" cy="49" r="5" fill="'+TINTE+'"/>'+
+   '<g font-family="Caveat,cursive" font-size="23" font-weight="700"><text x="163" y="44" fill="'+TINTE+'">P</text><text x="162" y="88" fill="#C0392B">sin</text>'+
+   '<text x="112" y="132" fill="#1F5FC4">cos</text><text x="190" y="130" fill="'+TINTE+'">1</text><text x="135" y="104" fill="'+TINTE+'" font-family="Times New Roman" font-style="italic" font-size="18">α</text></g></svg>',
+ sinus:'<svg width="300" height="140" viewBox="0 0 300 140" fill="none" stroke-linecap="round">'+
+   '<path d="M8 70 H292 M20 132 V8" stroke="'+TINTE+'" stroke-width="2"/>'+
+   '<path d="M20 70 C45 30 58 20 80 20 C102 20 115 30 140 70 C165 110 178 120 200 120 C222 120 235 110 260 70" stroke="#7A2E8E" stroke-width="3.5"/>'+
+   '<path d="M80 66 V74 M140 66 V74 M200 66 V74 M260 66 V74 M16 20 H24 M16 120 H24" stroke="'+TINTE+'" stroke-width="2"/>'+
+   '<g font-family="Caveat,cursive" font-size="20" font-weight="700" fill="'+TINTE+'"><text x="68" y="92">90°</text><text x="124" y="60">180°</text><text x="186" y="62">270°</text><text x="246" y="92">360°</text><text x="2" y="26">1</text><text x="0" y="126">−1</text></g></svg>',
+ allg:'<svg width="250" height="140" viewBox="0 0 250 140" fill="none" stroke-linecap="round" stroke-linejoin="round">'+
+   '<path d="M15 118 L232 116 L160 22 Z" stroke="'+TINTE+'" stroke-width="3"/>'+
+   '<g font-family="Caveat,cursive" font-size="23" font-weight="700" fill="'+TINTE+'"><text x="0" y="136">A</text><text x="234" y="136">B</text><text x="152" y="16">C</text>'+
+   '<text x="118" y="138" fill="#C0392B">c</text><text x="202" y="66" fill="#1E8449">a</text><text x="76" y="62" fill="#1F5FC4">b</text></g>'+
+   '<g font-family="Times New Roman" font-style="italic" font-size="19"><text x="40" y="112" fill="#1E8449">α</text><text x="204" y="110" fill="#1F5FC4">β</text><text x="155" y="48" fill="#C0392B">γ</text></g></svg>',
+ quader:'<svg width="230" height="210" viewBox="0 0 230 210" fill="none" stroke-linecap="round" stroke-linejoin="round">'+
+   '<path d="M20 190 H120 V40 H20 Z M120 190 L175 160 V12 L120 40 M20 40 L75 12 H175" stroke="'+TINTE+'" stroke-width="2.6"/>'+
+   '<path d="M20 190 L75 160 H175 M75 160 V12" stroke="'+TINTE+'" stroke-width="2" stroke-dasharray="6 6"/>'+
+   '<path d="M20 190 L175 160" stroke="#C0392B" stroke-width="3.2" stroke-dasharray="9 6"/><path d="M20 190 L175 12" stroke="#1E8449" stroke-width="3.5"/>'+
+   '<path d="M62 182 A44 44 0 0 0 51 155" stroke="'+TINTE+'" stroke-width="2"/>'+
+   '<g font-family="Caveat,cursive" font-size="21" font-weight="700"><text x="190" y="90" fill="'+TINTE+'">12</text><text x="60" y="206" fill="'+TINTE+'">4</text><text x="150" y="190" fill="'+TINTE+'">3</text>'+
+   '<text x="104" y="168" fill="#C0392B">5</text><text x="96" y="90" fill="#1E8449">13</text><text x="66" y="176" fill="'+TINTE+'" font-family="Times New Roman" font-style="italic" font-size="18">ε</text></g></svg>',
+ phi:'<svg width="250" height="140" viewBox="0 0 250 140" fill="none" stroke-linecap="round" stroke-linejoin="round">'+
+   '<path d="M15 118 L232 118" stroke="'+TINTE+'" stroke-width="3"/><path d="M15 118 L88 30 L232 118" stroke="#0F8A8C" stroke-width="3"/>'+
+   '<path d="M15 118 L128 60 L232 118" stroke="#0F8A8C" stroke-width="2.2" stroke-dasharray="7 6"/>'+
+   '<path d="M50 118 A35 35 0 0 0 37 91" stroke="'+TINTE+'" stroke-width="2"/>'+
+   '<g font-family="Caveat,cursive" font-size="22" font-weight="700" fill="'+TINTE+'"><text x="0" y="136">A</text><text x="232" y="136">B</text><text x="80" y="22">C₁</text><text x="128" y="52">C₂</text>'+
+   '<text x="52" y="108" font-family="Times New Roman" font-style="italic" font-size="19">φ</text></g></svg>',
+ kreuz:'<svg width="200" height="150" viewBox="0 0 200 150" fill="none" stroke-linecap="round">'+
+   '<path d="M8 75 H192 M100 6 V144" stroke="'+TINTE+'" stroke-width="2.2"/>'+
+   '<g font-family="Caveat,cursive" font-size="24" font-weight="700"><text x="128" y="30" fill="#1E8449">I</text><text x="116" y="56" fill="'+TINTE+'">+ | +</text>'+
+   '<text x="44" y="30" fill="#1E8449">II</text><text x="30" y="56" fill="'+TINTE+'">+ | −</text>'+
+   '<text x="40" y="104" fill="#1E8449">III</text><text x="30" y="132" fill="'+TINTE+'">− | −</text>'+
+   '<text x="126" y="104" fill="#1E8449">IV</text><text x="116" y="132" fill="'+TINTE+'">− | +</text></g></svg>'
+};
+
+/* ================= Inhalt ================= */
+/* Äste im Uhrzeigersinn, beginnend oben */
+var AESTE=[
+ {id:'K', name:'Kosinussatz', farbe:'#C0392B', hell:'#FADADD', x:2000, y:640, notizen:[
+   {id:'K1', t:'Die Formel', z:['c² = a² + b² − 2ab · cos '+g,'<span class="klein">(für a² und b² genauso)</span>']},
+   {id:'K2', t:'Wann?', z:['KEIN Paar da!','2 Seiten + Winkel dazwischen','oder 3 Seiten']},
+   {id:'K3', t:'Beispiel', z:['a = 4 cm;  b = 6 cm;  '+g+' = 50°','c² = 4² + 6² − 2 · 4 · 6 · cos 50°','c² ≈ 21,15 cm²','<span class="unter">c ≈ 4,60 cm</span>','<span class="rt">Wurzel nicht vergessen!</span>']},
+   {id:'K4', t:'Winkel gesucht', z:['cos '+g+' = '+fr('a² + b² − c²','2ab')]}]},
+ {id:'N', name:'Sinussatz', farbe:'#1E8449', hell:'#D7F0DF', x:3020, y:960, notizen:[
+   {id:'N1', t:'Die Formel', z:[fr('a','sin '+a)+' = '+fr('b','sin '+b)+' = '+fr('c','sin '+g), SK.allg]},
+   {id:'N2', t:'Wann?', z:['Ich kenne ein PAAR:','Seite + Winkel gegenüber','+ noch eine Größe']},
+   {id:'N3', t:'Beispiel', z:['a = 5 cm;  '+a+' = 40°;  '+b+' = 60°',fr('b','sin 60°')+' = '+fr('5 cm','sin 40°'),'b = '+fr('5 cm · sin 60°','sin 40°'),'<span class="unter">b ≈ 6,74 cm</span>']},
+   {id:'N4', t:'Achtung, Winkel!', z:['sin⁻¹ gibt nur spitze Winkel','→ evtl. 180° − … nehmen','große Seite ↔ großer Winkel']}]},
+ {id:'E', name:'Einheitskreis', farbe:'#E0661F', hell:'#FCE3CF', x:3280, y:1640, notizen:[
+   {id:'E1', t:'Punkt auf dem Kreis', z:[SK.kreis,'r = 1','P (cos '+a+' | sin '+a+')']},
+   {id:'E2', t:'Werte ohne TR', z:['<table style="border-collapse:collapse;font-size:24px">'+
+      '<tr><td style="padding:0 8px">'+a+'</td><td style="padding:0 8px">0°</td><td style="padding:0 8px">30°</td><td style="padding:0 8px">45°</td><td style="padding:0 8px">60°</td><td style="padding:0 8px">90°</td></tr>'+
+      '<tr style="border-top:2px solid '+TINTE+'"><td style="padding:2px 8px" class="rt">sin</td><td>0</td><td>'+fr('1','2')+'</td><td>'+fr('1','2')+'√2</td><td>'+fr('1','2')+'√3</td><td>1</td></tr>'+
+      '<tr><td style="padding:2px 8px" class="bl">cos</td><td>1</td><td>'+fr('1','2')+'√3</td><td>'+fr('1','2')+'√2</td><td>'+fr('1','2')+'</td><td>0</td></tr></table>',
+      '<span class="klein">cos = sin rückwärts gelesen!</span>']},
+   {id:'E3', t:'Vorzeichen (sin | cos)', z:[SK.kreuz]},
+   {id:'E4', t:'Merk-Formeln', z:['sin²'+a+' + cos²'+a+' = 1','tan '+a+' = '+fr('sin '+a,'cos '+a)]},
+   {id:'E5', t:'Spiegeln', z:['sin (180° − '+a+') = sin '+a,'cos (180° − '+a+') = −cos '+a,'sin (−'+a+') = −sin '+a,'cos (−'+a+') = cos '+a]},
+   {id:'E6', t:'2 Lösungen!', z:['sin '+a+' = 0,5',''+a+'₁ = 30°','<span class="unter">'+a+'₂ = 180° − 30° = 150°</span>','<span class="klein">(für '+a+' ∈ [0°; 360°[ )</span>']}]},
+ {id:'S', name:'Sinusfunktion', farbe:'#7A2E8E', hell:'#EEDDF5', x:2980, y:2380, notizen:[
+   {id:'S1', t:'Der Graph', z:[SK.sinus]},
+   {id:'S2', t:'Eigenschaften', z:['y = sin '+a,'Periode 360°','𝕎 = {y | −1 ≤ y ≤ 1}','Nullstellen: 0°, 180°, 360°','Hochpunkt (90° | 1)','Tiefpunkt (270° | −1)']}]},
+ {id:'A', name:'Flächeninhalt', farbe:'#A86A0C', hell:'#FBEBC4', x:2000, y:2500, notizen:[
+   {id:'A1', t:'Die Formel', z:['A = '+fr('1','2')+' · a · b · sin '+g,'2 Seiten + Winkel dazwischen']},
+   {id:'A2', t:'Beispiel', z:['a = 4 cm;  b = 6 cm;  '+g+' = 50°','A = '+fr('1','2')+' · 4 cm · 6 cm · sin 50°','<span class="unter">A ≈ 9,19 cm²</span>']},
+   {id:'A3', t:'Viereck?', z:['Diagonale rein → 2 Dreiecke','Flächen addieren']},
+   {id:'A4', t:'Größte Fläche', z:['bei '+g+' = 90°','weil sin 90° = 1']}]},
+ {id:'F', name:'Funktionale Abhängigkeit', farbe:'#0F7F86', hell:'#D3F0EF', x:1000, y:2380, notizen:[
+   {id:'F1', t:'Was ist das?', z:['Figur ändert sich mit x oder '+p,'→ ganz viele Dreiecke AB C<sub>n</sub>', SK.phi]},
+   {id:'F2', t:'So geht’s', z:['1. für einen Wert zeichnen','2. Längen / Winkel mit x oder '+p,'3. Term zusammenfassen','4. Max / Min: TR oder sin '+p+' = 1']},
+   {id:'F3', t:'Beispiel', z:['|AB| = 6 cm;  |AC<sub>n</sub>| = 4 cm;  ∢BAC<sub>n</sub> = '+p,'A('+p+') = '+fr('1','2')+' · 6 · 4 · sin '+p+' cm²','A('+p+') = 12 · sin '+p+' cm²','<span class="unter">A<sub>max</sub> = 12 cm² für '+p+' = 90°</span>']},
+   {id:'F4', t:'Intervall', z:['Dreiecke gibt’s nur für',p+' ∈ ]0°; 180°[']}]},
+ {id:'Q', name:'Körper', farbe:'#3B4BA8', hell:'#DFE3F7', x:720, y:1640, notizen:[
+   {id:'Q1', t:'Stützdreieck', z:['rechtwinkliges Dreieck suchen','rausziehen + in wahrer Größe zeichnen']},
+   {id:'Q2', t:'Beispiel Quader', z:[SK.quader,'4 cm × 3 cm × 12 cm','Diagonale unten: √(4² + 3²) = 5 cm','Raumdiagonale: √(5² + 12²) = 13 cm','tan '+e+' = '+fr('12','5')+'  →  <span class="unter">'+e+' ≈ 67,38°</span>']},
+   {id:'Q3', t:'Pyramide', z:['Höhe steht senkrecht auf','der Grundfläche → rechter Winkel!']}]},
+ {id:'R', name:'Rechtwinkliges Dreieck', farbe:'#1F5FC4', hell:'#DCEAF7', x:980, y:930, notizen:[
+   {id:'R1', t:'sin, cos, tan', z:[SK.dreieck,'sin '+a+' = '+fr('<span class="gn">GK</span>','<span class="rt">H</span>')+'   cos '+a+' = '+fr('<span class="or">AK</span>','<span class="rt">H</span>'),'tan '+a+' = '+fr('<span class="gn">GK</span>','<span class="or">AK</span>'),'<span class="klein">H = gegenüber vom 90°-Winkel</span>']},
+   {id:'R2', t:'Winkel gesucht?', z:['sin '+a+' = 0,6',''+a+' = sin⁻¹(0,6)','<span class="unter">'+a+' ≈ 36,87°</span>','<span class="klein">TR: SHIFT + sin</span>']},
+   {id:'R3', t:'Pythagoras', z:['a² + b² = c²','c = Hypotenuse','nur bei 90°!']},
+   {id:'R4', t:'Steigung', z:['m = tan '+a,'y = 2x + 1:  tan '+a+' = 2','<span class="unter">'+a+' ≈ 63,43°</span>']}]}
+];
+/* Querverbindungen: von, nach, Text */
+var LINKS=[
+ ['E6','N4','deshalb kann es 2 Dreiecke geben!'],
+ ['K1','R3',g+' = 90° → cos 90° = 0 → Pythagoras!'],
+ ['N2','K2','Paar da? → Sinussatz, sonst Kosinussatz'],
+ ['A4','F3','sin '+p+' = 1 → maximal!'],
+ ['R1','Q1','im Stützdreieck: sin, cos, tan'],
+ ['E1','S2','Kreis abrollen → Sinuskurve']
+];
+/* Wo die Notizen hin sollen: Mittelpunkt relativ zum Asttitel (dx, dy) */
+var LAGE={
+ K1:[-420,-200],K2:[0,-330],K3:[400,-300],K4:[330,-20],
+ N1:[0,-330],N2:[430,-120],N3:[-120,300],N4:[-420,-20],
+ E6:[430,-330],E5:[800,-330],E4:[430,30],E2:[820,30],E1:[430,330],E3:[800,330],
+ S1:[0,300],S2:[450,250],
+ A1:[-250,330],A2:[150,380],A3:[480,160],A4:[-420,20],
+ F1:[-470,60],F2:[-330,330],F3:[100,350],F4:[-30,-300],
+ Q1:[180,-300],Q2:[-470,0],Q3:[-430,330],
+ R1:[-420,-200],R2:[-50,-330],R3:[330,-250],R4:[-500,120]
+};
+
+/* ================= Aufbau ================= */
+var welt=document.getElementById('welt'), svg=document.getElementById('linien'), buehne=document.getElementById('buehne');
+var NAEHE=0.72, MX=2000, MY=1580, EL={}, NOTIZ_AST={};
+function div(cls,html,x,y){ var d=document.createElement('div'); d.className=cls+' hand'; d.innerHTML=html; d.style.left=x+'px'; d.style.top=y+'px'; welt.appendChild(d); return d; }
+
+var mitte=div('mitte','Trigonometrie',0,0); mitte.dataset.ziel='alles';
+var zettel=div('zettel','TR auf DEG stellen!!<small>sonst ist alles falsch</small>',0,0); zettel.dataset.ziel='zettel';
+AESTE.forEach(function(A){
+  var d=div('ast',A.name,0,0); d.style.color=A.farbe; d.dataset.ziel=A.id; EL[A.id]=d;
+  A.notizen.forEach(function(N){
+    var h='<div class="t" style="color:'+A.farbe+'">'+N.t+'</div>'+N.z.map(function(z){ return z.indexOf('<svg')===0||z.indexOf('<table')===0?z:'<div class="z">'+z+'</div>'; }).join('');
+    var n=div('notiz',h,0,0); n.dataset.ziel=N.id; EL[N.id]=n; NOTIZ_AST[N.id]=A.id;
+  });
+});
+var LINK_EL=LINKS.map(function(L){ return div('link',L[2],0,0); });
+
+/* Zufall mit festem Startwert -> jedes Mal dieselbe "Handschrift" */
+var seed=7; function rnd(){ seed=(seed*16807)%2147483647; return seed/2147483647; }
+function box(el){ return {x:el.offsetLeft, y:el.offsetTop, w:el.offsetWidth, h:el.offsetHeight}; }
+function setze(el,x,y){ el.style.left=Math.round(x)+'px'; el.style.top=Math.round(y)+'px'; }
+
+function layout(){
+  AESTE.forEach(function(A){ if(!A.zentriert){ A.x=MX+(A.x-MX)*NAEHE; A.y=MY+(A.y-MY)*NAEHE; A.zentriert=1; } });
+  var mb=box(mitte); setze(mitte,MX-mb.w/2,MY-mb.h/2);
+  var zb=box(zettel); setze(zettel,MX+mb.w/2-zb.w/2+30,MY+mb.h/2+20);
+  AESTE.forEach(function(A){ var b=box(EL[A.id]); setze(EL[A.id],A.x-b.w/2,A.y-b.h/2);
+    A.notizen.forEach(function(N){ var L=LAGE[N.id], w=EL[N.id].offsetWidth, h=EL[N.id].offsetHeight;
+      var cx=A.x+L[0], cy=A.y+L[1];
+      setze(EL[N.id],cx-w/2,cy-h/2); }); });
+  /* Überlappungen auflösen: Notizen schieben sich gegenseitig weg (Titel und Mitte bleiben fest) */
+  var alle=[], fest=[mitte,zettel];
+  AESTE.forEach(function(A){ fest.push(EL[A.id]); A.notizen.forEach(function(N){ alle.push(EL[N.id]); }); });
+  var R=alle.map(function(el){ return box(el); }), F=fest.map(box), M=34;
+  for(var it=0;it<400;it++){
+    var bew=false;
+    for(var i=0;i<R.length;i++){
+      for(var j=0;j<R.length+F.length;j++){
+        if(j===i) continue; var o=j<R.length?R[j]:F[j-R.length], q=R[i];
+        var dx=Math.min(q.x+q.w+M-o.x, o.x+o.w+M-q.x), dy=Math.min(q.y+q.h+M-o.y, o.y+o.h+M-q.y);
+        if(dx>0&&dy>0){ bew=true;
+          var sx=(q.x+q.w/2)<(o.x+o.w/2)?-1:1, sy=(q.y+q.h/2)<(o.y+o.h/2)?-1:1, k=j<R.length?0.5:1;
+          if(dx<dy){ q.x+=sx*dx*k; if(j<R.length) o.x-=sx*dx*k; } else { q.y+=sy*dy*k; if(j<R.length) o.y-=sy*dy*k; } }
+      }
+    }
+    if(!bew) break;
+  }
+  alle.forEach(function(el,i){ setze(el,R[i].x,R[i].y); });
+}
+
+function mittelpunkt(b){ return {x:b.x+b.w/2, y:b.y+b.h/2}; }
+function rand(b,zu,pad){ /* Punkt auf dem Rand der Box Richtung zu */
+  var c=mittelpunkt(b), dx=zu.x-c.x, dy=zu.y-c.y, sx=(b.w/2+pad)/Math.abs(dx||1e-6), sy=(b.h/2+pad)/Math.abs(dy||1e-6), s=Math.min(sx,sy);
+  return {x:c.x+dx*s, y:c.y+dy*s}; }
+function wackel(pts,stark){ return pts.map(function(q){ return {x:q.x+(rnd()-.5)*stark, y:q.y+(rnd()-.5)*stark}; }); }
+function kurvePts(p0,p1,bogen,n){ var mx=(p0.x+p1.x)/2, my=(p0.y+p1.y)/2, dx=p1.x-p0.x, dy=p1.y-p0.y;
+  var c={x:mx-dy*bogen, y:my+dx*bogen}, out=[];
+  for(var i=0;i<=n;i++){ var t=i/n, u=1-t; out.push({x:u*u*p0.x+2*u*t*c.x+t*t*p1.x, y:u*u*p0.y+2*u*t*c.y+t*t*p1.y}); }
+  return out; }
+function pfad(pts){ var d='M'+pts[0].x.toFixed(1)+' '+pts[0].y.toFixed(1);
+  for(var i=1;i<pts.length-1;i++){ var m={x:(pts[i].x+pts[i+1].x)/2, y:(pts[i].y+pts[i+1].y)/2}; d+=' Q'+pts[i].x.toFixed(1)+' '+pts[i].y.toFixed(1)+' '+m.x.toFixed(1)+' '+m.y.toFixed(1); }
+  var l=pts[pts.length-1]; return d+' L'+l.x.toFixed(1)+' '+l.y.toFixed(1); }
+function band(pts,w0,w1){ /* dicker werdender Ast als Fläche */
+  var L=[],Rr=[]; for(var i=0;i<pts.length;i++){ var a0=pts[Math.max(0,i-1)], a1=pts[Math.min(pts.length-1,i+1)], dx=a1.x-a0.x, dy=a1.y-a0.y, l=Math.hypot(dx,dy)||1, w=(w0+(w1-w0)*i/(pts.length-1))/2;
+    L.push({x:pts[i].x-dy/l*w, y:pts[i].y+dx/l*w}); Rr.push({x:pts[i].x+dy/l*w, y:pts[i].y-dx/l*w}); }
+  return pfad(L)+' L'+pfad(Rr.reverse()).slice(1)+' Z'; }
+function schlinge(b,pad,n){ var c=mittelpunkt(b), rx=b.w/2+pad, ry=b.h/2+pad*0.8, out=[], s=rnd()*6;
+  for(var i=0;i<=n;i++){ var t=s+i/n*Math.PI*2.12; out.push({x:c.x+Math.cos(t)*rx*(1+(rnd()-.5)*0.05), y:c.y+Math.sin(t)*ry*(1+(rnd()-.5)*0.08)}); }
+  return out; }
+
+function zeichnen(){
+  var s='', mb=box(mitte), mc=mittelpunkt(mb);
+  var weltBox={x:1e9,y:1e9,x2:-1e9,y2:-1e9};
+  [].forEach.call(welt.querySelectorAll('.notiz,.ast,.mitte,.zettel'),function(el){ var b=box(el);
+    weltBox.x=Math.min(weltBox.x,b.x); weltBox.y=Math.min(weltBox.y,b.y); weltBox.x2=Math.max(weltBox.x2,b.x+b.w); weltBox.y2=Math.max(weltBox.y2,b.y+b.h); });
+  /* Äste */
+  AESTE.forEach(function(A){
+    var ab=box(EL[A.id]), ac=mittelpunkt(ab);
+    var p0=rand(mb,ac,-20), p1=rand(ab,mc,14);
+    s+='<path d="'+band(wackel(kurvePts(p0,p1,0.1*(A.id.charCodeAt(0)%2?1:-1),14),4),26,9)+'" fill="'+A.farbe+'" opacity=".9"/>';
+    A.notizen.forEach(function(N){
+      var nb=box(EL[N.id]), t=EL[N.id].querySelector('.t'), tb={x:nb.x+t.offsetLeft, y:nb.y+t.offsetTop, w:t.offsetWidth, h:t.offsetHeight};
+      var ziel=rand(tb,ac,8), von=rand(ab,ziel,12);
+      s+='<path d="'+band(wackel(kurvePts(von,ziel,(rnd()-.5)*0.3,10),3),9,3.5)+'" fill="'+A.farbe+'" opacity=".85"/>';
+      /* Unterstreichung des Notiz-Titels */
+      var y=tb.y+tb.h+2; s+='<path d="'+pfad(wackel([{x:tb.x,y:y},{x:tb.x+tb.w*.35,y:y+2},{x:tb.x+tb.w*.7,y:y-1},{x:tb.x+tb.w+6,y:y+1}],3))+'" stroke="'+A.farbe+'" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
+    });
+    /* Wolke um den Asttitel */
+    var sp=schlinge(ab,6,22); s+='<path d="'+pfad(sp)+'" fill="'+A.hell+'" stroke="'+A.farbe+'" stroke-width="4" stroke-linejoin="round"/>';
+  });
+  /* Mitte */
+  var mp=schlinge(mb,-6,26); s+='<path d="'+pfad(mp)+'" fill="#FFE9A8" stroke="'+TINTE+'" stroke-width="6"/>';
+  s+='<path d="'+pfad(schlinge(mb,4,26))+'" fill="none" stroke="'+TINTE+'" stroke-width="2.5" opacity=".7"/>';
+  /* kleines Dreieck in der Mitte als Kritzelei */
+  var tx=mb.x+mb.w-90, ty=mb.y+20; s+='<path d="M'+tx+' '+(ty+70)+' L'+(tx+80)+' '+(ty+70)+' L'+(tx+80)+' '+ty+' Z" fill="none" stroke="#C0392B" stroke-width="5" stroke-linejoin="round"/><path d="M'+(tx+66)+' '+(ty+70)+' V'+(ty+56)+' H'+(tx+80)+'" fill="none" stroke="#C0392B" stroke-width="3"/>';
+  /* Querverbindungen */
+  var hindernisse=[].map.call(welt.querySelectorAll('.notiz,.ast,.mitte,.zettel'),box);
+  LINKS.forEach(function(L,i){
+    var b1=box(EL[L[0]]), b2=box(EL[L[1]]), c1=mittelpunkt(b1), c2=mittelpunkt(b2), p0=rand(b1,c2,6), p1=rand(b2,c1,10);
+    var pts=kurvePts(p0,p1,0.18*(i%2?1:-1),16), l=pts[pts.length-1], v=pts[pts.length-3], ang=Math.atan2(l.y-v.y,l.x-v.x);
+    s+='<path d="'+pfad(pts)+'" fill="none" stroke="'+TINTE+'" stroke-width="3" stroke-dasharray="12 9" stroke-linecap="round"/>';
+    s+='<path d="M'+(l.x-18*Math.cos(ang-0.45)).toFixed(1)+' '+(l.y-18*Math.sin(ang-0.45)).toFixed(1)+' L'+l.x.toFixed(1)+' '+l.y.toFixed(1)+' L'+(l.x-18*Math.cos(ang+0.45)).toFixed(1)+' '+(l.y-18*Math.sin(ang+0.45)).toFixed(1)+'" fill="none" stroke="'+TINTE+'" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>';
+    var lw=LINK_EL[i].offsetWidth, lh=LINK_EL[i].offsetHeight, best=pts[8], bestN=1e9;
+    [8,6,10,5,11,4,12,7,9].forEach(function(k){ var m=pts[k], r={x:m.x-lw/2,y:m.y-lh/2,w:lw,h:lh}, n=0;
+      hindernisse.forEach(function(o){ var dx=Math.min(r.x+r.w-o.x,o.x+o.w-r.x), dy=Math.min(r.y+r.h-o.y,o.y+o.h-r.y); if(dx>0&&dy>0) n+=dx*dy; });
+      if(n<bestN-1){ bestN=n; best=m; } });
+    LINK_EL[i].style.left=best.x+'px'; LINK_EL[i].style.top=best.y+'px';
+    hindernisse.push({x:best.x-lw/2,y:best.y-lh/2,w:lw,h:lh});
+  });
+  var pad=60; svg.setAttribute('width',weltBox.x2+pad); svg.setAttribute('height',weltBox.y2+pad);
+  svg.innerHTML=s;
+  return {x:weltBox.x-pad, y:weltBox.y-pad, w:weltBox.x2-weltBox.x+2*pad, h:weltBox.y2-weltBox.y+2*pad};
+}
+
+/* ================= Kamera ================= */
+var cam={x:MX,y:MY,s:0.2}, GESAMT, anim=null, stufe='alles', aktivAst=null;
+function vw(){ return buehne.clientWidth; } function vh(){ return buehne.clientHeight; }
+function anwenden(){ welt.style.transform='translate('+(vw()/2-cam.x*cam.s).toFixed(2)+'px,'+(vh()/2-cam.y*cam.s).toFixed(2)+'px) scale('+cam.s.toFixed(5)+')'; }
+function passend(b,rand){ var oben=64, unten=74, r=rand||30, s=Math.min((vw()-2*r)/b.w,(vh()-oben-unten-r)/b.h);
+  return {x:b.x+b.w/2, y:b.y+b.h/2-((oben-unten)/2)/s, s:Math.min(s,2.2)}; }
+function fahre(z,ms){
+  if(anim) cancelAnimationFrame(anim);
+  var a={x:cam.x,y:cam.y,s:cam.s}, la=Math.log(a.s), lb=Math.log(z.s);
+  var dist=Math.hypot(z.x-a.x,z.y-a.y), sicht=Math.max(vw(),vh())/Math.min(a.s,z.s);
+  var dip=Math.max(0, Math.log(Math.max(1, dist/(sicht*0.6)))*0.9); /* weit weg -> kurz rauszoomen */
+  var t0=performance.now(), dauer=ms||Math.min(1400,700+dist*Math.min(a.s,z.s)*0.4);
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) dauer=1;
+  (function schritt(now){
+    var t=Math.min(1,(now-t0)/dauer), k=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+    var ls=la+(lb-la)*k-dip*4*k*(1-k);
+    cam.s=Math.exp(ls);
+    /* Mittelpunkt so führen, dass er in Weltkoordinaten gleichmäßig wandert */
+    cam.x=a.x+(z.x-a.x)*k; cam.y=a.y+(z.y-a.y)*k; anwenden();
+    if(t<1) anim=requestAnimationFrame(schritt); else anim=null;
+  })(t0);
+}
+function astBox(id){ var A=AESTE.filter(function(x){return x.id===id;})[0], els=[EL[id]].concat(A.notizen.map(function(N){return EL[N.id];}));
+  var x=1e9,y=1e9,x2=-1e9,y2=-1e9; els.forEach(function(el){ var b=box(el); x=Math.min(x,b.x); y=Math.min(y,b.y); x2=Math.max(x2,b.x+b.w); y2=Math.max(y2,b.y+b.h); });
+  return {x:x-20,y:y-20,w:x2-x+40,h:y2-y+40}; }
+function markiere(id){ [].forEach.call(welt.querySelectorAll('.notiz.aktiv'),function(n){ n.classList.remove('aktiv'); }); if(id&&EL[id]&&EL[id].classList.contains('notiz')) EL[id].classList.add('aktiv'); }
+function geheZu(ziel){
+  hinweisWeg();
+  if(!ziel||ziel==='alles'){ stufe='alles'; aktivAst=null; markiere(null); fahre(passend(GESAMT,16)); return; }
+  if(ziel==='zettel'){ stufe='notiz'; markiere(null); fahre(passend(box(zettel),40)); return; }
+  if(NOTIZ_AST[ziel]){ stufe='notiz'; aktivAst=NOTIZ_AST[ziel]; markiere(ziel); fahre(passend(box(EL[ziel]),28)); return; }
+  stufe='ast'; aktivAst=ziel; markiere(null); fahre(passend(astBox(ziel),20));
+}
+
+/* ================= Bedienung: Tippen, Ziehen, Pinch, Mausrad ================= */
+var zeiger={}, start=null, pinch=null, bewegt=false;
+buehne.addEventListener('pointerdown',function(ev){
+  buehne.setPointerCapture(ev.pointerId); zeiger[ev.pointerId]={x:ev.clientX,y:ev.clientY};
+  if(anim){ cancelAnimationFrame(anim); anim=null; }
+  var ids=Object.keys(zeiger);
+  if(ids.length===1){ start={x:ev.clientX,y:ev.clientY,cx:cam.x,cy:cam.y,t:Date.now(),ziel:ev.target}; bewegt=false; }
+  if(ids.length===2){ var p1=zeiger[ids[0]], p2=zeiger[ids[1]]; pinch={d:Math.hypot(p1.x-p2.x,p1.y-p2.y),s:cam.s,mx:(p1.x+p2.x)/2,my:(p1.y+p2.y)/2,cx:cam.x,cy:cam.y}; bewegt=true; }
+});
+buehne.addEventListener('pointermove',function(ev){
+  if(!zeiger[ev.pointerId]) return; zeiger[ev.pointerId]={x:ev.clientX,y:ev.clientY};
+  var ids=Object.keys(zeiger);
+  if(ids.length>=2&&pinch){ var p1=zeiger[ids[0]], p2=zeiger[ids[1]], d=Math.hypot(p1.x-p2.x,p1.y-p2.y), mx=(p1.x+p2.x)/2, my=(p1.y+p2.y)/2;
+    var s=Math.max(0.04,Math.min(3,pinch.s*d/pinch.d));
+    var wx=pinch.cx+(pinch.mx-vw()/2)/pinch.s, wy=pinch.cy+(pinch.my-vh()/2)/pinch.s; /* Weltpunkt unter den Fingern */
+    cam.s=s; cam.x=wx-(mx-vw()/2)/s; cam.y=wy-(my-vh()/2)/s; anwenden(); return; }
+  if(start&&ids.length===1){ var dx=ev.clientX-start.x, dy=ev.clientY-start.y;
+    if(!bewegt&&Math.hypot(dx,dy)>8){ bewegt=true; buehne.classList.add('zieht'); hinweisWeg(); }
+    if(bewegt){ cam.x=start.cx-dx/cam.s; cam.y=start.cy-dy/cam.s; anwenden(); } }
+});
+function ende(ev){
+  var war=zeiger[ev.pointerId]; delete zeiger[ev.pointerId];
+  var ids=Object.keys(zeiger);
+  if(ids.length<2) pinch=null;
+  if(ids.length===1){ var r=zeiger[ids[0]]; start={x:r.x,y:r.y,cx:cam.x,cy:cam.y,t:0,ziel:null}; return; }
+  buehne.classList.remove('zieht');
+  if(war&&start&&!bewegt&&ev.type==='pointerup'){ tippen(start.ziel); }
+  start=null;
+}
+buehne.addEventListener('pointerup',ende); buehne.addEventListener('pointercancel',ende);
+function tippen(t){
+  var el=t&&t.closest?t.closest('[data-ziel]'):null;
+  if(el){ var z=el.dataset.ziel;
+    /* auf eine Notiz tippen, die schon groß ist -> zurück zum Ast */
+    if(stufe==='notiz'&&EL[z]&&EL[z].classList.contains('aktiv')){ geheZu(NOTIZ_AST[z]); return; }
+    geheZu(z); return; }
+  /* daneben getippt: eine Stufe raus */
+  if(stufe==='notiz'&&aktivAst) geheZu(aktivAst); else geheZu('alles');
+}
+buehne.addEventListener('wheel',function(ev){ ev.preventDefault(); if(anim){ cancelAnimationFrame(anim); anim=null; } hinweisWeg();
+  var f=Math.exp(-ev.deltaY*(ev.deltaMode?0.05:0.0016)), s=Math.max(0.04,Math.min(3,cam.s*f));
+  var wx=cam.x+(ev.clientX-vw()/2)/cam.s, wy=cam.y+(ev.clientY-vh()/2)/cam.s;
+  cam.s=s; cam.x=wx-(ev.clientX-vw()/2)/s; cam.y=wy-(ev.clientY-vh()/2)/s; anwenden(); },{passive:false});
+
+/* Tour durch die Äste */
+var REIHE=['alles'].concat(AESTE.map(function(A){return A.id;}));
+function blaettern(d){ var i=REIHE.indexOf(aktivAst||'alles'); if(stufe==='alles') i=0; i=(i+d+REIHE.length)%REIHE.length; geheZu(REIHE[i]); }
+document.getElementById('vor').onclick=function(){ blaettern(1); };
+document.getElementById('zurueck').onclick=function(){ blaettern(-1); };
+document.getElementById('ganz').onclick=function(){ geheZu('alles'); };
+document.addEventListener('keydown',function(ev){ if(ev.key==='ArrowRight') blaettern(1); else if(ev.key==='ArrowLeft') blaettern(-1); else if(ev.key==='Escape') geheZu('alles'); });
+var hinweis=document.getElementById('hinweis'); function hinweisWeg(){ hinweis.classList.add('weg'); }
+
+function start0(){ layout(); GESAMT=zeichnen(); var z=passend(GESAMT,16); cam={x:z.x,y:z.y,s:z.s}; anwenden();
+  var h=location.hash.slice(1); if(h&&(EL[h]||h==='alles')) setTimeout(function(){ geheZu(h); },300); }
+var fertig=false; function los(){ if(fertig) return; fertig=true; start0(); }
+if(document.fonts&&document.fonts.load){ Promise.all([document.fonts.load('700 30px Caveat'),document.fonts.load('500 25px Caveat')]).then(los,los); setTimeout(los,2500); } else los();
+window.addEventListener('resize',function(){ if(!fertig) return; if(stufe==='alles') geheZu('alles'); else anwenden(); });
+})();
+</script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+</body>
+</html>
