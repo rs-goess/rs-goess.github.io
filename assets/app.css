@@ -103,6 +103,8 @@ h1,h2,h3{letter-spacing:-.02em}
 .bald small{color:var(--text2);font-size:14px}
 .bald .tage{font-weight:800;font-size:22px;color:var(--gold);font-variant-numeric:tabular-nums;text-align:right;line-height:1}
 .bald .tage i{display:block;font-style:normal;font-size:12px;font-weight:600}
+.bald .tage.offen{color:var(--text2)}
+.bald .tage.offen svg{width:24px;height:24px}
 .gruppe{margin-top:26px}
 .gruppe h2{font-size:16px;font-weight:600;color:var(--text2);margin:0 0 10px}
 .knoepfe{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}

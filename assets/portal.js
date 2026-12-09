@@ -30,16 +30,22 @@ window.LNW = (function () {
     var tage = Math.round((d - heute()) / 86400000);
     return { t: t, d: d, tage: tage, wann: d.toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' }) };
   }
-  /* nächster Termin mit Datum in den nächsten 60 Tagen */
+  /* nächster Termin mit Datum (egal wie weit weg) */
   function termin(klasse) {
     var best = null, h = heute();
     TERMINE.forEach(function (t) {
       if (t.klasse !== klasse) return;
       var d = datum(t); if (!d || d < h) return;
-      var x = info(t, d); if (x.tage > 60) return;
+      var x = info(t, d);
       if (!best || x.tage < best.tage) best = x;
     });
     return best;
+  }
+  /* nächster angekündigter Leistungsnachweis: mit Datum, sonst der erste ohne Datum („Termin folgt“) */
+  function naechster(klasse) {
+    var x = termin(klasse); if (x) return x;
+    for (var i = 0; i < TERMINE.length; i++) if (TERMINE[i].klasse === klasse && !TERMINE[i].datum) return { t: TERMINE[i], d: null, ohneDatum: true };
+    return null;
   }
   /* nächster Leistungsnachweis mit Stoff-Kürzel (auch ohne Datum) */
   function stoff(klasse) {
@@ -54,10 +60,10 @@ window.LNW = (function () {
   }
   function alle() {
     var r = [];
-    ['m5', 'm6', 'm10', 'p7', 'p8', 'p9', 'p10'].forEach(function (k) { var t = termin(k); if (t) r.push({ k: k, x: t }); });
-    return r.sort(function (a, b) { return a.x.tage - b.x.tage; });
+    ['m5', 'm6', 'm10', 'p7', 'p8', 'p9', 'p10'].forEach(function (k) { var t = naechster(k); if (t) r.push({ k: k, x: t }); });
+    return r.sort(function (a, b) { return a.x.d && b.x.d ? a.x.tage - b.x.tage : a.x.d ? -1 : b.x.d ? 1 : 0; });
   }
-  return { termin: termin, stoff: stoff, alle: alle };
+  return { termin: termin, naechster: naechster, stoff: stoff, alle: alle };
 })();
 
 /* Alter Countdown-Kasten: nur noch auf Seiten ohne app.js */
@@ -82,7 +88,6 @@ window.LNW = (function () {
       var d = new Date(+p[0], +p[1] - 1, +p[2]);
       if (isNaN(d) || d < heute) return;
       var tage = Math.round((d - heute) / 86400000);
-      if (tage > 60) return;
       if (!naechster || tage < naechster.tage) naechster = { t: t, d: d, tage: tage };
     });
     if (!naechster) return;

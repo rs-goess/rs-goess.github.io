@@ -66,6 +66,8 @@
       var bald = window.LNW ? LNW.alle() : [];
       if (bald.length) stueck += '<section class="bald"><h2>Demnächst</h2>' + bald.map(function (b) {
         var k = KLASSEN[b.k];
+        if (b.x.ohneDatum) return '<a href="' + b.k + '/" style="--kk:' + k.farbe + '"><span class="kz">' + k.kurz + '</span><span><b>' + esc(k.name + ': ' + b.x.t.titel) + '</b><small>Termin folgt</small></span>' +
+          '<span class="tage offen">' + S(IC.kal) + '</span></a>';
         return '<a href="' + b.k + '/" style="--kk:' + k.farbe + '"><span class="kz">' + k.kurz + '</span><span><b>' + esc(k.name + ': ' + b.x.t.titel) + '</b><small>' + esc(b.x.wann + (b.x.t.stunde ? ', ' + b.x.t.stunde : '')) + '</small></span>' +
           '<span class="tage">' + (b.x.tage === 0 ? 'heute' : b.x.tage + '<i>' + (b.x.tage === 1 ? 'Tag' : 'Tage') + '</i>') + '</span></a>';
       }).join('') + '</section>';
@@ -106,14 +108,18 @@
   if (seiteTyp === 'klasse') {
     var kacheln = seite.querySelector('.kacheln');
     var t = window.LNW ? LNW.termin(klasse) : null, st = window.LNW ? LNW.stoff(klasse) : null;
+    var nx = !t && window.LNW ? LNW.naechster(klasse) : null;
     var text;
     if (t) {
       var titel = esc(t.t.titel);
-      text = '<b>' + (t.tage === 0 ? 'Heute ist die ' + titel + '. Viel Erfolg!' : t.tage === 1 ? 'Morgen ist die <span class="zahl">' + titel + '</span>.' : 'Noch <span class="zahl">' + t.tage + ' Tage</span> bis zur ' + titel + '.') + '</b>' +
+      var fem = /aufgabe/i.test(t.t.titel), art = fem ? 'die ' : 'der ';
+      text = '<b>' + (t.tage === 0 ? 'Heute ist ' + art + titel + '. Viel Erfolg!' : t.tage === 1 ? 'Morgen ist ' + art + '<span class="zahl">' + titel + '</span>.' : 'Noch <span class="zahl">' + t.tage + ' Tage</span> bis ' + (fem ? 'zur ' : 'zum ') + titel + '.') + '</b>' +
         '<small>' + esc(t.wann + (t.t.stunde ? ', ' + t.t.stunde : '')) + '</small>' +
         (t.t.link && t.tage > 0 ? '<a class="los" href="' + esc(t.t.link) + '">' + esc(t.t.linktext || 'Zum Üben') + S(IC.pfeil, 2.2) + '</a>' : '');
-    } else if (st && st.ohneDatum && K && K.material) {
-      text = '<b>Die ' + esc(st.t.titel) + ' kommt – der Termin steht noch nicht fest.</b><small>Was du dafür können musst, ist im Material gold markiert.</small><a class="los" href="material.html">Stoff ansehen' + S(IC.pfeil, 2.2) + '</a>';
+    } else if (nx) {
+      var mitStoff = st && st.t === nx.t && K && K.material;
+      text = '<b>' + (/aufgabe/i.test(nx.t.titel) ? 'Die ' : 'Der ') + esc(nx.t.titel) + ' kommt – der Termin steht noch nicht fest.</b>' +
+        (mitStoff ? '<small>Was du dafür können musst, ist im Material gold markiert.</small><a class="los" href="material.html">Stoff ansehen' + S(IC.pfeil, 2.2) + '</a>' : '<small>Sobald er feststeht, siehst du hier den Countdown.</small>');
     } else {
       text = '<b>Schön, dass du übst!</b><small>' + (K && K.material ? 'Neues Material steht immer ganz oben unter „Material zu den Stunden“.' : 'Such dir unten etwas aus.') + '</small>';
     }
