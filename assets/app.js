@@ -63,7 +63,7 @@
       var oben = seite.querySelector('.wahl > p') || seite.firstChild;
       var stueck = '';
       if (KLASSEN[meine]) stueck += '<a class="weiter k-' + meine + '" href="' + meine + '/"><span class="kz">' + KLASSEN[meine].kurz + '</span><span><small>Weiter zu deiner Klasse</small><b>' + KLASSEN[meine].name + '</b></span>' + S(IC.pfeil, 2.2) + '</a>';
-      var bald = window.LNW ? LNW.alle() : [];
+      var bald = (window.LNW ? LNW.alle() : []).filter(function (b) { return !/leistungstest/i.test(b.x.t.titel); });
       if (bald.length) stueck += '<section class="bald"><h2>Demnächst</h2>' + bald.map(function (b) {
         var k = KLASSEN[b.k];
         if (b.x.ohneDatum) return '<a href="' + b.k + '/" style="--kk:' + k.farbe + '"><span class="kz">' + k.kurz + '</span><span><b>' + esc(k.name + ': ' + b.x.t.titel) + '</b><small>Termin folgt</small></span>' +
