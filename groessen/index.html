@@ -9,6 +9,7 @@
 <script>
 /* Vorschau: Design wählen (?stil=stadion|autobahn|heft|original), sonst zuletzt gewähltes */
 (function(){ var m=/[?&]stil=([a-z]+)/.exec(location.search), s=m&&m[1]; try{ if(!s) s=localStorage.getItem('runner.stil'); }catch(e){}
+  if(/[?&]k=p8\b/i.test(location.search) && !m) s='heft';   // 8b: immer Papierflieger
   if(['stadion','autobahn','heft','original'].indexOf(s)<0) s='stadion'; document.documentElement.setAttribute('data-stil',s);
   var tc={stadion:'#101418',autobahn:'#0E518D',heft:'#F4F6F2',original:'#070B1A'}[s]; var mt=document.querySelector('meta[name=theme-color]'); if(mt) mt.content=tc; })();
 </script>
@@ -28,6 +29,7 @@ a{color:inherit}
 #app{position:absolute;inset:0;overflow:hidden;user-select:none;-webkit-user-select:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 sub{font-size:.66em;line-height:0;vertical-align:-.28em;font-style:normal}
+sup{font-size:.66em;line-height:0;vertical-align:.5em;font-style:normal}
 i.gs{font-style:italic;font-family:Georgia,'Times New Roman',serif;font-weight:700}
 
 /* ---------- HUD ---------- */
@@ -444,6 +446,9 @@ html[data-stil="heft"] .reiter button{color:#56628C}
 
 /* Bewegung: wer weniger Bewegung möchte, bekommt Ruhe */
 @media (prefers-reduced-motion:reduce){ .held{cursor:default} *{scroll-behavior:auto!important} }
+html[data-stil="heft"] .kristende,html[data-stil="heft"] .kristende b{color:#1B6E8A}
+.pzw{font-size:.58em;line-height:1.15;display:inline-block}
+.pzfeld{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 </style>
 </head>
 <body>
@@ -616,29 +621,30 @@ var GROESSEN = [
   // Jgst. 7 – Mechanik
   { id:'s',   name:'Weg',      sym:'s',   ein:'Meter',     es:'m',  altEs:['km','cm','mm','dm'], altEin:['Kilometer','Zentimeter','Millimeter'], fam:'laenge', ang:['120','45','2,5'], plus:[['3,2','km'],['80','cm']], fallenSym:['w','W'] },
   { id:'h',   name:'Höhe',     sym:'h',   ein:'Meter',     es:'m',  altEs:['km','cm','mm','dm'], altEin:['Kilometer','Zentimeter','Millimeter'], fam:'laenge', ang:['12','1,8','350'], plus:[['40','cm'],['1,2','km']], fallenSym:['H'] },
-  { id:'t',   name:'Zeit',     sym:'t',   ein:'Sekunde',   es:'s',  altEs:['min','h','ms'], altEin:['Minute','Stunde'], ang:['45','12','90'], plus:[['3','min'],['2,5','h']], fallenSym:['z','Z'], fallenEin:['Meter'] },
+  { id:'t',   name:'Zeit',     sym:'t',   ein:'Sekunde',   es:'s',  altEs:['min','h','ms'], altEin:['Minute','Stunde'], ang:['45','12','90'], plus:[['3,5','min'],['2,5','h']], fallenSym:['z','Z'], fallenEin:['Meter'] },
   { id:'v',   name:'Geschwindigkeit', sym:'v', ein:'Meter pro Sekunde', es:'m/s', altEs:['km/h'], altEin:['Kilometer pro Stunde'], ang:['12','3,5','25'], plus:[['50','km/h'],['120','km/h']], fallenSym:['g','G'], fallenEs:['m·s','s/m'], fallenEin:['Sekunde pro Meter'] },
   { id:'F',   name:'Kraft',    sym:'F',   ein:'Newton',    es:'N',  altEs:['kN'], altEin:['Kilonewton'], fam:'kraft', ang:['35','10','250'], plus:[['2,5','kN']], fallenSym:['K','k'], fallenEs:['kg'], fallenEin:['Kilogramm'] },
   { id:'FG',  name:'Gewichtskraft', sym:'F_G', ein:'Newton', es:'N', altEs:['kN'], altEin:['Kilonewton'], fam:'kraft', ang:['680','49','9,8'], plus:[['1,2','kN']], fallenSym:['G','m'], fallenEs:['kg'], fallenEin:['Kilogramm'] },
-  { id:'m',   name:'Masse',    sym:'m',   ein:'Kilogramm', es:'kg', altEs:['g','t','mg'], altEin:['Gramm','Tonne','Milligramm'], ang:['3,5','70','0,5'], plus:[['250','g'],['1,5','t']], fallenSym:['M'], fallenEs:['N'], fallenEin:['Newton'] },
+  { id:'m',   name:'Masse',    sym:'m',   ein:'Kilogramm', es:'kg', altEs:['g','t','mg'], altEin:['Gramm','Tonne','Milligramm'], ang:['3,5','70','0,50'], plus:[['250','g'],['1,5','t']], fallenSym:['M'], fallenEs:['N'], fallenEin:['Newton'] },
   { id:'g',   name:'Ortsfaktor', sym:'g', ein:'Newton pro Kilogramm', es:'N/kg', altEs:['m/s²'], ang:['9,81','1,62','3,7'], plus:[], fallenSym:['O','o'], fallenEs:['kg/N','N·kg'], fallenEin:['Kilogramm pro Newton'] },
   { id:'D',   name:'Federhärte', sym:'D', ein:'Newton pro Meter', es:'N/m', altEs:['N/cm'], altEin:['Newton pro Zentimeter'], ang:['40','250','15'], plus:[['2,5','N/cm']], fallenSym:['F','H'], fallenEs:['N·m','m/N'], fallenEin:['Newtonmeter'] },
-  { id:'V',   name:'Volumen',  sym:'V',   ein:'Kubikmeter', es:'m³', altEs:['l','cm³','dm³','ml'], altEin:['Liter','Kubikzentimeter','Kubikdezimeter','Milliliter'], ang:['0,25','2','0,004'], plus:[['1,5','l'],['250','cm³'],['3','dm³']], fallenEs:['m²'], fallenEin:['Quadratmeter'] },
+  { id:'V',   name:'Volumen',  sym:'V',   ein:'Kubikmeter', es:'m³', altEs:['l','cm³','dm³','ml'], altEin:['Liter','Kubikzentimeter','Kubikdezimeter','Milliliter'], ang:['0,25','2,0','0,0040'], plus:[['1,5','l'],['250','cm³'],['3,0','dm³']], fallenEs:['m²'], fallenEin:['Quadratmeter'] },
   { id:'rho', name:'Dichte',   sym:'ρ',   ein:'Kilogramm pro Kubikmeter', es:'kg/m³', altEs:['g/cm³','kg/dm³','g/l','kg/l'], altEin:['Gramm pro Kubikzentimeter'], ang:['1000','2700','800'], plus:[['7,9','g/cm³'],['1,29','g/l']], fallenSym:['D','d'], fallenEs:['m³/kg','kg·m³'], fallenEin:['Kubikmeter pro Kilogramm'] },
+  { id:'geld', name:'Geld',    sym:null,  ein:'Euro',      es:'€',  altEs:['ct'], altEin:['Cent'], ang:['2,50','19,99','12','350'], plus:[['99','ct'],['50','ct']], fallenEs:[] },   // Alltagsgröße ohne Größensymbol (8b)
   // Jgst. 8
   { id:'W',   name:'Arbeit',   sym:'W',   ein:'Joule',     es:'J',  altEs:['kJ','Nm','Ws','kWh','MJ'], altEin:['Kilojoule','Newtonmeter','Wattsekunde','Kilowattstunde'], fam:'energie', ang:['600','1500','80'], plus:[['2,4','kJ'],['50','Nm']], fallenSym:['A','a'], fallenEs:['W'], fallenEin:['Watt'] },
   { id:'E',   name:'Energie',  sym:'E',   ein:'Joule',     es:'J',  altEs:['kJ','Nm','Ws','kWh','MJ'], altEin:['Kilojoule','Newtonmeter','Wattsekunde','Kilowattstunde'], fam:'energie', ang:['2400','90','5000'], plus:[['3,6','MJ'],['12','kWh']], fallenEs:['W'], fallenEin:['Watt'] },
   { id:'Epot',name:'Lageenergie', sym:'E_{pot}', ein:'Joule', es:'J', altEs:['kJ','Nm','Ws','kWh','MJ'], altEin:['Kilojoule','Newtonmeter','Wattsekunde','Kilowattstunde'], fam:'energie', ang:['150','980'], plus:[['1,5','kJ']], fallenSym:['L'], fallenEs:['W'] },
-  { id:'Ekin',name:'Bewegungsenergie', sym:'E_{kin}', ein:'Joule', es:'J', altEs:['kJ','Nm','Ws','kWh','MJ'], altEin:['Kilojoule','Newtonmeter','Wattsekunde','Kilowattstunde'], fam:'energie', ang:['90','450'], plus:[['2','kJ']], fallenSym:['B'], fallenEs:['W'] },
-  { id:'P',   name:'Leistung', sym:'P',   ein:'Watt',      es:'W',  altEs:['kW','MW','J/s'], altEin:['Kilowatt','Megawatt','Joule pro Sekunde'], ang:['600','60','2000'], plus:[['1,5','kW'],['3','MW']], fallenSym:['L','p'], fallenEs:['J'], fallenEin:['Joule'] },
+  { id:'Ekin',name:'Bewegungsenergie', sym:'E_{kin}', ein:'Joule', es:'J', altEs:['kJ','Nm','Ws','kWh','MJ'], altEin:['Kilojoule','Newtonmeter','Wattsekunde','Kilowattstunde'], fam:'energie', ang:['90','450'], plus:[['2,0','kJ']], fallenSym:['B'], fallenEs:['W'] },
+  { id:'P',   name:'Leistung', sym:'P',   ein:'Watt',      es:'W',  altEs:['kW','MW','J/s'], altEin:['Kilowatt','Megawatt','Joule pro Sekunde'], ang:['600','60','2000'], plus:[['1,5','kW'],['3,0','MW']], fallenSym:['L','p'], fallenEs:['J'], fallenEin:['Joule'] },
   { id:'eta', name:'Wirkungsgrad', sym:'η', ein:null, es:null, keineEinheit:true, ang:['0,85','0,30','75 %','40 %'], fallenSym:['W','n'] },
-  { id:'th',  name:'Temperatur', sym:'ϑ', ein:'Grad Celsius', es:'°C', fam:'temp', ang:['21','−5','100'], plus:[], fallenSym:['t'], fallenEs:['C'] },
-  { id:'I',   name:'Stromstärke', sym:'I', ein:'Ampere', es:'A', altEs:['mA'], altEin:['Milliampere'], ang:['0,5','2','16'], plus:[['300','mA']], fallenSym:['S','A'], fallenEs:['I'] },
-  { id:'Q',   name:'Ladung',   sym:'Q',   ein:'Coulomb',   es:'C',  altEs:['As'], altEin:['Amperesekunde'], ang:['2','0,05'], plus:[['3','As']], fallenSym:['L'], fallenEs:['Q'] },
+  { id:'th',  name:'Temperatur', sym:'ϑ', ein:'Grad Celsius', es:'°C', fam:'temp', ang:['21','−18','100'], plus:[], fallenSym:['t'], fallenEs:['C'] },
+  { id:'I',   name:'Stromstärke', sym:'I', ein:'Ampere', es:'A', altEs:['mA'], altEin:['Milliampere'], ang:['0,50','2,0','16'], plus:[['300','mA']], fallenSym:['S','A'], fallenEs:['I'] },
+  { id:'Q',   name:'Ladung',   sym:'Q',   ein:'Coulomb',   es:'C',  altEs:['As'], altEin:['Amperesekunde'], ang:['2,0','0,050'], plus:[['3,0','As']], fallenSym:['L'], fallenEs:['Q'] },
   // Jgst. 9 – Mechanik der Flüssigkeiten und Gase, Wärmelehre
   { id:'p',   name:'Druck',    sym:'p',   ein:'Pascal',    es:'Pa', altEs:['bar','hPa','mbar','N/m²','kPa'], altEin:['Bar','Hektopascal','Millibar','Kilopascal'], ang:['2500','800','5000'], plus:[['1013','hPa'],['2,5','bar'],['950','mbar']], fallenSym:['P','D'], fallenEs:['N','P'], fallenEin:['Newton'] },
-  { id:'A',   name:'Fläche',   sym:'A',   ein:'Quadratmeter', es:'m²', altEs:['cm²','dm²','km²','mm²'], altEin:['Quadratzentimeter','Quadratdezimeter'], ang:['0,8','12','2,5'], plus:[['40','cm²']], fallenSym:['F','f'], fallenEs:['m³'], fallenEin:['Kubikmeter'] },
-  { id:'FA',  name:'Auftriebskraft', sym:'F_A', ein:'Newton', es:'N', altEs:['kN'], altEin:['Kilonewton'], fam:'kraft', ang:['4,9','0,8','12'], plus:[['1,5','kN']], fallenSym:['A'], fallenEs:['kg'] },
+  { id:'A',   name:'Fläche',   sym:'A',   ein:'Quadratmeter', es:'m²', altEs:['cm²','dm²','km²','mm²'], altEin:['Quadratzentimeter','Quadratdezimeter'], ang:['0,80','12','2,5'], plus:[['40','cm²']], fallenSym:['F','f'], fallenEs:['m³'], fallenEin:['Kubikmeter'] },
+  { id:'FA',  name:'Auftriebskraft', sym:'F_A', ein:'Newton', es:'N', altEs:['kN'], altEin:['Kilonewton'], fam:'kraft', ang:['4,9','0,80','12'], plus:[['1,5','kN']], fallenSym:['A'], fallenEs:['kg'] },
   { id:'T',   name:'absolute Temperatur', sym:'T', ein:'Kelvin', es:'K', fam:'temp', ang:['293','273','373'], plus:[], fallenSym:['t','K'], fallenEs:['°C','°K'], fallenEin:['Grad Celsius','Grad Kelvin'] },
   { id:'dth', name:'Temperaturänderung', sym:'Δϑ', ein:'Grad Celsius', es:'°C', altEs:['K'], altEin:['Kelvin'], fam:'temp', ang:['25','15','80'], plus:[['25','K'],['60','K']], fallenSym:['ϑ','t'], fallenEs:['C'] },
   { id:'c',   name:'spezifische Wärmekapazität', sym:'c', ein:null, es:'kJ/(kg·°C)', altEs:['J/(kg·K)','kJ/(kg·K)','J/(kg·°C)'], ang:['4,19','0,90','0,45'], plus:[['4190','J/(kg·K)']], fallenSym:['C','W'], fallenEs:['kJ/kg','kJ·kg·°C'] },
@@ -650,9 +656,13 @@ var EINHEIT_FRAGBAR = ['km','cm','min','h','km/h','kN','g','t','N/cm','l','cm³'
 var KLASSEN = {
   p9: { titel:'Physik 9b', zurueck:'../p9/', game:'p9-runner', klasse:'9b',
         ids:['s','h','t','v','F','FG','m','g','D','V','rho','W','E','Epot','Ekin','P','eta','th','I','Q','p','A','FA','T','dth','c','Wth'] },
-  // vorbereitet, aber noch nicht auf den Klassenseiten verlinkt:
+  // vorbereitet, aber noch nicht auf der Klassenseite verlinkt:
   p7: { titel:'Physik 7a', zurueck:'../p7/', game:'p7-runner', klasse:'7a', ids:['s','t','v','F','FG','m','g','D'] },
-  p8: { titel:'Physik 8b', zurueck:'../p8/', game:'p8-runner', klasse:'8b', ids:['s','t','v','F','FG','m','g','D'] }
+  p8: { titel:'Physik 8b', zurueck:'../p8/', game:'p8-runner', klasse:'8b', ids:['s','A','V','t','v','m','F','FG','g','th','geld'],
+        namen:{ s:'Strecke' },        // heißt in dieser Klasse so
+        ohneSymbol:['th'],            // Größensymbol noch nicht bekannt
+        bestenliste:false,            // erst einschalten, wenn 'p8-runner' in der Datenbank freigegeben ist
+        arten:'ARTEN_P8', zusatz:true }
 };
 
 /* Fragearten: ab welcher Stufe, wie oft (Gewicht). Gesucht ← gegeben.
@@ -672,6 +682,17 @@ var ARTEN = [
   { typ:'g2symang', ab:6, w:9 },    // Gewichtskraft      → F_G = 680 N / F_A = 680 N / F = 680 N
   { typ:'ziffern',  ab:2, w:14 }    // F = 5,67 N         → 3 sinnvolle Ziffern
 ];
+/* 8b: wenig lesen, dazu Vorsätze und Zehnerpotenzen (Milli bis Mega) */
+var ARTEN_P8 = [
+  { typ:'ang2g',    ab:1, w:22 }, { typ:'g2ang',   ab:1, w:20 }, { typ:'schaetz',  ab:1, w:16 }, { typ:'groesst', ab:1, w:14 },
+  { typ:'es2g',     ab:2, w:12 }, { typ:'g2es',    ab:2, w:12 }, { typ:'ziffern',  ab:2, w:14 },
+  { typ:'vors2zahl',ab:3, w:12 }, { typ:'vors2pot',ab:3, w:16 }, { typ:'pot2vors', ab:3, w:14 },
+  { typ:'sym2g',    ab:4, w:10 }, { typ:'g2sym',   ab:4, w:10 }, { typ:'umPot',    ab:4, w:16 }, { typ:'umZahl', ab:4, w:14 },
+  { typ:'runden',   ab:5, w:16 }, { typ:'pot2zahl',ab:5, w:10 }, { typ:'sym2ang',  ab:5, w:8 },  { typ:'ang2sym', ab:5, w:8 },
+  { typ:'ein2g',    ab:6, w:6 },  { typ:'symang2g',ab:6, w:8 },  { typ:'g2symang', ab:6, w:6 }
+];
+var STUFEN_P8 = { 2:'💣 Bomben, Einheiten und sinnvolle Ziffern', 3:'🔢 Vorsätze und Zehnerpotenzen (Milli bis Mega)', 4:'🔣 Größensymbole und Umrechnen',
+                  5:'✂️ Runden auf sinnvolle Ziffern', 6:'🧠 Profi: gleiche Einheit – das Größensymbol entscheidet' };
 var STUFEN_NEU = { 2:'💣 Bomben-Runden, Einheiten ohne Zahl und sinnvolle Ziffern', 3:'🔣 Jetzt kommen Größensymbole', 4:'🔎 Angaben mit Vorsätzen (kN, hPa, cm³ …)',
                    5:'✍️ Einheiten ausgeschrieben', 6:'🧠 Profi: gleiche Einheit – das Größensymbol entscheidet' };
 
@@ -697,7 +718,9 @@ var BEGRIFF = {
 var KATEGORIEN = {
   groesse: { mehr:'Größen',        cls:'b-groesse', ein:'eine Größe' },
   symbol:  { mehr:'Größensymbole', cls:'b-gsym',    ein:'ein Größensymbol' },
-  einheit: { mehr:'Einheiten',     cls:'b-einheit', ein:'eine Einheit' }
+  einheit: { mehr:'Einheiten',     cls:'b-einheit', ein:'eine Einheit' },
+  angabe:  { mehr:'Angaben',       cls:'b-zahl',    ein:'eine Angabe' },
+  vorsatz: { mehr:'Vorsätze',      cls:'b-groesse', ein:'ein Vorsatz' }
 };
 var SORT_EXTRA_EINHEITEN = ['kN','hPa','kJ','km/h','cm³','kWh','g/cm³','bar','kW'];
 var NIE_IN_BOMBE = ['C','c','V'];     // zu leicht verwechselbar (Coulomb/c, Volt)
@@ -750,7 +773,8 @@ var PLATZ_PREIS = 80;    // zweiter Ausrüstungsplatz (mehr als 2 Boni gibt es n
 /* Abzeichen (bleiben auf dem Gerät gespeichert); belohnung = schaltet etwas im Hangar frei */
 var ABZEICHEN = [
   { id:'start',    i:'🚀', name:'Erster Start',      text:'Spiele deine erste Runde.' },
-  { id:'kelvin',   i:'🌡️', name:'Kelvin-Kenner',     text:'5 Aufgaben zu Temperaturen in einer Runde richtig.' },
+  { id:'kelvin',   i:'🌡️', name:'Kelvin-Kenner', nicht:'p8', text:'5 Aufgaben zu Temperaturen in einer Runde richtig.' },
+  { id:'potenz',   i:'🔢', name:'Potenz-Profi', nur:'p8', text:'8 Aufgaben mit Vorsätzen oder Zehnerpotenzen in einer Runde richtig.' },
   { id:'symbol',   i:'🔣', name:'Symbol-Profi',      text:'8 Aufgaben mit Größensymbolen in einer Runde richtig.' },
   { id:'schuetze', i:'💣', name:'Bombenentschärfer', text:'10 Bomben in einer Runde richtig getroffen.' },
   { id:'polizei',  i:'🚨', name:'Polizei-Chef',      text:'3 falsch geschriebene Einheiten in einer Runde erwischt.' },
@@ -772,6 +796,7 @@ var MISSIONEN = [
   { id:'energie', text:'Sammle 15 ⚡',                   ziel:15 },
   { id:'angabe',  text:'6× Angabe ↔ Größe richtig',      ziel:6 },
   { id:'symbol',  text:'5× mit Größensymbol richtig',    ziel:5, ab:3 },
+  { id:'vors',    text:'4× Vorsatz oder Zehnerpotenz richtig', ziel:4, ab:3, nur:'p8' },
   { id:'serie',   text:'Schaffe eine 8er-Serie',         ziel:8 },
   { id:'fehlerfrei', text:'Erreiche Stufe 3 ohne Fehler', ziel:3 },
   { id:'bombe',   text:'Triff 6 Bomben richtig',         ziel:6, ab:2 },
@@ -783,6 +808,11 @@ var MISSIONEN = [
 var K = (function(){ var m=/[?&]k=([a-z0-9]+)/i.exec(location.search); var k=m&&m[1].toLowerCase(); return KLASSEN[k]?k:'p9'; })();
 var KL = KLASSEN[K];
 var GM = {}; GROESSEN.forEach(function(g){ GM[g.id]=g; });
+Object.keys(KL.namen||{}).forEach(function(id){ GM[id].name=KL.namen[id]; });
+(KL.ohneSymbol||[]).forEach(function(id){ GM[id].sym=null; });
+function fuerKlasse(x){ return (!x.nur||x.nur===K) && x.nicht!==K; }
+ABZEICHEN=ABZEICHEN.filter(fuerKlasse); MISSIONEN=MISSIONEN.filter(fuerKlasse);
+if(KL.zusatz){ ARTEN=ARTEN_P8; STUFEN_NEU=STUFEN_P8; EINHEIT_FRAGBAR=EINHEIT_FRAGBAR.concat(['ml','mm','dm²','ct']); }
 var POOL = KL.ids.map(function(id){ return GM[id]; }).filter(Boolean);
 
 function $(id){ return document.getElementById(id); }
@@ -796,7 +826,7 @@ function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
 
 /* ---------- Text mit Tiefstellung: F_G, E_{pot}; | = weiche Trennstelle ---------- */
 function teile(t){
-  var out=[],cur='',i=0; t=String(t);
+  var out=[],cur='',i=0; t=String(t==null?'':t);
   while(i<t.length){
     var ch=t[i];
     if(ch==='_'){
@@ -804,6 +834,10 @@ function teile(t){
       if(t[i+1]==='{'){ var j=t.indexOf('}',i+2); if(j<0)j=t.length; out.push({s:t.slice(i+2,j),sub:true}); i=j+1; }
       else { out.push({s:t[i+1]||'',sub:true}); i+=2; }
       continue;
+    }
+    if(ch==='^' && t[i+1]==='{'){          // hochgestellt: 10^{−3}
+      if(cur){ out.push({s:cur,sub:false}); cur=''; }
+      var jj=t.indexOf('}',i+2); if(jj<0)jj=t.length; out.push({s:t.slice(i+2,jj),sup:true}); i=jj+1; continue;
     }
     if(ch==='|'){ i++; continue; }
     cur+=ch; i++;
@@ -815,6 +849,7 @@ function html(t, kursiv){
   var parts=String(t).split('|').map(function(p){
     return teile(p).map(function(s){
       if(s.sub) return '<sub>'+esc(s.s)+'</sub>';
+      if(s.sup) return '<sup>'+esc(s.s)+'</sup>';
       if(!kursiv) return esc(s.s);
       var m=/^(Δ?)(.*)$/.exec(s.s); return esc(m[1])+(m[2]?'<i class="gs">'+esc(m[2])+'</i>':'');
     }).join('');
@@ -833,7 +868,7 @@ function einheiten(g){ return g.es ? [g.es].concat(g.altEs||[]) : []; }
 function einheitNamen(g){ return g.ein ? [g.ein].concat(g.altEin||[]) : []; }
 function idv(g){ return g.id; }
 var ALLE_EINHEITEN=(function(){ var s={}; GROESSEN.forEach(function(g){ einheiten(g).forEach(function(e){ s[e]=1; }); }); return s; })();
-var ALLE_SYMBOLE=(function(){ var s={}; GROESSEN.forEach(function(g){ s[plain(g.sym)]=1; }); return s; })();
+var ALLE_SYMBOLE=(function(){ var s={}; GROESSEN.forEach(function(g){ if(g.sym) s[plain(g.sym)]=1; }); return s; })();
 function istSymbolText(e){ return !!ALLE_SYMBOLE[plain(e)] && !ALLE_EINHEITEN[e]; }
 
 function refs(b){
@@ -860,7 +895,7 @@ function weich(h){ TRENN.forEach(function(w){ h=h.split(w.replace('|','')).join(
 
 function bName(g){ return { k:'name', gid:g.id, t:trennText(g.name), h:esc(g.name) }; }
 function bSym(g){ return { k:'sym', gid:g.id, t:g.sym, h:html(g.sym,true), kursiv:true }; }
-function bSymText(s){ var o=POOL.filter(function(g){ return plain(g.sym)===plain(s); })[0]; return o?bSym(o):{ k:'sym', gid:null, t:s, h:html(s,true), kursiv:true }; }
+function bSymText(s){ var o=POOL.filter(function(g){ return g.sym && plain(g.sym)===plain(s); })[0]; return o?bSym(o):{ k:'sym', gid:null, t:s, h:html(s,true), kursiv:true }; }
 function bUnit(u){ return { k:'unit', u:u, t:u, h:u==='keine Einheit'?'keine Einheit':html(u) }; }
 function bEin(e){ return { k:'ein', e:e, t:trennText(e), h:esc(e) }; }
 function bAng(z,u,symGr){
@@ -887,6 +922,7 @@ function falle(b,g){
   if(o && o!==g){
     var seine=[]; einheiten(o).forEach(function(e){ seine=seine.concat(tokens(e)); });
     if(schnitt(seine,meine)) return true;
+    if(!o.sym || !g.sym) return false;
     if(g.es && plain(o.sym)===g.es) return true;           // z. B. W: Einheit Watt ↔ Symbol der Arbeit
     if(o.es && plain(g.sym)===o.es) return true;
     if(plain(o.sym).toLowerCase()===plain(g.sym).toLowerCase()) return true;
@@ -908,10 +944,12 @@ function waehle(korrekt,kand,prR,g){
   while(wahl.length<2 && alle.length) wahl.push(alle.shift());
   return wahl.length===2?wahl:null;
 }
+function mitSymbol(g){ return !!g.sym; }
+function andereSym(g){ return POOL.filter(function(o){ return o!==g && o.sym; }); }
 function andere(g){ return POOL.filter(function(o){ return o!==g; }); }
-function hatPartner(g){ return POOL.some(function(o){ return o!==g && ((o.fam&&o.fam===g.fam) || schnitt(einheiten(o),einheiten(g))); }); }
+function hatPartner(g){ return !!g.sym && POOL.some(function(o){ return o!==g && ((o.fam&&o.fam===g.fam) || schnitt(einheiten(o),einheiten(g))); }); }
 function merkG(g){
-  return '<b class="b-groesse">'+esc(g.name)+'</b> · <span class="b-gsym">'+html(g.sym,true)+'</span> · '+
+  return '<b class="b-groesse">'+esc(g.name)+'</b> · '+(g.sym?'<span class="b-gsym">'+html(g.sym,true)+'</span> · ':'')+
     (g.keineEinheit?'<span class="b-einheit">keine Einheit</span> (z. B. 0,85 oder 85 %)':'<span class="b-einheit">'+html(g.es)+'</span>'+(g.ein?' ('+esc(g.ein)+')':''));
 }
 function einheitAus(g,stf){
@@ -944,20 +982,20 @@ var TYPEN = {
                (g.fallenEs||[]).forEach(function(e){ if(!istSymbolText(e) && (s>=4 || ALLE_EINHEITEN[e])) k.push(bUnit(e)); });
                if(g.keineEinheit) k=k.concat(['J','W','N','Pa'].map(bUnit));
                return k; } },
-  sym2g:   { gesucht:'Größe', gegeben:'Größensymbol',
+  sym2g:   { gesucht:'Größe', gegeben:'Größensymbol', geht:mitSymbol,
              prompt:bSym, richtig:bName, kand:function(g){ return andere(g).map(bName); } },
-  g2sym:   { gesucht:'Größensymbol', gegeben:'Größe',
+  g2sym:   { gesucht:'Größensymbol', gegeben:'Größe', geht:mitSymbol,
              prompt:bName, richtig:bSym,
-             kand:function(g){ return andere(g).map(bSym).concat((g.fallenSym||[]).map(bSymText)); } },
-  sym2ang: { gesucht:'Angabe', gegeben:'Größensymbol',
+             kand:function(g){ return andereSym(g).map(bSym).concat((g.fallenSym||[]).map(bSymText)); } },
+  sym2ang: { gesucht:'Angabe', gegeben:'Größensymbol', geht:mitSymbol,
              prompt:bSym, richtig:function(g,s){ return angVon(g,s>=4); },
              kand:function(g,s,korr){
                var k=andere(g).map(function(o){ return angVon(o,s>=4); });
                if(s>=5 && Math.random()<0.5) k=andere(g).filter(function(o){ return o.es; }).map(function(o){ return bAng(korr.z,o.es); });
                return k; } },
-  ang2sym: { gesucht:'Größensymbol', gegeben:'Angabe',
+  ang2sym: { gesucht:'Größensymbol', gegeben:'Angabe', geht:mitSymbol,
              prompt:function(g,s){ return angVon(g,s>=4); }, richtig:bSym,
-             kand:function(g){ return andere(g).map(bSym).concat((g.fallenSym||[]).map(bSymText)); } },
+             kand:function(g){ return andereSym(g).map(bSym).concat((g.fallenSym||[]).map(bSymText)); } },
   ein2g:   { gesucht:'Größe', gegeben:'Einheit', geht:function(g){ return !!g.ein; },
              prompt:function(g){ var a=(g.altEin||[]); return bEin(a.length && Math.random()<0.3 ? pick(a) : g.ein); }, richtig:bName,
              kand:function(g){ return andere(g).map(bName); } },
@@ -970,9 +1008,9 @@ var TYPEN = {
   g2symang:{ gesucht:'Angabe', gegeben:'Größe', geht:hatPartner,
              prompt:bName, richtig:function(g,s){ return angVon(g,s>=4,g); },
              kand:function(g,s,korr){
-               var nah=andere(g).filter(function(o){ return (o.fam&&o.fam===g.fam) || schnitt(einheiten(o),einheiten(g)); });
+               var nah=andereSym(g).filter(function(o){ return (o.fam&&o.fam===g.fam) || schnitt(einheiten(o),einheiten(g)); });
                var k=nah.map(function(o){ return bAng(korr.z,korr.u,o); });
-               if(k.length<2) k=k.concat(andere(g).filter(function(o){ return nah.indexOf(o)<0; }).map(function(o){ return bAng(korr.z,korr.u,o); }));
+               if(k.length<2) k=k.concat(andereSym(g).filter(function(o){ return nah.indexOf(o)<0; }).map(function(o){ return bAng(korr.z,korr.u,o); }));
                return k; } }
 };
 var SYMBOL_TYPEN=['sym2g','g2sym','sym2ang','ang2sym','symang2g','g2symang'];
@@ -998,7 +1036,7 @@ var verlauf=[], wiederholen=[];
 /* Sinnvolle Ziffern: „F = 5,67 N → 3“. Gezählt wird ab der ersten Ziffer, die nicht 0 ist;
    Nullen vorne zählen nicht, Nullen hinten nach dem Komma schon. Ganze Zahlen mit Endnullen (2500) kommen nicht vor – die sind mehrdeutig. */
 function zifferWert(stf){
-  var n=1+rnd(stf>=4?4:3), d=[1+rnd(9)];
+  var n=2+rnd(stf>=4?3:2), d=[1+rnd(9)];   // immer mindestens 2 sinnvolle Ziffern
   for(var i=1;i<n;i++) d.push(rnd(10));
   var art=Math.random(), txt, fall;
   if(art<0.3 && stf>=2){                              // führende Nullen: 0,0xy
@@ -1013,7 +1051,7 @@ function zifferWert(stf){
   return { t:txt, n:n, fall:fall, alle:txt.replace(/[^0-9]/g,'').length };
 }
 function zifferFrage(stf){
-  var kand=POOL.filter(function(g){ return g.es && !/^°/.test(g.es); }); if(!kand.length) return null;
+  var kand=POOL.filter(function(g){ return g.es && g.sym && !/^°/.test(g.es); }); if(!kand.length) return null;
   var g=pick(kand), w=zifferWert(stf), sym=g.sym, es=g.es;
   var falsch=uniq([w.n-1,w.n+1,w.alle,w.n+2].filter(function(x){ return x>=1 && x<=7 && x!==w.n; }).map(String));
   falsch=mischen(falsch).slice(0,2); if(falsch.length<2) return null;
@@ -1021,11 +1059,98 @@ function zifferFrage(stf){
   var korr={ k:'zahl', t:String(w.n), h:String(w.n) };
   var bs=mischen([korr].concat(falsch.map(function(x){ return { k:'zahl', t:x, h:x }; })));
   var angabe=html(sym,true)+' = '+w.t.replace(/,/g,',')+'&#8239;'+html(es);
-  var warum=w.fall==='vorne'||w.fall==='null'?'Nullen vorne zählen nicht.':(w.fall==='hinten'?'Die Null hinten nach dem Komma zählt mit.':'Alle Ziffern zählen.');
+  var warum=w.fall==='vorne'||w.fall==='null'?'Nullen vorne zählen nicht'+(/0$/.test(w.t)?', hinten schon.':'.'):(w.fall==='hinten'?'Die Null hinten nach dem Komma zählt mit.':'Alle Ziffern zählen.');
   return { typ:'ziffern', gid:null, gesucht:'Ziffern', gegeben:'Angabe', angabe:angabe, prompt:angabe,
            bs:bs, antw:bs.map(function(b){ return b.t; }), ok:bs.indexOf(korr),
            merk:angabe+' hat <b class="b-zahl">'+w.n+'</b> sinnvolle Ziffer'+(w.n===1?'':'n')+'. '+warum };
 }
+/* =====================================================================
+   ZUSATZAUFGABEN (Physik 8b): wenig Text – Vorsätze, Zehnerpotenzen, Umrechnen, Schätzen, Vergleichen, Runden
+   Fokus Milli bis Mega. Alle Werte haben mindestens zwei sinnvolle Ziffern; beim Umrechnen bleibt die Ziffernzahl gleich.
+   ===================================================================== */
+var VORS=[ { z:'M', n:'Mega',  p:6,  zahl:'1 000 000', w:5, wort:'Million' },     { z:'k', n:'Kilo', p:3, zahl:'1000', w:5, wort:'Tausend' },
+           { z:'d', n:'Dezi',  p:-1, zahl:'0,1',   w:1, wort:'Zehntel' },      { z:'c', n:'Zenti', p:-2, zahl:'0,01',  w:2, wort:'Hundertstel' },
+           { z:'m', n:'Milli', p:-3, zahl:'0,001', w:5, wort:'Tausendstel' } ];
+function hoch(p){ return '10^{'+(p<0?'−':'')+Math.abs(p)+'}'; }
+function merkV(v){ return '<b class="b-groesse">'+v.n+'</b> ('+v.z+') = '+html(hoch(v.p))+' = '+v.zahl+' ('+v.wort+')'; }
+/* Einheiten mit Vorsatz: [große Einheit, kleine Einheit, Zehnerpotenz] */
+var UM_POT=[ ['km','m',3],['kN','N',3],['MN','N',6],['kg','g',3],['mm','m',-3],['cm','m',-2],['ms','s',-3],['mg','g',-3],['ml','l',-3] ];
+var UM_TAUSEND=[ ['km','m'],['kg','g'],['kN','N'],['l','ml'],['m','mm'],['s','ms'],['t','kg'] ];
+/* feste Umrechnungen: Frage, richtig, zwei falsche */
+var UM_FEST=[ ['45 cm','0,45 m','4,5 m','0,045 m'],['1,83 m','183 cm','18,3 cm','1830 cm'],['35 mm','3,5 cm','0,35 cm','350 cm'],['1,5 h','90 min','150 min','15 min'],['1,2 min','72 s','120 s','12 s'],['1,3 min','78 s','130 s','13 s'],['48 s','0,80 min','0,48 min','4,8 min'],
+  ['1,5 l','1,5 dm³','1,5 cm³','1,5 m³'],['250 ml','250 cm³','250 dm³','250 m³'],['0,125 m³','125 l','12,5 l','1,25 l'],['1,25 m²','125 dm²','12,5 dm²','1250 dm²'],['2,50 €','250 ct','25 ct','0,025 ct'] ];
+/* Schätzen: Bild + Größe, dann drei Angaben mit gleicher Zahl – nur die Einheit entscheidet */
+var SCHAETZ=[ ['🐘','Masse','5,5 t','5,5 kg','5,5 g'],['🍎','Masse','150 g','150 kg','150 mg'],['🐜','Masse','5,0 mg','5,0 kg','5,0 g'],['🎒','Masse','6,5 kg','6,5 g','6,5 t'],['🚗','Masse','1,4 t','1,4 kg','1,4 g'],['📱','Masse','180 g','180 kg','180 mg'],
+  ['🥛','Volumen','0,25 l','0,25 m³','0,25 ml'],['🛁','Volumen','150 l','150 ml','150 m³'],['🪣','Volumen','10 l','10 ml','10 m³'],['🥄','Volumen','15 ml','15 l','15 m³'],['🏊','Volumen','750 m³','750 l','750 cm³'],
+  ['🚗','Geschwindigkeit','50 km/h','50 m','50 s'],['🚶','Geschwindigkeit','1,5 m/s','1,5 km','1,5 s'],['🐌','Geschwindigkeit','0,10 cm/s','10 m/s','10 km/h'],['✈️','Geschwindigkeit','850 km/h','8,5 km/h','85 m'],
+  ['🧊','Temperatur','−18 °C','18 °C','180 °C'],['☕','Temperatur','75 °C','7,5 °C','750 °C'],['🤒','Temperatur','39 °C','3,9 °C','93 °C'],['🏊','Temperatur','26 °C','62 °C','−26 °C'],['🔥','Temperatur','800 °C','8,0 °C','−80 °C'],
+  ['⚽','Zeit','90 min','90 s','90 h'],['🏫','Zeit','45 min','45 s','45 h'],['🎬','Zeit','2,0 h','2,0 min','2,0 s'],['👁️','Zeit','0,15 s','0,15 h','15 min'],
+  ['📏','Strecke','30 cm','30 m','30 mm'],['🚪','Strecke','2,0 m','2,0 cm','2,0 km'],['🐜','Strecke','5,0 mm','5,0 m','5,0 km'],['🗼','Strecke','330 m','330 km','330 cm'],
+  ['📱','Fläche','1,0 dm²','1,0 m²','1,0 mm²'],['🏟️','Fläche','7100 m²','7100 cm²','71 mm²'],['🛏️','Fläche','1,8 m²','1,8 cm²','1,8 km²'],
+  ['🍕','Geld','9,50 €','95 ct','950 €'],['🍦','Geld','1,80 €','18 ct','180 €'],['🚲','Geld','450 €','4,50 €','45 ct'],
+  ['🍫','Gewichtskraft','1,0 N','1,0 kN','1,0 MN'],['🧒','Gewichtskraft','450 N','4,5 N','45 kN'],['🌍','Ortsfaktor','9,81 N/kg','1,62 N/kg','24,8 N/kg'],['🌕','Ortsfaktor','1,62 N/kg','9,81 N/kg','24,8 N/kg'] ];
+/* Vergleichen: Einheit → Faktor in einer gemeinsamen Einheit */
+var VERGLEICH={ Strecke:{ mm:0.001, cm:0.01, m:1, km:1000 }, Masse:{ mg:0.001, g:1, kg:1000, t:1e6 }, Zeit:{ ms:0.001, s:1, min:60, h:3600 }, Volumen:{ ml:0.001, l:1, 'm³':1000 }, Fläche:{ 'cm²':0.0001, 'dm²':0.01, 'm²':1 }, Kraft:{ N:1, kN:1000, MN:1e6 } };
+var VORSATZ_TYPEN=['vors2pot','pot2vors','vors2zahl','pot2zahl','umPot','umZahl'];
+
+function kurz(t){ return String(t).replace('.',','); }
+function zusatz(typ,anw,prompt,richtig,falsch,merk){
+  falsch=uniq(falsch).filter(function(x){ return x!==richtig; }).slice(0,2); if(falsch.length<2) return null;
+  var korr={ t:richtig, h:html(richtig) }, bs=mischen([korr].concat(falsch.map(function(x){ return { t:x, h:html(x) }; })));
+  return { typ:typ, gid:null, zusatz:true, anw:anw, prompt:prompt, bs:bs, antw:bs.map(function(b){ return b.t; }), ok:bs.indexOf(korr), merk:merk };
+}
+function ziehV(stf){ return ziehe(VORS.filter(function(v){ return stf>=5||v.z!=='d'; })); }
+function andereV(v,stf){ var gegen=VORS.filter(function(x){ return x.p===-v.p; }), rest=mischen(VORS.filter(function(x){ return x!==v && x.p!==-v.p && (stf>=5||x.z!=='d'); })); return gegen.concat(rest); }
+/* dreistellige Zahl ohne Null am Ende (damit die Ziffernzahl eindeutig bleibt) */
+function dreier(){ return 100*(1+rnd(9))+10*rnd(10)+1+rnd(9); }
+var gross=function(h){ return '<span class="gl">'+h+'</span>'; };
+var ZUSATZ={
+  vors2pot:function(s){ var v=ziehV(s); return zusatz('vors2pot','Welche <span class="b-zahl">Zehnerpotenz</span>?',gross(s>=5?v.z:v.n+' ('+v.z+')'),hoch(v.p),andereV(v,s).map(function(x){ return hoch(x.p); }).concat([hoch(-v.p)]),merkV(v)); },
+  pot2vors:function(s){ var v=ziehV(s), n=function(x){ return s>=5?x.z:x.n; }; return zusatz('pot2vors','Welcher <span class="b-groesse">Vorsatz</span>?',gross(html(hoch(v.p))),n(v),andereV(v,s).map(n),merkV(v)); },
+  vors2zahl:function(s){ var v=ziehV(s); return zusatz('vors2zahl','Welche <span class="b-zahl">Zahl</span>?',gross(v.n+' ('+v.z+')'),v.zahl,mischen(andereV(v,s)).map(function(x){ return x.zahl; }),merkV(v)); },
+  pot2zahl:function(s){ var v=ziehV(s); return zusatz('pot2zahl','Welche <span class="b-zahl">Zahl</span>?',gross(html(hoch(v.p))),v.zahl,mischen(andereV(v,s)).map(function(x){ return x.zahl; }),merkV(v)); },
+  umPot:function(s){
+    var u=pick(UM_POT), z=kurz((11+rnd(88))/10), ps=mischen([6,3,-2,-3].filter(function(p){ return p!==u[2] && p!==-u[2]; })), z2=z.indexOf(',')<0?z+',0':z;
+    var f=[-u[2],ps[0]].map(function(p){ return z2+' · '+hoch(p)+' '+u[1]; });
+    return zusatz('umPot','Was ist <span class="b-zahl">gleich groß</span>?',gross(z2+' '+html(u[0])),z2+' · '+hoch(u[2])+' '+u[1],f,z2+' '+u[0]+' = '+z2+' · '+html(hoch(u[2]))+' '+u[1]);
+  },
+  umZahl:function(s){
+    if(Math.random()<0.4){ var x=pick(UM_FEST); return zusatz('umZahl','Was ist <span class="b-zahl">gleich groß</span>?',gross(x[0]),x[1],mischen([x[2],x[3]]),x[0]+' = '+x[1]); }
+    var u=pick(UM_TAUSEND), d=dreier(), klein=d+' '+u[1], gr=kurz((d/1000).toFixed(3))+' '+u[0];
+    var ab=Math.random()<0.5;        // klein → groß oder groß → klein
+    var f=ab?[kurz((d/100).toFixed(2))+' '+u[0],kurz((d/10).toFixed(1))+' '+u[0]]:[kurz((d/10).toFixed(1))+' '+u[1],kurz((d/100).toFixed(2))+' '+u[1]];
+    return zusatz('umZahl','Was ist <span class="b-zahl">gleich groß</span>?',gross(ab?klein:gr),ab?gr:klein,f,klein+' = '+gr);
+  },
+  groesst:function(s){
+    var name=pick(Object.keys(VERGLEICH)), E=VERGLEICH[name], e=mischen(Object.keys(E)).slice(0,3), max=Math.random()<0.65;
+    var z=kurz(pick(['12','25','3,5','7,5','48'])), w=e.map(function(x){
+      var t=z; if(s>=4) t=pick(['12','250','0,50','3,5','48','750']);
+      return { t:t+' '+x, v:parseFloat(t.replace(',','.'))*E[x] }; });
+    w.sort(function(a,b){ return max?b.v-a.v:a.v-b.v; });
+    if(Math.abs(Math.log(w[0].v/w[1].v))<0.35) return null;
+    return zusatz('groesst','Was ist am <span class="b-zahl">'+(max?'größten':'kleinsten')+'</span>?','<span class="gl wort">'+name+'</span>',w[0].t,[w[1].t,w[2].t],w[0].t+(max?' &gt; ':' &lt; ')+w[1].t+(max?' &gt; ':' &lt; ')+w[2].t);
+  },
+  schaetz:function(s){
+    var x=pick(SCHAETZ); if(st && st.letzteSchaetz===x) return null; if(st) st.letzteSchaetz=x;
+    return zusatz('schaetz','Was <span class="b-zahl">passt</span>?','<span class="gl wort">'+x[0]+' '+x[1]+'</span>',x[2],[x[3],x[4]],x[0]+' '+x[1]+': '+x[2]);
+  },
+  runden:function(s){
+    var eh=pick(['N','m','s','kg','l','m/s']), a, t, r, f, n=2;
+    if(Math.random()<0.6){
+      var ganz=11+rnd(87), nk=11+rnd(88); if(nk===50||ganz%10===0||(ganz+1)%10===0) return null;
+      a=ganz+nk/100; t=kurz(a.toFixed(2)); r=String(Math.round(a)); f=[String(nk>50?ganz:ganz+1),kurz((Math.round(a*10)/10).toFixed(1))];
+    } else {
+      var k=1120+rnd(8700); if(Math.floor(k/100)%10>=8||k%100===50||k%100<3||k%100>97) return null;
+      var auf=k%100>50, u2=Math.floor(k/100); if(u2%10===0) return null;
+      t='0,'+k; r='0,'+(u2+(auf?1:0)); f=['0,'+(u2+(auf?0:1)),'0,'+Math.round(k/10)];
+      if(/0$/.test(r)||/0$/.test(f[0])) return null;
+    }
+    return zusatz('runden','Runde auf <span class="b-zahl">2 sinnvolle Ziffern</span>',gross(t+'&#8239;'+html(eh)),r+' '+eh,f.map(function(x){ return x+' '+eh; }),t+' '+eh+' ≈ '+r+' '+eh+' (2 sinnvolle Ziffern)');
+  }
+};
+function zusatzFrage(typ,stf){ for(var i=0;i<20;i++){ var q=ZUSATZ[typ](stf); if(q){ q.stf=stf; return q; } } return null; }
+/* Puzzle: Vorsatz · Zehnerpotenz · Zahl */
+function puzzleVorsaetze(){ return mischen(VORS.filter(function(v){ return v.z!=='d'; })).slice(0,3).map(function(v){ return { id:'v-'+v.z, vors:v }; }); }
 function artenFuer(stf){ return ARTEN.filter(function(a){ return a.ab<=stf; }).map(function(a){ return { typ:a.typ, w:a.w*(a.ab===stf&&stf>1?1.6:1) }; }); }
 function gewicht(g){
   var w=1;
@@ -1041,6 +1166,7 @@ function neueFrage(){
     var d=wiederholen[i]; d.n--;
     if(d.n<=0){
       wiederholen.splice(i,1);
+      if(d.q){ d.q.bs=mischen(d.q.bs.map(function(b,x){ b.richtig=x===d.q.ok; return b; })); d.q.antw=d.q.bs.map(function(b){ return b.t; }); d.q.ok=d.q.bs.map(function(b){ return b.richtig; }).indexOf(true); return d.q; }
       var q0=baueFrage(d.typ,GM[d.gid],stf)||baueFrage('ang2g',GM[d.gid],stf)||baueFrage('g2es',GM[d.gid],stf);
       if(q0){ merkVerlauf(q0.gid); return q0; }
       break;
@@ -1049,6 +1175,7 @@ function neueFrage(){
   var arten=artenFuer(stf);
   for(var v=0; v<80; v++){
     var typ=ziehe(arten).typ;
+    if(ZUSATZ[typ]){ var qe=zusatzFrage(typ,stf); if(qe) return qe; continue; }
     if(typ==='ziffern'){ var qz=zifferFrage(stf); if(qz) return qz; continue; }
     var kand=POOL.filter(function(g){ return verlauf.indexOf(g.id)<0; });
     if(!kand.length) kand=POOL;
@@ -1062,22 +1189,24 @@ function merkVerlauf(id){ verlauf.push(id); var max=Math.min(6,Math.max(1,POOL.l
 
 /* ---------- Sortier-Bomben: „Schieß alle Größensymbole ab“ ---------- */
 var VERWECHSELBAR=(function(){ var s={}; NIE_IN_BOMBE.forEach(function(x){ s[x]=1; });
-  GROESSEN.forEach(function(g){ var p=plain(g.sym); if(ALLE_EINHEITEN[p]) s[p]=1; }); return s; })();
+  GROESSEN.forEach(function(g){ if(!g.sym) return; var p=plain(g.sym); if(ALLE_EINHEITEN[p]) s[p]=1; }); return s; })();
 function sortElemente(kat){
+  if(kat==='vorsatz') return VORS.map(function(v){ return { t:v.n, kat:kat, gid:null, vors:v, h:esc(v.n) }; });
+  if(kat==='angabe') return POOL.map(function(g){ var a=angVon(g,false); return { t:a.t, kat:kat, gid:g.id, h:a.h }; });
   if(kat==='groesse') return POOL.filter(function(g){ return g.name.length<=15; }).map(function(g){ return { t:trennText(g.name), kat:kat, gid:g.id, h:esc(g.name) }; });
-  if(kat==='symbol') return POOL.filter(function(g){ return !VERWECHSELBAR[plain(g.sym)]; }).map(function(g){ return { t:g.sym, kat:kat, gid:g.id, kursiv:true, h:html(g.sym,true) }; });
+  if(kat==='symbol') return POOL.filter(function(g){ return g.sym && !VERWECHSELBAR[plain(g.sym)]; }).map(function(g){ return { t:g.sym, kat:kat, gid:g.id, kursiv:true, h:html(g.sym,true) }; });
   var e=uniq(POOL.filter(function(g){ return g.es; }).map(function(g){ return g.es; }).concat(SORT_EXTRA_EINHEITEN.filter(function(x){ return POOL.some(function(g){ return einheiten(g).indexOf(x)>=0; }); })));
   return e.filter(function(x){ return !VERWECHSELBAR[x] && x.length<=6; }).map(function(x){ return { t:x, kat:'einheit', h:html(x) }; });
 }
 function sortFrage(stf){
   var n=stf>=6?6:(stf>=4?5:4), k=stf>=6?3:(stf>=4?(Math.random()<0.5?2:3):2);
-  var kats=['groesse','symbol','einheit'];
+  var kats=KL.zusatz?['groesse','einheit','angabe'].concat(stf>=3?['vorsatz']:[],stf>=4?['symbol']:[]):['groesse','symbol','einheit'];
   var ziel=(st&&st.letzteSortKat)?pick(kats.filter(function(x){ return x!==st.letzteSortKat; })):pick(kats);
   if(st) st.letzteSortKat=ziel;
   var gesehen={}, items=[];
   var nimm=function(liste,anz){ mischen(liste).forEach(function(x){ var p=plain(x.t); if(anz>0 && !gesehen[p]){ gesehen[p]=1; items.push(x); anz--; } }); };
   nimm(sortElemente(ziel),k);
-  var rest=kats.filter(function(x){ return x!==ziel; }), m=n-k, a=Math.ceil(m/2);
+  var rest=mischen(kats.filter(function(x){ return x!==ziel; })).slice(0,2), m=n-k, a=Math.ceil(m/2);
   if(Math.random()<0.5) rest.reverse();
   nimm(sortElemente(rest[0]),a); nimm(sortElemente(rest[1]),m-a);
   if(items.length<n) nimm(sortElemente(rest[0]).concat(sortElemente(rest[1])),n-items.length);
@@ -1085,21 +1214,24 @@ function sortFrage(stf){
   return { typ:'sort', kat:ziel, items:items, ziele:items.filter(function(x){ return x.kat===ziel; }).length, gid:null };
 }
 function sortErklaerung(x){
+  if(x.kat==='vorsatz') return '<span class="b-groesse">'+x.h+'</span> ist ein <span class="b-groesse">Vorsatz</span> ('+html(hoch(x.vors.p))+').';
+  if(x.kat==='angabe') return '<span class="b-zahl">'+x.h+'</span> ist eine <span class="b-zahl">Angabe</span> (Zahl und Einheit).';
   var g=x.gid&&GM[x.gid];
   if(x.kat==='symbol') return '<span class="b-gsym">'+x.h+'</span> ist das <span class="b-gsym">Größensymbol</span> der Größe '+esc(g.name)+'.';
-  if(x.kat==='groesse') return '<span class="b-groesse">'+x.h+'</span> ist eine <span class="b-groesse">Größe</span> (Symbol '+html(g.sym,true)+(g.es?', Einheit '+html(g.es):'')+').';
+  if(x.kat==='groesse') return '<span class="b-groesse">'+x.h+'</span> ist eine <span class="b-groesse">Größe</span> ('+(g.sym?'Symbol '+html(g.sym,true)+', ':'')+(g.es?'Einheit '+html(g.es):'ohne Einheit')+').';
   var o=POOL.filter(function(gg){ return einheiten(gg).indexOf(x.t)>=0; })[0];
   return '<span class="b-einheit">'+x.h+'</span> ist eine <span class="b-einheit">Einheit</span>'+(o?' (z. B. von '+esc(o.name)+')':'')+'.';
 }
 
 /* ---------- Drillings-Puzzle: Größe · Größensymbol · Angabe ---------- */
-function puzzleGroessen(){
+function puzzleGroessen(mitSym){
+  if(mitSym===undefined) mitSym=true;
   for(var v=0; v<200; v++){
-    var wahl=[], kand=mischen(POOL);
+    var wahl=[], kand=mischen(mitSym?POOL.filter(mitSymbol):POOL);
     for(var i=0;i<kand.length && wahl.length<3;i++){
       var g=kand[i];
       var passt=wahl.every(function(o){
-        return !schnitt(einheiten(o),einheiten(g)) && !(o.keineEinheit&&g.keineEinheit) && plain(o.sym)!==plain(g.sym) && !(o.fam&&o.fam===g.fam);
+        return !schnitt(einheiten(o),einheiten(g)) && !(o.keineEinheit&&g.keineEinheit) && (!mitSym || plain(o.sym)!==plain(g.sym)) && !(o.fam&&o.fam===g.fam);
       });
       if(passt && (Math.random()<0.5 || gewicht(g)>1 || kand.length-i<=3-wahl.length)) wahl.push(g);
     }
@@ -1160,7 +1292,7 @@ function neueRunde(){
        aufgabe:null, naechste:0.8, wackeln:0, fehler:[], fehlerG:{}, vorbeiNach:0,
        schild:bonus('schild'), fifty:false, zeitlupe:0, nr:0, seitBombe:0, bombenNr:0, reihen:{}, reihenNr:0, bombenHinweis:false, sortHinweis:false,
        joker:bonus('joker'), retter:bonus('retter'), kristalle:0, puzzleFaellig:false, puzzles:[], neueKarten:[],
-       zaehl:{ energie:0, angabe:0, symbol:0, kugel:0, gold:0, temp:0, bombe:0, polizei:0, puzzle:0 },
+       zaehl:{ energie:0, angabe:0, symbol:0, vors:0, kugel:0, gold:0, temp:0, bombe:0, polizei:0, puzzle:0 },
        mission:{ def:m, stand:0, fertig:false, vorbei:false },
        rekordAlt:daten.best||0, rekordGeknackt:false, neueAbz:[], stufeAlt:1, spurGold:0 };
 }
@@ -1426,6 +1558,7 @@ function bodenAutobahn(){
 
 /* ---------- HEFT ---------- */
 var FORMELN=['F = m · g','ρ = m : V','p = F : A','W = F · s','P = W : t','v = s : t','E = m · g · h','η = 75 %','F = D · s','Q = c · m · Δϑ'];
+if(KL.zusatz) FORMELN=['v = s : t','F = m · g','k = 1000','1 l = 1 dm³','M = 1 000 000','1 km = 1000 m','m = 0,001','1 kg = 1000 g','1 h = 60 min','1 m = 100 cm'];
 function maleHeft(c,W,yh,cx){
   c.fillStyle='#EEF1EA'; c.fillRect(0,0,W,yh+4);
   // nächste Heftseite: Karo
@@ -1583,13 +1716,13 @@ function anzeigeSchrift(px){
   return '900 '+px+'px Unbounded, Nunito, sans-serif';
 }
 function textBreite(t,px){
-  var w=0; teile(t).forEach(function(s){ ctx.font=schrift(s.sub?px*0.66:px,s.sub); w+=ctx.measureText(s.s).width; }); return w;
+  var w=0; teile(t).forEach(function(s){ ctx.font=schrift(s.sub||s.sup?px*0.66:px,s.sub); w+=ctx.measureText(s.s).width; }); return w;
 }
 function textZeile(t,x,y,px){
   var w=textBreite(t,px), xx=x-w/2;
   teile(t).forEach(function(s){
-    var sz=s.sub?px*0.66:px; ctx.font=schrift(sz,s.sub);
-    ctx.fillText(s.s,xx,y+(s.sub?px*0.22:0)); xx+=ctx.measureText(s.s).width;
+    var sz=s.sub||s.sup?px*0.66:px; ctx.font=schrift(sz,s.sub);
+    ctx.fillText(s.s,xx,y+(s.sub?px*0.22:s.sup?-px*0.34:0)); xx+=ctx.measureText(s.s).width;
   });
 }
 function zeilenVarianten(t){
@@ -2336,6 +2469,8 @@ function zeigeKarte(a){
     $('anweisung').innerHTML='💣 Schieß alle <span class="'+K.cls+'">'+K.mehr+'</span> ab';
     $('prompt').innerHTML='<span class="zu">Nur die – jede falsche Bombe kostet ein Herz.</span>';
     sortInfo(a);
+  } else if(q.zusatz){
+    $('anweisung').innerHTML=q.anw; $('prompt').innerHTML=q.prompt;
   } else if(q.typ==='ziffern'){
     $('anweisung').innerHTML='Wie viele <span class="b-zahl">sinnvolle Ziffern</span>?';
     $('prompt').innerHTML='<span class="gl">'+q.angabe+'</span>';
@@ -2385,6 +2520,7 @@ function zaehleRichtig(q){
   var t=q.typ;
   if(t==='ang2g'||t==='g2ang') st.zaehl.angabe++;
   if(SYMBOL_TYPEN.indexOf(t)>=0) st.zaehl.symbol++;
+  if(VORSATZ_TYPEN.indexOf(t)>=0){ st.zaehl.vors++; if(st.zaehl.vors>=8) gib('potenz'); }
   var g=q.gid&&GM[q.gid]; if(g && g.fam==='temp') st.zaehl.temp++;
   if(g) albumPlus(g);
   if(st.zaehl.temp>=5) gib('kelvin');
@@ -2448,6 +2584,7 @@ function falschGeantwortet(q,text){
   toast((rettung?'🛡 Schild hat dich gerettet! ':'')+(retten?'🔥 Serie gerettet! ':'')+text);
   fehlerMerk(q.merk);
   if(q.gid){ wiederholen.push({ gid:q.gid, typ:q.typ, n:3 }); st.fehlerG[q.gid]=1; }
+  else if(q.zusatz) wiederholen.push({ q:q, n:3 });
   ton(180,0.22,'sawtooth'); try{ if(!rettung && navigator.vibrate) navigator.vibrate(120); }catch(e){}
   if(st.leben<=0) st.vorbeiNach=1.4;
 }
@@ -2826,7 +2963,7 @@ function albumZeigen(){
     d.className='sk'+(fertig?' fertig':'');
     if(fertig){
       var bsp=g.keineEinheit?g.ang[0]:g.ang[0]+' '+html(g.es);
-      d.innerHTML='<div class="skn b-groesse">'+weich(esc(g.name))+'</div><div class="sks b-gsym">'+html(g.sym,true)+'</div>'+
+      d.innerHTML='<div class="skn b-groesse">'+weich(esc(g.name))+'</div><div class="sks b-gsym">'+(g.sym?html(g.sym,true):'&nbsp;')+'</div>'+
         '<div class="ske b-einheit">'+(g.keineEinheit?'keine Einheit':html(g.es))+'</div><div class="skz">'+(g.ein?esc(g.ein):'')+'</div><div class="skb">z. B. '+bsp+'</div>';
     } else {
       d.innerHTML='<div class="skfrage">?</div><div class="skn">'+(n>0?weich(esc(g.name)):'&nbsp;')+'</div><div class="skbar"><i style="width:'+Math.round(n/SPIEL.ALBUM_ZIEL*100)+'%"></i></div><div class="skz">'+n+'/'+SPIEL.ALBUM_ZIEL+'</div>';
@@ -2838,9 +2975,14 @@ function albumZeigen(){
 /* ---------- Drillings-Puzzle (bei jedem Stufenwechsel) ---------- */
 var PZ=null, pzAuto=null;
 function puzzleStarten(){
-  var drei=puzzleGroessen(); if(!drei) return false;
-  var vors=stufe()>=4, kach=[];
+  var s0=stufe(), pArt=!KL.zusatz?'symbol':(s0%2===1?'vors':(s0<4?'ein':'symbol'));
+  var drei=pArt==='vors'?puzzleVorsaetze():puzzleGroessen(pArt==='symbol'); if(!drei) return false;
+  var vors=s0>=4, kach=[];
+  $('pzText').innerHTML=pArt==='vors'?'Tippe je einen <span class="b-groesse">Vorsatz</span>, eine <span class="b-gsym">Zehnerpotenz</span> und eine <span class="b-zahl">Zahl</span>, die zusammengehören.':
+    'Tippe je eine <span class="b-groesse">Größe</span>, '+(pArt==='ein'?'eine <span class="b-gsym">Einheit</span>':'ein <span class="b-gsym">Größensymbol</span>')+' und eine <span class="b-zahl">Angabe</span>, die zusammengehören.';
   drei.forEach(function(g){
+    if(g.vors){ kach.push({ gid:g.id, kat:'groesse', h:g.vors.n+' ('+g.vors.z+')' }, { gid:g.id, kat:'symbol', h:html(hoch(g.vors.p)) }, { gid:g.id, kat:'angabe', h:g.vors.zahl }); return; }
+    if(pArt==='ein'){ kach.push({ gid:g.id, kat:'groesse', h:weich(esc(g.name)) }, { gid:g.id, kat:'symbol', h:'<span class="pzw">'+weich(esc(g.ein))+'</span>' }, { gid:g.id, kat:'angabe', h:angVon(g,false).h }); return; }
     kach.push({ gid:g.id, kat:'groesse', h:weich(esc(g.name)) }, { gid:g.id, kat:'symbol', h:html(g.sym,true) }, { gid:g.id, kat:'angabe', h:angVon(g,vors).h });
   });
   var z=SPIEL.PUZZLE_ZEIT+(bonus('puzzle')?8:0);
@@ -2896,7 +3038,7 @@ function puzzleEnde(geschafft){
   PZ.vorbei=true; PZ.wahl=[];
   var sterne=0;
   if(geschafft){ var f=PZ.rest/PZ.zeit; sterne=f>=0.5?3:(f>=0.25?2:1); }
-  else PZ.drei.forEach(function(g){ if(PZ.fertig.indexOf(g.id)<0){ fehlerMerk(merkG(g)); st.fehlerG[g.id]=1; } });
+  else PZ.drei.forEach(function(g){ if(PZ.fertig.indexOf(g.id)<0){ fehlerMerk(g.vors?merkV(g.vors):merkG(g)); st.fehlerG[g.id]=1; } });
   if(sterne){ punkteDazu(sterne*10); st.kristalle+=sterne; }
   if(sterne===3){ st.zaehl.puzzle++; daten.puzzle3=(daten.puzzle3||0)+1; speichern(); gib('puzzle'); if(daten.puzzle3>=10) gib('puzzle10'); }
   st.puzzles.push(sterne); missionPruefen();
@@ -2986,7 +3128,7 @@ function rundeEnde(){
     $('neuPlatz').innerHTML='<ul class="neu-liste">'+neuL.map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ul>';
     var mp=$('merkPlatz');
     mp.innerHTML=st.fehler.length?'<details class="mehr" open><summary>Das nimmst du mit ('+st.fehler.length+')</summary><ul class="merke">'+st.fehler.slice(0,10).map(function(f){ return '<li>'+f+'</li>'; }).join('')+'</ul></details>':'';
-    var bp=$('bestenPlatz'); bp.innerHTML=''; bp.appendChild(bestenBox(true));
+    var bp=$('bestenPlatz'); bp.innerHTML=''; if(KL.bestenliste!==false) bp.appendChild(bestenBox(true));
     zeige('ende'); groesse();
   },300);
 }
@@ -3119,6 +3261,15 @@ function schleife(t){
 
 /* ---------- Start ---------- */
 $('klassenName').textContent=KL.titel;
+if(KL.bestenliste===false) $('listeKnopf').classList.add('hidden');
+if(K==='p8'){   // 8b: fester Papierflieger, eigene Kurzregeln
+  $('stilwahl').classList.add('hidden'); document.querySelector('.stilwahl-titel').classList.add('hidden');
+  var li=document.querySelectorAll('#anleitung .regeln li');
+  li[0].innerHTML='Stufe für Stufe kommt Neues dazu: Einheiten, Vorsätze und Zehnerpotenzen (Milli bis Mega), Größensymbole, Umrechnen, Runden …';
+  li[2].innerHTML='💣 Ab Stufe 2: „Schieß alle Einheiten ab“ – aber nur die! · 🚨 Einheiten-Polizei: die falsch geschriebene Einheit abschießen';
+  li[4].innerHTML='🧩 Bei jedem Stufenwechsel: Drillings-Puzzle – für Sterne und 💎';
+  li[5].innerHTML='💎 Kristalle gibt es für richtige Antworten, Puzzles, Missionen und Abzeichen – damit kaufst du im Hangar neue Papierflieger und Boni.';
+}
 function stilSetzen(s){
   STIL=s; document.documentElement.setAttribute('data-stil',s); lsSet('runner.stil',s);
   var mt=document.querySelector('meta[name=theme-color]'); if(mt) mt.content={stadion:'#101418',autobahn:'#0E518D',heft:'#F4F6F2',original:'#070B1A'}[s];
@@ -3142,7 +3293,7 @@ requestAnimationFrame(schleife);
 
 /* nur zum Testen */
 window.__runner={ tick:function(n,dt){ dt=dt||0.016; for(var i=0;i<n;i++){ zeit+=dt; if(modus==='countdown'){ countdown-=dt; if(countdown<=0){ countdown=0; modus='lauf'; } } update(dt); } zeichne(dt); }, spurBeiPunkt:spurBeiPunkt, zifferFrage:zifferFrage, zifferWert:zifferWert, geo:function(){ return {W:W,H:H,yh:yh,yp:yp,FX:FX,FY:FY,cx:cx,kartenUnten:kartenUnten}; }, P:P,
-  neueFrage:neueFrage, baueFrage:baueFrage, refs:refs, sortFrage:sortFrage, puzzleGroessen:puzzleGroessen, ARTEN:ARTEN, TYPEN:TYPEN, POOL:POOL, GM:GM, plain:plain,
+  zusatzFrage:zusatzFrage, ZUSATZ:ZUSATZ, SCHAETZ:SCHAETZ, neueFrage:neueFrage, baueFrage:baueFrage, refs:refs, sortFrage:sortFrage, puzzleGroessen:puzzleGroessen, ARTEN:ARTEN, TYPEN:TYPEN, POOL:POOL, GM:GM, plain:plain,
   update:update, setzeSpur:setzeSpur, schiesseBombe:schiesseBombe, antwortTaste:antwortTaste, bombenPlatz:bombenPlatz, jokerNutzen:jokerNutzen,
   pausieren:pausieren, fortsetzen:fortsetzen, erzwinge:function(a){ naechsteArt=a; }, setzeRichtig:function(n){ st.richtig=n; st.stufeAlt=stufe(); },
   puzzleStarten:puzzleStarten, pzTipp:pzTipp, puzzle:function(){ return PZ; }, puzzleWeiter:puzzleWeiter,
