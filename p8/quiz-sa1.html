@@ -920,6 +920,7 @@ var RUNDE3 = [
   { typ: 'ende2' }
 ];
 
+var BESTENLISTE = false;   /* Quiz 8b ohne Bestenliste (Entscheidung 10.12.2026) */
 /* ---------- Runden: quiz-sa1.html = Runde 1, ?r=2 und ?r=3 = neue Aufgaben zu denselben Themen ----------
    Bestenliste nur in Runde 1. Jede Runde hat ihren eigenen Speicherstand. */
 var RUNDEN = { 1: RUNDE1, 2: RUNDE2, 3: RUNDE3 };
@@ -1483,7 +1484,7 @@ function zeigeEnde() {
   if (sp) falsch.forEach(function (i) { var b = el('button', '', 'Frage ' + KARTEN[i].nr); b.type = 'button'; b.onclick = function () { delete STAND[i]; geh(i); }; sp.appendChild(b); });
   var bo = el('button', 'los', '★ Bonus für Schnelle (' + BONUS.length + ' Fragen) ›'); bo.type = 'button'; bo.onclick = function () { geh(I_ENDE + 1); };
   bo.style.marginBottom = '6px'; $karte.querySelector('table.erg').after(bo);
-  if (RUNDE === 1) bo.before(bestenBox());
+  if (BESTENLISTE && RUNDE === 1) bo.before(bestenBox());
   var n2 = el('button', 'los zweit', 'Alles nochmal von vorn'); n2.type = 'button'; n2.onclick = neuStart;
   $karte.appendChild(n2);
 }
@@ -1502,7 +1503,7 @@ function zeigeEnde2() {
   $karte.insertAdjacentHTML('beforeend', html);
   var sp = document.getElementById('springe');
   if (sp) falsch.forEach(function (i) { var b = el('button', '', nrText(KARTEN[i])); b.type = 'button'; b.onclick = function () { delete STAND[i]; geh(i); }; sp.appendChild(b); });
-  if (RUNDE === 1) $karte.querySelector('p').after(bestenBox());
+  if (BESTENLISTE && RUNDE === 1) $karte.querySelector('p').after(bestenBox());
   var z = el('button', 'los zweit', '‹ Zur Auswertung des Hauptteils'); z.type = 'button'; z.onclick = function () { geh(I_ENDE); };
   $karte.appendChild(z);
 }
