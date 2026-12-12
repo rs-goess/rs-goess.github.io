@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#3B77A8">
+<title>Gemischte Aufgaben Rechnen in ℕ – Lernpfad</title>
+<link href="../assets/schriften/schriften.css" rel="stylesheet">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<script src="../assets/katex/katex.min.js"></script>
+<link rel="stylesheet" href="../assets/ab-pfad.css">
+<style>.bl-skizze svg{display:block;width:100%;height:100%}</style>
+</head>
+<body>
+<script>
+/* =====================================================================
+   Mathe 5a · 3 Rechnen in ℕ: Gemischte Aufgaben (Wiederholungsblatt, Datei „3 Übungsblatt - Fit für die Schulaufgabe“) – Lernpfad
+   Bilder: bilder/ueb-3-gemischt/s1.webp und s2.webp = Seite 1 und 2 des Blatts (21 cm breit)
+   Alle Werte nachgerechnet (Python). Schriftlich subtrahieren mit Entbündeln wie im Hefteintrag 3.2.
+   ===================================================================== */
+var S1 = 'bilder/ueb-3-gemischt/s1.webp', S2 = 'bilder/ueb-3-gemischt/s2.webp';
+function TEIL(src, y0, y1) { return { bild: src, top: 0, y0: y0, y1: y1, zeilen: [] }; }
+function UE(n) { return ' <span class="klein">Übertrag ' + n + '</span>'; }
+
+/* Schriftliche Rechnung im Kästchenraster.
+   zeilen: Text je Zeile, eine Ziffer pro Kästchen; Zeile mit ~ am Anfang = kleine Überträge ohne Kästchen.
+   opt.links = linksbündig (Division), sonst rechtsbündig. opt.striche = [[Zeile, von Spalte, bis Spalte]] Strich unter der Zeile. */
+var C = 31;
+function RASTER(zeilen, opt) {
+  opt = opt || {};
+  var n = 0, rows = zeilen.map(function (z) { var klein = z[0] === '~'; var t = klein ? z.slice(1) : z; n = Math.max(n, t.length); return { klein: klein, t: t }; });
+  var w = n * C + 2, h = rows.length * C + 2, s = '';
+  rows.forEach(function (r, ri) {
+    var y = 1 + ri * C, off = opt.links ? 0 : n - r.t.length;
+    for (var ci = 0; ci < r.t.length; ci++) {
+      var ch = r.t[ci], x = 1 + (ci + off) * C;
+      if (r.klein) { if (ch !== ' ') s += '<text x="' + (x + C / 2) + '" y="' + (y + C - 6) + '" text-anchor="middle" font-family="Caveat" font-size="17" fill="#1F3FBF">' + ch + '</text>'; continue; }
+      s += '<rect x="' + x + '" y="' + y + '" width="' + C + '" height="' + C + '" fill="none" stroke="#C3C9D0" stroke-width="1"/>';
+      if (ch !== ' ') s += '<text x="' + (x + C / 2) + '" y="' + (y + C / 2 + 8) + '" text-anchor="middle" font-family="Caveat" font-size="25" fill="#1F3FBF">' + ch + '</text>';
+    }
+  });
+  (opt.striche || []).forEach(function (q) {
+    var y = 1 + (q[0] + 1) * C, x0 = 1 + q[1] * C + 2, x1 = 1 + (q[2] + 1) * C - 2;
+    s += '<path d="M' + x0 + ' ' + y + 'H' + x1 + (q[3] ? 'M' + x0 + ' ' + (y + 3) + 'H' + x1 : '') + '" stroke="#1F3FBF" stroke-width="1.8"/>';
+  });
+  return { html: '<svg viewBox="0 0 ' + w + ' ' + (h + 4) + '" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>', w: w / 52, h: Math.ceil((h + 4) / 26) * 0.5 };
+}
+var R4A = RASTER(['  4875', '+12369', '+  708', '~  112 ', ' 17952'], { striche: [[3, 0, 5, 1]] });
+var R4B = RASTER([' 50030', '−17486', ' 32544'], { striche: [[1, 0, 5, 1]] });
+var R4C = RASTER(['307·46', '1228 ', ' 1842', '14122'], { striche: [[2, 1, 5, 1]] });
+var R4D = RASTER([' 8928:24=372', '−72', ' 172', '−168', '   48', '  −48', '    0'], { links: true, striche: [[1, 0, 2], [3, 0, 3], [5, 2, 4]] });
+
+/* Baumdiagramm mit zwei Stufen (Stufen als blaue Bänder beschriftet). Gibt { html, w, h } zurück. */
+function BAUM(name1, w1, name2, w2) {
+  var n = w1.length * w2.length, D = 38, top = 62, H = top + n * D + 6, x1 = 150, x2 = 278, x3 = 362, mid = top + n * D / 2;
+  var s = '<svg viewBox="0 0 470 ' + H + '" xmlns="http://www.w3.org/2000/svg" font-family="Caveat" fill="#1F3FBF" stroke="#1F3FBF">';
+  [[x1, name1, '1. Stufe'], [x2, name2, '2. Stufe']].forEach(function (b) {
+    s += '<rect x="' + (b[0] - 26) + '" y="' + (top - 8) + '" width="62" height="' + (n * D + 10) + '" rx="12" fill="#EAF0FF" stroke="#8FA3E0" stroke-width="1.5" stroke-dasharray="5 4"/>';
+    s += '<text x="' + (b[0] + 5) + '" y="20" font-size="18" text-anchor="middle" stroke="none" fill="#5A6FC0">' + b[2] + '</text>';
+    s += '<text x="' + (b[0] + 5) + '" y="44" font-size="24" text-anchor="middle" stroke="none" font-weight="700">' + b[1] + '</text>';
+  });
+  s += '<text x="8" y="' + (mid + 8) + '" font-size="26" stroke="none">Start</text>';
+  w1.forEach(function (a, i) {
+    var yi = top + (i + 0.5) * w2.length * D;
+    s += '<path d="M66 ' + mid + ' L' + (x1 - 14) + ' ' + yi + '" stroke-width="2" fill="none"/>';
+    s += '<text x="' + x1 + '" y="' + (yi + 8) + '" font-size="28" text-anchor="middle" stroke="none">' + a + '</text>';
+    w2.forEach(function (c, j) {
+      var yj = top + (i * w2.length + j + 0.5) * D;
+      s += '<path d="M' + (x1 + 16) + ' ' + yi + ' L' + (x2 - 16) + ' ' + yj + '" stroke-width="2" fill="none"/>';
+      s += '<text x="' + x2 + '" y="' + (yj + 8) + '" font-size="28" text-anchor="middle" stroke="none">' + c + '</text>';
+      s += '<text x="' + x3 + '" y="' + (yj + 8) + '" font-size="26" stroke="none">' + a + c + '</text>';
+    });
+  });
+  return { html: s + '</svg>', w: 9, h: Math.ceil(H / 26) * 0.5 };
+}
+var B7 = BAUM('Füllung', ['N', 'Z', 'A'], 'Sahne', ['S', 'O']);
+
+/* ---------- Erklärungen (Glühbirnen) ---------- */
+var E_HOCH = { schritte: [
+  { k: 'Was heißt hoch?', t: 'Die Grundzahl wird so oft <b>mit sich selbst</b> multipliziert, wie die Hochzahl sagt.', f: '$2^4 = 2 \\cdot 2 \\cdot 2 \\cdot 2 = 16$' },
+  { k: 'Typischer Fehler', t: 'Nicht Grundzahl mal Hochzahl! $2^4$ ist nicht $2 \\cdot 4 = 8$.' },
+  { k: 'Zehnerpotenzen', t: 'Bei $10^5$ hängst du an die $1$ fünf Nullen: $100\\,000$.' }] };
+var E_KLAPOPS = { schritte: [
+  { k: 'KlaPoPS', t: '<b>Kla</b>mmer vor <b>Po</b>tenz vor <b>P</b>unkt vor <b>S</b>trich. Sonst von links nach rechts.' },
+  { k: 'Erst die Klammer', t: 'In der Klammer gilt auch Punkt vor Strich:', f: '$12 - 2 \\cdot 4 = 12 - 8 = 4$' },
+  { k: 'Dann die Potenz', f: '$3^2 = 9$' },
+  { k: 'Dann Punkt, dann Strich', f: '$80 : 4 + 9 = 20 + 9 = 29$' }] };
+var E_KLAPOPS_D = { schritte: [
+  { k: 'Klammer', t: 'In der Klammer erst die Potenz, dann Punkt, dann Strich:', f: '$5^2 - 3 \\cdot 4 = 25 - 12 = 13$' },
+  { k: 'Potenz hinten', t: '$100 : 5^2$ heißt $100 : 25$ – erst die Potenz!', f: '$100 : 25 = 4$' },
+  { k: 'Punkt vor Strich', f: '$2 \\cdot 13 + 4 = 26 + 4 = 30$' }] };
+var E_PARTNER = { schritte: [
+  { k: 'Partner suchen', t: 'Suche Zahlen, die zusammen eine glatte Zahl ergeben.', f: '$37 + 63 = 100$' },
+  { k: 'Darf ich tauschen?', t: 'Ja! Beim Addieren und beim Multiplizieren darfst du die Zahlen vertauschen (Vertauschungsgesetz).' },
+  { k: 'Gute Mal-Partner', f: '$4 \\cdot 25 = 100 \\qquad 125 \\cdot 8 = 1000$' }] };
+var E_VERTEIL = { schritte: [
+  { k: 'Was fällt auf?', t: 'Zweimal wird mit $17$ multipliziert.', f: '$17 \\cdot 98 + 17 \\cdot 2$' },
+  { k: 'Ausklammern', t: 'Die $17$ kommt einmal vor die Klammer (Verteilungsgesetz).', f: '$17 \\cdot (98 + 2)$' },
+  { k: 'Jetzt ist es leicht', f: '$17 \\cdot 100 = 1700$' }] };
+var E_ADD = { schritte: [
+  { k: 'Untereinander', t: 'Einer unter Einer, Zehner unter Zehner – rechtsbündig. Eine Ziffer pro Kästchen.' },
+  { k: 'Von rechts', t: 'Einer: $5 + 9 + 8 = 22$. Die $2$ hinschreiben, $2$ als Übertrag zu den Zehnern.' },
+  { k: 'Übertrag', t: 'Den Übertrag schreibst du klein über den Strich.' }] };
+var E_ENTB = { schritte: [
+  { k: 'Einer', t: '$0 - 6$ geht nicht. Entbündeln: Ein Zehner wird zu $10$ Einern.', f: '$10 - 6 = 4$' },
+  { k: 'Zehner', t: 'Ein Zehner ist schon weg (die $-1$). $3 - 1 - 8$ geht nicht – wieder entbündeln:', f: '$13 - 1 - 8 = 4$' },
+  { k: 'So weiter', t: 'Bei jeder Stelle: Ziffer oben minus Entbündelung minus Ziffer unten.' }] };
+var E_MAL = { schritte: [
+  { k: 'Zwei Teilrechnungen', t: 'Erst mit der $4$ (Zehner), dann mit der $6$ (Einer) malnehmen.' },
+  { k: 'Mit 4', t: '$307 \\cdot 4 = 1228$. Weil die $4$ für $40$ steht, rückt das Ergebnis eine Stelle nach links.' },
+  { k: 'Mit 6', f: '$307 \\cdot 6 = 1842$' },
+  { k: 'Addieren', f: '$12\\,280 + 1842 = 14\\,122$' }] };
+var E_DIV = { schritte: [
+  { k: 'Erste Teilzahl', t: '$8 : 24$ geht nicht, also $89 : 24$.', f: '$3 \\cdot 24 = 72$' },
+  { k: 'Rest und runterholen', t: '$89 - 72 = 17$. Die nächste Ziffer $2$ herunterholen: $172$.' },
+  { k: 'Weiter', f: '$172 : 24 = 7 \\qquad 7 \\cdot 24 = 168$' },
+  { k: 'Zum Schluss', t: 'Rest $4$, die $8$ herunterholen: $48 : 24 = 2$. Rest $0$.' },
+  { k: 'Probe', f: '$372 \\cdot 24 = 8928$ ✓' }] };
+var E_TEXT = { schritte: [
+  { k: 'Was zuerst?', t: 'Was im Text <b>zuerst</b> gerechnet wird, kommt in die Klammer.' },
+  { k: 'Reihenfolge beim Minus', t: '„Subtrahiere 17 von 125“ heißt: von $125$ wird $17$ weggenommen.', f: '$125 - 17$' },
+  { k: 'Dann malnehmen', f: '$(125 - 17) \\cdot 4$' }] };
+var E_QUADRAT = { schritte: [
+  { k: 'Quadrat', t: '„Das Quadrat von 3“ heißt $3^2 = 3 \\cdot 3 = 9$.' },
+  { k: 'Summe zuerst', t: 'Die Summe von $8$ und $7$ kommt in die Klammer.', f: '$(8 + 7) \\cdot 3^2 = 15 \\cdot 9$' }] };
+var E_BUS = { schritte: [
+  { k: 'Bus pro Kind', t: 'Der Bus wird auf alle $26$ Kinder verteilt:', f: '$390 : 26 = 15$' },
+  { k: 'Probe', f: '$26 \\cdot 15 = 390$ ✓' },
+  { k: 'Riesenrad dazu', t: 'Gefragt ist Bus <b>und</b> Riesenrad – der Punsch nicht.', f: '$15 + 4 = 19$' }] };
+var E_BAUM = { schritte: [
+  { k: '1. Stufe: Füllung', t: 'Vom Start gehen drei Äste: N, Z, A.' },
+  { k: '2. Stufe: Sahne', t: 'An <b>jede</b> Füllung hängst du zwei Äste: S und O.' },
+  { k: 'Ablesen', t: 'Jeder Weg vom Start bis ganz rechts ist eine Möglichkeit.' },
+  { k: 'Kontrolle', f: '$3 \\cdot 2 = 6$' }] };
+var E_ZAEHL = { schritte: [
+  { k: 'Zählprinzip', t: 'Für jede Stufe zählst du die Möglichkeiten und <b>multiplizierst</b>.' },
+  { k: 'Hier', t: '$3$ Füllungen, $2$-mal Sahne/ohne, $3$ Getränke.', f: '$3 \\cdot 2 \\cdot 3 = 18$' },
+  { k: 'Vierte Füllung', f: '$4 \\cdot 2 \\cdot 3 = 24 < 30$' }] };
+
+window.PFAD = {
+  fach: 'Mathe 5a', titel: 'Gemischte Aufgaben Rechnen in ℕ', zurueck: 'material.html', thema: 'mathe', breite: 21,
+  ueberschrift: 'Gemischte Aufgaben – Lösung Schritt für Schritt',
+  karten: [
+
+  { chip: 'Start', start: true, titel: 'Rechnen in ℕ: Gemischte Aufgaben',
+    html:
+    '<p>Hier siehst du das Wiederholungsblatt. Mit <span class="mini" style="background:var(--petrol2);color:#fff">Nächster Schritt</span> erscheint die Lösung <b>Zeile für Zeile</b> in Blau.</p>' +
+    '<ol class="start"><li>Erst <b>selbst</b> rechnen – auf deinem Blatt.</li>' +
+    '<li>Gib dein Ergebnis oben ins Feld ein und drücke <b>Prüfen</b>.</li>' +
+    '<li>Hängst du fest? <span class="mini" style="background:var(--gelb)">Tipp</span> hilft beim nächsten Schritt.</li>' +
+    '<li><span class="mini" style="background:var(--orange);color:#fff">Glühbirne</span> = Erklärung zu einer schwierigen Stelle.</li>' +
+    '<li>Verbessere mit einer <b>anderen Farbe</b> auf deinem Blatt.</li></ol>' +
+    '<div class="box"><b>Reihenfolge:</b> Aufgabe 1 bis 7 der Reihe nach. Aufgabe 8 ist für Füchse.</div>' +
+    '<div class="box">📱 Am Handy: <b>quer halten</b> oder die <b>Lupe</b> nehmen.</div>' },
+
+  /* ===================== Aufgabe 1 ===================== */
+  { chip: 'A1', name: 'Aufgabe 1 – Potenzen',
+    check: { frage: 'd) Welches Ergebnis hast du bei $2^3 \\cdot 5^2$?', einh: '', ok: [200], exakt: 200, bsp: '200',
+      fehler: [{ w: 60, rel: 0.001, t: 'Grundzahl mal Hochzahl? $2^3 = 2 \\cdot 2 \\cdot 2 = 8$ und $5^2 = 5 \\cdot 5 = 25$.' },
+               { w: 1000, rel: 0.001, t: 'Fast: $2^3 = 8$ stimmt, aber $5^2 = 25$, nicht $125$.' }] },
+    teile: [
+      TEIL(S1, 2.15, 4.45),
+      { loesung: { spalten: [
+        { x: 1.4, zeilen: [
+          { tl: 'a)', z: '$2^4 = 2 \\cdot 2 \\cdot 2 \\cdot 2 = 16$', s: 'a)', p: 1, tipp: 'Die $2$ wird $4$-mal mit sich selbst multipliziert.', erkl: E_HOCH },
+          { tl: 'b)', z: '$10^5 = 100\\,000$', s: 'b)', p: 1, tipp: 'Eine $1$ mit $5$ Nullen.' }] },
+        { x: 10.9, zeilen: [
+          { tl: 'c)', z: '$3^2 + 4^2 = 9 + 16 = 25$', s: 'c)', p: 1, tipp: 'Erst beide Potenzen, dann addieren.' },
+          { tl: 'd)', z: '$2^3 \\cdot 5^2 = 8 \\cdot 25 = 200$', s: 'd)', p: 1, tipp: '$2^3 = 8$ und $5^2 = 25$' }] }] } }
+    ] },
+
+  /* ===================== Aufgabe 2 ===================== */
+  { chip: 'A2', name: 'Aufgabe 2 – KlaPoPS',
+    check: { frage: 'd) Welches Ergebnis hast du?', einh: '', ok: [30], exakt: 30, bsp: '30',
+      fehler: [{ w: 426, rel: 0.001, t: 'Potenz vor Punkt: Bei $100 : 5^2$ zuerst $5^2 = 25$, dann $100 : 25 = 4$.' },
+               { w: 180, rel: 0.001, t: 'Punkt vor Strich gilt auch in der Klammer: $25 - 3 \\cdot 4 = 25 - 12 = 13$.' },
+               { w: 46, rel: 0.001, t: 'Hast du $100 : 5 = 20$ gerechnet? Das Quadrat gehört dazu: $100 : 25 = 4$.' }] },
+    teile: [
+      TEIL(S1, 6.55, 9.55),
+      { loesung: { spalten: [
+        { x: 1.4, zeilen: [
+          { tl: 'a)', z: '$36 - 4 \\cdot 5 = 36 - 20$', s: 'a) Punkt vor Strich', tipp: 'Punkt vor Strich: zuerst $4 \\cdot 5$.' },
+          { dx: 1.4, z: '$= 16$', s: 'a) Ergebnis', p: 1, tipp: '$36 - 20 = 16$' },
+          { tl: 'c)', z: '$80 : (12 - 2 \\cdot 4) + 3^2$', s: 'c) Abschreiben', tipp: 'Schreib die Aufgabe ab.', erkl: E_KLAPOPS },
+          { dx: 0.3, z: '$= 80 : (12 - 8) + 9$', s: 'c) Klammer und Potenz', tipp: 'In der Klammer zuerst $2 \\cdot 4 = 8$. Und $3^2 = 9$.' },
+          { dx: 0.3, z: '$= 80 : 4 + 9$', s: 'c) Klammer fertig', tipp: '$12 - 8 = 4$' },
+          { dx: 0.3, z: '$= 20 + 9 = 29$', s: 'c) Ergebnis', p: 1, tipp: 'Punkt vor Strich: $80 : 4 = 20$.' }] },
+        { x: 10.9, zeilen: [
+          { tl: 'b)', z: '$(36 - 4) \\cdot 5 = 32 \\cdot 5$', s: 'b) Klammer zuerst', tipp: 'Jetzt steht eine Klammer da – die zuerst!' },
+          { dx: 1.6, z: '$= 160$', s: 'b) Ergebnis', p: 1, tipp: '$32 \\cdot 5 = 160$' },
+          { tl: 'd)', z: '$2 \\cdot (5^2 - 3 \\cdot 4) + 100 : 5^2$', s: 'd) Abschreiben', tipp: 'Schreib die Aufgabe ab.', erkl: E_KLAPOPS_D },
+          { dx: 0.3, z: '$= 2 \\cdot (25 - 12) + 100 : 25$', s: 'd) Potenzen', tipp: 'Alle Potenzen ausrechnen: $5^2 = 25$. In der Klammer auch $3 \\cdot 4 = 12$.' },
+          { dx: 0.3, z: '$= 2 \\cdot 13 + 4$', s: 'd) Klammer und Division', tipp: '$25 - 12 = 13$ und $100 : 25 = 4$' },
+          { dx: 0.3, z: '$= 26 + 4 = 30$', s: 'd) Ergebnis', p: 1, tipp: 'Punkt vor Strich: $2 \\cdot 13 = 26$.' }] }] } }
+    ] },
+
+  /* ===================== Aufgabe 3 ===================== */
+  { chip: 'A3', name: 'Aufgabe 3 – Vorteilhaft rechnen',
+    check: { frage: 'd) Welches Ergebnis hast du?', einh: '', ok: [1700], exakt: 1700, bsp: '1700' },
+    teile: [
+      TEIL(S1, 14.35, 16.75),
+      { loesung: { spalten: [
+        { x: 1.4, zeilen: [
+          { tl: 'a)', z: '$37 + 48 + 63 = 37 + 63 + 48$', s: 'a) Tauschen', tipp: 'Welche zwei Zahlen ergeben zusammen $100$?', erkl: E_PARTNER },
+          { dx: 2.6, z: '$= 100 + 48 = 148$', s: 'a) Ergebnis', p: 1, tipp: '$37 + 63 = 100$' },
+          { tl: 'c)', z: '$125 \\cdot 7 \\cdot 8 = 125 \\cdot 8 \\cdot 7$', s: 'c) Tauschen', tipp: '$125 \\cdot 8$ ist ein guter Partner.' },
+          { dx: 2.3, z: '$= 1000 \\cdot 7 = 7000$', s: 'c) Ergebnis', p: 1, tipp: '$125 \\cdot 8 = 1000$' }] },
+        { x: 10.9, zeilen: [
+          { tl: 'b)', z: '$4 \\cdot 17 \\cdot 25 = 4 \\cdot 25 \\cdot 17$', s: 'b) Tauschen', tipp: 'Welche zwei Zahlen ergeben zusammen malgenommen $100$?' },
+          { dx: 2.0, z: '$= 100 \\cdot 17 = 1700$', s: 'b) Ergebnis', p: 1, tipp: '$4 \\cdot 25 = 100$' },
+          { tl: 'd)', z: '$17 \\cdot 98 + 17 \\cdot 2 = 17 \\cdot (98 + 2)$', s: 'd) Ausklammern', tipp: 'Zweimal mal $17$ – die $17$ kann vor die Klammer.', erkl: E_VERTEIL },
+          { dx: 2.6, z: '$= 17 \\cdot 100 = 1700$', s: 'd) Ergebnis', p: 1, tipp: '$98 + 2 = 100$' }] }] } }
+    ] },
+
+  /* ===================== Aufgabe 4 a) b) ===================== */
+  { chip: 'A4 a–b', name: 'Aufgabe 4 a) und b)',
+    check: { frage: 'a) Welches Ergebnis hast du?', einh: '', ok: [17952], exakt: 17952, bsp: '17952',
+      fehler: [{ w: 17852, rel: 0.00001, t: 'Übertrag vergessen? Bei den Zehnern: $7 + 6 + 0$ und dazu der Übertrag $2$ = $15$.' },
+               { w: 17942, rel: 0.00001, t: 'Prüfe die Zehner: $7 + 6 + 0 + 2 = 15$, also eine $5$.' }] },
+    teile: [
+      TEIL(S1, 20.15, 22.45),
+      { loesung: { spalten: [
+        { x: 1.4, zeilen: [
+          { tl: 'a)', z: 'E: $5 + 9 + 8 = 22$' + UE(2), s: 'a) Einer', tipp: 'Zahlen rechtsbündig untereinander, dann Einer addieren.', erkl: E_ADD },
+          { z: 'Z: $7 + 6 + 0 + 2 = 15$' + UE(1), s: 'a) Zehner', tipp: 'Übertrag $2$ nicht vergessen.' },
+          { z: 'H: $8 + 3 + 7 + 1 = 19$' + UE(1), s: 'a) Hunderter', tipp: 'Übertrag $1$ nicht vergessen.' },
+          { z: 'T: $4 + 2 + 1 = 7$ ZT: $1$', s: 'a) Tausender', tipp: 'Die $708$ hat keine Tausender.' },
+          { typ: 'skizze', html: R4A.html, w: R4A.w, h: R4A.h, s: 'a) Rechnung', p: 1 }] },
+        { x: 10.9, zeilen: [
+          { tl: 'b)', z: 'E: $0 - 6$ geht nicht: $10 - 6 = 4$', s: 'b) Einer', tipp: 'Entbündeln: Hol dir einen Zehner.', erkl: E_ENTB },
+          { z: 'Z: $13 - 1 - 8 = 4$', s: 'b) Zehner', tipp: '$3 - 1 - 8$ geht nicht – wieder entbündeln.' },
+          { z: 'H: $10 - 1 - 4 = 5$', s: 'b) Hunderter', tipp: '$0 - 1 - 4$ geht nicht – entbündeln.' },
+          { z: 'T: $10 - 1 - 7 = 2$', s: 'b) Tausender', tipp: '$0 - 1 - 7$ geht nicht – entbündeln.' },
+          { z: 'ZT: $5 - 1 - 1 = 3$', s: 'b) Zehntausender', tipp: 'Jetzt geht es ohne Entbündeln.' },
+          { typ: 'skizze', html: R4B.html, w: R4B.w, h: R4B.h, s: 'b) Rechnung', p: 1 }] }] } }
+    ] },
+
+  /* ===================== Aufgabe 4 c) d) ===================== */
+  { chip: 'A4 c–d', name: 'Aufgabe 4 c) und d)',
+    check: { frage: 'd) Welches Ergebnis hast du bei $8928 : 24$?', einh: '', ok: [372], exakt: 372, bsp: '372',
+      fehler: [{ w: 37, rel: 0.001, t: 'Eine Stelle fehlt: Nach $172$ kommt noch die $8$ herunter – $48 : 24 = 2$.' }] },
+    teile: [
+      TEIL(S1, 20.15, 22.45),
+      { loesung: { spalten: [
+        { x: 1.4, zeilen: [
+          { tl: 'c)', z: '$307 \\cdot 4 = 1228$ <span class="klein">(eine Stelle nach links)</span>', s: 'c) Mal 4', tipp: 'Erst mit der $4$ multiplizieren.', erkl: E_MAL },
+          { z: '$307 \\cdot 6 = 1842$', s: 'c) Mal 6', tipp: 'Dann mit der $6$.' },
+          { z: '$12\\,280 + 1842 = 14\\,122$', s: 'c) Addieren', tipp: 'Beide Teilergebnisse addieren.' },
+          { typ: 'skizze', html: R4C.html, w: R4C.w, h: R4C.h, s: 'c) Rechnung', p: 1 }] },
+        { x: 10.9, zeilen: [
+          { tl: 'd)', z: '$89 : 24 = 3$, Rest $17$', s: 'd) 1. Schritt', tipp: '$8 : 24$ geht nicht – nimm $89$. $3 \\cdot 24 = 72$', erkl: E_DIV },
+          { z: '$172 : 24 = 7$, Rest $4$', s: 'd) 2. Schritt', tipp: '$2$ herunterholen: $172$. $7 \\cdot 24 = 168$' },
+          { z: '$48 : 24 = 2$, Rest $0$', s: 'd) 3. Schritt', tipp: '$8$ herunterholen: $48$.' },
+          { typ: 'skizze', html: R4D.html, w: R4D.w, h: R4D.h, s: 'd) Rechnung', p: 1 },
+          { z: 'Probe: $372 \\cdot 24 = 8928$ ✓', s: 'd) Probe', tipp: 'Ergebnis mal $24$ muss $8928$ ergeben.' }] }] } }
+    ] },
+
+  /* ===================== Aufgabe 5 ===================== */
+  { chip: 'A5', name: 'Aufgabe 5 – Vom Text zum Rechenausdruck',
+    check: { frage: 'c) Welches Ergebnis hast du?', einh: '', ok: [432], exakt: 432, bsp: '432',
+      fehler: [{ w: 57, rel: 0.001, t: 'Klammer vergessen? $125 - 17$ wird zuerst gerechnet: $(125 - 17) \\cdot 4$.' }] },
+    teile: [
+      TEIL(S2, 0.95, 4.75),
+      { loesung: { spalten: [
+        { x: 1.4, zeilen: [
+          { tl: 'a)', z: '$(48 + 52) \\cdot 3 = 100 \\cdot 3 = 300$', s: 'a)', p: 1, tipp: 'Die Summe kommt in die Klammer.' },
+          { tl: 'c)', z: '$(125 - 17) \\cdot 4 = 108 \\cdot 4 = 432$', s: 'c)', p: 1, tipp: 'Von $125$ wird $17$ weggenommen.', erkl: E_TEXT }] },
+        { x: 10.9, zeilen: [
+          { tl: 'b)', z: '$(96 - 24) : 6 = 72 : 6 = 12$', s: 'b)', p: 1, tipp: 'Die Differenz kommt in die Klammer.' },
+          { tl: 'd)', z: '$(8 + 7) \\cdot 3^2 = 15 \\cdot 9 = 135$', s: 'd)', p: 1, tipp: 'Das Quadrat von $3$ ist $3^2 = 9$.', erkl: E_QUADRAT }] }] } }
+    ] },
+
+  /* ===================== Aufgabe 6 ===================== */
+  { chip: 'A6', name: 'Aufgabe 6 – Sachaufgabe',
+    check: { frage: 'c) Wie viel zahlt ein Kind für Bus und Riesenrad?', einh: '€', ok: [19], exakt: 19, bsp: '19',
+      fehler: [{ w: 15, rel: 0.001, t: 'Das ist nur der Bus. Das Riesenrad ($4$ €) kommt noch dazu.' },
+               { w: 22, rel: 0.001, t: 'Der Punsch ist hier nicht gefragt – nur Bus und Riesenrad.' }] },
+    teile: [
+      TEIL(S2, 7.85, 12.2),
+      { loesung: { spalten: [{ x: 1.4, zeilen: [
+        { tl: 'a)', z: '$26 \\cdot 4$ € $=$ $104$ €', s: 'a)', p: 1, tipp: '$26$ Kinder, jedes zahlt $4$ €.' },
+        { tl: 'b)', z: '$18 \\cdot 3$ € $=$ $54$ €', s: 'b) Punsch', tipp: 'Nur $18$ Kinder kaufen Punsch.' },
+        { z: '$104$ € $+$ $54$ € $=$ $158$ €', s: 'b) Gesamt', p: 1, tipp: 'Riesenrad aus a) plus Punsch.' },
+        { tl: 'c)', z: '$390 : 26 + 4$', s: 'c) Rechenausdruck', p: 1, tipp: 'Bus durch alle Kinder, dann das Riesenrad dazu.', erkl: E_BUS },
+        { dx: 0.5, z: '$= 15 + 4 = 19$', s: 'c) Ausrechnen', tipp: '$390 : 26 = 15$. Probe: $26 \\cdot 15 = 390$' },
+        { z: '<span class="unter">Ein Kind zahlt 19 €.</span>', cls: 'satz', s: 'c) Antwortsatz', p: 1, tipp: 'Antwortsatz mit Einheit.' }] }] } }
+    ] },
+
+  /* ===================== Aufgabe 7 a) ===================== */
+  { chip: 'A7 a', name: 'Aufgabe 7 a) – Baumdiagramm',
+    check: { frage: 'a) Wie viele Möglichkeiten gibt es?', einh: '', ok: [6], exakt: 6, bsp: '6',
+      fehler: [{ w: 5, rel: 0.001, t: 'Du hast $3 + 2$ gerechnet. An <b>jede</b> Füllung hängen $2$ Äste: $3 \\cdot 2$.' }] },
+    teile: [
+      TEIL(S2, 15.75, 19.75),
+      { loesung: { spalten: [{ x: 1.4, zeilen: [
+        { tl: 'a)', typ: 'skizze', html: B7.html, w: B7.w, h: B7.h, s: 'a) Baumdiagramm', p: 1, tipp: 'Erst drei Äste für die Füllungen, dann an jede Füllung zwei Äste: mit oder ohne Sahne.', erkl: E_BAUM },
+        { z: 'NS, NO, ZS, ZO, AS, AO', s: 'a) Möglichkeiten', p: 1, tipp: 'Lies jeden Weg vom Start bis ganz rechts ab.' },
+        { z: 'Das sind $3 \\cdot 2 = 6$ Möglichkeiten.', cls: 'satz', s: 'a) Anzahl', tipp: 'Zählen oder rechnen.' }] }] } }
+    ] },
+
+  /* ===================== Aufgabe 7 b) c) ===================== */
+  { chip: 'A7 b–c', name: 'Aufgabe 7 b) und c)',
+    check: { frage: 'b) Wie viele Möglichkeiten gibt es mit Getränk?', einh: '', ok: [18], exakt: 18, bsp: '18',
+      fehler: [{ w: 8, rel: 0.001, t: 'Du hast addiert. Beim Zählen von Möglichkeiten wird <b>multipliziert</b>: $3 \\cdot 2 \\cdot 3$.' },
+               { w: 9, rel: 0.001, t: 'Hast du $6 + 3$ gerechnet? Zu <b>jeder</b> der $6$ Möglichkeiten gibt es $3$ Getränke: $6 \\cdot 3$.' }] },
+    teile: [
+      TEIL(S2, 15.75, 19.75),
+      { loesung: { spalten: [{ x: 1.4, zeilen: [
+        { tl: 'b)', z: '$3 \\cdot 2 \\cdot 3 = 18$', s: 'b) Rechnung', p: 1, tipp: 'Füllung mal Sahne mal Getränk.', erkl: E_ZAEHL },
+        { z: '<span class="unter">Es gibt 18 Möglichkeiten.</span>', cls: 'satz', s: 'b) Antwort', tipp: 'Antwortsatz.' },
+        { tl: 'c)', z: '$4 \\cdot 2 \\cdot 3 = 24$', s: 'c) Rechnung', p: 1, tipp: 'Jetzt $4$ Füllungen.' },
+        { z: 'Nein, das stimmt nicht. 24 sind weniger als 30.', cls: 'satz', s: 'c) Antwort', p: 1, tipp: 'Vergleiche mit $30$.' },
+        { z: '<span class="klein">(Ohne Getränk wären es sogar nur $4 \\cdot 2 = 8$.)</span>', s: 'c) Zusatz', tipp: 'Und ohne Getränk?' }] }] } }
+    ] },
+
+  /* ===================== Aufgabe 8 (Füchse) ===================== */
+  { chip: 'A8 🦊', name: 'Aufgabe 8 – für Füchse',
+    check: { frage: 'b) Welche Zahl ergibt deine Klammer?', einh: '', ok: [60], exakt: 60, bsp: '60',
+      fehler: [{ w: 10, rel: 0.001, t: 'Mit $(40 : 4)$ ändert sich nichts – das wird sowieso zuerst gerechnet. Probiere $(100 - 40)$.' }] },
+    teile: [
+      TEIL(S2, 24.75, 28.45),
+      { loesung: { spalten: [{ x: 1.4, zeilen: [
+        { tl: 'a)', z: '$(8 + 4) \\cdot 5 - 2 = 12 \\cdot 5 - 2 = 60 - 2 = 58$ ✓', s: 'a)', p: 1, tipp: 'Ohne Klammer: $8 + 20 - 2 = 26$. Was muss zuerst?' },
+        { tl: 'b)', z: '$(100 - 40) : 4 + 6 = 60 : 4 + 6 = 15 + 6 = 21$ ✓', s: 'b)', p: 1, tipp: 'Ohne Klammer: $100 - 10 + 6 = 96$. Was muss zuerst?' },
+        { tl: 'c)', z: '$6 \\cdot (7 - 2) \\cdot 3 = 6 \\cdot 5 \\cdot 3 = 90$ ✓', s: 'c)', p: 1, tipp: 'Ohne Klammer: $42 - 6 = 36$. Was muss zuerst?' }] }] } }
+    ] },
+
+  { chip: 'Ende', start: true, titel: 'Geschafft! 🎉',
+    html: '<p>Checkliste:</p><ul>' +
+      '<li>Potenzen: $2^4 = 2 \\cdot 2 \\cdot 2 \\cdot 2$, nicht $2 \\cdot 4$.</li>' +
+      '<li>Ich rechne nach <b>KlaPoPS</b>: Klammer, Potenz, Punkt, Strich – sonst von links nach rechts.</li>' +
+      '<li>Vorteilhaft rechnen: Partner suchen ($4 \\cdot 25$, $125 \\cdot 8$) oder ausklammern.</li>' +
+      '<li>Schriftlich rechnen: Ziffern genau untereinander, Überträge und Entbündeln nicht vergessen.</li>' +
+      '<li>Bei Text-Aufgaben kommt das, was zuerst gerechnet wird, in die Klammer.</li>' +
+      '<li>Möglichkeiten zähle ich mit Baumdiagramm oder Zählprinzip (multiplizieren).</li></ul>' +
+      '<p><a href="kopfrechnen.html" style="color:#3B77A8;font-weight:bold">Zur Kopfrechen-Challenge</a> · <a href="material.html" style="color:#3B77A8;font-weight:bold">Zum Material</a></p>' }
+  ] };
+</script>
+<script src="../assets/ab-pfad.js"></script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>

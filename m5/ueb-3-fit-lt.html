@@ -44,22 +44,30 @@ var RB = RASTER([' 8120*4', '−2*6587', '− 9368', ' 452*49'], 2);
 var RC = RASTER(['6*74·8', ' 5*392']);
 var RD = RASTER(['3*56·7', ' 2*492']);
 
-/* Baumdiagramm Aufgabe 6 c) */
-var BAUM = (function () {
-  var s = '<svg viewBox="0 0 470 300" xmlns="http://www.w3.org/2000/svg" font-family="Caveat" fill="#1F3FBF" stroke="#1F3FBF">';
-  s += '<text x="8" y="153" font-size="26" stroke="none">Start</text>';
-  [['V', 75], ['L', 225]].forEach(function (b) {
-    s += '<path d="M76 143 L140 ' + (b[1] - 6) + '" stroke-width="2" fill="none"/>';
-    s += '<text x="146" y="' + (b[1] + 2) + '" font-size="28" stroke="none">' + b[0] + '</text>';
-    ['K', 'S', 'T'].forEach(function (x, j) {
-      var y = b[1] - 52 + j * 52;
-      s += '<path d="M168 ' + (b[1] - 6) + ' L262 ' + (y - 7) + '" stroke-width="2" fill="none"/>';
-      s += '<text x="268" y="' + y + '" font-size="28" stroke="none">' + x + '</text>';
-      s += '<text x="350" y="' + y + '" font-size="26" stroke="none">' + b[0] + x + '</text>';
+/* Baumdiagramm mit zwei Stufen (Stufen als blaue Bänder beschriftet). Gibt { html, w, h } zurück. */
+function BAUM(name1, w1, name2, w2) {
+  var n = w1.length * w2.length, D = 38, top = 62, H = top + n * D + 6, x1 = 150, x2 = 278, x3 = 362, mid = top + n * D / 2;
+  var s = '<svg viewBox="0 0 470 ' + H + '" xmlns="http://www.w3.org/2000/svg" font-family="Caveat" fill="#1F3FBF" stroke="#1F3FBF">';
+  [[x1, name1, '1. Stufe'], [x2, name2, '2. Stufe']].forEach(function (b) {
+    s += '<rect x="' + (b[0] - 26) + '" y="' + (top - 8) + '" width="62" height="' + (n * D + 10) + '" rx="12" fill="#EAF0FF" stroke="#8FA3E0" stroke-width="1.5" stroke-dasharray="5 4"/>';
+    s += '<text x="' + (b[0] + 5) + '" y="20" font-size="18" text-anchor="middle" stroke="none" fill="#5A6FC0">' + b[2] + '</text>';
+    s += '<text x="' + (b[0] + 5) + '" y="44" font-size="24" text-anchor="middle" stroke="none" font-weight="700">' + b[1] + '</text>';
+  });
+  s += '<text x="8" y="' + (mid + 8) + '" font-size="26" stroke="none">Start</text>';
+  w1.forEach(function (a, i) {
+    var yi = top + (i + 0.5) * w2.length * D;
+    s += '<path d="M66 ' + mid + ' L' + (x1 - 14) + ' ' + yi + '" stroke-width="2" fill="none"/>';
+    s += '<text x="' + x1 + '" y="' + (yi + 8) + '" font-size="28" text-anchor="middle" stroke="none">' + a + '</text>';
+    w2.forEach(function (c, j) {
+      var yj = top + (i * w2.length + j + 0.5) * D;
+      s += '<path d="M' + (x1 + 16) + ' ' + yi + ' L' + (x2 - 16) + ' ' + yj + '" stroke-width="2" fill="none"/>';
+      s += '<text x="' + x2 + '" y="' + (yj + 8) + '" font-size="28" text-anchor="middle" stroke="none">' + c + '</text>';
+      s += '<text x="' + x3 + '" y="' + (yj + 8) + '" font-size="26" stroke="none">' + a + c + '</text>';
     });
   });
-  return s + '</svg>';
-})();
+  return { html: s + '</svg>', w: 9, h: Math.ceil(H / 26) * 0.5 };
+}
+var BAUM6 = BAUM('Brötchen', ['V', 'L'], 'Belag', ['K', 'S', 'T']);
 
 /* ---------- Erklärungen (Glühbirnen) ---------- */
 var E_PLUS = { schritte: [
@@ -121,8 +129,8 @@ var E_BEN = { schritte: [
   { k: 'Aber', t: 'Das neue Getränk passt zu <b>allen</b> $3 \\cdot 4 = 12$ Brötchen mit Belag.' },
   { k: 'Also', f: '$24 + 12 = 36 = 3 \\cdot 4 \\cdot 3$' }] };
 var E_BAUM = { schritte: [
-  { k: '1. Stufe', t: 'Vom Start gehen zwei Äste: V und L (die Brötchen).' },
-  { k: '2. Stufe', t: 'An <b>jedes</b> Brötchen hängst du drei Äste: K, S, T (die Beläge).' },
+  { k: '1. Stufe: Brötchen', t: 'Vom Start gehen zwei Äste: V und L.' },
+  { k: '2. Stufe: Belag', t: 'An <b>jedes</b> Brötchen hängst du drei Äste: K, S, T.' },
   { k: 'Ablesen', t: 'Jeder Weg vom Start bis ganz rechts ist eine Möglichkeit: VK, VS, VT, LK, LS, LT.' },
   { k: 'Kontrolle', f: '$2 \\cdot 3 = 6$' }] };
 var E_NULL = { schritte: [
@@ -288,7 +296,7 @@ window.PFAD = {
     teile: [
       TEIL(S2, 8.45, 12.6),
       { loesung: { spalten: [{ x: 1.4, zeilen: [
-        { tl: 'c)', typ: 'skizze', html: BAUM, w: 9, h: 5.75, s: 'c) Baumdiagramm', p: 1, tipp: 'Erst zwei Äste für die Brötchen, dann an jedes Brötchen drei Äste für die Beläge.', erkl: E_BAUM },
+        { tl: 'c)', typ: 'skizze', html: BAUM6.html, w: BAUM6.w, h: BAUM6.h, s: 'c) Baumdiagramm', p: 1, tipp: 'Erst zwei Äste für die Brötchen, dann an jedes Brötchen drei Äste für die Beläge.', erkl: E_BAUM },
         { z: 'VK, VS, VT, LK, LS, LT', s: 'c) Möglichkeiten', p: 1, tipp: 'Lies jeden Weg vom Start bis ganz rechts ab.' },
         { z: 'Das sind $2 \\cdot 3 = 6$ Möglichkeiten.', cls: 'satz', s: 'c) Anzahl', tipp: 'Zähle – oder rechne mit dem Zählprinzip.' }] }] } }
     ] },
