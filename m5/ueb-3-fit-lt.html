@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#3B77A8">
+<title>Übungsblatt Fit für den LT – Lernpfad</title>
+<link href="../assets/schriften/schriften.css" rel="stylesheet">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<script src="../assets/katex/katex.min.js"></script>
+<link rel="stylesheet" href="../assets/ab-pfad.css">
+<style>.bl-skizze svg{display:block;width:100%;height:100%}</style>
+</head>
+<body>
+<script>
+/* =====================================================================
+   Mathe 5a · 3 Übungsblatt „Fit für den LT“ (Wiederholung zum 2. LT) – Lernpfad
+   Bilder: bilder/ueb-3-fit-lt/s1.webp und s2.webp = Seite 1 und 2 des Übungsblatts (21 cm breit)
+   Alle Werte nachgerechnet (Python). Lücken-Minusaufgabe über die Probe (Plus-Aufgabe).
+   ===================================================================== */
+var S1 = 'bilder/ueb-3-fit-lt/s1.webp', S2 = 'bilder/ueb-3-fit-lt/s2.webp';
+function TEIL(src, y0, y1) { return { bild: src, top: 0, y0: y0, y1: y1, zeilen: [] }; }
+function UE(n) { return ' <span class="klein">Übertrag ' + n + '</span>'; }
+
+/* Fertige Rechnung im Kästchenraster. Zeilen als Text, * vor einer Ziffer = gefundene Lücke (gelb). */
+var C = 31;
+function RASTER(zeilen, strichNach) {
+  var n = 0, rows = zeilen.map(function (z) { var a = [], m = false; for (var i = 0; i < z.length; i++) { if (z[i] === '*') { m = true; continue; } a.push({ c: z[i], m: m }); m = false; } n = Math.max(n, a.length); return a; });
+  var h = rows.length * C + (strichNach != null ? 8 : 0) + 2, w = n * C + 2, s = '';
+  rows.forEach(function (r, ri) {
+    var y = 1 + ri * C + (strichNach != null && ri > strichNach ? 8 : 0), off = n - r.length;
+    r.forEach(function (o, ci) {
+      var x = 1 + (ci + off) * C;
+      if (o.c === ' ') return;
+      s += '<rect x="' + x + '" y="' + y + '" width="' + C + '" height="' + C + '" fill="' + (o.m ? '#FFE680' : 'none') + '" stroke="#9AA3AD" stroke-width="1"/>';
+      s += '<text x="' + (x + C / 2) + '" y="' + (y + C / 2 + 8) + '" text-anchor="middle" font-family="Caveat" font-size="25" fill="#1F3FBF"' + (o.m ? ' font-weight="700"' : '') + '>' + o.c + '</text>';
+    });
+  });
+  if (strichNach != null) { var ys = 1 + (strichNach + 1) * C + 3; s += '<path d="M1 ' + ys + 'H' + (w - 1) + 'M1 ' + (ys + 3) + 'H' + (w - 1) + '" stroke="#1F3FBF" stroke-width="1.6"/>'; }
+  return { html: '<svg viewBox="0 0 ' + w + ' ' + h + '" xmlns="http://www.w3.org/2000/svg">' + s + '</svg>', w: w / 52, h: Math.ceil(h / 26) * 0.5 };
+}
+var RA = RASTER([' 2438*6', '+1*7529', '+ 8647', ' 505*62'], 2);
+var RB = RASTER([' 8120*4', '−2*6587', '− 9368', ' 452*49'], 2);
+var RC = RASTER(['6*74·8', ' 5*392']);
+var RD = RASTER(['3*56·7', ' 2*492']);
+
+/* Baumdiagramm Aufgabe 6 c) */
+var BAUM = (function () {
+  var s = '<svg viewBox="0 0 470 300" xmlns="http://www.w3.org/2000/svg" font-family="Caveat" fill="#1F3FBF" stroke="#1F3FBF">';
+  s += '<text x="8" y="153" font-size="26" stroke="none">Start</text>';
+  [['V', 75], ['L', 225]].forEach(function (b) {
+    s += '<path d="M76 143 L140 ' + (b[1] - 6) + '" stroke-width="2" fill="none"/>';
+    s += '<text x="146" y="' + (b[1] + 2) + '" font-size="28" stroke="none">' + b[0] + '</text>';
+    ['K', 'S', 'T'].forEach(function (x, j) {
+      var y = b[1] - 52 + j * 52;
+      s += '<path d="M168 ' + (b[1] - 6) + ' L262 ' + (y - 7) + '" stroke-width="2" fill="none"/>';
+      s += '<text x="268" y="' + y + '" font-size="28" stroke="none">' + x + '</text>';
+      s += '<text x="350" y="' + y + '" font-size="26" stroke="none">' + b[0] + x + '</text>';
+    });
+  });
+  return s + '</svg>';
+})();
+
+/* ---------- Erklärungen (Glühbirnen) ---------- */
+var E_PLUS = { schritte: [
+  { k: 'Spalte für Spalte', t: 'Wie beim schriftlichen Addieren: von rechts nach links – Einer, Zehner, Hunderter, …' },
+  { k: 'Eine Lücke pro Spalte', t: 'Rechne alle Ziffern der Spalte zusammen, die du kennst.', f: '$? + 9 + 7 = ? + 16$' },
+  { k: 'Was passt?', t: 'Unten steht eine $2$. Die Summe muss also auf $2$ enden: $16 + 6 = 22$.', f: '$? = 6$' },
+  { k: 'Übertrag', t: 'Von $22$ schreibst du die $2$ hin, die $2$ Zehner wandern als Übertrag in die nächste Spalte.' }] };
+var E_PROBE = { schritte: [
+  { k: 'Minus mit zwei Zahlen', t: 'Bei Lücken in einer Minus-Aufgabe hilft die <b>Probe</b>: Ergebnis plus die abgezogenen Zahlen ergibt die obere Zahl.' },
+  { k: 'Hier', f: '$452?9 + 9368 + 2?587 = 8120?$' },
+  { k: 'Jetzt ist es eine Plus-Aufgabe', t: 'Rechne Spalte für Spalte wie bei a).' },
+  { k: 'Einer', t: '$9 + 8 + 7 = 24$: oben muss die $4$ stehen. $2$ Zehner gehen als Übertrag weiter.' }] };
+var E_MAL8 = { schritte: [
+  { k: 'Einmaleins der 8', f: '$8,\\ 16,\\ 24,\\ 32,\\ 40,\\ 48,\\ 56,\\ 64,\\ 72$' },
+  { k: 'Endet auf 6', t: 'Zwei Zahlen enden auf $6$: $16 = 2 \\cdot 8$ und $56 = 7 \\cdot 8$.' },
+  { k: 'Beide ausprobieren', t: 'Mit $2$: $624 \\cdot 8 = 4992$ – das Ergebnis müsste mit $5$ beginnen. ✗' },
+  { k: 'Also', t: 'Mit $7$: $674 \\cdot 8 = 5392$ ✓' }] };
+var E_MAL7 = { schritte: [
+  { k: 'Einmaleins der 7', f: '$7,\\ 14,\\ 21,\\ 28,\\ 35,\\ 42,\\ 49,\\ 56,\\ 63$' },
+  { k: 'Endet auf 5', t: 'Nur $35 = 5 \\cdot 7$ endet auf $5$.' },
+  { k: 'Also', f: '$? = 5$' }] };
+var E_KLA = { schritte: [
+  { k: 'Erst ohne Klammer', t: 'Punkt vor Strich:', f: '$7 + 5 \\cdot 3 - 1 = 7 + 15 - 1 = 21$' },
+  { k: 'Zu klein!', t: 'Damit $35$ herauskommt, soll $7 + 5$ <b>zuerst</b> gerechnet werden. Das erreichst du mit einer Klammer.' },
+  { k: 'Nachrechnen', f: '$(7 + 5) \\cdot 3 - 1 = 12 \\cdot 3 - 1 = 35$ ✓' },
+  { k: 'Merke: KlaPoPS', t: '<b>Kla</b>mmer vor <b>Po</b>tenz vor <b>P</b>unkt vor <b>S</b>trich.' }] };
+var E_LINKS = { schritte: [
+  { k: 'In der Klammer', t: 'Nur Plus und Minus – also von links nach rechts.' },
+  { k: 'Richtig', f: '$20 - 10 + 5 = 10 + 5 = 15$' },
+  { k: 'Achtung', t: 'Nicht zuerst $10 + 5$ rechnen! $20 - 15 = 5$ wäre falsch.' }] };
+var E_POT = { schritte: [
+  { k: 'Klammer zuerst', f: '$(2 + 4)^2 = 6^2$' },
+  { k: 'Dann die Potenz', f: '$6^2 = 6 \\cdot 6 = 36$' },
+  { k: 'Ohne Klammer', t: 'Dann käme etwas anderes heraus:', f: '$2 + 4^2 : 2 = 2 + 16 : 2 = 2 + 8 = 10$' }] };
+var E_TEXT = { schritte: [
+  { k: 'Fachbegriffe', t: '<b>Summe</b> → plus, <b>Differenz</b> → minus.' },
+  { k: 'Summe von 48 und 24', f: '$48 + 24$' },
+  { k: 'Differenz von 15 und 9', f: '$15 - 9$' },
+  { k: 'Beide zuerst!', t: 'Erst werden Summe und Differenz ausgerechnet, dann wird dividiert. Darum kommen <b>beide</b> in Klammern.', f: '$(48 + 24) : (15 - 9)$' }] };
+var E_HOCH = { schritte: [
+  { k: 'Was heißt hoch 3?', t: 'Die Grundzahl $2$ wird <b>3-mal mit sich selbst</b> multipliziert.', f: '$2^3 = 2 \\cdot 2 \\cdot 2 = 8$' },
+  { k: 'Tims Fehler', t: 'Er hat $2 \\cdot 3 = 6$ gerechnet – Grundzahl mal Hochzahl. Das ist falsch.' },
+  { k: 'Danach KlaPoPS', t: 'Erst die Potenz, dann Punkt ($3 \\cdot 8$ und $10 : 2$), zum Schluss Strich von links nach rechts.' }] };
+var E_FALLE = { schritte: [
+  { k: 'Wer zahlt den Bus?', t: 'Nur die Kinder: $27 + 25 = 52$ Kinder.' },
+  { k: 'Die Falle', t: 'Die 3 Lehrkräfte fahren mit, zahlen aber nicht. Sie gehören <b>nicht</b> in die Rechnung.' },
+  { k: 'Bus pro Kind', f: '$468 : (27 + 25)$' },
+  { k: 'Eintritt dazu', t: 'Jedes Kind zahlt noch $6$ € Eintritt:', f: '$468 : (27 + 25) + 6$' }] };
+var E_DIV = { schritte: [
+  { k: 'Überschlag', t: '$52$ ist ungefähr $50$. $50 \\cdot 9 = 450$ – das ist nah an $468$.' },
+  { k: 'Probe', f: '$52 \\cdot 9 = 468$ ✓' },
+  { k: 'Also', f: '$468 : 52 = 9$' }] };
+var E_ZAEHL = { schritte: [
+  { k: 'Brötchen und Belag', t: 'Zu jedem der $3$ Brötchen gibt es $4$ Beläge:', f: '$3 \\cdot 4 = 12$' },
+  { k: 'Getränk dazu', t: 'Zu jeder dieser $12$ Möglichkeiten gibt es $2$ Getränke:', f: '$12 \\cdot 2 = 24$' },
+  { k: 'Zählprinzip', t: 'Die Anzahlen der einzelnen Stufen werden <b>multipliziert</b>.' }] };
+var E_BEN = { schritte: [
+  { k: 'Bens Idee', t: 'Er rechnet $24 + 1 = 25$ – ein Getränk mehr, ein Menü mehr.' },
+  { k: 'Aber', t: 'Das neue Getränk passt zu <b>allen</b> $3 \\cdot 4 = 12$ Brötchen mit Belag.' },
+  { k: 'Also', f: '$24 + 12 = 36 = 3 \\cdot 4 \\cdot 3$' }] };
+var E_BAUM = { schritte: [
+  { k: '1. Stufe', t: 'Vom Start gehen zwei Äste: V und L (die Brötchen).' },
+  { k: '2. Stufe', t: 'An <b>jedes</b> Brötchen hängst du drei Äste: K, S, T (die Beläge).' },
+  { k: 'Ablesen', t: 'Jeder Weg vom Start bis ganz rechts ist eine Möglichkeit: VK, VS, VT, LK, LS, LT.' },
+  { k: 'Kontrolle', f: '$2 \\cdot 3 = 6$' }] };
+var E_NULL = { schritte: [
+  { k: 'Die 0 zählt mit', t: 'Ziffern $0$, $1$, $2$, $3$, $4$ – das sind $5$ Ziffern, nicht $4$.' },
+  { k: 'Wiederholen erlaubt', t: 'Jedes Rad kann jede Ziffer zeigen, auch $2$-$2$-$2$.' },
+  { k: 'Zählprinzip', f: '$5 \\cdot 5 \\cdot 5 = 5^3 = 125$' }] };
+
+window.PFAD = {
+  fach: 'Mathe 5a', titel: 'Übungsblatt Fit für den LT', zurueck: 'material.html', thema: 'mathe', breite: 21,
+  ueberschrift: 'Fit für den LT – Lösung Schritt für Schritt',
+  karten: [
+
+  { chip: 'Start', start: true, titel: 'Fit für den 2. Leistungstest',
+    html:
+    '<p>Hier siehst du das Übungsblatt. Mit <span class="mini" style="background:var(--petrol2);color:#fff">Nächster Schritt</span> erscheint die Lösung <b>Zeile für Zeile</b> in Blau.</p>' +
+    '<ol class="start"><li>Erst <b>selbst</b> rechnen – auf deinem Blatt.</li>' +
+    '<li>Gib dein Ergebnis oben ins Feld ein und drücke <b>Prüfen</b>.</li>' +
+    '<li>Hängst du fest? <span class="mini" style="background:var(--gelb)">Tipp</span> hilft beim nächsten Schritt.</li>' +
+    '<li><span class="mini" style="background:var(--orange);color:#fff">Glühbirne</span> = Erklärung zu einer schwierigen Stelle.</li>' +
+    '<li>Verbessere mit einer <b>anderen Farbe</b> auf deinem Blatt.</li></ol>' +
+    '<div class="box"><b>Reihenfolge:</b> Aufgabe 1 bis 6 der Reihe nach. Aufgabe 7 ist für Füchse.</div>' +
+    '<div class="box">📱 Am Handy: <b>quer halten</b> oder die <b>Lupe</b> nehmen.</div>' },
+
+  /* ===================== Aufgabe 1 a) b) ===================== */
+  { chip: 'A1 a–b', name: 'Aufgabe 1 a) und b)',
+    check: { frage: 'a) Welche Ziffer fehlt im <b>Ergebnis</b>?', einh: '', ok: [6], exakt: 6, bsp: '6',
+      fehler: [{ w: 5, rel: 0.001, t: 'Übertrag vergessen? Bei den Zehnern: $8 + 2 + 4$ und dazu der Übertrag $2$ von den Einern.' },
+               { w: 7, rel: 0.001, t: 'Die $7$ gehört in die Lücke der zweiten Zahl (Tausender). Gefragt ist die Lücke im Ergebnis.' }] },
+    teile: [
+      TEIL(S1, 2.45, 7.2),
+      { loesung: { spalten: [
+        { x: 1.4, zeilen: [
+          { tl: 'a)', z: 'E: $? + 9 + 7 = 22$ ⇒ $? = 6$' + UE(2), s: 'a) Einer', p: 0.5, tipp: 'Unten steht eine $2$. Was musst du zu $9 + 7 = 16$ dazuzählen, damit die Summe auf $2$ endet?', erkl: E_PLUS },
+          { z: 'Z: $8 + 2 + 4 + 2 = 16$ ⇒ $? = 6$' + UE(1), s: 'a) Zehner', p: 0.5, tipp: 'Übertrag $2$ von den Einern nicht vergessen!' },
+          { z: 'H: $3 + 5 + 6 + 1 = 15$ ✓' + UE(1), s: 'a) Hunderter', tipp: 'Kontrolle: Unten steht eine $5$.' },
+          { z: 'T: $4 + ? + 8 + 1 = 20$ ⇒ $? = 7$' + UE(2), s: 'a) Tausender', p: 0.5, tipp: 'Unten steht eine $0$. $4 + 8 + 1 = 13$ – was fehlt bis $20$?' },
+          { z: 'ZT: $2 + 1 + 2 = 5$ ✓', s: 'a) Zehntausender', tipp: 'Kontrolle mit dem Übertrag $2$.' },
+          { typ: 'skizze', html: RA.html, w: RA.w, h: RA.h, s: 'a) Fertige Rechnung' }] },
+        { x: 10.9, zeilen: [
+          { tl: 'b)', z: 'Probe: $452?9 + 9368 + 2?587$', s: 'b) Idee', tipp: 'Bei Minus mit Lücken hilft die Probe: Ergebnis plus die abgezogenen Zahlen = obere Zahl.', erkl: E_PROBE },
+          { z: 'E: $9 + 8 + 7 = 24$ ⇒ oben $4$' + UE(2), s: 'b) Einer', p: 0.5, tipp: 'Einerziffern von unten nach oben addieren.' },
+          { z: 'Z: $? + 6 + 8 + 2 = 20$ ⇒ $? = 4$' + UE(2), s: 'b) Zehner', p: 0.5, tipp: 'Oben steht eine $0$. $6 + 8 + 2 = 16$ – was fehlt bis $20$?' },
+          { z: 'H: $2 + 3 + 5 + 2 = 12$ ✓' + UE(1), s: 'b) Hunderter', tipp: 'Kontrolle: Oben steht eine $2$.' },
+          { z: 'T: $5 + 9 + ? + 1 = 21$ ⇒ $? = 6$' + UE(2), s: 'b) Tausender', p: 0.5, tipp: 'Oben steht eine $1$. $5 + 9 + 1 = 15$ – was fehlt bis $21$?' },
+          { z: 'ZT: $4 + 2 + 2 = 8$ ✓', s: 'b) Zehntausender', tipp: 'Kontrolle: Oben steht eine $8$.' },
+          { typ: 'skizze', html: RB.html, w: RB.w, h: RB.h, s: 'b) Fertige Rechnung' }] }] } }
+    ] },
+
+  /* ===================== Aufgabe 1 c) d) ===================== */
+  { chip: 'A1 c–d', name: 'Aufgabe 1 c) und d)',
+    check: { frage: 'c) Welche Ziffer fehlt im ersten Faktor $6?4$?', einh: '', ok: [7], exakt: 7, bsp: '7',
+      fehler: [{ w: 2, rel: 0.001, t: 'Fast! Mit $2$ passt die Zehnerstelle. Rechne aber weiter: $624 \\cdot 8 = 4992$ – das Ergebnis muss mit $5$ beginnen.' },
+               { w: 3, rel: 0.001, t: 'Die $3$ gehört ins Ergebnis. Gefragt ist die Lücke im ersten Faktor.' }] },
+    teile: [
+      TEIL(S1, 2.45, 7.2),
+      { loesung: { spalten: [
+        { x: 1.4, zeilen: [
+          { tl: 'c)', z: 'E: $4 \\cdot 8 = 32$ ✓' + UE(3), s: 'c) Einer', tipp: 'Fang hinten an: $4 \\cdot 8$.' },
+          { z: 'Z: $? \\cdot 8 + 3$ endet auf $9$', s: 'c) Zehner', tipp: 'Unten steht bei den Zehnern eine $9$. Der Übertrag $3$ kommt noch dazu.' },
+          { z: '$? \\cdot 8$ endet auf $6$: $2$ oder $7$', s: 'c) Möglichkeiten', tipp: 'Welche Achterzahlen enden auf $6$?', erkl: E_MAL8 },
+          { z: 'mit $7$: $7 \\cdot 8 + 3 = 59$' + UE(5), s: 'c) Zehner fertig', p: 0.5, tipp: 'Probiere $7$: $56 + 3 = 59$.' },
+          { z: 'H: $6 \\cdot 8 + 5 = 53$ ⇒ unten $? = 3$', s: 'c) Hunderter', p: 0.5, tipp: '$48 + 5 = 53$ – die $5$ steht ganz vorne, die $3$ in der Lücke.' },
+          { z: '<span class="klein">(mit $2$: $624 \\cdot 8 = 4992$ ✗)</span>', s: 'c) Gegenprobe', tipp: 'Warum geht $2$ nicht?' },
+          { typ: 'skizze', html: RC.html, w: RC.w, h: RC.h, s: 'c) Fertige Rechnung' }] },
+        { x: 10.9, zeilen: [
+          { tl: 'd)', z: 'E: $6 \\cdot 7 = 42$ ✓' + UE(4), s: 'd) Einer', tipp: 'Fang hinten an: $6 \\cdot 7$.' },
+          { z: 'Z: $? \\cdot 7 + 4$ endet auf $9$', s: 'd) Zehner', tipp: 'Unten steht bei den Zehnern eine $9$. Der Übertrag $4$ kommt noch dazu.' },
+          { z: '$? \\cdot 7$ endet auf $5$ ⇒ $? = 5$', s: 'd) Lücke oben', p: 0.5, tipp: 'Welche Siebenerzahl endet auf $5$?', erkl: E_MAL7 },
+          { z: '$5 \\cdot 7 + 4 = 39$' + UE(3), s: 'd) Zehner fertig', tipp: '$35 + 4 = 39$' },
+          { z: 'H: $3 \\cdot 7 + 3 = 24$ ⇒ unten $? = 4$', s: 'd) Hunderter', p: 0.5, tipp: '$21 + 3 = 24$' },
+          { typ: 'skizze', html: RD.html, w: RD.w, h: RD.h, s: 'd) Fertige Rechnung' }] }] } }
+    ] },
+
+  /* ===================== Aufgabe 2 ===================== */
+  { chip: 'A2', name: 'Aufgabe 2 – Klammern setzen',
+    check: { frage: 'c) Welche Zahl ergibt die Klammer, wenn du sie ausrechnest?', einh: '', ok: [15], exakt: 15, bsp: '15',
+      fehler: [{ w: 5, rel: 0.001, t: 'In der Klammer nur Plus und Minus – von links nach rechts: $20 - 10 = 10$, dann $10 + 5 = 15$.' },
+               { w: 35, rel: 0.001, t: '$35$ ist das Endergebnis. Gefragt ist nur der Wert der Klammer.' }] },
+    teile: [
+      TEIL(S1, 10.55, 13.2),
+      { loesung: { spalten: [
+        { x: 1.4, zeilen: [
+          { tl: 'a)', z: '$(7 + 5) \\cdot 3 - 1 = 12 \\cdot 3 - 1$', s: 'a) Klammer', p: 1, tipp: 'Ohne Klammer kommt $21$ heraus. Was muss zuerst gerechnet werden?', erkl: E_KLA },
+          { dx: 1.6, z: '$= 36 - 1 = 35$ ✓', s: 'a) Nachrechnen', tipp: '$12 \\cdot 3 = 36$' },
+          { tl: 'b)', z: '$60 : (4 + 2) \\cdot 5 = 60 : 6 \\cdot 5$', s: 'b) Klammer', p: 1, tipp: 'Ohne Klammer: $15 + 10 = 25$. Durch eine kleinere Zahl teilen gibt mehr …' },
+          { dx: 1.9, z: '$= 10 \\cdot 5 = 50$ ✓', s: 'b) Nachrechnen', tipp: '$60 : 6 = 10$, dann von links nach rechts.' }] },
+        { x: 10.9, zeilen: [
+          { tl: 'c)', z: '$50 - (20 - 10 + 5) = 50 - 15$', s: 'c) Klammer', p: 1, tipp: 'Ohne Klammer: $25$. Es muss mehr abgezogen werden.', erkl: E_LINKS },
+          { dx: 2.3, z: '$= 35$ ✓', s: 'c) Nachrechnen', tipp: '$50 - 15 = 35$' },
+          { tl: 'd)', z: '$(2 + 4)^2 : 2 = 6^2 : 2$', s: 'd) Klammer', p: 1, tipp: 'Ohne Klammer: $2 + 8 = 10$. Was soll hoch $2$ genommen werden?', erkl: E_POT },
+          { dx: 1.5, z: '$= 36 : 2 = 18$ ✓', s: 'd) Nachrechnen', tipp: '$6^2 = 6 \\cdot 6 = 36$' }] }] } }
+    ] },
+
+  /* ===================== Aufgabe 3 ===================== */
+  { chip: 'A3', name: 'Aufgabe 3 – Vom Text zum Rechenausdruck',
+    check: { frage: 'Welches Ergebnis hast du?', einh: '', ok: [12], exakt: 12, bsp: '12',
+      fehler: [{ w: 52, rel: 0.001, t: 'Klammer um die Summe vergessen? So wird $24 : 6$ zuerst gerechnet. Richtig: $(48 + 24) : (15 - 9)$.' },
+               { w: 72, rel: 0.001, t: '$72$ ist die Summe. Jetzt noch durch die Differenz $15 - 9 = 6$ teilen.' }] },
+    teile: [
+      TEIL(S1, 16.45, 18.6),
+      { loesung: { spalten: [{ x: 1.4, zeilen: [
+        { z: 'Summe von 48 und 24: $48 + 24$', cls: 'satz', s: 'Summe', tipp: 'Summe → Plus-Aufgabe.' },
+        { z: 'Differenz von 15 und 9: $15 - 9$', cls: 'satz', s: 'Differenz', tipp: 'Differenz → Minus-Aufgabe.' },
+        { z: '$(48 + 24) : (15 - 9)$', s: 'Rechenausdruck', p: 1, tipp: 'Beide werden zuerst ausgerechnet – also beide in Klammern.', erkl: E_TEXT },
+        { dx: 0.5, z: '$= 72 : 6$', s: 'Klammern ausrechnen', tipp: '$48 + 24 = 72$ und $15 - 9 = 6$' },
+        { dx: 0.5, z: '$=$ <span class="unter">$12$</span>', s: 'Ergebnis', p: 1, tipp: '$72 : 6 = 12$' }] }] } }
+    ] },
+
+  /* ===================== Aufgabe 4 ===================== */
+  { chip: 'A4', name: 'Aufgabe 4 – Fehler finden',
+    check: { frage: 'Welches Ergebnis kommt richtig heraus?', einh: '', ok: [29], exakt: 29, bsp: '29',
+      fehler: [{ w: 35, rel: 0.001, t: 'Das ist Tims Ergebnis. $2^3$ ist nicht $6$.' },
+               { w: 17, rel: 0.001, t: 'Punkt vor Strich: $10 : 2 = 5$ wird vor dem Plus gerechnet.' },
+               { w: 19, rel: 0.001, t: 'Minus und Plus von links nach rechts: $48 - 24 = 24$, dann $24 + 5 = 29$.' }] },
+    teile: [
+      TEIL(S1, 21.45, 23.6),
+      { loesung: { spalten: [{ x: 1.4, zeilen: [
+        { z: 'Tim hat $2^3 = 2 \\cdot 3 = 6$ gerechnet.', cls: 'satz', s: 'Fehler beschreiben', p: 1, tipp: 'Schau dir die Potenz genau an.', erkl: E_HOCH },
+        { z: 'Richtig ist $2^3 = 2 \\cdot 2 \\cdot 2 = 8$.', cls: 'satz', s: 'Richtig', p: 1, tipp: 'Die $2$ wird $3$-mal mit sich selbst multipliziert.' },
+        { z: '$48 - 3 \\cdot 2^3 + 10 : 2$', s: 'Neu rechnen', tipp: 'Schreib die Aufgabe noch einmal ab.' },
+        { dx: 0.5, z: '$= 48 - 3 \\cdot 8 + 10 : 2$', s: 'Potenz', tipp: 'Erst die Potenz: $2^3 = 8$.' },
+        { dx: 0.5, z: '$= 48 - 24 + 5$', s: 'Punkt vor Strich', tipp: '$3 \\cdot 8 = 24$ und $10 : 2 = 5$' },
+        { dx: 0.5, z: '$= 24 + 5$', s: 'Von links nach rechts', tipp: '$48 - 24 = 24$' },
+        { dx: 0.5, z: '$=$ <span class="unter">$29$</span>', s: 'Ergebnis', p: 1, tipp: '$24 + 5 = 29$' }] }] } }
+    ] },
+
+  /* ===================== Aufgabe 5 ===================== */
+  { chip: 'A5', name: 'Aufgabe 5 – Sachaufgabe',
+    check: { frage: 'Wie viel bezahlt jedes Kind insgesamt?', einh: '€', ok: [15], exakt: 15, bsp: '15',
+      fehler: [{ w: 14.51, rel: 0.003, t: 'Hast du durch $55$ geteilt? Die $3$ Lehrkräfte zahlen nicht mit – teile nur durch die $52$ Kinder.' },
+               { w: 9, rel: 0.001, t: 'Das ist nur der Bus. Der Eintritt von $6$ € kommt noch dazu.' },
+               { w: 474, rel: 0.001, t: 'Klammer vergessen? Erst die Kinder zusammenzählen: $468 : (27 + 25)$.' }] },
+    teile: [
+      TEIL(S2, 0.85, 3.5),
+      { loesung: { spalten: [{ x: 1.4, zeilen: [
+        { z: 'Nur die Kinder zahlen: $27 + 25 = 52$ Kinder', cls: 'satz', s: 'Wer zahlt?', tipp: 'Lies genau: Auf wen werden die Kosten verteilt?', erkl: E_FALLE },
+        { z: '$468 : (27 + 25) + 6$', s: 'Rechenausdruck', p: 1, tipp: 'Bus durch die Kinder, dann Eintritt dazu.' },
+        { dx: 0.5, z: '$= 468 : 52 + 6$', s: 'Klammer', tipp: '$27 + 25 = 52$' },
+        { dx: 0.5, z: '$= 9 + 6$', s: 'Punkt vor Strich', p: 1, tipp: '$468 : 52 = 9$. Probe: $52 \\cdot 9 = 468$', erkl: E_DIV },
+        { dx: 0.5, z: '$= 15$', s: 'Ergebnis', tipp: '$9 + 6 = 15$' },
+        { z: '<span class="unter">Jedes Kind bezahlt 15 €.</span>', cls: 'satz', s: 'Antwortsatz', p: 1, tipp: 'Schreib einen Antwortsatz mit Einheit.' }] }] } }
+    ] },
+
+  /* ===================== Aufgabe 6 a) b) ===================== */
+  { chip: 'A6 a–b', name: 'Aufgabe 6 a) und b)',
+    check: { frage: 'a) Wie viele Menüs gibt es?', einh: '', ok: [24], exakt: 24, bsp: '24',
+      fehler: [{ w: 9, rel: 0.001, t: 'Du hast addiert: $3 + 4 + 2 = 9$. Beim Zählen von Möglichkeiten wird <b>multipliziert</b>.' },
+               { w: 12, rel: 0.001, t: 'Das sind nur Brötchen mit Belag. Zu jedem gibt es noch $2$ Getränke: $12 \\cdot 2$.' }] },
+    teile: [
+      TEIL(S2, 8.45, 12.6),
+      { loesung: { spalten: [{ x: 1.4, zeilen: [
+        { tl: 'a)', z: '$3 \\cdot 4 \\cdot 2 = 24$', s: 'a) Rechnung', p: 1, tipp: 'Brötchen mal Beläge mal Getränke.', erkl: E_ZAEHL },
+        { z: '<span class="unter">Es gibt 24 Menüs.</span>', cls: 'satz', s: 'a) Antwort', tipp: 'Antwortsatz.' },
+        { tl: 'b)', z: '$3 \\cdot 4 \\cdot 3 = 36$', s: 'b) Rechnung', p: 1, tipp: 'Jetzt gibt es $3$ Getränke.' },
+        { z: 'Ben hat nicht recht. Es gibt 36 Menüs, nicht 25.', cls: 'satz', s: 'b) Antwort', p: 1, tipp: 'Vergleiche mit Bens Zahl.', erkl: E_BEN },
+        { z: 'Das neue Getränk passt zu allen $3 \\cdot 4 = 12$ Brötchen mit Belag.', cls: 'satz', s: 'b) Begründung', tipp: 'Wie viele neue Menüs kommen durch das dritte Getränk dazu?' }] }] } }
+    ] },
+
+  /* ===================== Aufgabe 6 c) ===================== */
+  { chip: 'A6 c', name: 'Aufgabe 6 c) – Baumdiagramm',
+    check: { frage: 'c) Wie viele Möglichkeiten gibt es?', einh: '', ok: [6], exakt: 6, bsp: '6',
+      fehler: [{ w: 5, rel: 0.001, t: 'Du hast $2 + 3$ gerechnet. An <b>jedes</b> Brötchen hängen $3$ Beläge: $2 \\cdot 3$.' }] },
+    teile: [
+      TEIL(S2, 8.45, 12.6),
+      { loesung: { spalten: [{ x: 1.4, zeilen: [
+        { tl: 'c)', typ: 'skizze', html: BAUM, w: 9, h: 5.75, s: 'c) Baumdiagramm', p: 1, tipp: 'Erst zwei Äste für die Brötchen, dann an jedes Brötchen drei Äste für die Beläge.', erkl: E_BAUM },
+        { z: 'VK, VS, VT, LK, LS, LT', s: 'c) Möglichkeiten', p: 1, tipp: 'Lies jeden Weg vom Start bis ganz rechts ab.' },
+        { z: 'Das sind $2 \\cdot 3 = 6$ Möglichkeiten.', cls: 'satz', s: 'c) Anzahl', tipp: 'Zähle – oder rechne mit dem Zählprinzip.' }] }] } }
+    ] },
+
+  /* ===================== Aufgabe 7 (Füchse) ===================== */
+  { chip: 'A7 🦊', name: 'Aufgabe 7 – für Füchse',
+    check: { frage: 'Wie viele Codes gibt es?', einh: '', ok: [125], exakt: 125, bsp: '125',
+      fehler: [{ w: 64, rel: 0.001, t: 'Die $0$ zählt mit! $0$ bis $4$ sind $5$ Ziffern.' },
+               { w: 60, rel: 0.001, t: 'Ziffern dürfen sich wiederholen (z. B. $2$-$2$-$2$). Jedes Rad hat immer $5$ Möglichkeiten.' },
+               { w: 15, rel: 0.001, t: 'Nicht addieren, sondern multiplizieren: $5 \\cdot 5 \\cdot 5$.' }] },
+    teile: [
+      TEIL(S2, 22.35, 24.1),
+      { loesung: { spalten: [{ x: 1.4, zeilen: [
+        { z: 'Jedes Rad: $0$, $1$, $2$, $3$, $4$ – also $5$ Ziffern', cls: 'satz', s: 'Ziffern zählen', tipp: 'Zähle genau – auch die $0$.', erkl: E_NULL },
+        { z: '$5 \\cdot 5 \\cdot 5 = 5^3 = 125$', s: 'Rechnung', p: 1, tipp: 'Drei Räder, jedes mit $5$ Möglichkeiten.' },
+        { z: '<span class="unter">Es gibt 125 Codes.</span>', cls: 'satz', s: 'Antwort', p: 1, tipp: 'Antwortsatz.' }] }] } }
+    ] },
+
+  { chip: 'Ende', start: true, titel: 'Geschafft! 🎉',
+    html: '<p>Checkliste für den Leistungstest:</p><ul>' +
+      '<li>Bei fehlenden Ziffern rechne ich Spalte für Spalte von rechts – mit Übertrag.</li>' +
+      '<li>Bei Minus mit Lücken hilft die Probe als Plus-Aufgabe.</li>' +
+      '<li>Ich rechne nach <b>KlaPoPS</b>: Klammer, Potenz, Punkt, Strich – sonst von links nach rechts.</li>' +
+      '<li>$2^3 = 2 \\cdot 2 \\cdot 2$, nicht $2 \\cdot 3$.</li>' +
+      '<li>Summe, Differenz, Produkt, Quotient kann ich in einen Rechenausdruck übersetzen.</li>' +
+      '<li>Bei Sachaufgaben lese ich genau, wer zählt – und schreibe einen Antwortsatz.</li>' +
+      '<li>Möglichkeiten zähle ich mit Baumdiagramm oder Zählprinzip (multiplizieren).</li></ul>' +
+      '<p><a href="kopfrechnen.html" style="color:#3B77A8;font-weight:bold">Zur Kopfrechen-Challenge</a> · <a href="material.html" style="color:#3B77A8;font-weight:bold">Zum Material</a></p>' }
+  ] };
+</script>
+<script src="../assets/ab-pfad.js"></script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>
