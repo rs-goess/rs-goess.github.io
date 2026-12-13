@@ -208,7 +208,6 @@ function subSchritte(a,b){
 function multSchritte(a,b){
   const bs=String(b).split('').map(Number),s=[];
   const ue=Math.round(a/Math.pow(10,String(a).length-1))*Math.pow(10,String(a).length-1),ub=Math.round(b/Math.pow(10,String(b).length-1))*Math.pow(10,String(b).length-1);
-  s.push(`Überschlag: $${n(ue)}${CD}${n(ub)}=${n(ue*ub)}$`);
   bs.forEach((z,i)=>{
     const p=a*z;
     s.push(`${i+1}. Zeile: $${n(a)}${CD}${z}=${n(p)}$`+(i===0?` – die letzte Ziffer steht unter der $${z}$.`:` – eine Stelle weiter rechts eingerückt (unter der $${z}$).`)+(z===0?' Bei der $0$ schreibst du eine Nullzeile oder nur eine $0$.':''));
@@ -217,7 +216,7 @@ function multSchritte(a,b){
     const teile=bs.map((z,i)=>a*z*Math.pow(10,bs.length-1-i));
     s.push(`Zeilen addieren: $${teile.map(n).join('+')}=${n(a*b)}$`);
   }
-  s.push(`Ergebnis: $${n(a)}${CD}${n(b)}=${n(a*b)}$. Passt zum Überschlag.`);
+  s.push(`Ergebnis: $${n(a)}${CD}${n(b)}=${n(a*b)}$`);
   return s;
 }
 function divSchritte(p,d){
@@ -275,15 +274,14 @@ function subHeft(a,b,o){
   return g;
 }
 function multHeft(a,b,o){
-  o=o||0;const la=String(a).length,bs=ziff(b).map(Number),lb=bs.length,g=G();
-  putZahl(g,0,la-1,a,o+1);put(g,0,la,'·',o+1);putZahl(g,0,la+lb,b,o+1);
+  o=(o||0)-1;const la=String(a).length,bs=ziff(b).map(Number),lb=bs.length,g=G();
+  putZahl(g,0,la-1,a,o+2);put(g,0,la,'·',o+2);putZahl(g,0,la+lb,b,o+2);
   strich(g,0,0,la+lb,o+2);
   bs.forEach((z,j)=>putZahl(g,1+j,la+1+j,a*z,o+2+j));
   let st=o+2+lb;
   if(lb>1){strich(g,lb,0,la+lb,st);putZahl(g,lb+1,la+lb,a*b,st);st++;strich(g,lb+1,0,la+lb,st,true);}
   else strich(g,1,0,la+lb,st,true);
-  const ue=x=>Math.round(x/Math.pow(10,String(x).length-1))*Math.pow(10,String(x).length-1);
-  return [Z(o+1,`Ü: $${n(ue(a))}${CD}${n(ue(b))}=${n(ue(a)*ue(b))}$`),g];
+  return [g];
 }
 function divHeft(p,d,o){
   o=o||0;const ds=ziff(p).map(Number),lp=ds.length,ld=String(d).length,q=p/d,lq=String(q).length,g=G();
@@ -552,7 +550,7 @@ const THEMEN=[
  {id:'fb',nr:'3.1 · 3.3',t:'Fachbegriffe',u:'Summe, Produkt, Quotient … Text in Rechenausdruck',gen:[fbText,fbText,fbRueck,fbRueck,fbName]},
  {id:'as',nr:'3.2',t:'Schriftlich addieren und subtrahieren',u:'Überträge, Entbündeln, Sachaufgaben',gen:[addAufg,subAufg,addText,addFehler]},
  {id:'lz',nr:'3.4',t:'Fehlende Ziffern',u:'Lückenaufgaben mit Plus, Minus und Mal',gen:[luecke,luecke,lueckeErgebnis]},
- {id:'mu',nr:'3.4',t:'Schriftlich multiplizieren',u:'Mit Überschlag, Teilprodukten und Einrücken',gen:[mult,mult,mult,multText,multFehler]},
+ {id:'mu',nr:'3.4',t:'Schriftlich multiplizieren',u:'Teilprodukte, Einrücken, Zeilen addieren',gen:[mult,mult,mult,multText,multFehler]},
  {id:'di',nr:'3.5',t:'Schriftlich dividieren',u:'Auch mit Null im Ergebnis und Sachaufgaben',gen:[div1,div1,div2,divText,divNull]},
  {id:'rg',nr:'3.6',t:'Rechengesetze',u:'Vorteilhaft rechnen, Gesetz nennen, Distributivgesetz',gen:[vorteilhaft,vorteilhaft,vorteilhaft,gesetz,ausmultMC]},
  {id:'po',nr:'3.7',t:'Potenzen',u:'Basis, Exponent, Zehnerpotenzen, Quadratzahlen',gen:[potWert,potWert,potBegriff,potSchreib]},
