@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FFF9F0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#12151C" media="(prefers-color-scheme: dark)">
-<title>Quiz zum 2. Leistungstest – Mathe 5a</title>
+<title>Lerntheke zum 2. Leistungstest – Mathe 5a</title>
 <link href="../assets/schriften/schriften.css" rel="stylesheet">
 <link rel="stylesheet" href="../assets/katex/katex.min.css">
 <script src="../assets/katex/katex.min.js"></script>
@@ -73,6 +73,36 @@
 .rangliste .pk{font-weight:800;color:var(--blau-text)}.rangliste .zt{color:var(--text2);font-size:14px;min-width:64px;text-align:right}
 .rangliste li.p1 .rg{color:#C9A227}.rangliste li.p2 .rg{color:#8E9AA4}.rangliste li.p3 .rg{color:#B07A47}
 .rangliste li.mein{background:var(--gruen-hell)}
+
+.hinweis{color:var(--text2);margin:4px 0 0;line-height:1.5}
+.themen{display:grid;gap:10px;margin-top:14px}
+.thema{font:inherit;text-align:left;display:flex;align-items:center;gap:12px;border:2px solid var(--linie);background:var(--bg);color:var(--text);border-radius:18px;padding:12px 14px;cursor:pointer;min-height:64px;-webkit-tap-highlight-color:transparent}
+.thema:active{transform:scale(.99)}
+.thema .tnr{flex:none;min-width:46px;height:36px;padding:0 6px;border-radius:12px;background:var(--blau-hell);color:var(--blau-text);display:grid;place-items:center;font-weight:800;font-size:13.5px}
+.thema .tt{flex:1;min-width:0}.thema .tt b{display:block;font-size:17px}.thema .tt small{display:block;color:var(--text2);font-size:14px;line-height:1.35;margin-top:2px}
+.thema .st{flex:none;color:#D9A400;font-size:16px;letter-spacing:1px}
+.thema.mix{border-color:var(--gold);background:var(--gold-hell)}.thema.mix .tnr{background:var(--gold);color:#3A2A00}
+.oben{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.zur{font:inherit;font-weight:800;font-size:14.5px;border:1.5px solid var(--linie);background:var(--bg);color:var(--text);border-radius:999px;padding:6px 12px;cursor:pointer}
+.oben .ttl{font-weight:800;color:var(--blau-text);font-size:15px}
+.eingabe{display:flex;gap:8px;margin:4px 0 6px}
+.eingabe input{flex:1;min-width:0;font:inherit;font-size:22px;font-weight:700;padding:10px 14px;border:2px solid var(--linie);border-radius:16px;background:var(--bg);color:var(--text);min-height:54px}
+.eingabe input:focus{outline:none;border-color:#3480DC}
+.eingabe input.richtig{border-color:var(--gruen);background:var(--gruen-hell)}
+.eingabe input.falsch{border-color:var(--rot);background:var(--rot-hell)}
+.eingabe input.wackel{animation:wk .35s}
+@keyframes wk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pruef{font:inherit;font-weight:800;font-size:17px;border:0;border-radius:16px;padding:0 18px;color:#fff;background:linear-gradient(135deg,#139AA5,#2552B6);cursor:pointer;min-height:54px}
+.pruef:disabled{opacity:.5}
+.kleintipp{font-size:14px;color:var(--text2);margin:0 0 6px}
+.wegknopf{font:inherit;font-weight:700;font-size:15.5px;border:2px dashed #E8C14A;background:var(--gold-hell);color:var(--gold-text);border-radius:14px;padding:9px 12px;width:100%;cursor:pointer;margin-top:6px}
+.wegknopf:disabled{opacity:.6;cursor:default}
+.schritte{margin:10px 0 0;padding:0 0 0 4px;list-style:none;counter-reset:s}
+.schritte li{counter-increment:s;position:relative;padding:8px 10px 8px 40px;margin:6px 0;background:var(--mark-hell);border-radius:12px;font-size:16px;line-height:1.5;animation:ein .25s}
+.schritte li::before{content:counter(s);position:absolute;left:9px;top:8px;width:22px;height:22px;border-radius:7px;background:var(--mark);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center}
+@keyframes ein{from{opacity:0;transform:translateY(-4px)}}
+.ende .sterne{font-size:30px;color:#D9A400;letter-spacing:3px}
+.knopf.zweit{background:transparent;color:var(--blau-text);border:2px solid var(--linie)}
 </style>
 </head>
 <body>
@@ -80,527 +110,451 @@
 <a class="zurueck" href="material.html"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4l-6 6 6 6"/></svg>Material</a>
 <header class="kopf">
   <div class="ober">Mathe 5a · Kapitel 3 Rechnen in ℕ</div>
-  <h1>Quiz zum 2. Leistungstest</h1>
-  <p>Einmal quer durch Kapitel 3: Fachbegriffe, fehlende Ziffern, Rechengesetze, schriftlich rechnen, Potenzen, KlaPoPS und Kombinatorik.</p>
+  <h1>Lerntheke zum 2. Leistungstest</h1>
+  <p>Such dir ein Thema aus und übe so lange, wie du willst – jede Runde bekommt neue Zahlen. Block und Stift bereitlegen!</p>
 </header>
 <div class="karte" id="quiz"></div>
 </div>
-
 <script>
 (function(){
 'use strict';
 /* =====================================================================
-   FRAGEN: 15 pro Runde, aus festen Fragen (Fachbegriffe) und Fragen mit
-   Zufallszahlen – jede Runde sieht anders aus. Richtige Antwort = a[0]
-   (wird beim Anzeigen gemischt). e = Erklärung nach der Antwort.
+   Lerntheke zum 2. Leistungstest (Mathe 5a, Kapitel 3 Rechnen in ℕ)
+   Themen wählen → Runde mit 8 Aufgaben (Auswahl- und Eingabeaufgaben).
+   Eingabeaufgaben: auf Papier rechnen, Ergebnis eintragen, Lösungsweg
+   Schritt für Schritt aufdecken. Alle Zahlen werden zufällig erzeugt.
+   Aufgabe = {typ:'mc', f, a:[richtig, falsch…], e}
+          oder {typ:'ein', f, r:Zahl, s:[Schritte], tipp?, einheit?}
    ===================================================================== */
 const zz=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const wahl=arr=>arr[Math.floor(Math.random()*arr.length)];
 const mischen=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a};
-const n=x=>{const s=String(x);return s.length>3?s.replace(/\B(?=(\d{3})+(?!\d))/g,'\\,'):s;};   // 1700 -> 1\,700 (Tausenderlücke wie im Lernjob und in der Präsi)
-function falsche(r,kand){const d=[];kand.forEach(v=>{if(v>0&&v!==r&&d.indexOf(v)<0)d.push(v);});let k=1;while(d.length<3){[r+10*k,r-10*k].forEach(v=>{if(v>0&&v!==r&&d.indexOf(v)<0&&d.length<3)d.push(v);});k++;}return d.slice(0,3);}
+const n=x=>{const s=String(x);return s.length>4?s.replace(/\B(?=(\d{3})+(?!\d))/g,'\\,'):s;};
 const m=x=>'$'+x+'$';
-const KG='Kommutativgesetz', AG='Assoziativgesetz', DG='Distributivgesetz', KEINS='Keins – die Gleichung stimmt nicht';
-
-// ---------- 1) Fachbegriffe (feste Fragen) ----------
-const BEGRIFFE=[
- {f:'Wie heißt das Kommutativgesetz auf Deutsch?',a:['Vertauschungsgesetz','Verbindungsgesetz','Verteilungsgesetz','Klammergesetz'],
-  e:'Kommutativ – „Komm, wir tauschen!“: Man darf Summanden bzw. Faktoren <b>vertauschen</b>.'},
- {f:'Wie heißt das Assoziativgesetz auf Deutsch?',a:['Verbindungsgesetz','Vertauschungsgesetz','Verteilungsgesetz','Klammergesetz'],
-  e:'Assoziativ: Die Zahlen <b>verbinden</b> sich in einer Klammer – man darf die Klammern verschieben.'},
- {f:'Wie heißt das Distributivgesetz auf Deutsch?',a:['Verteilungsgesetz','Vertauschungsgesetz','Verbindungsgesetz','Klammergesetz'],
-  e:'Englisch „to distribute“ heißt <b>verteilen</b>: Der Faktor wird auf alle Summanden in der Klammer verteilt.'},
- {f:'Für welche Rechenarten gilt das Kommutativgesetz?',a:['für Plus und Mal','für Plus und Minus','für Mal und Geteilt','für alle vier Rechenarten'],
-  e:'Vertauschen darf man nur bei Plus und Mal. Bei Minus und Geteilt nicht: $10-4=6$, aber $4-10$ geht nicht.'},
- {f:'Für welche Rechenarten gilt das Assoziativgesetz?',a:['für Plus und Mal','für Minus und Geteilt','nur für Plus','für alle vier Rechenarten'],
-  e:'Klammern verschieben darf man nur bei Plus und Mal. Zum Beispiel: $(20-8)-2=10$, aber $20-(8-2)=14$.'},
- {f:'Was sagt das Kommutativgesetz der Addition?',a:['In einer Summe darf man die Summanden vertauschen.','In einer Differenz darf man die Zahlen vertauschen.','In einer Summe darf man Klammern beliebig setzen.','Man darf einen Faktor auf die Summanden verteilen.'],
-  e:'Zum Beispiel $37+48=48+37$. Das Ergebnis bleibt gleich.'},
- {f:'Was sagt das Assoziativgesetz der Multiplikation?',a:['In einem Produkt darf man Klammern beliebig setzen.','In einem Produkt darf man die Faktoren vertauschen.','In einem Quotienten darf man Klammern beliebig setzen.','Man darf den Faktor auf die Summanden verteilen.'],
-  e:'Zum Beispiel $(7\\cdot 4)\\cdot 25=7\\cdot(4\\cdot 25)=7\\cdot 100=700$.'},
- {f:'Was bedeutet „ausmultiplizieren“?',a:['Den Faktor vor der Klammer mit jedem Summanden in der Klammer malnehmen.','Nur den ersten Summanden in der Klammer malnehmen.','Einen gemeinsamen Faktor vor eine Klammer schreiben.','Die Klammer einfach weglassen.'],
-  e:'Zum Beispiel $5\\cdot(3+8)=5\\cdot 3+5\\cdot 8$. Die 5 wird auf beide Summanden verteilt.'},
- {f:'Was bedeutet „ausklammern“?',a:['Einen gemeinsamen Faktor vor eine Klammer schreiben.','Den Faktor vor der Klammer mit jedem Summanden malnehmen.','Alle Klammern weglassen.','Die Summanden in der Klammer vertauschen.'],
-  e:'Zum Beispiel $5\\cdot 3+5\\cdot 8=5\\cdot(3+8)$. Die 5 kommt in beiden Produkten vor – sie wird ausgeklammert.'},
- {f:'In $4\\cdot 13\\cdot 25$ heißen die Zahlen $4$, $13$ und $25$ …',a:['Faktoren','Summanden','Produkte','Quotienten'],
-  e:'Zahlen, die man malnimmt, heißen <b>Faktoren</b>. Die ganze Rechnung heißt <b>Produkt</b>.'},
- {f:'In $37+48+63$ heißen die Zahlen $37$, $48$ und $63$ …',a:['Summanden','Faktoren','Summen','Differenzen'],
-  e:'Zahlen, die man addiert, heißen <b>Summanden</b>. Die ganze Rechnung heißt <b>Summe</b>.'},
- {f:'Wie heißt eine Rechnung mit Mal, zum Beispiel $6\\cdot 4$?',a:['Produkt','Summe','Differenz','Quotient'],
-  e:'Plus → Summe, Minus → Differenz, Mal → <b>Produkt</b>, Geteilt → Quotient.'},
- {f:'Wie heißt eine Rechnung mit Geteilt, zum Beispiel $18:3$?',a:['Quotient','Produkt','Differenz','Summe'],
-  e:'Plus → Summe, Minus → Differenz, Mal → Produkt, Geteilt → <b>Quotient</b>.'},
- {f:'Welche Eselsbrücke passt zum Kommutativgesetz?',a:['„Komm, wir tauschen!“','„Die Zahlen verbinden sich in einer Klammer.“','„Der Faktor wird verteilt.“','„Punkt vor Strich!“'],
-  e:'Kommutativ – <b>Komm</b>, wir tauschen! Die Zahlen tauschen ihre Plätze.'},
- {f:'„Der Faktor wird auf alle Summanden verteilt.“ Welches Gesetz ist das?',a:[DG,KG,AG,'Punkt vor Strich'],
-  e:'Verteilen, englisch „to distribute“ → <b>Distributivgesetz</b>: $3\\cdot(5+8)=3\\cdot 5+3\\cdot 8$.'},
- {f:'Bei welcher Rechnung darfst du die beiden Zahlen <b>nicht</b> vertauschen?',a:['$20-5$','$20+5$','$20\\cdot 5$','$5+20$'],
-  e:'Bei Minus gilt das Kommutativgesetz nicht: $20-5=15$, aber $5-20$ geht nicht.'},
- {f:'Bei welcher Rechnung darfst du die beiden Zahlen <b>nicht</b> vertauschen?',a:['$24:6$','$24\\cdot 6$','$6+24$','$24+6$'],
-  e:'Bei Geteilt gilt das Kommutativgesetz nicht: $24:6=4$, aber $6:24$ geht nicht.'},
- {f:'Timo sagt: „Beim Teilen darf man die Zahlen immer tauschen.“ Stimmt das?',a:['Nein: $12:4=3$, aber $4:12$ geht nicht.','Ja, genau wie beim Malnehmen.','Ja, aber nur bei geraden Zahlen.','Nein, tauschen darf man nur beim Minus.'],
-  e:'Das Kommutativgesetz gilt nur für Plus und Mal – nicht für Minus und Geteilt.'},
- {f:'Wie rechnest du $60:6:2$ richtig?',a:['Von links nach rechts: $10:2=5$','Erst $6:2=3$, dann $60:3=20$','Egal – beides ergibt dasselbe.','Von rechts nach links: $2:6$ zuerst'],
-  e:'Bei Geteilt darf man keine Klammern verschieben. Man rechnet von links nach rechts: $60:6=10$, $10:2=5$.'},
- {f:'Welche Gleichung zeigt das Distributivgesetz?',a:['$3\\cdot(4+5)=3\\cdot 4+3\\cdot 5$','$3\\cdot(4+5)=3\\cdot 4+5$','$(3\\cdot 4)\\cdot 5=3\\cdot(4\\cdot 5)$','$3+4=4+3$'],
-  e:'Beim Distributivgesetz wird die 3 auf <b>beide</b> Summanden verteilt. Die anderen: Assoziativgesetz bzw. Kommutativgesetz – oder falsch.'},
- {f:'Welche Gleichung zeigt das Assoziativgesetz?',a:['$(8+7)+3=8+(7+3)$','$8+7=7+8$','$8\\cdot(7+3)=8\\cdot 7+8\\cdot 3$','$(20-8)-2=20-(8-2)$'],
-  e:'Beim Assoziativgesetz verschiebt man die Klammer, die Reihenfolge bleibt. Bei Minus gilt es nicht.'}
-];
-
-// ---------- 2) Welches Gesetz wurde benutzt? ----------
-const GESETZ_OPT=[KG,AG,DG,KEINS];
-function genGesetz(){
-  const typ=wahl(['kgp','kgm','agp','agm','dg1','dg2','falschMinus','falschGeteilt']);
-  let gl,ok,e;
-  if(typ==='kgp'){const a=zz(12,89),b=zz(12,89);gl=`${a}+${b}=${b}+${a}`;ok=KG;e='Die beiden Summanden haben die Plätze getauscht → <b>Kommutativgesetz</b> (Vertauschungsgesetz).';}
-  else if(typ==='kgm'){const a=wahl([4,2,5,8]),b=zz(13,49),c=wahl([25,5,50,125]);gl=`${a}\\cdot ${b}\\cdot ${c}=${a}\\cdot ${c}\\cdot ${b}`;ok=KG;e=`Die Faktoren $${b}$ und $${c}$ wurden vertauscht → <b>Kommutativgesetz</b>.`;}
-  else if(typ==='agp'){const a=zz(15,79),b=zz(11,49),c=100-b;gl=`(${a}+${b})+${c}=${a}+(${b}+${c})`;ok=AG;e=`Die Reihenfolge bleibt, nur die Klammer wandert → <b>Assoziativgesetz</b>. Praktisch: $${b}+${c}=100$.`;}
-  else if(typ==='agm'){const a=zz(3,19),p=wahl([[4,25],[2,50],[5,20],[8,125]]);gl=`(${a}\\cdot ${p[0]})\\cdot ${p[1]}=${a}\\cdot(${p[0]}\\cdot ${p[1]})`;ok=AG;e=`Die Klammer wurde verschoben → <b>Assoziativgesetz</b>. Praktisch: $${p[0]}\\cdot ${p[1]}=${p[0]*p[1]}$.`;}
-  else if(typ==='dg1'){const a=zz(3,9),b=wahl([10,20,30,40,100,200]),c=zz(2,9);gl=`${a}\\cdot(${b}+${c})=${a}\\cdot ${b}+${a}\\cdot ${c}`;ok=DG;e=`Die $${a}$ wurde auf beide Summanden verteilt (ausmultipliziert) → <b>Distributivgesetz</b>.`;}
-  else if(typ==='dg2'){const a=zz(3,15),b=zz(11,19),c=20-b;gl=`${a}\\cdot ${b}+${a}\\cdot ${c}=${a}\\cdot(${b}+${c})`;ok=DG;e=`Der gemeinsame Faktor $${a}$ wurde ausgeklammert → <b>Distributivgesetz</b>.`;}
-  else if(typ==='falschMinus'){const b=zz(12,39),a=b+zz(11,40);gl=`${a}-${b}=${b}-${a}`;ok=KEINS;e=`Bei Minus darf man nicht vertauschen: $${a}-${b}=${a-b}$, aber $${b}-${a}$ geht nicht.`;}
-  else {const c=wahl([2,3]),b=c*wahl([2,3,4]),a=b*c*wahl([2,3,4,5]);gl=`(${a}:${b}):${c}=${a}:(${b}:${c})`;ok=KEINS;e=`Bei Geteilt darf man keine Klammern verschieben: links $${a/b}:${c}=${a/b/c}$, rechts $${a}:${b/c}=${a/(b/c)}$.`;}
-  return {kat:'Welches Gesetz?',f:`Welches Rechengesetz wurde benutzt?<span class="gross">${m(gl)}</span>`,a:[ok].concat(GESETZ_OPT.filter(x=>x!==ok)),e,fest:true};
-}
-
-// ---------- 3) Welche Gleichung stimmt? ----------
-function genStimmt(){
-  const a=zz(20,60),b=zz(5,15),c=zz(2,4),d=zz(3,9),e1=wahl([10,20,30]);
-  const richtig=wahl([
-    [`${a}+${b}+${c}=${c}+${b}+${a}`,'Bei Plus darf man vertauschen (Kommutativgesetz).'],
-    [`(${d}\\cdot ${b})\\cdot ${c}=${d}\\cdot(${b}\\cdot ${c})`,'Bei Mal darf man Klammern verschieben (Assoziativgesetz).'],
-    [`${d}\\cdot(${e1}+${c})=${d}\\cdot ${e1}+${d}\\cdot ${c}`,'Das ist das Distributivgesetz: Die $'+d+'$ wird auf beide Summanden verteilt.']]);
-  const q=c*wahl([2,3]),p=q*wahl([2,4,5]);
-  const falsch=mischen([
-    `${a}-${b}-${c}=${a}-(${b}-${c})`,
-    `${d}\\cdot(${e1}+${c})=${d}\\cdot ${e1}+${c}`,
-    `${p}:${q}=${q}:${p}`,
-    `${a}-${b}=${b}-${a}`]).slice(0,3);
-  return {kat:'Gleichungen prüfen',f:'Welche Gleichung stimmt?',a:[m(richtig[0])].concat(falsch.map(m)),
-    e:'Richtig ist $'+richtig[0]+'$. '+richtig[1]+' Die anderen stimmen nicht: Bei Minus und Geteilt gelten Vertauschen und Klammer-Verschieben nicht, und beim Ausmultiplizieren muss der Faktor mit <b>jedem</b> Summanden malgenommen werden.'};
-}
-
-// ---------- 4) Geschickt rechnen (Ergebnis) ----------
-function genGeschickt(){
-  if(Math.random()<.5){ // Produkt mit Partnern
-    const p=wahl([[4,25],[2,50],[5,20],[8,125],[2,5],[25,8]]),x=zz(11,49),r=p[0]*p[1]*x;
-    const reihe=wahl([[p[0],x,p[1]],[x,p[0],p[1]],[p[0],p[1],x].reverse()]);
-    const fs=reihe.join('\\cdot ');
-    const d=falsche(r,[r*10,r/10|0,r+p[0]*p[1]]);
-    return {kat:'Geschickt rechnen',f:`Rechne geschickt im Kopf:<span class="gross">${m(fs)}</span>`,a:[m(n(r))].concat(d.slice(0,3).map(v=>m(n(v)))),
-      e:`Partner suchen: $${p[0]}\\cdot ${p[1]}=${p[0]*p[1]}$. Dann $${p[0]*p[1]}\\cdot ${x}=${n(r)}$.`};
-  }
-  const s=wahl([100,100,200]),a=zz(11,s===100?89:189),b=s-a,c=zz(12,89),d0=100-c,r=s+100;
-  const fs=wahl([`${a}+${c}+${b}+${d0}`,`${c}+${a}+${d0}+${b}`,`${a}+${c}+${d0}+${b}`]);
-  const d=falsche(r,[r-10,r+10,r-100]);
-  return {kat:'Geschickt rechnen',f:`Rechne geschickt im Kopf:<span class="gross">${m(fs)}</span>`,a:[m(n(r))].concat(d.slice(0,3).map(v=>m(n(v)))),
-    e:`Vertauschen und Partner bilden: $(${a}+${b})+(${c}+${d0})=${s}+100=${r}$.`};
-}
-function uniq(a){return a.filter((v,i)=>a.indexOf(v)===i);}
-
-// ---------- 5) Welche Partner fasst du zusammen? ----------
-function genPartner(){
-  if(Math.random()<.5){
-    const p=wahl([[4,25],[2,50],[5,20],[8,125]]);let x=zz(13,47);while(p.indexOf(x)>=0)x=zz(13,47);
-    const z=mischen([p[0],p[1],x]);
-    return {kat:'Geschickt rechnen',f:`Welche Faktoren nimmst du bei ${m(z.join('\\cdot '))} zuerst mal?`,
-      a:[m(`${p[0]}\\cdot ${p[1]}`),m(`${p[0]}\\cdot ${x}`),m(`${p[1]}\\cdot ${x}`),'Man muss von links nach rechts rechnen.'],
-      e:`$${p[0]}\\cdot ${p[1]}=${p[0]*p[1]}$ – mit ${p[0]*p[1]} rechnet es sich ganz leicht. Vertauschen und Klammern setzen ist beim Malnehmen erlaubt.`};
-  }
-  let a=zz(13,87);while(a===50)a=zz(13,87);const b=100-a;let c=zz(13,87);while(c===a||c===b||100-c===a)c=zz(13,87);
-  const z=mischen([a,b,c]);
-  return {kat:'Geschickt rechnen',f:`Welche Summanden fasst du bei ${m(z.join('+'))} zuerst zusammen?`,
-    a:[m(`${a}+${b}`),m(`${a}+${c}`),m(`${b}+${c}`),'Man muss von links nach rechts rechnen.'],
-    e:`$${a}+${b}=100$ – damit rechnet es sich leicht: $100+${c}=${100+c}$.`};
-}
-
-// ---------- 6) Ausmultiplizieren ----------
-function genAusmult(i){
-  const a=zz(3,9),b=wahl([10,20,30,40,50,60,100]);let c=zz(2,9);while(c===a)c=zz(2,9);
-  if(i%2===0){
-    return {kat:'Ausmultiplizieren',f:`Multipliziere aus:<span class="gross">${m(`${a}\\cdot(${b}+${c})`)}</span>`,
-      a:[m(`${a}\\cdot ${b}+${a}\\cdot ${c}`),m(`${a}\\cdot ${b}+${c}`),m(`${a}\\cdot ${b}\\cdot ${c}`),m(`${a}+${b}+${a}+${c}`)],
-      e:`Die $${a}$ wird mit <b>jedem</b> Summanden malgenommen: $${a}\\cdot ${b}+${a}\\cdot ${c}=${a*b}+${a*c}=${a*(b+c)}$.`};
-  }
-  return {kat:'Ausmultiplizieren',f:`Multipliziere aus:<span class="gross">${m(`${a}\\cdot(${b}-${c})`)}</span>`,
-    a:[m(`${a}\\cdot ${b}-${a}\\cdot ${c}`),m(`${a}\\cdot ${b}-${c}`),m(`${a}\\cdot ${b}+${a}\\cdot ${c}`),m(`${a}\\cdot ${c}-${a}\\cdot ${b}`)],
-    e:`Das klappt auch mit Minus in der Klammer: $${a}\\cdot ${b}-${a}\\cdot ${c}=${a*b}-${a*c}=${a*(b-c)}$.`};
-}
-
-// ---------- 7) Ausklammern ----------
-function genAusklammern(i){
-  const a=zz(3,12),b=zz(11,29);let c=zz(3,29);while(c===b||c===a)c=zz(3,29);
-  if(i%2===0){
-    return {kat:'Ausklammern',f:`Klammere den gemeinsamen Faktor aus:<span class="gross">${m(`${a}\\cdot ${b}+${a}\\cdot ${c}`)}</span>`,
-      a:[m(`${a}\\cdot(${b}+${c})`),m(`${a}\\cdot ${b}\\cdot ${c}`),m(`(${a}+${a})\\cdot(${b}+${c})`),m(`${a}\\cdot ${b}+${c}`)],
-      e:`Die $${a}$ steckt in beiden Produkten. Sie kommt einmal vor die Klammer: $${a}\\cdot(${b}+${c})=${a}\\cdot ${b+c}=${a*(b+c)}$.`};
-  }
-  return {kat:'Ausklammern',f:`Klammere den gemeinsamen Faktor aus:<span class="gross">${m(`${b}\\cdot ${a}+${c}\\cdot ${a}`)}</span>`,
-    a:[m(`(${b}+${c})\\cdot ${a}`),m(`(${b}+${a})\\cdot ${c}`),m(`${b}\\cdot ${c}\\cdot ${a}`),m(`${b}+${c}\\cdot ${a}`)],
-    e:`Der gemeinsame Faktor $${a}$ steht hier hinten. Ausgeklammert: $(${b}+${c})\\cdot ${a}=${b+c}\\cdot ${a}=${(b+c)*a}$.`};
-}
-
-// ---------- 8) Distributivgesetz zum Kopfrechnen ----------
-function genDGWert(i){
-  const typ=i%2===0?wahl(['plus','minus']):'klammern';
-  if(typ==='plus'){
-    const a=zz(3,9),h=wahl([100,200,300]),k=zz(2,9),r=a*(h+k);
-    const d=falsche(r,[a*h+k,a*h+a,r+10*a,r-a]);
-    return {kat:'Rechentrick',f:`Rechne im Kopf mit dem Distributivgesetz:<span class="gross">${m(`${a}\\cdot ${h+k}`)}</span>`,a:[m(n(r))].concat(d.slice(0,3).map(v=>m(n(v)))),
-      e:`Zerlegen: $${a}\\cdot(${h}+${k})=${a}\\cdot ${h}+${a}\\cdot ${k}=${a*h}+${a*k}=${n(r)}$.`};
-  }
-  if(typ==='minus'){
-    const a=zz(3,9),h=wahl([100,100,200,50]),k=wahl([1,1,2]),r=a*(h-k);
-    const d=falsche(r,[a*h-k,a*h+a*k,r-10,r+a]);
-    return {kat:'Rechentrick',f:`Rechne im Kopf mit dem Distributivgesetz:<span class="gross">${m(`${a}\\cdot ${h-k}`)}</span>`,a:[m(n(r))].concat(d.slice(0,3).map(v=>m(n(v)))),
-      e:`Zerlegen: $${a}\\cdot(${h}-${k})=${a}\\cdot ${h}-${a}\\cdot ${k}=${a*h}-${a*k}=${n(r)}$.`};
-  }
-  const f=zz(11,25),s=wahl([10,20,30,40,50]),b=zz(2,s-2),c=s-b,r=f*s;
-  const d=falsche(r,[f*b+c,r+f,r-10,r+100]);
-  return {kat:'Rechentrick',f:`Rechne geschickt – klammere aus:<span class="gross">${m(`${b}\\cdot ${f}+${c}\\cdot ${f}`)}</span>`,a:[m(n(r))].concat(d.slice(0,3).map(v=>m(n(v)))),
-    e:`Ausklammern: $(${b}+${c})\\cdot ${f}=${s}\\cdot ${f}=${n(r)}$.`};
-}
-
-// ---------- 9) Lücke oder Fehler finden ----------
-function genLueckeFehler(){
-  const typ=wahl(['lueckeAG','lueckeDG','fehlerMinus','fehlerDG']);
-  if(typ==='lueckeAG'){
-    const x=zz(6,39),p=wahl([[4,25],[2,50],[5,20],[8,125]]);
-    const d=falsche(p[1],[p[0],x,p[0]*p[1],p[1]+1]);
-    return {kat:'Lücke füllen',f:`Welche Zahl gehört in die Lücke?<span class="gross">${m(`(${x}\\cdot ${p[0]})\\cdot ${p[1]}=${x}\\cdot(${p[0]}\\cdot\\square)`)}</span>`,
-      a:[m(p[1])].concat(d.slice(0,3).map(m)),e:`Beim Assoziativgesetz bleiben alle Zahlen gleich, nur die Klammer wandert: $${x}\\cdot(${p[0]}\\cdot ${p[1]})$.`};
-  }
-  if(typ==='lueckeDG'){
-    const a=zz(3,9),b=wahl([20,30,40,50]),c=zz(2,9);
-    const d=falsche(a,[c,b,a+1,a*c]);
-    return {kat:'Lücke füllen',f:`Welche Zahl gehört in die Lücke?<span class="gross">${m(`${a}\\cdot(${b}+${c})=${a}\\cdot ${b}+\\square\\cdot ${c}`)}</span>`,
-      a:[m(a)].concat(d.slice(0,3).map(m)),e:`Die $${a}$ wird auf beide Summanden verteilt: $${a}\\cdot ${b}+${a}\\cdot ${c}$.`};
-  }
-  if(typ==='fehlerMinus'){
-    const c=zz(10,30),b=c+zz(10,30),a=b+c+zz(20,60),richtig=a-b-c,falsch=a-(b-c);
-    return {kat:'Fehler finden',f:`Lea rechnet: ${m(`${a}-${b}-${c}=${a}-(${b}-${c})=${falsch}`)}. Was stimmt?`,
-      a:[`Falsch – bei Minus darf man keine Klammer verschieben. Richtig: ${m(richtig)}`,'Richtig – das ist das Assoziativgesetz.','Richtig – das ist das Kommutativgesetz.',`Falsch – richtig wäre ${m(falsch+10)}`],
-      e:`Von links nach rechts: $${a}-${b}=${a-b}$, $${a-b}-${c}=${richtig}$. Das Assoziativgesetz gilt nur für Plus und Mal.`};
-  }
-  const a=zz(3,9),b=wahl([10,20,30,40]),c=zz(2,9),falsch=a*b+c,richtig=a*(b+c);
-  return {kat:'Fehler finden',f:`Max rechnet: ${m(`${a}\\cdot(${b}+${c})=${a*b}+${c}=${falsch}`)}. Was stimmt?`,
-    a:[`Falsch – auch die ${m(c)} muss mit ${m(a)} malgenommen werden. Richtig: ${m(richtig)}`,'Richtig – das ist das Distributivgesetz.',`Falsch – richtig wäre ${m(a*b)}`,`Falsch – richtig wäre ${m(a+b+c)}`],
-    e:`Ausmultiplizieren heißt: <b>jeden</b> Summanden malnehmen. $${a}\\cdot ${b}+${a}\\cdot ${c}=${a*b}+${a*c}=${richtig}$.`};
-}
-
-// =================== Quiz zum 2. Leistungstest (Kapitel 3) ===================
 const nt=x=>m(n(x));
+const CD='\\cdot ';
+function falsche(r,kand){const d=[];kand.forEach(v=>{if(Number.isInteger(v)&&v>0&&v!==r&&d.indexOf(v)<0&&d.length<3)d.push(v);});let k=1;while(d.length<3){[r+10*k,r-10*k,r+k].forEach(v=>{if(v>0&&v!==r&&d.indexOf(v)<0&&d.length<3)d.push(v);});k++;}return d;}
 function opts(r,kand){return [nt(r)].concat(falsche(r,kand).map(nt));}
+const MC=(f,a,e)=>({typ:'mc',f,a,e});
+const EIN=(f,r,s,x)=>Object.assign({typ:'ein',f,r,s},x||{});
 
-// ---------- A) Fachbegriffe: Text → Rechenausdruck ----------
-function genBegrText(){
-  const typ=wahl(['pp','qm','sm','dd']);
-  if(typ==='pp'){const a=zz(6,15),b=zz(4,9),c=zz(12,60),r=a*b+c;
-    return {kat:'Fachbegriffe',f:`„Addiere zum Produktwert aus $${a}$ und $${b}$ die Zahl $${c}$.“ Welcher Rechenausdruck passt?`,
-      a:[m(`${a}\\cdot ${b}+${c}`),m(`${a}\\cdot(${b}+${c})`),m(`(${a}+${b})\\cdot ${c}`),m(`${a}+${b}+${c}`)],r,
-      e:`Produktwert = Ergebnis einer Mal-Aufgabe: $${a}\\cdot ${b}=${a*b}$. Dazu $${c}$: $${a*b}+${c}=${r}$.`};}
-  if(typ==='qm'){const q=zz(4,9),k=zz(6,15),p=q*k,c=zz(1,k-1),r=k-c;
-    return {kat:'Fachbegriffe',f:`„Subtrahiere vom Quotientenwert aus $${p}$ und $${q}$ die Zahl $${c}$.“ Welcher Rechenausdruck passt?`,
-      a:[m(`${p}:${q}-${c}`),m(`${p}:(${q}-${c})`),m(`${c}-${p}:${q}`),m(`${p}-${q}:${c}`)],r,
-      e:`Quotientenwert = Ergebnis einer Geteilt-Aufgabe: $${p}:${q}=${k}$. Davon wird $${c}$ abgezogen: $${k}-${c}=${r}$.`};}
-  if(typ==='sm'){const a=zz(12,40),c=zz(3,9);let b=zz(5,20);while(b===c)b=zz(5,20);const r=(a+b)*c;
-    return {kat:'Fachbegriffe',f:`„Multipliziere die Summe aus $${a}$ und $${b}$ mit $${c}$.“ Welcher Rechenausdruck passt?`,
-      a:[m(`(${a}+${b})\\cdot ${c}`),m(`${a}+${b}\\cdot ${c}`),m(`${a}\\cdot ${c}+${b}`),m(`${a}\\cdot ${b}+${c}`)],r,
-      e:`Die Summe muss zuerst ausgerechnet werden – deshalb die <b>Klammer</b>: $(${a}+${b})\\cdot ${c}=${a+b}\\cdot ${c}=${r}$.`};}
-  const c=zz(3,9),k=zz(5,15),b=zz(10,60),a=b+c*k,r=k;
-  return {kat:'Fachbegriffe',f:`„Dividiere die Differenz aus $${a}$ und $${b}$ durch $${c}$.“ Welcher Rechenausdruck passt?`,
-    a:[m(`(${a}-${b}):${c}`),m(`${a}-${b}:${c}`),m(`${a}:${c}-${b}`),m(`(${a}+${b}):${c}`)],r,
-    e:`Differenz zuerst – also Klammer: $(${a}-${b}):${c}=${a-b}:${c}=${r}$.`};
+/* ---------------- Hilfen für schriftliche Verfahren ---------------- */
+const STELLE=['Einer','Zehner','Hunderter','Tausender','Zehntausender','Hunderttausender'];
+function addSchritte(zahlen){
+  const L=Math.max.apply(null,zahlen.map(z=>String(z).length));let ue=0;const s=[];
+  s.push(`Stellengerecht untereinander schreiben: Einer unter Einer, Zehner unter Zehner …`);
+  for(let i=0;i<L;i++){
+    const ds=zahlen.map(z=>Math.floor(z/Math.pow(10,i))%10).filter((d,k)=>String(zahlen[k]).length>i);
+    let sum=ds.reduce((a,b)=>a+b,0)+ue;
+    const teil=ds.join('+')+(ue?`+${ue}`:'');
+    const tx=`${STELLE[i]}: $${teil}=${sum}$`+(sum>=10?` → schreibe $${sum%10}$, Übertrag $${Math.floor(sum/10)}$`:` → schreibe $${sum}$`)+(ue?' (der kleine Übertrag zählt mit)':'');
+    s.push(tx);ue=Math.floor(sum/10);
+  }
+  if(ue)s.push(`Der letzte Übertrag $${ue}$ kommt ganz nach vorne.`);
+  return s;
+}
+function subSchritte(a,b){
+  const L=String(a).length;let borg=0;const s=[`Stellengerecht untereinander schreiben: $${n(a)}$ oben, $${n(b)}$ darunter.`];
+  for(let i=0;i<L;i++){
+    const o=Math.floor(a/Math.pow(10,i))%10,u=i<String(b).length?Math.floor(b/Math.pow(10,i))%10:0;
+    let d=o-borg,tx=`${STELLE[i]}: `;
+    if(borg)tx+=`oben stand $${o}$, nach dem Entbündeln nur noch $${d}$. `;
+    if(i>=String(b).length&&d>=0&&!borg){s.push(`${STELLE[i]}: nichts abzuziehen → schreibe $${d}$`);borg=0;continue;}
+    if(d<u){tx+=`$${d}-${u}$ geht nicht → einen ${STELLE[i+1]} entbündeln (= 10 ${STELLE[i]}): $${d+10}-${u}=${d+10-u}$`;borg=1;}
+    else {tx+=`$${d}-${u}=${d-u}$`;borg=0;}
+    s.push(tx);
+  }
+  return s;
+}
+function multSchritte(a,b){
+  const bs=String(b).split('').map(Number),s=[];
+  const ue=Math.round(a/Math.pow(10,String(a).length-1))*Math.pow(10,String(a).length-1),ub=Math.round(b/Math.pow(10,String(b).length-1))*Math.pow(10,String(b).length-1);
+  s.push(`Überschlag: $${n(ue)}${CD}${n(ub)}=${n(ue*ub)}$`);
+  bs.forEach((z,i)=>{
+    const p=a*z;
+    s.push(`${i+1}. Zeile: $${n(a)}${CD}${z}=${n(p)}$`+(i===0?` – die letzte Ziffer steht unter der $${z}$.`:` – eine Stelle weiter rechts eingerückt (unter der $${z}$).`)+(z===0?' Bei der $0$ schreibst du eine Nullzeile oder nur eine $0$.':''));
+  });
+  if(bs.length>1){
+    const teile=bs.map((z,i)=>a*z*Math.pow(10,bs.length-1-i));
+    s.push(`Zeilen addieren: $${teile.map(n).join('+')}=${n(a*b)}$`);
+  }
+  s.push(`Ergebnis: $${n(a)}${CD}${n(b)}=${n(a*b)}$. Passt zum Überschlag.`);
+  return s;
+}
+function divSchritte(p,d){
+  const ds=String(p).split('').map(Number);let cur=0,start=false,erg='';const s=[];
+  ds.forEach((z,i)=>{
+    cur=cur*10+z;
+    if(!start&&cur<d&&i<ds.length-1)return;
+    const q=Math.floor(cur/d),rest=cur-q*d;
+    if(!start)s.push(`Start: $${cur}:${d}=${q}$, denn $${q}${CD}${d}=${q*d}$. Rest $${rest}$.`);
+    else s.push(`$${z}$ herunterholen → $${cur}$: $${cur}:${d}=${q}$`+(q===0?` → schreibe eine $0$ ins Ergebnis!`:`, denn $${q}${CD}${d}=${q*d}$.`)+` Rest $${rest}$.`);
+    start=true;erg+=q;cur=rest;
+  });
+  s.push(`Ergebnis: $${n(p)}:${d}=${n(p/d)}$. Probe: $${n(p/d)}${CD}${d}=${n(p)}$ ✓`);
+  return s;
 }
 
-// ---------- B) Fachbegriffe rückwärts ----------
-function genBegrUmkehr(){
-  const typ=wahl(['faktor','dividend','divisor','minuend','summand']);
-  if(typ==='faktor'){const a=zz(6,12),x=zz(7,15),p=a*x;
-    return {kat:'Fachbegriffe rückwärts',f:`Ein Faktor ist $${a}$, der Produktwert ist $${p}$. Wie heißt der andere Faktor?`,a:opts(x,[p-a,p+a,p*a,x+1]),r:x,
-      e:`Umkehraufgabe: $${p}:${a}=${x}$. Probe: $${a}\\cdot ${x}=${p}$.`};}
-  if(typ==='dividend'){const d=zz(4,9),q=zz(12,25),r=d*q;
-    return {kat:'Fachbegriffe rückwärts',f:`Der Divisor ist $${d}$, der Quotientenwert ist $${q}$. Wie heißt der Dividend?`,a:opts(r,[q+d,q-d,r+d]),r,
-      e:`Dividend : Divisor = Quotientenwert. Rückwärts: $${q}\\cdot ${d}=${r}$. Probe: $${r}:${d}=${q}$.`};}
-  if(typ==='divisor'){const d=zz(4,9),q=zz(6,15),p=d*q;
-    return {kat:'Fachbegriffe rückwärts',f:`Der Dividend ist $${p}$, der Quotientenwert ist $${q}$. Wie heißt der Divisor?`,a:opts(d,[p-q,p+q,p*q,d+1]),r:d,
-      e:`$${p}:\\square=${q}$ → $\\square=${p}:${q}=${d}$. Probe: $${p}:${d}=${q}$.`};}
-  if(typ==='minuend'){const s=zz(18,59),d=zz(21,79),r=s+d;
-    return {kat:'Fachbegriffe rückwärts',f:`Der Subtrahend ist $${s}$, der Differenzwert ist $${d}$. Wie heißt der Minuend?`,a:opts(r,[d-s>0?d-s:s-d,r+10,r-10]),r,
-      e:`Minuend − Subtrahend = Differenzwert. Rückwärts: $${d}+${s}=${r}$. Probe: $${r}-${s}=${d}$.`};}
-  const a=zz(25,95),S=a+zz(30,150);
-  return {kat:'Fachbegriffe rückwärts',f:`Ein Summand ist $${a}$, der Summenwert ist $${S}$. Wie heißt der andere Summand?`,a:opts(S-a,[S+a,S-a+10,S-a-10]),r:S-a,
-    e:`Umkehraufgabe: $${S}-${a}=${S-a}$. Probe: $${a}+${S-a}=${S}$.`};
+/* =====================================================================
+   THEMEN
+   ===================================================================== */
+// ---------- 3.1 / 3.3 Fachbegriffe ----------
+function fbText(){
+  const typ=wahl(['pp','qm','sm','dd','dp','sq']);
+  let tx,ok,falsch,r,s;
+  if(typ==='pp'){const a=zz(6,15),b=zz(4,9),c=zz(12,60);tx=`Addiere zum Produktwert aus $${a}$ und $${b}$ die Zahl $${c}$.`;ok=`${a}${CD}${b}+${c}`;falsch=[`${a}${CD}(${b}+${c})`,`(${a}+${b})${CD}${c}`,`${a}+${b}+${c}`];r=a*b+c;s=[`Produktwert → Mal-Aufgabe: $${a}${CD}${b}=${a*b}$`,`Dazu addieren: $${a*b}+${c}=${r}$`];}
+  else if(typ==='qm'){const q=zz(4,9),k=zz(6,15),p=q*k,c=zz(1,k-1);tx=`Subtrahiere vom Quotientenwert aus $${p}$ und $${q}$ die Zahl $${c}$.`;ok=`${p}:${q}-${c}`;falsch=[`${p}:(${q}-${c})`,`${c}-${p}:${q}`,`${p}-${q}:${c}`];r=k-c;s=[`Quotientenwert → Geteilt-Aufgabe: $${p}:${q}=${k}$`,`Davon abziehen: $${k}-${c}=${r}$`];}
+  else if(typ==='sm'){const a=zz(12,40),c=zz(3,9);let b=zz(5,20);while(b===c)b=zz(5,20);tx=`Multipliziere die Summe aus $${a}$ und $${b}$ mit $${c}$.`;ok=`(${a}+${b})${CD}${c}`;falsch=[`${a}+${b}${CD}${c}`,`${a}${CD}${c}+${b}`,`${a}${CD}${b}+${c}`];r=(a+b)*c;s=[`Die Summe zuerst – also in Klammern: $(${a}+${b})${CD}${c}$`,`Klammer: $${a}+${b}=${a+b}$`,`Mal: $${a+b}${CD}${c}=${r}$`];}
+  else if(typ==='dd'){const c=zz(3,9),k=zz(5,15),b=zz(10,60),a=b+c*k;tx=`Dividiere die Differenz aus $${a}$ und $${b}$ durch $${c}$.`;ok=`(${a}-${b}):${c}`;falsch=[`${a}-${b}:${c}`,`${a}:${c}-${b}`,`(${a}+${b}):${c}`];r=k;s=[`Die Differenz zuerst – also in Klammern: $(${a}-${b}):${c}$`,`Klammer: $${a}-${b}=${a-b}$`,`Geteilt: $${a-b}:${c}=${r}$`];}
+  else if(typ==='dp'){const c=zz(3,9),d=zz(3,9),b=zz(10,40),a=b+zz(10,60);tx=`Addiere zur Differenz aus $${a}$ und $${b}$ das Produkt aus $${c}$ und $${d}$.`;ok=`${a}-${b}+${c}${CD}${d}`;falsch=[`(${a}-${b}+${c})${CD}${d}`,`${a}-(${b}+${c}${CD}${d})`,`${a}-${b}${CD}${c}+${d}`];r=a-b+c*d;s=[`Differenz: $${a}-${b}=${a-b}$`,`Produkt: $${c}${CD}${d}=${c*d}$`,`Addieren: $${a-b}+${c*d}=${r}$`];}
+  else {const c=zz(3,8),k=zz(4,12),a=zz(10,40),b=c*k-a>5?c*k-a:null;if(!b)return fbText();tx=`Dividiere die Summe aus $${a}$ und $${b}$ durch $${c}$.`;ok=`(${a}+${b}):${c}`;falsch=[`${a}+${b}:${c}`,`${a}:${c}+${b}`,`(${a}-${b}):${c}`];r=k;s=[`Summe zuerst – Klammer: $(${a}+${b}):${c}$`,`Klammer: $${a}+${b}=${a+b}$`,`Geteilt: $${a+b}:${c}=${r}$`];}
+  if(Math.random()<.5)return MC(`„${tx}“ Welcher Rechenausdruck passt?`,[m(ok)].concat(falsch.map(m)),`Richtig ist $${ok}$. `+s.join('. ')+'.');
+  return EIN(`Schreibe als Rechenausdruck und berechne: „${tx}“`,r,[`Rechenausdruck: $${ok}$`].concat(s));
 }
-
-// ---------- C) Fehlende Ziffer ----------
-function ziffernOpts(z){const d=[];[z+1,z-1,z+2,z-2,(z+5)%10].forEach(v=>{if(v>=0&&v<=9&&v!==z&&d.indexOf(v)<0&&d.length<3)d.push(v);});return [m(z)].concat(d.map(m));}
-function genLuecke(){
-  const typ=wahl(['plus','minus','mal']);
-  let a,b,c,op;
-  if(typ==='plus'){a=zz(123,689);b=zz(121,309);c=a+b;op='+';}
-  else if(typ==='minus'){c=zz(214,589);b=zz(123,999-c);a=c+b;op='-';}
-  else {a=zz(123,489);b=zz(3,8);c=a*b;op='\\cdot';}
-  const s=String(a),pos=zz(0,2),z=+s[pos];
-  const az=s.slice(0,pos)+'\\square'+s.slice(pos+1);
-  return {kat:'Fehlende Ziffer',f:`Welche Ziffer gehört in das Kästchen?<span class="gross">${m(`${az}${op}${b}=${n(c)}`)}</span>`,a:ziffernOpts(z),r:z,chk:{a,b,c,typ},
-    e:typ==='plus'?`Umkehraufgabe: $${n(c)}-${b}=${a}$. Die fehlende Ziffer ist $${z}$.`:typ==='minus'?`Probe mit Plus: $${c}+${b}=${a}$. Die fehlende Ziffer ist $${z}$.`:`Umkehraufgabe: $${n(c)}:${b}=${a}$. Die fehlende Ziffer ist $${z}$.`};
+function fbRueck(){
+  const typ=wahl(['faktor','dividend','divisor','minuend','summand','subtrahend']);
+  if(typ==='faktor'){const a=zz(6,12),x=zz(7,25),p=a*x;return EIN(`Ein Faktor ist $${a}$, der Produktwert ist $${p}$. Wie heißt der andere Faktor?`,x,[`Umkehraufgabe: Produktwert : Faktor`,`$${p}:${a}=${x}$`,`Probe: $${a}${CD}${x}=${p}$ ✓`]);}
+  if(typ==='dividend'){const d=zz(4,9),q=zz(12,45),r=d*q;return EIN(`Der Divisor ist $${d}$, der Quotientenwert ist $${q}$. Wie heißt der Dividend?`,r,[`Dividend : Divisor = Quotientenwert, also Dividend = Quotientenwert · Divisor`,`$${q}${CD}${d}=${r}$`,`Probe: $${r}:${d}=${q}$ ✓`]);}
+  if(typ==='divisor'){const d=zz(4,9),q=zz(6,15),p=d*q;return EIN(`Der Dividend ist $${p}$, der Quotientenwert ist $${q}$. Wie heißt der Divisor?`,d,[`$${p}:\\square=${q}$`,`Also $\\square=${p}:${q}=${d}$`,`Probe: $${p}:${d}=${q}$ ✓`]);}
+  if(typ==='minuend'){const s=zz(18,99),d=zz(21,199),r=s+d;return EIN(`Der Subtrahend ist $${s}$, der Differenzwert ist $${d}$. Wie heißt der Minuend?`,r,[`Minuend − Subtrahend = Differenzwert, also Minuend = Differenzwert + Subtrahend`,`$${d}+${s}=${r}$`,`Probe: $${r}-${s}=${d}$ ✓`]);}
+  if(typ==='subtrahend'){const mi=zz(150,400),d=zz(20,mi-30),s=mi-d;return EIN(`Der Minuend ist $${mi}$, der Differenzwert ist $${d}$. Wie heißt der Subtrahend?`,s,[`$${mi}-\\square=${d}$`,`Also $\\square=${mi}-${d}=${s}$`,`Probe: $${mi}-${s}=${d}$ ✓`]);}
+  const a=zz(25,295),S=a+zz(30,450);return EIN(`Ein Summand ist $${a}$, der Summenwert ist $${S}$. Wie heißt der andere Summand?`,S-a,[`Umkehraufgabe: Summenwert − Summand`,`$${S}-${a}=${S-a}$`,`Probe: $${a}+${S-a}=${S}$ ✓`]);
 }
-
-// ---------- D) Schriftlich multiplizieren ----------
-function genMult(){
-  const a=zz(124,879),z=zz(2,9),e=zz(1,9),b=10*z+e,r=a*b;
-  const vergessen=a*z+a*e;   // zweite Zeile nicht eingerückt
-  return {kat:'Schriftlich multiplizieren',f:`Rechne schriftlich:<span class="gross">${m(`${a}\\cdot ${b}`)}</span>`,a:opts(r,[vergessen,r+a,r-a*10]),r,
-    e:`Zeile 1: $${a}\\cdot ${z}=${n(a*z)}$ – um eine Stelle nach links eingerückt (eigentlich $${n(a*z*10)}$). Zeile 2: $${a}\\cdot ${e}=${n(a*e)}$. Zusammen: $${n(a*z*10)}+${n(a*e)}=${n(r)}$. Überschlag: $${Math.round(a/100)*100}\\cdot ${Math.round(b/10)*10}=${n(Math.round(a/100)*100*Math.round(b/10)*10)}$.`};
+function fbName(){
+  const typ=wahl(['plus','minus','mal','geteilt']);let a,b,c,op,namen;
+  if(typ==='plus'){a=zz(12,99);b=zz(12,99);c=a+b;op='+';namen=['Summand','Summand','Summenwert'];}
+  else if(typ==='minus'){b=zz(12,60);c=zz(12,60);a=b+c;op='-';namen=['Minuend','Subtrahend','Differenzwert'];}
+  else if(typ==='mal'){a=zz(3,12);b=zz(3,12);c=a*b;op=CD;namen=['Faktor','Faktor','Produktwert'];}
+  else {b=zz(3,9);c=zz(3,12);a=b*c;op=':';namen=['Dividend','Divisor','Quotientenwert'];}
+  let i=zz(0,2);if(namen[0]===namen[1]&&i===1)i=0;
+  const zahl=[a,b,c][i],ok=namen[i];
+  const alle=['Summand','Summenwert','Minuend','Subtrahend','Differenzwert','Faktor','Produktwert','Dividend','Divisor','Quotientenwert'];
+  const fal=mischen(alle.filter(x=>x!==ok&&namen.indexOf(x)>=0).concat(mischen(alle.filter(x=>namen.indexOf(x)<0)))).filter(x=>x!==ok).slice(0,3);
+  return MC(`Wie heißt die Zahl $${zahl}$ in $${a}${op}${b}=${c}$?`,[ok].concat(fal),`$${a}${op}${b}=${c}$: ${namen[0]} $${a}$, ${namen[1]} $${b}$, ${namen[2]} $${c}$.`);
 }
-
-// ---------- E) Schriftlich dividieren (mit Null im Ergebnis) ----------
-function genDiv(){
-  const d=zz(3,9),q=zz(1,9)*100+zz(1,9),r=q,p=d*q;  // z. B. 408
-  const ohneNull=Math.floor(q/100)*10+q%10;
-  return {kat:'Schriftlich dividieren',f:`Rechne schriftlich:<span class="gross">${m(`${n(p)}:${d}`)}</span>`,a:opts(r,[ohneNull,r+10,r*10]),r,
-    e:`Achtung bei der Null: Wenn eine Stelle nicht durch $${d}$ geht, schreibst du eine $0$ ins Ergebnis. $${n(p)}:${d}=${r}$. Probe: $${r}\\cdot ${d}=${n(p)}$.`};
+// ---------- 3.2 Schriftlich addieren und subtrahieren ----------
+function addAufg(){
+  const k=wahl([2,3,3]);const z=[];for(let i=0;i<k;i++)z.push(zz(k===2?1234:123,k===2?89999:9999));
+  const r=z.reduce((a,b)=>a+b,0);
+  return EIN(`Rechne schriftlich:<span class="gross">${m(z.map(n).join('+'))}</span>`,r,addSchritte(z).concat([`Ergebnis: $${n(r)}$`]));
 }
-function genDivText(){
+function subAufg(){
+  let a,b;do{b=zz(1234,49999);a=b+zz(1111,49999);}while(/0/.test(String(a)));
+  return EIN(`Rechne schriftlich:<span class="gross">${m(n(a)+'-'+n(b))}</span>`,a-b,subSchritte(a,b).concat([`Ergebnis: $${n(a-b)}$. Probe: $${n(a-b)}+${n(b)}=${n(a)}$ ✓`]));
+}
+function addText(){
   const t=wahl([
-    ['Kira verteilt','Goldmünzen gerecht an','Piraten','Wie viele Münzen bekommt jeder Pirat?'],
-    ['Ein Bauer packt','Eier in Kartons zu je','Stück','Wie viele Kartons braucht er, wenn alle voll werden?'],
-    ['Für einen Ausflug fahren','Kinder in Bussen mit je','Plätzen','Wie viele Busse sind voll besetzt?']]);
-  const d=t[2]==='Piraten'?zz(4,9):wahl([12,15,16,24,25]),q=zz(23,96),p=d*q;
-  return {kat:'Textaufgabe',f:`${t[0]} $${n(p)}$ ${t[1]} $${d}$ ${t[2]}. ${t[3]}`,a:opts(q,[p-d,q+d,q*10,q+1]),r:q,
-    e:`Rechenausdruck: $${n(p)}:${d}=${q}$. Probe: $${q}\\cdot ${d}=${n(p)}$. Antwortsatz nicht vergessen!`};
+    ()=>{const a=zz(1200,4800),b=zz(300,1900),c=zz(200,a+b-100);return {f:`Kira hat $${n(a)}$ Goldmünzen. Sie findet $${n(b)}$ dazu und bezahlt ihrer Crew $${n(c)}$. Wie viele Münzen hat sie dann?`,r:a+b-c,s:[`Rechenausdruck: $${n(a)}+${n(b)}-${n(c)}$`,`$${n(a)}+${n(b)}=${n(a+b)}$`,`$${n(a+b)}-${n(c)}=${n(a+b-c)}$`]};},
+    ()=>{const a=zz(2500,9000),b=zz(800,a-500);return {f:`Ein Kino hat im Dezember $${n(a)}$ Besucher, im November $${n(b)}$. Wie viele Besucher waren es im Dezember mehr?`,r:a-b,s:[`„Wie viele mehr?“ → Differenz: $${n(a)}-${n(b)}$`,`$${n(a)}-${n(b)}=${n(a-b)}$`]};},
+    ()=>{const a=zz(1800,3500),b=zz(1500,3500),c=zz(900,2500);return {f:`Ein Pausenverkauf verkauft an drei Tagen $${n(a)}$, $${n(b)}$ und $${n(c)}$ Brezen. Wie viele sind es zusammen?`,r:a+b+c,s:[`Zusammen → Summe: $${n(a)}+${n(b)}+${n(c)}$`].concat(addSchritte([a,b,c])).concat([`Zusammen: $${n(a+b+c)}$ Brezen`])};}])();
+  return EIN(t.f,t.r,t.s);
 }
-
-// ---------- F) Potenzen ----------
-function genPotenz(){
-  const typ=wahl(['wert','wert','begriff','schreib']);
-  if(typ==='wert'){const pr=wahl([[2,5],[2,6],[3,3],[3,4],[4,3],[5,3],[2,7],[10,5],[6,2],[9,2],[11,2],[15,2]]),b=pr[0],x=pr[1],r=Math.pow(b,x);
-    return {kat:'Potenzen',f:`Berechne:<span class="gross">${m(`${b}^{${x}}`)}</span>`,a:opts(r,[b*x,Math.pow(x,b),r/b]),r,
-      e:`Die Basis $${b}$ wird $${x}$-mal mit sich selbst malgenommen: $${Array(x).fill(b).join('\\cdot ')}=${n(r)}$. Nicht $${b}\\cdot ${x}$!`};}
-  if(typ==='begriff'){const b=zz(3,9),x=zz(2,5),w=wahl([['b','Basis'],['x','Exponent']]);
-    return {kat:'Potenzen',f:`Bei $${b}^{${x}}$: Wie heißt die Zahl $${w[0]==='b'?b:x}$?`,a:[w[1],w[1]==='Basis'?'Exponent':'Basis','Potenzwert','Faktor'],
-      e:`Basis = die Zahl, die malgenommen wird ($${b}$). Exponent = wie oft ($${x}$). Das Ergebnis $${n(Math.pow(b,x))}$ heißt Potenzwert.`};}
-  const b=zz(3,9);let x=zz(3,6);while(x===b)x=zz(3,6);
-  return {kat:'Potenzen',f:`Schreibe als Potenz:<span class="gross">${m(Array(x).fill(b).join('\\cdot '))}</span>`,a:[m(`${b}^{${x}}`),m(`${x}^{${b}}`),m(`${b}\\cdot ${x}`),m(`${b*x}`)],
-    e:`$${x}$ gleiche Faktoren $${b}$ → Basis $${b}$, Exponent $${x}$: $${b}^{${x}}$.`};
+function addFehler(){
+  const a=zz(234,689),b=zz(178,299),r=a+b,ohne=String(a).split('').map((x,i)=>(+x+ +String(b)[i])%10).join('');
+  if(+ohne===r)return addFehler();
+  return MC(`Lisa rechnet $${a}+${b}=${+ohne}$. Was stimmt?`,[`Falsch – sie hat die Überträge vergessen. Richtig: $${r}$`,'Richtig gerechnet.',`Falsch – richtig ist $${r+100}$`,`Falsch – richtig ist $${r-10}$`],`Schreibe den Übertrag klein in die nächste Spalte und zähle ihn mit: $${a}+${b}=${r}$.`);
 }
-
-// ---------- G) KlaPoPS ----------
-function genKlapops(){
-  const typ=wahl(['t1','t2','t3','t4']);let f,r,w,e;
-  if(typ==='t1'){const a=zz(5,40),b=zz(2,9),c=zz(2,4);r=a+b*c*c;f=`${a}+${b}\\cdot ${c}^{2}`;w=[(a+b)*c*c,a+b*c*2,(b*c)*(b*c)+a];
-    e=`Erst die Potenz: $${c}^{2}=${c*c}$. Dann Punkt: $${b}\\cdot ${c*c}=${b*c*c}$. Dann Strich: $${a}+${b*c*c}=${r}$.`;}
-  else if(typ==='t2'){const c=zz(2,6),d=zz(2,6),b=zz(2,6),a=b*(c+d)+zz(5,40);r=a-b*(c+d);f=`${a}-${b}\\cdot(${c}+${d})`;w=[a-b*c+d,(a-b)*(c+d),a-b*c-d];
-    e=`Klammer zuerst: $${c}+${d}=${c+d}$. Punkt vor Strich: $${b}\\cdot ${c+d}=${b*(c+d)}$. Zum Schluss: $${a}-${b*(c+d)}=${r}$.`;}
-  else if(typ==='t3'){const x=zz(5,12),z=zz(2,9),k=zz(2,Math.min(9,Math.floor(x*x/z)-1)),y=z*k;r=x*x-k;f=`${x}^{2}-${y}:${z}`;w=[x*2-k,x*x-y+z,r+10];
-    e=`Potenz: $${x}^{2}=${x*x}$. Punkt: $${y}:${z}=${k}$. Strich: $${x*x}-${k}=${r}$.`;}
-  else {const p=wahl([[2,4,4],[1,5,4],[3,3,4],[2,7,9],[4,5,9],[5,5,4],[3,7,4],[6,4,4]]),a=p[0],b=p[1],c=p[2],s=a+b;r=s*s/c;f=`(${a}+${b})^{2}:${c}`;w=[(a*a+b*b)/c|0,s*2/c|0,s*s];
-    e=`Klammer: $${a}+${b}=${s}$. Potenz: $${s}^{2}=${s*s}$. Punkt: $${s*s}:${c}=${r}$.`;}
-  return {kat:'KlaPoPS',f:`Berechne:<span class="gross">${m(f)}</span>`,a:opts(r,w),r,chk:{f},e:e+' <b>Kla</b>mmer – <b>Po</b>tenz – <b>P</b>unkt – <b>S</b>trich.'};
+// ---------- 3.4 Fehlende Ziffern ----------
+function luecke(){
+  const typ=wahl(['plus','minus','mal','mal']);let a,b,c,op;
+  if(typ==='plus'){a=zz(1023,6899);b=zz(1021,2999);c=a+b;op='+';}
+  else if(typ==='minus'){c=zz(1214,5899);b=zz(1023,9999-c);a=c+b;op='-';}
+  else {a=zz(123,989);b=zz(3,9);c=a*b;op=CD;}
+  const s=String(a),pos=zz(0,s.length-1),z=+s[pos],az=s.slice(0,pos)+'\\square'+s.slice(pos+1);
+  const schritte=typ==='plus'?[`Umkehraufgabe: Summenwert − Summand`,`$${n(c)}-${n(b)}=${n(a)}$`,`Die fehlende Ziffer ist $${z}$.`]:typ==='minus'?[`Umkehraufgabe: Differenzwert + Subtrahend`,`$${n(c)}+${n(b)}=${n(a)}$`,`Die fehlende Ziffer ist $${z}$.`]:[`Umkehraufgabe: Produktwert : Faktor`,`$${n(c)}:${b}=${a}$`,`Die fehlende Ziffer ist $${z}$.`];
+  return EIN(`Welche Ziffer gehört in das Kästchen?<span class="gross">${m(`${az}${op}${n(b)}=${n(c)}`)}</span>`,z,schritte,{tipp:'Nur die eine Ziffer eintragen.',chk:{a,b,c,typ}});
 }
-
-// ---------- H) Klammern setzen ----------
-function genKlammer(){
-  for(let t=0;t<200;t++){
+function lueckeErgebnis(){ // Lücke im Ergebnis bzw. im zweiten Faktor
+  const a=zz(213,689),b=zz(3,9),c=a*b,cs=String(c),pos=zz(0,cs.length-1),z=+cs[pos];
+  return EIN(`Welche Ziffer fehlt im Ergebnis?<span class="gross">${m(`${a}${CD}${b}=${cs.slice(0,pos)}\\square${cs.slice(pos+1)}`)}</span>`,z,[`Rechne die Aufgabe selbst: $${a}${CD}${b}=${n(c)}$`,`An der Stelle des Kästchens steht $${z}$.`],{tipp:'Nur die eine Ziffer eintragen.'});
+}
+// ---------- 3.4 Schriftlich multiplizieren ----------
+function mult(){
+  const typ=wahl(['3x2','3x2','4x1','3x3','2x2']);let a,b;
+  if(typ==='3x2'){a=zz(124,879);b=zz(12,89);}else if(typ==='4x1'){a=zz(1203,8976);b=zz(3,9);}else if(typ==='3x3'){a=zz(112,489);b=wahl([zz(102,309),zz(112,309)]);}else{a=zz(23,99);b=zz(23,99);}
+  if(b%10===0)b++;
+  return EIN(`Rechne schriftlich:<span class="gross">${m(n(a)+CD+n(b))}</span>`,a*b,multSchritte(a,b));
+}
+function multFehler(){
+  const a=zz(124,879),z=zz(2,9),e=zz(1,9),b=10*z+e,r=a*b,falsch=a*z+a*e;
+  return MC(`Ben rechnet $${a}${CD}${b}$ und erhält $${n(falsch)}$. Welcher Fehler ist passiert?`,['Er hat die zweite Zeile nicht eingerückt.','Er hat einen Übertrag vergessen.','Er hat richtig gerechnet.','Er hat addiert statt multipliziert.'],
+    `$${a}${CD}${z}=${n(a*z)}$ steht eigentlich für $${n(a*z*10)}$. Mit Einrücken: $${n(a*z*10)}+${n(a*e)}=${n(r)}$.`);
+}
+function multText(){
+  const t=wahl([['Ein Schulbus fährt an','Schultagen jeweils','Kilometer. Wie viele Kilometer sind das?'],['Für ein Fest werden','Kisten mit je','Flaschen geliefert. Wie viele Flaschen sind das?'],['Kira kauft','Säcke Proviant zu je','Goldmünzen. Wie viel muss sie bezahlen?']]);
+  const a=zz(12,48),b=zz(13,96);
+  return EIN(`${t[0]} $${a}$ ${t[1]} $${b}$ ${t[2]}`,a*b,[`Rechenausdruck: $${a}${CD}${b}$`].concat(multSchritte(b,a)).concat(['Antwortsatz nicht vergessen!']));
+}
+// ---------- 3.5 Schriftlich dividieren ----------
+function div1(){
+  const d=zz(3,9),q=wahl([zz(1,9)*100+zz(1,9),zz(112,999),zz(1,9)*1000+zz(1,9)*100+zz(1,9)]),p=d*q;
+  return EIN(`Rechne schriftlich:<span class="gross">${m(n(p)+':'+d)}</span>`,q,divSchritte(p,d));
+}
+function div2(){
+  const d=zz(12,35),q=wahl([zz(23,98),zz(102,309),zz(1,4)*100+zz(1,9)]),p=d*q;
+  return EIN(`Rechne schriftlich:<span class="gross">${m(n(p)+':'+d)}</span>`,q,[`Tipp: Das ${d}er-Einmaleins nebenbei aufschreiben: $${[1,2,3,4,5].map(k=>k*d).join(',\\ ')},\\ …$`].concat(divSchritte(p,d)));
+}
+function divText(){
+  const t=wahl([
+    ['Kira verteilt','Goldmünzen gerecht an','Piraten. Wie viele Münzen bekommt jeder?',[4,9]],
+    ['Ein Bauer packt','Eier in Kartons zu je','Stück. Wie viele volle Kartons sind das?',[10,12]],
+    ['Für eine Klassenfahrt bezahlen','Kinder zusammen','€. Wie viel bezahlt jedes Kind?',null],
+    ['Ein Verein verteilt','Fans gleichmäßig auf','Busse. Wie viele Fans sitzen in jedem Bus?',[12,35]]]);
+  let d,q,p,f;
+  if(t[3]===null){d=zz(21,29);q=zz(145,312);p=d*q;f=`${t[0]} $${d}$ ${t[1]} $${n(p)}$ ${t[2]}`;}
+  else{d=t[3][0]===10?wahl([6,10,12]):zz(t[3][0],t[3][1]);q=Math.random()<.3?zz(1,9)*100+zz(1,9):zz(23,96);p=d*q;f=`${t[0]} $${n(p)}$ ${t[1]} $${d}$ ${t[2]}`;}
+  return EIN(f,q,[`Rechenausdruck: $${n(p)}:${d}$`].concat(divSchritte(p,d)).concat(['Antwortsatz nicht vergessen!']));
+}
+function divNull(){
+  const d=zz(3,9),q=zz(1,9)*100+zz(1,9),p=d*q,ohne=Math.floor(q/100)*10+q%10;
+  return MC(`Tom rechnet $${n(p)}:${d}=${ohne}$. Was stimmt?`,[`Falsch – die $0$ im Ergebnis fehlt. Richtig: $${q}$`,'Richtig gerechnet.',`Falsch – richtig ist $${ohne+1}$`,`Falsch – richtig ist $${q*10}$`],`Probe: $${ohne}${CD}${d}=${ohne*d}$ – das passt nicht. Wenn eine Stelle nicht durch $${d}$ geht, kommt eine $0$ ins Ergebnis: $${q}${CD}${d}=${n(p)}$.`);
+}
+// ---------- 3.6 Rechengesetze ----------
+const KG='Kommutativgesetz',AG='Assoziativgesetz',DG='Distributivgesetz',KEINS='Keins – die Gleichung stimmt nicht';
+function gesetz(){
+  const typ=wahl(['kgp','kgm','agp','agm','dg1','dg2','falschMinus','falschGeteilt']);let gl,ok,e;
+  if(typ==='kgp'){const a=zz(12,89),b=zz(12,89);gl=`${a}+${b}=${b}+${a}`;ok=KG;e='Die Summanden haben die Plätze getauscht → Kommutativgesetz (Vertauschungsgesetz).';}
+  else if(typ==='kgm'){const a=wahl([4,2,5,8]),b=zz(13,49),c=wahl([25,5,50,125]);gl=`${a}${CD}${b}${CD}${c}=${a}${CD}${c}${CD}${b}`;ok=KG;e=`Die Faktoren $${b}$ und $${c}$ wurden vertauscht → Kommutativgesetz.`;}
+  else if(typ==='agp'){const a=zz(15,79),b=zz(11,49),c=100-b;gl=`(${a}+${b})+${c}=${a}+(${b}+${c})`;ok=AG;e='Die Reihenfolge bleibt, nur die Klammer wandert → Assoziativgesetz (Verbindungsgesetz).';}
+  else if(typ==='agm'){const a=zz(3,19),p=wahl([[4,25],[2,50],[5,20],[8,125]]);gl=`(${a}${CD}${p[0]})${CD}${p[1]}=${a}${CD}(${p[0]}${CD}${p[1]})`;ok=AG;e='Die Klammer wurde verschoben → Assoziativgesetz.';}
+  else if(typ==='dg1'){const a=zz(3,9),b=wahl([10,20,30,40,100,200]),c=zz(2,9);gl=`${a}${CD}(${b}+${c})=${a}${CD}${b}+${a}${CD}${c}`;ok=DG;e=`Die $${a}$ wurde auf beide Summanden verteilt → Distributivgesetz (Verteilungsgesetz).`;}
+  else if(typ==='dg2'){const a=zz(3,15),b=zz(11,19),c=20-b;gl=`${a}${CD}${b}+${a}${CD}${c}=${a}${CD}(${b}+${c})`;ok=DG;e=`Der gemeinsame Faktor $${a}$ wurde ausgeklammert → Distributivgesetz.`;}
+  else if(typ==='falschMinus'){const b=zz(12,39),a=b+zz(11,40);gl=`${a}-${b}=${b}-${a}`;ok=KEINS;e='Bei Minus darf man nicht vertauschen.';}
+  else {const c=wahl([2,3]),b=c*wahl([2,3,4]),a=b*c*wahl([2,3,4,5]);gl=`(${a}:${b}):${c}=${a}:(${b}:${c})`;ok=KEINS;e=`Bei Geteilt darf man keine Klammern verschieben: links $${a/b/c}$, rechts $${a/(b/c)}$.`;}
+  return Object.assign(MC(`Welches Rechengesetz wurde benutzt?<span class="gross">${m(gl)}</span>`,[ok].concat([KG,AG,DG,KEINS].filter(x=>x!==ok)),e),{fest:[KG,AG,DG,KEINS]});
+}
+function vorteilhaft(){
+  const typ=wahl(['mal','mal','plus','dgplus','dgminus','dgaus']);
+  if(typ==='mal'){const p=wahl([[4,25],[2,50],[5,20],[8,125],[25,8],[50,4]]),x=zz(11,99),reihe=wahl([[p[0],x,p[1]],[x,p[0],p[1]],[p[1],x,p[0]]]),r=p[0]*p[1]*x;
+    return EIN(`Rechne vorteilhaft:<span class="gross">${m(reihe.join(CD))}</span>`,r,[`Partner suchen: $${p[0]}${CD}${p[1]}=${p[0]*p[1]}$`,`Vertauschen (Kommutativgesetz) und zusammenfassen (Assoziativgesetz): $(${p[0]}${CD}${p[1]})${CD}${x}$`,`$${p[0]*p[1]}${CD}${x}=${n(r)}$`]);}
+  if(typ==='plus'){const a=zz(11,89),b=100-a,c=zz(11,89),d=100-c,r=200;
+    const z=wahl([[a,c,b,d],[c,a,d,b],[a,c,d,b]]);
+    return EIN(`Rechne vorteilhaft:<span class="gross">${m(z.join('+'))}</span>`,r,[`Partner, die $100$ ergeben: $${a}+${b}=100$ und $${c}+${d}=100$`,`Vertauschen und zusammenfassen: $(${a}+${b})+(${c}+${d})$`,`$100+100=200$`]);}
+  if(typ==='dgplus'){const a=zz(3,9),h=wahl([100,200,1000]),k=zz(1,9),r=a*(h+k);
+    return EIN(`Rechne vorteilhaft mit dem Distributivgesetz:<span class="gross">${m(`${a}${CD}${h+k}`)}</span>`,r,[`Zerlegen: $${h+k}=${h}+${k}$`,`Ausmultiplizieren: $${a}${CD}(${h}+${k})=${a}${CD}${h}+${a}${CD}${k}$`,`$${n(a*h)}+${a*k}=${n(r)}$`]);}
+  if(typ==='dgminus'){const a=zz(3,9),h=wahl([100,100,1000,50]),k=wahl([1,1,2,3]),r=a*(h-k);
+    return EIN(`Rechne vorteilhaft mit dem Distributivgesetz:<span class="gross">${m(`${a}${CD}${h-k}`)}</span>`,r,[`Zerlegen: $${h-k}=${h}-${k}$`,`Ausmultiplizieren: $${a}${CD}(${h}-${k})=${a}${CD}${h}-${a}${CD}${k}$`,`$${n(a*h)}-${a*k}=${n(r)}$`]);}
+  const f=zz(11,29),s=wahl([10,20,50,100]),b=zz(2,s-2),c=s-b,r=f*s,vorne=Math.random()<.5;
+  const ausd=vorne?`${f}${CD}${b}+${f}${CD}${c}`:`${b}${CD}${f}+${c}${CD}${f}`;
+  return EIN(`Rechne vorteilhaft – klammere aus:<span class="gross">${m(ausd)}</span>`,r,[`Gemeinsamer Faktor in beiden Produkten: $${f}$`,`Ausklammern: $${vorne?`${f}${CD}(${b}+${c})`:`(${b}+${c})${CD}${f}`}$`,`Klammer: $${b}+${c}=${s}$`,`$${s}${CD}${f}=${n(r)}$`]);
+}
+function ausmultMC(){
+  const a=zz(3,9),b=wahl([10,20,30,40,50,100]);let c=zz(2,9);while(c===a)c=zz(2,9);
+  if(Math.random()<.5)return MC(`Multipliziere aus:<span class="gross">${m(`${a}${CD}(${b}+${c})`)}</span>`,[m(`${a}${CD}${b}+${a}${CD}${c}`),m(`${a}${CD}${b}+${c}`),m(`${a}${CD}${b}${CD}${c}`),m(`${a}+${b}+${a}+${c}`)],`Die $${a}$ wird mit jedem Summanden malgenommen: $${a*b}+${a*c}=${a*(b+c)}$.`);
+  const f=zz(3,12),x=zz(11,29);let y=zz(3,29);while(y===x||y===f)y=zz(3,29);
+  return MC(`Klammere den gemeinsamen Faktor aus:<span class="gross">${m(`${f}${CD}${x}+${f}${CD}${y}`)}</span>`,[m(`${f}${CD}(${x}+${y})`),m(`${f}${CD}${x}${CD}${y}`),m(`(${f}+${f})${CD}(${x}+${y})`),m(`${f}${CD}${x}+${y}`)],`Die $${f}$ steckt in beiden Produkten und kommt einmal vor die Klammer: $${f}${CD}${x+y}=${f*(x+y)}$.`);
+}
+// ---------- 3.7 Potenzen ----------
+function potWert(){
+  const pr=wahl([[2,3],[2,4],[2,5],[2,6],[2,7],[3,2],[3,3],[3,4],[4,2],[4,3],[5,2],[5,3],[6,2],[7,2],[8,2],[9,2],[10,3],[10,4],[10,6],[11,2],[12,2],[13,2],[14,2],[15,2],[20,2],[1,7],[0,4]]),b=pr[0],x=pr[1],r=Math.pow(b,x);
+  return EIN(`Berechne:<span class="gross">${m(`${b}^{${x}}`)}</span>`,r,[`Die Basis $${b}$ wird $${x}$-mal mit sich selbst malgenommen: $${Array(x).fill(b).join(CD)}$`,`$= ${n(r)}$`+(b===10?` – bei Zehnerpotenzen: eine $1$ mit $${x}$ Nullen.`:'')+(b<2?' (Sonderfall!)':'')]);
+}
+function potBegriff(){
+  const t=wahl(['b','x','w','qz']);
+  if(t==='qz'){const k=zz(2,9);return MC(`Welche Zahl ist <b>keine</b> Quadratzahl?`,[m(k*k+1)].concat(mischen([k*k,(k+1)*(k+1),(k+2)*(k+2)]).map(m)),`Quadratzahlen: $${[1,2,3,4,5,6,7,8,9,10,11,12].map(i=>i*i).join(',\\ ')}$ … $${k*k+1}$ gehört nicht dazu.`);}
+  const b=zz(3,9),x=zz(2,5);const name={b:'Basis',x:'Exponent',w:'Potenzwert'}[t],zahl={b,x,w:Math.pow(b,x)}[t];
+  return MC(`Bei $${b}^{${x}}=${n(Math.pow(b,x))}$: Wie heißt die Zahl $${n(zahl)}$?`,[name].concat(['Basis','Exponent','Potenzwert','Faktor'].filter(z=>z!==name).slice(0,3)),`Basis $${b}$ = die Zahl, die malgenommen wird. Exponent $${x}$ = wie oft. Ergebnis $${n(Math.pow(b,x))}$ = Potenzwert.`);
+}
+function potSchreib(){
+  const t=wahl(['pot','zehn','zehn2','vergl']);
+  if(t==='pot'){const b=zz(2,9);let x=zz(3,7);while(x===b)x=zz(3,7);return MC(`Schreibe als Potenz:<span class="gross">${m(Array(x).fill(b).join(CD))}</span>`,[m(`${b}^{${x}}`),m(`${x}^{${b}}`),m(`${b}${CD}${x}`),m(b*x)],`$${x}$ gleiche Faktoren $${b}$ → $${b}^{${x}}$.`);}
+  if(t==='zehn'){const x=zz(3,9);return EIN(`Schreibe als Zehnerpotenz: $${n(Math.pow(10,x))}=10^{\\square}$. Welche Zahl gehört in das Kästchen?`,x,[`Zähle die Nullen: $${n(Math.pow(10,x))}$ hat $${x}$ Nullen.`,`Also $10^{${x}}$`]);}
+  if(t==='zehn2'){const v=zz(2,9),x=zz(3,8),w=v*Math.pow(10,x);return EIN(`Schreibe mit Zehnerpotenz: $${n(w)}=${v}${CD}10^{\\square}$. Welche Zahl gehört in das Kästchen?`,x,[`Hinter der $${v}$ stehen $${x}$ Nullen.`,`$${n(w)}=${v}${CD}10^{${x}}$`]);}
+  const p=wahl([[2,5,5,2],[2,4,4,2],[3,4,4,3],[2,6,6,2],[2,3,3,2],[3,5,5,3]]),A=Math.pow(p[0],p[1]),B=Math.pow(p[2],p[3]);
+  if(A===B)return potSchreib();
+  const gr=A>B?`${p[0]}^{${p[1]}}`:`${p[2]}^{${p[3]}}`;
+  return MC(`Welche Potenz hat den größeren Wert: $${p[0]}^{${p[1]}}$ oder $${p[2]}^{${p[3]}}$?`,[m(gr),'Beide sind gleich groß.',m(A>B?`${p[2]}^{${p[3]}}`:`${p[0]}^{${p[1]}}`),'Das kann man nicht vergleichen.'],`$${p[0]}^{${p[1]}}=${A}$ und $${p[2]}^{${p[3]}}=${B}$.`);
+}
+// ---------- 3.8 KlaPoPS ----------
+/* Jede Vorlage liefert die Zwischenstände der Rechnung (Schritt für Schritt) */
+function klapops(){
+  const T=[
+   ()=>{const a=zz(5,60),b=zz(3,9),c=zz(3,9);return {s:[[`${a}+${b}${CD}${c}`,''],[`${a}+${b*c}`,'Punkt vor Strich'],[`${a+b*c}`,'Strich']],w:[(a+b)*c]};},
+   ()=>{const b=zz(3,9),c=zz(3,9),a=b*c+zz(5,60);return {s:[[`${a}-${b}${CD}${c}`,''],[`${a}-${b*c}`,'Punkt vor Strich'],[`${a-b*c}`,'Strich']],w:[(a-b)*c]};},
+   ()=>{const a=zz(5,30),b=zz(3,20),c=zz(3,9);return {s:[[`(${a}+${b})${CD}${c}`,''],[`${a+b}${CD}${c}`,'Klammer zuerst'],[`${(a+b)*c}`,'Punkt']],w:[a+b*c]};},
+   ()=>{const a=zz(4,12),b=zz(4,12),c=zz(2,9),d=zz(2,9);if(a*b<=c*d)return null;return {s:[[`${a}${CD}${b}-${c}${CD}${d}`,''],[`${a*b}-${c*d}`,'Punkt vor Strich'],[`${a*b-c*d}`,'Strich']],w:[(a*b-c)*d]};},
+   ()=>{const a=zz(5,40),b=zz(2,9),c=zz(2,5);return {s:[[`${a}+${b}${CD}${c}^{2}`,''],[`${a}+${b}${CD}${c*c}`,'Potenz zuerst'],[`${a}+${b*c*c}`,'Punkt vor Strich'],[`${a+b*c*c}`,'Strich']],w:[(a+b)*c*c,a+b*c*2]};},
+   ()=>{const x=zz(5,12),z=zz(2,9),k=zz(2,Math.min(9,Math.floor(x*x/z)-1)),y=z*k;return {s:[[`${x}^{2}-${y}:${z}`,''],[`${x*x}-${y}:${z}`,'Potenz zuerst'],[`${x*x}-${k}`,'Punkt vor Strich'],[`${x*x-k}`,'Strich']],w:[x*2-k]};},
+   ()=>{const p=wahl([[2,4,4],[1,5,4],[3,3,4],[2,7,9],[4,5,9],[5,5,4],[3,7,4],[6,4,4],[1,4,5],[2,8,4],[3,9,6]]),a=p[0],b=p[1],c=p[2],s=a+b;return {s:[[`(${a}+${b})^{2}:${c}`,''],[`${s}^{2}:${c}`,'Klammer zuerst'],[`${s*s}:${c}`,'Potenz'],[`${s*s/c}`,'Punkt']],w:[(a*a+b*b)]};},
+   ()=>{const a=zz(3,9),b=zz(2,9),c=zz(2,9),d=zz(2,4);if(a*(b+c)<=d*d)return null;return {s:[[`${a}${CD}(${b}+${c})-${d}^{2}`,''],[`${a}${CD}${b+c}-${d}^{2}`,'Klammer zuerst'],[`${a}${CD}${b+c}-${d*d}`,'Potenz'],[`${a*(b+c)}-${d*d}`,'Punkt vor Strich'],[`${a*(b+c)-d*d}`,'Strich']],w:[a*b+c-d*d]};},
+   ()=>{const k=zz(3,6),a=zz(2,9),b=zz(3,9);return {s:[[`2^{${k}}+${a}${CD}${b}`,''],[`${Math.pow(2,k)}+${a}${CD}${b}`,'Potenz zuerst'],[`${Math.pow(2,k)}+${a*b}`,'Punkt vor Strich'],[`${Math.pow(2,k)+a*b}`,'Strich']],w:[(Math.pow(2,k)+a)*b,2*k+a*b]};},
+   ()=>{const c=zz(2,6),d=zz(2,6),b=zz(5,20),a=b+c*d+zz(5,40);return {s:[[`${a}-(${b}+${c}${CD}${d})`,''],[`${a}-(${b}+${c*d})`,'In der Klammer: Punkt vor Strich'],[`${a}-${b+c*d}`,'Klammer fertig'],[`${a-b-c*d}`,'Strich']],w:[a-(b+c)*d]};},
+   ()=>{const d=zz(2,9),k=zz(3,12),c=zz(2,20),q=d*k+c,a=zz(2,9);if(q%a)return null;const b=q/a;return {s:[[`(${a}${CD}${b}-${c}):${d}`,''],[`(${a*b}-${c}):${d}`,'In der Klammer: Punkt vor Strich'],[`${a*b-c}:${d}`,'Klammer fertig'],[`${k}`,'Punkt']],w:[a*b-c/d|0]};},
+   ()=>{const a=zz(2,9),b=zz(2,4);const p=Math.pow(10,zz(2,3));if(p<=a*b*b)return null;return {s:[[`${n(p)}-${a}${CD}${b}^{2}`,''],[`${n(p)}-${a}${CD}${b*b}`,'Potenz zuerst'],[`${n(p)}-${a*b*b}`,'Punkt vor Strich'],[`${n(p-a*b*b)}`,'Strich']],w:[(p-a)*b*b,p-a*b*2]};},
+   ()=>{const a=zz(10,30),b=zz(2,9),c=zz(2,5),d=zz(2,9);return {s:[[`[${a}+${b}${CD}(${c}+${d})]${CD}2`,''],[`[${a}+${b}${CD}${c+d}]${CD}2`,'Innere Klammer zuerst'],[`[${a}+${b*(c+d)}]${CD}2`,'In der eckigen Klammer: Punkt vor Strich'],[`${a+b*(c+d)}${CD}2`,'Eckige Klammer fertig'],[`${2*(a+b*(c+d))}`,'Punkt']],w:[a+b*(c+d)*2]};},
+  ];
+  let v=null;while(!v)v=wahl(T)();
+  const st=v.s,r=+String(st[st.length-1][0]).replace(/\\,/g,'');
+  const s=st.slice(1).map((x,i)=>`${x[1]}: $${st[i][0]}=${x[0]}$`);
+  s.push('Merke: <b>Kla</b>mmer – <b>Po</b>tenz – <b>P</b>unkt – <b>S</b>trich.');
+  return EIN(`Berechne Schritt für Schritt:<span class="gross">${m(st[0][0])}</span>`,r,s,{chk:{f:st[0][0],w:v.w}});
+}
+function klaFehler(){
+  const t=wahl(['punkt','potenz','klammer']);
+  if(t==='punkt'){const b=zz(3,9),c=zz(3,9),a=b*c+zz(5,30),falsch=(a-b)*c,r=a-b*c;return MC(`Ben rechnet: $${a}-${b}${CD}${c}=${a-b}${CD}${c}=${falsch}$. Was stimmt?`,[`Falsch – Punkt vor Strich! Richtig: $${r}$`,'Richtig gerechnet.',`Falsch – richtig ist $${falsch+c}$`,'Falsch – man rechnet immer von rechts nach links.'],`Erst $${b}${CD}${c}=${b*c}$, dann $${a}-${b*c}=${r}$.`);}
+  if(t==='potenz'){const a=zz(2,6),b=zz(2,5),c=zz(2,3),r=a*Math.pow(b,c),falsch=Math.pow(a*b,c);return MC(`Mia rechnet: $${a}${CD}${b}^{${c}}=${a*b}^{${c}}=${falsch}$. Was stimmt?`,[`Falsch – erst die Potenz: $${b}^{${c}}=${Math.pow(b,c)}$, dann $${a}${CD}${Math.pow(b,c)}=${r}$`,'Richtig gerechnet.',`Falsch – richtig ist $${a*b*c}$`,`Falsch – richtig ist $${falsch+1}$`],'Potenz kommt vor Punkt: Der Exponent gehört nur zur Zahl direkt davor.');}
+  const a=zz(2,9),b=zz(2,9),c=zz(2,9),r=a*(b+c),falsch=a*b+c;return MC(`Tim rechnet: $${a}${CD}(${b}+${c})=${a*b}+${c}=${falsch}$. Was stimmt?`,[`Falsch – Klammer zuerst: $${a}${CD}${b+c}=${r}$`,'Richtig gerechnet.',`Falsch – richtig ist $${a+b+c}$`,`Falsch – richtig ist $${falsch+a}$`],`Die Klammer wird zuerst ausgerechnet: $${b}+${c}=${b+c}$, dann $${a}${CD}${b+c}=${r}$.`);
+}
+// ---------- Klammern setzen ----------
+function klammer(){
+  for(let t=0;t<300;t++){
     const a=zz(2,9),b=zz(2,9),c=zz(3,12),d=zz(1,c-1);
-    const v=[[`${a}+${b}\\cdot ${c}-${d}`,a+b*c-d],[`(${a}+${b})\\cdot ${c}-${d}`,(a+b)*c-d],[`${a}+${b}\\cdot(${c}-${d})`,a+b*(c-d)],[`(${a}+${b})\\cdot(${c}-${d})`,(a+b)*(c-d)]];
-    const werte=v.map(x=>x[1]);if(new Set(werte).size<4)continue;
+    const v=[[`${a}+${b}${CD}${c}-${d}`,a+b*c-d],[`(${a}+${b})${CD}${c}-${d}`,(a+b)*c-d],[`${a}+${b}${CD}(${c}-${d})`,a+b*(c-d)],[`(${a}+${b})${CD}(${c}-${d})`,(a+b)*(c-d)]];
+    if(new Set(v.map(x=>x[1])).size<4)continue;
     const i=zz(1,3),ziel=v[i][1];
-    return {kat:'Klammern setzen',f:`Wo müssen Klammern hin, damit das Ergebnis $${ziel}$ ist?<span class="gross">${m(`${a}+${b}\\cdot ${c}-${d}`)}</span>`,
-      a:[m(v[i][0])].concat(v.filter((x,j)=>j!==i).map(x=>m(x[0]))),r:ziel,chk:{v,i},
-      e:`$${v[i][0]}=${ziel}$. Zum Vergleich: ${v.filter((x,j)=>j!==i).map(x=>'$'+x[0]+'='+x[1]+'$').join(', ')}.`};
+    return Object.assign(MC(`Setze Klammern so, dass das Ergebnis $${ziel}$ ist:<span class="gross">${m(`${a}+${b}${CD}${c}-${d}`)}</span>`,[m(v[i][0])].concat(v.filter((x,j)=>j!==i).map(x=>m(x[0]))),`$${v[i][0]}=${ziel}$. Zum Vergleich: ${v.filter((x,j)=>j!==i).map(x=>'$'+x[0]+'='+x[1]+'$').join(', ')}.`),{chk:{v,i}});
   }
 }
-
-// ---------- I) Fehler finden ----------
-function genFehler(){
-  const typ=wahl(['punkt','potenz','null']);
-  if(typ==='punkt'){const b=zz(3,9),c=zz(3,9),a=b*c+zz(5,30),falsch=(a-b)*c,r=a-b*c;
-    return {kat:'Fehler finden',f:`Ben rechnet: $${a}-${b}\\cdot ${c}=${a-b}\\cdot ${c}=${falsch}$. Was stimmt?`,
-      a:[`Falsch – Punkt vor Strich! Richtig: $${r}$`,'Richtig gerechnet.',`Falsch – richtig ist $${falsch+c}$`,'Falsch – man rechnet immer von rechts nach links.'],
-      e:`Erst $${b}\\cdot ${c}=${b*c}$, dann $${a}-${b*c}=${r}$.`};}
-  if(typ==='potenz'){const b=zz(3,7),x=zz(3,4),r=Math.pow(b,x);
-    return {kat:'Fehler finden',f:`Mia schreibt: $${b}^{${x}}=${b*x}$. Was stimmt?`,
-      a:[`Falsch – $${b}^{${x}}=${Array(x).fill(b).join('\\cdot ')}=${n(r)}$`,'Richtig gerechnet.',`Falsch – $${b}^{${x}}=${n(Math.pow(x,b))}$`,`Falsch – $${b}^{${x}}=${b+x}$`],
-      e:`Der Exponent sagt, wie oft die Basis <b>mit sich selbst malgenommen</b> wird – nicht „Basis mal Exponent“.`};}
-  const d=zz(3,9),q=zz(1,9)*100+zz(1,9),p=d*q,falsch=Math.floor(q/100)*10+q%10;
-  return {kat:'Fehler finden',f:`Tom rechnet: $${n(p)}:${d}=${falsch}$. Was stimmt?`,
-    a:[`Falsch – die $0$ im Ergebnis fehlt. Richtig: $${q}$`,'Richtig gerechnet.',`Falsch – richtig ist $${falsch+1}$`,`Falsch – richtig ist $${q*10}$`],
-    e:`Probe: $${falsch}\\cdot ${d}=${falsch*d}$ ≠ $${n(p)}$. Richtig: $${q}\\cdot ${d}=${n(p)}$.`};
+function klammer2(){
+  for(let t=0;t<300;t++){
+    const a=zz(10,40),b=zz(2,9),c=zz(2,9),d=zz(2,6);
+    const v=[[`${a}-${b}+${c}${CD}${d}`,a-b+c*d],[`(${a}-${b}+${c})${CD}${d}`,(a-b+c)*d],[`${a}-(${b}+${c})${CD}${d}`,a-(b+c)*d],[`${a}-(${b}+${c}${CD}${d})`,a-(b+c*d)]];
+    if(v.some(x=>x[1]<=0)||new Set(v.map(x=>x[1])).size<4)continue;
+    const i=zz(1,3),ziel=v[i][1];
+    return Object.assign(MC(`Setze Klammern so, dass das Ergebnis $${ziel}$ ist:<span class="gross">${m(`${a}-${b}+${c}${CD}${d}`)}</span>`,[m(v[i][0])].concat(v.filter((x,j)=>j!==i).map(x=>m(x[0]))),`$${v[i][0]}=${ziel}$. Zum Vergleich: ${v.filter((x,j)=>j!==i).map(x=>'$'+x[0]+'='+x[1]+'$').join(', ')}.`),{chk:{v,i}});
+  }
+}
+// ---------- 3.9 Kombinatorik ----------
+function zaehl(){
+  const t=wahl([['Brötchen','Beläge','Soßen'],['Hosen','T-Shirts','Mützen'],['Vorspeisen','Hauptgerichte','Nachspeisen'],['Eissorten','Becher','Toppings']]);
+  const x=zz(2,5),y=zz(2,5),z=zz(2,4),drei=Math.random()<.6,r=drei?x*y*z:x*y;
+  return EIN(`Es gibt $${x}$ ${t[0]} und $${y}$ ${t[1]}${drei?` und $${z}$ ${t[2]}`:''}. Man wählt von jedem genau eins. Wie viele Möglichkeiten gibt es?`,r,[
+    `Im Baumdiagramm: Stufe 1 ${t[0]} ($${x}$ Äste), Stufe 2 ${t[1]} ($${y}$ Äste)`+(drei?`, Stufe 3 ${t[2]} ($${z}$ Äste)`:''),
+    `Zählprinzip: Möglichkeiten je Stufe malnehmen`,`$${drei?`${x}${CD}${y}${CD}${z}`:`${x}${CD}${y}`}=${r}$`]);
+}
+function mindestens(){
+  const t=wahl([['Die Mensa hat','Beilagen','Hauptgerichte','verschiedene Menüs (Hauptgericht + Beilage)'],['Ein Eiscafé hat','Becher-Sorten','Eissorten','verschiedene Eisbecher (Eissorte + Becher)'],['Lena hat','Hosen','T-Shirts','verschiedene Outfits (Hose + T-Shirt)'],['Ein Bäcker hat','Brotsorten','Beläge','verschiedene belegte Brote (Brot + Belag)']]);
+  let k,N;do{k=zz(3,7);N=zz(15,60);}while(N%k===0);const r=Math.ceil(N/k);
+  return EIN(`${t[0]} $${k}$ ${t[1]}. Es soll <b>mindestens</b> $${N}$ ${t[3]} geben. Wie viele ${t[2]} braucht man mindestens?`,r,[
+    `Zählprinzip: $${k}${CD}\\square$ muss mindestens $${N}$ ergeben.`,`$${N}:${k}$ geht nicht auf – also ausprobieren:`,`$${k}${CD}${r-1}=${k*(r-1)}$ – zu wenig.`,`$${k}${CD}${r}=${k*r}$ – das reicht!`,`Man braucht mindestens $${r}$ ${t[2]}.`],{chk:{k,N}});
+}
+function schloss(){
+  const t=wahl(['schloss','reihe','zahlen']);
+  if(t==='schloss'){const k=zz(2,4),z=wahl([10,10,6,5]),r=Math.pow(z,k);return EIN(`Ein Zahlenschloss hat $${k}$ Rädchen mit den Ziffern ${z===10?'$0$ bis $9$':`$1$ bis $${z}$`}. Wie viele verschiedene Codes gibt es?`,r,[`Jedes Rädchen ist eine Stufe mit $${z}$ Möglichkeiten.`,`Zählprinzip: $${Array(k).fill(z).join(CD)}=${n(r)}$`].concat(z===10?[`Das sind alle Zahlen von $${'0'.repeat(k)}$ bis $${'9'.repeat(k)}$.`]:[]));}
+  if(t==='reihe'){const k=zz(3,5),r=[1,1,2,6,24,120][k];const namen=['Ali','Ben','Cem','Dana','Emil'].slice(0,k);return EIN(`${namen.join(', ').replace(/, ([^,]*)$/,' und $1')} stellen sich in einer Reihe auf. Wie viele verschiedene Reihenfolgen gibt es?`,r,[`Platz 1: $${k}$ Möglichkeiten, Platz 2: nur noch $${k-1}$ …`,`Zählprinzip: $${Array.from({length:k},(x,i)=>k-i).join(CD)}=${r}$`]);}
+  const ziff=zz(3,4),k=2,r=ziff*(ziff-1);const zs=[1,3,5,7].slice(0,ziff);
+  return EIN(`Aus den Ziffernkarten $${zs.join(',\\ ')}$ werden zweistellige Zahlen gelegt. Jede Karte gibt es nur einmal. Wie viele Zahlen sind möglich?`,r,[`Zehnerstelle: $${ziff}$ Möglichkeiten, Einerstelle: nur noch $${ziff-1}$ (eine Karte ist schon weg).`,`Zählprinzip: $${ziff}${CD}${ziff-1}=${r}$`]);
 }
 
-// ---------- J) Kombinatorik ----------
-function genBaum(){
-  const t=wahl([['Brötchen','Beläge','Soßen'],['Hosen','T-Shirts','Mützen'],['Vorspeisen','Hauptgerichte','Nachspeisen']]);
-  const x=zz(2,4),y=zz(2,5),z=zz(2,3),r=x*y*z;
-  return {kat:'Kombinatorik',f:`Es gibt $${x}$ ${t[0]}, $${y}$ ${t[1]} und $${z}$ ${t[2]}. Man wählt von jedem genau eins. Wie viele Möglichkeiten gibt es?`,
-    a:opts(r,[x+y+z,x*y+z,x*y]),r,e:`Zählprinzip: Möglichkeiten je Stufe malnehmen: $${x}\\cdot ${y}\\cdot ${z}=${r}$. Im Baumdiagramm hat jede Stufe so viele Äste.`};
+/* ---------------- Themenliste (Reihenfolge wie im Kapitel) ---------------- */
+const THEMEN=[
+ {id:'fb',nr:'3.1 · 3.3',t:'Fachbegriffe',u:'Summe, Produkt, Quotient … Text in Rechenausdruck',gen:[fbText,fbText,fbRueck,fbRueck,fbName]},
+ {id:'as',nr:'3.2',t:'Schriftlich addieren und subtrahieren',u:'Überträge, Entbündeln, Sachaufgaben',gen:[addAufg,subAufg,addText,addFehler]},
+ {id:'lz',nr:'3.4',t:'Fehlende Ziffern',u:'Lückenaufgaben mit Plus, Minus und Mal',gen:[luecke,luecke,lueckeErgebnis]},
+ {id:'mu',nr:'3.4',t:'Schriftlich multiplizieren',u:'Mit Überschlag, Teilprodukten und Einrücken',gen:[mult,mult,mult,multText,multFehler]},
+ {id:'di',nr:'3.5',t:'Schriftlich dividieren',u:'Auch mit Null im Ergebnis und Sachaufgaben',gen:[div1,div1,div2,divText,divNull]},
+ {id:'rg',nr:'3.6',t:'Rechengesetze',u:'Vorteilhaft rechnen, Gesetz nennen, Distributivgesetz',gen:[vorteilhaft,vorteilhaft,vorteilhaft,gesetz,ausmultMC]},
+ {id:'po',nr:'3.7',t:'Potenzen',u:'Basis, Exponent, Zehnerpotenzen, Quadratzahlen',gen:[potWert,potWert,potBegriff,potSchreib]},
+ {id:'kl',nr:'3.8',t:'KlaPoPS',u:'Klammer, Potenz, Punkt, Strich – Schritt für Schritt',gen:[klapops,klapops,klapops,klapops,klaFehler]},
+ {id:'ks',nr:'3.8',t:'Klammern setzen',u:'Wo muss die Klammer hin?',gen:[klammer,klammer2]},
+ {id:'ko',nr:'3.9',t:'Kombinatorik',u:'Zählprinzip, Baumdiagramm, „mindestens wie viele?“',gen:[zaehl,zaehl,mindestens,mindestens,schloss]},
+];
+const RUNDE=8;
+function aufgabeVon(th){return wahl(th.gen)();}
+function runde(id){
+  if(id==='mix')return THEMEN.map(aufgabeVon).concat([wahl([klapops,mindestens,vorteilhaft])()]);
+  const th=THEMEN.find(x=>x.id===id),out=[],seen=new Set();let guard=0;
+  // jeder Aufgabentyp mindestens einmal, dann zufällig
+  const typen=mischen(th.gen.filter((g,i)=>th.gen.indexOf(g)===i));
+  while(out.length<RUNDE&&guard++<200){const g=out.length<typen.length?typen[out.length]:wahl(th.gen);const q=g();const key=q.f;if(seen.has(key))continue;seen.add(key);out.push(q);}
+  return mischen(out);
 }
-function genBaumMind(){
-  const t=wahl([['Die Mensa hat','Beilagen','Hauptgerichte','verschiedene Menüs (Hauptgericht + Beilage)'],
-                 ['Ein Eiscafé hat','Becher-Sorten','Eissorten','verschiedene Eisbecher (eine Eissorte + ein Becher)'],
-                 ['Lena hat','Hosen','T-Shirts','verschiedene Outfits (Hose + T-Shirt)']]);
-  let k,N;do{k=zz(3,6);N=zz(15,40);}while(N%k===0);
-  const r=Math.ceil(N/k);
-  return {kat:'Kombinatorik',f:`${t[0]} $${k}$ ${t[1]}. Es soll <b>mindestens</b> $${N}$ ${t[3]} geben. Wie viele ${t[2]} braucht man mindestens?`,
-    a:opts(r,[r-1,N-k,r+1]),r,chk:{k,N},
-    e:`$${k}\\cdot\\square\\ge ${N}$: $${k}\\cdot ${r-1}=${k*(r-1)}$ reicht nicht, $${k}\\cdot ${r}=${k*r}$ reicht. Also mindestens $${r}$ ${t[2]}.`};
-}
-
-const PLAN=['begrText','begrUmkehr','luecke','gesetz','ausmult','ausklammern','dgwert','mult','div','divText','potenz','klapops','klammer','fehler','baum','baumMind'];
-function runde(){
-  const zaehl={};const out=[];
-  PLAN.forEach(t=>{const i=zaehl[t]=(zaehl[t]||0);zaehl[t]++;let q;
-    if(t==='begrText')q=genBegrText();else if(t==='begrUmkehr')q=genBegrUmkehr();else if(t==='luecke')q=genLuecke();
-    else if(t==='gesetz')q=genGesetz();else if(t==='ausmult')q=genAusmult(zz(0,1));else if(t==='ausklammern')q=genAusklammern(zz(0,1));
-    else if(t==='dgwert')q=genDGWert(zz(0,1));else if(t==='mult')q=genMult();else if(t==='div')q=genDiv();else if(t==='divText')q=genDivText();
-    else if(t==='potenz')q=genPotenz();else if(t==='klapops')q=genKlapops();else if(t==='klammer')q=genKlammer();else if(t==='fehler')q=genFehler();
-    else if(t==='baum')q=genBaum();else q=genBaumMind();
-    out.push(q);});
-  return out;   // Reihenfolge wie im Kapitel
-}
-window.__quiz={runde,genBegrText,genBegrUmkehr,genLuecke,genMult,genDiv,genDivText,genPotenz,genKlapops,genKlammer,genFehler,genBaum,genBaumMind,genGesetz,genAusmult,genAusklammern,genDGWert};   // für Tests
+window.__lt={THEMEN,runde,klapops,mindestens,klammer,klammer2,luecke,div1,div2,mult,addAufg,subAufg,divSchritte,multSchritte,addSchritte,subSchritte};
 
 /* =====================================================================
    ANZEIGE
    ===================================================================== */
-const tex=t=>{t=t.replace(/\d{4,}/g,d=>d.replace(/\B(?=(\d{3})+(?!\d))/g,'\\,'));try{return katex.renderToString(t,{throwOnError:false})}catch(e){return t}};
-// lange Rechnungen dürfen am Gleichheitszeichen umbrechen (Handy)
+const tex=t=>{try{return katex.renderToString(t,{throwOnError:false})}catch(e){return t}};
 const texU=(t,vor,nach)=>{const p=t.split('=');const st=p.length<3?[t]:p.map((x,i)=>i?'{}='+x:x);
-  return st.map((x,i)=>'<span class="nw">'+(i===0?vor:'')+tex(x)+(i===st.length-1?nach:'')+'</span>').join('\u200b');};
+  return st.map((x,i)=>'<span class="nw">'+(i===0?vor:'')+tex(x)+(i===st.length-1?nach:'')+'</span>').join('​');};
 const T=s=>String(s).replace(/([^\s>$]*)\$([^$]+)\$([^\s<$]*)/g,(mm,a,t,b)=>texU(t,a,b));
 const box=document.getElementById('quiz');
-let fragen=[],nr=0,punkte=0,t0=0,sek=0,fehler=[];
+const LS='m5-lt2-sterne';
+const lies=()=>{try{return JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){return {}}};
+const merk=(id,p,N)=>{try{const o=lies();const q=Math.round(p/N*100);if(!o[id]||o[id]<q)o[id]=q;localStorage.setItem(LS,JSON.stringify(o));}catch(e){}};
+const sterne=q=>q==null?'':q>=90?'★★★':q>=70?'★★☆':q>=40?'★☆☆':'☆☆☆';
+let fr=[],nr=0,pkt=0,thema='',fehlerL=[];
 
-function startSeite(){
-  box.innerHTML=`<div class="start"><h2>So geht’s</h2><ul>
-    <li><b>16 Fragen</b> – jede Runde mit neuen Zahlen.</li>
-    <li>Von 3.1 Fachbegriffe bis 3.9 Kombinatorik. Für die schriftlichen Rechnungen: Block und Stift bereitlegen!</li>
-    <li>Jede Antwort zählt sofort. Nach jeder Frage siehst du eine kurze Erklärung.</li>
-    <li>Für die <b>Bestenliste</b> zählen die Punkte – bei Gleichstand gewinnt die schnellere Zeit.</li></ul>
-    <button class="knopf" type="button" id="los">Los geht’s!</button></div>`;
-  document.getElementById('los').onclick=neu;
+function uebersicht(){
+  const o=lies();
+  let h=`<div class="start"><h2>Wähle ein Thema</h2><p class="hinweis">Jede Runde hat ${RUNDE} Aufgaben mit neuen Zahlen. Bei den Rechenaufgaben rechnest du auf Papier, gibst das Ergebnis ein und kannst dir den Lösungsweg Schritt für Schritt anzeigen lassen.</p></div><div class="themen">`;
+  THEMEN.forEach(th=>{h+=`<button type="button" class="thema" data-id="${th.id}"><span class="tnr">${th.nr}</span><span class="tt"><b>${th.t}</b><small>${th.u}</small></span><span class="st" aria-label="Bestes Ergebnis">${o[th.id]!=null?sterne(o[th.id]):''}</span></button>`;});
+  h+=`<button type="button" class="thema mix" data-id="mix"><span class="tnr">3</span><span class="tt"><b>Probe-Leistungstest</b><small>Je eine Aufgabe aus jedem Thema – wie im LT gemischt</small></span><span class="st">${o.mix!=null?sterne(o.mix):''}</span></button></div>`;
+  box.innerHTML=h;
+  box.querySelectorAll('.thema').forEach(b=>b.onclick=()=>start(b.dataset.id));
 }
-function neu(){fragen=runde();nr=0;punkte=0;fehler=[];t0=Date.now();zeige();}
-
+function start(id){thema=id;fr=runde(id);nr=0;pkt=0;fehlerL=[];zeige();window.scrollTo({top:box.offsetTop-12,behavior:'smooth'});}
+function titel(){return thema==='mix'?'Probe-Leistungstest':THEMEN.find(x=>x.id===thema).t;}
+function kopf(){return `<div class="oben"><button type="button" class="zur" id="zur">‹ Themen</button><span class="ttl">${titel()}</span></div>
+  <div class="leiste"><span>Aufgabe <b>${nr+1}</b> von ${fr.length}</span><span class="balken"><i style="width:${nr/fr.length*100}%"></i></span><span><b id="pk">${fmt(pkt)}</b> P</span></div>`;}
+const fmt=x=>String(x).replace('.',',');
 function zeige(){
-  const q=fragen[nr];
-  let h=`<div class="leiste"><span>Frage <b>${nr+1}</b> von ${fragen.length}</span><span class="balken"><i style="width:${nr/fragen.length*100}%"></i></span><span><b>${punkte}</b> richtig</span></div>`;
-  h+=`<span class="kat">${q.kat}</span><div class="frage">${T(q.f)}</div>`;
-  const reihen=q.a.map((x,i)=>({x,ok:i===0}));
-  const gem=q.fest?reihen.slice().sort((u,v)=>GESETZ_OPT.indexOf(u.x)-GESETZ_OPT.indexOf(v.x)):mischen(reihen);
-  h+=`<div class="antworten">`;
-  gem.forEach((r,i)=>{h+=`<button type="button" data-ok="${r.ok?1:0}"><span class="bu">${'ABCD'[i]}</span><span>${T(r.x)}</span></button>`;});
-  h+=`</div><div class="rueck" id="rueck" role="status"></div><button class="knopf weiter" id="weiter" type="button">${nr+1<fragen.length?'Nächste Frage':'Zum Ergebnis'}</button>`;
+  const q=fr[nr];
+  let h=kopf()+`<div class="frage">${T(q.f)}</div>`;
+  if(q.typ==='mc'){
+    const r=q.a.map((x,i)=>({x,ok:i===0}));const gem=q.fest?r.slice().sort((u,v)=>q.fest.indexOf(u.x)-q.fest.indexOf(v.x)):mischen(r);
+    h+='<div class="antworten">'+gem.map((x,i)=>`<button type="button" data-ok="${x.ok?1:0}"><span class="bu">${'ABCD'[i]}</span><span>${T(x.x)}</span></button>`).join('')+'</div>';
+  } else {
+    h+=`<div class="eingabe"><input id="ein" type="text" inputmode="numeric" autocomplete="off" placeholder="Ergebnis" aria-label="Ergebnis"><button type="button" class="pruef" id="pruef">Prüfen</button></div>`;
+    if(q.tipp)h+=`<p class="kleintipp">${q.tipp}</p>`;
+    h+=`<button type="button" class="wegknopf" id="weg">💡 Lösungsweg Schritt für Schritt</button><ol class="schritte" id="schritte"></ol>`;
+  }
+  h+=`<div class="rueck" id="rueck" role="status"></div><button class="knopf weiter" id="weiter" type="button">${nr+1<fr.length?'Nächste Aufgabe':'Zum Ergebnis'}</button>`;
   box.innerHTML=h;
-  box.querySelectorAll('.antworten button').forEach(b=>b.addEventListener('click',()=>antwort(b,q)));
-  document.getElementById('weiter').onclick=()=>{nr++;if(nr<fragen.length){zeige();window.scrollTo({top:box.offsetTop-12,behavior:'smooth'});}else ende();};
+  document.getElementById('zur').onclick=uebersicht;
+  document.getElementById('weiter').onclick=()=>{nr++;if(nr<fr.length){zeige();window.scrollTo({top:box.offsetTop-12,behavior:'smooth'});}else ende();};
+  if(q.typ==='mc')box.querySelectorAll('.antworten button').forEach(b=>b.onclick=()=>mcAntwort(b,q));
+  else einrichten(q);
 }
-function antwort(b,q){
-  const alle=box.querySelectorAll('.antworten button'),ok=b.dataset.ok==='1';
-  alle.forEach(x=>{x.disabled=true;if(x.dataset.ok==='1')x.classList.add('richtig');else if(x!==b)x.classList.add('blass');});
-  if(ok)punkte++;else{b.classList.add('falsch');fehler.push(q);}
-  const r=document.getElementById('rueck');
-  r.className='rueck '+(ok?'ok':'no');
-  r.innerHTML=`<b class="t">${ok?wahl(['Richtig!','Stark!','Genau!','Super!']):'Leider nicht.'}</b>${T(q.e)}`;
-  const w=document.getElementById('weiter');w.style.display='block';
-  box.querySelector('.balken i').style.width=((nr+1)/fragen.length*100)+'%';
-  box.querySelector('.leiste span:last-child b').textContent=punkte;
-  if(nr+1>=fragen.length)sek=Math.max(1,Math.round((Date.now()-t0)/1000));
-  w.scrollIntoView({behavior:'smooth',block:'nearest'});
+function fertig(ok,punkte,text,q){
+  pkt+=punkte;if(!ok)fehlerL.push(q);
+  const r=document.getElementById('rueck');r.className='rueck '+(ok?'ok':'no');r.innerHTML=text;
+  document.getElementById('pk').textContent=fmt(pkt);
+  box.querySelector('.balken i').style.width=((nr+1)/fr.length*100)+'%';
+  const w=document.getElementById('weiter');w.style.display='block';w.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
-function zeitText(s){if(!s)return '–';const mi=Math.floor(s/60),x=s%60;return mi+':'+(x<10?'0':'')+x+' min';}
+function mcAntwort(b,q){
+  const ok=b.dataset.ok==='1';
+  box.querySelectorAll('.antworten button').forEach(x=>{x.disabled=true;if(x.dataset.ok==='1')x.classList.add('richtig');else if(x!==b)x.classList.add('blass');});
+  if(!ok)b.classList.add('falsch');
+  fertig(ok,ok?1:0,`<b class="t">${ok?wahl(['Richtig!','Stark!','Genau!','Super!']):'Leider nicht.'}</b>${T(q.e)}`,q);
+}
+function einrichten(q){
+  const inp=document.getElementById('ein'),pb=document.getElementById('pruef'),wb=document.getElementById('weg'),ol=document.getElementById('schritte');
+  let versuche=0,gezeigt=0,erledigt=false;
+  const zeigeSchritt=()=>{if(gezeigt>=q.s.length)return;const li=document.createElement('li');li.innerHTML=T(q.s[gezeigt]);ol.appendChild(li);gezeigt++;
+    wb.textContent=gezeigt<q.s.length?`💡 Nächster Schritt (${gezeigt}/${q.s.length})`:'Lösungsweg vollständig';wb.disabled=gezeigt>=q.s.length;};
+  wb.onclick=zeigeSchritt;
+  const pruefen=()=>{
+    if(erledigt)return;const roh=inp.value.replace(/[\s.  ']/g,'');if(!/^\d+$/.test(roh)){inp.classList.add('wackel');setTimeout(()=>inp.classList.remove('wackel'),400);return;}
+    versuche++;const ok=+roh===q.r;
+    if(ok){erledigt=true;inp.disabled=pb.disabled=true;inp.classList.add('richtig');
+      const p=versuche===1&&gezeigt===0?1:.5;
+      fertig(true,p,`<b class="t">${wahl(['Richtig!','Stark!','Genau!','Super!'])}</b>`+(p<1?'Mit Hilfe geschafft – dafür gibt es einen halben Punkt.':'Ohne Hilfe – voller Punkt!')+(gezeigt<q.s.length?' Den ganzen Lösungsweg kannst du dir trotzdem noch anschauen.':''),q);
+      return;}
+    inp.classList.add('falsch');setTimeout(()=>inp.classList.remove('falsch'),600);
+    if(versuche===1){const r=document.getElementById('rueck');r.className='rueck no';r.innerHTML='<b class="t">Noch nicht.</b>Rechne nochmal nach – oder schau dir den ersten Schritt des Lösungswegs an.';return;}
+    erledigt=true;inp.disabled=pb.disabled=true;while(gezeigt<q.s.length)zeigeSchritt();
+    fertig(false,0,`<b class="t">Leider nicht.</b>Richtig ist ${T(nt(q.r))}. Schau dir den Lösungsweg oben an.`,q);
+  };
+  pb.onclick=pruefen;inp.addEventListener('keydown',e=>{if(e.key==='Enter')pruefen();});
+  setTimeout(()=>{try{inp.focus({preventScroll:true})}catch(e){}},50);
+}
 function ende(){
-  const N=fragen.length;
-  const s=punkte===N?'Perfekt – du bist fit für den Leistungstest!':punkte>=N-2?'Sehr gut! Nur kleine Ausrutscher.':
-    punkte>=N/2?'Gut gemacht! Lies dir die Erklärungen unten nochmal durch.':'Noch nicht ganz – schau dir die Erklärungen und deine Hefteinträge an und versuch es nochmal.';
-  let h=`<div class="ende"><div class="ober">Ergebnis</div><div class="punkte">${punkte} / ${N}</div>
-    <p class="zeit">Zeit: ${zeitText(sek)}</p><p class="lob">${s}</p></div>`;
-  h+='<div id="bestenplatz"></div>';
-  h+=`<button class="knopf" type="button" id="nochmal">Neue Runde (andere Fragen)</button>`;
-  if(fehler.length){h+=`<h3 style="margin:18px 0 0;font-size:17px">Das schaust du dir nochmal an:</h3><ul class="fehlerliste">`+
-    fehler.map(q=>`<li><span class="fq">${T(q.f.replace(/<span class="gross">/,' ').replace('</span>',''))}</span>${T(q.e)}</li>`).join('')+'</ul>';}
-  h+=`<p style="margin:14px 0 0;text-align:center"><a href="spiele.html" style="color:var(--blau-text);font-weight:700">Zu den anderen Spielen →</a></p>`;
+  const N=fr.length;merk(thema,pkt,N);
+  const q=pkt/N;
+  const lob=q>=.9?'Super – das sitzt!':q>=.7?'Gut gemacht! Noch eine Runde, dann sitzt es.':q>=.4?'Schon einiges richtig. Schau dir die Lösungswege an und übe weiter.':'Das Thema braucht noch Übung – schau in deinen Hefteintrag und probier es nochmal.';
+  let h=`<div class="oben"><button type="button" class="zur" id="zur">‹ Themen</button><span class="ttl">${titel()}</span></div>
+   <div class="ende"><div class="ober">Ergebnis</div><div class="punkte">${fmt(pkt)} / ${N}</div><div class="sterne">${sterne(Math.round(q*100))}</div><p class="lob">${lob}</p></div>
+   <button class="knopf" type="button" id="nochmal">Neue Runde (${thema==='mix'?'neue Aufgaben':'gleiches Thema'})</button>
+   <button class="knopf zweit" type="button" id="themen">Anderes Thema wählen</button>`;
+  if(fehlerL.length)h+=`<h3 style="margin:18px 0 0;font-size:17px">Das schaust du dir nochmal an:</h3><ul class="fehlerliste">`+fehlerL.map(x=>`<li><span class="fq">${T(x.f.replace(/<span class="gross">/,' ').replace('</span>',''))}</span>`+(x.typ==='mc'?T(x.e):`Ergebnis: ${T(nt(x.r))}`)+'</li>').join('')+'</ul>';
   box.innerHTML=h;
-  document.getElementById('bestenplatz').appendChild(bestenBox());
-  document.getElementById('nochmal').onclick=()=>{neu();window.scrollTo({top:box.offsetTop-12,behavior:'smooth'});};
+  document.getElementById('zur').onclick=uebersicht;document.getElementById('themen').onclick=uebersicht;
+  document.getElementById('nochmal').onclick=()=>start(thema);
   window.scrollTo({top:box.offsetTop-12,behavior:'smooth'});
 }
-
-/* =====================================================================
-   KLASSEN-BESTENLISTE (Supabase, derselbe Dienst wie bei den anderen Spielen)
-   score = Punkte · 10000 + (9999 − Sekunden): erst Punkte, bei Gleichstand die Zeit.
-   level = 1, ops = Zeit als Text. Name 2–14 Zeichen; Wortfilter und Mengenbremse
-   prüft die Datenbank. Reiter Woche (ab Montag 0 Uhr) / Gesamt.
-   ===================================================================== */
-const NET={url:'https://sliitqxickadcoghewli.supabase.co/rest/v1/',key:'sb_publishable_yWD0GRsIhkx9TGn6SSOCbg_1L0bj2v7',game:'m5-quiz-lt2',klasse:'5a'};
-const NAME_KEY='quiz.spitzname',ANSICHT_KEY='bestenliste.ansicht.'+NET.game;
-function lsGet(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}}
-function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
-function wochenStart(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d;}
-function netFetch(path,body,extra){
-  const ctl=window.AbortController?new AbortController():null,to=setTimeout(()=>{if(ctl)ctl.abort();},7000);
-  const h={apikey:NET.key,'Content-Type':'application/json'};if(extra)for(const k in extra)h[k]=extra[k];
-  return fetch(NET.url+path,{method:'POST',headers:h,body:JSON.stringify(body),signal:ctl?ctl.signal:undefined})
-    .then(r=>{clearTimeout(to);return r;},e=>{clearTimeout(to);throw e;});
-}
-function nameOk(x){return typeof x==='string'&&x.length>=2&&x.length<=14&&/^[A-Za-zÄÖÜäöüß0-9 .\-_]+$/.test(x);}
-function bestenBox(){
-  const score=punkte*10000+(9999-Math.min(sek,9998));
-  const div=document.createElement('div');div.className='besten';
-  let ansicht=lsGet(ANSICHT_KEY)==='gesamt'?'gesamt':'woche',gesendet=false;
-  div.innerHTML=`<h3>🏆 Bestenliste Klasse ${NET.klasse}</h3>
-    <div class="eintragen"><input type="text" maxlength="14" autocomplete="off" placeholder="Dein Spitzname" aria-label="Spitzname"><button type="button">Eintragen</button></div>
-    <p class="klein">Nur Spitzname, kein echter Name! Gespeichert werden Spitzname, Punkte und Zeit. <a href="../datenschutz.html#bestenliste">Datenschutz</a></p>
-    <div class="netstatus" role="status"></div>
-    <div class="reiter" role="tablist"><button type="button" data-v="woche">Diese Woche</button><button type="button" data-v="gesamt">Gesamt</button></div>
-    <ol class="rangliste"></ol>`;
-  const inp=div.querySelector('input'),knopf=div.querySelector('.eintragen button'),st=div.querySelector('.netstatus'),ol=div.querySelector('.rangliste');
-  inp.value=lsGet(NAME_KEY);
-  const status=(art,t)=>{st.className='netstatus '+art;st.textContent=t;};
-  if(punkte<1){knopf.disabled=true;inp.disabled=true;status('warn','Mit 0 Punkten gibt es noch keinen Eintrag.');}
-  knopf.onclick=()=>{
-    const x=inp.value.trim().replace(/\s+/g,' ');
-    if(!nameOk(x)){status('warn','Der Spitzname braucht 2 bis 14 Zeichen: Buchstaben, Ziffern, Leerzeichen, Punkt oder Strich.');return;}
-    knopf.disabled=true;status('','Wird eingetragen …');
-    netFetch('scores',{game:NET.game,name:x,score:score,level:1,ops:zeitText(sek)},{Prefer:'return=minimal'})
-      .then(r=>{if(r.ok)return 'ok';return r.text().then(t=>/nicht erlaubt/.test(t)?'name':(/Zu viele/.test(t)?'viele':'fehler'));},()=>'offline')
-      .then(res=>{
-        if(res==='ok'){lsSet(NAME_KEY,x);gesendet=true;knopf.textContent='Eingetragen ✓';inp.disabled=true;status('ok','Du stehst jetzt in der Bestenliste.');laden();return;}
-        knopf.disabled=false;
-        if(res==='name')status('warn','Dieser Spitzname ist nicht erlaubt. Nimm bitte einen anderen.');
-        else if(res==='viele')status('warn','Gerade tragen sich sehr viele ein – probier es in einer Minute nochmal.');
-        else status('warn','Keine Verbindung zur Bestenliste. Probier es später nochmal.');
-      });
-  };
-  div.querySelectorAll('.reiter button').forEach(b=>b.onclick=()=>{ansicht=b.dataset.v;lsSet(ANSICHT_KEY,ansicht);laden();});
-  function laden(){
-    div.querySelectorAll('.reiter button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===ansicht));
-    const eigen=(lsGet(NAME_KEY)||'').toLowerCase();
-    ol.innerHTML='<li class="leer">Lädt …</li>';
-    netFetch('rpc/top_scores',{p_game:NET.game,p_since:ansicht==='woche'?wochenStart().toISOString():null,p_limit:20})
-      .then(r=>{if(!r.ok)throw new Error('http');return r.json();})
-      .then(rows=>{
-        if(!rows.length){ol.innerHTML=`<li class="leer">${ansicht==='woche'?'Diese Woche noch kein Eintrag':'Noch kein Eintrag'} – hol dir den ersten Platz!</li>`;return;}
-        ol.innerHTML='';
-        rows.forEach((z,i)=>{
-          const mein=eigen&&z.name.toLowerCase()===eigen;
-          if(i>=10&&!mein)return;
-          if(i>=10){const l=document.createElement('li');l.className='luecke';l.textContent='…';ol.appendChild(l);}
-          const pk=Math.floor(z.score/10000),s=9999-z.score%10000;
-          const li=document.createElement('li');li.className=(mein?'mein':'')+(i<3?' p'+(i+1):'');
-          li.innerHTML=`<span class="rg">${i+1}.</span><span class="nm"></span><span class="pk">${pk} P.</span><span class="zt">${zeitText(s)}</span>`;
-          li.querySelector('.nm').textContent=z.name;ol.appendChild(li);
-        });
-      },()=>{ol.innerHTML='<li class="leer">Die Bestenliste ist gerade nicht erreichbar.</li>';});
-  }
-  laden();
-  return div;
-}
-
-if(window.katex)startSeite();else window.addEventListener('load',startSeite);
+if(window.katex)uebersicht();else window.addEventListener('load',uebersicht);
 })();
 </script>
 <script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
