@@ -94,6 +94,14 @@
 @keyframes wk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .pruef{font:inherit;font-weight:800;font-size:17px;border:0;border-radius:16px;padding:0 18px;color:#fff;background:linear-gradient(135deg,#139AA5,#2552B6);cursor:pointer;min-height:54px}
 .pruef:disabled{opacity:.5}
+.elab{display:block;font-size:14px;font-weight:700;color:var(--text2);margin:8px 2px 2px}
+.tasten{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:2px 0 4px}
+.tasten button{font:inherit;font-size:20px;font-weight:700;min-height:46px;border:1.5px solid var(--linie);border-radius:12px;background:var(--bg);color:var(--text);cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.tasten button:active{background:#3480DC;color:#fff}
+.tasten button.breit{grid-column:span 2}
+.tasten button:nth-child(5n+4),.tasten button:nth-child(5n){color:#3480DC}
+.tasten button[data-t="⌫"]{grid-column:span 2;color:var(--rot)}
+.eingabe input:disabled{opacity:1}
 .kleintipp{font-size:14px;color:var(--text2);margin:0 0 6px}
 .wegknopf{font:inherit;font-weight:700;font-size:15.5px;border:2px dashed #E8C14A;background:var(--gold-hell);color:var(--gold-text);border-radius:14px;padding:9px 12px;width:100%;cursor:pointer;margin-top:6px}
 .wegknopf:disabled{opacity:.6;cursor:default}
@@ -209,7 +217,7 @@ function fbText(){
   else if(typ==='dp'){const c=zz(3,9),d=zz(3,9),b=zz(10,40),a=b+zz(10,60);tx=`Addiere zur Differenz aus $${a}$ und $${b}$ das Produkt aus $${c}$ und $${d}$.`;ok=`${a}-${b}+${c}${CD}${d}`;falsch=[`(${a}-${b}+${c})${CD}${d}`,`${a}-(${b}+${c}${CD}${d})`,`${a}-${b}${CD}${c}+${d}`];r=a-b+c*d;s=[`Differenz: $${a}-${b}=${a-b}$`,`Produkt: $${c}${CD}${d}=${c*d}$`,`Addieren: $${a-b}+${c*d}=${r}$`];}
   else {const c=zz(3,8),k=zz(4,12),a=zz(10,40),b=c*k-a>5?c*k-a:null;if(!b)return fbText();tx=`Dividiere die Summe aus $${a}$ und $${b}$ durch $${c}$.`;ok=`(${a}+${b}):${c}`;falsch=[`${a}+${b}:${c}`,`${a}:${c}+${b}`,`(${a}-${b}):${c}`];r=k;s=[`Summe zuerst – Klammer: $(${a}+${b}):${c}$`,`Klammer: $${a}+${b}=${a+b}$`,`Geteilt: $${a+b}:${c}=${r}$`];}
   if(Math.random()<.5)return MC(`„${tx}“ Welcher Rechenausdruck passt?`,[m(ok)].concat(falsch.map(m)),`Richtig ist $${ok}$. `+s.join('. ')+'.');
-  return EIN(`Schreibe als Rechenausdruck und berechne: „${tx}“`,r,[`Rechenausdruck: $${ok}$`].concat(s));
+  return EIN(`Schreibe als Rechenausdruck und berechne: „${tx}“`,r,[`Rechenausdruck: $${ok}$`].concat(s),{ausdr:ok});
 }
 function fbRueck(){
   const typ=wahl(['faktor','dividend','divisor','minuend','summand','subtrahend']);
@@ -244,10 +252,10 @@ function subAufg(){
 }
 function addText(){
   const t=wahl([
-    ()=>{const a=zz(1200,4800),b=zz(300,1900),c=zz(200,a+b-100);return {f:`Kira hat $${n(a)}$ Goldmünzen. Sie findet $${n(b)}$ dazu und bezahlt ihrer Crew $${n(c)}$. Wie viele Münzen hat sie dann?`,r:a+b-c,s:[`Rechenausdruck: $${n(a)}+${n(b)}-${n(c)}$`,`$${n(a)}+${n(b)}=${n(a+b)}$`,`$${n(a+b)}-${n(c)}=${n(a+b-c)}$`]};},
-    ()=>{const a=zz(2500,9000),b=zz(800,a-500);return {f:`Ein Kino hat im Dezember $${n(a)}$ Besucher, im November $${n(b)}$. Wie viele Besucher waren es im Dezember mehr?`,r:a-b,s:[`„Wie viele mehr?“ → Differenz: $${n(a)}-${n(b)}$`,`$${n(a)}-${n(b)}=${n(a-b)}$`]};},
-    ()=>{const a=zz(1800,3500),b=zz(1500,3500),c=zz(900,2500);return {f:`Ein Pausenverkauf verkauft an drei Tagen $${n(a)}$, $${n(b)}$ und $${n(c)}$ Brezen. Wie viele sind es zusammen?`,r:a+b+c,s:[`Zusammen → Summe: $${n(a)}+${n(b)}+${n(c)}$`].concat(addSchritte([a,b,c])).concat([`Zusammen: $${n(a+b+c)}$ Brezen`])};}])();
-  return EIN(t.f,t.r,t.s);
+    ()=>{const a=zz(1200,4800),b=zz(300,1900),c=zz(200,a+b-100);return {f:`Kira hat $${n(a)}$ Goldmünzen. Sie findet $${n(b)}$ dazu und bezahlt ihrer Crew $${n(c)}$. Wie viele Münzen hat sie dann?`,r:a+b-c,a:`${a}+${b}-${c}`,s:[`Rechenausdruck: $${n(a)}+${n(b)}-${n(c)}$`,`$${n(a)}+${n(b)}=${n(a+b)}$`,`$${n(a+b)}-${n(c)}=${n(a+b-c)}$`]};},
+    ()=>{const a=zz(2500,9000),b=zz(800,a-500);return {f:`Ein Kino hat im Dezember $${n(a)}$ Besucher, im November $${n(b)}$. Wie viele Besucher waren es im Dezember mehr?`,r:a-b,a:`${a}-${b}`,s:[`„Wie viele mehr?“ → Differenz: $${n(a)}-${n(b)}$`,`$${n(a)}-${n(b)}=${n(a-b)}$`]};},
+    ()=>{const a=zz(1800,3500),b=zz(1500,3500),c=zz(900,2500);return {f:`Ein Pausenverkauf verkauft an drei Tagen $${n(a)}$, $${n(b)}$ und $${n(c)}$ Brezen. Wie viele sind es zusammen?`,r:a+b+c,a:`${a}+${b}+${c}`,s:[`Zusammen → Summe: $${n(a)}+${n(b)}+${n(c)}$`].concat(addSchritte([a,b,c])).concat([`Zusammen: $${n(a+b+c)}$ Brezen`])};}])();
+  return EIN(t.f,t.r,t.s,{ausdr:t.a});
 }
 function addFehler(){
   const a=zz(234,689),b=zz(178,299),r=a+b,ohne=String(a).split('').map((x,i)=>(+x+ +String(b)[i])%10).join('');
@@ -283,7 +291,7 @@ function multFehler(){
 function multText(){
   const t=wahl([['Ein Schulbus fährt an','Schultagen jeweils','Kilometer. Wie viele Kilometer sind das?'],['Für ein Fest werden','Kisten mit je','Flaschen geliefert. Wie viele Flaschen sind das?'],['Kira kauft','Säcke Proviant zu je','Goldmünzen. Wie viel muss sie bezahlen?']]);
   const a=zz(12,48),b=zz(13,96);
-  return EIN(`${t[0]} $${a}$ ${t[1]} $${b}$ ${t[2]}`,a*b,[`Rechenausdruck: $${a}${CD}${b}$`].concat(multSchritte(b,a)).concat(['Antwortsatz nicht vergessen!']));
+  return EIN(`${t[0]} $${a}$ ${t[1]} $${b}$ ${t[2]}`,a*b,[`Rechenausdruck: $${a}${CD}${b}$`].concat(multSchritte(b,a)).concat(['Antwortsatz nicht vergessen!']),{ausdr:`${a}${CD}${b}`});
 }
 // ---------- 3.5 Schriftlich dividieren ----------
 function div1(){
@@ -303,7 +311,7 @@ function divText(){
   let d,q,p,f;
   if(t[3]===null){d=zz(21,29);q=zz(145,312);p=d*q;f=`${t[0]} $${d}$ ${t[1]} $${n(p)}$ ${t[2]}`;}
   else{d=t[3][0]===10?wahl([6,10,12]):zz(t[3][0],t[3][1]);q=Math.random()<.3?zz(1,9)*100+zz(1,9):zz(23,96);p=d*q;f=`${t[0]} $${n(p)}$ ${t[1]} $${d}$ ${t[2]}`;}
-  return EIN(f,q,[`Rechenausdruck: $${n(p)}:${d}$`].concat(divSchritte(p,d)).concat(['Antwortsatz nicht vergessen!']));
+  return EIN(f,q,[`Rechenausdruck: $${n(p)}:${d}$`].concat(divSchritte(p,d)).concat(['Antwortsatz nicht vergessen!']),{ausdr:`${p}:${d}`});
 }
 function divNull(){
   const d=zz(3,9),q=zz(1,9)*100+zz(1,9),p=d*q,ohne=Math.floor(q/100)*10+q%10;
@@ -495,7 +503,12 @@ function zeige(){
     const r=q.a.map((x,i)=>({x,ok:i===0}));const gem=q.fest?r.slice().sort((u,v)=>q.fest.indexOf(u.x)-q.fest.indexOf(v.x)):mischen(r);
     h+='<div class="antworten">'+gem.map((x,i)=>`<button type="button" data-ok="${x.ok?1:0}"><span class="bu">${'ABCD'[i]}</span><span>${T(x.x)}</span></button>`).join('')+'</div>';
   } else {
-    h+=`<div class="eingabe"><input id="ein" type="text" inputmode="numeric" autocomplete="off" placeholder="Ergebnis" aria-label="Ergebnis"><button type="button" class="pruef" id="pruef">Prüfen</button></div>`;
+    if(q.ausdr){
+      h+=`<label class="elab" for="aus">Rechenausdruck</label><div class="eingabe"><input id="aus" type="text" inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="z. B. (12 + 8) · 3" aria-label="Rechenausdruck"></div>
+      <div class="tasten" id="tasten">${['7','8','9','(',')','4','5','6','+','−','1','2','3','·',':','0','⌫'].map(t=>`<button type="button" data-t="${t}"${t==='0'?' class="breit"':''}>${t}</button>`).join('')}</div>
+      <label class="elab" for="ein">Ergebnis</label>`;
+    }
+    h+=`<div class="eingabe"><input id="ein" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" placeholder="Ergebnis" aria-label="Ergebnis"><button type="button" class="pruef" id="pruef">Prüfen</button></div>`;
     if(q.tipp)h+=`<p class="kleintipp">${q.tipp}</p>`;
     h+=`<button type="button" class="wegknopf" id="weg">💡 Lösungsweg Schritt für Schritt</button><ol class="schritte" id="schritte"></ol>`;
   }
@@ -519,26 +532,62 @@ function mcAntwort(b,q){
   if(!ok)b.classList.add('falsch');
   fertig(ok,ok?1:0,`<b class="t">${ok?wahl(['Richtig!','Stark!','Genau!','Super!']):'Leider nicht.'}</b>${T(q.e)}`,q);
 }
+/* Rechenausdruck tolerant lesen: ·×x*. für mal, :÷/ für geteilt, −–— für minus, [ ] wie ( ) */
+function normAus(v){
+  v=String(v).replace(/\s| | /g,'').replace(/=.*$/,'');
+  v=v.replace(/[·⋅×xX*∙]/g,'*').replace(/[:÷\/]/g,'/').replace(/[−–—‒]/g,'-').replace(/[\[{]/g,'(').replace(/[\]}]/g,')');
+  v=v.replace(/(\d)[.'](\d{3})(?!\d)/g,'$1$2').replace(/(\d)[.'](\d{3})(?!\d)/g,'$1$2');
+  v=v.replace(/\./g,'*').replace(/\)\(/g,')*(').replace(/(\d)\(/g,'$1*(').replace(/\)(\d)/g,')*$1');
+  v=v.replace(/(^|[^\d])0+(\d)/g,'$1$2');
+  return v&&/^[\d+\-*/()]+$/.test(v)?v:null;
+}
+function wertAus(v){try{const w=Function('"use strict";return ('+v+')')();return typeof w==='number'&&isFinite(w)?w:NaN;}catch(e){return NaN;}}
+const zahlenAus=v=>(v.match(/\d+/g)||[]).map(Number).sort((a,b)=>a-b).join(',');
+const latexPlain=t=>t.replace(/\\cdot\s*/g,'*').replace(/\\,/g,'').replace(/:/g,'/').replace(/\s/g,'');
+function ausdrOk(eingabe,q){const v=normAus(eingabe);if(v===null)return null;return Math.abs(wertAus(v)-q.r)<1e-9&&zahlenAus(v)===zahlenAus(latexPlain(q.ausdr));}
+window.__ausdrOk=ausdrOk;
 function einrichten(q){
   const inp=document.getElementById('ein'),pb=document.getElementById('pruef'),wb=document.getElementById('weg'),ol=document.getElementById('schritte');
   let versuche=0,gezeigt=0,erledigt=false;
   const zeigeSchritt=()=>{if(gezeigt>=q.s.length)return;const li=document.createElement('li');li.innerHTML=T(q.s[gezeigt]);ol.appendChild(li);gezeigt++;
     wb.textContent=gezeigt<q.s.length?`💡 Nächster Schritt (${gezeigt}/${q.s.length})`:'Lösungsweg vollständig';wb.disabled=gezeigt>=q.s.length;};
   wb.onclick=zeigeSchritt;
+  const aus=document.getElementById('aus');let ausFertig=!aus,ergFertig=false;
+  if(aus){
+    const tasten=document.getElementById('tasten');
+    const setze=t=>{if(aus.disabled)return;const a=aus.selectionStart??aus.value.length,b=aus.selectionEnd??a;
+      if(t==='⌫'){if(a===b&&a>0){aus.value=aus.value.slice(0,a-1)+aus.value.slice(b);aus.setSelectionRange(a-1,a-1);}else{aus.value=aus.value.slice(0,a)+aus.value.slice(b);aus.setSelectionRange(a,a);}return;}
+      const z=/[+−·:]/.test(t)?` ${t} `:t;aus.value=aus.value.slice(0,a)+z+aus.value.slice(b);aus.setSelectionRange(a+z.length,a+z.length);};
+    tasten.querySelectorAll('button').forEach(b=>{b.addEventListener('pointerdown',e=>e.preventDefault());b.onclick=()=>{setze(b.dataset.t);};});
+    /* Am Computer: Tastatur erlauben (inputmode none nur auf Touch-Geräten) */
+    if(!matchMedia('(pointer:coarse)').matches)aus.removeAttribute('inputmode');
+    aus.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();inp.focus();}});
+  }
+  [inp,aus].forEach(el=>el&&el.addEventListener('input',()=>el.classList.remove('falsch')));
+  const markiere=(el,ok)=>{el.classList.remove('richtig','falsch');void el.offsetWidth;el.classList.add(ok?'richtig':'falsch');if(ok)el.disabled=true;};
+  const wackel=el=>{el.classList.add('wackel');setTimeout(()=>el.classList.remove('wackel'),400);};
   const pruefen=()=>{
-    if(erledigt)return;const roh=inp.value.replace(/[\s.  ']/g,'');if(!/^\d+$/.test(roh)){inp.classList.add('wackel');setTimeout(()=>inp.classList.remove('wackel'),400);return;}
-    versuche++;const ok=+roh===q.r;
-    if(ok){erledigt=true;inp.disabled=pb.disabled=true;inp.classList.add('richtig');
+    if(erledigt)return;
+    let roh=inp.value.replace(/[\s.  ']/g,'').replace(/^=/,'');
+    if(aus&&!ausFertig&&!roh){const mm=aus.value.match(/=\s*([\d\s.']+)\s*$/);if(mm){roh=mm[1].replace(/[\s.']/g,'');inp.value=roh;}}
+    if(aus&&!ausFertig&&normAus(aus.value)===null){wackel(aus);aus.focus();return;}
+    if(!ergFertig&&!/^\d+$/.test(roh)){wackel(inp);inp.focus();return;}
+    versuche++;
+    const aOk=ausFertig||ausdrOk(aus.value,q)===true,eOk=ergFertig||+roh===q.r;
+    if(aus&&!ausFertig)markiere(aus,aOk);if(!ergFertig)markiere(inp,eOk);
+    ausFertig=aOk;ergFertig=eOk;
+    if(aOk&&eOk){erledigt=true;inp.disabled=pb.disabled=true;if(aus)aus.disabled=true;
       const p=versuche===1&&gezeigt===0?1:.5;
       fertig(true,p,`<b class="t">${wahl(['Richtig!','Stark!','Genau!','Super!'])}</b>`+(p<1?'Mit Hilfe geschafft – dafür gibt es einen halben Punkt.':'Ohne Hilfe – voller Punkt!')+(gezeigt<q.s.length?' Den ganzen Lösungsweg kannst du dir trotzdem noch anschauen.':''),q);
       return;}
-    inp.classList.add('falsch');setTimeout(()=>inp.classList.remove('falsch'),600);
-    if(versuche===1){const r=document.getElementById('rueck');r.className='rueck no';r.innerHTML='<b class="t">Noch nicht.</b>Rechne nochmal nach – oder schau dir den ersten Schritt des Lösungswegs an.';return;}
-    erledigt=true;inp.disabled=pb.disabled=true;while(gezeigt<q.s.length)zeigeSchritt();
-    fertig(false,0,`<b class="t">Leider nicht.</b>Richtig ist ${T(nt(q.r))}. Schau dir den Lösungsweg oben an.`,q);
+    if(versuche===1){const r=document.getElementById('rueck');r.className='rueck no';
+      r.innerHTML='<b class="t">Noch nicht.</b>'+(aus?(aOk?'Der Rechenausdruck stimmt – rechne das Ergebnis nochmal nach.':eOk?'Das Ergebnis stimmt, aber der Rechenausdruck passt noch nicht. Achte auf Klammern und die Reihenfolge der Zahlen.':'Rechenausdruck und Ergebnis passen noch nicht.')+' Du hast noch einen Versuch – oder schau dir den ersten Schritt an.':'Rechne nochmal nach – oder schau dir den ersten Schritt des Lösungswegs an.');
+      (aus&&!aOk?aus:inp).focus();return;}
+    erledigt=true;inp.disabled=pb.disabled=true;if(aus)aus.disabled=true;while(gezeigt<q.s.length)zeigeSchritt();
+    fertig(false,0,`<b class="t">Leider nicht.</b>`+(aus&&!aOk?`Richtiger Rechenausdruck: ${T(m(q.ausdr))}. `:'')+`Ergebnis: ${T(nt(q.r))}. Schau dir den Lösungsweg oben an.`,q);
   };
   pb.onclick=pruefen;inp.addEventListener('keydown',e=>{if(e.key==='Enter')pruefen();});
-  setTimeout(()=>{try{inp.focus({preventScroll:true})}catch(e){}},50);
+  setTimeout(()=>{try{(aus||inp).focus({preventScroll:true})}catch(e){}},50);
 }
 function ende(){
   const N=fr.length;merk(thema,pkt,N);
@@ -548,7 +597,7 @@ function ende(){
    <div class="ende"><div class="ober">Ergebnis</div><div class="punkte">${fmt(pkt)} / ${N}</div><div class="sterne">${sterne(Math.round(q*100))}</div><p class="lob">${lob}</p></div>
    <button class="knopf" type="button" id="nochmal">Neue Runde (${thema==='mix'?'neue Aufgaben':'gleiches Thema'})</button>
    <button class="knopf zweit" type="button" id="themen">Anderes Thema wählen</button>`;
-  if(fehlerL.length)h+=`<h3 style="margin:18px 0 0;font-size:17px">Das schaust du dir nochmal an:</h3><ul class="fehlerliste">`+fehlerL.map(x=>`<li><span class="fq">${T(x.f.replace(/<span class="gross">/,' ').replace('</span>',''))}</span>`+(x.typ==='mc'?T(x.e):`Ergebnis: ${T(nt(x.r))}`)+'</li>').join('')+'</ul>';
+  if(fehlerL.length)h+=`<h3 style="margin:18px 0 0;font-size:17px">Das schaust du dir nochmal an:</h3><ul class="fehlerliste">`+fehlerL.map(x=>`<li><span class="fq">${T(x.f.replace(/<span class="gross">/,' ').replace('</span>',''))}</span>`+(x.typ==='mc'?T(x.e):(x.ausdr?`Rechenausdruck: ${T(m(x.ausdr))}, `:'')+`Ergebnis: ${T(nt(x.r))}`)+'</li>').join('')+'</ul>';
   box.innerHTML=h;
   document.getElementById('zur').onclick=uebersicht;document.getElementById('themen').onclick=uebersicht;
   document.getElementById('nochmal').onclick=()=>start(thema);
