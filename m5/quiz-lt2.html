@@ -102,6 +102,37 @@
 .tasten button:nth-child(5n+4),.tasten button:nth-child(5n){color:#3480DC}
 .tasten button[data-t="⌫"]{grid-column:span 2;color:var(--rot)}
 .eingabe input:disabled{opacity:1}
+/* Heft-Ansicht: Lösungsweg auf Karopapier in blauer Schrift */
+.heft{--k:26px;--tinte:#1F3FBF;position:relative;margin:10px 0 0;padding:var(--k);border:1px solid #d6dbdf;border-radius:6px;overflow-x:auto;
+  background-color:#fff;color:var(--tinte);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Cpath d='M0 .5H26M.5 0V26' stroke='%23d0d0d0' stroke-width='1' stroke-dasharray='3.25 3.25' fill='none'/%3E%3C/svg%3E");
+  background-size:var(--k) var(--k);background-position:0 0}
+@media (max-width:400px){.heft{--k:24px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M0 .5H24M.5 0V24' stroke='%23d0d0d0' stroke-width='1' stroke-dasharray='3 3' fill='none'/%3E%3C/svg%3E")}}
+.heft .hz{min-height:calc(var(--k)*2);line-height:var(--k);padding-bottom:var(--k);font-family:"Caveat",cursive;font-size:25px;font-weight:600;white-space:normal;opacity:0;transition:opacity .3s}
+.heft .hz .katex{font-size:19px;color:var(--tinte)}
+.heft .hz.erste{padding-left:20px}
+.heft .hz.erg .katex{border-bottom:4px double var(--tinte);padding-bottom:1px}
+.heft .hg{display:grid;margin:0 0 var(--k);width:max-content}
+.heft .hc{display:flex;align-items:center;justify-content:center;font-family:"Caveat",cursive;font-size:calc(var(--k) + 2px);font-weight:600;line-height:1;opacity:0;transition:opacity .3s;position:relative;z-index:1}
+.heft .hc.ue,.heft .hc.oben{font-size:15px;align-items:flex-end;padding-bottom:1px}
+.heft .hc.ue{justify-content:flex-end;padding-right:3px}
+.heft .hc.oben{color:#4F63C9}
+.heft .hc.runter{color:#4F63C9}
+.heft .hc.weg::after{content:"";position:absolute;left:22%;right:22%;top:50%;border-top:2px solid var(--tinte);transform:rotate(-55deg)}
+.heft .hs{align-self:end;height:0;border-bottom:2px solid var(--tinte);opacity:0;transition:opacity .3s;margin:0 2px}
+.heft .hs.dbl{border-bottom:5px double var(--tinte);margin-bottom:-3px}
+.heft .auf{opacity:1}
+.heft .hc.frisch,.heft .hz.frisch{animation:heftneu 1.2s ease}
+@keyframes heftneu{0%{background:#FFE58A}100%{background:transparent}}
+.notiz{display:flex;gap:8px;align-items:flex-start;margin:8px 0 0;padding:9px 12px;border-radius:12px;background:var(--gold-hell);border:1.5px solid #E8C14A;color:var(--text);font-size:15.5px;line-height:1.5}
+.notiz[hidden]{display:none}
+.notiz .nz{flex:0 0 auto}
+.notiz.neu{animation:rein2 .3s ease}
+@keyframes rein2{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.alleErk{margin:8px 0 0;font-size:15px}
+.alleErk summary{cursor:pointer;font-weight:700;color:var(--text2)}
+.alleErk ol{margin:6px 0 0;padding-left:22px;line-height:1.5}
+.alleErk li{margin:3px 0}
 .kleintipp{font-size:14px;color:var(--text2);margin:0 0 6px}
 .wegknopf{font:inherit;font-weight:700;font-size:15.5px;border:2px dashed #E8C14A;background:var(--gold-hell);color:var(--gold-text);border-radius:14px;padding:9px 12px;width:100%;cursor:pointer;margin-top:6px}
 .wegknopf:disabled{opacity:.6;cursor:default}
@@ -203,6 +234,77 @@ function divSchritte(p,d){
   return s;
 }
 
+/* ---------------- Heft-Ansicht: Lösungsweg wie im Schülerheft ----------------
+   Ein Heft besteht aus Blöcken: Zeile {typ:'z',st,html} oder Kästchen-Schema
+   {typ:'g',cells:[{r,c,t,st,bis?,weg?,cls?}],striche:[{r,c0,c1,st,dbl?}]}.
+   st = Nummer des Schritts (1 = erster Klick), ab dem etwas zu sehen ist. */
+const G=()=>({typ:'g',cells:[],striche:[]});
+const Z=(st,html,x)=>Object.assign({typ:'z',st,html},x||{});
+const ziff=x=>String(x).split('');
+function put(g,r,c,t,st,x){const o=Object.assign({r,c,t:String(t),st},x||{});g.cells.push(o);return o;}
+function putZahl(g,r,cEnde,zahl,st,x){const d=ziff(zahl);return d.map((t,i)=>put(g,r,cEnde-d.length+1+i,t,st,x));}
+function strich(g,r,c0,c1,st,dbl){g.striche.push({r,c0,c1,st,dbl:!!dbl});}
+function addHeft(z,o){
+  o=o||0;const r=z.reduce((a,b)=>a+b,0),L=Math.max.apply(null,z.map(x=>String(x).length)),W=Math.max(String(r).length,L)+1,k=z.length,g=G();
+  z.forEach((x,i)=>{putZahl(g,i,W-1,x,o+1);if(i>0)put(g,i,0,'+',o+1);});
+  strich(g,k,0,W-1,o+1);
+  let ue=0;
+  for(let i=0;i<L;i++){
+    const sum=z.filter(x=>String(x).length>i).reduce((a,x)=>a+Math.floor(x/Math.pow(10,i))%10,0)+ue,st=o+2+i;
+    put(g,k+1,W-1-i,sum%10,st);ue=Math.floor(sum/10);
+    if(ue)put(g,k,W-2-i,ue,st,{cls:'ue'});
+  }
+  let st=o+2+L;if(ue){put(g,k+1,W-1-L,ue,st);st++;}
+  strich(g,k+1,0,W-1,st,true);
+  return g;
+}
+function subHeft(a,b,o){
+  o=o||0;const La=String(a).length,Lb=String(b).length,W=La+1,g=G(),R=String(a-b).length;
+  const min=putZahl(g,1,W-1,a,o+1);putZahl(g,2,W-1,b,o+1);put(g,2,0,'−',o+1);strich(g,2,0,W-1,o+1);
+  const oben={};
+  const setzeOben=(c,t,st)=>{if(oben[c])oben[c].bis=st;oben[c]=put(g,0,c,t,st,{cls:'oben'});const m=min[c-1];if(m&&m.weg==null)m.weg=st;};
+  let borg=0;
+  for(let i=0;i<La;i++){
+    const ob=Math.floor(a/Math.pow(10,i))%10,u=i<Lb?Math.floor(b/Math.pow(10,i))%10:0,d=ob-borg,st=o+2+i,c=W-1-i;let res;
+    if(i>=Lb&&d>=0&&!borg){res=d;borg=0;}
+    else if(d<u){setzeOben(c,d+10,st);setzeOben(c-1,(Math.floor(a/Math.pow(10,i+1))%10)-1,st);res=d+10-u;borg=1;}
+    else {res=d-u;borg=0;}
+    if(i<R)put(g,3,c,res,st);
+  }
+  strich(g,3,0,W-1,o+La+2,true);
+  return g;
+}
+function multHeft(a,b,o){
+  o=o||0;const la=String(a).length,bs=ziff(b).map(Number),lb=bs.length,g=G();
+  putZahl(g,0,la-1,a,o+1);put(g,0,la,'·',o+1);putZahl(g,0,la+lb,b,o+1);
+  strich(g,0,0,la+lb,o+2);
+  bs.forEach((z,j)=>putZahl(g,1+j,la+1+j,a*z,o+2+j));
+  let st=o+2+lb;
+  if(lb>1){strich(g,lb,0,la+lb,st);putZahl(g,lb+1,la+lb,a*b,st);st++;strich(g,lb+1,0,la+lb,st,true);}
+  else strich(g,1,0,la+lb,st,true);
+  const ue=x=>Math.round(x/Math.pow(10,String(x).length-1))*Math.pow(10,String(x).length-1);
+  return [Z(o+1,`Ü: $${n(ue(a))}${CD}${n(ue(b))}=${n(ue(a)*ue(b))}$`),g];
+}
+function divHeft(p,d,o){
+  o=o||0;const ds=ziff(p).map(Number),lp=ds.length,ld=String(d).length,q=p/d,lq=String(q).length,g=G();
+  ds.forEach((t,i)=>put(g,0,1+i,t,o+1));put(g,0,lp+1,':',o+1);putZahl(g,0,lp+1+ld,d,o+1);put(g,0,lp+2+ld,'=',o+1);
+  const qc=lp+3+ld;let cur=0,start=false,j=0,row=1;
+  ds.forEach((z,i)=>{
+    cur=cur*10+z;
+    if(!start&&cur<d&&i<lp-1)return;
+    const st=o+1+j,ci=1+i,qq=Math.floor(cur/d),rest=cur-qq*d;
+    if(start)put(g,row-1,ci,z,st,{cls:'runter'});
+    put(g,0,qc+j,qq,st);
+    const pr=qq*d,lc=String(cur).length;
+    putZahl(g,row,ci,pr,st);put(g,row,ci-String(pr).length,'−',st);
+    strich(g,row,ci-lc,ci,st);
+    if(rest>0||i===lp-1)putZahl(g,row+1,ci,rest,st);
+    start=true;cur=rest;row+=2;j++;
+  });
+  strich(g,0,qc,qc+lq-1,o+1+j,true);
+  return g;
+}
+
 /* =====================================================================
    THEMEN
    ===================================================================== */
@@ -244,18 +346,18 @@ function fbName(){
 function addAufg(){
   const k=wahl([2,3,3]);const z=[];for(let i=0;i<k;i++)z.push(zz(k===2?1234:123,k===2?89999:9999));
   const r=z.reduce((a,b)=>a+b,0);
-  return EIN(`Rechne schriftlich:<span class="gross">${m(z.map(n).join('+'))}</span>`,r,addSchritte(z).concat([`Ergebnis: $${n(r)}$`]));
+  return EIN(`Rechne schriftlich:<span class="gross">${m(z.map(n).join('+'))}</span>`,r,addSchritte(z).concat([`Ergebnis: $${n(r)}$`]),{heft:[addHeft(z)]});
 }
 function subAufg(){
   let a,b;do{b=zz(1234,49999);a=b+zz(1111,49999);}while(/0/.test(String(a)));
-  return EIN(`Rechne schriftlich:<span class="gross">${m(n(a)+'-'+n(b))}</span>`,a-b,subSchritte(a,b).concat([`Ergebnis: $${n(a-b)}$. Probe: $${n(a-b)}+${n(b)}=${n(a)}$ ✓`]));
+  return EIN(`Rechne schriftlich:<span class="gross">${m(n(a)+'-'+n(b))}</span>`,a-b,subSchritte(a,b).concat([`Ergebnis: $${n(a-b)}$. Probe: $${n(a-b)}+${n(b)}=${n(a)}$ ✓`]),{heft:[subHeft(a,b)]});
 }
 function addText(){
   const t=wahl([
     ()=>{const a=zz(1200,4800),b=zz(300,1900),c=zz(200,a+b-100);return {f:`Kira hat $${n(a)}$ Goldmünzen. Sie findet $${n(b)}$ dazu und bezahlt ihrer Crew $${n(c)}$. Wie viele Münzen hat sie dann?`,r:a+b-c,a:`${a}+${b}-${c}`,s:[`Rechenausdruck: $${n(a)}+${n(b)}-${n(c)}$`,`$${n(a)}+${n(b)}=${n(a+b)}$`,`$${n(a+b)}-${n(c)}=${n(a+b-c)}$`]};},
     ()=>{const a=zz(2500,9000),b=zz(800,a-500);return {f:`Ein Kino hat im Dezember $${n(a)}$ Besucher, im November $${n(b)}$. Wie viele Besucher waren es im Dezember mehr?`,r:a-b,a:`${a}-${b}`,s:[`„Wie viele mehr?“ → Differenz: $${n(a)}-${n(b)}$`,`$${n(a)}-${n(b)}=${n(a-b)}$`]};},
-    ()=>{const a=zz(1800,3500),b=zz(1500,3500),c=zz(900,2500);return {f:`Ein Pausenverkauf verkauft an drei Tagen $${n(a)}$, $${n(b)}$ und $${n(c)}$ Brezen. Wie viele sind es zusammen?`,r:a+b+c,a:`${a}+${b}+${c}`,s:[`Zusammen → Summe: $${n(a)}+${n(b)}+${n(c)}$`].concat(addSchritte([a,b,c])).concat([`Zusammen: $${n(a+b+c)}$ Brezen`])};}])();
-  return EIN(t.f,t.r,t.s,{ausdr:t.a});
+    ()=>{const a=zz(1800,3500),b=zz(1500,3500),c=zz(900,2500);return {f:`Ein Pausenverkauf verkauft an drei Tagen $${n(a)}$, $${n(b)}$ und $${n(c)}$ Brezen. Wie viele sind es zusammen?`,r:a+b+c,a:`${a}+${b}+${c}`,s:[`Zusammen → Summe: $${n(a)}+${n(b)}+${n(c)}$`].concat(addSchritte([a,b,c])).concat([`Zusammen: $${n(a+b+c)}$ Brezen`]),heft:[Z(1,`$${n(a)}+${n(b)}+${n(c)}$`),addHeft([a,b,c],1)]};}])();
+  return EIN(t.f,t.r,t.s,t.heft?{ausdr:t.a,heft:t.heft}:{ausdr:t.a});
 }
 function addFehler(){
   const a=zz(234,689),b=zz(178,299),r=a+b,ohne=String(a).split('').map((x,i)=>(+x+ +String(b)[i])%10).join('');
@@ -281,7 +383,7 @@ function mult(){
   const typ=wahl(['3x2','3x2','4x1','3x3','2x2']);let a,b;
   if(typ==='3x2'){a=zz(124,879);b=zz(12,89);}else if(typ==='4x1'){a=zz(1203,8976);b=zz(3,9);}else if(typ==='3x3'){a=zz(112,489);b=wahl([zz(102,309),zz(112,309)]);}else{a=zz(23,99);b=zz(23,99);}
   if(b%10===0)b++;
-  return EIN(`Rechne schriftlich:<span class="gross">${m(n(a)+CD+n(b))}</span>`,a*b,multSchritte(a,b));
+  return EIN(`Rechne schriftlich:<span class="gross">${m(n(a)+CD+n(b))}</span>`,a*b,multSchritte(a,b),{heft:multHeft(a,b)});
 }
 function multFehler(){
   const a=zz(124,879),z=zz(2,9),e=zz(1,9),b=10*z+e,r=a*b,falsch=a*z+a*e;
@@ -291,16 +393,16 @@ function multFehler(){
 function multText(){
   const t=wahl([['Ein Schulbus fährt an','Schultagen jeweils','Kilometer. Wie viele Kilometer sind das?'],['Für ein Fest werden','Kisten mit je','Flaschen geliefert. Wie viele Flaschen sind das?'],['Kira kauft','Säcke Proviant zu je','Goldmünzen. Wie viel muss sie bezahlen?']]);
   const a=zz(12,48),b=zz(13,96);
-  return EIN(`${t[0]} $${a}$ ${t[1]} $${b}$ ${t[2]}`,a*b,[`Rechenausdruck: $${a}${CD}${b}$`].concat(multSchritte(b,a)).concat(['Antwortsatz nicht vergessen!']),{ausdr:`${a}${CD}${b}`});
+  return EIN(`${t[0]} $${a}$ ${t[1]} $${b}$ ${t[2]}`,a*b,[`Rechenausdruck: $${a}${CD}${b}$`].concat(multSchritte(a,b)).concat(['Antwortsatz nicht vergessen!']),{ausdr:`${a}${CD}${b}`,heft:[Z(1,`$${a}${CD}${b}$`)].concat(multHeft(a,b,1))});
 }
 // ---------- 3.5 Schriftlich dividieren ----------
 function div1(){
   const d=zz(3,9),q=wahl([zz(1,9)*100+zz(1,9),zz(112,999),zz(1,9)*1000+zz(1,9)*100+zz(1,9)]),p=d*q;
-  return EIN(`Rechne schriftlich:<span class="gross">${m(n(p)+':'+d)}</span>`,q,divSchritte(p,d));
+  return EIN(`Rechne schriftlich:<span class="gross">${m(n(p)+':'+d)}</span>`,q,divSchritte(p,d),{heft:[divHeft(p,d)]});
 }
 function div2(){
   const d=zz(12,35),q=wahl([zz(23,98),zz(102,309),zz(1,4)*100+zz(1,9)]),p=d*q;
-  return EIN(`Rechne schriftlich:<span class="gross">${m(n(p)+':'+d)}</span>`,q,[`Tipp: Das ${d}er-Einmaleins nebenbei aufschreiben: $${[1,2,3,4,5].map(k=>k*d).join(',\\ ')},\\ …$`].concat(divSchritte(p,d)));
+  return EIN(`Rechne schriftlich:<span class="gross">${m(n(p)+':'+d)}</span>`,q,[`Tipp: Das ${d}er-Einmaleins nebenbei aufschreiben: $${[1,2,3,4,5].map(k=>k*d).join(',\\ ')},\\ …$`].concat(divSchritte(p,d)),{heft:[divHeft(p,d,1)]});
 }
 function divText(){
   const t=wahl([
@@ -311,7 +413,7 @@ function divText(){
   let d,q,p,f;
   if(t[3]===null){d=zz(21,29);q=zz(145,312);p=d*q;f=`${t[0]} $${d}$ ${t[1]} $${n(p)}$ ${t[2]}`;}
   else{d=t[3][0]===10?wahl([6,10,12]):zz(t[3][0],t[3][1]);q=Math.random()<.3?zz(1,9)*100+zz(1,9):zz(23,96);p=d*q;f=`${t[0]} $${n(p)}$ ${t[1]} $${d}$ ${t[2]}`;}
-  return EIN(f,q,[`Rechenausdruck: $${n(p)}:${d}$`].concat(divSchritte(p,d)).concat(['Antwortsatz nicht vergessen!']),{ausdr:`${p}:${d}`});
+  return EIN(f,q,[`Rechenausdruck: $${n(p)}:${d}$`].concat(divSchritte(p,d)).concat(['Antwortsatz nicht vergessen!']),{ausdr:`${p}:${d}`,heft:[Z(1,`$${n(p)}:${d}$`),divHeft(p,d,1)]});
 }
 function divNull(){
   const d=zz(3,9),q=zz(1,9)*100+zz(1,9),p=d*q,ohne=Math.floor(q/100)*10+q%10;
@@ -395,7 +497,8 @@ function klapops(){
   const st=v.s,r=+String(st[st.length-1][0]).replace(/\\,/g,'');
   const s=st.slice(1).map((x,i)=>`${x[1]}: $${st[i][0]}=${x[0]}$`);
   s.push('Merke: <b>Kla</b>mmer – <b>Po</b>tenz – <b>P</b>unkt – <b>S</b>trich.');
-  return EIN(`Berechne Schritt für Schritt:<span class="gross">${m(st[0][0])}</span>`,r,s,{chk:{f:st[0][0],w:v.w}});
+  const heft=[Z(1,`$${st[0][0]}$`,{cls:'erste'})].concat(st.slice(1).map((x,i)=>Z(i+1,i===st.length-2?`$=\\underline{\\underline{${x[0]}}}$`:`$=${x[0]}$`)));
+  return EIN(`Berechne Schritt für Schritt:<span class="gross">${m(st[0][0])}</span>`,r,s,{chk:{f:st[0][0],w:v.w},heft});
 }
 function klaFehler(){
   const t=wahl(['punkt','potenz','klammer']);
@@ -510,7 +613,7 @@ function zeige(){
     }
     h+=`<div class="eingabe"><input id="ein" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" placeholder="Ergebnis" aria-label="Ergebnis"><button type="button" class="pruef" id="pruef">Prüfen</button></div>`;
     if(q.tipp)h+=`<p class="kleintipp">${q.tipp}</p>`;
-    h+=`<button type="button" class="wegknopf" id="weg">💡 Lösungsweg Schritt für Schritt</button><ol class="schritte" id="schritte"></ol>`;
+    h+=`<button type="button" class="wegknopf" id="weg">💡 Lösungsweg Schritt für Schritt</button><div class="heft" id="heft" hidden>${heftHTML(q)}</div><div class="notiz" id="notiz" hidden></div>`;
   }
   h+=`<div class="rueck" id="rueck" role="status"></div><button class="knopf weiter" id="weiter" type="button">${nr+1<fr.length?'Nächste Aufgabe':'Zum Ergebnis'}</button>`;
   box.innerHTML=h;
@@ -546,11 +649,34 @@ const zahlenAus=v=>(v.match(/\d+/g)||[]).map(Number).sort((a,b)=>a-b).join(',');
 const latexPlain=t=>t.replace(/\\cdot\s*/g,'*').replace(/\\,/g,'').replace(/:/g,'/').replace(/\s/g,'');
 function ausdrOk(eingabe,q){const v=normAus(eingabe);if(v===null)return null;return Math.abs(wertAus(v)-q.r)<1e-9&&zahlenAus(v)===zahlenAus(latexPlain(q.ausdr));}
 window.__ausdrOk=ausdrOk;
+function heftHTML(q){
+  const bl=q.heft||q.s.map((t,i)=>Z(i+1,t,{auss:1})),N=q.s.length,c=x=>Math.min(x,N);
+  return bl.map(b=>{
+    if(b.typ==='z')return `<div class="hz ${b.cls||''}" data-st="${c(b.st)}"${b.auss?' data-auss="1"':''}>${T(b.html)}</div>`;
+    const R=Math.max.apply(null,b.cells.map(x=>x.r).concat(b.striche.map(x=>x.r)))+1,C=Math.max.apply(null,b.cells.map(x=>x.c).concat(b.striche.map(x=>x.c1)))+1;
+    return `<div class="hg" style="grid-template-columns:repeat(${C},var(--k));grid-template-rows:repeat(${R},var(--k))">`+
+      b.striche.map(x=>`<i class="hs${x.dbl?' dbl':''}" data-st="${c(x.st)}" style="grid-row:${x.r+1};grid-column:${x.c0+1}/${x.c1+2}"></i>`).join('')+
+      b.cells.map(x=>`<span class="hc ${x.cls||''}" data-st="${c(x.st)}"${x.bis?` data-bis="${x.bis}"`:''}${x.weg!=null?` data-weg="${x.weg}"`:''} style="grid-row:${x.r+1};grid-column:${x.c+1}">${x.t}</span>`).join('')+'</div>';
+  }).join('');
+}
+function heftZeige(h,k,N){
+  h.querySelectorAll('[data-st]').forEach(e=>{const st=+e.dataset.st,bis=e.dataset.bis?+e.dataset.bis:1e9,weg=e.dataset.weg?+e.dataset.weg:1e9;
+    const an=st<=k&&k<bis;e.classList.toggle('frisch',an&&st===k);
+    e.classList.toggle('auf',an);e.classList.toggle('weg',weg<=k);});
+}
+window.__heft={heftHTML,addHeft,subHeft,multHeft,divHeft};
 function einrichten(q){
   const inp=document.getElementById('ein'),pb=document.getElementById('pruef'),wb=document.getElementById('weg'),ol=document.getElementById('schritte');
   let versuche=0,gezeigt=0,erledigt=false;
-  const zeigeSchritt=()=>{if(gezeigt>=q.s.length)return;const li=document.createElement('li');li.innerHTML=T(q.s[gezeigt]);ol.appendChild(li);gezeigt++;
-    wb.textContent=gezeigt<q.s.length?`💡 Nächster Schritt (${gezeigt}/${q.s.length})`:'Lösungsweg vollständig';wb.disabled=gezeigt>=q.s.length;};
+  const heft=document.getElementById('heft'),notiz=document.getElementById('notiz'),N=q.s.length;
+  const zeigeSchritt=()=>{if(gezeigt>=N)return;gezeigt++;heftZeige(heft,gezeigt,N);heft.hidden=false;
+    const nur=heft.querySelector(`[data-st="${gezeigt}"][data-auss]`);
+    if(!nur){notiz.hidden=false;notiz.innerHTML='<span class="nz">💡</span><span>'+T(q.s[gezeigt-1])+'</span>';notiz.classList.remove('neu');void notiz.offsetWidth;notiz.classList.add('neu');}
+    else notiz.hidden=true;
+    wb.textContent=gezeigt<N?`💡 Nächster Schritt (${gezeigt}/${N})`:'Lösungsweg vollständig';wb.disabled=gezeigt>=N;
+    if(gezeigt>=N&&q.heft&&!document.getElementById('alleErk')){const dt=document.createElement('details');dt.id='alleErk';dt.className='alleErk';
+      dt.innerHTML='<summary>Alle Erklärungen anzeigen</summary><ol>'+q.s.map(x=>'<li>'+T(x)+'</li>').join('')+'</ol>';notiz.after(dt);}
+  };
   wb.onclick=zeigeSchritt;
   const aus=document.getElementById('aus');let ausFertig=!aus,ergFertig=false;
   if(aus){
