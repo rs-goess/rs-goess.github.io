@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#3B77A8">
+<title>2.7 Extremwerte – Lernpfad</title>
+<link href="../assets/schriften/schriften.css" rel="stylesheet">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<script src="../assets/katex/katex.min.js"></script>
+<link rel="stylesheet" href="../assets/ab-pfad.css">
+</head>
+<body>
+<script>
+/* =====================================================================
+   Mathe 10c · 2.7 AB Extremwerte – Selbstlernpfad, Lösung Zeile für Zeile
+   Bilder: bilder/2-7/s1.webp und s2.webp = Seite 1 und 2 des Arbeitsblatts (21 cm breit)
+   Alle Werte nachgerechnet (Python/sympy). Lösungsweg wie in der AB-Lösung.
+   ===================================================================== */
+var S1 = 'bilder/2-7/s1.webp', S2 = 'bilder/2-7/s2.webp';
+function TEIL(src, y0, y1, zeilen) { return { bild: src, top: 0, y0: y0, y1: y1, zeilen: zeilen || [] }; }
+function feld(breite, inhalt) { return '<span style="display:inline-block;width:' + (breite * 52) + 'px;text-align:center">' + inhalt + '</span>'; }
+function reihe(werte, breite) { return werte.map(function (w) { return feld(breite, '$' + w + '$'); }).join(''); }
+
+/* ---------- Erklärungen (Glühbirnen) ---------- */
+var E_TAB = { schritte: [
+  { k: 'Zaun', t: 'Der Zaun läuft links ($x$), unten (Länge) und rechts ($x$). Die Hauswand braucht keinen Zaun.' },
+  { k: 'Länge', t: 'Von den $20\\,\\mathrm{m}$ gehen zweimal $x$ ab.', f: '$\\text{Länge} = 20 - 2x$' },
+  { k: 'Beispiel x = 3', f: '$20 - 2 \\cdot 3 = 14$' },
+  { k: 'Fläche', t: 'Rechteck: Breite mal Länge.', f: '$A = 3 \\cdot 14 = 42$' }] };
+var E_SYMM = { schritte: [
+  { k: 'Schau auf die Tabelle', t: 'Die Werte steigen bis $x = 5$ und fallen dann wieder: $18, 32, 42, 48, 50, 48, 42, 32, 18$.' },
+  { k: 'Symmetrie', t: 'Links und rechts von $x = 5$ stehen die gleichen Werte – wie bei einer Parabel um den Scheitel.' },
+  { k: 'Also', t: 'Der größte Wert steht in der Mitte: $A = 50\\,\\mathrm{m^2}$ bei $x = 5\\,\\mathrm{m}$.' }] };
+var E_MAXMIN = { schritte: [
+  { k: 'Nur auf a schauen', t: '$a$ ist die Zahl vor $x^2$.' },
+  { k: 'a < 0', t: 'Parabel nach <b>unten</b> geöffnet → der Scheitel ist der höchste Punkt → <b>Maximum</b>.' },
+  { k: 'a > 0', t: 'Parabel nach <b>oben</b> geöffnet → der Scheitel ist der tiefste Punkt → <b>Minimum</b>.' }] };
+var E_TR = { schritte: [
+  { k: 'TR-Menü', t: 'Gleichung/Funktion → Polynom → Grad 2. Dann $a$, $b$ und $c$ eingeben.' },
+  { k: 'Weiterdrücken', t: 'Nach den Lösungen zeigt der TR den Scheitelpunkt: $x$-Wert und $y$-Wert des Maximums bzw. Minimums.' },
+  { k: 'Fehlt ein Glied?', t: 'Bei $-2x^2 + 20x$ ist $c = 0$ – die $0$ eintippen.' },
+  { k: 'Bedeutung', t: '$x_S$ ist die <b>Stelle</b>, an der der Extremwert angenommen wird; $y_S$ ist der <b>Extremwert</b> selbst.' }] };
+var E_AUSM = { schritte: [
+  { k: 'Jeder mit jedem', t: 'Jeder Summand der ersten Klammer wird mit jedem Summanden der zweiten Klammer multipliziert.' },
+  { k: 'Hier', f: '$(6 - x) \\cdot (4 + 2x)$' },
+  { k: 'Vier Produkte', f: '$6 \\cdot 4 + 6 \\cdot 2x - x \\cdot 4 - x \\cdot 2x$' },
+  { k: 'Ausrechnen', f: '$24 + 12x - 4x - 2x^2$' },
+  { k: 'Ordnen', t: 'Zusammenfassen und nach Potenzen ordnen: erst $x^2$, dann $x$, dann die Zahl.', f: '$-2x^2 + 8x + 24$' }] };
+var E_ERLAUBT = { schritte: [
+  { k: 'Welche Seite wird kürzer?', t: 'Die Seite $(6 - x)\\,\\mathrm{cm}$ wird mit wachsendem $x$ immer kürzer.' },
+  { k: 'Bei x = 6', f: '$6 - 6 = 0$ – dann gibt es kein Rechteck mehr.' },
+  { k: 'Also', t: 'Die Seite muss länger als $0\\,\\mathrm{cm}$ sein.', f: '$6 - x > 0 \\;\\Rightarrow\\; x < 6$' }] };
+var E_ZAHLEN = { schritte: [
+  { k: 'Unterschied 8', t: 'Die größere Zahl ist $x$. Die kleinere ist um $8$ kleiner.', f: '$x - 8$' },
+  { k: 'Probe', t: 'Mit $x = 10$: kleinere Zahl $2$, Unterschied $10 - 2 = 8$ ✓' },
+  { k: 'Produkt', f: '$P(x) = x \\cdot (x - 8)$' }] };
+var E_NEG = { schritte: [
+  { k: 'Kann ein Produkt negativ sein?', t: 'Ja: Plus mal Minus ergibt Minus. Negative Produkte sind kleiner als jedes positive.' },
+  { k: 'Hier', t: '$4 \\cdot (-4) = -16$. Kleiner geht es nicht – das sagt der Scheitel.' },
+  { k: 'Probe', t: '$5 \\cdot (-3) = -15$ und $3 \\cdot (-5) = -15$ – beide größer als $-16$.' }] };
+var E_ANZ = { schritte: [
+  { k: 'Preis', t: 'Das Trikot wird um $x$ € teurer.', f: '$(40 + x)$ €' },
+  { k: 'Pro Euro 5 weniger', t: '$1$ € teurer → $5$ weniger, $2$ € teurer → $10$ weniger, $x$ € teurer → $5x$ weniger.' },
+  { k: 'Anzahl', f: '$300 - 5x$' }] };
+var E_EIN = { schritte: [
+  { k: 'Einnahmen', t: 'Einnahmen = Preis · Anzahl.', f: '$E(x) = (40 + x) \\cdot (300 - 5x)$' },
+  { k: 'Ausmultiplizieren', f: '$40 \\cdot 300 - 40 \\cdot 5x + x \\cdot 300 - x \\cdot 5x$' },
+  { k: 'Ausrechnen', f: '$12\\,000 - 200x + 300x - 5x^2$' },
+  { k: 'Ordnen', f: '$-5x^2 + 100x + 12\\,000$' }] };
+var E_STELL = { schritte: [
+  { k: 'Was heißt 60 €?', t: '$60$ € $= 40$ € $+ 20$ €, also $x = 20$.' },
+  { k: 'Einsetzen', t: 'Preis $60$ €, Anzahl $300 - 5 \\cdot 20 = 200$.', f: '$E(20) = 60 \\cdot 200 = 12\\,000$' },
+  { k: 'Vergleichen', t: 'Das ist genauso viel wie bei $40$ € – und $500$ € weniger als beim besten Preis $50$ €.' },
+  { k: 'Stellung nehmen', t: 'Meinung + Begründung mit Zahlen.' }] };
+var E_45 = { schritte: [
+  { k: 'Dreieck links', t: 'Zwischen Boden, Kunstwerk und Dachschräge entsteht ein rechtwinkliges Dreieck mit einem $45°$-Winkel.' },
+  { k: 'Dritter Winkel', f: '$180° - 90° - 45° = 45°$' },
+  { k: 'Gleichschenklig', t: 'Zwei gleiche Winkel → zwei gleich lange Seiten. Die Höhe des Kunstwerks ist also auch $x$.' },
+  { k: 'Breite', t: 'Links und rechts geht je $x$ ab.', f: '$(12 - 2x)\\,\\mathrm{m}$' }] };
+
+window.PFAD = {
+  fach: 'Mathe 10c', titel: '2.7 Extremwerte', zurueck: 'material.html', thema: 'mathe', breite: 21,
+  ueberschrift: 'Arbeitsblatt – Lösung Zeile für Zeile',
+  karten: [
+
+  { chip: 'Start', start: true, titel: '2.7 Extremwerte: Der größte Auslauf',
+    html:
+    '<p>Hier siehst du das Arbeitsblatt. Mit <span class="mini" style="background:var(--petrol2);color:#fff">Nächster Schritt</span> erscheint die Lösung <b>Zeile für Zeile</b> in Blau.</p>' +
+    '<ol class="start"><li>Erst <b>selbst</b> rechnen – auf deinem Blatt.</li>' +
+    '<li>Hängst du fest? <span class="mini" style="background:var(--gelb)">Tipp</span> hilft beim nächsten Schritt.</li>' +
+    '<li><span class="mini" style="background:var(--orange);color:#fff">Glühbirne</span> = Erklärung zu einer schwierigen Stelle.</li>' +
+    '<li>Mit <b>Bewertung einblenden</b> siehst du grüne Haken – so würde in der Prüfung korrigiert.</li></ol>' +
+    '<div class="box"><b>Fahrplan:</b> Aufgabe 1 und Merkkasten, dann Aufgabe 2 und 3. Aufgabe 4 ist die Hausaufgabe, Aufgabe 5 ist für Füchse.</div>' +
+    '<div class="box">📱 Am Handy: <b>quer halten</b> oder die <b>Lupe</b> nehmen.</div>' },
+
+  /* ===================== Aufgabe 1 ===================== */
+  { chip: 'A1', name: 'Aufgabe 1 – Der größte Auslauf',
+    check: { frage: 'b) Ergebnis prüfen: Wie groß ist der größte Flächeninhalt (in m²)?', einh: 'm²', ok: [50], exakt: 50, bsp: '50',
+      fehler: [{ w: 5, rel: 0.001, t: 'Das ist die Breite $x$. Gefragt ist der Flächeninhalt.' },
+               { w: 48, rel: 0.001, t: 'Das ist der Wert bei $x = 4$ oder $x = 6$. Schau in die Mitte der Tabelle.' },
+               { w: 10, rel: 0.001, t: 'Das ist die Länge bei $x = 5$. Rechne noch $5 \\cdot 10$.' }] },
+    teile: [
+      TEIL(S1, 2.55, 9.25, [
+        { x: 3.8, y: 7.72, p: 1, birne: [0.45, 7.95], z: reihe(['18', '16', '14', '12', '10', '8', '6', '4', '2'], 1.8), s: 'a) Zeile Länge',
+          tipp: 'Länge $= 20 - 2x$. Für $x = 1$: $20 - 2 = 18$.', erkl: E_TAB },
+        { x: 3.8, y: 8.49, p: 1, z: reihe(['18', '32', '42', '48', '50', '48', '42', '32', '18'], 1.8), s: 'a) Zeile A',
+          tipp: 'Fläche = Breite · Länge, z. B. $2 \\cdot 16 = 32$.' },
+        { x: 2.35, y: 5.3, p: 1, birne: [7.2, 5.6], z: '$x = 5\\,\\mathrm{m}$: $A = 50\\,\\mathrm{m^2}$', s: 'b) größter Auslauf',
+          tipp: 'Suche in der Zeile $A$ den größten Wert.', erkl: E_SYMM } ])
+    ] },
+
+  /* ===================== Merkkasten ===================== */
+  { chip: 'Merke', name: 'Merkkasten: Extremwerte',
+    check: { frage: 'Beispiel: Welche Zahl steht im ausmultiplizierten Term vor $x$?', einh: '', ok: [20], exakt: 20, bsp: '20',
+      fehler: [{ w: -2, rel: 0.001, t: 'Das ist die Zahl vor $x^2$, also $a$. Gefragt ist die Zahl vor $x$.' },
+               { w: 2, rel: 0.001, t: '$x \\cdot (20 - 2x) = 20x - 2x^2$. Vor $x$ steht $20$.' }] },
+    teile: [
+      TEIL(S1, 9.25, 16.25, [
+        { x: 7.45, y: 10.5, z: 'Term', s: '1. Term', tipp: 'Wie heißt ein Rechenausdruck mit $x$?' },
+        { x: 3.75, y: 11.18, z: 'ausmultiplizieren', s: '2. Ausmultiplizieren', tipp: 'Was macht man mit $x \\cdot (20 - 2x)$, damit $ax^2 + bx + c$ dasteht?' },
+        { x: 5.15, y: 11.87, birne: [20.15, 12.2], z: 'unten', s: '3. a < 0: Öffnung', tipp: 'Minus vor $x^2$ – wohin ist die Parabel geöffnet?', erkl: E_MAXMIN },
+        { x: 9.5, y: 11.87, z: 'Maximum', s: '3. a < 0: Scheitel', tipp: 'Nach unten geöffnet → der Scheitel ist der höchste Punkt.' },
+        { x: 5.15, y: 12.55, z: 'oben', s: '3. a > 0: Öffnung', tipp: 'Plus vor $x^2$.' },
+        { x: 9.5, y: 12.55, z: 'Minimum', s: '3. a > 0: Scheitel', tipp: 'Nach oben geöffnet → der Scheitel ist der tiefste Punkt.' },
+        { x: 6.6, y: 13.26, birne: [20.15, 13.6], z: 'TR', s: '4. Werkzeug', tipp: 'Womit bestimmst du den Scheitel am schnellsten?', erkl: E_TR },
+        { x: 12.0, y: 13.26, z: 'Stelle', s: '4. x_S', tipp: 'Bei welchem $x$ ist der Wert am größten bzw. kleinsten?' },
+        { x: 15.3, y: 13.26, z: 'Extremwert', s: '4. y_S', tipp: 'Der größte bzw. kleinste Wert selbst.' },
+        { x: 2.1, y: 14.01, z: 'Antwortsatz', s: '5. Antwort', tipp: 'Womit endet jede Sachaufgabe?' },
+        { x: 6.65, y: 14.72, z: '$(-2x^2 + 20x)\\,\\mathrm{m^2}$', s: 'Beispiel: ausmultipliziert', tipp: '$x \\cdot 20 = 20x$ und $x \\cdot (-2x) = -2x^2$ – dann ordnen.' },
+        { x: 11.3, y: 14.72, birne: [20.15, 15.05], z: '$S\\,(5 \\,|\\, 50)$', s: 'Beispiel: Scheitel', tipp: 'TR: Polynom Grad 2 mit $a = -2$, $b = 20$, $c = 0$.', erkl: E_TR } ])
+    ] },
+
+  /* ===================== Aufgabe 2 ===================== */
+  { chip: 'A2', name: 'Aufgabe 2 – Rechtecke',
+    check: { frage: 'c) Ergebnis prüfen: Wie groß ist der maximale Flächeninhalt (in cm²)?', einh: 'cm²', ok: [32], exakt: 32, bsp: '32',
+      fehler: [{ w: 2, rel: 0.001, t: 'Das ist $x_S$, also die Stelle. Gefragt ist der Flächeninhalt $y_S$.' },
+               { w: 30, rel: 0.001, t: 'Das ist der Flächeninhalt für $x = 1$. Der Scheitel liegt bei $x = 2$.' },
+               { w: 24, rel: 0.001, t: 'Das ist das Rechteck am Anfang ($x = 0$). Bestimme den Scheitel mit dem TR.' }] },
+    teile: [
+      TEIL(S1, 16.4, 21.05),
+      { loesung: { spalten: [
+        { x: 1.4, zeilen: [
+          { tl: 'a)', z: '$6\\,\\mathrm{cm} - 1\\,\\mathrm{cm} = 5\\,\\mathrm{cm}$', s: 'a) längere Seite', p: 0.5, tipp: 'Die $6\\,\\mathrm{cm}$-Seite wird um $x = 1$ verkürzt.' },
+          { z: '$4\\,\\mathrm{cm} + 2 \\cdot 1\\,\\mathrm{cm} = 6\\,\\mathrm{cm}$', s: 'a) kürzere Seite', p: 0.5, tipp: 'Die $4\\,\\mathrm{cm}$-Seite wird um $2x = 2$ verlängert.' },
+          { z: '$A = 5\\,\\mathrm{cm} \\cdot 6\\,\\mathrm{cm} =$ <span class="unter">$30\\,\\mathrm{cm^2}$</span>', s: 'a) Flächeninhalt', p: 1, tipp: 'Länge mal Breite.' },
+          { tl: 'b)', z: '$A(x) = (6 - x) \\cdot (4 + 2x)\\,\\mathrm{cm^2}$', s: 'b) Term', p: 1, tipp: 'Wie in a) – nur mit $x$ statt mit $1$.' },
+          { z: '$A(x) = (24 + 12x - 4x - 2x^2)\\,\\mathrm{cm^2}$', s: 'b) Ausmultiplizieren', p: 1, tipp: 'Jeder mit jedem: $6 \\cdot 4$, $6 \\cdot 2x$, $-x \\cdot 4$, $-x \\cdot 2x$.', erkl: E_AUSM },
+          { z: '<span class="unter">$A(x) = (-2x^2 + 8x + 24)\\,\\mathrm{cm^2}$</span>', s: 'b) Zusammenfassen', p: 0.5, tipp: '$12x - 4x = 8x$, dann nach Potenzen ordnen.' }] },
+        { x: 11.0, zeilen: [
+          { tl: 'c)', z: '$a = -2 < 0$ ⇒ Maximum', s: 'c) Max oder Min?', p: 0.5, tipp: 'Schau auf die Zahl vor $x^2$.', erkl: E_MAXMIN },
+          { z: 'TR: $S\\,(2 \\,|\\, 32)$', s: 'c) Scheitel', p: 1, tipp: 'TR: Polynom Grad 2 mit $-2$, $8$, $24$.', erkl: E_TR },
+          { z: '<span class="unter">$A_{\\text{max}} = 32\\,\\mathrm{cm^2}$</span> für $x = 2$', s: 'c) Maximum', p: 0.5, tipp: '$y_S$ ist der größte Flächeninhalt, $x_S$ die Stelle.' },
+          { z: '$6\\,\\mathrm{cm} - 2\\,\\mathrm{cm} =$ <span class="unter">$4\\,\\mathrm{cm}$</span>', s: 'c) Seite 1', p: 0.5, tipp: '$x = 2$ in $6 - x$ einsetzen.' },
+          { z: '$4\\,\\mathrm{cm} + 2 \\cdot 2\\,\\mathrm{cm} =$ <span class="unter">$8\\,\\mathrm{cm}$</span>', s: 'c) Seite 2', p: 0.5, tipp: '$x = 2$ in $4 + 2x$ einsetzen. Probe: $4 \\cdot 8 = 32$ ✓' },
+          { tl: 'd)', z: '$(6 - x)\\,\\mathrm{cm}$ muss länger als $0\\,\\mathrm{cm}$ sein.', cls: 'satz', s: 'd) Begründung', p: 1, tipp: 'Welche Seite wird immer kürzer? Was passiert bei $x = 6$?', erkl: E_ERLAUBT },
+          { z: '$6 - x > 0$ ⇒ $x < 6$', s: 'd) Ungleichung', tipp: 'Bei $x = 6$ wäre die Seite $0\\,\\mathrm{cm}$ lang.' }] }] } }
+    ] },
+
+  /* ===================== Aufgabe 3 ===================== */
+  { chip: 'A3', name: 'Aufgabe 3 – Zahlenrätsel',
+    check: { frage: 'b) Ergebnis prüfen: Wie groß ist das kleinstmögliche Produkt?', einh: '', ok: [-16], exakt: -16, bsp: '−16',
+      fehler: [{ w: 16, rel: 0.001, t: 'Vorzeichen prüfen: $4 \\cdot (-4) = -16$.' },
+               { w: 4, rel: 0.001, t: 'Das ist $x_S$, also die größere Zahl. Gefragt ist das Produkt $y_S$.' },
+               { w: 0, rel: 0.001, t: 'Mit $8$ und $0$ ist das Produkt $0$ – es geht aber noch kleiner, z. B. $4 \\cdot (-4)$.' }] },
+    teile: [
+      TEIL(S2, 0.95, 3.6),
+      { loesung: { spalten: [
+        { x: 1.4, zeilen: [
+          { tl: 'a)', z: 'kleinere Zahl: $x - 8$', s: 'a) kleinere Zahl', p: 1, tipp: 'Die größere Zahl ist $x$. Die andere ist um $8$ kleiner.', erkl: E_ZAHLEN },
+          { z: '$P(x) = x \\cdot (x - 8)$', s: 'a) Produkt', p: 1, tipp: 'Produkt = größere Zahl mal kleinere Zahl.' },
+          { z: '<span class="unter">$P(x) = x^2 - 8x$</span>', s: 'a) Ausmultiplizieren', p: 0.5, tipp: '$x \\cdot x = x^2$ und $x \\cdot (-8) = -8x$' }] },
+        { x: 11.0, zeilen: [
+          { tl: 'b)', z: '$a = 1 > 0$ ⇒ Minimum', s: 'b) Max oder Min?', p: 0.5, tipp: 'Vor $x^2$ steht (unsichtbar) eine $1$.', erkl: E_MAXMIN },
+          { z: 'TR: $S\\,(4 \\,|\\, {-16})$', s: 'b) Scheitel', p: 1, tipp: 'TR: Polynom Grad 2 mit $1$, $-8$, $0$.', erkl: E_TR },
+          { z: 'Zahlen: <span class="unter">$4$ und $-4$</span>', s: 'b) Zahlen', p: 1, tipp: 'Größere Zahl $x = 4$, kleinere $4 - 8 = -4$.' },
+          { z: 'kleinstes Produkt: <span class="unter">$-16$</span>', s: 'b) Produkt', p: 0.5, tipp: '$y_S$ ist das kleinste Produkt.', erkl: E_NEG }] }] } }
+    ] },
+
+  /* ===================== Aufgabe 4 a) b) ===================== */
+  { chip: 'A4 a–b', name: 'Aufgabe 4 a) und b) – Fan-Trikots',
+    check: { frage: 'b) Ergebnis prüfen: Welche Zahl steht im Term vor $x$?', einh: '', ok: [100], exakt: 100, bsp: '100',
+      fehler: [{ w: 500, rel: 0.001, t: 'Vorzeichen prüfen: $40 \\cdot (-5x) = -200x$, dann $-200x + 300x = 100x$.' },
+               { w: -100, rel: 0.001, t: 'Vorzeichen prüfen: $-200x + 300x = +100x$.' },
+               { w: 300, rel: 0.001, t: 'Du hast $40 \\cdot (-5x)$ vergessen: $-200x + 300x = 100x$.' }] },
+    teile: [
+      TEIL(S2, 7.6, 11.5),
+      { loesung: { spalten: [
+        { x: 1.4, zeilen: [
+          { tl: 'a)', z: 'Preis: <span class="unter">$(40 + x)$ €</span>', s: 'a) Preis', p: 1, tipp: 'Das Trikot kostet $40$ € und wird um $x$ € teurer.' },
+          { z: 'Anzahl: <span class="unter">$300 - 5x$</span>', s: 'a) Anzahl', p: 1, tipp: 'Pro Euro mehr $5$ Trikots weniger.', erkl: E_ANZ }] },
+        { x: 8.6, zeilen: [
+          { tl: 'b)', z: '$E(x) = (40 + x) \\cdot (300 - 5x)$ €', s: 'b) Term', p: 1, tipp: 'Einnahmen = Preis · Anzahl.', erkl: E_EIN },
+          { z: '$E(x) = (12\\,000 - 200x + 300x - 5x^2)$ €', s: 'b) Ausmultiplizieren', p: 1, tipp: 'Jeder mit jedem: $40 \\cdot 300$, $40 \\cdot (-5x)$, $x \\cdot 300$, $x \\cdot (-5x)$.' },
+          { z: '<span class="unter">$E(x) = (-5x^2 + 100x + 12\\,000)$ €</span>', s: 'b) Zusammenfassen', p: 0.5, tipp: '$-200x + 300x = 100x$, dann ordnen.' }] }] } }
+    ] },
+
+  /* ===================== Aufgabe 4 c) d) ===================== */
+  { chip: 'A4 c–d', name: 'Aufgabe 4 c) und d)',
+    check: { frage: 'c) Ergebnis prüfen: Wie hoch sind die größten Einnahmen (in €)?', einh: '€', ok: [12500], exakt: 12500, bsp: '12 500',
+      fehler: [{ w: 12000, rel: 0.0001, t: 'Das sind die Einnahmen bei $40$ € (oder bei $60$ €). Bestimme den Scheitel mit dem TR.' },
+               { w: 10, rel: 0.001, t: 'Das ist $x_S$ – so viel wird das Trikot teurer. Gefragt sind die Einnahmen $y_S$.' },
+               { w: 50, rel: 0.001, t: 'Das ist der beste Preis. Gefragt sind hier die Einnahmen.' }] },
+    teile: [
+      TEIL(S2, 7.6, 11.5),
+      { loesung: { spalten: [
+        { x: 1.4, zeilen: [
+          { tl: 'c)', z: '$a = -5 < 0$ ⇒ Maximum', s: 'c) Max oder Min?', p: 0.5, tipp: 'Schau auf die Zahl vor $x^2$.', erkl: E_MAXMIN },
+          { z: 'TR: $S\\,(10 \\,|\\, 12\\,500)$', s: 'c) Scheitel', p: 1, tipp: 'TR: Polynom Grad 2 mit $-5$, $100$, $12\\,000$.', erkl: E_TR },
+          { z: 'Preis: $40$ € $+ 10$ € $=$ <span class="unter">$50$ €</span>', s: 'c) Preis', p: 0.5, tipp: '$x_S = 10$: So viel teurer wird das Trikot.' },
+          { z: 'Anzahl: $300 - 5 \\cdot 10 =$ <span class="unter">$250$ Trikots</span>', s: 'c) Anzahl', p: 0.5, tipp: '$x = 10$ in $300 - 5x$ einsetzen.' },
+          { z: 'Einnahmen: <span class="unter">$12\\,500$ €</span>', s: 'c) Einnahmen', p: 0.5, tipp: '$y_S$ sind die größten Einnahmen. Probe: $50 \\cdot 250 = 12\\,500$ ✓' }] },
+        { x: 11.0, zeilen: [
+          { tl: 'd)', z: '$60$ € $= 40$ € $+ 20$ € ⇒ $x = 20$', s: 'd) x bestimmen', tipp: 'Um wie viel Euro ist das Trikot teurer als $40$ €?', erkl: E_STELL },
+          { z: 'Anzahl: $300 - 5 \\cdot 20 = 200$', s: 'd) Anzahl', p: 0.5, tipp: '$x = 20$ einsetzen.' },
+          { z: '$E(20) = 60 \\cdot 200 = 12\\,000$ €', s: 'd) Einnahmen', p: 1, tipp: 'Preis mal Anzahl.' },
+          { z: 'Nicht sinnvoll: nicht mehr als bei $40$ €,', cls: 'satz', s: 'd) Stellung (1)', tipp: 'Vergleiche mit den Einnahmen bei $40$ €: $40 \\cdot 300$.' },
+          { z: '$500$ € weniger als bei $50$ €.', cls: 'satz', s: 'd) Stellung (2)', p: 1, tipp: '$12\\,500$ € $- 12\\,000$ € $= 500$ €' }] }] } }
+    ] },
+
+  /* ===================== Aufgabe 5 (Füchse) ===================== */
+  { chip: 'A5 🦊', name: 'Aufgabe 5 – für Füchse',
+    check: { frage: 'b) Ergebnis prüfen: Wie groß ist der größtmögliche Flächeninhalt (in m²)?', einh: 'm²', ok: [18], exakt: 18, bsp: '18',
+      fehler: [{ w: 3, rel: 0.001, t: 'Das ist $x_S$, also die Höhe. Gefragt ist der Flächeninhalt $y_S$.' },
+               { w: 16, rel: 0.001, t: 'Das ist das quadratische Kunstwerk aus c). Das größte hat $x = 3$.' },
+               { w: 36, rel: 0.001, t: 'Hast du $12x$ statt $(12 - 2x) \\cdot x$ verwendet? Prüfe den Term aus a).' }] },
+    teile: [
+      TEIL(S2, 18.2, 22.7),
+      { loesung: { spalten: [
+        { x: 1.4, zeilen: [
+          { tl: 'a)', z: 'Dreieck links: $90°$ und $45°$', s: 'a) Winkel', tipp: 'Schau auf das kleine Dreieck zwischen Boden, Kunstwerk und Dachschräge.', erkl: E_45 },
+          { z: '⇒ gleichschenklig ⇒ Höhe $= x$', s: 'a) Höhe', p: 1, tipp: 'Der dritte Winkel ist auch $45°$.' },
+          { z: 'Breite: $(12 - 2x)\\,\\mathrm{m}$', s: 'a) Breite', p: 1, tipp: 'Links und rechts geht je $x$ ab.' },
+          { z: '$A(x) = (12 - 2x) \\cdot x\\,\\mathrm{m^2}$', s: 'a) Term', p: 0.5, tipp: 'Breite mal Höhe.' },
+          { z: '<span class="unter">$A(x) = (-2x^2 + 12x)\\,\\mathrm{m^2}$</span>', s: 'a) Ausmultiplizieren', p: 0.5, tipp: '$12 \\cdot x = 12x$ und $-2x \\cdot x = -2x^2$' }] },
+        { x: 11.0, zeilen: [
+          { tl: 'b)', z: 'TR: $S\\,(3 \\,|\\, 18)$', s: 'b) Scheitel', p: 1, tipp: 'TR: Polynom Grad 2 mit $-2$, $12$, $0$.', erkl: E_TR },
+          { z: '<span class="unter">$A_{\\text{max}} = 18\\,\\mathrm{m^2}$</span> ($6\\,\\mathrm{m}$ breit, $3\\,\\mathrm{m}$ hoch)', s: 'b) Maximum', p: 1, tipp: 'Breite: $12 - 2 \\cdot 3 = 6$' },
+          { tl: 'c)', z: '$12 - 2x = x$', cmd: '+\\,2x', s: 'c) Ansatz', p: 1, tipp: 'Quadratisch heißt: Breite = Höhe.' },
+          { z: '$12 = 3x$', cmd: ':3', s: 'c) Umformen', tipp: '$x + 2x = 3x$' },
+          { z: '$x = \\dfrac{12}{3} = 4$', s: 'c) x', p: 0.5, tipp: 'Durch $3$ teilen.' },
+          { z: '<span class="unter">$x = 4$: $4\\,\\mathrm{m} \\times 4\\,\\mathrm{m}$</span>', s: 'c) Antwort', p: 0.5, tipp: 'Probe: $12 - 2 \\cdot 4 = 4$ ✓' }] }] } }
+    ] },
+
+  { chip: 'Ende', start: true, titel: 'Geschafft! 🎉',
+    html: '<p>Checkliste:</p><ul>' +
+      '<li>Ich stelle die Größe als <b>Term</b> mit $x$ auf (Skizze!).</li>' +
+      '<li>Ich multipliziere aus und ordne: $ax^2 + bx + c$.</li>' +
+      '<li>$a < 0$ → Maximum, $a > 0$ → Minimum.</li>' +
+      '<li>Den Scheitel bestimme ich mit dem TR: $x_S$ ist die Stelle, $y_S$ der Extremwert.</li>' +
+      '<li>Ich schreibe einen Antwortsatz mit Einheit und achte auf erlaubte Werte für $x$.</li></ul>' +
+      '<p><a href="parabel-navi.html" style="color:#3B77A8;font-weight:bold">Zum Parabel-Navi</a> · <a href="material.html" style="color:#3B77A8;font-weight:bold">Zum Material</a></p>' }
+  ] };
+</script>
+<script src="../assets/ab-pfad.js"></script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>

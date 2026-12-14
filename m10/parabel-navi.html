@@ -67,10 +67,11 @@ var GRUPPEN=[
   ['6','Umformen: Scheitelpunktsform ↔ allgemeine Form','<p>$y = a \\cdot (x - x_S)^2 + y_S$ → binomische Formel, ausmultiplizieren, zusammenfassen</p><p>$y = ax^2 + bx + c$ → $S$ mit dem TR, $a$ bleibt gleich</p>'],
   ['7','Gleichung aus Scheitel und Punkt','<p>$S$ einsetzen: $y = a \\cdot (x - x_S)^2 + y_S$</p><p>Punkt $P$ einsetzen, nach $a$ auflösen</p>'],
   ['8','Gleichung aus zwei Punkten','<p>$a$ bekannt: $P$ und $Q$ in $y = ax^2 + bx + c$ einsetzen  ⇒  (I), (II)</p><p>beide nach $c$ auflösen</p><p>(I) = (II)  ⇒  $b$</p><p>$b$ in (I)  ⇒  $c$</p>'],
-  ['9','Punktprobe: Liegt $P$ auf der Parabel?','<p>$x_P$ einsetzen und ausrechnen</p><p>Ergebnis $= y_P$  ⇒  $P \\in p$</p><p>sonst  ⇒  $P \\notin p$</p>']
+  ['9','Punktprobe: Liegt $P$ auf der Parabel?','<p>$x_P$ einsetzen und ausrechnen</p><p>Ergebnis $= y_P$  ⇒  $P \\in p$</p><p>sonst  ⇒  $P \\notin p$</p>'],
+  ['10','Extremwerte','<p>Term mit $x$ aufstellen (Skizze!), ausmultiplizieren: $ax^2 + bx + c$</p><p>$a < 0$: Maximum, $a > 0$: Minimum</p><p>TR  ⇒  $S\\,(x_S\\,|\\,y_S)$: $x_S$ = Stelle, $y_S$ = Extremwert</p><p>Antwortsatz mit Einheit, nur erlaubte $x$</p>']
  ]},
  {name:'Kommt noch', bald:true, typen:[
-  ['·','Extremwerte',''],['·','Strecken Parabel – Gerade',''],['·','Flächen abhängig von $x$',''],['·','AP-Aufgaben','']
+  ['·','Strecken Parabel – Gerade',''],['·','Flächen abhängig von $x$',''],['·','AP-Aufgaben','']
  ]}
 ];
 function tex(t){ try{ return katex.renderToString(t,{throwOnError:false}); }catch(e){ return t; } }
