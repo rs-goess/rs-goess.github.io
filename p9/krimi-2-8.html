@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3B47">
+<title>Krimi: Der Fall Eisdolch – Physik 9b</title>
+<link href="../assets/schriften/schriften.css" rel="stylesheet">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<script src="../assets/katex/katex.min.js"></script>
+<style>
+  /* Physik 9b · 2.7/2.8 Krimi „Der Fall Eisdolch“ (14.12.2026) – Mischungsgesetz, Schmelzwärme, Verdampfungswärme */
+  :root{--petrol:#0B3B47;--petrol2:#0E7490;--nacht:#061F27;--hell:#BFE3EA;--tinte:#111827;--grau:#F2F2F2;--rand:#D5DDE3;
+        --papier:#FBF6EA;--papier2:#F2E9D3;--gelb:#FFC83D;--gruen:#1F7A4D;--gruen-hell:#E3F4EA;--rot:#B3261E;
+        --rot-hell:#FDE8E8;--orange:#C2410C;--orange-hell:#FFF1E8;--lila:#6A2C9E;--lila-hell:#F4ECFB;--blau:#1565C0}
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:radial-gradient(ellipse at top,#0E4A58 0%,var(--petrol) 45%,var(--nacht) 100%) fixed;color:var(--tinte);
+       font-family:Nunito,system-ui,"Segoe UI",Roboto,Arial,sans-serif;font-size:17.5px;line-height:1.5;min-height:100vh;
+       padding-bottom:120px;-webkit-tap-highlight-color:transparent}
+  header{max-width:680px;margin:0 auto;padding:12px 16px 4px;color:#fff}
+  .zurStart{display:inline-block;margin:0 0 6px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.18);
+            color:#fff;font-size:14px;font-weight:700;text-decoration:none}
+  header small{display:block;color:var(--hell);font-size:13.5px;font-weight:700}
+  header h1{font-family:Unbounded,Nunito,sans-serif;font-weight:700;font-size:22px;line-height:1.25;margin:4px 0 8px}
+  .fortschritt{display:flex;gap:5px;margin:4px 0 2px}
+  .fortschritt span{flex:1;height:8px;border-radius:999px;background:rgba(255,255,255,.2)}
+  .fortschritt span.fertig{background:#5CC08A}.fortschritt span.jetzt{background:var(--gelb)}
+  main{max-width:680px;margin:0 auto;padding:8px 12px}
+  .akte{position:relative;background:var(--papier);border-radius:6px 18px 18px 18px;padding:22px 18px 18px;
+        box-shadow:0 10px 26px rgba(0,0,0,.35);animation:rein .3s ease;margin-bottom:16px}
+  .akte::before{content:attr(data-reiter);position:absolute;top:-14px;left:0;background:var(--papier2);color:#6b5a33;
+        font-weight:800;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;padding:3px 14px 4px;border-radius:8px 8px 0 0}
+  @keyframes rein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  h2{font-family:Unbounded,Nunito,sans-serif;font-size:19px;line-height:1.3;margin:0 0 10px;color:var(--petrol)}
+  h3{font-size:17px;margin:16px 0 6px;color:var(--petrol)}
+  p{margin:8px 0}
+  .stempel{position:absolute;top:14px;right:14px;border:3px solid var(--rot);color:var(--rot);font-family:Unbounded,sans-serif;
+           font-weight:700;font-size:12px;letter-spacing:.06em;padding:3px 8px;border-radius:6px;transform:rotate(8deg);opacity:.85}
+  .notiz{font-family:Caveat,cursive;font-size:23px;line-height:1.2;color:#1f3b8a}
+  .kasten{border-radius:12px;padding:10px 12px;margin:12px 0;border:2px solid}
+  .kasten b.titel{display:block;font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:2px}
+  .k-info{border-color:var(--lila);background:var(--lila-hell)} .k-info b.titel{color:var(--lila)}
+  .k-spur{border-color:var(--blau);background:#EAF2FC} .k-spur b.titel{color:var(--blau)}
+  .k-aussage{border-color:#8B6F3A;background:#fff;border-style:dashed} .k-aussage b.titel{color:#8B6F3A}
+  .verdaechtige{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+  @media (max-width:520px){.verdaechtige{grid-template-columns:1fr}}
+  .person{background:#fff;border:2px solid var(--rand);border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start}
+  .person .av{flex:none;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+              font-family:Unbounded,sans-serif;font-weight:700;color:#fff;font-size:16px}
+  .person b{display:block;font-size:16.5px}.person span{font-size:14.5px;color:#4b5563}
+  .person.weg{opacity:.5}.person.weg b{text-decoration:line-through}
+  .wahl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+  @media (max-width:520px){.wahl{grid-template-columns:1fr}}
+  .wahl button{min-height:52px;border:2px solid var(--rand);background:#fff;border-radius:14px;padding:8px 12px;font:inherit;
+               font-size:16.5px;font-weight:700;text-align:left;cursor:pointer;color:var(--tinte);display:flex;gap:10px;align-items:center}
+  .wahl button .av{flex:none;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+                   font-family:Unbounded,sans-serif;font-size:12px;color:#fff}
+  .wahl button.an{border-color:var(--petrol2);background:#E6F4F7}
+  .wahl button.r{border-color:var(--gruen);background:var(--gruen-hell)}
+  .wahl button.f{border-color:var(--rot);background:var(--rot-hell)}
+  .wahl button:disabled{cursor:default}
+  .rechnung{background:#fff;border:2px solid var(--rand);border-radius:14px;padding:12px;margin:12px 0}
+  .rechnung .frage{font-weight:700;margin-bottom:8px}
+  .zeile{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .zeile input{width:130px;min-height:48px;font:inherit;font-size:19px;font-weight:700;padding:6px 10px;border:2px solid #9aa8b2;
+               border-radius:12px;text-align:right}
+  .zeile input:focus{outline:3px solid var(--gelb);border-color:var(--petrol2)}
+  .zeile .einh{font-weight:700;font-size:18px}
+  .zeile input.ok{border-color:var(--gruen);background:var(--gruen-hell)}
+  .knopf{min-height:48px;border:0;border-radius:14px;padding:10px 18px;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
+  .knopf.haupt{background:var(--gelb);color:var(--tinte)} .knopf.neben{background:#E6EEF2;color:var(--petrol)}
+  .knopf:disabled{opacity:.45;cursor:default}
+  .knoepfe{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .rueck{overflow-x:auto;margin:10px 0 0;border-radius:12px;padding:10px 12px;font-size:16px;animation:rein .25s ease}
+  .rueck.gut{background:var(--gruen-hell);border-left:5px solid var(--gruen)}
+  .rueck.schlecht{background:var(--orange-hell);border-left:5px solid var(--orange)}
+  .rueck.tipp{background:#FFF8DB;border-left:5px solid var(--gelb)}
+  textarea{width:100%;min-height:90px;font:inherit;font-size:16px;padding:10px;border:2px solid #9aa8b2;border-radius:12px}
+  .zeitstrahl{list-style:none;margin:10px 0;padding:0 0 0 18px;border-left:3px solid var(--petrol2)}
+  .zeitstrahl li{position:relative;margin:6px 0}
+  .zeitstrahl li::before{content:'';position:absolute;left:-26px;top:7px;width:13px;height:13px;border-radius:50%;background:var(--petrol2)}
+  .zeitstrahl li.neu::before{background:var(--rot)}
+  .zeitstrahl b{display:inline-block;min-width:54px}
+  table.werte{border-collapse:collapse;width:100%;font-size:15.5px;margin:6px 0}
+  table.werte td{border-bottom:1px solid var(--rand);padding:4px 6px}
+  table.werte td:first-child{color:#4b5563}
+  table.werte td:last-child{white-space:nowrap}
+  .notizbuch{position:fixed;left:0;right:0;bottom:0;background:rgba(6,31,39,.96);border-top:2px solid var(--petrol2);
+             padding:8px 10px calc(8px + env(safe-area-inset-bottom));z-index:5}
+  .notizbuch .innen{max-width:680px;margin:0 auto}
+  .notizbuch small{color:var(--hell);font-weight:800;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+  .chips{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap}
+  .chip{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);color:#fff;border-radius:999px;padding:4px 10px 4px 4px;
+        font-size:14px;font-weight:700}
+  .chip .av{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;
+            font-family:Unbounded,sans-serif}
+  .chip.weg{opacity:.45;text-decoration:line-through}
+  .chip .st{font-size:12px;color:var(--gelb)}
+  .katex{font-size:1.07em}
+  .fx{white-space:nowrap}
+  .sterne{font-size:26px;letter-spacing:4px}
+</style>
+</head>
+<body>
+<header>
+  <a class="zurStart" href="material.html">← Material</a>
+  <small>Physik 9b · 2.7 Mischungsgesetz · 2.8 Schmelzen und Verdampfen</small>
+  <h1>Krimi: Der Fall Eisdolch</h1>
+  <div class="fortschritt" id="fortschritt"></div>
+</header>
+<main id="main"></main>
+<div class="notizbuch"><div class="innen"><small>Dein Notizbuch: Verdächtige</small><div class="chips" id="chips"></div></div></div>
+
+<script>
+/* ---------------------------------------------------------------- Hilfen */
+function tex(x){ if(window.katex){ try{ return katex.renderToString(x,{throwOnError:false,strict:'ignore'}); }catch(e){} } return x; }
+function T(s){ return s.replace(/\$([^$]+)\$/g,(m,x)=>'<span class="fx">'+tex(x)+'</span>'); }
+function zahl(s){ if(s==null) return NaN; s=String(s).trim().replace(/\s/g,'').replace(',', '.').replace('−','-'); return parseFloat(s); }
+const KEY='p9-krimi-2-8';
+function lade(){ try{ return JSON.parse(localStorage.getItem(KEY))||null; }catch(e){ return null; } }
+function speichere(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+const P = {
+  greta:{name:'Greta Glatt', rolle:'Viktors Assistentin', farbe:'#6A2C9E', kurz:'GG',
+         motiv:'Viktor wollte ihr kündigen.'},
+  bruno:{name:'Bruno Berger', rolle:'Hausmeister der Hütte', farbe:'#C2410C', kurz:'BB',
+         motiv:'Viktor wollte die Hütte verkaufen – Bruno hätte seinen Job verloren.'},
+  lina:{name:'Lina Lawine', rolle:'Eiskünstlerin, Konkurrentin', farbe:'#1565C0', kurz:'LL',
+        motiv:'Viktor hat ihr beim Festival den ersten Platz weggeschnappt.'},
+  theo:{name:'Theo Tau', rolle:'Viktors Geschäftspartner', farbe:'#1F7A4D', kurz:'TT',
+        motiv:'Streit ums Geld aus dem Festival.'}
+};
+const IDS=['greta','bruno','lina','theo'];
+let S = lade() || { szene:0, weg:{}, vermutung:[], geloest:{}, sterne:0, versuche:{} };
+
+/* ---------------------------------------------------------------- Szenen */
+const SZ = [];
+
+SZ.push({ reiter:'Akte 1 · Der Fall', html:()=>`
+  <div class="stempel">VERTRAULICH</div>
+  <h2>Tod in der Eiswerkstatt</h2>
+  <p>Berghütte „Edelweiß“, 2000 m hoch, Samstagabend. Draußen hat es −15 °C.
+  Im Schuppen hinter der Hütte arbeitet der berühmte Eiskünstler <b>Viktor Frost</b> an seiner Skulptur für das Festival.</p>
+  <p>Um <b>22:00 Uhr</b> findet ihn Lina Lawine reglos am Boden. Viktor ist tot.
+  Die Polizei steht vor einem Rätsel: <b>Es gibt keine Tatwaffe.</b></p>
+  <div class="kasten k-spur"><b class="titel">Spurensicherung am Tatort</b>
+  Auf der Werkbank, direkt unter einem laufenden <b>Heizstrahler</b>, liegt in einer Pfütze ein Rest aus Eis:
+  der Griff eines <b>Eisdolchs</b>. Viktor schnitzte solche Dolche als Requisiten.</div>
+  <p class="notiz">Eine Waffe, die sich selbst verschwinden lässt … Clever. Aber Physik lügt nicht.</p>
+  <p>Du bist Kommissar*in. Löse den Fall mit Physik! Du brauchst Taschenrechner und Formelsammlung.</p>`,
+  weiter:'Ermittlung starten' });
+
+SZ.push({ reiter:'Akte 2 · Verdächtige', html:()=>`
+  <h2>Vier Personen waren am Abend in der Hütte</h2>
+  <p>Jede Person hat eine Aussage gemacht. Lies sie genau – manche enthalten Physik, die man nachprüfen kann.</p>
+  ${IDS.map(id=>personKarte(id)).join('')}
+  <div class="kasten k-aussage"><b class="titel">Aussage Greta Glatt</b>
+  „Ich war in der Küche. Um 21:45 Uhr habe ich Tee gemacht: 0,50 l kochendes Wasser mit 100 °C und dann 0,20 l kaltes
+  Wasser mit 10 °C dazu. Das Küchenthermometer zeigte danach <b>74 °C</b>. Hier ist das Foto vom Thermometer – 21:47 Uhr.“</div>
+  <div class="kasten k-aussage"><b class="titel">Aussage Bruno Berger</b>
+  „Ich lag von 21:30 bis 22:00 Uhr im Badezuber hinter der Hütte. Ich habe 200 l kaltes Wasser mit 15 °C eingelassen und
+  100 l heißes Wasser mit 75 °C aus dem Boiler dazu. Herrlich – genau <b>45 °C</b>!“</div>
+  <div class="kasten k-aussage"><b class="titel">Aussage Lina Lawine</b>
+  „Ich kam mit der letzten Seilbahn hoch – hier ist mein Ticket: Ankunft an der Bergstation <b>21:58 Uhr</b>.
+  Von dort sind es zwei Minuten zum Schuppen. Um 22:00 Uhr habe ich Viktor gefunden.“</div>
+  <div class="kasten k-aussage"><b class="titel">Aussage Theo Tau</b>
+  „Ich war die ganze Zeit in meinem Zimmer. Um 21:20 Uhr sprudelte mein Nudelwasser schon – 2,0 l im Topf.
+  Dann kam ein langes Telefonat, ich habe die Nudeln vergessen. Ich stand daneben, bis um 22:00 Uhr die Polizei klopfte.
+  Da war nur noch knapp 1 l Wasser im Topf.“</div>`,
+  weiter:'Weiter' });
+
+SZ.push({ reiter:'Notizbuch', vermutung:1, html:()=>`
+  <h2>Deine erste Vermutung</h2>
+  <p>Noch hast du nur Bauchgefühl. Wen verdächtigst du am meisten?</p>
+  ${wahlKnoepfe('v1')}
+  <p class="notiz">Bauchgefühl ist okay – aber nur Beweise zählen.</p>`,
+  bereit:()=>!!S.vermutung[0], weiter:'Vermutung notieren' });
+
+SZ.push({ reiter:'Ermittlung 1 · Mischungsgesetz', html:()=>`
+  <h2>Stimmen die Temperaturen?</h2>
+  <p>Greta und Bruno nennen beide eine <b>Mischungstemperatur</b>. Wer die Wahrheit sagt, kennt sie aus eigener Erfahrung.
+  Wer lügt, hat sie sich vielleicht nur ausgedacht …</p>
+  <div class="kasten k-info"><b class="titel">Aus dem Physik-Heft</b>
+  Gleicher Stoff (Wasser): $\\vartheta_{\\mathrm m}=\\dfrac{m_1\\cdot\\vartheta_1+m_2\\cdot\\vartheta_2}{m_1+m_2}$
+  &nbsp;·&nbsp; 1 l Wasser hat die Masse 1 kg. &nbsp;Schätze zuerst: Wo muss das Ergebnis ungefähr liegen?</div>
+  ${rechenfeld('greta', 'Gretas Tee: 0,50 l mit 100 °C + 0,20 l mit 10 °C. Berechne die Mischungstemperatur.', '°C')}
+  ${rechenfeld('bruno', 'Brunos Badezuber: 200 l mit 15 °C + 100 l mit 75 °C. Berechne die Mischungstemperatur.', '°C')}
+  <div id="schluss1"></div>`,
+  init:()=>{ pruefeSchluss1(); },
+  bereit:()=>S.geloest.greta && S.geloest.bruno && S.geloest.s1, weiter:'Weiter ermitteln' });
+
+SZ.push({ reiter:'Notizbuch', vermutung:2, html:()=>`
+  <h2>Deine Vermutung jetzt</h2>
+  <p>Greta ist entlastet. Bruno hat bei der Temperatur gelogen – aber Lügen ist noch kein Mord.
+  Wen verdächtigst du jetzt am meisten?</p>
+  ${wahlKnoepfe('v2')}`,
+  bereit:()=>!!S.vermutung[1], weiter:'Vermutung notieren' });
+
+SZ.push({ reiter:'Ermittlung 2 · Schmelzwärme', html:()=>`
+  <h2>Wann geschah die Tat?</h2>
+  <p>Der Täter hat den Eisdolch nach der Tat unter den Heizstrahler gelegt – er sollte schmelzen und spurlos verschwinden.
+  Aus dem Rest des Dolchs kannst du die <b>Tatzeit</b> bestimmen!</p>
+  <div class="kasten k-spur"><b class="titel">Spuren</b>
+  <table class="werte">
+  <tr><td>Masse des Dolchs (Werkstattbuch)</td><td><b>0,40 kg</b></td></tr>
+  <tr><td>Masse des Rests um 22:00 Uhr</td><td><b>0,15 kg</b></td></tr>
+  <tr><td>Temperatur des Dolchs</td><td><b>0 °C</b> (lag im Eiswasserbad)</td></tr>
+  <tr><td>Leistung, die beim Eis ankommt</td><td><b>0,10 kW</b></td></tr></table></div>
+  <div class="kasten k-info"><b class="titel">Neu: Schmelzwärme</b>
+  Um Eis von 0 °C zu schmelzen, braucht man Wärme – die Temperatur bleibt dabei bei 0 °C.<br>
+  $W_{\\mathrm s}=w_{\\mathrm s}\\cdot m$ &nbsp;mit &nbsp;$w_{\\mathrm s}(\\text{Eis})=334\\,\\tfrac{\\mathrm{kJ}}{\\mathrm{kg}}$
+  &nbsp;·&nbsp; Leistung: $W=P\\cdot t$, also $t=\\dfrac{W}{P}$.</div>
+  ${rechenfeld('masse', '① Wie viel Eis ist geschmolzen?', 'kg')}
+  ${rechenfeld('ws', '② Berechne die Schmelzwärme, die dieses Eis aufgenommen hat.', 'kJ', !S.geloest.masse)}
+  ${rechenfeld('zeit', '③ Berechne, wie lange das Schmelzen gedauert hat.', 'min', !S.geloest.ws)}
+  ${rechenfeld('uhr', '④ Um wie viel Uhr wurde der Dolch unter den Heizstrahler gelegt? (Format 21:30)', 'Uhr', !S.geloest.zeit, true)}
+  <div id="schluss2"></div>`,
+  init:()=>{ pruefeSchluss2(); },
+  bereit:()=>S.geloest.uhr && S.geloest.s2, weiter:'Weiter ermitteln' });
+
+SZ.push({ reiter:'Notizbuch', vermutung:3, html:()=>`
+  <h2>Deine Vermutung jetzt</h2>
+  <p>Die Tat geschah gegen <b>21:46 Uhr</b>. Lina saß da noch in der Seilbahn – sie ist entlastet.
+  Übrig sind Bruno und Theo. Wer war es?</p>
+  ${wahlKnoepfe('v3')}`,
+  bereit:()=>!!S.vermutung[2], weiter:'Vermutung notieren' });
+
+SZ.push({ reiter:'Ermittlung 3 · Verdampfungswärme', html:()=>`
+  <h2>Kochte Theo wirklich die ganze Zeit?</h2>
+  <p>Wenn Theo die Wahrheit sagt, hat sein Topf von 21:20 bis 22:00 Uhr durchgehend gesprudelt.
+  Dann muss eine ganz bestimmte Menge Wasser verdampft sein. Hätte er den Topf zwischendurch vom Herd genommen,
+  um zum Schuppen zu laufen, wäre viel weniger verdampft.</p>
+  <div class="kasten k-spur"><b class="titel">Spuren</b>
+  <table class="werte">
+  <tr><td>Wasser im Topf um 21:20 Uhr (sprudelt, 100 °C)</td><td><b>2,0 l</b></td></tr>
+  <tr><td>Leistung, die die Kochplatte ans Wasser abgibt</td><td><b>1,0 kW</b></td></tr>
+  <tr><td>Wasser im Topf um 22:00 Uhr (Polizei gemessen)</td><td><b>0,95 l</b></td></tr></table></div>
+  <div class="kasten k-info"><b class="titel">Neu: Verdampfungswärme</b>
+  Beim Sieden bleibt die Temperatur bei 100 °C – genau wie beim Schmelzen. Die Wärme trennt die Teilchen nun ganz
+  voneinander, sie fliegen als Dampf davon.<br>
+  $W_{\\mathrm v}=w_{\\mathrm v}\\cdot m$ &nbsp;mit &nbsp;$w_{\\mathrm v}(\\text{Wasser})=2256\\,\\tfrac{\\mathrm{kJ}}{\\mathrm{kg}}$</div>
+  ${rechenfeld('wv', '① Berechne die Wärme, die die Platte in den 40 Minuten ans Wasser abgegeben hat.', 'kJ')}
+  ${rechenfeld('mv', '② Berechne, wie viel Wasser mit dieser Wärme verdampft.', 'kg', !S.geloest.wv)}
+  ${rechenfeld('rest', '③ Wie viel Wasser müsste um 22:00 Uhr noch im Topf sein?', 'l', !S.geloest.mv)}
+  <div id="schluss3"></div>`,
+  init:()=>{ pruefeSchluss3(); },
+  bereit:()=>S.geloest.rest && S.geloest.s3, weiter:'Zur Anklage' });
+
+SZ.push({ reiter:'Anklage', html:()=>`
+  <h2>Wer hat Viktor Frost getötet?</h2>
+  <p>Wähle den Täter und begründe mit deinen Beweisen. Ein*e gute*r Kommissar*in nennt für <b>jede</b> entlastete
+  Person den physikalischen Grund.</p>
+  ${wahlKnoepfe('taeter')}
+  <h3>Deine Begründung</h3>
+  <textarea id="begr" placeholder="Greta ist unschuldig, weil … Lina … Theo … Deshalb war es …">${S.begruendung||''}</textarea>
+  <div id="schluss4"></div>`,
+  init:()=>{ const t=document.getElementById('begr'); t.addEventListener('input',()=>{ S.begruendung=t.value; speichere(); }); pruefeSchluss4(); },
+  bereit:()=>S.geloest.s4, weiter:'Auflösung lesen' });
+
+SZ.push({ reiter:'Akte geschlossen', html:()=>`
+  <div class="stempel">GELÖST</div>
+  <h2>Bruno Berger gesteht</h2>
+  <p>„Viktor wollte die Hütte verkaufen. Dann wäre ich nach 20 Jahren auf der Straße gestanden. Um kurz vor dreiviertel
+  zehn bin ich in den Schuppen. Wir haben gestritten … Danach habe ich den Eisdolch unter den Heizstrahler gelegt.
+  Niemand hätte je eine Waffe gefunden. Und mein Alibi im Badezuber – das hat doch keiner nachgeprüft!“</p>
+  <div class="kasten k-spur"><b class="titel">So hast du den Fall gelöst</b>
+  <ul class="zeitstrahl">
+    <li><b>Greta</b> Ihr Tee: $\\vartheta_{\\mathrm m}\\approx 74\\,{}^{\\circ}\\mathrm C$ – passt zum Foto. <b>Entlastet.</b></li>
+    <li><b>Bruno</b> Sein Badezuber hatte nur $35\\,{}^{\\circ}\\mathrm C$. 45 °C ist bloß der Mittelwert – er saß nie im Zuber.</li>
+    <li><b>Lina</b> Geschmolzen sind 0,25 kg Eis: $W_{\\mathrm s}=83{,}5\\,\\mathrm{kJ}$, also $t=835\\,\\mathrm s\\approx 14\\,\\mathrm{min}$.
+        Tatzeit ≈ 21:46 – Lina saß in der Seilbahn. <b>Entlastet.</b></li>
+    <li><b>Theo</b> 2400 kJ verdampfen 1,06 kg Wasser – Rest 0,94 l. Die Polizei maß 0,95 l: Er stand wirklich am Herd. <b>Entlastet.</b></li>
+    <li class="neu"><b>Bruno</b> Ohne Alibi zur Tatzeit – und mit falscher Aussage. <b>Täter.</b></li>
+  </ul></div>
+  <div class="kasten k-info"><b class="titel">Pech für Bruno</b>
+  Der Rest des Dolchs (0,15 kg) hätte noch $W_{\\mathrm s}=50{,}1\\,\\mathrm{kJ}$ gebraucht, also gut 8 Minuten.
+  Wäre Lina nur 9 Minuten später gekommen, wäre die Waffe spurlos verschwunden.</div>
+  <p class="sterne">${'★'.repeat(Math.max(1,Math.min(5,S.sterne)))}${'☆'.repeat(5-Math.max(1,Math.min(5,S.sterne)))}</p>
+  <p>Spürnasen-Sterne: Du bekommst Sterne für Rechnungen, die beim ersten Versuch stimmen.</p>
+  <h3>Deine Vermutungen im Lauf der Ermittlung</h3>
+  <p>${S.vermutung.map((v,i)=>`${i+1}. Vermutung: <b>${P[v]?P[v].name:'–'}</b>`).join('<br>')}</p>
+  <div class="knoepfe"><button class="knopf neben" onclick="neu()">Fall neu starten</button></div>`,
+  weiter:null });
+
+/* ---------------------------------------------------------------- Aufgaben + Prüfung */
+const AUF = {
+  greta:{ ok:v=>Math.abs(v-74.3)<=1.3, loes:'$\\vartheta_{\\mathrm m}=\\dfrac{0{,}50\\,\\mathrm{kg}\\cdot 100\\,{}^{\\circ}\\mathrm C+0{,}20\\,\\mathrm{kg}\\cdot 10\\,{}^{\\circ}\\mathrm C}{0{,}70\\,\\mathrm{kg}}$<br>$\\vartheta_{\\mathrm m}\\approx 74\\,{}^{\\circ}\\mathrm C$',
+    fehler:[[v=>Math.abs(v-55)<1,'55 °C ist nur der Mittelwert. Es ist aber viel mehr heißes als kaltes Wasser – das Ergebnis muss näher an 100 °C liegen.']],
+    tipp:'Index 1 = kalt: $m_1=0{,}20\\,\\mathrm{kg}$, $\\vartheta_1=10\\,{}^{\\circ}\\mathrm C$. Index 2 = heiß: $m_2=0{,}50\\,\\mathrm{kg}$, $\\vartheta_2=100\\,{}^{\\circ}\\mathrm C$. Im Nenner steht die Gesamtmasse.' },
+  bruno:{ ok:v=>Math.abs(v-35)<=1, loes:'$\\vartheta_{\\mathrm m}=\\dfrac{200\\,\\mathrm{kg}\\cdot 15\\,{}^{\\circ}\\mathrm C+100\\,\\mathrm{kg}\\cdot 75\\,{}^{\\circ}\\mathrm C}{300\\,\\mathrm{kg}}$<br>$\\vartheta_{\\mathrm m}=35\\,{}^{\\circ}\\mathrm C$',
+    fehler:[[v=>Math.abs(v-45)<1,'45 °C – genau das behauptet Bruno! Aber das ist nur der Mittelwert. Vom kalten Wasser ist doppelt so viel da. Rechne mit der Formel.']],
+    tipp:'Doppelt so viel kaltes wie heißes Wasser – das Ergebnis liegt also näher an 15 °C. $m_1=200\\,\\mathrm{kg}$, $m_2=100\\,\\mathrm{kg}$.' },
+  masse:{ ok:v=>Math.abs(v-0.25)<0.005, loes:'$m=0{,}40\\,\\mathrm{kg}-0{,}15\\,\\mathrm{kg}=0{,}25\\,\\mathrm{kg}$',
+    fehler:[[v=>Math.abs(v-0.40)<0.005,'Nicht der ganze Dolch ist geschmolzen – ein Rest lag noch auf der Werkbank.']],
+    tipp:'Ursprüngliche Masse minus Rest.' },
+  ws:{ ok:v=>Math.abs(v-83.5)<=1, loes:'$W_{\\mathrm s}=334\\,\\tfrac{\\mathrm{kJ}}{\\mathrm{kg}}\\cdot 0{,}25\\,\\mathrm{kg}$<br>$W_{\\mathrm s}=83{,}5\\,\\mathrm{kJ}\\approx 84\\,\\mathrm{kJ}$',
+    fehler:[[v=>Math.abs(v-133.6)<1,'Du hast mit dem ganzen Dolch (0,40 kg) gerechnet. Geschmolzen sind nur 0,25 kg.'],
+            [v=>Math.abs(v-1336)<20||Math.abs(v-0.75)<0.05,'Prüfe die Formel: $W_{\\mathrm s}=w_{\\mathrm s}\\cdot m$ – malnehmen, nicht teilen.']],
+    tipp:'$W_{\\mathrm s}=w_{\\mathrm s}\\cdot m$ mit $w_{\\mathrm s}=334\\,\\tfrac{\\mathrm{kJ}}{\\mathrm{kg}}$ und $m=0{,}25\\,\\mathrm{kg}$.' },
+  zeit:{ ok:v=>v>=13.4&&v<=14.6, loes:'$t=\\dfrac{W}{P}=\\dfrac{83{,}5\\,\\mathrm{kJ}}{0{,}10\\,\\mathrm{kW}}$<br>$t=835\\,\\mathrm s\\approx 14\\,\\mathrm{min}$',
+    fehler:[[v=>v>800&&v<870,'Das sind Sekunden! Gefragt sind Minuten: durch 60 teilen.'],
+            [v=>Math.abs(v-8.35)<0.2,'$\\tfrac{\\mathrm{kJ}}{\\mathrm{kW}}$ ergibt Sekunden: $\\tfrac{83{,}5}{0{,}10}=835\\,\\mathrm s$ – dann in Minuten umrechnen.'],
+            [v=>Math.abs(v-22.3)<0.5,'Das wäre die Zeit für den ganzen Dolch. Nimm deine Schmelzwärme aus ②.']],
+    tipp:'$t=\\dfrac{W}{P}$. Tipp: $1\\,\\mathrm{kJ}=1\\,\\mathrm{kW}\\cdot 1\\,\\mathrm s$ – du erhältst Sekunden, dann durch 60.' },
+  uhr:{ ok:v=>v>=21*60+45&&v<=21*60+47, loes:'22:00 Uhr − 14 min ≈ <b>21:46 Uhr</b>',
+    fehler:[[v=>v>=22*60+12&&v<=22*60+16,'Die Zeit muss vom Fund um 22:00 Uhr <b>abgezogen</b> werden – der Dolch lag ja schon vorher dort.']],
+    tipp:'Um 22:00 Uhr lag der Rest noch da. Das Schmelzen hat 14 Minuten vorher begonnen.' },
+  wv:{ ok:v=>Math.abs(v-2400)<=20, loes:'$t=40\\,\\mathrm{min}=2400\\,\\mathrm s$; $W=P\\cdot t=1{,}0\\,\\mathrm{kW}\\cdot 2400\\,\\mathrm s=2400\\,\\mathrm{kJ}$',
+    fehler:[[v=>Math.abs(v-40)<1,'Die Zeit muss in Sekunden eingesetzt werden: 40 min = 2400 s.'],[v=>Math.abs(v-2.4)<0.05,'Das sind MJ – gefragt ist kJ.']],
+    tipp:'$W=P\\cdot t$ – Zeit in Sekunden: $40\\,\\mathrm{min}=40\\cdot 60\\,\\mathrm s$. kW · s ergibt kJ.' },
+  mv:{ ok:v=>v>=1.0&&v<=1.1, loes:'$m=\\dfrac{W_{\\mathrm v}}{w_{\\mathrm v}}=\\dfrac{2400\\,\\mathrm{kJ}}{2256\\,\\tfrac{\\mathrm{kJ}}{\\mathrm{kg}}}$<br>$m\\approx 1{,}1\\,\\mathrm{kg}$',
+    fehler:[[v=>v>5000,'Du hast malgenommen. Gesucht ist die Masse: $m=\\dfrac{W_{\\mathrm v}}{w_{\\mathrm v}}$.'],[v=>v>7&&v<7.3,'Mit 334 kJ/kg rechnest du Schmelzen. Hier verdampft Wasser: $w_{\\mathrm v}=2256\\,\\tfrac{\\mathrm{kJ}}{\\mathrm{kg}}$.']],
+    tipp:'Stelle $W_{\\mathrm v}=w_{\\mathrm v}\\cdot m$ nach $m$ um: $m=\\dfrac{W_{\\mathrm v}}{w_{\\mathrm v}}$.' },
+  rest:{ ok:v=>v>=0.9&&v<=1.0, loes:'$2{,}0\\,\\mathrm l-1{,}06\\,\\mathrm l\\approx 0{,}94\\,\\mathrm l$ (1 kg Wasser ≙ 1 l)',
+    fehler:[[v=>v>=1.0&&v<=1.1,'Das ist die verdampfte Menge. Wie viel bleibt von den 2,0 l übrig?']],
+    tipp:'Anfangsmenge minus verdampfte Menge. 1 kg Wasser hat das Volumen 1 l.' }
+};
+
+function rechenfeld(id, frage, einh, gesperrt, uhr){
+  const ok = S.geloest[id];
+  return `<div class="rechnung" id="r-${id}" style="${gesperrt?'opacity:.45;pointer-events:none':''}">
+    <div class="frage">${T(frage)}</div>
+    <div class="zeile"><input id="in-${id}" inputmode="${uhr?'text':'decimal'}" autocomplete="off" ${ok?'class="ok" disabled':''}
+       value="${ok?(S.wert&&S.wert[id]||''):''}" placeholder="${uhr?'hh:mm':'?'}"><span class="einh">${einh}</span>
+      <button class="knopf haupt" onclick="pruefe('${id}',${!!uhr})" ${ok?'disabled':''}>Prüfen</button>
+      <button class="knopf neben" onclick="tipp('${id}')" ${ok?'disabled':''}>Tipp</button></div>
+    <div id="fb-${id}">${ok?`<div class="rueck gut">✓ ${T(AUF[id].loes)}</div>`:''}</div></div>`;
+}
+function tipp(id){ document.getElementById('fb-'+id).innerHTML = `<div class="rueck tipp">💡 ${T(AUF[id].tipp)}</div>`; }
+function pruefe(id, uhr){
+  const roh = document.getElementById('in-'+id).value;
+  let v;
+  if(uhr){ const m = roh.match(/(\d{1,2})\s*[:.]\s*(\d{2})/); v = m ? (+m[1])*60+(+m[2]) : NaN; }
+  else v = zahl(roh);
+  const fb = document.getElementById('fb-'+id), a = AUF[id];
+  if(isNaN(v)){ fb.innerHTML = `<div class="rueck schlecht">Gib eine Zahl ein${uhr?' im Format 21:30':''}.</div>`; return; }
+  S.versuche[id] = (S.versuche[id]||0)+1;
+  if(a.ok(v)){
+    S.geloest[id] = true; S.wert = S.wert||{}; S.wert[id] = roh;
+    if(S.versuche[id]===1) S.sterne = (S.sterne||0) + 0.6;
+    speichere(); zeige();
+    return;
+  }
+  for(const [w,t] of a.fehler){ if(w(v)){ fb.innerHTML = `<div class="rueck schlecht">${T(t)}</div>`; return; } }
+  fb.innerHTML = `<div class="rueck schlecht">Das passt noch nicht. Schätze zuerst, in welchem Bereich das Ergebnis liegen muss – oder hol dir einen Tipp.</div>`;
+}
+
+/* Schlussfolgerungen nach jeder Ermittlung */
+function schlussFrage(ziel, frage, optionen, richtig, gut, schlechtTxt, key){
+  const el = document.getElementById(ziel); if(!el) return;
+  if(S.geloest[key]){ el.innerHTML = `<div class="rueck gut"><b>Schlussfolgerung:</b> ${T(gut)}</div>`; return; }
+  el.innerHTML = `<div class="rechnung"><div class="frage">${frage}</div><div class="wahl">${optionen.map(o=>
+     `<button onclick="schluss('${ziel}','${o}','${richtig}','${key}')"><span class="av" style="background:${P[o]?P[o].farbe:'#6b7780'}">${P[o]?P[o].kurz:'?'}</span>${P[o]?P[o].name:o}</button>`).join('')}</div>
+     <div id="sf-${key}"></div></div>`;
+  SCHLUSS[key] = {gut, schlechtTxt};
+}
+const SCHLUSS = {};
+function schluss(ziel, wahl, richtig, key){
+  if(wahl===richtig){
+    S.geloest[key] = true;
+    if(key==='s1') S.weg.greta = true;
+    if(key==='s2') S.weg.lina = true;
+    if(key==='s3') S.weg.theo = true;
+    speichere(); zeige();
+  } else document.getElementById('sf-'+key).innerHTML = `<div class="rueck schlecht">${T(SCHLUSS[key].schlechtTxt)}</div>`;
+}
+function pruefeSchluss1(){ if(S.geloest.greta && S.geloest.bruno) schlussFrage('schluss1','Wessen Aussage ist durch die Physik bestätigt? Diese Person ist entlastet.',
+  ['greta','bruno'],'greta','Gretas Tee hat wirklich etwa 74 °C – ihre Aussage stimmt, das Foto ist um 21:47 Uhr entstanden. <b>Greta ist entlastet.</b> Brunos Zuber hätte nur 35 °C gehabt. Er hat einfach den Mittelwert genannt – saß er überhaupt im Wasser?',
+  'Brunos Rechnung ergibt 35 °C, nicht 45 °C. Seine Aussage stimmt nicht!','s1'); }
+function pruefeSchluss2(){ if(S.geloest.uhr) schlussFrage('schluss2','Wen entlastet die Tatzeit 21:46 Uhr?',
+  ['lina','bruno','theo'],'lina','Um 21:46 Uhr saß Lina noch in der Seilbahn (Ankunft 21:58). <b>Lina ist entlastet.</b>',
+  'Schau auf die Aussagen: Wer war um 21:46 Uhr nachweislich weit weg vom Schuppen?','s2'); }
+function pruefeSchluss3(){ if(S.geloest.rest) schlussFrage('schluss3','Rechnung: etwa 0,94 l. Polizei: 0,95 l. Was folgt daraus?',
+  ['theo','bruno'],'theo','Der Topf hat wirklich 40 Minuten lang durchgehend gesprudelt – Theo stand am Herd. <b>Theo ist entlastet.</b>',
+  'Die gemessene Menge passt genau zur Rechnung. Wessen Aussage wird dadurch bestätigt?','s3'); }
+function pruefeSchluss4(){
+  const el = document.getElementById('schluss4'); if(!el) return;
+  if(S.geloest.s4){ el.innerHTML = '<div class="rueck gut">Anklage erhoben gegen <b>Bruno Berger</b>.</div>'; return; }
+}
+
+/* ---------------------------------------------------------------- Bausteine */
+function personKarte(id){ const p=P[id]; return `<div class="person ${S.weg[id]?'weg':''}"><div class="av" style="background:${p.farbe}">${p.kurz}</div>
+  <div><b>${p.name}</b><span>${p.rolle} · Motiv: ${p.motiv}</span></div></div>`; }
+function wahlKnoepfe(feld){
+  const idx = {v1:0,v2:1,v3:2}[feld];
+  const aktuell = feld==='taeter' ? S.taeter : S.vermutung[idx];
+  return `<div class="wahl">${IDS.map(id=>`<button class="${aktuell===id?'an':''}" ${S.weg[id]&&feld==='taeter'?'disabled':''}
+     onclick="waehle('${feld}','${id}')"><span class="av" style="background:${P[id].farbe}">${P[id].kurz}</span>${P[id].name}${S.weg[id]?' <small>(entlastet)</small>':''}</button>`).join('')}</div>`;
+}
+function waehle(feld, id){
+  if(feld==='taeter'){
+    S.taeter = id;
+    if(id==='bruno'){ S.geloest.s4 = true; S.sterne = (S.sterne||0) + 1; }
+    speichere(); zeige();
+    if(id!=='bruno') document.getElementById('schluss4').innerHTML = `<div class="rueck schlecht">${P[id].name}? Prüfe dein Notizbuch: Wer ist noch nicht entlastet – und wer hat gelogen?</div>`;
+    return;
+  }
+  S.vermutung[{v1:0,v2:1,v3:2}[feld]] = id; speichere(); zeige();
+}
+function chips(){
+  document.getElementById('chips').innerHTML = IDS.map(id=>`<span class="chip ${S.weg[id]?'weg':''}"><span class="av" style="background:${P[id].farbe}">${P[id].kurz}</span>${P[id].name.split(' ')[0]}${S.weg[id]?' <span class="st">entlastet</span>':(id==='bruno'&&S.geloest.bruno?' <span class="st">lügt!</span>':'')}</span>`).join('');
+}
+function fortschritt(){
+  document.getElementById('fortschritt').innerHTML = SZ.map((_,i)=>`<span class="${i<S.szene?'fertig':(i===S.szene?'jetzt':'')}"></span>`).join('');
+}
+function zeige(){
+  const sz = SZ[S.szene];
+  const bereit = sz.bereit ? sz.bereit() : true;
+  document.getElementById('main').innerHTML = `<div class="akte" data-reiter="${sz.reiter}">${T(sz.html())}
+    <div class="knoepfe">${S.szene>0?'<button class="knopf neben" onclick="zurueck()">← Zurück</button>':''}
+    ${sz.weiter?`<button class="knopf haupt" onclick="vor()" ${bereit?'':'disabled'}>${sz.weiter} →</button>`:''}</div></div>`;
+  if(sz.init) sz.init();
+  chips(); fortschritt();
+}
+function vor(){ if(S.szene<SZ.length-1){ S.szene++; speichere(); zeige(); window.scrollTo(0,0); } }
+function zurueck(){ if(S.szene>0){ S.szene--; speichere(); zeige(); window.scrollTo(0,0); } }
+function neu(){ S = { szene:0, weg:{}, vermutung:[], geloest:{}, sterne:0, versuche:{} }; speichere(); zeige(); window.scrollTo(0,0); }
+zeige();
+</script>
+</body>
+</html>
