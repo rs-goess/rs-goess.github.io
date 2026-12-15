@@ -92,6 +92,9 @@
   .fpf{fill:#3B4650}
   .kabel{fill:none;stroke:#3a4650;stroke-width:3.2;stroke-linejoin:round;stroke-linecap:round}
   .el{fill:#6AAEF5;stroke:#3F86D6;stroke-width:.8}
+  .schalterRahmen{animation:ameise 1.2s linear infinite}
+  @keyframes ameise{to{stroke-dashoffset:-18}}
+  @media (prefers-reduced-motion:reduce){ .schalterRahmen{animation:none} }
   @media (max-width:480px){ .modi button{min-width:46%;font-size:14px} }
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237A2E8E'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23fff' stroke-width='5'/%3E%3Cpath d='M32 32 L45 19' stroke='%23FFD23F' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -137,7 +140,7 @@
     <div data-l="3 4">
       <div class="zeile">
         <span class="lab">Eisenkern</span>
-        <span class="seg" id="sKern"><button type="button" class="an" data-v="0">ohne</button><button type="button" data-v="u">U-Kern</button><button type="button" data-v="zu">U-Kern + Joch</button></span>
+        <span class="seg" id="sKern"><button type="button" class="an" data-v="0">ohne Eisenkern</button><button type="button" data-v="zu">mit Eisenkern</button></span>
       </div>
       <div class="zeile">
         <span class="lab">Primärspule (links) N₁</span>
@@ -186,8 +189,8 @@
    Physik 10c · 2.8 Vom Draht zum Transformator – Simulation (Stand 15.12.2026, Überarbeitung 1)
    Level 1 Draht · 2 Spule · 3 Zwei Spulen (Gleichspannung, Eisenkern, N₂) · 4 Transformator (Wechselspannung, N₁, N₂)
    Modell Primärkreis (RL): τ·dI/dt = U − R·I  → Spannung an der Induktivität U_L = U − R·I
-   Sekundärspule: U₂ = k · (N₂/N₁) · U_L   (k = Kopplung: ohne Kern 0,12 · U-Kern 0,55 · geschlossen 0,97)
-   τ: ohne Kern 0,15 s · U-Kern 0,3 s · geschlossen 0,55 s. Wechselspannung in Zeitlupe: 1 Hz statt 50 Hz.
+   Sekundärspule: U₂ = k · (N₂/N₁) · U_L   (k = Kopplung: ohne Kern 0,12 · mit Eisenkern 0,97)
+   τ: ohne Kern 0,15 s · mit Eisenkern 0,55 s. Wechselspannung in Zeitlupe: 1 Hz statt 50 Hz.
    → geschlossener Kern, 6 V~: 400/1600 ≈ 22 V; 400/400 ≈ 5,6 V; 1600/400 ≈ 1,4 V.
    Feldlinien ohne Kern berechnet (Spule als zwei Reihen Linienströme, Feldlinien per Integration) → symmetrisch und realistisch.
    Farben: Feldlinien grau (gut sichtbar auf dem hellen Eisenkern), Elektronen hellblau, Nordpol rot, Südpol grün (bayerisch).
@@ -202,13 +205,13 @@ const sgnTxt = v => (v > 0.04 ? '+' : '') + fmt(v);
 const svg = $('#svg');
 const F_AC = 1;               // Zeitlupe
 const TILT = 0.24;            // Schrägsicht auf Windungen
-const KERN = { '0': { tau: 0.15, k: 0.12, m: 1 }, 'u': { tau: 0.3, k: 0.55, m: 2 }, 'zu': { tau: 0.55, k: 0.97, m: 3 } };
+const KERN = { '0': { tau: 0.15, k: 0.12, m: 1 }, 'zu': { tau: 0.55, k: 0.97, m: 3 } };
 const G2 = 3 / (10 * 0.97 * 2 * Math.PI * 0.55);   // Elektronen der Sekundärspule: bei N₁ = N₂ (geschlossener Kern) so schnell wie in der Primärspule
 const DRAWN = { 200: 5, 400: 8, 800: 11, 1600: 15 };
 
 const S = {
   lvl: 1, U: 0, on: true, art: 'ac', kern: '0', N1: 400, N2: 400, mess: 'V', bk: false,
-  feld: { 1: false, 2: false, 3: true, 4: true },
+  feld: { 1: true, 2: true, 3: true, 4: true },
   t: 0, IR: 0, UL: 0, U1: 0, U2: 0, b: 0, b2: 0, hist: [], tab: [], rng: 1, oszSk2: 0.5
 };
 const MEM = { 1: { U: 0 }, 2: { U: 0, on: true }, 3: { U: 0, on: true, kern: '0', N2: 400, mess: 'V' }, 4: { U: 6, on: true, kern: 'zu', N1: 400, N2: 1600, mess: 'V', art: 'ac' } };
@@ -237,7 +240,9 @@ function elektronen(str, par, abstand) {
   }
   return { str, arr, bewege(v, dt) {
     for (const e of arr) {
-      e.s += v * dt; const p = str.at(e.s, e.o);
+      if (isFinite(v * dt)) e.s += v * dt;
+      if (!isFinite(e.s)) e.s = 0;
+      const p = str.at(e.s, e.o);
       e.c.setAttribute('cx', p.x.toFixed(1)); e.c.setAttribute('cy', p.y.toFixed(1));
       e.c.setAttribute('opacity', p.f ? 1 : 0.3); e.c.setAttribute('r', p.f ? 2.7 : 2.2);
     }
@@ -367,6 +372,10 @@ function schalter(par, x, y1, y2) {
   el('circle', { cx: x, cy: y1, r: 4.5, fill: '#3a4650' }, g);
   el('circle', { cx: x, cy: y2, r: 4.5, fill: '#3a4650' }, g);
   const hebel = el('line', { x1: x, y1: y2, x2: x, y2: y1, stroke: '#3a4650', 'stroke-width': 4, 'stroke-linecap': 'round' }, g);
+  el('rect', { x: x - 22, y: y1 - 15, width: 44, height: y2 - y1 + 30, rx: 9, fill: 'rgba(232,130,42,.07)', stroke: '#E8822A', 'stroke-width': 2, 'stroke-dasharray': '5 4', class: 'schalterRahmen' }, g);
+  el('rect', { x: x - 32, y: y2 + 14, width: 64, height: 29, rx: 8, fill: '#fff', stroke: '#E8822A', 'stroke-width': 1.5 }, g);
+  txt(g, x, y2 + 26, 'Schalter', { 'font-size': 11.5, 'font-weight': 'bold', fill: '#C2410C' });
+  txt(g, x, y2 + 39, 'antippen', { 'font-size': 11.5, fill: '#C2410C' });
   g.addEventListener('click', () => setzeSchalter(!S.on));
   return { set(on) { const L = y2 - y1, a = on ? 0 : 34 * Math.PI / 180; hebel.setAttribute('x2', (x + Math.sin(a) * L).toFixed(1)); hebel.setAttribute('y2', (y2 - Math.cos(a) * L).toFixed(1)); } };
 }
@@ -422,7 +431,7 @@ function baueL1() {
   };
 }
 
-/* ---------------- Feldlinien einer senkrechten Spule (Leckfeld beim U-Kern) ---------------- */
+/* ---------------- Feldlinien einer senkrechten Spule (handgezeichnet) ---------------- */
 function spulenSchleife(cx, yt, yb, s, d, W) {
   const H = 0.4 * W + 20, ym = (yt + yb) / 2, x = cx + s * d, xw = cx + s * W;
   return `M${x},${ym} L${x},${yt - 6} C${x},${yt - 6 - H} ${xw},${yt - 0.75 * H} ${xw},${ym} C${xw},${yb + 0.75 * H} ${x},${yb + 6 + H} ${x},${yb + 6} Z`;
@@ -472,8 +481,7 @@ function baueL34() {
       el('line', { x1: 232 + i * 7.2, y1: 94, x2: 232 + i * 7.2, y2: 324, stroke: '#E9EDF0', 'stroke-width': 1.2 }, gK);
       el('line', { x1: 472 + i * 7.2, y1: 94, x2: 472 + i * 7.2, y2: 324, stroke: '#E9EDF0', 'stroke-width': 1.2 }, gK);
     }
-    txt(gL, 370, 392, kern === 'zu' ? 'Eisenkern (U-Kern mit Joch)' : 'U-Kern aus Eisen', { 'font-size': 13.5, fill: '#3a4650', 'font-weight': 'bold' });
-    if (kern === 'zu') txt(gL, 370, 34, 'Joch', { 'font-size': 13.5, fill: '#3a4650', 'font-weight': 'bold' });
+    txt(gL, 370, 392, 'Eisenkern', { 'font-size': 13.5, fill: '#3a4650', 'font-weight': 'bold' });
   }
   const p1 = spule(gB, gF, cx1, yt, yb, R, DRAWN[N1()], Math.PI, '#F6D4D4');
   const p2 = spule(gB, gF, cx2, yt, yb, R, DRAWN[S.N2], 0, '#F8EDC4');
@@ -489,13 +497,6 @@ function baueL34() {
       const l = linie(gFeld, `M${x1},${ym} L${x1},${y1 + 12} Q${x1},${y1} ${x1 + 12},${y1} L${x2 - 12},${y1} Q${x2},${y1} ${x2},${y1 + 12} L${x2},${y2 - 12} Q${x2},${y2} ${x2 - 12},${y2} L${x1 + 12},${y2} Q${x1},${y2} ${x1},${y2 - 12} Z`, [0.05, 0.25, 0.45, 0.7]);
       l.rang = [1, 0, 2, 3][i]; lines.push(l);
     });
-  } else if (kern === 'u') {
-    [[-12, 70], [0, 58], [12, 46]].forEach(([o, h], i) => {
-      const x1 = cx1 + o, x2 = cx2 - o, yo = 92, y2 = 350 - o;
-      const l = linie(gFeld, `M${x1},${ym} L${x1},${yo} C${x1},${yo - h} ${x2},${yo - h} ${x2},${yo} L${x2},${y2 - 12} Q${x2},${y2} ${x2 - 12},${y2} L${x1 + 12},${y2} Q${x1},${y2} ${x1},${y2 - 12} Z`, [0.04, 0.22, 0.45, 0.7]);
-      l.rang = [1, 0, 2][i]; lines.push(l);
-    });
-    [[16, 80, 3], [30, 112, 4]].forEach(([d, W, r]) => [1, -1].forEach(s => { const l = linie(gFeld, spulenSchleife(cx1, yt, yb, s, d, W), [0.13, 0.56]); l.rang = r; lines.push(l); }));
   } else {
     lines = spulenLinien(gFeld, cx1, yt, yb, R, [[38, 0], [11, 1], [26, 2], [17, 3], [8, 4], [0, 5]], BOX);
   }
@@ -554,7 +555,7 @@ function baueL34() {
     const b = S.b, an = S.feld[S.lvl], ac = S.lvl === 4 && S.art === 'ac';
     zeigeBuendel(lines, b, an);
     e1.bewege(-75 * b, dt);
-    e2.bewege(-75 * clamp(S.U2 * G2 * N1() / S.N2, -1, 1), dt);
+    e2.bewege(-75 * clamp(S.U2 * G2 * N1() / S.N2 * Math.pow(0.97 / KERN[S.kern].k, 0.75), -1, 1), dt);
     ng.set(ac ? fmt(S.U) + ' V~' : sgnTxt(S.U) + ' V', ac ? 0 : (S.U >= 0 ? 1 : -1));
     sch.set(S.on);
     const a = an ? clamp(Math.abs(b) * 6, 0, 1) : 0;
@@ -565,6 +566,7 @@ function baueL34() {
       [-1, -0.5, 0, 0.5, 1].forEach((f, i) => lab[i].textContent = fmt(f * r, Number.isInteger(f * r) ? 0 : 1));
       const ziel = clamp(S.U2 / r, -1.08, 1.08) * 55;
       wink += (ziel - wink) * Math.min(1, dt * 14);
+      if (!isFinite(wink)) wink = 0;
       const w = wink * Math.PI / 180;
       nadel.setAttribute('x2', (MX + Math.sin(w) * 62).toFixed(1)); nadel.setAttribute('y2', (MY - Math.cos(w) * 62).toFixed(1));
       if (ac) { const ue = effektiv('u2', 1 / F_AC); wert.textContent = 'U₂ = ' + fmt(ue, ue < 10 ? 2 : 1) + ' V~'; unter.textContent = 'Effektivwert · Bereich ±' + r + ' V'; }
@@ -598,7 +600,7 @@ function physik(dt) {
     S.IR = u + (S.IR - u) * Math.exp(-h / ta);
     ul += (S.IR - IR0) / h * ta;
   }
-  S.UL = ul / n; S.U1 = u1(S.t);
+  S.UL = isFinite(ul / n) ? ul / n : 0; S.U1 = u1(S.t);
   const K = KERN[S.kern];
   if (S.lvl >= 3) { S.U2 = K.k * (S.N2 / N1()) * S.UL; S.b = clamp(S.IR / 10 * K.m, -1, 1); S.b2 = clamp(S.IR / 10 * K.m * (S.kern === '0' ? 0.25 : K.k), -1, 1); }
   else { S.U2 = 0; S.b = clamp(S.IR / 10, -1, 1); S.b2 = 0; }
@@ -638,7 +640,7 @@ const TXT = {
        auftr: [
         ['Stell 6 V ein und warte. Öffne und schließe dann den Schalter. Wann zeigt der Spannungsmesser etwas an?', 'Bei konstantem Strom: <b>0 V</b> – obwohl Feldlinien durch die Sekundärspule gehen. Nur beim <b>Ein- und Ausschalten</b> gibt es einen kurzen Ausschlag (in entgegengesetzte Richtungen). Dann ändert sich das Magnetfeld.'],
         ['Bewege den Regler langsam, dann schnell. Schau dir dazu im Oszilloskop U₂ und das Magnetfeld an.', 'U₂ ist nur ungleich null, solange sich das Magnetfeld <b>ändert</b>. Je schneller die Änderung, desto größer U₂. Ein konstantes Magnetfeld induziert keine Spannung – egal wie stark es ist.'],
-        ['Füge den U-Kern hinzu – und danach das Joch. Schalte jedes Mal aus und ein.', 'Der Eisenkern <b>bündelt die Feldlinien</b> und leitet sie durch die Sekundärspule. Mit geschlossenem Kern geht fast das ganze Feld hindurch → die Spannung wird <b>viel größer</b>.'],
+        ['Setze den Eisenkern ein. Schalte aus und wieder ein.', 'Der Eisenkern <b>bündelt die Feldlinien</b> und leitet sie durch die Sekundärspule. Fast das ganze Magnetfeld geht jetzt durch die Sekundärspule → die Spannung wird <b>viel größer</b>.'],
         ['Wähle Sekundärspulen mit mehr bzw. weniger Windungen.', 'Mehr Windungen → <b>größere</b> Induktionsspannung. Doppelt so viele Windungen → doppelt so große Spannung.']],
        merke: '<ol><li>In der Sekundärspule wird nur dann eine Spannung induziert, wenn sich das Magnetfeld in ihr ändert.</li><li>Je schneller sich das Magnetfeld ändert, desto größer die Induktionsspannung.</li><li>Ein Eisenkern bündelt das Magnetfeld und leitet es zur Sekundärspule → größere Spannung.</li><li>Mehr Windungen der Sekundärspule → größere Spannung.</li></ol>' },
   4: { ziel: '<b>Level 4:</b> Der Transformator. Das Netzgerät liefert jetzt Wechselspannung – in Zeitlupe: In Wirklichkeit wechselt die Richtung 100-mal pro Sekunde (50 Hz).',
@@ -646,8 +648,8 @@ const TXT = {
        weiter: '<b>Alles verstanden?</b> Dann vergleich deine Ergebnisse mit dem Merkkasten auf deinem Arbeitsblatt.',
        auftr: [
         ['Lege 6 V Wechselspannung an, schalte dann auf Gleichspannung um. Vergleiche U₂.', 'Bei Wechselspannung ändert sich das Magnetfeld <b>ständig</b> → U₂ ist dauerhaft da (auch eine Wechselspannung, siehe Oszilloskop). Bei Gleichspannung ist U₂ = 0 V. Ein Transformator funktioniert <b>nur mit Wechselspannung</b>.'],
-        ['Nimm das Joch ab – und dann den ganzen Kern.', 'Die Spannung wird <b>viel kleiner</b>: Ohne geschlossenen Eisenkern geht nur ein Teil des Magnetfelds durch die Sekundärspule.'],
-        ['Trag mit geschlossenem Kern für verschiedene Spulenpaare U₂ in die Messtabelle ein. Vergleiche U₁ : U₂ mit N₁ : N₂.', 'Die Verhältnisse sind (fast) gleich: <b>U₁ : U₂ = N₁ : N₂</b>. Kleine Abweichungen gibt es auch beim echten Transformator.'],
+        ['Nimm den Eisenkern heraus.', 'Die Spannung wird <b>viel kleiner</b>: Ohne Eisenkern geht nur ein kleiner Teil des Magnetfelds durch die Sekundärspule.'],
+        ['Trag mit Eisenkern für verschiedene Spulenpaare U₂ in die Messtabelle ein. Vergleiche U₁ : U₂ mit N₁ : N₂.', 'Die Verhältnisse sind (fast) gleich: <b>U₁ : U₂ = N₁ : N₂</b>. Kleine Abweichungen gibt es auch beim echten Transformator.'],
         ['Wie musst du die Spulen wählen, damit die Spannung größer bzw. kleiner wird?', '<b>N₂ > N₁:</b> hochtransformiert (U₂ > U₁).<br><b>N₂ < N₁:</b> heruntertransformiert (U₂ < U₁) – wie im Handy-Ladegerät.']],
        merke: '<ol><li>Wechselstrom in der Primärspule → das Magnetfeld ändert ständig Stärke und Richtung.</li><li>Der Eisenkern leitet das sich ändernde Magnetfeld zur Sekundärspule.</li><li>In der Sekundärspule wird dauerhaft eine Wechselspannung induziert.</li><li>Ihre Größe hängt von den Windungszahlen ab: U₁ : U₂ = N₁ : N₂.</li></ol>' }
 };
@@ -719,14 +721,16 @@ $('#bEintrag').onclick = () => {
   if (U2 < 0.05) { hin.innerHTML = 'U₂ ist zu klein zum Ablesen.'; return; }
   S.tab.push({ N1: S.N1, N2: S.N2, U1: S.U, U2 });
   if (S.tab.length > 8) S.tab.shift();
-  hin.innerHTML = 'Eingetragen. Vergleiche die beiden letzten Spalten – was fällt dir auf?' + (S.kern !== 'zu' ? ' <b>Achtung:</b> Ohne geschlossenen Eisenkern passt es nicht.' : '');
+  hin.innerHTML = 'Eingetragen. Vergleiche die beiden letzten Spalten – was fällt dir auf?' + (S.kern !== 'zu' ? ' <b>Achtung:</b> Ohne Eisenkern passt es nicht.' : '');
   zeigeTabelle();
 };
 
 /* ---------------- Schleife ---------------- */
 let last = performance.now();
 function schritt(now) {
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const dt = Math.min(0.05, (now - last) / 1000);
+  if (!(dt > 0)) { requestAnimationFrame(schritt); return; }   // gleiche Zeitstempel: sonst 0/0 = NaN
+  last = now;
   physik(dt);
   if (tick) tick(dt);
   if (S.lvl >= 3) {
