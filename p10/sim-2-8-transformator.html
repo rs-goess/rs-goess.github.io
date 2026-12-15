@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3B47">
+<title>2.8 Vom Draht zum Transformator – Simulation</title>
+<style>
+  :root{--petrol:#0B3B47;--petrol2:#0E7490;--orange:#E8822A;--merke:#C2410C;--merke-hell:#FFF1E8;--dunkel:#1f2f3d;--grau:#f2f4f5;
+        --gelb:#ffd23f;--gelb-hell:#FFF6D6;--nord:#D9363E;--sued:#3F8A4E;--feld:#5DBB46;--strom:#1565C0;--text2:#55606a;--u2:#7A2E8E}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:var(--petrol);color:var(--dunkel);font-family:Calibri,Carlito,"Segoe UI",Roboto,Arial,sans-serif;
+       font-size:17px;line-height:1.45;padding-bottom:30px;-webkit-tap-highlight-color:transparent}
+  button{font:inherit;color:inherit;cursor:pointer}
+  button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--gelb);outline-offset:2px}
+  header{color:#fff;max-width:1120px;margin:0 auto;padding:12px 16px 6px}
+  header small{opacity:.85;display:block;font-size:13px}
+  header h1{margin:2px 0 10px;font-size:21px;line-height:1.25}
+  .zurStart{display:inline-block;margin:0 0 6px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.22);color:#fff;
+            font-size:14px;font-weight:bold;text-decoration:none}
+  .modi{display:flex;background:rgba(255,255,255,.14);border-radius:18px;padding:4px;gap:4px;flex-wrap:wrap}
+  .modi button{flex:1 1 0;min-width:120px;border:0;border-radius:14px;padding:6px 10px;font-size:15px;font-weight:bold;background:transparent;color:#fff;min-height:48px;
+               display:flex;align-items:center;gap:8px;justify-content:center;text-align:left;line-height:1.15}
+  .modi button .lv{flex:none;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.22);display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+  .modi button.an{background:var(--gelb);color:#222}
+  .modi button.an .lv{background:#222;color:var(--gelb)}
+  main{max-width:1120px;margin:0 auto;padding:6px 12px}
+  .karte{background:#fff;border-radius:16px;padding:12px;box-shadow:0 4px 14px rgba(0,0,0,.18);margin-bottom:12px;position:relative}
+  .ziel{margin:0 0 10px;font-size:16px;color:var(--text2)} .ziel b{color:var(--petrol2)}
+
+  .labor{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+  @media (min-width:900px){ .labor{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start} #stage{position:sticky;top:8px;z-index:1} }
+  #stage{position:relative;background:#fbfcfd;border:2px solid #e6ebef;border-radius:14px}
+  #stage svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+  #stage .klick{cursor:pointer}
+  .tipp2{font-size:13.5px;color:#7b8a95;margin:2px 8px 6px}
+  #fs{position:absolute;top:8px;right:8px;z-index:2;border:0;border-radius:10px;background:#eef1f3;font-size:13.5px;padding:5px 9px;opacity:.85}
+  #karte:fullscreen{border-radius:0;overflow:auto;padding:14px}
+
+  /* Bedienung */
+  .bedien{border:2px solid #e6ebef;border-radius:14px;padding:4px 10px 6px}
+  .zeile{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:7px 0}
+  .zeile .lab{font-size:14px;font-weight:bold;color:var(--text2);width:100%}
+  .regler{flex:1;min-width:200px;display:flex;flex-direction:column}
+  .regler input{width:100%;accent-color:var(--orange);height:34px}
+  .regler .rw{font-size:15.5px;display:flex;justify-content:space-between}
+  .regler .rw b{font-variant-numeric:tabular-nums;font-size:18px}
+  .knopf{border:0;border-radius:12px;padding:8px 14px;font-weight:bold;font-size:15px;background:#e1e6ea;color:var(--dunkel);min-height:44px}
+  .chip{border:2px solid #d5dde3;background:#fff;border-radius:999px;padding:6px 12px;font-size:15px;min-height:44px;display:inline-flex;align-items:center;gap:7px}
+  .chip .led{width:11px;height:11px;border-radius:50%;background:#c9d2d8}
+  .chip.an{border-color:var(--petrol2);background:#EAF6F9;font-weight:bold}
+  .chip.an .led{background:var(--petrol2)}
+  .chip.feld.an{border-color:#7FBF5F;background:#EEF8E8}.chip.feld.an .led{background:var(--feld)}
+  .chip.offen{border-color:#E0A04A;background:#FFF4E5;font-weight:bold}.chip.offen .led{background:var(--orange)}
+  .seg{display:inline-flex;border:2px solid #d5dde3;border-radius:12px;overflow:hidden;background:#fff;flex-wrap:wrap}
+  .seg button{border:0;background:#fff;padding:7px 11px;font-size:15px;min-height:42px}
+  .seg button+button{border-left:2px solid #d5dde3}
+  .seg button.an{background:var(--petrol2);color:#fff;font-weight:bold}
+  .fest{font-size:14.5px;color:var(--text2)}
+
+  /* Messgeräte */
+  .geraet{border:2px solid #e6ebef;border-radius:14px;padding:6px 10px 10px;background:#fff;margin-top:10px;min-width:0}
+  .geraet h3{margin:2px 0 4px;font-size:15px;color:var(--text2);font-weight:bold}
+  .gkopf{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between}
+  .wert{font-size:22px;font-weight:bold;text-align:center;font-variant-numeric:tabular-nums;color:var(--u2)}
+  .unter{font-size:13.5px;color:var(--text2);text-align:center;line-height:1.3}
+  #dial{display:block;width:100%;max-width:300px;height:auto;margin:0 auto}
+  #cv{display:block;width:100%;height:210px;border-radius:10px}
+  @media (max-width:560px){ #cv{height:180px} }
+  .leg{display:flex;gap:10px 14px;font-size:13px;color:var(--text2);flex-wrap:wrap;margin:5px 2px 2px}
+  .leg span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+  .leg i{display:inline-block;width:16px;height:4px;border-radius:2px}
+  .klknopf{border:2px solid #d5dde3;background:#fff;border-radius:999px;padding:3px 10px;font-size:13.5px;min-height:36px}
+  .klknopf.an{background:#E8F5E1;border-color:#9CCB86;font-weight:bold}
+  .balk{position:relative;height:16px;border-radius:8px;background:#e9eef1;overflow:hidden;margin:5px 2px 2px}
+  .balk i{position:absolute;top:0;bottom:0;background:var(--feld)}
+  .balk.mitte::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:2px;background:#7b8a95}
+  .balk.aend i{left:0;background:#9CCB86}
+  .skala{display:flex;justify-content:space-between;font-size:11.5px;color:#8a97a0;margin:0 2px}
+  .bl{font-size:13.5px;color:var(--text2);margin-top:6px}
+  #quer{display:block;width:150px;height:150px;margin:0 auto}
+  table.mt{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums;margin-top:6px}
+  table.mt th,table.mt td{border:1.5px solid #dfe5e9;padding:4px 5px;text-align:center}
+  table.mt th{background:#F2F7F9;color:var(--petrol2);font-size:14px}
+  table.mt td.v{background:#FBF6FD;font-weight:bold}
+  table.mt button{border:0;background:none;color:#9aa6ae;font-size:16px;min-height:30px}
+  .tabhin{font-size:14px;color:var(--text2);margin:6px 0 0}
+
+  /* Aufträge */
+  .auftraege h2{margin:2px 0 8px;font-size:19px;color:var(--petrol2)}
+  .auftraege details{border:2px solid #e3e8ec;border-radius:12px;margin:8px 0;padding:0 12px;background:#fff}
+  .auftraege summary{cursor:pointer;padding:10px 0;font-weight:bold;list-style:none;display:flex;gap:10px;align-items:baseline}
+  .auftraege summary::-webkit-details-marker{display:none}
+  .auftraege summary .nr{flex:none;background:var(--petrol2);color:#fff;border-radius:999px;font-size:13px;padding:1px 9px}
+  .auftraege summary .mehr{margin-left:auto;flex:none;font-size:13px;color:var(--petrol2);font-weight:bold}
+  .auftraege details[open] summary .mehr{visibility:hidden}
+  .auftraege .erkl{border-top:1px dashed #d5dde3;padding:8px 0 12px;font-size:16px}
+  .auftraege details.mk{border:2.5px solid var(--merke);background:var(--merke-hell)}
+  .auftraege details.mk summary{color:var(--merke)}
+  .auftraege details.mk summary .nr{background:var(--merke)}
+  .auftraege details.mk .erkl{border-top-color:#f0c6ab}
+  .erkl ol{margin:4px 0 0;padding-left:24px} .erkl li{margin:3px 0}
+  .weiter{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  .weiter p{margin:0;flex:1;min-width:220px}
+  .los{display:inline-block;border:0;border-radius:999px;min-height:50px;padding:12px 22px;font-size:18px;font-weight:bold;color:#fff;text-decoration:none;
+       background:linear-gradient(135deg,#8E3BA6,#5B3FC4)}
+  .los.zweit{background:#e1e6ea;color:var(--dunkel);font-size:16px}
+
+  /* SVG */
+  .fl{fill:none;stroke:var(--feld);stroke-width:2.6;stroke-linecap:round}
+  .fpf{fill:#3E9A2C}
+  .kabel{fill:none;stroke:#3a4650;stroke-width:3.2;stroke-linejoin:round;stroke-linecap:round}
+  .el{fill:var(--strom)}
+  @media (max-width:480px){ .modi button{min-width:46%;font-size:14px} }
+</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237A2E8E'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23fff' stroke-width='5'/%3E%3Cpath d='M32 32 L45 19' stroke='%23FFD23F' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<header>
+  <a class="zurStart" href="material.html">‹ Material</a>
+  <small>Physik 10c · 2.8 Der Transformator · Simulation in 4 Leveln</small>
+  <h1>Vom Draht zum Transformator</h1>
+  <nav class="modi" role="tablist" id="tabs">
+    <button type="button" data-l="1" class="an"><span class="lv">1</span>Ein Draht</button>
+    <button type="button" data-l="2"><span class="lv">2</span>Eine Spule</button>
+    <button type="button" data-l="3"><span class="lv">3</span>Zwei Spulen</button>
+    <button type="button" data-l="4"><span class="lv">4</span>Transformator</button>
+  </nav>
+</header>
+<main>
+<section class="karte" id="karte">
+  <p class="ziel" id="ziel"></p>
+  <div class="labor">
+    <div id="stage">
+      <button id="fs" type="button" title="Vollbild">⛶</button>
+      <svg id="svg" viewBox="0 0 640 410" aria-label="Simulation"></svg>
+      <p class="tipp2" id="tipp"></p>
+    </div>
+
+    <div id="panel">
+      <div class="bedien">
+        <div class="zeile" data-l="4">
+          <span class="lab">Netzgerät</span>
+          <span class="seg" id="sArt"><button type="button" class="an" data-v="ac">Wechselspannung ~</button><button type="button" data-v="dc">Gleichspannung</button></span>
+        </div>
+        <div class="zeile">
+          <span class="lab" id="labU">Spannung am Netzgerät</span>
+          <div class="regler"><input type="range" id="rU" min="-10" max="10" step="0.5" value="0" aria-label="Spannung">
+            <span class="rw"><span id="rUmin">−10 V</span><b id="rUw">0,0 V</b><span id="rUmax">+10 V</span></span></div>
+          <button type="button" class="knopf" id="bNull" data-l="1 2 3">0 V</button>
+        </div>
+        <div class="zeile">
+          <button type="button" class="chip" id="bSchalter" data-l="2 3 4"><span class="led"></span><span id="tSchalter">Schalter geschlossen</span></button>
+          <button type="button" class="chip feld" id="bFeld"><span class="led"></span>Magnetfeld anzeigen</button>
+        </div>
+        <div class="zeile" data-l="3 4">
+          <span class="lab">Eisenkern</span>
+          <span class="seg" id="sKern"><button type="button" class="an" data-v="0">ohne</button><button type="button" data-v="u">U-Kern</button><button type="button" data-v="zu">U-Kern + Joch</button></span>
+        </div>
+        <div class="zeile" data-l="3 4">
+          <span class="lab">Primärspule (links) N₁</span>
+          <span class="fest" data-l="3">400 Windungen</span>
+          <span class="seg" id="sN1" data-l="4"><button type="button" data-v="200">200</button><button type="button" class="an" data-v="400">400</button><button type="button" data-v="800">800</button><button type="button" data-v="1600">1600</button></span>
+        </div>
+        <div class="zeile" data-l="3 4">
+          <span class="lab">Sekundärspule (rechts) N₂</span>
+          <span class="seg" id="sN2"><button type="button" data-v="200">200</button><button type="button" class="an" data-v="400">400</button><button type="button" data-v="800">800</button><button type="button" data-v="1600">1600</button></span>
+        </div>
+      </div>
+
+      <!-- Level 1: Blick in den Draht -->
+      <div class="geraet" data-l="1">
+        <h3>Blick von rechts in den Draht hinein</h3>
+        <svg id="quer" viewBox="0 0 150 150" aria-label="Querschnitt"></svg>
+        <div class="unter" id="querTxt">Kein Strom – kein Magnetfeld.</div>
+      </div>
+      <!-- Level 2: Pole -->
+      <div class="geraet" data-l="2">
+        <h3>Magnetfeld der Spule</h3>
+        <div class="balk mitte"><i id="bB1"></i></div>
+        <div class="skala"><span>Nordpol unten</span><span>0</span><span>Nordpol oben</span></div>
+        <div class="unter" id="txtPol" style="margin-top:4px;font-weight:bold;color:var(--dunkel)">–</div>
+      </div>
+
+      <!-- Level 3/4: Messgerät -->
+      <div class="geraet" data-l="3 4" id="mess">
+        <div class="gkopf"><h3 id="mTitel">An der Sekundärspule</h3>
+          <span class="seg" id="sMess"><button type="button" class="an" data-v="V">Spannungsmesser</button><button type="button" data-v="O">Oszilloskop</button></span></div>
+        <div id="vm">
+          <svg id="dial" viewBox="0 0 240 132" aria-label="Spannungsmesser"></svg>
+          <div class="wert" id="wU2">U₂ = 0,0 V</div>
+          <div class="unter" id="wU2u">Messbereich ±1 V</div>
+        </div>
+        <div id="osz" hidden>
+          <canvas id="cv" aria-label="Spannung gegen Zeit"></canvas>
+          <div class="leg" id="oszLeg"></div>
+          <button type="button" class="klknopf" id="bBk">Magnetfeld in Spule 2 einzeichnen</button>
+        </div>
+        <div class="bl">Magnetfeld in der Sekundärspule – wie stark?</div>
+        <div class="balk mitte"><i id="bB2"></i></div>
+        <div class="bl">… und wie schnell ändert es sich?</div>
+        <div class="balk aend"><i id="bD2"></i></div>
+      </div>
+
+      <!-- Level 4: Messtabelle -->
+      <div class="geraet" data-l="4">
+        <div class="gkopf"><h3>Messtabelle</h3><button type="button" class="knopf" id="bEintrag" style="background:var(--orange);color:#fff">Messwerte eintragen</button></div>
+        <table class="mt"><thead><tr><th>N₁</th><th>N₂</th><th>U₁</th><th>U₂</th><th>U₁ : U₂</th><th>N₁ : N₂</th><th></th></tr></thead><tbody id="tb"></tbody></table>
+        <p class="tabhin" id="tabhin">Stell eine Wechselspannung ein, wähle Spulen und trag die Werte ein. Vergleiche die beiden letzten Spalten!</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="karte auftraege">
+  <h2>Beobachtungsaufträge</h2>
+  <p style="margin:0 0 6px;font-size:15px;color:var(--text2)">Probiere erst selbst – dann klappst du die Erklärung auf.</p>
+  <div id="auftraege"></div>
+</section>
+
+<section class="karte weiter">
+  <p id="wTxt"></p>
+  <a class="los zweit" href="material.html">Zum Material</a>
+  <a class="los" id="wLos" href="#l2">Weiter zu Level 2 ›</a>
+</section>
+</main>
+
+<script>
+/* =====================================================================
+   Physik 10c · 2.8 Vom Draht zum Transformator – Simulation (Stand 15.12.2026)
+   Level 1 Draht · 2 Spule · 3 Zwei Spulen (Gleichspannung, Eisenkern, N₂) · 4 Transformator (Wechselspannung, N₁, N₂)
+   Modell Primärkreis (RL): τ·dI/dt = U − R·I  → Spannung an der Induktivität U_L = U − R·I
+   Sekundärspule: U₂ = k · (N₂/N₁) · U_L   (k = Kopplung: ohne Kern 0,12 · U-Kern 0,55 · geschlossen 0,97)
+   τ: ohne Kern 0,25 s · U-Kern 0,45 s · geschlossen 0,8 s. Wechselspannung in Zeitlupe: 1 Hz statt 50 Hz.
+   → geschlossener Kern, 6 V~, 400/1600: U₂ ≈ 23 V; 400/400: 5,7 V; 1600/400: 1,4 V (wie Beispielwerte im AB).
+   Feldrichtung physikalisch korrekt (Elektronen fließen vom Minus- zum Pluspol). Farben: Feld #5DBB46, Elektronen #1565C0,
+   Nordpol rot, Südpol grün (bayerisch).
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, at, par) { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (par) par.appendChild(e); return e; }
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const fmt = (v, d = 1) => (Math.abs(v) < Math.pow(10, -d) / 2 ? 0 : v).toFixed(d).replace('.', ',').replace('-', '−');
+const sgnTxt = v => (v > 0.04 ? '+' : '') + fmt(v);
+const svg = $('#svg');
+const F_AC = 1;               // Zeitlupe
+const TILT = 0.24;            // Schrägsicht auf Windungen
+const KERN = { '0': { tau: 0.25, k: 0.12, m: 1 }, 'u': { tau: 0.45, k: 0.55, m: 2 }, 'zu': { tau: 0.8, k: 0.97, m: 3 } };
+const DRAWN = { 200: 5, 400: 8, 800: 11, 1600: 15 };
+
+const S = {
+  lvl: 1, U: 0, on: true, art: 'ac', kern: '0', N1: 400, N2: 400, mess: 'V', bk: false,
+  feld: { 1: false, 2: false, 3: true, 4: true },
+  t: 0, IR: 0, UL: 0, U1: 0, U2: 0, b: 0, hist: [], tab: [], seit: 0, rng: 1
+};
+// je Level eigene Einstellungen merken
+const MEM = { 1: { U: 0 }, 2: { U: 0, on: true }, 3: { U: 0, on: true, kern: '0', N2: 400, mess: 'V' }, 4: { U: 6, on: true, kern: 'zu', N1: 400, N2: 1600, mess: 'V', art: 'ac' } };
+
+/* ---------------- Hilfen: Strecken für Elektronen, Feldlinien ---------------- */
+function strecke(pts) {
+  const cum = [0];
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y));
+  const L = cum[cum.length - 1];
+  function at(s, o) {
+    s = ((s % L) + L) % L;
+    let lo = 0, hi = cum.length - 1;
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (cum[m] <= s) lo = m; else hi = m; }
+    const a = pts[lo], b = pts[hi], sl = (cum[hi] - cum[lo]) || 1, r = (s - cum[lo]) / sl;
+    const dx = (b.x - a.x) / sl, dy = (b.y - a.y) / sl, w = ((a.w || 1.4) + (b.w || 1.4)) / 2;
+    return { x: a.x + (b.x - a.x) * r - dy * o * w, y: a.y + (b.y - a.y) * r + dx * o * w, f: r < 0.5 ? a.f : b.f };
+  }
+  return { L, at };
+}
+function leitung(pts) { return pts.map(p => ({ x: p[0], y: p[1], f: 1, w: p[2] || 1.4 })); }
+function elektronen(str, par, abstand) {
+  const n = Math.max(4, Math.round(str.L / abstand)), arr = [];
+  for (let i = 0; i < n; i++) {
+    const c = el('circle', { r: 3.3, class: 'el' }, par);
+    arr.push({ s: (i + Math.random() * 0.6) * str.L / n, o: Math.random() * 2 - 1, c });
+  }
+  return { str, arr, bewege(v, dt) {
+    for (const e of arr) {
+      e.s += v * dt; const p = str.at(e.s, e.o);
+      e.c.setAttribute('cx', p.x.toFixed(1)); e.c.setAttribute('cy', p.y.toFixed(1));
+      e.c.setAttribute('opacity', p.f ? 1 : 0.28); e.c.setAttribute('r', p.f ? 3.3 : 2.6);
+    }
+  } };
+}
+function linie(par, d, fr, opt = {}) {
+  const p = el('path', { d, class: 'fl' }, par);
+  if (opt.dash) p.setAttribute('stroke-dasharray', opt.dash);
+  const L = p.getTotalLength();
+  const arr = (fr || []).map(f => {
+    const a = p.getPointAtLength(f * L), b = p.getPointAtLength(Math.min(L, f * L + 1.5));
+    const ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
+    return { g: el('polygon', { points: '-6,-4.6 5.5,0 -6,4.6', class: 'fpf' }, par), x: a.x, y: a.y, ang };
+  });
+  return { p, arr, op: opt.op || 1 };
+}
+function zeigeLinie(l, alpha, sign) {
+  const a = clamp(alpha, 0, 1) * l.op;
+  l.p.style.opacity = a;
+  for (const r of l.arr) {
+    r.g.style.opacity = a;
+    r.g.setAttribute('transform', 'translate(' + r.x.toFixed(1) + ',' + r.y.toFixed(1) + ') rotate(' + (r.ang + (sign < 0 ? 180 : 0)).toFixed(1) + ')');
+  }
+}
+// Feldlinienbündel nach Stärke einblenden: Linie i erscheint ab |b| > i/n
+function zeigeBuendel(lines, b, an) {
+  const n = lines.length, s = Math.sign(b);
+  lines.forEach((l, i) => zeigeLinie(l, an ? clamp(Math.abs(b) * n * 1.15 - i, 0, 1) : 0, s));
+}
+
+/* Spule mit senkrechter Achse; Punkte von unten nach oben */
+function spule(gB, gF, cx, yt, yb, R, nT, phi0, farbe) {
+  const pts = [], steps = Math.round(nT * 30);
+  for (let i = 0; i <= steps; i++) {
+    const ph = phi0 + i / steps * nT * 2 * Math.PI, Z = R * Math.sin(ph);
+    pts.push({ x: cx + R * Math.cos(ph), y: yb - (yb - yt) * i / steps + TILT * Z, f: Z > -0.5 ? 1 : 0, w: 2 });
+  }
+  // Spulenkörper
+  el('rect', { x: cx - R + 3, y: yt - 6, width: 2 * R - 6, height: yb - yt + 12, rx: 6, fill: farbe || '#E9EEF2', opacity: 0.55 }, gB);
+  el('ellipse', { cx, cy: yt, rx: R + 6, ry: (R + 6) * TILT, fill: 'none', stroke: '#c3ccd3', 'stroke-width': 2 }, gB);
+  el('ellipse', { cx, cy: yb, rx: R + 6, ry: (R + 6) * TILT, fill: 'none', stroke: '#c3ccd3', 'stroke-width': 2 }, gB);
+  let run = [pts[0]];
+  const flush = () => {
+    if (run.length < 2) return;
+    const d = 'M' + run.map(p => p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' L');
+    if (run[0].f) { el('path', { d, fill: 'none', stroke: '#B8662B', 'stroke-width': 7, 'stroke-linecap': 'round' }, gF);
+                    el('path', { d, fill: 'none', stroke: '#F0B57E', 'stroke-width': 2.2, 'stroke-linecap': 'round', opacity: 0.9 }, gF); }
+    else el('path', { d, fill: 'none', stroke: '#8E5428', 'stroke-width': 5, 'stroke-linecap': 'round', opacity: 0.75 }, gB);
+  };
+  for (let i = 1; i < pts.length; i++) {
+    if (pts[i].f !== run[run.length - 1].f) { run.push(pts[i]); flush(); run = [pts[i]]; } else run.push(pts[i]);
+  }
+  flush();
+  return pts;
+}
+
+/* Netzgerät: Kasten, Anzeige, zwei Buchsen (A oben, B unten) */
+function netzgeraet(par, x, y, w, h, A, B, oben) {
+  const g = el('g', {}, par);
+  el('rect', { x, y, width: w, height: h, rx: 10, fill: '#33414c' }, g);
+  el('rect', { x: x + 7, y: y + 8, width: w - 14, height: 30, rx: 5, fill: '#0f1a12' }, g);
+  const anz = el('text', { x: x + w / 2, y: y + 30, 'text-anchor': 'middle', fill: '#7CFF8A', 'font-size': 19, 'font-weight': 'bold', 'font-family': 'Consolas,monospace' }, g);
+  el('text', { x: x + w / 2, y: y + h - 8, 'text-anchor': 'middle', fill: '#c9d3da', 'font-size': 12 }, g).textContent = 'Netzgerät';
+  const buchse = (p) => {
+    const c = el('circle', { cx: p[0], cy: p[1], r: 8, fill: '#C62828', stroke: '#111', 'stroke-width': 2 }, g);
+    const t = el('text', { x: oben ? p[0] : p[0] - 16, y: oben ? p[1] - 13 : p[1] + 6, 'text-anchor': 'middle', fill: '#fff', 'font-size': 18, 'font-weight': 'bold' }, g);
+    return { c, t };
+  };
+  const a = buchse(A), b = buchse(B);
+  return { anz, set(txt, pol) {           // pol: 1 → A ist Pluspol, −1 → B ist Pluspol, 0 → Wechsel
+    anz.textContent = txt;
+    const P = '#C62828', M = '#1f3b8f';
+    if (pol === 0) { a.t.textContent = '~'; b.t.textContent = '~'; a.c.setAttribute('fill', '#555'); b.c.setAttribute('fill', '#555'); }
+    else { a.t.textContent = pol > 0 ? '+' : '−'; b.t.textContent = pol > 0 ? '−' : '+'; a.c.setAttribute('fill', pol > 0 ? P : M); b.c.setAttribute('fill', pol > 0 ? M : P); }
+  } };
+}
+/* Schalter in einer senkrechten Leitung bei x zwischen y1 (oben) und y2 */
+function schalter(par, x, y1, y2) {
+  const g = el('g', { class: 'klick' }, par);
+  el('rect', { x: x - 26, y: y1 - 10, width: 52, height: y2 - y1 + 20, fill: 'transparent' }, g);
+  el('rect', { x: x - 6, y: y1 + 1, width: 12, height: y2 - y1 - 2, fill: '#fbfcfd' }, g);
+  el('circle', { cx: x, cy: y1, r: 4.5, fill: '#3a4650' }, g);
+  el('circle', { cx: x, cy: y2, r: 4.5, fill: '#3a4650' }, g);
+  const hebel = el('line', { x1: x, y1: y2, x2: x, y2: y1, stroke: '#3a4650', 'stroke-width': 4, 'stroke-linecap': 'round' }, g);
+  g.addEventListener('click', () => setzeSchalter(!S.on));
+  return { set(on) { const L = y2 - y1, a = on ? 0 : 34 * Math.PI / 180; hebel.setAttribute('x2', (x + Math.sin(a) * L).toFixed(1)); hebel.setAttribute('y2', (y2 - Math.cos(a) * L).toFixed(1)); } };
+}
+function txt(par, x, y, t, at = {}) { const e = el('text', Object.assign({ x, y, 'font-size': 15, fill: '#55606a', 'text-anchor': 'middle' }, at), par); e.textContent = t; return e; }
+function polSchild(par) {
+  const g = el('g', {}, par);
+  const c = el('circle', { r: 13, fill: '#D9363E' }, g);
+  const t = el('text', { y: 5.5, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 'bold', fill: '#fff' }, g);
+  return { g, set(x, y, nord, a) { g.setAttribute('transform', 'translate(' + x + ',' + y + ')'); c.setAttribute('fill', nord ? '#D9363E' : '#3F8A4E'); t.textContent = nord ? 'N' : 'S'; g.style.opacity = a; } };
+}
+
+/* ---------------- Level 1: Draht ---------------- */
+function baueL1() {
+  svg.setAttribute('viewBox', '0 0 560 400');
+  const gBack = el('g', {}, svg), gW = el('g', {}, svg), gFront = el('g', {}, svg), gE = el('g', {}, svg), gL = el('g', {}, svg);
+  const Y = 140, X1 = 70, X2 = 490;
+  const ringe = [];
+  [150, 280, 410].forEach(x0 => {
+    [24, 40, 58, 78, 100].forEach((r, j) => {
+      const rx = 0.36 * r;
+      const front = linie(gFront, `M${x0},${Y - r} A${rx},${r} 0 0 1 ${x0},${Y + r}`, [0.5]);
+      const back = linie(gBack, `M${x0},${Y + r} A${rx},${r} 0 0 1 ${x0},${Y - r}`, [0.5], { op: 0.45 });
+      ringe.push({ j, front, back });
+    });
+  });
+  // Draht
+  el('rect', { x: X1, y: Y - 10, width: X2 - X1, height: 20, rx: 10, fill: '#E9A86F', opacity: 0.75, stroke: '#B8662B', 'stroke-width': 2 }, gW);
+  el('rect', { x: X1 + 8, y: Y - 7, width: X2 - X1 - 16, height: 4, rx: 2, fill: '#FBD9B5', opacity: 0.8 }, gW);
+  const kab = el('path', { d: `M235,362 L40,362 L40,${Y} L${X1},${Y} M325,362 L520,362 L520,${Y} L${X2},${Y}`, class: 'kabel' }, gW);
+  const ng = netzgeraet(gW, 200, 292, 160, 96, [235, 362], [325, 362], true);
+  const str = strecke([].concat(leitung([[235, 362], [40, 362], [40, Y], [X1, Y, 1.5]]), [{ x: X1 + 4, y: Y, f: 1, w: 7 }, { x: X2 - 4, y: Y, f: 1, w: 7 }], leitung([[X2, Y, 1.5], [520, Y], [520, 362], [325, 362]])));
+  const els = elektronen(str, gE, 7);
+  txt(gL, 280, Y + 38, 'Kupferdraht', { 'font-size': 14, fill: '#8E5428' });
+  // Querschnitt rechts
+  const q = $('#quer'); q.innerHTML = '';
+  const qr = [];
+  [26, 42, 58, 72].forEach(r => qr.push(linie(q, `M75,${75 - r} A${r},${r} 0 1 0 75,${75 + r} A${r},${r} 0 1 0 75,${75 - r}`, [0.25, 0.75])));
+  el('circle', { cx: 75, cy: 75, r: 13, fill: '#E9A86F', stroke: '#B8662B', 'stroke-width': 2 }, q);
+  const qSym = el('path', { d: '', stroke: '#1565C0', 'stroke-width': 3.2, fill: '#1565C0', 'stroke-linecap': 'round' }, q);
+  return function (dt) {
+    const b = S.b, an = S.feld[1];
+    ringe.forEach(r => { const a = an ? clamp(Math.abs(b) * 5.2 - r.j, 0, 1) : 0; zeigeLinie(r.front, a, Math.sign(b)); zeigeLinie(r.back, a, Math.sign(b)); });
+    els.bewege(-75 * b, dt);
+    ng.set(sgnTxt(S.U) + ' V', S.U >= 0 ? 1 : -1);
+    // Querschnitt: Blick von rechts (Elektronen fließen bei U > 0 nach links = vom Betrachter weg)
+    qr.forEach((l, i) => zeigeLinie(l, an ? clamp(Math.abs(b) * 4.2 - i, 0, 1) : 0, Math.sign(b)));
+    if (Math.abs(b) < 0.02) { qSym.setAttribute('d', ''); $('#querTxt').textContent = 'Kein Strom – kein Magnetfeld.'; }
+    else if (b > 0) { qSym.setAttribute('d', 'M68,68 L82,82 M82,68 L68,82'); $('#querTxt').innerHTML = '× Elektronen fließen von dir weg' + (an ? '<br>Feldlinien: Kreise gegen den Uhrzeigersinn' : ''); }
+    else { qSym.setAttribute('d', 'M75,75 m-3,0 a3,3 0 1 0 6,0 a3,3 0 1 0 -6,0'); $('#querTxt').innerHTML = '• Elektronen fließen auf dich zu' + (an ? '<br>Feldlinien: Kreise im Uhrzeigersinn' : ''); }
+  };
+}
+
+/* ---------------- Feldlinien einer senkrechten Spule ---------------- */
+function spulenSchleife(cx, yt, yb, s, d, W) {
+  const H = 0.4 * W + 20, ym = (yt + yb) / 2, x = cx + s * d, xw = cx + s * W;
+  return `M${x},${ym} L${x},${yt - 6} C${x},${yt - 6 - H} ${xw},${yt - 0.75 * H} ${xw},${ym} C${xw},${yb + 0.75 * H} ${x},${yb + 6 + H} ${x},${yb + 6} Z`;
+}
+
+/* ---------------- Level 2: Spule ---------------- */
+function baueL2() {
+  svg.setAttribute('viewBox', '0 0 560 410');
+  const cx = 330, yt = 110, yb = 280, R = 56;
+  const gB = el('g', {}, svg), gFeld = el('g', {}, svg), gF = el('g', {}, svg), gE = el('g', {}, svg), gL = el('g', {}, svg);
+  const pts = spule(gB, gF, cx, yt, yb, R, 8, Math.PI);
+  const lines = [];
+  lines.push(linie(gFeld, `M${cx},${yb + 120} L${cx},${yt - 92}`, [0.18, 0.5, 0.86]));
+  [[16, 100], [30, 140], [44, 185]].forEach(([d, W]) => { lines.push(linie(gFeld, spulenSchleife(cx, yt, yb, 1, d, W), [0.13, 0.56])); lines.push(linie(gFeld, spulenSchleife(cx, yt, yb, -1, d, W), [0.13, 0.56])); });
+  const top = pts[pts.length - 1], bot = pts[0];
+  const A = [100, 205], B = [100, 245];
+  el('path', { d: `M${A[0]},${A[1]} L196,${A[1]} L196,${top.y} L${top.x},${top.y} M${B[0]},${B[1]} L176,${B[1]} L176,${bot.y} L${bot.x},${bot.y}`, class: 'kabel' }, gB);
+  const ng = netzgeraet(gB, 8, 150, 106, 130, A, B);
+  const sch = schalter(gL, 196, 130, 170);
+  const str = strecke([].concat(leitung([A, [196, A[1]], [196, top.y], [top.x, top.y, 2]]), pts.slice().reverse(), leitung([[bot.x, bot.y, 2], [176, bot.y], [176, B[1]], B])));
+  const els = elektronen(str, gE, 8);
+  const pO = polSchild(gL), pU = polSchild(gL);
+  txt(gL, cx, yb + 52 + 0, 'Spule', { 'font-size': 14 });
+  return function (dt) {
+    const b = S.b;
+    zeigeBuendel(lines, b, S.feld[2]);
+    els.bewege(-75 * b, dt);
+    ng.set(sgnTxt(S.U) + ' V', S.U >= 0 ? 1 : -1);
+    sch.set(S.on);
+    const a = S.feld[2] ? clamp(Math.abs(b) * 6, 0, 1) : 0;
+    pO.set(cx + R + 26, yt - 4, b > 0, a); pU.set(cx + R + 26, yb + 4, b < 0, a);
+    $('#bB1').style.left = (b >= 0 ? 50 : 50 + b * 50) + '%'; $('#bB1').style.width = Math.abs(b) * 50 + '%';
+    $('#txtPol').textContent = Math.abs(b) < 0.03 ? 'Kein Strom – kein Magnetfeld' : (b > 0 ? 'Nordpol oben, Südpol unten' : 'Nordpol unten, Südpol oben') + ' · ' + Math.round(Math.abs(b) * 100) + ' % der Höchststärke';
+  };
+}
+
+/* ---------------- Level 3 + 4: zwei Spulen ---------------- */
+function baueL34() {
+  svg.setAttribute('viewBox', '0 0 640 428');
+  const cx1 = 210, cx2 = 450, yt = 120, yb = 290, R = 50;
+  const gB = el('g', {}, svg), gK = el('g', {}, svg), gFeld = el('g', {}, svg), gF = el('g', {}, svg), gE = el('g', {}, svg), gL = el('g', {}, svg);
+  // Eisenkern
+  const kern = S.kern;
+  if (kern !== '0') {
+    const eisen = { fill: '#9AA5AE', stroke: '#6b7780', 'stroke-width': 2 };
+    el('rect', Object.assign({ x: 186, y: 90, width: 48, height: 284 - 0 }, eisen), gK);
+    el('rect', Object.assign({ x: 426, y: 90, width: 48, height: 284 }, eisen), gK);
+    el('rect', Object.assign({ x: 186, y: 326, width: 288, height: 48 }, eisen), gK);
+    if (kern === 'zu') el('rect', Object.assign({ x: 186, y: 42, width: 288, height: 48 }, eisen), gK);
+    for (let i = 0; i < 6; i++) { // Bleche andeuten
+      el('line', { x1: 192 + i * 7.2, y1: 94, x2: 192 + i * 7.2, y2: 324, stroke: '#b7c0c7', 'stroke-width': 1 }, gK);
+      el('line', { x1: 432 + i * 7.2, y1: 94, x2: 432 + i * 7.2, y2: 324, stroke: '#b7c0c7', 'stroke-width': 1 }, gK);
+    }
+    txt(gL, 330, 355, kern === 'zu' ? 'Eisenkern (U-Kern mit Joch)' : 'U-Kern aus Eisen', { 'font-size': 13.5, fill: '#fff', 'font-weight': 'bold' });
+    if (kern === 'zu') txt(gL, 330, 71, 'Joch', { 'font-size': 13.5, fill: '#fff', 'font-weight': 'bold' });
+  }
+  const p1 = spule(gB, gF, cx1, yt, yb, R, DRAWN[S.N1], Math.PI, '#F6D4D4');
+  const p2 = spule(gB, gF, cx2, yt, yb, R, DRAWN[S.N2], 0, '#F8EDC4');
+  txt(gL, cx1, 404, 'Primärspule', { 'font-size': 14, 'font-weight': 'bold', fill: '#3a4650' });
+  txt(gL, cx1, 421, 'N₁ = ' + S.N1, { 'font-size': 13.5 });
+  txt(gL, cx2, 404, 'Sekundärspule', { 'font-size': 14, 'font-weight': 'bold', fill: '#3a4650' });
+  txt(gL, cx2, 421, 'N₂ = ' + S.N2, { 'font-size': 13.5 });
+  // Feldlinien
+  const lines = [];
+  const ym = (yt + yb) / 2;
+  if (kern === 'zu') {
+    [-15, -5, 5, 15].forEach(o => {
+      const x1 = 210 + o, x2 = 450 - o, y1 = 66 + o, y2 = 350 - o;
+      lines.push(linie(gFeld, `M${x1},${ym} L${x1},${y1 + 12} Q${x1},${y1} ${x1 + 12},${y1} L${x2 - 12},${y1} Q${x2},${y1} ${x2},${y1 + 12} L${x2},${y2 - 12} Q${x2},${y2} ${x2 - 12},${y2} L${x1 + 12},${y2} Q${x1},${y2} ${x1},${y2 - 12} Z`, [0.05, 0.25, 0.45, 0.7]));
+    });
+    lines.push(linie(gFeld, spulenSchleife(cx1, yt, yb, -1, 30, 100), [0.13, 0.56], { op: 0.8 }));
+  } else if (kern === 'u') {
+    [[-12, 70], [0, 58], [12, 46]].forEach(([o, h]) => {
+      const x1 = 210 + o, x2 = 450 - o, yo = 92, y2 = 350 - o;
+      lines.push(linie(gFeld, `M${x1},${ym} L${x1},${yo} C${x1},${yo - h} ${x2},${yo - h} ${x2},${yo} L${x2},${y2 - 12} Q${x2},${y2} ${x2 - 12},${y2} L${x1 + 12},${y2} Q${x1},${y2} ${x1},${y2 - 12} Z`, [0.04, 0.22, 0.45, 0.7]));
+    });
+    lines.push(linie(gFeld, spulenSchleife(cx1, yt, yb, -1, 16, 80), [0.13, 0.56]));
+    lines.push(linie(gFeld, spulenSchleife(cx1, yt, yb, 1, 16, 80), [0.13, 0.56]));
+    lines.push(linie(gFeld, spulenSchleife(cx1, yt, yb, -1, 30, 112), [0.13, 0.56]));
+  } else {
+    lines.push(linie(gFeld, `M${cx1},${yb + 110} L${cx1},${yt - 90}`, [0.2, 0.5, 0.85]));
+    lines.push(linie(gFeld, spulenSchleife(cx1, yt, yb, 1, 14, 78), [0.13, 0.56]));
+    lines.push(linie(gFeld, spulenSchleife(cx1, yt, yb, 1, 40, 240), [0.1, 0.56]));
+    lines.push(linie(gFeld, spulenSchleife(cx1, yt, yb, -1, 14, 78), [0.13, 0.56]));
+    lines.push(linie(gFeld, spulenSchleife(cx1, yt, yb, 1, 28, 120), [0.13, 0.56]));
+    lines.push(linie(gFeld, spulenSchleife(cx1, yt, yb, -1, 28, 115), [0.13, 0.56]));
+    lines.push(linie(gFeld, spulenSchleife(cx1, yt, yb, 1, 44, 262), [0.1, 0.56]));
+  }
+  // Primärkreis
+  const t1 = p1[p1.length - 1], b1 = p1[0];
+  const A = [92, 236], B = [92, 266];
+  el('path', { d: `M${A[0]},${A[1]} L136,${A[1]} L136,${t1.y} L${t1.x},${t1.y} M${B[0]},${B[1]} L118,${B[1]} L118,${b1.y} L${b1.x},${b1.y}`, class: 'kabel' }, gB);
+  const ng = netzgeraet(gB, 4, 170, 104, 130, A, B);
+  const sch = schalter(gL, 136, 150, 190);
+  const str1 = strecke([].concat(leitung([A, [136, A[1]], [136, t1.y], [t1.x, t1.y, 2]]), p1.slice().reverse(), leitung([[b1.x, b1.y, 2], [118, b1.y], [118, B[1]], B])));
+  const e1 = elektronen(str1, gE, 10 + DRAWN[S.N1] * 0.4);
+  // Sekundärkreis mit Messgerät
+  const t2 = p2[p2.length - 1], b2 = p2[0];
+  const C = [552, 236], D = [552, 266];
+  el('path', { d: `M${t2.x},${t2.y} L522,${t2.y} L522,${C[1]} L${C[0]},${C[1]} M${b2.x},${b2.y} L536,${b2.y} L536,${D[1]} L${D[0]},${D[1]}`, class: 'kabel' }, gB);
+  const gM = el('g', {}, gB);
+  el('rect', { x: 540, y: 160, width: 96, height: 130, rx: 10, fill: S.mess === 'V' ? '#f4f6f7' : '#2d3940', stroke: '#9aa6ae', 'stroke-width': 2 }, gM);
+  let nadel = null, spur = null;
+  if (S.mess === 'V') {
+    el('path', { d: 'M560,208 A32,32 0 0 1 616,208', fill: 'none', stroke: '#9aa6ae', 'stroke-width': 2 }, gM);
+    el('line', { x1: 588, y1: 172, x2: 588, y2: 178, stroke: '#55606a', 'stroke-width': 2 }, gM);
+    nadel = el('line', { x1: 588, y1: 214, x2: 588, y2: 180, stroke: '#C62828', 'stroke-width': 2.5, 'stroke-linecap': 'round' }, gM);
+    el('circle', { cx: 588, cy: 214, r: 4, fill: '#333' }, gM);
+    txt(gM, 600, 230, 'V', { 'font-size': 17, 'font-weight': 'bold', fill: '#333' });
+  } else {
+    el('rect', { x: 548, y: 168, width: 80, height: 54, rx: 4, fill: '#0f2a1b', stroke: '#111' }, gM);
+    spur = el('polyline', { points: '', fill: 'none', stroke: '#E9B7FF', 'stroke-width': 2 }, gM);
+    txt(gM, 600, 240, 'Oszi', { 'font-size': 12, fill: '#c9d3da' });
+  }
+  [C, D].forEach(p => el('circle', { cx: p[0], cy: p[1], r: 7, fill: '#222', stroke: '#111', 'stroke-width': 2 }, gM));
+  const str2 = strecke([].concat(leitung([C, [522, C[1]], [522, t2.y], [t2.x, t2.y, 2]]), p2.slice().reverse(), leitung([[b2.x, b2.y, 2], [536, b2.y], [536, D[1]], D])));
+  const e2 = elektronen(str2, gE, 10 + DRAWN[S.N2] * 0.4);
+  e2.arr.forEach(e => e.c.setAttribute('class', 'el'));
+  const glow = el('ellipse', { cx: cx2, cy: ym, rx: R + 20, ry: (yb - yt) / 2 + 26, fill: '#FFE45C', opacity: 0 }, gB);
+  gB.insertBefore(glow, gB.firstChild);
+  const pO = polSchild(gL), pU = polSchild(gL);
+  let wink = 0;
+  return function (dt) {
+    const b = S.b, an = S.feld[S.lvl];
+    zeigeBuendel(lines, b, an);
+    e1.bewege(-75 * b, dt);
+    e2.bewege(-60 * clamp(S.U2 / 6, -1, 1), dt);
+    const ac = S.lvl === 4 && S.art === 'ac';
+    ng.set(ac ? fmt(S.U) + ' V~' : sgnTxt(S.U) + ' V', ac ? 0 : (S.U >= 0 ? 1 : -1));
+    sch.set(S.on);
+    const a = an ? clamp(Math.abs(b) * 6, 0, 1) : 0;
+    pO.set(cx1 + R + 24, yt - 6, b > 0, a); pU.set(cx1 + R + 24, yb + 6, b < 0, a);
+    glow.setAttribute('opacity', (clamp(Math.abs(S.U2) / 8, 0, 1) * 0.45).toFixed(3));
+    if (nadel) {
+      const ziel = clamp(S.U2 / S.rng, -1.1, 1.1) * 55;
+      wink += (ziel - wink) * Math.min(1, dt * 14);
+      const r = wink * Math.PI / 180;
+      nadel.setAttribute('x2', (588 + Math.sin(r) * 34).toFixed(1)); nadel.setAttribute('y2', (214 - Math.cos(r) * 34).toFixed(1));
+    }
+    if (spur) {
+      const h = S.hist, n = h.length, t0 = S.t - 4, sk = S.oszSk2 || 1;
+      let pts = '';
+      for (let i = 0; i < n; i += 2) { if (h[i].t < t0) continue; pts += (548 + (h[i].t - t0) / 4 * 80).toFixed(1) + ',' + (195 - clamp(h[i].u2 / (sk * 4), -1, 1) * 24).toFixed(1) + ' '; }
+      spur.setAttribute('points', pts);
+    }
+  };
+}
+
+/* ---------------- Physik ---------------- */
+function N1() { return S.lvl === 4 ? S.N1 : 400; }
+function u1(t) {
+  if (!S.on) return 0;
+  if (S.lvl === 4 && S.art === 'ac') return S.U * Math.SQRT2 * Math.sin(2 * Math.PI * F_AC * t);
+  return S.U;
+}
+function tau() { return S.lvl === 1 ? 0.12 : S.lvl === 2 ? 0.3 : KERN[S.kern].tau; }
+function physik(dt) {
+  const n = Math.max(1, Math.ceil(dt / 0.004)), h = dt / n, ta = tau();
+  let ul = 0;
+  for (let i = 0; i < n; i++) {
+    S.t += h; const u = u1(S.t), IR0 = S.IR;
+    S.IR = u + (S.IR - u) * Math.exp(-h / ta);
+    ul += (S.IR - IR0) / h * ta;
+  }
+  S.UL = ul / n; S.U1 = u1(S.t);
+  const K = KERN[S.kern];
+  if (S.lvl >= 3) { S.U2 = K.k * (S.N2 / N1()) * S.UL; S.b = clamp(S.IR / 10 * K.m, -1, 1); S.b2 = clamp(S.IR / 10 * K.m * (S.kern === '0' ? 0.25 : K.k), -1, 1); }
+  else { S.U2 = 0; S.b = clamp(S.IR / 10, -1, 1); S.b2 = 0; }
+  S.hist.push({ t: S.t, u1: S.U1, u2: S.U2, b2: S.b2 });
+  while (S.hist.length && S.hist[0].t < S.t - 6) S.hist.shift();
+}
+function effektiv(key, T) {
+  let s = 0, n = 0;
+  for (let i = S.hist.length - 1; i >= 0 && S.hist[i].t > S.t - T; i--) { s += S.hist[i][key] * S.hist[i][key]; n++; }
+  return n ? Math.sqrt(s / n) : 0;
+}
+const BEREICHE = [1, 2, 5, 10, 20, 50, 100];
+function bereich(maxU) { for (const r of BEREICHE) if (maxU <= r * 0.98) return r; return 100; }
+const OSZ = [0.2, 0.5, 1, 2, 5, 10, 20];
+function oszSkala(maxU) { for (const r of OSZ) if (maxU <= r * 3.8) return r; return 20; }
+
+/* ---------------- Messgeräte im Seitenbereich ---------------- */
+let dialNadel, dialLab = [];
+function baueDial() {
+  const d = $('#dial'); d.innerHTML = '';
+  el('rect', { x: 4, y: 4, width: 232, height: 124, rx: 12, fill: '#f7f8f9', stroke: '#cfd8de', 'stroke-width': 2 }, d);
+  el('path', { d: 'M38,108 A90,90 0 0 1 202,108', fill: 'none', stroke: '#9aa6ae', 'stroke-width': 2 }, d);
+  for (let i = -10; i <= 10; i++) {
+    const a = i * 5.5 * Math.PI / 180, r1 = 90, r2 = i % 5 === 0 ? 78 : 84;
+    el('line', { x1: 120 + Math.sin(a) * r1, y1: 126 - Math.cos(a) * r1, x2: 120 + Math.sin(a) * r2, y2: 126 - Math.cos(a) * r2, stroke: '#55606a', 'stroke-width': i % 5 === 0 ? 2 : 1 }, d);
+  }
+  dialLab = [-10, -5, 0, 5, 10].map(i => { const a = i * 5.5 * Math.PI / 180; return el('text', { x: 120 + Math.sin(a) * 66, y: 126 - Math.cos(a) * 66 + 5, 'text-anchor': 'middle', 'font-size': 12.5, fill: '#55606a' }, d); });
+  txt(d, 120, 92, 'V', { 'font-size': 18, 'font-weight': 'bold', fill: '#333' });
+  dialNadel = el('line', { x1: 120, y1: 126, x2: 120, y2: 40, stroke: '#C62828', 'stroke-width': 3, 'stroke-linecap': 'round' }, d);
+  el('circle', { cx: 120, cy: 126, r: 7, fill: '#333' }, d);
+}
+let dialW = 0;
+function zeigeDial(dt) {
+  const r = S.rng;
+  [-1, -0.5, 0, 0.5, 1].forEach((f, i) => dialLab[i].textContent = fmt(f * r, Number.isInteger(f * r) ? 0 : 1));
+  const ziel = clamp(S.U2 / r, -1.08, 1.08) * 55;
+  dialW += (ziel - dialW) * Math.min(1, dt * 14);
+  const a = dialW * Math.PI / 180;
+  dialNadel.setAttribute('x2', (120 + Math.sin(a) * 86).toFixed(1)); dialNadel.setAttribute('y2', (126 - Math.cos(a) * 86).toFixed(1));
+}
+function zeichneOsz() {
+  const cv = $('#cv'), dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  if (!W) return;
+  if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.fillStyle = '#0f2a1b'; c.fillRect(0, 0, W, H);
+  c.strokeStyle = 'rgba(160,255,180,.16)'; c.lineWidth = 1;
+  for (let i = 1; i < 10; i++) { c.beginPath(); c.moveTo(i * W / 10, 0); c.lineTo(i * W / 10, H); c.stroke(); }
+  for (let i = 1; i < 8; i++) { c.beginPath(); c.moveTo(0, i * H / 8); c.lineTo(W, i * H / 8); c.stroke(); }
+  c.strokeStyle = 'rgba(160,255,180,.4)'; c.beginPath(); c.moveTo(0, H / 2); c.lineTo(W, H / 2); c.stroke();
+  const h = S.hist, T = 5, t0 = S.t - T, dy = H / 8;
+  const kurve = (key, sk, farbe, bw) => {
+    c.strokeStyle = farbe; c.lineWidth = bw; c.beginPath(); let st = false;
+    for (const p of h) { if (p.t < t0) continue; const x = (p.t - t0) / T * W, y = H / 2 - clamp(p[key] / sk, -4.2, 4.2) * dy; if (!st) { c.moveTo(x, y); st = true; } else c.lineTo(x, y); }
+    c.stroke();
+  };
+  const sk1 = S.lvl === 4 ? 5 : 5;
+  if (S.bk) kurve('b2', 0.3, '#5DBB46', 2.5);
+  kurve('u1', sk1, '#F2994A', 2.2);
+  kurve('u2', S.oszSk2, '#E9B7FF', 2.6);
+  $('#oszLeg').innerHTML = '<span><i style="background:#F2994A"></i>Kanal 1: U₁ am Netzgerät (' + sk1 + ' V pro Kästchen)</span><span><i style="background:#C77DFF"></i>Kanal 2: U₂ an der Sekundärspule (' + fmt(S.oszSk2, S.oszSk2 < 1 ? 1 : 0) + ' V pro Kästchen)</span>' +
+    (S.bk ? '<span><i style="background:#5DBB46"></i>Magnetfeld in Spule 2</span>' : '') + '<span>0,5 s pro Kästchen</span>';
+}
+
+/* ---------------- Level-Texte ---------------- */
+const TXT = {
+  1: { ziel: '<b>Level 1:</b> Ein Stück Kupferdraht hängt an einem Netzgerät. Stell mit dem Regler eine Spannung ein – plus oder minus.',
+       tipp: 'Blaue Punkte = Elektronen. Sie fließen vom Minuspol (−) zum Pluspol (+) des Netzgeräts.',
+       weiter: '<b>Geschafft?</b> Im nächsten Level wickeln wir den Draht zu einer Spule auf.',
+       auftr: [
+        ['Stell eine Spannung von +6 V ein. Was machen die Elektronen im Draht?', 'Die Elektronen bewegen sich durch den Draht – <b>vom Minuspol zum Pluspol</b> des Netzgeräts. Es fließt ein elektrischer Strom. Je größer die Spannung, desto schneller fließen sie (größere Stromstärke).<br>Übrigens: Die Elektronen sind auch bei 0 V im Draht – sie fließen dann nur nicht in eine Richtung.'],
+        ['Tippe auf „Magnetfeld anzeigen“. Welche Form haben die Feldlinien?', 'Die Feldlinien sind <b>Kreise um den Draht</b>. Der Draht ist ihr Mittelpunkt. Das siehst du auch beim Blick von rechts in den Draht hinein.'],
+        ['Dreh den Regler langsam von 0 V auf 10 V und wieder zurück. Was passiert mit dem Magnetfeld?', 'Je größer die Stromstärke, desto <b>stärker</b> wird das Magnetfeld – es reicht weiter nach außen. Drehst du zurück, wird es wieder schwächer. Das Magnetfeld ändert sich also, während du den Regler bewegst.'],
+        ['Stell eine negative Spannung ein (das Netzgerät wird umgepolt). Was ändert sich?', 'Plus- und Minuspol tauschen. Die Elektronen fließen jetzt andersherum – und die <b>Richtung des Magnetfelds</b> (Pfeile an den Feldlinien) dreht sich um.'],
+        ['Stell genau 0 V ein.', 'Kein Strom – <b>kein Magnetfeld</b>.']],
+       merke: '<ol><li>Immer wenn ein Strom durch einen Leiter fließt, entsteht um ihn herum ein Magnetfeld.</li><li>Die Feldlinien sind konzentrische Kreise um den Leiter.</li><li>Je größer die Stromstärke, desto stärker das Magnetfeld.</li><li>Kehrt sich die Stromrichtung um, kehrt sich auch die Richtung des Magnetfelds um.</li></ol>' },
+  2: { ziel: '<b>Level 2:</b> Jetzt ist der Draht zu einer Spule aufgewickelt und an das Netzgerät angeschlossen. Mit dem Schalter kannst du den Stromkreis öffnen und schließen.',
+       tipp: 'Tipp: Du kannst auch direkt auf den Schalter im Bild tippen.',
+       weiter: '<b>Geschafft?</b> Im nächsten Level stellen wir eine zweite Spule daneben.',
+       auftr: [
+        ['Stell eine Spannung ein und lass dir das Magnetfeld anzeigen. Woran erinnert dich das Feld?', 'An einen <b>Stabmagneten</b>: An einem Ende ist ein Nordpol, am anderen ein Südpol. Außen laufen die Feldlinien vom Nord- zum Südpol, innen zurück. Im Inneren liegen sie dicht und fast parallel – dort ist das Feld besonders stark, weil sich die Kreisfelder aller Windungen addieren.'],
+        ['Polt das Netzgerät um (negative Spannung).', 'Die Elektronen fließen andersherum – <b>Nord- und Südpol tauschen</b>.'],
+        ['Öffne und schließe den Schalter. Beobachte genau, was mit dem Magnetfeld passiert.', 'Beim Schließen <b>baut sich das Magnetfeld auf</b> (es wird stärker), beim Öffnen <b>bricht es zusammen</b>. Nur in diesen kurzen Momenten ändert sich das Magnetfeld. Merk dir das für Level 3!'],
+        ['Was passiert mit dem Magnetfeld, wenn du die Spannung vergrößerst?', 'Größere Spannung → größere Stromstärke → <b>stärkeres Magnetfeld</b> (mehr und dichtere Feldlinien).']],
+       merke: '<ol><li>Eine stromdurchflossene Spule hat ein Magnetfeld wie ein Stabmagnet (Elektromagnet).</li><li>Im Inneren der Spule ist das Feld stark und fast gleichmäßig.</li><li>Umpolen tauscht Nord- und Südpol.</li><li>Beim Ein- und Ausschalten ändert sich das Magnetfeld: Es baut sich auf bzw. bricht zusammen.</li></ol>' },
+  3: { ziel: '<b>Level 3:</b> Neben der Primärspule steht eine zweite Spule, die Sekundärspule. An ihr misst du die Spannung U₂ – mit dem Spannungsmesser oder dem Oszilloskop.',
+       tipp: 'Die gelbe Färbung an der Sekundärspule zeigt: Hier wird gerade eine Spannung induziert.',
+       weiter: '<b>Geschafft?</b> Im letzten Level wird daraus ein Transformator – mit Wechselspannung.',
+       auftr: [
+        ['Stell 6 V ein und warte einen Moment. Was zeigt der Spannungsmesser an der Sekundärspule?', '<b>0 V.</b> Die Sekundärspule wird zwar vom Magnetfeld durchsetzt (Feldlinien gehen durch sie hindurch) – aber das Magnetfeld <b>ändert sich nicht</b>. Also wird keine Spannung induziert.'],
+        ['Öffne und schließe den Schalter. Was zeigt der Spannungsmesser jetzt?', 'Einen <b>kurzen Ausschlag</b> – beim Einschalten in die eine Richtung, beim Ausschalten in die andere. Genau in diesen Momenten ändert sich das Magnetfeld in der Sekundärspule.'],
+        ['Bewege den Regler erst langsam, dann schnell hin und her. Halte dann an.', 'Solange du den Regler bewegst, ändert sich das Magnetfeld → es wird eine Spannung induziert. <b>Je schneller</b> sich das Magnetfeld ändert, desto größer ist U₂. Hältst du an, fällt U₂ auf 0 V.'],
+        ['Schalte auf das Oszilloskop um und tippe auf „Magnetfeld in Spule 2 einzeichnen“. Wann ist U₂ nicht null?', 'Nur dort, wo die grüne Kurve <b>steigt oder fällt</b>. Wo sie waagrecht verläuft (Magnetfeld konstant), ist U₂ = 0 V – auch wenn das Magnetfeld stark ist.'],
+        ['Füge den U-Kern hinzu – und danach das Joch. Schalte jedes Mal aus und ein.', 'Der Eisenkern <b>bündelt die Feldlinien</b> und leitet sie durch die Sekundärspule. Ohne Kern geht nur ein kleiner Teil des Feldes durch die Sekundärspule. Mit geschlossenem Kern (U-Kern + Joch) geht fast das ganze Feld hindurch → die induzierte Spannung ist <b>viel größer</b>.'],
+        ['Wähle eine Sekundärspule mit mehr bzw. weniger Windungen und schalte wieder aus und ein.', 'Mehr Windungen → <b>größere</b> Induktionsspannung. Doppelt so viele Windungen → doppelt so große Spannung.']],
+       merke: '<ol><li>In der Sekundärspule wird nur dann eine Spannung induziert, wenn sich das Magnetfeld in ihr ändert (Ein-/Ausschalten, Spannung verändern).</li><li>Ein konstantes Magnetfeld induziert keine Spannung – egal wie stark es ist.</li><li>Je schneller sich das Magnetfeld ändert, desto größer die Induktionsspannung.</li><li>Ein Eisenkern bündelt das Magnetfeld und leitet es zur Sekundärspule → größere Spannung.</li><li>Mehr Windungen der Sekundärspule → größere Spannung.</li></ol>' },
+  4: { ziel: '<b>Level 4:</b> Der Transformator. Das Netzgerät liefert jetzt Wechselspannung – in Zeitlupe: In Wirklichkeit wechselt die Richtung 100-mal pro Sekunde (50 Hz).',
+       tipp: 'Bei Wechselspannung zeigt der Spannungsmesser den Effektivwert (wie das Multimeter im Unterricht, „V~“).',
+       weiter: '<b>Alles verstanden?</b> Dann vergleich deine Ergebnisse mit dem Merkkasten auf deinem Arbeitsblatt.',
+       auftr: [
+        ['Lege 6 V Wechselspannung an. Was zeigt der Spannungsmesser an der Sekundärspule?', 'Er zeigt <b>dauerhaft</b> eine Spannung. Die Wechselspannung ändert ständig Stärke und Richtung des Stroms in der Primärspule → das Magnetfeld ändert sich ständig → in der Sekundärspule wird dauerhaft eine Wechselspannung induziert.'],
+        ['Schalte auf Gleichspannung um. Was passiert?', 'U₂ fällt auf <b>0 V</b> (außer kurz beim Ein- und Ausschalten). Ein Transformator funktioniert <b>nur mit Wechselspannung</b>. Deshalb liefert die Steckdose Wechselspannung.'],
+        ['Schalte das Oszilloskop ein. Vergleiche U₁ und U₂.', 'Beide sind Wechselspannungen mit <b>derselben Frequenz</b>. Ihre Höhe ist aber verschieden – je nach Windungszahlen.'],
+        ['Nimm das Joch ab – und dann den ganzen Kern.', 'Die Spannung wird <b>viel kleiner</b>: Ohne geschlossenen Eisenkern geht nur ein Teil des Magnetfelds durch die Sekundärspule.'],
+        ['Miss mit geschlossenem Kern für verschiedene Spulenpaare U₂ und trag sie in die Messtabelle ein. Vergleiche U₁ : U₂ mit N₁ : N₂.', 'Die beiden Verhältnisse sind (fast) gleich: <b>U₁ : U₂ = N₁ : N₂</b>. Kleine Abweichungen gibt es auch beim echten Transformator (Verluste).'],
+        ['Wie musst du die Spulen wählen, damit die Spannung größer bzw. kleiner wird?', '<b>N₂ > N₁:</b> Die Spannung wird hochtransformiert (U₂ > U₁).<br><b>N₂ < N₁:</b> Die Spannung wird heruntertransformiert (U₂ < U₁) – wie im Handy-Ladegerät.']],
+       merke: '<ol><li>Wechselstrom in der Primärspule → das Magnetfeld ändert ständig Stärke und Richtung.</li><li>Der Eisenkern leitet das sich ändernde Magnetfeld zur Sekundärspule.</li><li>In der Sekundärspule wird dauerhaft eine Wechselspannung induziert.</li><li>Ihre Größe hängt von den Windungszahlen ab: U₁ : U₂ = N₁ : N₂.</li></ol>' }
+};
+
+/* ---------------- Bedienung ---------------- */
+let tick = null;
+function segAn(id, v) { $$(id + ' button').forEach(b => b.classList.toggle('an', b.dataset.v === String(v))); }
+function setzeSchalter(on) { S.on = on; $('#bSchalter').classList.toggle('offen', !on); $('#bSchalter').classList.toggle('an', on); $('#tSchalter').textContent = on ? 'Schalter geschlossen' : 'Schalter offen'; }
+function zeigeU() { $('#rUw').textContent = (S.lvl === 4 && S.art === 'ac') ? fmt(S.U) + ' V~' : sgnTxt(S.U) + ' V'; }
+function speichern() { const m = MEM[S.lvl]; ['U', 'on', 'kern', 'N1', 'N2', 'mess', 'art'].forEach(k => { if (k in m) m[k] = S[k]; }); }
+function aufbauen() {
+  svg.innerHTML = '';
+  tick = S.lvl === 1 ? baueL1() : S.lvl === 2 ? baueL2() : baueL34();
+}
+function level(l, push) {
+  if (S.lvl !== l) speichern();
+  S.lvl = l;
+  const m = MEM[l];
+  Object.assign(S, { U: m.U, on: m.on !== undefined ? m.on : true, kern: m.kern || '0', N1: m.N1 || 400, N2: m.N2 || 400, mess: m.mess || 'V', art: m.art || 'ac' });
+  S.IR = 0; S.UL = 0; S.U2 = 0; S.hist = []; S.t = 0; S.rng = 1; S.oszSk2 = 0.5;
+  $$('#tabs button').forEach(b => b.classList.toggle('an', +b.dataset.l === l));
+  $$('[data-l]').forEach(e => { if (e.closest('#tabs')) return; e.hidden = !e.dataset.l.split(' ').includes(String(l)); });
+  const r = $('#rU');
+  if (l === 4) { r.min = 0; r.max = 12; $('#rUmin').textContent = '0 V'; $('#rUmax').textContent = '12 V'; $('#labU').textContent = 'Spannung U₁ am Netzgerät'; }
+  else { r.min = -10; r.max = 10; $('#rUmin').textContent = '−10 V'; $('#rUmax').textContent = '+10 V'; $('#labU').textContent = l === 3 ? 'Spannung U₁ am Netzgerät (Gleichspannung)' : 'Spannung am Netzgerät'; }
+  r.value = S.U; zeigeU();
+  setzeSchalter(S.on);
+  $('#bFeld').classList.toggle('an', S.feld[l]);
+  segAn('#sKern', S.kern); segAn('#sN1', S.N1); segAn('#sN2', S.N2); segAn('#sMess', S.mess); segAn('#sArt', S.art);
+  $('#vm').hidden = S.mess !== 'V'; $('#osz').hidden = S.mess !== 'O';
+  const T = TXT[l];
+  $('#ziel').innerHTML = T.ziel; $('#tipp').textContent = T.tipp; $('#wTxt').innerHTML = T.weiter;
+  const ad = $('#auftraege'); ad.innerHTML = '';
+  T.auftr.forEach((a, i) => { const d = document.createElement('details'); d.innerHTML = '<summary><span class="nr">' + (i + 1) + '</span><span>' + a[0] + '</span><span class="mehr">Erklärung ▾</span></summary><div class="erkl">' + a[1] + '</div>'; ad.appendChild(d); });
+  const mk = document.createElement('details'); mk.className = 'mk';
+  mk.innerHTML = '<summary><span class="nr">!</span><span>Was habe ich herausgefunden?</span><span class="mehr">Aufdecken ▾</span></summary><div class="erkl">' + T.merke + '</div>'; ad.appendChild(mk);
+  if (l < 4) { $('#wLos').hidden = false; $('#wLos').href = '#l' + (l + 1); $('#wLos').textContent = 'Weiter zu Level ' + (l + 1) + ' ›'; } else $('#wLos').hidden = true;
+  if (push !== false && location.hash !== '#l' + l) history.replaceState(null, '', '#l' + l);
+  aufbauen(); zeigeTabelle();
+}
+$$('#tabs button').forEach(b => b.onclick = () => level(+b.dataset.l));
+$('#wLos').onclick = e => { e.preventDefault(); level(S.lvl + 1); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+window.addEventListener('hashchange', () => { const m = /^#l([1-4])$/.exec(location.hash); if (m && +m[1] !== S.lvl) level(+m[1], false); });
+$('#rU').oninput = e => { S.U = +e.target.value; zeigeU(); };
+$('#bNull').onclick = () => { S.U = 0; $('#rU').value = 0; zeigeU(); };
+$('#bSchalter').onclick = () => setzeSchalter(!S.on);
+$('#bFeld').onclick = () => { S.feld[S.lvl] = !S.feld[S.lvl]; $('#bFeld').classList.toggle('an', S.feld[S.lvl]); };
+$('#bBk').onclick = () => { S.bk = !S.bk; $('#bBk').classList.toggle('an', S.bk); };
+function segKlick(id, fn) { $$(id + ' button').forEach(b => b.onclick = () => { segAn(id, b.dataset.v); fn(b.dataset.v); }); }
+segKlick('#sKern', v => { S.kern = v; S.IR = 0; aufbauen(); });
+segKlick('#sN1', v => { S.N1 = +v; aufbauen(); });
+segKlick('#sN2', v => { S.N2 = +v; aufbauen(); });
+segKlick('#sMess', v => { S.mess = v; $('#vm').hidden = v !== 'V'; $('#osz').hidden = v !== 'O'; aufbauen(); });
+segKlick('#sArt', v => { S.art = v; zeigeU(); });
+$('#fs').onclick = () => { const k = $('#karte'); if (document.fullscreenElement) document.exitFullscreen(); else if (k.requestFullscreen) k.requestFullscreen(); };
+
+/* Messtabelle */
+function zeigeTabelle() {
+  $('#tb').innerHTML = S.tab.map((z, i) => '<tr><td>' + z.N1 + '</td><td>' + z.N2 + '</td><td>' + fmt(z.U1) + ' V</td><td>' + fmt(z.U2, z.U2 < 10 ? 2 : 1) + ' V</td><td class="v">' + fmt(z.U1 / z.U2, 2) + '</td><td class="v">' + fmt(z.N1 / z.N2, 2) + '</td><td><button type="button" data-i="' + i + '" aria-label="Zeile löschen">✕</button></td></tr>').join('');
+  $$('#tb button').forEach(b => b.onclick = () => { S.tab.splice(+b.dataset.i, 1); zeigeTabelle(); });
+}
+$('#bEintrag').onclick = () => {
+  const hin = $('#tabhin');
+  if (S.art !== 'ac' || !S.on) { hin.innerHTML = '<b>Bei Gleichspannung (oder offenem Schalter) ist U₂ = 0 V.</b> Für die Messreihe brauchst du Wechselspannung.'; return; }
+  if (S.U < 0.5) { hin.innerHTML = 'Stell zuerst eine Spannung ein.'; return; }
+  if (S.t < 3) { hin.innerHTML = 'Einen Moment noch – warte, bis sich die Anzeige beruhigt hat.'; return; }
+  const U2 = effektiv('u2', 1 / F_AC);
+  if (U2 < 0.05) { hin.innerHTML = 'U₂ ist zu klein zum Ablesen.'; return; }
+  S.tab.push({ N1: S.N1, N2: S.N2, U1: S.U, U2 });
+  if (S.tab.length > 8) S.tab.shift();
+  hin.innerHTML = 'Eingetragen. Vergleiche die beiden letzten Spalten – was fällt dir auf?' + (S.kern !== 'zu' ? ' <b>Achtung:</b> Ohne geschlossenen Eisenkern passt es nicht.' : '');
+  zeigeTabelle();
+};
+
+/* ---------------- Schleife ---------------- */
+let last = performance.now();
+function schritt(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  physik(dt);
+  if (tick) tick(dt);
+  if (S.lvl >= 3) {
+    const ac = S.lvl === 4 && S.art === 'ac';
+    let mx = 0; for (const p of S.hist) if (p.t > S.t - 3) mx = Math.max(mx, Math.abs(p.u2));
+    const nr = bereich(mx);
+    if (nr > S.rng || (nr < S.rng && mx < S.rng * 0.3)) S.rng = nr;
+    const sk = oszSkala(mx); if (sk > S.oszSk2 || (sk < S.oszSk2 && mx < S.oszSk2 * 1.2)) S.oszSk2 = sk;
+    if (S.mess === 'V') {
+      zeigeDial(dt);
+      if (ac) { const ue = effektiv('u2', 1 / F_AC); $('#wU2').textContent = 'U₂ = ' + fmt(ue, ue < 10 ? 2 : 1) + ' V~'; $('#wU2u').textContent = 'Effektivwert · Zeiger zeigt den Momentanwert (Messbereich ±' + S.rng + ' V)'; }
+      else { $('#wU2').textContent = 'U₂ = ' + fmt(S.U2, 2) + ' V'; $('#wU2u').textContent = 'Messbereich ±' + S.rng + ' V (stellt sich selbst ein)'; }
+    } else zeichneOsz();
+    const b2 = S.b2; $('#bB2').style.left = (b2 >= 0 ? 50 : 50 + b2 * 50) + '%'; $('#bB2').style.width = Math.abs(b2) * 50 + '%';
+    const K = KERN[S.kern]; $('#bD2').style.width = clamp(Math.abs(S.UL * (S.kern === '0' ? 0.25 : K.k)) / 10, 0, 1) * 100 + '%';
+  }
+  requestAnimationFrame(schritt);
+}
+baueDial();
+const m0 = /^#l([1-4])$/.exec(location.hash);
+level(m0 ? +m0[1] : 1, false);
+requestAnimationFrame(schritt);
+</script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7;color:#fff"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>
