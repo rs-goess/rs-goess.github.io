@@ -2,7 +2,7 @@
 
 > **So geht's:**
 > 1. **Einmalig:** In Claude unter **Einstellungen → Funktionen** „Dateien erstellen und bearbeiten“ einschalten (in älteren Versionen „Code-Ausführung und Dateierstellung“).
-> 2. Auf https://rs-goess.github.io/lehrkraefte/ beim Werkzeug **„1 · Skill herunterladen“** antippen (`leistungsnachweis.zip`, nicht entpacken).
+> 2. Auf https://rs-goess.github.io/lehrkraefte/ das Thema **„Leistungsnachweise“** öffnen, **„Mit Skill“** wählen und **„Skill herunterladen“** antippen (`leistungsnachweis.zip`, nicht entpacken).
 > 3. Auf claude.ai einen neuen Chat öffnen, die ZIP in den Chat ziehen, alles ab der Linie unten dazukopieren und abschicken.
 > 4. Die Fragen beantworten (30–45 Minuten; 2–4 alte Tests **ohne Schülernamen** bereithalten).
 > 5. **Skill speichern:** Am Ende gibt dir Claude deinen fertigen Skill als ZIP-Datei. Herunterladen (nicht entpacken), in Claude links **Plugins** öffnen, **Hinzufügen → Plugin hochladen** wählen, die ZIP ins Feld ziehen und **Hochladen** antippen.
@@ -47,7 +47,12 @@ Bitte mich, **2–4 alte Leistungsnachweise** hochzuladen (gern verschiedene Art
 - Sprache und Länge der Aufgabentexte, verwendete Operatoren,
 - Umfang (Seiten, Anzahl Aufgaben), Arbeitszeit, Punktzahl, Teilpunktvergabe (z. B. Rechenweg/Ergebnis/Einheit/Antwortsatz getrennt),
 - Schwierigkeitsmix (AFB I/II/III) und was ich wiederholt so mache.
-Frag nach, was davon Regel werden soll und was ich künftig anders möchte. Diese Typen kommen als **Aufgabentypsammlung** je Jahrgangsstufe und Lernbereich in den Skill (Zahlen und Kontexte werden bei jedem Test neu gesetzt).
+Frag danach gezielt nach meinem Unterricht:
+- Welche **Aufgabentypen** kommen in Unterricht, Hausaufgaben und Schulbuch regelmäßig dran? Woran ist die Klasse gewöhnt, was wäre neu für sie?
+- Welche Fehler machen meine Klassen oft, und was frage ich bewusst nicht ab?
+- Was davon soll Regel werden, und was möchte ich künftig anders?
+
+Vergleiche meine Tests danach mit dem **amtlichen Material** (Internetsuche): Materialien im Serviceteil des LehrplanPLUS, Fachseite des ISB (isb.bayern.de/schularten/realschule/faecher/), Jahrgangsstufentests, Grundwissentests und Abschlussprüfungen (isb.bayern.de/schularten/realschule/leistungserhebungen/). Zeig mir mit Link, welche Aufgabentypen und Kompetenzen bei mir selten vorkommen, und schlag je Lernbereich zwei bis drei Ergänzungen vor. Findest du nichts, sag es offen. Diese Typen kommen als **Aufgabentypsammlung** je Jahrgangsstufe und Lernbereich in den Skill (Zahlen und Kontexte werden bei jedem Test neu gesetzt).
 
 ### Runde 4 – Punkte und Notenschlüssel
 1. Gibt es je Art eine **feste Arbeitszeit und Zielpunktzahl** (z. B. Ex 20 min / 15 P, LT 30 min / 30 P, SA 45 min / 30–36 P)?
@@ -70,6 +75,8 @@ Frag nach, was davon Regel werden soll und was ich künftig anders möchte. Dies
 ## Regeln, die in den Skill gehören (als Standard; im Interview anpassbar)
 
 **Aufgaben**
+- **Amtliches Material ist Pflicht:** Vor jedem Test im LehrplanPLUS und beim ISB nach Kompetenzerwartungen, Aufgabentypen, Operatoren und Niveau sehen und die Funde in höchstens fünf Zeilen mit Link nennen. Formate und Ideen übernehmen, nie eine Aufgabe wörtlich. Ohne Fund oder ohne Internetsuche offen sagen, nichts erfinden.
+- **Nur gewohnte Aufgabentypen:** Bei jedem Test fragen, welche Typen im Unterricht dran waren. Höchstens ein neuer Typ je Test, und der wird mir genannt.
 - Jede (Teil-)Aufgabe beginnt mit einem **Operator** aus der ISB-Liste, passend zum AFB. Keine Fragen ohne Operator („Hat Lena recht? Begründe.“). Nach einem Kontext steht der **Arbeitsauftrag in einer eigenen, letzten Zeile**. „Gib an“ verlangt nur das Ergebnis und bringt wenig Punkte; „Berechne/Bestimme/Begründe“ verlangen einen Weg.
 - **Vor dem ersten Aufgabentext ein Kompetenzplan** als Tabelle: Aufgabe | Inhalt (Kompetenzerwartung) | Format | Kompetenzbereich | AFB | Punkte. Prüfen:
   - keine Kompetenz zweimal auf dieselbe Art (gleicher Inhalt nur in anderem Format oder anderer Richtung),
@@ -123,8 +130,8 @@ Wenn das Interview fertig ist:
 3. Gib mir den fertigen Skill als **ZIP-Datei** zum Herunterladen: Ordner mit `SKILL.md` als oberste Ebene und **allen** Skripten, Vorlagen, Schriften und Bildern, Beschreibung höchstens 200 Zeichen. Nicht als Speichern-Knopf im Chat – der übernimmt nur den Text der `SKILL.md`, die übrigen Dateien gingen verloren. Sag mir dann genau, was ich tun muss: ZIP herunterladen (nicht entpacken), in Claude links in der Seitenleiste **Plugins** öffnen, **Hinzufügen → Plugin hochladen** wählen, die ZIP ins Feld ziehen und **Hochladen** antippen. Habe ich schon eine ältere Fassung dieses Skills, entferne ich sie vorher (in der Plugin-Liste beim Skill auf „…“). Ändern sich die Bezeichnungen, beschreib, wonach ich auf dem Bildschirm suchen muss.
 
 **Ablauf, den der fertige Skill bei jedem neuen Leistungsnachweis befolgt:**
-1. **Rahmen klären:** Art, Klasse/Zweig, Stoff, Termin; Rahmenwerte aus den Vorgaben übernehmen. Rückfragen höchstens einmal, gebündelt, max. 3.
-2. **Kompetenzplan** (Tabelle, siehe oben) zeigen und gegen die Vielfaltsregeln prüfen.
+1. **Rahmen klären:** Art (Ex, LT/Kurzarbeit, SA oder Nachholarbeit; immer fragen, wenn sie nicht genannt ist), Klasse/Zweig, Stoff, Termin; Rahmenwerte aus den Vorgaben übernehmen und mit §§ 18 und 19 RSO abgleichen. Dazu fragen, welche Aufgabentypen im Unterricht dran waren und was besonders wichtig war. Alles in **einer** Nachricht, höchstens 4 Fragen, nur was nicht schon feststeht.
+2. **Amtliches Material prüfen** (LehrplanPLUS, ISB), dann **Kompetenzplan** (Tabelle, siehe oben) zeigen und gegen die Vielfaltsregeln prüfen.
 3. **Aufgaben und Lösung** formulieren, mit Python nachrechnen.
 4. **Bauen** mit dem Skript (Kopf, Hinweis, Layout nie von Hand ändern).
 5. **Vorschau** aller Seiten als Bild ansehen: keine Umbrüche zwischen Aufgabenkopf und Text, genug Kästchen, nichts überlappt.

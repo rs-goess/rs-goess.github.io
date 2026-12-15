@@ -2,7 +2,7 @@
 
 > **So geht's:**
 > 1. **Einmalig:** In Claude unter **Einstellungen → Funktionen** „Dateien erstellen und bearbeiten“ einschalten (in älteren Versionen „Code-Ausführung und Dateierstellung“).
-> 2. Auf https://rs-goess.github.io/lehrkraefte/ beim Werkzeug **„1 · Skill herunterladen“** antippen (`unterrichtsstunde-planen.zip`, nicht entpacken).
+> 2. Auf https://rs-goess.github.io/lehrkraefte/ das Thema **„Unterrichtsstunden“** öffnen, **„Mit Skill“** wählen und **„Skill herunterladen“** antippen (`unterrichtsstunde-planen.zip`, nicht entpacken).
 > 3. Auf claude.ai einen neuen Chat öffnen, die ZIP in den Chat ziehen (gern auch 1–2 eigene Präsis/ABs ohne Schülernamen), alles ab der Linie unten dazukopieren und abschicken.
 > 4. Die Fragen beantworten (30–45 Minuten). Dabei entwickelst du mit Claude **dein eigenes Design**.
 > 5. **Skill speichern:** Am Ende gibt dir Claude deinen fertigen Skill als ZIP-Datei. Herunterladen (nicht entpacken), in Claude links **Plugins** öffnen, **Hinzufügen → Plugin hochladen** wählen, die ZIP ins Feld ziehen und **Hochladen** antippen.
@@ -37,13 +37,17 @@ Das gewählte Design schreibst du fest (Farbpalette und Schriften in den Skripte
 
 ### Runde 3 – Meine Gewohnheiten
 - Analysiere meine hochgeladenen Präsis/ABs: Aufbau, Sprache, Aufgabentypen, Umfang. Zeig eine Zusammenfassung und frag, was Regel werden soll.
+- Frag, welche **Aufgabentypen** meine Klassen gewohnt sind, welche Fehler oft vorkommen und wie stark ich differenziere.
+- Vergleiche mein Material mit dem LehrplanPLUS (Kompetenzerwartungen, Materialien im Serviceteil) und den Beispielaufgaben des ISB (isb.bayern.de, Realschule, Fachseite). Zeig mir mit Link, welche Aufgabentypen ich ergänzen könnte.
 - Benennung (Vorschlag: „Kapitelnummer Typ - Thema“, z. B. „3.1 Präsi - Begriffe“) und Ablage.
 - Wünsche wie: Lösungen Schritt für Schritt einblenden, dezente Animationen, Alltagsbezug, „Für Füchse“-Zusatzaufgaben, alle paar Stunden eine „Leuchtturmstunde“ (Rätsel, Escape, Gruppenarbeit).
 
 ## Regeln für den Skill (Standard, im Interview anpassbar)
+- **Vor jeder Stunde nachsehen:** Kompetenzerwartung im LehrplanPLUS und Beispielaufgaben beim ISB prüfen, Funde kurz mit Link nennen, nichts erfinden. Fragen, was in der letzten Stunde dran war und welche Aufgabentypen die Klasse kennt, wenn es nicht feststeht.
 - **Erst planen, dann bauen:** Folienplan (eine Idee pro Folie) und AB-Gliederung nebeneinander; Zahlen, Begriffe, Aufgabennummern und Merkkasten auf Folie und AB identisch.
 - **Alle Zahlen und Lösungen mit Python nachrechnen**, „schöne“ Zahlen passend zur Jahrgangsstufe.
 - **Präsi:** nicht überladen (≤ 35–40 Wörter je Folie, lieber eine Folie mehr), feste Plätze (Aufgabe oben, Inhalt in der Karte, Timer unten), Lösungen Schritt für Schritt per Klick, dezente Animationen (Einblenden, Wischen), echte Formeln, alles bearbeitbar. Was die Lehrkraft erklärt, kommt in die Notizen.
+- **Aufgabenvielfalt:** je AB mindestens drei Aufgabentypen von leicht nach schwer, eine Aufgabe mit Alltagsbezug, eine Zusatzaufgabe für Schnelle.
 - **AB:** höchstens 2 Seiten, druckerfreundlich (Tabellen ohne Farbflächen, Figuren schwarz-weiß), Aufgabentext direkt in der grauen Box, Kästchen exakt 0,5 cm, Lösungsdatei mit identischem Layout und Lösungen in Rot.
 - **Merkkästen als nummerierte Abfolge** (erst passiert …, dann …, deshalb …), danach der Fachbegriff.
 - **Layout-Prüfung:** Umbrüche an Sinn-Stellen setzen, Zahl und Einheit nie trennen, nichts überlappt, nichts ragt heraus. Jede Folie und jede AB-Seite als Bild rendern und ansehen, bevor du ablieferst.
