@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F4F4F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1013" media="(prefers-color-scheme: dark)">
+<title>Thermometer-Labor – Mathe 5a</title>
+<link href="../assets/schriften/schriften.css" rel="stylesheet">
+<link rel="stylesheet" href="../assets/portal.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233B77A8'/%3E%3Crect x='27' y='8' width='10' height='36' rx='5' fill='%23fff'/%3E%3Ccircle cx='32' cy='46' r='10' fill='%23D7263D'/%3E%3Crect x='29.5' y='24' width='5' height='22' fill='%23D7263D'/%3E%3C/svg%3E">
+<style>
+:root{--rot:#D7263D;--rot-hell:#FBE4E6;--eis:#1E6EDC;--eis-hell:#E2EEFC;--gold:#E8B530}
+@media (prefers-color-scheme:dark){:root{--rot:#FF6B7A;--rot-hell:#3A1C20;--eis:#6AA8FF;--eis-hell:#1A2638}}
+[hidden]{display:none!important}
+.karte{background:var(--karte);border:1px solid var(--linie);border-radius:22px;padding:16px;box-shadow:var(--schatten);margin-bottom:14px}
+.story{display:flex;gap:10px;align-items:center}
+.story img{width:58px;height:auto;flex:0 0 auto}
+.story p{margin:0;font-size:16.5px;line-height:1.45}
+.level{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:14px}
+.lv{font:inherit;text-align:left;border:2px solid var(--linie);background:var(--bg);color:var(--text);border-radius:18px;padding:12px;cursor:pointer;min-height:96px;
+  display:flex;flex-direction:column;gap:2px;-webkit-tap-highlight-color:transparent}
+.lv b{font-size:16.5px}.lv small{color:var(--text2);font-size:13.5px;line-height:1.3}
+.lv .st{margin-top:auto;font-size:18px;letter-spacing:2px;color:var(--gold)}
+.lv.fertig{border-color:var(--gruen);background:var(--gruen-hell)}
+.lv.frei{border-style:dashed}
+.lv:active{transform:scale(.98)}
+.leiste{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--text2);margin-bottom:6px;flex-wrap:wrap}
+.leiste b{color:var(--text)}.leiste .rechts{margin-left:auto;color:var(--gold);letter-spacing:2px;font-size:16px}
+.buehne{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:4px;position:relative;margin:4px 0 6px}
+.fee{display:flex;flex-direction:column;align-items:center;gap:6px}
+.fee img{height:200px;width:auto;user-select:none;-webkit-user-drag:none}
+.fee.mira img{transform:scaleX(-1)}
+.zauber{display:flex;gap:6px}
+.zauber button{font:inherit;font-weight:800;font-size:17px;border:0;border-radius:14px;min-width:52px;min-height:46px;cursor:pointer;color:#fff;-webkit-tap-highlight-color:transparent}
+.niko .zauber button{background:var(--eis)}.mira .zauber button{background:var(--rot)}
+.zauber button:disabled{opacity:.35;cursor:default}
+.zauber button:not(:disabled):active{transform:scale(.95)}
+.thermo{touch-action:none;cursor:default}
+.thermo svg{height:420px;width:auto;display:block;overflow:visible}
+.thermo.ziehbar{cursor:ns-resize}
+.thermo text{font-family:inherit;font-size:21px;fill:var(--text);font-variant-numeric:tabular-nums}
+.thermo text.null{font-weight:800}
+.thermo .strich{stroke:var(--text)}
+.thermo .rohr{fill:var(--karte);stroke:var(--text);stroke-width:2.5}
+.thermo .saeule,.thermo .kugel{fill:var(--rot)}
+.thermo .marke{fill:var(--gold)}
+.anzeige{text-align:center;font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;min-height:40px;margin-top:2px}
+.anzeige.minus{color:var(--eis)}.anzeige.plus{color:var(--rot)}
+.flug{position:absolute;width:56px;height:auto;pointer-events:none;z-index:5;transition:transform .7s cubic-bezier(.4,0,.6,1),opacity .7s}
+.frage{font-size:19px;font-weight:700;line-height:1.45;margin:6px 0 12px}
+.frage .n{color:var(--eis)}.frage .m{color:var(--rot)}
+.antworten{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.antworten button{font:inherit;font-size:22px;font-weight:800;border:2px solid var(--linie);background:var(--bg);color:var(--text);
+  border-radius:16px;padding:10px;min-height:58px;cursor:pointer;-webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums}
+.antworten button.ok{border-color:var(--gruen);background:var(--gruen-hell)}
+.antworten button.falsch{border-color:var(--rot);background:var(--rot-hell)}
+.antworten button:disabled{cursor:default}
+.staedte{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.staedte button{font:inherit;border:2px solid var(--linie);background:var(--bg);color:var(--text);border-radius:16px;padding:10px;min-height:64px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:2px;-webkit-tap-highlight-color:transparent}
+.staedte button b{font-size:16px}.staedte button span{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+.staedte button.ok{border-color:var(--gruen);background:var(--gruen-hell)}
+.staedte button.falsch{border-color:var(--rot);background:var(--rot-hell)}
+.staedte button .nr{font-size:13px;font-weight:800;color:var(--gruen-text)}
+.zg{margin-top:12px;overflow-x:auto}.zg svg{width:100%;min-width:300px;height:auto}
+.zg text{font-family:inherit;font-size:13px;fill:var(--text)}
+.knoepfe{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.knopf{font:inherit;font-size:16px;font-weight:800;border:0;border-radius:999px;padding:12px 20px;min-height:48px;cursor:pointer;background:var(--blau);color:#fff}
+.knopf.leise{background:var(--karte);color:var(--text);border:2px solid var(--linie)}
+.tipp,.erkl{border-radius:16px;padding:12px 14px;margin-top:12px;font-size:16px;line-height:1.45}
+.tipp{background:#FFFBEA;border:2px dashed var(--gold);color:#5C4300}
+@media (prefers-color-scheme:dark){.tipp{background:#2A2614;color:#F2CF63}}
+.erkl{background:var(--blau-hell);color:var(--text)}
+.erkl.gut{background:var(--gruen-hell)}.erkl.schlecht{background:var(--rot-hell)}
+.erkl b{display:block;margin-bottom:2px}
+.mitte{text-align:center}.gross{font-size:40px;letter-spacing:4px;color:var(--gold);margin:6px 0}
+.z{white-space:nowrap;font-variant-numeric:tabular-nums}
+@media (max-width:420px){.fee img{height:128px}.thermo svg{height:400px}.zauber button{min-width:44px;font-size:16px}}
+</style>
+</head>
+<body>
+<div class="seite">
+<a class="zurueck" href="spiele.html"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4l-6 6 6 6"/></svg>Spiele</a>
+<header class="kopf">
+  <div class="ober">Mathe 5a · 4.1 Ganze Zahlen</div>
+  <h1>Thermometer-Labor</h1>
+  <p>Mira heizt ein, Niko kühlt ab. Lies ab, stell ein und find heraus, wo es am kältesten ist.</p>
+</header>
+
+<section id="start">
+  <div class="karte">
+    <div class="story"><img src="bilder/wetterfeen/niko.webp" alt=""><p><b>Niko</b> macht die Welt cooler, <b>Mira</b> heizt richtig ein. Spiel die Level der Reihe nach. Für jedes Level gibt es bis zu <b>3 Sterne</b>. Im <b>freien Labor</b> darfst du selbst zaubern.</p></div>
+    <div class="level" id="liste"></div>
+  </div>
+</section>
+
+<section id="spiel" hidden>
+  <div class="karte">
+    <div class="leiste"><b id="lvName"></b><span id="lvFort"></span><span class="rechts" id="lvSterne"></span></div>
+    <div class="buehne" id="buehne">
+      <div class="fee niko"><img src="bilder/wetterfeen/niko.webp" alt="Niko"><div class="zauber"><button type="button" data-d="-5" aria-label="5 Grad kälter">−5</button><button type="button" data-d="-1" aria-label="1 Grad kälter">−1</button></div></div>
+      <div><div class="thermo" id="thermo"></div><div class="anzeige" id="anzeige"></div></div>
+      <div class="fee mira"><img src="bilder/wetterfeen/mira.webp" alt="Mira"><div class="zauber"><button type="button" data-d="1" aria-label="1 Grad wärmer">+1</button><button type="button" data-d="5" aria-label="5 Grad wärmer">+5</button></div></div>
+    </div>
+    <div id="aufgabe">
+      <div class="frage" id="frage"></div>
+      <div id="antworten"></div>
+      <div class="zg" id="zg" hidden></div>
+      <div class="tipp" id="tipp" hidden></div>
+      <div class="erkl" id="erkl" hidden></div>
+      <div class="knoepfe">
+        <button class="knopf" id="btnPruefen" type="button" hidden>Prüfen</button>
+        <button class="knopf leise" id="btnTipp" type="button">💡 Tipp</button>
+        <button class="knopf" id="btnWeiter" type="button" hidden>Weiter</button>
+      </div>
+    </div>
+    <div id="ende" class="mitte" hidden></div>
+  </div>
+  <div class="knoepfe" style="justify-content:center"><button class="knopf leise" id="btnUebersicht" type="button">Zur Übersicht</button></div>
+</section>
+</div>
+
+<script>
+/* Thermometer-Labor (Mathe 5a, 4.1 Ganze Zahlen) – Wetterfeen Mira (+) und Niko (−).
+   Level 1 Ablesen, 2 Einstellen, 3 Zaubern (Temperaturänderung), 4 Kälteste Stadt / Ordnen, freies Labor.
+   Gemütlich: keine Leben, keine Bestenliste. Sterne in localStorage. */
+function lsGet(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}}
+function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+var $=function(s){return document.querySelector(s);};
+function zufall(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function wahl(a){return a[Math.floor(Math.random()*a.length)];}
+function mischen(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+var MINUS='−';
+function z(v){return v<0?MINUS+(-v):String(v);}
+function grad(v){return '<span class="z">'+z(v)+' °C</span>';}
+
+/* ---------- Thermometer (SVG) ---------- */
+var TMIN=-20,TMAX=20,Y0=30,S=9.5,XR=72;
+function Y(v){return Y0+(TMAX-v)*S;}
+var YB=Y(TMIN);
+var aktuell=0,ziehbar=false,mitZahl=true,marken=[];
+function baueThermo(){
+  var h='<svg viewBox="0 0 150 '+(YB+58)+'" aria-hidden="true">';
+  h+='<rect class="rohr" x="'+(XR-13)+'" y="'+(Y0-16)+'" width="26" height="'+(YB-Y0+40)+'" rx="13"/>';
+  h+='<circle class="kugel" cx="'+XR+'" cy="'+(YB+32)+'" r="22" stroke="var(--text)" stroke-width="2.5"/>';
+  h+='<rect class="saeule" id="saeule" x="'+(XR-6)+'" width="12" y="0" height="0"/>';
+  for(var v=TMIN;v<=TMAX;v++){
+    var l=v%10===0?20:(v%5===0?14:8),w=v%5===0?2:1.2;
+    h+='<line class="strich" x1="'+(XR+13)+'" x2="'+(XR+13+l)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke-width="'+w+'"/>';
+    if(v%5===0) h+='<text x="'+(XR-19)+'" y="'+(Y(v)+7)+'" text-anchor="end"'+(v===0?' class="null"':'')+'>'+z(v)+'</text>';
+  }
+  h+='<text x="'+(XR+18)+'" y="'+(Y0-4)+'" style="font-weight:800">°C</text>';
+  h+='<g id="marken"></g></svg>';
+  $('#thermo').innerHTML=h;
+  setzeSaeule(aktuell,false);
+}
+var anim=null;
+function setzeSaeule(v,weich,fertig){
+  var r=$('#saeule'); if(!r) return;
+  var von=parseFloat(r.getAttribute('data-v')); if(isNaN(von)) von=v;
+  if(anim) cancelAnimationFrame(anim);
+  var t0=null,dauer=weich?Math.min(1400,250+Math.abs(v-von)*90):0;
+  function schritt(ts){
+    if(t0===null) t0=ts;
+    var p=dauer?Math.min(1,(ts-t0)/dauer):1, e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2, w=von+(v-von)*e;
+    r.setAttribute('y',Y(w)); r.setAttribute('height',YB+30-Y(w)); r.setAttribute('data-v',w);
+    if(p<1) anim=requestAnimationFrame(schritt); else {anim=null; if(fertig) fertig();}
+  }
+  anim=requestAnimationFrame(schritt);
+  aktuell=v; zeigeAnzeige();
+}
+function zeigeAnzeige(){
+  var a=$('#anzeige');
+  if(!mitZahl){a.textContent='';a.className='anzeige';return;}
+  a.textContent=z(aktuell)+' °C'; a.className='anzeige'+(aktuell<0?' minus':aktuell>0?' plus':'');
+}
+function zeigeMarken(liste){
+  var g=$('#marken'); if(!g) return; var h='';
+  liste.forEach(function(m){h+='<polygon class="marke" points="'+(XR+40)+','+Y(m)+' '+(XR+56)+','+(Y(m)-7)+' '+(XR+56)+','+(Y(m)+7)+'"/>';});
+  g.innerHTML=h;
+}
+/* Ziehen am Thermometer */
+(function(){
+  var el=document.getElementById('thermo'),aktiv=false;
+  function wert(ev){
+    var svg=el.querySelector('svg'),r=svg.getBoundingClientRect(),vb=svg.viewBox.baseVal;
+    var y=(ev.clientY-r.top)*vb.height/r.height; var v=Math.round(TMAX-(y-Y0)/S);
+    return Math.max(TMIN,Math.min(TMAX,v));
+  }
+  el.addEventListener('pointerdown',function(ev){if(!ziehbar)return;aktiv=true;el.setPointerCapture(ev.pointerId);setzeSaeule(wert(ev),false);});
+  el.addEventListener('pointermove',function(ev){if(aktiv&&ziehbar){var v=wert(ev);if(v!==aktuell)setzeSaeule(v,false);}});
+  el.addEventListener('pointerup',function(){aktiv=false;});
+  el.addEventListener('pointercancel',function(){aktiv=false;});
+})();
+/* Kugel fliegen lassen */
+function kugel(wer,fertig){
+  var b=$('#buehne'),img=document.createElement('img');
+  img.src='bilder/wetterfeen/'+(wer==='niko'?'eiskugel':'feuerkugel')+'.webp'; img.className='flug'; img.alt='';
+  var fee=b.querySelector('.fee.'+wer+' img').getBoundingClientRect(),br=b.getBoundingClientRect(),th=$('#thermo').getBoundingClientRect();
+  var x0=(wer==='niko'?fee.right-40:fee.left-16)-br.left, y0=fee.top+fee.height*.28-br.top;
+  var x1=th.left+th.width*0.4-br.left-28, y1=th.top+th.height*0.55-br.top-28;
+  img.style.left=x0+'px'; img.style.top=y0+'px'; if(wer==='mira') img.style.transform='scaleX(-1)';
+  b.appendChild(img);
+  requestAnimationFrame(function(){requestAnimationFrame(function(){
+    img.style.transform='translate('+(x1-x0)+'px,'+(y1-y0)+'px) scale(.45)'+(wer==='mira'?' scaleX(-1)':''); img.style.opacity='.2';
+  });});
+  setTimeout(function(){img.remove(); if(fertig) fertig();},720);
+}
+Array.prototype.forEach.call(document.querySelectorAll('.zauber button'),function(bt){
+  bt.addEventListener('click',function(){
+    var d=parseInt(bt.getAttribute('data-d'),10),neu=Math.max(TMIN,Math.min(TMAX,aktuell+d));
+    if(neu===aktuell) return;
+    kugel(d<0?'niko':'mira'); setTimeout(function(){setzeSaeule(neu,true);},420);
+  });
+});
+function zauberAn(an){Array.prototype.forEach.call(document.querySelectorAll('.zauber button'),function(b){b.disabled=!an;});
+  ziehbar=an; $('#thermo').classList.toggle('ziehbar',an);}
+
+/* ---------- Level ---------- */
+var LEVEL=[
+  {id:'ablesen',name:'Level 1: Ablesen',info:'Lies die Temperatur am Thermometer ab.',n:8},
+  {id:'einstellen',name:'Level 2: Einstellen',info:'Stell die Temperatur mit Niko und Mira ein.',n:8},
+  {id:'zaubern',name:'Level 3: Zaubern',info:'Mira heizt ein, Niko kühlt ab. Wie warm ist es danach?',n:8},
+  {id:'staedte',name:'Level 4: Wo ist es am kältesten?',info:'Vergleiche Temperaturen und ordne sie.',n:6},
+  {id:'labor',name:'Freies Labor',info:'Zaubere selbst: Kugeln werfen, Säule ziehen.',n:0}
+];
+var KEY='m5-thermolabor-v1';
+function sterneLesen(){try{return JSON.parse(lsGet(KEY)||'{}');}catch(e){return {};}}
+function zeigeListe(){
+  var st=sterneLesen(),h='';
+  LEVEL.forEach(function(l,i){
+    var s=st[l.id]||0;
+    h+='<button class="lv'+(s?' fertig':'')+(l.n?'':' frei')+'" data-i="'+i+'" type="button"><b>'+l.name+'</b><small>'+l.info+'</small>'+
+       (l.n?'<span class="st">'+'★★★'.slice(0,s)+'<span style="opacity:.25">'+'★★★'.slice(0,3-s)+'</span></span>':'<span class="st">🧪</span>')+'</button>';
+  });
+  $('#liste').innerHTML=h;
+  Array.prototype.forEach.call(document.querySelectorAll('.lv'),function(b){b.addEventListener('click',function(){starte(+b.getAttribute('data-i'));});});
+}
+var L=null,nr=0,fehler=0,aufg=null,beantwortet=false,tippGezeigt=false;
+function starte(i){
+  L=LEVEL[i]; nr=0; fehler=0;
+  $('#start').hidden=true; $('#spiel').hidden=false; $('#ende').hidden=true; $('#aufgabe').hidden=false;
+  $('#lvName').textContent=L.name; baueThermo();
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(L.id==='labor') return labor();
+  naechste();
+}
+function zuruecksetzen(){
+  beantwortet=false; tippGezeigt=false;
+  $('#tipp').hidden=true; $('#erkl').hidden=true; $('#btnWeiter').hidden=true; $('#btnPruefen').hidden=true; $('#btnTipp').hidden=false;
+  $('#antworten').innerHTML=''; $('#zg').hidden=true; zeigeMarken([]);
+}
+function fortschritt(){$('#lvFort').textContent='Aufgabe '+(nr+1)+' von '+L.n;}
+function sterneJetzt(){return fehler<=1?3:fehler<=3?2:1;}
+function naechste(){
+  if(nr>=L.n) return ende();
+  zuruecksetzen(); fortschritt();
+  $('#lvSterne').textContent='';
+  ({ablesen:aAblesen,einstellen:aEinstellen,zaubern:aZaubern,staedte:aStaedte})[L.id]();
+}
+function antwortKnoepfe(richtig,falsche,format,erklaer){
+  var opts=mischen([richtig].concat(falsche)),h='<div class="antworten">';
+  opts.forEach(function(o){h+='<button type="button" data-v="'+o+'">'+format(o)+'</button>';});
+  $('#antworten').innerHTML=h+'</div>';
+  Array.prototype.forEach.call(document.querySelectorAll('.antworten button'),function(b){
+    b.addEventListener('click',function(){
+      if(beantwortet) return;
+      var v=+b.getAttribute('data-v');
+      if(v===richtig){b.classList.add('ok');fertigAufgabe(true,erklaer(v,true));}
+      else{b.classList.add('falsch');b.disabled=true;fehler++;zeigeErkl(false,erklaer(v,false));}
+    });
+  });
+}
+function zeigeErkl(gut,html){var e=$('#erkl');e.hidden=false;e.className='erkl '+(gut?'gut':'schlecht');e.innerHTML=html;}
+function fertigAufgabe(gut,html){
+  beantwortet=true; zeigeErkl(true,html);
+  Array.prototype.forEach.call(document.querySelectorAll('.antworten button'),function(b){b.disabled=true;});
+  $('#btnWeiter').hidden=false; $('#btnTipp').hidden=true; $('#btnPruefen').hidden=true; nr++;
+}
+function ablenkerTemp(richtig,liste){
+  var s=[];
+  liste.concat([-richtig,richtig+1,richtig-1,richtig+2,richtig-2,richtig+5,richtig-5]).forEach(function(k){
+    if(k!==richtig&&s.indexOf(k)<0&&k>=TMIN-5&&k<=TMAX+5) s.push(k);
+  });
+  return s.slice(0,3);
+}
+function spiegel(v){ /* typischer Fehler: unter 0 vom falschen Fünfer aus gezählt */
+  if(v%5===0) return -v;
+  var lo=Math.floor(v/5)*5,hi=lo+5; return lo+hi-v;
+}
+
+/* Level 1: Ablesen */
+function aAblesen(){
+  zauberAn(false); mitZahl=false;
+  var v; do{v=nr<2?zufall(-9,-1):zufall(-18,15);}while(v===0||(nr>=2&&nr<6&&v>=0&&Math.random()<.6));
+  setzeSaeule(v,true);
+  $('#frage').innerHTML='Lies die Temperatur ab.';
+  aufg={tipp:'Such die nächste beschriftete Zahl. Unter 0 gilt: Je weiter unten, desto kälter – also zählst du nach unten weiter: '+z(-5)+', '+z(-6)+', '+z(-7)+' …'};
+  antwortKnoepfe(v,ablenkerTemp(v,[spiegel(v),-v]),function(o){return z(o)+' °C';},function(o,ok){
+    if(ok){mitZahl=true;zeigeAnzeige();return '<b>Richtig!</b>Das Thermometer zeigt '+grad(v)+'.';}
+    if(o===-v) return '<b>Achte auf das Vorzeichen.</b>Die Säule steht '+(v<0?'unter':'über')+' der 0.';
+    if(o===spiegel(v)&&v<0) return '<b>Fast!</b>Unter 0 zählst du von der 0 aus nach unten: Jeder Strich ist 1 Grad kälter.';
+    return '<b>Noch nicht.</b>Zähl die kleinen Striche ab der nächsten Zahl. Jeder Strich ist 1 Grad.';
+  });
+}
+/* Level 2: Einstellen */
+function aEinstellen(){
+  var ziel; do{ziel=nr<3?zufall(-12,-1):zufall(-19,18);}while(ziel===aktuell||ziel===0);
+  var start=nr===0?0:aktuell;
+  zauberAn(true); mitZahl=false; setzeSaeule(start,false);
+  $('#frage').innerHTML='Stelle '+grad(ziel)+' ein.<br><small style="font-weight:600;color:var(--text2)">Mit Niko und Mira zaubern oder die Säule ziehen. Dann „Prüfen“.</small>';
+  aufg={ziel:ziel,tipp:ziel<0?'Minus heißt: unter der 0. '+grad(ziel)+' liegt '+(-ziel)+' Striche unter der 0.':'Plus heißt: über der 0.'};
+  $('#btnPruefen').hidden=false;
+}
+$('#btnPruefen').addEventListener('click',function(){
+  if(beantwortet||!aufg) return;
+  if(aktuell===aufg.ziel){mitZahl=true;zeigeAnzeige();zauberAn(false);fertigAufgabe(true,'<b>Richtig eingestellt!</b>Das Thermometer zeigt '+grad(aktuell)+'.');}
+  else{fehler++;mitZahl=true;zeigeAnzeige();
+    var d=aufg.ziel-aktuell;
+    zeigeErkl(false,'<b>Noch nicht.</b>Es sind gerade '+grad(aktuell)+'. Es muss noch '+Math.abs(d)+' Grad '+(d>0?'wärmer (Mira)':'kälter (Niko)')+' werden.');
+    setTimeout(function(){if(!beantwortet){mitZahl=false;zeigeAnzeige();}},2200);}
+});
+/* Level 3: Zaubern */
+function aZaubern(){
+  zauberAn(false); mitZahl=true;
+  var start,d,ende_;
+  do{start=zufall(-12,12);d=zufall(2,12)*(Math.random()<.55?-1:1);ende_=start+d;}
+  while(ende_<-19||ende_>18||start===0||(nr<4&&!((start>0&&ende_<0)||(start<0&&ende_>0)))||(start<0&&d<0&&nr<2));
+  setzeSaeule(start,false);
+  var wer=d<0?'niko':'mira';
+  $('#frage').innerHTML='Es sind '+grad(start)+'. '+(wer==='niko'?'<span class="n">Niko</span> kühlt um '+(-d)+' Grad ab.':'<span class="m">Mira</span> heizt um '+d+' Grad ein.')+' Wie '+(d<0?'kalt':'warm')+' ist es danach?';
+  aufg={tipp:'Zähl am Thermometer von '+z(start)+' aus '+Math.abs(d)+' Striche nach '+(d<0?'unten':'oben')+'.'+(Math.abs(start)<Math.abs(d)?' Unterwegs kommst du an der 0 vorbei.':'')};
+  antwortKnoepfe(ende_,ablenkerTemp(ende_,[start-d,-ende_,Math.abs(start)+Math.abs(d)*(d<0?-1:1)]),function(o){return z(o)+' °C';},function(o,ok){
+    if(ok){kugel(wer,function(){setzeSaeule(ende_,true);});return '<b>Richtig!</b>Von '+grad(start)+' aus '+Math.abs(d)+' Grad '+(d<0?'kälter':'wärmer')+': '+grad(ende_)+'.';}
+    if(o===start-d) return '<b>Falsche Richtung.</b>'+(d<0?'Niko kühlt ab, also geht die Säule nach unten.':'Mira heizt ein, also geht die Säule nach oben.');
+    if(o===-ende_) return '<b>Achte auf das Vorzeichen.</b>Landest du über oder unter der 0?';
+    return '<b>Noch nicht.</b>Zähl Strich für Strich – jeder Strich ist 1 Grad.';
+  });
+}
+/* Level 4: Städte */
+var STAEDTE=['Moskau','Oslo','Berlin','Rom','Madrid','Helsinki','Warschau','Wien','Paris','Lissabon','Reykjavík','Stockholm','Prag','Athen','Kiew','London'];
+function aStaedte(){
+  zauberAn(false); mitZahl=false; setzeSaeule(0,false);
+  var n=4,temps=[];
+  while(temps.length<n){var t=zufall(-16,14);if(temps.indexOf(t)<0&&(temps.length<2?t<0:true))temps.push(t);}
+  var namen=mischen(STAEDTE).slice(0,n),daten=namen.map(function(s,i){return {s:s,t:temps[i]};});
+  var typ=nr<2?'kalt':nr<3?'warm':'ordnen';
+  $('#frage').innerHTML=typ==='kalt'?'Wo ist es am <span class="n">kältesten</span>? Tippe die Stadt an.':typ==='warm'?'Wo ist es am <span class="m">wärmsten</span>? Tippe die Stadt an.':'Tippe die Städte <b>von kalt nach warm</b> an.';
+  var sort=daten.slice().sort(function(a,b){return a.t-b.t;});
+  aufg={tipp:'Denk ans Thermometer: Je weiter unten, desto kälter. '+grad(-10)+' ist kälter als '+grad(-3)+'.',daten:sort};
+  var h='<div class="staedte">';
+  daten.forEach(function(d,i){h+='<button type="button" data-i="'+i+'"><b>'+d.s+'</b><span>'+z(d.t)+' °C</span><small class="nr"></small></button>';});
+  $('#antworten').innerHTML=h+'</div>';
+  var fort=0;
+  Array.prototype.forEach.call(document.querySelectorAll('.staedte button'),function(b){
+    b.addEventListener('click',function(){
+      if(beantwortet||b.classList.contains('ok')) return;
+      var d=daten[+b.getAttribute('data-i')],soll=typ==='warm'?sort[n-1]:sort[typ==='kalt'?0:fort];
+      if(d===soll){
+        b.classList.add('ok');
+        if(typ==='ordnen'){fort++;b.querySelector('.nr').textContent=fort+'.';setzeSaeule(d.t,true);if(fort<n){$('#erkl').hidden=true;return;}}
+        else setzeSaeule(d.t,true);
+        zahlengerade(sort);
+        fertigAufgabe(true,typ==='ordnen'?'<b>Super geordnet!</b>'+sort.map(function(x){return grad(x.t);}).join(' &lt; '):'<b>Richtig!</b>In '+d.s+' ist es mit '+grad(d.t)+' am '+(typ==='kalt'?'kältesten':'wärmsten')+'.');
+      }else{
+        fehler++; b.classList.add('falsch'); setTimeout(function(){b.classList.remove('falsch');},900);
+        zeigeErkl(false,'<b>Noch nicht.</b>'+(d.t<0&&soll.t<0?'Bei negativen Zahlen ist die Zahl mit dem <b>größeren Abstand zur 0</b> die kältere: '+grad(soll.t)+' ist kälter als '+grad(d.t)+'.':'Schau, welche Temperatur am weitesten unten am Thermometer liegt.'));
+      }
+    });
+  });
+}
+function zahlengerade(sort){
+  var w=600,x=function(v){return 30+(v+20)*(w-60)/40;},h='<svg viewBox="0 0 '+w+' 92">';
+  h+='<line x1="20" x2="'+(w-14)+'" y1="50" y2="50" stroke="var(--text)" stroke-width="2"/><polygon points="'+(w-6)+',50 '+(w-16)+',45 '+(w-16)+',55" fill="var(--text)"/>';
+  for(var v=-20;v<=20;v+=5){h+='<line x1="'+x(v)+'" x2="'+x(v)+'" y1="44" y2="56" stroke="var(--text)" stroke-width="1.6"/><text x="'+x(v)+'" y="74" text-anchor="middle">'+z(v)+'</text>';}
+  sort.forEach(function(d,i){h+='<circle cx="'+x(d.t)+'" cy="50" r="6" fill="'+(d.t<0?'var(--eis)':'var(--rot)')+'"/><text x="'+x(d.t)+'" y="'+(i%2?92:30)+'" text-anchor="middle" style="font-weight:800">'+d.s+'</text>';});
+  h+='<text x="22" y="14" style="fill:var(--eis);font-weight:800">← kälter</text><text x="'+(w-20)+'" y="14" text-anchor="end" style="fill:var(--rot);font-weight:800">wärmer →</text></svg>';
+  $('#zg').innerHTML=h; $('#zg').hidden=false;
+}
+/* Freies Labor */
+function labor(){
+  zuruecksetzen(); zauberAn(true); mitZahl=true; setzeSaeule(aktuell,false);
+  $('#lvFort').textContent='';
+  $('#frage').innerHTML='Zaubere selbst! Niko kühlt ab, Mira heizt ein. Du kannst die Säule auch ziehen.';
+  $('#btnTipp').hidden=true;
+}
+function ende(){
+  var s=sterneJetzt(),st=sterneLesen(); if(!st[L.id]||st[L.id]<s){st[L.id]=s;lsSet(KEY,JSON.stringify(st));}
+  $('#aufgabe').hidden=true; zauberAn(false);
+  var e=$('#ende'); e.hidden=false;
+  e.innerHTML='<div class="gross">'+'★★★'.slice(0,s)+'<span style="opacity:.25">'+'★★★'.slice(0,3-s)+'</span></div><p style="font-size:18px;font-weight:700">'+
+    (s===3?'Stark! Du bist ein Thermometer-Profi.':s===2?'Gut gemacht!':'Geschafft! Probier es gleich noch einmal.')+'</p><p>'+L.n+' Aufgaben, '+fehler+' Fehlversuch'+(fehler===1?'':'e')+'.</p>'+
+    '<div class="knoepfe" style="justify-content:center"><button class="knopf" type="button" id="btnNochmal">Nochmal</button>'+
+    (LEVEL.indexOf(L)<3?'<button class="knopf leise" type="button" id="btnNaechstes">Nächstes Level</button>':'')+'</div>';
+  $('#btnNochmal').addEventListener('click',function(){starte(LEVEL.indexOf(L));});
+  var nb=$('#btnNaechstes'); if(nb) nb.addEventListener('click',function(){starte(LEVEL.indexOf(L)+1);});
+}
+$('#btnTipp').addEventListener('click',function(){
+  if(!aufg) return; var t=$('#tipp'); t.hidden=false; t.innerHTML='💡 '+aufg.tipp;
+  if(L.id==='einstellen') zeigeMarken([aufg.ziel]);
+});
+$('#btnWeiter').addEventListener('click',function(){naechste(); window.scrollTo({top:0,behavior:'smooth'});});
+$('#btnUebersicht').addEventListener('click',function(){$('#spiel').hidden=true;$('#start').hidden=false;zeigeListe();});
+zeigeListe();
+var q=new URLSearchParams(location.search).get('level'); if(q&&+q>=1&&+q<=5) starte(+q-1);
+</script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>
