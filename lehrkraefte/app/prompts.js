@@ -512,6 +512,56 @@ Regeln:
 
 Prüfe die Antwort danach aus Sicht der Eltern: Welcher Satz könnte den Streit verlängern? Verbessere ihn. Weise mich darauf hin, wenn ein Telefonat besser wäre als eine schriftliche Antwort oder wenn ich zuerst die Schulleitung einbeziehen sollte.`,
   },
+  sitzplan: {
+    titel: 'Sitzplan erstellen', fragt: ['Raum', 'Klassengröße', 'feste Plätze', 'Regeln für Nachbarn'],
+    text: `Hilf mir, einen Sitzplan für eine Klasse an einer bayerischen Realschule zu erstellen. Wir arbeiten nur mit Nummern: Jede Schülerin und jeder Schüler hat bei mir auf Papier eine Nummer. Frag mich nie nach Namen oder nach Gründen für eine Regel. Schreibe ich doch einen Namen, wiederhole ihn nicht und rate mir, diesem Kind eine andere Nummer zu geben und den Chat am Ende zu löschen.
+
+${ZUERST}
+1. Wie viele Schülerinnen und Schüler sind es, und wie sieht der Raum aus: Reihen, Zweiertische oder Gruppentische, Plätze je Reihe, Lage von Tafel, Tür, Fenster und Pult (links und rechts von der Klasse aus gesehen)? Eine Skizze oder ein Foto vom leeren Raum reicht.
+2. Wofür ist der Plan gedacht: ruhiges Arbeiten, Partnerarbeit, Gruppenarbeit oder ein Test mit Abstand?
+3. Welche Nummern brauchen einen bestimmten Platz, zum Beispiel vorne, am Rand oder nah an der Tür?
+4. Welche Nummern sollen nicht nebeneinander sitzen, und welche arbeiten gut zusammen?
+5. Welche dieser Regeln müssen auf jeden Fall gelten, und welche sind nur ein Wunsch?
+6. Soll ich den Plan als Word-Datei, als PowerPoint-Folie oder als HTML-Datei zum Ausfüllen bekommen?
+${WARTE}
+
+Fass danach die Regeln in einer kurzen Liste zusammen. Widersprechen sich zwei Regeln oder reichen die Plätze nicht, frag mich und warte auf meine Antwort, bevor du planst.
+
+Erstelle dann zwei verschiedene Sitzpläne als Tabelle hier im Chat, aus Sicht der Lehrkraft am Pult, mit Tafel und Tür eingezeichnet. „Nebeneinander“ heißt: am selben Tisch oder direkt daneben in derselben Reihe, auch über den Gang hinweg. Wer getrennt sitzen soll, sitzt möglichst auch nicht direkt hintereinander.
+
+Prüfe jeden Plan, bevor du ihn zeigst:
+- Jede Nummer kommt genau einmal vor, kein Platz ist doppelt belegt.
+- Geh jede Regel einzeln durch und schreib dahinter, ob sie erfüllt ist. Nur Wünsche dürfen offenbleiben, dann sag mir, welche und warum.
+
+Ich wähle einen Plan aus und sage dir, wen du tauschen sollst. Prüfe dann alle Regeln noch einmal und zeig mir den neuen Plan. Verletzt ein Tausch eine feste Regel, frag mich vorher und schlag einen anderen Tausch vor.
+
+Baue zum Schluss die Datei, eine Seite A4 quer zum Ausdrucken, ebenfalls aus Sicht vom Pult. Unter jeder Nummer ist Platz für den Namen, den ich selbst eintrage. Bei einer HTML-Datei kann ich die Namen direkt hineinschreiben und ausdrucken. Sie kommt ohne Internet aus, schickt nichts weiter und speichert die Namen nicht: Nach dem Schließen sind sie weg, darum erinnert mich ein Hinweis ans Ausdrucken. Biete mir danach an, den Plan für einen Wechsel nach einigen Wochen so zu drehen, dass möglichst alle neue Nachbarn bekommen und die festen Regeln weiter gelten.`,
+  },
+  projekt: {
+    titel: 'Anweisungen für dein Projekt', fragt: ['wofür das Projekt ist', 'wie du arbeitest', 'welche Dateien du hast'],
+    text: `Ich möchte ein Projekt anlegen, also einen festen Arbeitsbereich mit eigenen Anweisungen und Dateien. Hilf mir, die Anweisungen dafür zu schreiben. Ich bin Lehrkraft an einer bayerischen Realschule.
+
+${ZUERST}
+1. Wofür ist das Projekt: eine Klasse, ein Fach, eine Fahrt oder etwas anderes?
+2. Was soll dort am Ende entstehen, zum Beispiel Arbeitsblätter, Tests, Elternbriefe oder Ideen?
+3. Was soll immer gelten: Fach, Jahrgangsstufe, Zweig, Schulbuch, gewohnte Aufgabentypen, Dateiformat, Ton?
+4. Was hat mich an bisherigen Antworten gestört?
+5. Welche Dateien habe ich schon, zum Beispiel Stoffverteilung, Vorlagen oder gute Arbeitsblätter?
+${WARTE}
+
+Gib mir dann:
+1. einen kurzen Namen für das Projekt
+2. den fertigen Anweisungstext zum Einfügen, höchstens 1500 Zeichen, in klaren Sätzen. Er sagt, worum es geht, was immer gilt, wie die Ergebnisse aussehen sollen und wann du nachfragst, statt zu raten.
+3. eine Liste der Dateien, die ich hochladen sollte, die wichtigste zuerst, und was davon besser draußen bleibt
+4. drei Aufgaben, mit denen ich das Projekt gleich ausprobieren kann
+
+Regeln:
+- In die Anweisungen und Dateien gehören keine Schülernamen, keine Noten und keine Schulbuchseiten. Nimm das als festen Satz in den Anweisungstext auf.
+- Geht es um Unterricht oder Leistungsnachweise, nimm auch auf: zuerst im LehrplanPLUS Realschule (lehrplanplus.bayern.de) und beim ISB (isb.bayern.de) nachsehen, Fundstellen verlinken und nichts erfinden.
+- Merkst du, dass ich eine einzelne Aufgabe beschreibe, die immer gleich abläuft, sag mir, dass dafür ein Skill besser passt.
+
+Frag mich zum Schluss, was am Anweisungstext noch nicht nach mir klingt, und verbessere ihn.`,
+  },
   skill: {
     titel: 'Eigenen Skill bauen', fragt: ['welche Aufgabe', 'wie du sie bisher löst', 'ein gutes Beispiel'],
     text: `Ich möchte einen eigenen Skill für Claude erstellen und hier im Chat als Plugin speichern: eine feste Anleitung, mit der du eine wiederkehrende Aufgabe immer nach meinen Regeln erledigst. Ich bin Lehrkraft an einer bayerischen Realschule.

@@ -9,6 +9,7 @@ export const GRUPPEN = {
   pruefen: { name: 'Prüfen', farbe: '#E6407F', grund: '#F799BD', tief: '#A81652' },
   interaktiv: { name: 'Interaktives', farbe: '#3C78F5', grund: '#92B8FF', tief: '#1C47B4' },
   organisieren: { name: 'Organisieren', farbe: '#12A067', grund: '#76D5A5', tief: '#0B6641' },
+  effektiv: { name: 'KI effektiv nutzen', farbe: '#FFAE1A', grund: '#FFD05A', tief: '#8A4700' },
 };
 
 /* Vorschläge unter „Erste Schritte“, in dieser Reihenfolge */
@@ -142,6 +143,14 @@ export const THEMEN = [
     prompts: [P.eltern, P.verweis, P.antwort], weiter: ['schulfahrt', 'gutachten'],
   },
   {
+    id: 'sitzplan', gruppe: 'organisieren', motiv: 'sitzplan',
+    name: 'Sitzpläne', satz: 'Du nennst Raum und Regeln, die KI verteilt die Plätze und prüft jede Regel nach.',
+    kurz: 'Plätze verteilen nach deinen Regeln',
+    prompts: [P.sitzplan], weiter: ['nachrichten', 'stundenbuch'],
+    hinweisTitel: 'Nummern statt Namen',
+    hinweis: 'Gib jedem Kind auf Papier eine Nummer und nenn der KI nur diese Nummern. Auch Gründe wie Streit oder eine Sehschwäche bleiben bei dir. Die Namen trägst du erst in den fertigen Plan ein.',
+  },
+  {
     id: 'stundenbuch', gruppe: 'organisieren', motiv: 'kalender', wer: ['Thomas'],
     name: 'Unterrichtsorganizer', satz: 'Dein Planer mit Stundenplan, Lehrplanstand und Checklisten.',
     kurz: 'Mit Lehrplan, Fortschritt und Checklisten',
@@ -154,7 +163,7 @@ export const THEMEN = [
     weiter: ['unterricht', 'skills'],
   },
   {
-    id: 'skills', gruppe: 'organisieren', motiv: 'baustein', wer: ['Thomas'],
+    id: 'skills', gruppe: 'effektiv', motiv: 'baustein', wer: ['Thomas'],
     name: 'Eigene Skills', satz: 'Erklär der KI eine Aufgabe einmal, danach arbeitet sie immer nach deinen Regeln. Claude nennt Skills inzwischen auch Plugins.',
     kurz: 'Einmal erklären, immer wieder nutzen',
     text: 'Ein Skill ist eine feste Anleitung für die KI. Sie arbeitet dann jedes Mal nach deinen Regeln und in deinem Layout, ohne dass du alles neu erklärst. Das lohnt sich für jede Aufgabe, die immer wiederkommt. In Claude findest du deine Skills links unter „Plugins“: Ein Plugin ist die Verpackung, in der ein Skill steckt.',
@@ -163,6 +172,25 @@ export const THEMEN = [
       schritte: ['Nur beim ersten Mal: Schalte in Claude unter <b>Einstellungen, Funktionen</b> den Punkt „Dateien erstellen und bearbeiten“ ein.', 'Kopier den Prompt und schick ihn in einem neuen Chat in Claude ab.', 'Beantworte die Rückfragen und teste den Skill gleich mit einer echten Aufgabe.', 'Klick am Ende auf <b>Plugin speichern</b>. Danach steht dein Skill links unter <b>Plugins</b>.'],
     },
     fertige: ['leistungsnachweise', 'unterricht', 'stundenbuch', 'simulationen'],
-    hochladen: true, weiter: ['stundenbuch', 'lernspiele'],
+    hochladen: true, weiter: ['projekte', 'stundenbuch'],
+  },
+  {
+    id: 'projekte', gruppe: 'effektiv', motiv: 'mappe', wer: ['Thomas'],
+    name: 'Projekte', satz: 'Ein fester Ort für eine Klasse oder ein Vorhaben. Die KI kennt dort deine Vorgaben und Dateien.',
+    kurz: 'Ein fester Ort für jede Klasse',
+    text: 'Ohne Projekt beginnt jeder Chat bei null. In einem Projekt gelten deine Anweisungen und Dateien für jeden neuen Chat. Der Unterschied zum Skill: Ein Skill weiß, wie eine Aufgabe geht. Ein Projekt weiß, worum es geht.',
+    punkte: ['Für eine Klasse: Stoffverteilung, gewohnte Aufgabentypen und gute Arbeitsblätter', 'Für eine Fahrt: Programm, Angebote und Fristen', 'Für ein Fach: deine Vorlagen und dein Stil'],
+    links: [['Projekte in Claude öffnen', 'https://claude.ai/projects', 'haupt']],
+    werkzeug: {
+      name: 'Projekt anlegen', sub: 'In wenigen Minuten, auch kostenlos',
+      schritte: ['Öffne in Claude links <b>Projekte</b> und klick oben rechts auf <b>Neues Projekt</b>.', 'Gib ihm einen klaren Namen, zum Beispiel „Mathe 8. Klasse“.', 'Füg bei <b>Projektanweisungen festlegen</b> deine Anweisungen ein. Den Text dafür schreibt dir die KI, wenn du den anderen Weg auf dieser Seite nimmst.', 'Lade rechts über das Plus passende Dateien hoch, ohne Schülernamen und Noten.', 'Starte neue Chats zu diesem Thema immer im Projekt.'],
+      hinweisTitel: 'Gut zu wissen',
+      hinweis: 'Im kostenlosen Claude sind bis zu fünf Projekte möglich. Was in einem Chat entsteht und wichtig bleibt, lädst du am besten als Datei ins Projekt. ChatGPT hat ebenfalls Projekte, in Gemini heißt etwas Ähnliches „Gems“.',
+    },
+    promptWeg: {
+      name: 'Anweisungen schreiben lassen', sub: 'Die KI fragt dich aus und formuliert sie',
+      schritte: ['Kopier den Prompt und schick ihn in einem neuen Chat ab.', 'Beantworte die Rückfragen in Stichpunkten.', 'Kopier den fertigen Text in die Projektanweisungen.'],
+    },
+    prompts: [P.projekt], weiter: ['skills', 'unterricht'],
   },
 ];

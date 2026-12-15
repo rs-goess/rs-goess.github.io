@@ -52,8 +52,8 @@ const saetze = () => NACHHAKEN.map((s) => `<li><button type="button" data-satz="
 
 /* ---------- Pinnwand ---------- */
 /* Papierkanten, je Gruppe eine andere ruhige Welle */
-const KANTEN = ['M0 70V34C240 2 470 2 760 26s470 34 680 6V70Z', 'M0 70V18c210 34 430 42 700 22S1190 0 1440 30V70Z', 'M0 70V40C260 60 450 26 720 14s520 6 720 34V70Z', 'M0 70V22C200 2 480 14 740 36s480 22 700-12V70Z'];
-const KOPF = { unterricht: 'uhr', pruefen: 'test', interaktiv: 'pad', organisieren: 'kalender' };
+const KANTEN = ['M0 70V34C240 2 470 2 760 26s470 34 680 6V70Z', 'M0 70V18c210 34 430 42 700 22S1190 0 1440 30V70Z', 'M0 70V40C260 60 450 26 720 14s520 6 720 34V70Z', 'M0 70V22C200 2 480 14 740 36s480 22 700-12V70Z', 'M0 70V30C180 54 420 46 690 24S1230 6 1440 38V70Z'];
+const KOPF = { unterricht: 'uhr', pruefen: 'test', interaktiv: 'pad', organisieren: 'kalender', effektiv: 'blitz' };
 const trenne = (s) => s.replace(/(Unterrichts|Leistungs)(?=[a-z])/, '$1­'); /* Trennstelle für schmale Spalten */
 const zeile = (t) => `<li><a class="zeile" data-weg="${t.id}" href="#${t.id}"><strong>${esc(trenne(t.name))}</strong><span class="zeile-mehr"><span><small>${esc(t.kurz)}</small>${t.wer ? `<em>Fragen an ${reihe(t.wer, 'und')}</em>` : ''}</span></span></a></li>`;
 const schichten = () => Object.entries(GRUPPEN).map(([g, x], i) => `<section class="schicht" data-gruppe="${g}" style="--hell:${x.grund};--tief:${x.tief}">
@@ -240,7 +240,7 @@ const figurenVon = (weg, t, ziel) => (t ? [figur($('.platz-motiv', ziel), t.moti
 function auftritt(weg, ziel, erster) {
   const t = $('h1', ziel), d = erster ? .1 : 0, film = gsap.timeline({ defaults: { ease: 'power4.out', clearProps: 'transform,opacity' }, onUpdate: wecke });
   if (weg !== 'kollegium' || !schrift) film.from(t, { y: 26, opacity: 0, duration: erster ? .8 : .5 }, d);
-  /* Die vier Bögen schieben sich übereinander, der unterste hat den weitesten Weg */
+  /* Die Bögen schieben sich übereinander, der unterste hat den weitesten Weg */
   if (weg === 'kollegium') { film.from($$('.schicht', ziel), { y: (i) => 50 + i * 34, duration: .75, stagger: .045 }, d); return; }
   const rest = $$(weg === 'start' ? '.buehne .vor, .tueren' : '.vor, .schritt, .fragen, .wer, .wege, .direkt', ziel).filter((x) => x.getBoundingClientRect().top < innerHeight);
   if (rest.length) film.from(rest, { y: 14, opacity: 0, duration: .45, stagger: { amount: .22, ease: 'power1.in' } }, d + .08);
