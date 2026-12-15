@@ -3,6 +3,7 @@
 import { GRUPPEN, THEMEN, ERSTE_PROMPTS, NACHHAKEN, BEISPIELE } from './daten.js';
 import { Papier, rgb } from './papier.js';
 import { Objekte, icon } from './figuren.js';
+import { Schrift } from './schrift.js';
 
 const { gsap } = window; gsap.ticker.lagSmoothing(0);
 const $ = (s, w = document) => w.querySelector(s), $$ = (s, w = document) => [...w.querySelectorAll(s)];
@@ -62,6 +63,7 @@ const schichten = () => Object.entries(GRUPPEN).map(([g, x], i) => `<section cla
 /* ---------- Themenseite ---------- */
 const EIN = 'Nur beim ersten Mal: Schalte in Claude unter <b>Einstellungen, Funktionen</b> den Punkt „Dateien erstellen und bearbeiten“ ein.';
 const HOCH = 'Öffne in Claude links <b>Plugins</b>, wähle <b>Hinzufügen</b> und <b>Plugin hochladen</b> und zieh die ZIP-Datei ins Feld.';
+const AUCH_PLUGIN = '<p class="begriff">Gut zu wissen: Claude nennt Skills inzwischen auch <b>Plugins</b>.</p>';
 const liste = (l) => `<ol class="liste-nr">${l.map((x) => `<li>${x}</li>`).join('')}</ol>`;
 const PROMPT_WEG = liste(['Kopier den Prompt.', 'Füg ihn in Claude, ChatGPT oder Gemini ein und schick ihn ab.', 'Beantworte die Rückfragen in Stichpunkten.']);
 const notiz = (o) => (o.hinweis ? `<div class="notiz"><h3>${esc(o.hinweisTitel)}</h3><p>${esc(o.hinweis)}</p></div>` : '');
@@ -88,9 +90,9 @@ function themenseite(t) {
   const tasten = prompts.length ? `<div class="tasten">${prompts.map((p, i) => taste(p, i, t.id)).join('')}</div>` : '';
   const haupt = (t.links || []).filter((l) => l[2] === 'haupt'), neben = (t.links || []).filter((l) => l[2] !== 'haupt');
   const link = ([n, u, art]) => `<a class="knopf${art === 'haupt' ? ' voll' : ''}" href="${u}" ${art === 'datei' ? 'download' : 'target="_blank" rel="noopener"'}>${esc(n)}${bild(art === 'datei' ? 'laden' : 'extern')}</a>`;
-  if (prompts.length && (t.skill || t.hochladen)) wege.push(['prompt', 'Mit Prompt', 'Sofort ausprobieren, ohne etwas einzurichten', PROMPT_WEG + tasten]);
-  if (t.skill) wege.push(['skill', 'Mit Skill', 'Einmal einrichten, danach reicht ein Satz', skillSchritte(t.skill)]);
-  if (t.hochladen) wege.push(['skill', 'Fertigen Skill hochladen', 'Wenn du die ZIP-Datei schon hast', liste([EIN, 'Speichere die ZIP-Datei und entpacke sie nicht.', HOCH, 'Öffne einen neuen Chat und nenne die Aufgabe. Claude nutzt den Skill von selbst.']) + bildanleitung(false)]);
+  if (prompts.length && (t.skill || t.hochladen)) { const w = t.promptWahl; wege.push(['prompt', w ? w.name : 'Mit Prompt', w ? w.sub : 'Sofort ausprobieren, ohne etwas einzurichten', (w ? liste(w.schritte) : PROMPT_WEG) + tasten]); }
+  if (t.skill) wege.push(['skill', 'Mit Skill', 'Einmal einrichten, danach reicht ein Satz', AUCH_PLUGIN + skillSchritte(t.skill)]);
+  if (t.hochladen) wege.push(['skill', 'Fertigen Skill hochladen', 'Wenn du die ZIP-Datei schon hast', AUCH_PLUGIN + liste([EIN, 'Speichere die ZIP-Datei und entpacke sie nicht.', HOCH, 'Öffne einen neuen Chat und nenne die Aufgabe. Claude nutzt den Skill von selbst.']) + bildanleitung(false)]);
   if (t.werkzeug) {
     const w = t.werkzeug, k = t.promptWeg;
     wege.push(['prompt', w.name, w.sub, `${liste(w.schritte)}<div class="links haupt-links">${haupt.map(link).join('')}</div>${notiz(w)}`], ['skill', k.name, k.sub, liste(k.schritte) + tasten + notiz(k)]);
@@ -121,6 +123,14 @@ $('#nachhaken').innerHTML = saetze(); $('.schichten', brett).innerHTML = schicht
 let papier = null, objekte = null;
 try { papier = new Papier($('#wand'), { ruhig }); } catch (e) { document.documentElement.classList.add('ohne-3d'); }
 try { objekte = new Objekte({ ruhig }); } catch (e) { /* ohne WebGL zeichnet figur() flache Bilder */ }
+/* 3D-Überschrift der Pinnwand, entsteht erst beim ersten Öffnen */
+let schrift = null, schriftVersucht = false;
+function ueberschrift() {
+  if (schriftVersucht || matchMedia('(forced-colors: active)').matches) return schrift; schriftVersucht = true;
+  const h = $('h1', brett), text = h.textContent;
+  try { schrift = new Schrift(h, { farben: Object.values(GRUPPEN).map((g) => g.grund), ruhig }); } catch (e) { h.textContent = text; }
+  return schrift;
+}
 const wecke = () => { papier?.wecke(); objekte?.wecke(); };
 const bewege = (ziel, werte) => gsap.to(ziel, { duration: ruhig ? 0 : .3, ease: 'power2.out', overwrite: 'auto', onUpdate: wecke, ...werte });
 
@@ -229,7 +239,7 @@ const figurenVon = (weg, t, ziel) => (t ? [figur($('.platz-motiv', ziel), t.moti
 
 function auftritt(weg, ziel, erster) {
   const t = $('h1', ziel), d = erster ? .1 : 0, film = gsap.timeline({ defaults: { ease: 'power4.out', clearProps: 'transform,opacity' }, onUpdate: wecke });
-  film.from(t, { y: 26, opacity: 0, duration: erster ? .8 : .5 }, d);
+  if (weg !== 'kollegium' || !schrift) film.from(t, { y: 26, opacity: 0, duration: erster ? .8 : .5 }, d);
   /* Die vier Bögen schieben sich übereinander, der unterste hat den weitesten Weg */
   if (weg === 'kollegium') { film.from($$('.schicht', ziel), { y: (i) => 50 + i * 34, duration: .75, stagger: .045 }, d); return; }
   const rest = $$(weg === 'start' ? '.buehne .vor, .tueren' : '.vor, .schritt, .fragen, .wer, .wege, .direkt', ziel).filter((x) => x.getBoundingClientRect().top < innerHeight);
@@ -246,6 +256,7 @@ function geheZu(weg, { von = [innerWidth / 2, innerHeight / 2], scroll = 0, erst
     if (n !== lauf) return; $$('.ansicht').forEach((s) => { s.hidden = true; gsap.set(s, { clearProps: 'opacity' }); }); $$('.zeile.offen').forEach((x) => x.classList.remove('offen')); wurzel.classList.remove('direktlink');
     if (t) detail.innerHTML = themenseite(t);
     ziel.hidden = false; scrollTo({ top: scroll, behavior: 'instant' });
+    if (weg === 'kollegium' && ueberschrift()) { schrift.messe(); if (scroll) schrift.wecke(); else schrift.auftritt(); }
     if (weg === 'start') { nr = 0; $('span', satz).textContent = BEISPIELE[0][2]; reigen(); }
     zeigeFiguren(ziel, figurenVon(weg, t, ziel)); rolle();
     if (papier) { papier.farben(rgb(ton.tief), rgb(ton.papier)); bewege(papier.lage, { ...(LAGE[weg] || LAGE.sonst), duration: ruhig || erster ? 0 : 1.1, ease: 'power3.inOut' }); }

@@ -72,7 +72,7 @@ export const THEMEN = [
     kurz: 'Beobachtungen diktieren statt notieren',
     text: 'Du diktierst nach der Stunde kurz deine Beobachtungen. Der Skill sammelt sie pseudonymisiert und fragt gezielt nach. Daraus entstehen Notenvorschläge, Feedbackbögen und Formulierungen für Zeugnisbemerkungen.',
     hinweisTitel: 'Diesen Skill gibt es auf Nachfrage',
-    hinweis: 'Weil es um Noten geht, steht er hier nicht zum Herunterladen. Sprich Thomas an, dann richtet ihr ihn gemeinsam ein.',
+    hinweis: 'Weil es um Noten geht, steht der Skill (in Claude auch Plugin genannt) hier nicht zum Herunterladen. Sprich Thomas an, dann richtet ihr ihn gemeinsam ein.',
     weiter: ['leistungsnachweise', 'gutachten'],
   },
   {
@@ -155,10 +155,14 @@ export const THEMEN = [
   },
   {
     id: 'skills', gruppe: 'organisieren', motiv: 'baustein', wer: ['Thomas'],
-    name: 'Eigene Skills', satz: 'Erklär der KI eine Aufgabe einmal. Danach arbeitet sie immer nach deinen Regeln.',
+    name: 'Eigene Skills', satz: 'Erklär der KI eine Aufgabe einmal, danach arbeitet sie immer nach deinen Regeln. Claude nennt Skills inzwischen auch Plugins.',
     kurz: 'Einmal erklären, immer wieder nutzen',
-    text: 'Ein Skill ist eine feste Anleitung für die KI. Sie arbeitet dann jedes Mal nach deinen Regeln und in deinem Layout, ohne dass du alles neu erklärst. Das lohnt sich für jede Aufgabe, die immer wiederkommt.',
-    prompts: [P.skill], fertige: ['leistungsnachweise', 'unterricht', 'stundenbuch', 'simulationen'],
+    text: 'Ein Skill ist eine feste Anleitung für die KI. Sie arbeitet dann jedes Mal nach deinen Regeln und in deinem Layout, ohne dass du alles neu erklärst. Das lohnt sich für jede Aufgabe, die immer wiederkommt. In Claude findest du deine Skills links unter „Plugins“: Ein Plugin ist die Verpackung, in der ein Skill steckt.',
+    prompts: [P.skill], promptWahl: {
+      name: 'Eigenen Skill bauen', sub: 'Claude fragt dich aus und baut ihn für dich',
+      schritte: ['Nur beim ersten Mal: Schalte in Claude unter <b>Einstellungen, Funktionen</b> den Punkt „Dateien erstellen und bearbeiten“ ein.', 'Kopier den Prompt und schick ihn in einem neuen Chat in Claude ab.', 'Beantworte die Rückfragen und teste den Skill gleich mit einer echten Aufgabe.', 'Klick am Ende auf <b>Plugin speichern</b>. Danach steht dein Skill links unter <b>Plugins</b>.'],
+    },
+    fertige: ['leistungsnachweise', 'unterricht', 'stundenbuch', 'simulationen'],
     hochladen: true, weiter: ['stundenbuch', 'lernspiele'],
   },
 ];

@@ -514,7 +514,7 @@ Prüfe die Antwort danach aus Sicht der Eltern: Welcher Satz könnte den Streit 
   },
   skill: {
     titel: 'Eigenen Skill bauen', fragt: ['welche Aufgabe', 'wie du sie bisher löst', 'ein gutes Beispiel'],
-    text: `Ich möchte einen eigenen Claude-Skill erstellen: eine feste Anleitung, mit der du eine wiederkehrende Aufgabe immer nach meinen Regeln erledigst. Ich bin Lehrkraft an einer bayerischen Realschule.
+    text: `Ich möchte einen eigenen Skill für Claude erstellen und hier im Chat als Plugin speichern: eine feste Anleitung, mit der du eine wiederkehrende Aufgabe immer nach meinen Regeln erledigst. Ich bin Lehrkraft an einer bayerischen Realschule.
 
 Führ zuerst ein Interview mit mir, höchstens drei Fragen pro Runde. Fass nach jeder Runde kurz zusammen, was du verstanden hast:
 - Welche Aufgabe soll der Skill übernehmen, wann nutze ich ihn und mit welchem Satz rufe ich ihn auf?
@@ -532,6 +532,12 @@ Fass danach die Regeln zusammen und lass sie mich bestätigen. Baue dann den Ski
 
 Teste ihn mit einer echten Aufgabe von mir und vergleiche das Ergebnis mit meinem Beispiel. Wir ändern, bis es passt.
 
-Gib mir den fertigen Skill als ZIP-Datei: ein Ordner mit SKILL.md und allen Dateien, die er braucht, Beschreibung höchstens 200 Zeichen. Erklär mir zum Schluss Schritt für Schritt, wie ich ihn in Claude hochlade.`,
+Wenn alles passt, gib mir den Skill als Plugin, das ich direkt in Claude speichern kann:
+- Erstelle genau eine Datei mit der Endung .plugin und zeig sie mir als Datei hier im Chat, damit ich daran die Schaltfläche „Plugin speichern“ bekomme.
+- Darin liegen .claude-plugin/plugin.json und skills/<name>/SKILL.md, dazu alle Dateien, die der Skill braucht. Der Name besteht nur aus Kleinbuchstaben, Ziffern und Bindestrichen, die Beschreibung hat höchstens 200 Zeichen.
+- Prüf vorher selbst, ob die Datei vollständig ist und sich öffnen lässt.
+- Gib mir keine einzelne SKILL.md, keine ZIP-Datei und keinen Quelltext im Chat.
+
+Sag mir danach nur noch zwei Dinge: dass ich auf „Plugin speichern“ klicken soll und mit welchem Satz ich den Skill in einem neuen Chat aufrufe. Nur wenn ich dir schreibe, dass die Schaltfläche fehlt, erklär mir, wie ich die Datei über Plugins, Hinzufügen und Plugin hochladen selbst einfüge.`,
   },
 };

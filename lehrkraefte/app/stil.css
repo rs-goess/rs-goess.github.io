@@ -276,6 +276,7 @@ h3{font-size:1.12rem;line-height:1.3;font-weight:600;letter-spacing:-.012em}
 @media (max-width:620px){.weg-in .klappe-in{padding:2px 12px 18px}}
 .weg-in .haupt-links{margin-top:20px}
 .weg-in>.notiz{margin-top:22px}
+.begriff{margin:0 0 18px;padding:11px 16px;border-radius:14px;background:rgb(255 255 255/.14);font-size:.98rem}
 
 /* ---------- Erste Schritte: drei Bögen, nur einer ist offen ---------- */
 .neuling{max-width:1180px;padding-top:128px;padding-bottom:110px}
@@ -323,9 +324,13 @@ h3{font-size:1.12rem;line-height:1.3;font-weight:600;letter-spacing:-.012em}
 
 /* ---------- Pinnwand: vier Papierbögen, jeder liegt auf dem vorigen ---------- */
 .kollegium{--seite:max(var(--rand),calc((100% - 1480px)/2 + var(--rand)));max-width:none;padding:96px 0 0}
-.kollegium h1{font-size:clamp(2.1rem,1.4rem + 2.2vw,3.3rem);padding:0 var(--seite)}
+.kollegium h1{font-size:clamp(2.3rem,1.45rem + 2.75vw,4.15rem);padding:0 var(--seite)}
+/* 3D-Überschrift (schrift.js): Der Text bleibt für Vorlesen und Markieren da, sichtbar sind die Buchstaben auf der Zeichenfläche */
+.kollegium h1{position:relative}.schrift{position:absolute;pointer-events:none}
+.plastisch .wortlaut{color:transparent}.plastisch .wortlaut::selection{color:transparent}
+.kollegium h1.plastisch{cursor:default;-webkit-tap-highlight-color:transparent}
 /* --reihe: Höhe eines Bogens, so bemessen, dass alle vier auf einen Blick zu sehen sind */
-.schichten{--reihe:clamp(92px,calc((100svh - 216px)/4 - 34px),156px);isolation:isolate;margin-top:64px}
+.schichten{--reihe:clamp(92px,calc((100svh - 228px)/4 - 34px),156px);isolation:isolate;margin-top:64px}
 .schicht{position:relative;padding-bottom:34px;background:var(--hell);box-shadow:0 120px 0 var(--hell)}
 .kante{position:absolute;left:0;bottom:calc(100% - 1px);width:100%;height:46px;overflow:visible;fill:var(--hell);stroke:none;filter:drop-shadow(0 -7px 9px rgb(23 33 30/.2));clip-path:inset(-40px 0 0)}
 .schicht-in{position:relative;display:grid;grid-template-columns:160px 200px minmax(0,1fr);align-items:center;padding:0 var(--seite)}

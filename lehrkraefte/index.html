@@ -12,6 +12,8 @@
 <link rel="modulepreload" href="app/daten.js">
 <link rel="modulepreload" href="app/prompts.js">
 <link rel="modulepreload" href="app/papier.js">
+<link rel="modulepreload" href="app/schrift.js">
+<link rel="modulepreload" href="app/buchstaben.js">
 <link rel="modulepreload" href="app/figuren.js">
 <link rel="modulepreload" href="../assets/three/three.module.min.js">
 <link rel="stylesheet" href="app/stil.css">
@@ -160,7 +162,7 @@
 
 <!-- Bausteine mit Bildern, die die Detailseiten einsetzen -->
 <template id="vorlage-hochladen">
-  <details class="klappe"><summary>Mit Bildern: Skill in Claude hochladen<svg><use href="#i-auf"/></svg></summary><div class="klappe-in">
+  <details class="klappe"><summary>Mit Bildern: Skill (Plugin) in Claude hochladen<svg><use href="#i-auf"/></svg></summary><div class="klappe-in">
     <p>Tipp auf ein Bild, dann siehst du es groß.</p>
     <h4>Einmalig: Dateien erstellen einschalten</h4>
     <figure><img src="bilder/anleitung/schritt-einstellungen-oeffnen.webp" alt="Profilmenü von Claude mit markiertem Eintrag Einstellungen" loading="lazy"><figcaption>Unten links auf deinen Namen tippen (1), dann <b>Einstellungen</b> (2).</figcaption></figure>
@@ -169,7 +171,7 @@
     <h4>Im Chat einrichten</h4>
     <figure><img src="bilder/anleitung/schritt-chat.webp" alt="Neuer Chat mit angehängter ZIP-Datei, markiert sind Anhang, Eingabefeld und Senden-Knopf" loading="lazy"><figcaption>Die ZIP-Datei ins Eingabefeld ziehen oder über <b>+</b> anhängen (1), den kopierten Prompt mit Strg + V einfügen (2) und abschicken (3).</figcaption></figure>
     </div>
-    <h4>Skill hochladen</h4>
+    <h4>Skill als Plugin hochladen</h4>
     <figure><img src="bilder/anleitung/schritt-plugins.webp" alt="Seitenleiste von Claude mit markiertem Eintrag Plugins" loading="lazy"><figcaption>In der Seitenleiste links <b>Plugins</b> öffnen (1).</figcaption></figure>
     <figure><img src="bilder/anleitung/schritt-plugin-hochladen.webp" alt="Plugins-Seite mit geöffnetem Menü Hinzufügen, Eintrag Plugin hochladen markiert" loading="lazy"><figcaption>Oben rechts <b>Hinzufügen</b> (2), dann <b>Plugin hochladen</b> (3). Das gilt auch für Skills.</figcaption></figure>
     <figure><img src="bilder/anleitung/schritt-datei-hochladen.webp" alt="Fenster Plugin hochladen mit markiertem Ablagefeld und Knopf Hochladen" loading="lazy"><figcaption>Die ZIP-Datei ins Feld ziehen (4), dann <b>Hochladen</b> (5). Danach steht der Skill in der Plugin-Liste.</figcaption></figure>
