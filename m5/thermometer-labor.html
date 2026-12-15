@@ -30,10 +30,9 @@
 .buehne{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:4px;position:relative;margin:4px 0 6px}
 .fee{display:flex;flex-direction:column;align-items:center;gap:6px}
 .fee img{height:200px;width:auto;user-select:none;-webkit-user-drag:none}
-.fee.mira img{transform:scaleX(-1)}
 .zauber{display:flex;gap:6px}
 .zauber button{font:inherit;font-weight:800;font-size:17px;border:0;border-radius:14px;min-width:52px;min-height:46px;cursor:pointer;color:#fff;-webkit-tap-highlight-color:transparent}
-.niko .zauber button{background:var(--eis)}.mira .zauber button{background:var(--rot)}
+.niko .zauber button{background:var(--eis)}.pia .zauber button{background:var(--rot)}
 .zauber button:disabled{opacity:.35;cursor:default}
 .zauber button:not(:disabled):active{transform:scale(.95)}
 .thermo{touch-action:none;cursor:default}
@@ -85,12 +84,12 @@
 <header class="kopf">
   <div class="ober">Mathe 5a · 4.1 Ganze Zahlen</div>
   <h1>Thermometer-Labor</h1>
-  <p>Mira heizt ein, Niko kühlt ab. Lies ab, stell ein und find heraus, wo es am kältesten ist.</p>
+  <p>Pia heizt ein, Niko kühlt ab. Lies ab, stell ein und find heraus, wo es am kältesten ist.</p>
 </header>
 
 <section id="start">
   <div class="karte">
-    <div class="story"><img src="bilder/wetterfeen/niko.webp" alt=""><p><b>Niko</b> macht die Welt cooler, <b>Mira</b> heizt richtig ein. Spiel die Level der Reihe nach. Für jedes Level gibt es bis zu <b>3 Sterne</b>. Im <b>freien Labor</b> darfst du selbst zaubern.</p></div>
+    <div class="story"><img src="bilder/wetterfeen/niko.webp" alt=""><p><b>Niko</b> macht die Welt cooler, <b>Pia</b> heizt richtig ein. Spiel die Level der Reihe nach. Für jedes Level gibt es bis zu <b>3 Sterne</b>. Im <b>freien Labor</b> darfst du selbst zaubern.</p></div>
     <div class="level" id="liste"></div>
   </div>
 </section>
@@ -101,7 +100,7 @@
     <div class="buehne" id="buehne">
       <div class="fee niko"><img src="bilder/wetterfeen/niko.webp" alt="Niko"><div class="zauber"><button type="button" data-d="-5" aria-label="5 Grad kälter">−5</button><button type="button" data-d="-1" aria-label="1 Grad kälter">−1</button></div></div>
       <div><div class="thermo" id="thermo"></div><div class="anzeige" id="anzeige"></div></div>
-      <div class="fee mira"><img src="bilder/wetterfeen/mira.webp" alt="Mira"><div class="zauber"><button type="button" data-d="1" aria-label="1 Grad wärmer">+1</button><button type="button" data-d="5" aria-label="5 Grad wärmer">+5</button></div></div>
+      <div class="fee pia"><img src="bilder/wetterfeen/pia.webp" alt="Pia"><div class="zauber"><button type="button" data-d="1" aria-label="1 Grad wärmer">+1</button><button type="button" data-d="5" aria-label="5 Grad wärmer">+5</button></div></div>
     </div>
     <div id="aufgabe">
       <div class="frage" id="frage"></div>
@@ -122,7 +121,7 @@
 </div>
 
 <script>
-/* Thermometer-Labor (Mathe 5a, 4.1 Ganze Zahlen) – Wetterfeen Mira (+) und Niko (−).
+/* Thermometer-Labor (Mathe 5a, 4.1 Ganze Zahlen) – Wetterfeen Pia (+) und Niko (−).
    Level 1 Ablesen, 2 Einstellen, 3 Zaubern (Temperaturänderung), 4 Kälteste Stadt / Ordnen, freies Labor.
    Gemütlich: keine Leben, keine Bestenliste. Sterne in localStorage. */
 function lsGet(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}}
@@ -200,10 +199,10 @@ function kugel(wer,fertig){
   var fee=b.querySelector('.fee.'+wer+' img').getBoundingClientRect(),br=b.getBoundingClientRect(),th=$('#thermo').getBoundingClientRect();
   var x0=(wer==='niko'?fee.right-40:fee.left-16)-br.left, y0=fee.top+fee.height*.28-br.top;
   var x1=th.left+th.width*0.4-br.left-28, y1=th.top+th.height*0.55-br.top-28;
-  img.style.left=x0+'px'; img.style.top=y0+'px'; if(wer==='mira') img.style.transform='scaleX(-1)';
+  img.style.left=x0+'px'; img.style.top=y0+'px'; 
   b.appendChild(img);
   requestAnimationFrame(function(){requestAnimationFrame(function(){
-    img.style.transform='translate('+(x1-x0)+'px,'+(y1-y0)+'px) scale(.45)'+(wer==='mira'?' scaleX(-1)':''); img.style.opacity='.2';
+    img.style.transform='translate('+(x1-x0)+'px,'+(y1-y0)+'px) scale(.45)'; img.style.opacity='.2';
   });});
   setTimeout(function(){img.remove(); if(fertig) fertig();},720);
 }
@@ -211,7 +210,7 @@ Array.prototype.forEach.call(document.querySelectorAll('.zauber button'),functio
   bt.addEventListener('click',function(){
     var d=parseInt(bt.getAttribute('data-d'),10),neu=Math.max(TMIN,Math.min(TMAX,aktuell+d));
     if(neu===aktuell) return;
-    kugel(d<0?'niko':'mira'); setTimeout(function(){setzeSaeule(neu,true);},420);
+    kugel(d<0?'niko':'pia'); setTimeout(function(){setzeSaeule(neu,true);},420);
   });
 });
 function zauberAn(an){Array.prototype.forEach.call(document.querySelectorAll('.zauber button'),function(b){b.disabled=!an;});
@@ -220,8 +219,8 @@ function zauberAn(an){Array.prototype.forEach.call(document.querySelectorAll('.z
 /* ---------- Level ---------- */
 var LEVEL=[
   {id:'ablesen',name:'Level 1: Ablesen',info:'Lies die Temperatur am Thermometer ab.',n:8},
-  {id:'einstellen',name:'Level 2: Einstellen',info:'Stell die Temperatur mit Niko und Mira ein.',n:8},
-  {id:'zaubern',name:'Level 3: Zaubern',info:'Mira heizt ein, Niko kühlt ab. Wie warm ist es danach?',n:8},
+  {id:'einstellen',name:'Level 2: Einstellen',info:'Stell die Temperatur mit Niko und Pia ein.',n:8},
+  {id:'zaubern',name:'Level 3: Zaubern',info:'Pia heizt ein, Niko kühlt ab. Wie warm ist es danach?',n:8},
   {id:'staedte',name:'Level 4: Wo ist es am kältesten?',info:'Vergleiche Temperaturen und ordne sie.',n:6},
   {id:'labor',name:'Freies Labor',info:'Zaubere selbst: Kugeln werfen, Säule ziehen.',n:0}
 ];
@@ -309,7 +308,7 @@ function aEinstellen(){
   var ziel; do{ziel=nr<3?zufall(-12,-1):zufall(-19,18);}while(ziel===aktuell||ziel===0);
   var start=nr===0?0:aktuell;
   zauberAn(true); mitZahl=false; setzeSaeule(start,false);
-  $('#frage').innerHTML='Stelle '+grad(ziel)+' ein.<br><small style="font-weight:600;color:var(--text2)">Mit Niko und Mira zaubern oder die Säule ziehen. Dann „Prüfen“.</small>';
+  $('#frage').innerHTML='Stelle '+grad(ziel)+' ein.<br><small style="font-weight:600;color:var(--text2)">Mit Niko und Pia zaubern oder die Säule ziehen. Dann „Prüfen“.</small>';
   aufg={ziel:ziel,tipp:ziel<0?'Minus heißt: unter der 0. '+grad(ziel)+' liegt '+(-ziel)+' Striche unter der 0.':'Plus heißt: über der 0.'};
   $('#btnPruefen').hidden=false;
 }
@@ -318,7 +317,7 @@ $('#btnPruefen').addEventListener('click',function(){
   if(aktuell===aufg.ziel){mitZahl=true;zeigeAnzeige();zauberAn(false);fertigAufgabe(true,'<b>Richtig eingestellt!</b>Das Thermometer zeigt '+grad(aktuell)+'.');}
   else{fehler++;mitZahl=true;zeigeAnzeige();
     var d=aufg.ziel-aktuell;
-    zeigeErkl(false,'<b>Noch nicht.</b>Es sind gerade '+grad(aktuell)+'. Es muss noch '+Math.abs(d)+' Grad '+(d>0?'wärmer (Mira)':'kälter (Niko)')+' werden.');
+    zeigeErkl(false,'<b>Noch nicht.</b>Es sind gerade '+grad(aktuell)+'. Es muss noch '+Math.abs(d)+' Grad '+(d>0?'wärmer (Pia)':'kälter (Niko)')+' werden.');
     setTimeout(function(){if(!beantwortet){mitZahl=false;zeigeAnzeige();}},2200);}
 });
 /* Level 3: Zaubern */
@@ -328,12 +327,12 @@ function aZaubern(){
   do{start=zufall(-12,12);d=zufall(2,12)*(Math.random()<.55?-1:1);ende_=start+d;}
   while(ende_<-19||ende_>18||start===0||(nr<4&&!((start>0&&ende_<0)||(start<0&&ende_>0)))||(start<0&&d<0&&nr<2));
   setzeSaeule(start,false);
-  var wer=d<0?'niko':'mira';
-  $('#frage').innerHTML='Es sind '+grad(start)+'. '+(wer==='niko'?'<span class="n">Niko</span> kühlt um '+(-d)+' Grad ab.':'<span class="m">Mira</span> heizt um '+d+' Grad ein.')+' Wie '+(d<0?'kalt':'warm')+' ist es danach?';
+  var wer=d<0?'niko':'pia';
+  $('#frage').innerHTML='Es sind '+grad(start)+'. '+(wer==='niko'?'<span class="n">Niko</span> kühlt um '+(-d)+' Grad ab.':'<span class="m">Pia</span> heizt um '+d+' Grad ein.')+' Wie '+(d<0?'kalt':'warm')+' ist es danach?';
   aufg={tipp:'Zähl am Thermometer von '+z(start)+' aus '+Math.abs(d)+' Striche nach '+(d<0?'unten':'oben')+'.'+(Math.abs(start)<Math.abs(d)?' Unterwegs kommst du an der 0 vorbei.':'')};
   antwortKnoepfe(ende_,ablenkerTemp(ende_,[start-d,-ende_,Math.abs(start)+Math.abs(d)*(d<0?-1:1)]),function(o){return z(o)+' °C';},function(o,ok){
     if(ok){kugel(wer,function(){setzeSaeule(ende_,true);});return '<b>Richtig!</b>Von '+grad(start)+' aus '+Math.abs(d)+' Grad '+(d<0?'kälter':'wärmer')+': '+grad(ende_)+'.';}
-    if(o===start-d) return '<b>Falsche Richtung.</b>'+(d<0?'Niko kühlt ab, also geht die Säule nach unten.':'Mira heizt ein, also geht die Säule nach oben.');
+    if(o===start-d) return '<b>Falsche Richtung.</b>'+(d<0?'Niko kühlt ab, also geht die Säule nach unten.':'Pia heizt ein, also geht die Säule nach oben.');
     if(o===-ende_) return '<b>Achte auf das Vorzeichen.</b>Landest du über oder unter der 0?';
     return '<b>Noch nicht.</b>Zähl Strich für Strich – jeder Strich ist 1 Grad.';
   });
@@ -382,7 +381,7 @@ function zahlengerade(sort){
 function labor(){
   zuruecksetzen(); zauberAn(true); mitZahl=true; setzeSaeule(aktuell,false);
   $('#lvFort').textContent='';
-  $('#frage').innerHTML='Zaubere selbst! Niko kühlt ab, Mira heizt ein. Du kannst die Säule auch ziehen.';
+  $('#frage').innerHTML='Zaubere selbst! Niko kühlt ab, Pia heizt ein. Du kannst die Säule auch ziehen.';
   $('#btnTipp').hidden=true;
 }
 function ende(){
