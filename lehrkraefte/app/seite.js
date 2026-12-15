@@ -33,15 +33,20 @@ async function kopiere(text) {
   }
 }
 const sage = (t) => { const m = $('#meldung'); m.textContent = ''; setTimeout(() => { m.textContent = t; }, 30); };
-function taste(p, i, praefix, kurz) {
+const KOPIE = (n) => `<span class="marke-kopie"><span class="bereit">${bild('kopieren')}${n}</span><span class="fertig" aria-hidden="true">${bild('haken')}Kopiert</span></span>`;
+const ANSEHEN = (p, id) => `<button class="ansehen" type="button" aria-expanded="false" aria-controls="${id}">Prompt ansehen${bild('auf')}</button>
+    <div class="falte falte-text" id="${id}"><div><div class="prompt-text" tabindex="0" role="region" aria-label="Prompt ${esc(p.titel)}">${esc(p.text)}</div></div></div>`;
+function taste(p, i, praefix) {
   const id = `${praefix}-${i}`;
   return `<div class="taste">
-    <button class="taste-druck" type="button"><b>${esc(p.titel)}</b><span class="fragt">${esc((!kurz && p.sub) || 'Fragt dich nach: ' + reihe(p.fragt, 'und'))}</span>
-      <span class="marke-kopie"><span class="bereit">${bild('kopieren')}Kopieren</span><span class="fertig" aria-hidden="true">${bild('haken')}Kopiert</span></span></button>
-    <button class="ansehen" type="button" aria-expanded="false" aria-controls="${id}">Prompt ansehen${bild('auf')}</button>
-    <div class="falte falte-text" id="${id}"><div><div class="prompt-text" tabindex="0" role="region" aria-label="Prompt ${esc(p.titel)}">${esc(p.text)}</div></div></div>
+    <button class="taste-druck" type="button"><b>${esc(p.titel)}</b><span class="fragt">Fragt dich nach: ${esc(reihe(p.fragt, 'und'))}</span>${KOPIE('Kopieren')}</button>
+    ${ANSEHEN(p, id)}
   </div>`;
 }
+/* Erste Schritte: nur der Titel, der Rest klappt beim Antippen auf */
+const vorschlag = (p, i) => `<li class="vorschlag" data-motiv="${p.motiv}"><button class="vorschlag-kopf" type="button" aria-expanded="false" aria-controls="vorschlag-${i}">${esc(p.titel)}${bild('auf')}</button>
+  <div class="falte" id="vorschlag-${i}"><div><div class="vorschlag-in"><p>${esc(p.sub)}. Füg den Prompt in die KI ein und beantworte ihre Fragen. Statt echter Namen nimmst du Platzhalter.</p>
+    <div class="kopierer"><button class="taste-druck" type="button">${KOPIE('Prompt kopieren')}</button>${ANSEHEN(p, `erste-${i}`)}</div></div></div></div></li>`;
 const saetze = () => NACHHAKEN.map((s) => `<li><button type="button" data-satz="${esc(s)}">${bild('kopieren')}${esc(s)}</button></li>`).join('');
 
 /* ---------- Pinnwand ---------- */
@@ -80,7 +85,7 @@ function skillSchritte(s) {
 /* Kurzer Satz, dann die Wahl zwischen zwei Wegen. Alles Weitere klappt erst auf. */
 function themenseite(t) {
   const prompts = t.prompts || [], wege = [];
-  const tasten = prompts.length ? `<div class="tasten">${prompts.map((p, i) => taste(p, i, t.id, true)).join('')}</div>` : '';
+  const tasten = prompts.length ? `<div class="tasten">${prompts.map((p, i) => taste(p, i, t.id)).join('')}</div>` : '';
   const haupt = (t.links || []).filter((l) => l[2] === 'haupt'), neben = (t.links || []).filter((l) => l[2] !== 'haupt');
   const link = ([n, u, art]) => `<a class="knopf${art === 'haupt' ? ' voll' : ''}" href="${u}" ${art === 'datei' ? 'download' : 'target="_blank" rel="noopener"'}>${esc(n)}${bild(art === 'datei' ? 'laden' : 'extern')}</a>`;
   if (prompts.length && (t.skill || t.hochladen)) wege.push(['prompt', 'Mit Prompt', 'Sofort ausprobieren, ohne etwas einzurichten', PROMPT_WEG + tasten]);
@@ -110,7 +115,7 @@ function themenseite(t) {
 
 /* ---------- Aufbau ---------- */
 const ansichten = { start: $('.start'), neuling: $('.neuling'), kollegium: $('.kollegium') }, detail = $('.detail'), brett = ansichten.kollegium;
-$('#erste-prompts').innerHTML = ERSTE_PROMPTS.map((p, i) => taste(p, i, 'erste')).join('');
+$('#erste-prompts').innerHTML = ERSTE_PROMPTS.map(vorschlag).join('');
 $('#nachhaken').innerHTML = saetze(); $('.schichten', brett).innerHTML = schichten();
 
 let papier = null, objekte = null;
@@ -142,6 +147,21 @@ $$('.zeile', brett).forEach((a) => {
   a.addEventListener('focus', () => a.matches(':focus-visible') && klappe(a, true)); a.addEventListener('blur', () => klappe(a, false));
 });
 
+/* ---------- Erste Schritte: immer nur ein Schritt offen ---------- */
+const neu = ansichten.neuling, zeigeMotiv = (motiv) => { const el = $('.platz-motiv', neu); if (objekte) objekte.wechsle(el, motiv, '#17211E', '#FFCB45'); else flach({ el, motiv, haupt: '#17211E', zweit: '#FFCB45' }); };
+const inSicht = (el) => setTimeout(() => { const r = el.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight - 90) el.scrollIntoView({ block: r.height > innerHeight - 170 || r.top < 70 ? 'start' : 'nearest', behavior: ruhig ? 'auto' : 'smooth' }); }, ruhig ? 0 : 340);
+const schalte = (kopf, an) => { kopf.setAttribute('aria-expanded', an); $(`#${kopf.getAttribute('aria-controls')}`).classList.toggle('auf', an); };
+let weitester = 1;
+function oeffneSchritt(n) {
+  weitester = Math.max(weitester, n);
+  $$('.schritt', neu).forEach((s) => { const i = +s.dataset.schritt, an = i === n; s.classList.toggle('offen', an); s.classList.toggle('fertig', !an && i < weitester); schalte($('.schritt-kopf', s), an); if (an) { zeigeMotiv(s.dataset.motiv); inSicht(s); } });
+  if (n === 3) $('.hinweise', neu).hidden = false;
+}
+function waehleVorschlag(kopf) {
+  const an = kopf.getAttribute('aria-expanded') !== 'true'; $$('.vorschlag-kopf', neu).forEach((k) => { schalte(k, an && k === kopf); k.parentElement.classList.toggle('offen', an && k === kopf); });
+  zeigeMotiv(an ? kopf.parentElement.dataset.motiv : 'haken'); if (an) inSicht(kopf.parentElement);
+}
+
 /* ---------- Klicks ---------- */
 let finger = false; addEventListener('pointerdown', (e) => { finger = e.pointerType === 'touch'; }, { capture: true, passive: true });
 const alleP = new Map([...ERSTE_PROMPTS.map((x, i) => [`erste-${i}`, x]), ...THEMEN.flatMap((t) => (t.prompts || []).map((x, i) => [`${t.id}-${i}`, x]))]), dateien = new Map();
@@ -155,6 +175,10 @@ document.addEventListener('click', async (e) => {
   if ((el = z('.taste-druck'))) {
     const t = el.parentElement, f = $('.falte-text', t), p = alleP.get(f.id);
     if (await kopiere(p.text)) { alsKopiert(t, 2400); sage(`Prompt ${p.titel} kopiert`); stoss(e, el); } else { f.classList.add('auf'); $('.ansehen', t).setAttribute('aria-expanded', 'true'); sage('Kopieren hat nicht geklappt. Markiere den Text und kopiere ihn von Hand.'); }
+  } else if ((el = z('.schritt-kopf, [data-weiter]'))) {
+    const n = +(el.dataset.weiter || el.closest('.schritt').dataset.schritt); oeffneSchritt(n); stoss(e, el, .7); if (el.dataset.weiter) $(`[data-schritt="${n}"] .schritt-kopf`, neu).focus({ preventScroll: true });
+  } else if ((el = z('.vorschlag-kopf'))) { waehleVorschlag(el); stoss(e, el, .5);
+  } else if (z('.kis a')) { setTimeout(() => oeffneSchritt(3), 500); /* die KI öffnet sich im neuen Tab, hier geht es mit dem Prompt weiter */
   } else if ((el = z('.ansehen'))) { el.setAttribute('aria-expanded', el.nextElementSibling.classList.toggle('auf'));
   } else if ((el = z('[data-satz]'))) { if (await kopiere(el.dataset.satz)) { zeichen(el, 'haken'); alsKopiert(el, 1600, () => zeichen(el, 'kopieren')); sage('Satz kopiert'); stoss(e, el, .6); }
   } else if ((el = z('[data-prompt-datei]'))) {
@@ -200,7 +224,7 @@ const stelle = () => {
 };
 const figurenVon = (weg, t, ziel) => (t ? [figur($('.platz-motiv', ziel), t.motiv, t.gruppe)]
   : weg === 'start' ? [figur(knopf, BEISPIELE[0][0], BEISPIELE[0][1])]
-    : weg === 'neuling' ? [figur($('.platz-motiv', ziel), 'blase', 'unterricht', '#17211E', '#FFCB45')]
+    : weg === 'neuling' ? [figur($('.platz-motiv', ziel), $('.schritt.offen', ziel).dataset.motiv, 'unterricht', '#17211E', '#FFCB45')]
       : $$('.schicht', ziel).map((s) => figur($('.feld-objekt', s), KOPF[s.dataset.gruppe], s.dataset.gruppe)));
 
 function auftritt(weg, ziel, erster) {
@@ -208,7 +232,7 @@ function auftritt(weg, ziel, erster) {
   film.from(t, { y: 26, opacity: 0, duration: erster ? .8 : .5 }, d);
   /* Die vier Bögen schieben sich übereinander, der unterste hat den weitesten Weg */
   if (weg === 'kollegium') { film.from($$('.schicht', ziel), { y: (i) => 50 + i * 34, duration: .75, stagger: .045 }, d); return; }
-  const rest = $$(weg === 'start' ? '.buehne .vor, .tueren' : '.vor, .kis, .wer, .wege, .direkt', ziel).filter((x) => x.getBoundingClientRect().top < innerHeight);
+  const rest = $$(weg === 'start' ? '.buehne .vor, .tueren' : '.vor, .schritt, .fragen, .wer, .wege, .direkt', ziel).filter((x) => x.getBoundingClientRect().top < innerHeight);
   if (rest.length) film.from(rest, { y: 14, opacity: 0, duration: .45, stagger: { amount: .22, ease: 'power1.in' } }, d + .08);
 }
 
@@ -225,7 +249,7 @@ function geheZu(weg, { von = [innerWidth / 2, innerHeight / 2], scroll = 0, erst
     if (weg === 'start') { nr = 0; $('span', satz).textContent = BEISPIELE[0][2]; reigen(); }
     zeigeFiguren(ziel, figurenVon(weg, t, ziel)); rolle();
     if (papier) { papier.farben(rgb(ton.tief), rgb(ton.papier)); bewege(papier.lage, { ...(LAGE[weg] || LAGE.sonst), duration: ruhig || erster ? 0 : 1.1, ease: 'power3.inOut' }); }
-    if (!ruhig && !scroll) auftritt(weg, ziel, erster);
+    if (!ruhig && !scroll && !(erster && weg === 'start')) auftritt(weg, ziel, erster); /* die Startseite steht beim Laden schon da */
     if (!erster) $('h1', ziel).focus({ preventScroll: true });
   };
   if (erster || ruhig || !alt) tausche(); else gsap.to(alt, { opacity: 0, duration: .14, ease: 'power1.out', overwrite: true, onComplete: tausche });

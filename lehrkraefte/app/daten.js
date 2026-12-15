@@ -11,7 +11,8 @@ export const GRUPPEN = {
   organisieren: { name: 'Organisieren', farbe: '#12A067', grund: '#76D5A5', tief: '#0B6641' },
 };
 
-export const ERSTE_PROMPTS = [P.eltern, P.verweis, P.arbeitsblatt, P.leistungstest];
+/* Vorschläge unter „Erste Schritte“, in dieser Reihenfolge */
+export const ERSTE_PROMPTS = [P.leistungstest, P.arbeitsblatt, P.eltern, P.verweis];
 export const NACHHAKEN = ['Mach es halb so lang.', 'Formuliere es freundlicher.', 'Gib mir drei andere Varianten.', 'Erklär es so, dass es Fünftklässler verstehen.', 'Was fehlt noch? Stell mir Fragen.'];
 
 /* Figur, Gruppe und Satz im Startbild */

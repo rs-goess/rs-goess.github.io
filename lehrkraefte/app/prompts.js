@@ -15,7 +15,7 @@ const AB_INHALT = `Vorgaben für den Inhalt:
 
 export const PROMPTS = {
   eltern: {
-    motiv: 'brief', titel: 'Nachricht an Eltern', sub: 'Freundlich, klar und in der richtigen Länge',
+    motiv: 'brief', titel: 'Nachricht an die Eltern', sub: 'Freundlich, klar und in der richtigen Länge',
     fragt: ['Anlass und Vorgeschichte', 'was du erreichen willst', 'Ton und Weg'],
     text: `Du hilfst mir, eine Nachricht an Eltern zu formulieren. Ich bin Lehrkraft an einer bayerischen Realschule.
 

@@ -54,11 +54,7 @@ h3{font-size:1.12rem;line-height:1.3;font-weight:600;letter-spacing:-.012em}
 
 /* ---------- Grundraster ---------- */
 .ansicht{max-width:1480px;margin:0 auto;padding:0 var(--rand)}
-.zwei{display:grid;grid-template-columns:minmax(0,680px) minmax(260px,1fr);gap:clamp(28px,6vw,110px);padding-top:128px;padding-bottom:110px}
 .relief{aspect-ratio:1;display:block}
-@media (max-width:900px){
-  .zwei{display:flex;flex-direction:column;gap:0;padding-top:84px;padding-bottom:130px}
-}
 
 /* ---------- Start ---------- */
 .buehne{min-height:100svh;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(20px,4vw,72px);align-items:center;padding:92px 0 40px}
@@ -121,10 +117,6 @@ h3{font-size:1.12rem;line-height:1.3;font-weight:600;letter-spacing:-.012em}
 .kis{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
 
 /* ---------- Text in den Spalten ---------- */
-.spalte>h1+.vor,.spalte>.zurueck+h1+.vor{margin-top:20px}
-.spalte h1{font-size:clamp(2.1rem,1.3rem + 2.9vw,3.7rem)}
-.spalte h2{margin-top:66px}
-.spalte h2+.vor-klein{margin-top:10px}
 .zurueck{display:inline-flex;align-items:center;gap:6px;margin:0 0 18px -6px;padding:8px 14px 8px 6px;border-radius:12px;font-weight:540;text-decoration:none}
 @media (hover:hover) and (pointer:fine){.zurueck:hover{background:rgb(255 255 255/.5)}}
 .wer{margin-top:26px;display:flex;align-items:center;gap:14px;font-size:1.06rem;line-height:1.4}
@@ -156,12 +148,6 @@ h3{font-size:1.12rem;line-height:1.3;font-weight:600;letter-spacing:-.012em}
 .klappe-in img{border-radius:10px;background:#fff}
 .klappe-in figcaption{margin-top:8px;font-size:.95rem;line-height:1.45}
 
-.weiter{margin-top:20px;display:grid;gap:12px}
-.weiterlink{display:block;margin-top:54px;padding:20px 24px;border-radius:22px;background:var(--tinte);color:#fff;text-decoration:none;transition:transform 200ms var(--raus)}
-.weiter .weiterlink{margin:0;background:rgb(255 255 255/.6);color:var(--tinte)}
-.weiterlink strong{display:block;font-size:1.2rem;font-weight:620;letter-spacing:-.018em}
-.weiterlink:active{transform:scale(.98)}
-@media (hover:hover) and (pointer:fine){.weiterlink:hover{transform:translateY(-3px)}.weiter .weiterlink:hover{background:#fff}}
 
 /* ---------- Prompt-Tasten ---------- */
 .tasten{display:grid;gap:14px;margin-top:24px}
@@ -208,12 +194,6 @@ h3{font-size:1.12rem;line-height:1.3;font-weight:600;letter-spacing:-.012em}
 .drei{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(28px,5vw,80px);padding:70px 0 40px}
 .drei h2{font-size:clamp(1.35rem,1.1rem + .9vw,1.85rem)}
 .drei p{margin-top:12px;max-width:24em}
-.neuling.zwei{grid-template-columns:minmax(0,680px) minmax(280px,1fr)}
-.neuling .weiterlink{margin-top:44px}
-.seitenspalte .notiz{margin-top:18px}
-.kasten{padding:22px 22px 24px;border-radius:20px;background:rgb(255 255 255/.55)}
-.kasten h2{margin:0;font-size:1.35rem}.kasten p{margin-top:6px}
-.kasten .saetze button{background:rgb(255 255 255/.75)}
 .detail{padding-top:118px;padding-bottom:110px}
 .detail h1{font-size:clamp(2.1rem,1.3rem + 2.9vw,3.7rem)}
 .detail .vor{margin-top:16px;max-width:30em}
@@ -242,7 +222,6 @@ h3{font-size:1.12rem;line-height:1.3;font-weight:600;letter-spacing:-.012em}
 .haupt-links{margin-top:26px}
 @media (max-width:900px){
   .drei{grid-template-columns:1fr;padding-top:40px}
-  .seitenspalte{order:2;margin-top:44px}
   .detail{padding-top:92px;padding-bottom:130px}
 }
 @media (max-width:620px){.wege{grid-template-columns:1fr}.weg-kopf,.weg-falte{order:0}.weg+.weg .weg-kopf{margin-top:12px}}
@@ -262,8 +241,6 @@ h3{font-size:1.12rem;line-height:1.3;font-weight:600;letter-spacing:-.012em}
 .detail{max-width:1180px}
 .detail .platz-motiv{position:absolute;right:calc(var(--rand) + 34px);top:108px;width:230px;aspect-ratio:1}
 .detail h1,.detail .vor{max-width:calc(100% - 290px)}
-.seitenspalte{align-self:start}
-.seitenspalte .platz-motiv{width:210px;margin:0 auto 26px}
 .wege{display:flex;gap:14px;align-items:stretch}
 .weg{display:block;flex:1 1 0;border-radius:28px;background:var(--tinte);color:#fff;transition:flex-grow 380ms var(--raus)}
 .weg-skill{background:var(--tief)}
@@ -280,7 +257,7 @@ h3{font-size:1.12rem;line-height:1.3;font-weight:600;letter-spacing:-.012em}
 .weg-in .notiz,.weg-in .klappe{background:rgb(255 255 255/.12);color:#fff}
 .hilfe{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;margin-top:18px}
 .hilfe>div{margin:0;padding:24px;border-radius:24px;background:rgb(255 255 255/.55)}
-@media (max-width:900px){.hilfe{grid-template-columns:1fr}.seitenspalte .platz-motiv{display:none}}
+@media (max-width:900px){.hilfe{grid-template-columns:1fr}}
 @media (max-width:760px){
   .wege{flex-direction:column}.weg,.wege.gewaehlt .weg.offen{flex:none}
   .weg-kopf{min-height:104px;padding:20px 22px}.wege.gewaehlt .weg:not(.offen) .weg-kopf{height:auto;align-content:center}
@@ -299,6 +276,50 @@ h3{font-size:1.12rem;line-height:1.3;font-weight:600;letter-spacing:-.012em}
 @media (max-width:620px){.weg-in .klappe-in{padding:2px 12px 18px}}
 .weg-in .haupt-links{margin-top:20px}
 .weg-in>.notiz{margin-top:22px}
+
+/* ---------- Erste Schritte: drei Bögen, nur einer ist offen ---------- */
+.neuling{max-width:1180px;padding-top:128px;padding-bottom:110px}
+.neuling h1{font-size:clamp(2.1rem,1.3rem + 2.9vw,3.7rem)}
+.neuling .platz-motiv{position:absolute;right:calc(var(--rand) + 20px);top:210px;width:270px;aspect-ratio:1}
+.folge,.hinweise,.fragen{max-width:690px}
+.folge{display:grid;gap:10px;margin-top:38px}
+.schritt{border-radius:28px;background:rgb(255 255 255/.45);scroll-margin:84px 0 100px;transition:background-color 260ms ease,box-shadow 260ms ease}
+.schritt.offen{background:#fff;box-shadow:0 26px 40px -30px rgb(110 60 0/.7)}
+.schritt h2{font-size:clamp(1.28rem,1.1rem + .75vw,1.7rem);line-height:1.2}
+.schritt-kopf{display:flex;align-items:center;gap:16px;width:100%;min-height:72px;padding:15px 24px 15px 18px;border-radius:28px;text-align:left;font-weight:inherit;letter-spacing:inherit;transition:scale 150ms var(--raus)}
+.schritt:not(.offen) .schritt-kopf:active{scale:.985}
+.schritt.offen .schritt-kopf{cursor:default}
+.nr{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:rgb(255 255 255/.7);font-size:1.15rem;font-weight:640;letter-spacing:0;transition:background-color 260ms ease,color 260ms ease}
+.nr>*{grid-area:1/1;transition:opacity 180ms ease,scale 240ms var(--raus)}.nr i{font-style:normal}.nr svg{stroke-width:2.6;opacity:0;scale:.7}
+.schritt.offen .nr,.schritt.fertig .nr{background:var(--tinte);color:#fff}
+.schritt.fertig .nr i{opacity:0;scale:.7}.schritt.fertig .nr svg{opacity:1;scale:1}
+.schritt-in{padding:2px 28px 30px 76px}
+.schritt-in>p:first-child{font-size:clamp(1.06rem,1rem + .3vw,1.2rem);max-width:30em;text-wrap:pretty}
+.schritt-in>.knopf{min-width:128px;justify-content:center;margin-top:24px}
+.neuling .knopf:not(.voll){background:#EEF2F0}.neuling .knopf.leise{margin-top:12px}
+.kis{margin-top:24px}
+.vorschlaege{display:grid;gap:8px;margin:22px 0 0 -14px}
+.vorschlag{border-radius:20px;background:#F1F4F3;scroll-margin:84px 0 100px;transition:background-color 200ms ease}
+.vorschlag.offen{background:#FFEDBD}
+.vorschlag-kopf{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:58px;padding:13px 18px;border-radius:20px;text-align:left;font-size:1.14rem;font-weight:600;letter-spacing:-.015em;transition:scale 150ms var(--raus)}
+.vorschlag-kopf:active{scale:.985}
+.vorschlag-kopf svg{transition:transform 220ms var(--raus)}.vorschlag-kopf[aria-expanded=true] svg{transform:rotate(180deg)}
+.vorschlag-in{padding:0 18px 12px}.vorschlag-in>p{max-width:33em}
+.kopierer{margin-top:14px}.kopierer .taste-druck{display:inline-grid;grid-template-columns:auto;width:auto;padding:0;border-radius:15px}
+.kopierer .marke-kopie{grid-area:1/1;margin:0;min-width:188px}.kopierer .ansehen{margin:0 0 0 8px}.kopierer .prompt-text{margin:12px 0 8px;background:#fff}
+.nichts{margin-top:18px}.nichts a{font-weight:560;text-underline-offset:4px}
+.hinweise{margin-top:10px;border-radius:24px}.hinweise summary{padding:18px 24px;border-radius:24px}.hinweise .klappe-in{padding:0 24px 26px}
+.hinweise h3{margin-top:26px}.hinweise h3:first-child{margin-top:4px}.hinweise h3+p{margin-top:4px}.hinweise .saetze{margin-top:14px}
+.fragen{margin-top:28px;padding-left:24px;text-wrap:pretty}.fragen b{font-weight:620}
+@media (hover:hover) and (pointer:fine){.schritt:not(.offen):hover{background:rgb(255 255 255/.7)}.vorschlag:not(.offen):hover{background:#E6ECE9}.kopierer .taste-druck:hover .marke-kopie{background:#000}}
+@media (max-width:1080px){.neuling .platz-motiv{width:130px;top:84px}.folge,.hinweise,.fragen{max-width:none}}
+@media (max-width:620px){
+  .neuling{padding-top:92px;padding-bottom:120px}.neuling h1{max-width:7em}.neuling .platz-motiv{width:84px;top:78px;right:22px}
+  .folge{margin-top:26px}.schritt,.schritt-kopf{border-radius:24px}.schritt-kopf{min-height:64px;gap:13px;padding:12px 16px 12px 13px}.nr{width:38px;height:38px}
+  .schritt-in{padding:2px 18px 22px}.vorschlaege{margin-left:-6px;margin-right:-6px}
+  .kis{display:grid;grid-template-columns:1fr 1fr}.kis li:first-child{grid-column:1/-1}.kis .knopf,.schritt-in>.knopf{width:100%;justify-content:center}
+  .kopierer .taste-druck,.kopierer .marke-kopie{width:100%}.kopierer .ansehen{margin:6px 0 0 -6px}.fragen{padding-left:13px}
+}
 
 /* ---------- Pinnwand: vier Papierbögen, jeder liegt auf dem vorigen ---------- */
 .kollegium{--seite:max(var(--rand),calc((100% - 1480px)/2 + var(--rand)));max-width:none;padding:96px 0 0}
@@ -350,5 +371,5 @@ body:has(.kollegium:not([hidden])) .fuss{--seite:max(var(--rand),calc((100% - 14
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after,.klappe::details-content{transition-duration:1ms!important;animation:none!important}
-  .tuer,.knopf,.taste-druck,.weiterlink,.leute a,.saetze button{transform:none!important}
+  .tuer,.knopf,.taste-druck,.leute a,.saetze button{transform:none!important}
 }

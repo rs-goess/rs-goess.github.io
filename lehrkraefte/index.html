@@ -8,6 +8,9 @@
 <meta name="description" content="KI im Kollegium: ein leichter Einstieg mit fertigen Prompts und eine Pinnwand mit Beispielen, die sich bei uns bewährt haben.">
 <title>KI im Kollegium</title>
 <link rel="preload" href="../assets/schriften/lexend-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="app/seite.js">
+<link rel="modulepreload" href="app/daten.js">
+<link rel="modulepreload" href="app/prompts.js">
 <link rel="modulepreload" href="app/papier.js">
 <link rel="modulepreload" href="app/figuren.js">
 <link rel="modulepreload" href="../assets/three/three.module.min.js">
@@ -90,35 +93,49 @@
   </div>
 </section>
 
-<!-- ================= Erste Schritte ================= -->
-<section class="ansicht neuling zwei" data-ansicht="neuling" hidden>
-  <div class="spalte">
-    <h1 tabindex="-1">Such dir eine KI und probier eine Sache aus</h1>
-    <p class="vor">Besonders gute Erfahrungen haben viele im Kollegium mit Claude gemacht. Für die ersten Schritte reicht bei allen die kostenlose Version.</p>
-    <ul class="kis">
-      <li><a class="knopf voll" href="https://claude.ai/new" target="_blank" rel="noopener">Claude öffnen<svg><use href="#i-extern"/></svg></a></li>
-      <li><a class="knopf" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT<svg><use href="#i-extern"/></svg></a></li>
-      <li><a class="knopf" href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini<svg><use href="#i-extern"/></svg></a></li>
-    </ul>
-
-    <h2>Dein erstes Projekt</h2>
-    <p class="vor-klein">Tipp auf eine Karte und der Prompt ist kopiert. Füg ihn in die KI ein, sie fragt dann nach allem, was sie noch braucht.</p>
-    <div class="tasten" id="erste-prompts"></div>
-
-    <a class="weiterlink" href="#kollegium" data-weg="kollegium"><strong>Und was geht noch?</strong><span>Auf der Pinnwand siehst du, was im Kollegium schon klappt.</span></a>
-  </div>
-  <div class="seitenspalte">
-    <div class="platz-motiv" aria-hidden="true"></div>
-    <div class="kasten">
-      <h2>Noch nicht zufrieden?</h2>
-      <p>Das erste Ergebnis ist selten das beste. Schreib einfach weiter, zum Beispiel:</p>
-      <ul class="saetze" id="nachhaken"></ul>
-    </div>
-    <div class="notiz">
-      <h3>Ohne echte Namen</h3>
-      <p>Schreib keine Schülernamen in den Chat, erst recht nicht zusammen mit Noten. Die Prompts arbeiten mit Platzhaltern, die du am Ende selbst ersetzt.</p>
-    </div>
-  </div>
+<!-- ================= Erste Schritte: immer nur ein Schritt offen ================= -->
+<section class="ansicht neuling" data-ansicht="neuling" hidden>
+  <div class="platz-motiv" aria-hidden="true"></div>
+  <h1 tabindex="-1">Erste Schritte mit KI</h1>
+  <ol class="folge">
+    <li class="schritt offen" data-schritt="1" data-motiv="idee">
+      <h2><button class="schritt-kopf" type="button" aria-expanded="true" aria-controls="schritt-1"><span class="nr"><i>1</i><svg aria-hidden="true"><use href="#i-haken"/></svg></span>Such dir ein erstes Projekt</button></h2>
+      <div class="falte auf" id="schritt-1"><div><div class="schritt-in">
+        <p>Damit testest du die KI. Überleg dir, was dir am meisten Arbeit und Stress abnehmen könnte.</p>
+        <button class="knopf voll" type="button" data-weiter="2">Weiter</button>
+      </div></div></div>
+    </li>
+    <li class="schritt" data-schritt="2" data-motiv="blase">
+      <h2><button class="schritt-kopf" type="button" aria-expanded="false" aria-controls="schritt-2"><span class="nr"><i>2</i><svg aria-hidden="true"><use href="#i-haken"/></svg></span>Wähl eine KI</button></h2>
+      <div class="falte" id="schritt-2"><div><div class="schritt-in">
+        <p>Such dir eine aus und probier sie aus. Die kostenlose Version reicht. Im Kollegium gibt es gute Erfahrungen mit Claude.</p>
+        <ul class="kis">
+          <li><a class="knopf voll" href="https://claude.ai/new" target="_blank" rel="noopener">Claude öffnen<svg aria-hidden="true"><use href="#i-extern"/></svg></a></li>
+          <li><a class="knopf" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT<svg aria-hidden="true"><use href="#i-extern"/></svg></a></li>
+          <li><a class="knopf" href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini<svg aria-hidden="true"><use href="#i-extern"/></svg></a></li>
+        </ul>
+        <button class="knopf leise" type="button" data-weiter="3">Weiter</button>
+      </div></div></div>
+    </li>
+    <li class="schritt" data-schritt="3" data-motiv="haken">
+      <h2><button class="schritt-kopf" type="button" aria-expanded="false" aria-controls="schritt-3"><span class="nr"><i>3</i><svg aria-hidden="true"><use href="#i-haken"/></svg></span>Kopier deinen ersten Prompt</button></h2>
+      <div class="falte" id="schritt-3"><div><div class="schritt-in">
+        <p>Ein Prompt ist dein Auftrag an die KI. Hier sind Vorschläge für dein erstes Projekt.</p>
+        <ul class="vorschlaege" id="erste-prompts"></ul>
+        <p class="nichts">Nichts dabei? Auf der <a href="#kollegium" data-weg="kollegium">Pinnwand</a> findest du mehr.</p>
+      </div></div></div>
+    </li>
+  </ol>
+  <details class="klappe hinweise" hidden><summary>Zusätzliche Hinweise<svg aria-hidden="true"><use href="#i-auf"/></svg></summary><div class="klappe-in">
+    <h3>Noch nicht zufrieden?</h3>
+    <p>Das erste Ergebnis ist selten das beste. Schreib einfach weiter, zum Beispiel:</p>
+    <ul class="saetze" id="nachhaken"></ul>
+    <h3>Ohne echte Namen</h3>
+    <p>Schreib keine Schülernamen in den Chat, erst recht nicht zusammen mit Noten. Die Prompts arbeiten mit Platzhaltern, die du am Ende selbst ersetzt.</p>
+    <h3>Einmal drüberlesen</h3>
+    <p>Prüf jedes Ergebnis, bevor du es verwendest. Auch eine KI macht Fehler.</p>
+  </div></details>
+  <p class="fragen">Du hast Fragen? Wende dich an die KI‑Taskforce: <b>Michi, Johannes, Bernhard, Caro und Thomas</b>.</p>
 </section>
 
 <!-- ================= Pinnwand (aus daten.js) ================= -->
