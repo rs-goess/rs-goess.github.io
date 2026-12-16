@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF9F0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12151C" media="(prefers-color-scheme: dark)">
+<title>Strecken-Regler – Mathe 10c</title>
+<link href="../assets/schriften/schriften.css" rel="stylesheet">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<script src="../assets/katex/katex.min.js"></script>
+<link rel="stylesheet" href="../assets/portal.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233B77A8'/%3E%3Cpath d='M8 20 L56 54' stroke='%23C9A26B' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M8 22 Q26 -6 54 52' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M34 18 V38' stroke='%23FF6B5A' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --p:#2F78B4;--g:#7A5230;--hang:rgba(201,162,107,.32);--strecke:#D33A2C;--a:#E07A00;--b:#7A5230;
+  --gitter:#E3E8EE;--achse:#1B1F2A;--alt:#8C95A1;
+  --ease-out:cubic-bezier(.23,1,.32,1);--ease-io:cubic-bezier(.77,0,.175,1)}
+@media (prefers-color-scheme:dark){:root{
+  --p:#7FB6E8;--g:#D2A877;--hang:rgba(210,168,119,.16);--strecke:#FF7A6B;--a:#FFB347;--b:#D2A877;
+  --gitter:#2B3240;--achse:#E7EAF0;--alt:#7F899B}}
+::selection{background:color-mix(in srgb,var(--strecke) 25%,transparent)}
+.seite{max-width:1040px}
+.buehne{display:grid;gap:16px}
+@media (min-width:880px){.buehne{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:start}}
+.karte{background:var(--karte);border:1px solid var(--linie);border-radius:22px;padding:14px;box-shadow:var(--schatten)}
+h3{margin:2px 0 10px;font-size:13px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--text2)}
+svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+#kos{touch-action:none;cursor:grab}
+#kos.zieht{cursor:grabbing}
+svg text{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:12px;fill:var(--text2)}
+.ein{transition:opacity 200ms var(--ease-out)}
+.ein.aus{opacity:0;pointer-events:none}
+
+/* Schalter-Chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px}
+.chip{--c:var(--text2);font:inherit;font-weight:700;font-size:15px;display:inline-flex;align-items:center;gap:8px;
+  min-height:44px;padding:8px 14px 8px 11px;border-radius:999px;cursor:pointer;color:var(--text2);
+  background:transparent;border:1.5px solid var(--linie);
+  transition:transform 160ms var(--ease-out),background-color 200ms ease,border-color 200ms ease,color 200ms ease}
+.chip:active{transform:scale(.97)}
+.chip .punkt{width:14px;height:14px;border-radius:50%;border:2px solid var(--c);background:transparent;transition:background-color 200ms ease;flex:none}
+.chip .linie{width:16px;height:0;border-top:3px solid var(--c);flex:none;border-radius:2px}
+.chip[aria-pressed="true"]{color:var(--text);border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}
+.chip[aria-pressed="true"] .punkt{background:var(--c)}
+.chip[aria-pressed="false"] .linie{opacity:.35}
+.chip:focus-visible,.knopf:focus-visible,input[type=range]:focus-visible{outline:3px solid var(--blau);outline-offset:2px}
+.chip sub{font-size:.72em}
+
+.regel{display:grid;grid-template-columns:1fr auto;gap:0 10px;align-items:center;margin-top:8px}
+.regel label{font-weight:800;font-size:16px;color:var(--text)}
+.regel .wert{font-weight:800;font-size:20px;min-width:3.4em;text-align:right;font-variant-numeric:tabular-nums}
+.regel input[type=range]{grid-column:1/-1;width:100%;height:36px;margin:0;accent-color:var(--a)}
+.regel.b input[type=range]{accent-color:var(--b)}
+.regel[hidden]{display:none}
+
+.block{padding:10px 0 12px;border-top:1px solid var(--linie);transition:opacity 200ms var(--ease-out)}
+.block:first-of-type{border-top:0;padding-top:0}
+.block[hidden]{display:none}
+.block .kopfzeile{font-size:14px;font-weight:800;margin:0 0 4px;display:flex;align-items:center;gap:8px}
+.block .kopfzeile i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.formel{font-size:16.5px;overflow-x:auto;overflow-y:hidden;padding:2px 0;line-height:1.25}
+.formel .z{display:block;margin:5px 0}
+.gross{font-size:21px;text-align:center;padding:8px 0 2px}
+.cA{color:var(--a)}.cB{color:var(--b)}.cS{color:var(--strecke)}
+.warn{margin:6px 0 0;padding:9px 12px;border-radius:12px;background:color-mix(in srgb,var(--strecke) 12%,transparent);color:var(--text);font-size:14.5px;line-height:1.45}
+.knoepfe{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.knopf{font:inherit;font-weight:700;font-size:15px;border:1.5px solid var(--linie);background:var(--bg);color:var(--text);border-radius:12px;padding:8px 13px;min-height:44px;cursor:pointer;transition:transform 160ms var(--ease-out)}
+.knopf:active{transform:scale(.97)}
+.knopf.haupt{background:var(--strecke);border-color:transparent;color:#fff}
+@media (prefers-color-scheme:dark){.knopf.haupt{color:#1B1F2A}}
+.term{margin-top:8px}
+.fuss sub{font-size:.75em}
+@media (max-width:879px){
+  .buehne>.karte:first-child{position:sticky;top:6px;z-index:5;padding:8px 10px 6px}
+  #kos{max-height:33vh}
+  .chips{gap:6px;margin-top:6px}.chip{min-height:38px;font-size:14px;padding:6px 11px 6px 9px}
+  .regel{margin-top:2px}.regel input[type=range]{height:30px}.regel label{font-size:14.5px}.regel .wert{font-size:17px}}
+@media (prefers-reduced-motion:reduce){.chip,.knopf{transition:background-color 200ms ease,border-color 200ms ease,color 200ms ease}.chip:active,.knopf:active{transform:none}}
+</style>
+</head>
+<body>
+<div class="seite">
+<a class="zurueck" href="material.html"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4l-6 6 6 6"/></svg>Material</a>
+<header class="kopf">
+  <div class="ober">Mathe 10c · 2.8 Strecken zwischen Parabel und Gerade</div>
+  <h1>Leuchtkugel am Hang</h1>
+  <p>Pia schießt am Hang eine Leuchtkugel ab (1 LE ≙ 10 m). Die Kugel fliegt auf der <b style="color:var(--p)">Parabel p</b>, der Hang ist die <b style="color:var(--g)">Gerade g</b>. Zieh die Punkte: Wo ist die Kugel am höchsten <i>über dem Hang</i>?</p>
+</header>
+
+<div class="buehne">
+  <div class="karte">
+    <svg id="kos" viewBox="0 0 420 400" role="img" aria-label="Parabel p und Gerade g mit verschiebbaren Punkten A_n und B_n"></svg>
+    <div class="chips" role="group" aria-label="Einblenden">
+      <button type="button" class="chip" id="tA" aria-pressed="true" style="--c:var(--a)"><span class="punkt"></span><span>A<sub>n</sub> auf p</span></button>
+      <button type="button" class="chip" id="tB" aria-pressed="true" style="--c:var(--b)"><span class="punkt"></span><span>B<sub>n</sub> auf g</span></button>
+      <button type="button" class="chip" id="tS" aria-pressed="true" style="--c:var(--strecke)"><span class="linie"></span><span>Strecke [A<sub>n</sub>B<sub>n</sub>]</span></button>
+      <button type="button" class="chip" id="tK" aria-pressed="true" style="--c:var(--blau)"><span class="punkt"></span><span>gleiches x</span></button>
+    </div>
+    <div class="regel">
+      <label for="x" id="lx">x · A<sub>n</sub> und B<sub>n</sub></label><span class="wert" id="wx"></span>
+      <input type="range" id="x" min="0" max="8" step="0.5" value="1">
+    </div>
+    <div class="regel b" id="regelB" hidden>
+      <label for="xb">x · B<sub>n</sub></label><span class="wert" id="wxb"></span>
+      <input type="range" id="xb" min="0" max="8" step="0.5" value="5">
+    </div>
+  </div>
+
+  <div class="karte">
+    <h3>Koordinaten und Länge</h3>
+    <div class="block" id="bA" style="--c:var(--a)">
+      <p class="kopfzeile"><i></i>Punkt auf der Parabel</p>
+      <div class="formel" id="fA"></div>
+    </div>
+    <div class="block" id="bB" style="--c:var(--b)">
+      <p class="kopfzeile"><i></i>Punkt auf der Geraden</p>
+      <div class="formel" id="fB"></div>
+    </div>
+    <div class="block" id="bS" style="--c:var(--strecke)">
+      <p class="kopfzeile"><i></i>Länge der Strecke: oben minus unten</p>
+      <div class="formel" id="fS"></div>
+      <div class="gross" id="fM"></div>
+      <p class="warn" id="warn" hidden>A<sub>n</sub> und B<sub>n</sub> haben verschiedene x-Koordinaten – die Strecke steht schief. Für die Höhe über dem Hang brauchen beide <b>dieselbe Abszisse x</b>.</p>
+      <div class="formel term" id="fT" hidden></div>
+    </div>
+    <div class="knoepfe">
+      <button type="button" class="knopf" id="kTerm">Term mit x zeigen</button>
+      <button type="button" class="knopf haupt" id="kMax">Längste Strecke zeigen</button>
+    </div>
+    <label style="display:inline-flex;align-items:center;gap:8px;margin-top:10px;font-size:15px;color:var(--text2);min-height:36px;cursor:pointer"><input type="checkbox" id="sFein" style="width:20px;height:20px;accent-color:var(--blau)">feiner (Schritte 0,1)</label>
+  </div>
+</div>
+<p class="fuss">Am Beamer: Erst nur A<sub>n</sub> zeigen und schätzen lassen, dann B<sub>n</sub> und die Strecke dazu. „gleiches x“ ausschalten zeigt, warum A<sub>n</sub> und B<sub>n</sub> dieselbe Abszisse brauchen.</p>
+</div>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const NS='http://www.w3.org/2000/svg';
+  function el(n,attr,parent){const e=document.createElementNS(NS,n);for(const k in attr)e.setAttribute(k,attr[k]);(parent||G).appendChild(e);return e}
+  function tex(t,ziel){ if(window.katex){ try{ katex.render(t,ziel,{throwOnError:false,strict:false,trust:c=>c.command==='\\htmlClass'}); return; }catch(e){} } ziel.textContent=t; }
+  const r=v=>Math.round(v*1000)/1000;
+  function z(v){ v=r(v); let s=v.toString(); if(s==='-0')s='0'; return s.replace('.',',').replace('-','−'); }
+  const zl=v=>{ v=r(v); let s=v.toString(); if(s==='-0')s='0'; return '{'+s.replace('.','{,}')+'}'; };
+  const zk=v=>r(v)<0?'('+zl(v)+')':zl(v);
+  const plus=v=>r(v)<0?'-'+zl(-v):'+'+zl(v);
+  const cA=t=>`\\htmlClass{cA}{${t}}`, cB=t=>`\\htmlClass{cB}{${t}}`, cS=t=>`\\htmlClass{cS}{${t}}`;
+  const p=x=>-0.5*x*x+3*x+0.5, g=x=>-x+0.5;
+
+  // ---------- Koordinatensystem (wie in der Präsi: y gestaucht)
+  const G=$('kos'), XMIN=-0.7, XMAX=8.7, YMIN=-8.6, YMAX=6.6, W=420, H=400, PAD=14;
+  const UX=(W-2*PAD)/(XMAX-XMIN), UY=(H-2*PAD)/(YMAX-YMIN);
+  const X=x=>PAD+(x-XMIN)*UX, Y=y=>PAD+(YMAX-y)*UY;
+  const defs=el('defs',{});
+  defs.innerHTML='<marker id="pf" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--achse)"/></marker>'+
+    `<clipPath id="feld"><rect x="${X(XMIN)}" y="${Y(YMAX)}" width="${(XMAX-XMIN)*UX}" height="${(YMAX-YMIN)*UY}"/></clipPath>`+
+    '<radialGradient id="glut"><stop offset="0" stop-color="var(--a)" stop-opacity=".55"/><stop offset="1" stop-color="var(--a)" stop-opacity="0"/></radialGradient>';
+  // Hang
+  el('polygon',{points:`${X(XMIN)},${Y(g(XMIN))} ${X(XMAX)},${Y(g(XMAX))} ${X(XMAX)},${Y(YMIN)} ${X(XMIN)},${Y(YMIN)}`,fill:'var(--hang)','clip-path':'url(#feld)'});
+  for(let v=0;v<=8;v++) el('line',{x1:X(v),y1:Y(YMIN),x2:X(v),y2:Y(YMAX),stroke:'var(--gitter)','stroke-width':1});
+  for(let v=-8;v<=6;v++) el('line',{x1:X(XMIN),y1:Y(v),x2:X(XMAX),y2:Y(v),stroke:'var(--gitter)','stroke-width':v%2?0.6:1.1});
+  el('line',{x1:X(XMIN),y1:Y(0),x2:X(XMAX),y2:Y(0),stroke:'var(--achse)','stroke-width':1.7,'marker-end':'url(#pf)'});
+  el('line',{x1:X(0),y1:Y(YMIN),x2:X(0),y2:Y(YMAX),stroke:'var(--achse)','stroke-width':1.7,'marker-end':'url(#pf)'});
+  for(let v=1;v<=8;v++) el('text',{x:X(v),y:Y(0)+15,'text-anchor':'middle'}).textContent=v;
+  for(let v=-8;v<=6;v+=2) if(v) el('text',{x:X(0)-6,y:Y(v)+4,'text-anchor':'end'}).textContent=String(v).replace('-','−');
+  el('text',{x:X(XMAX)-4,y:Y(0)-7,'text-anchor':'end','font-style':'italic'}).textContent='x';
+  el('text',{x:X(0)+8,y:Y(YMAX)+11,'font-style':'italic'}).textContent='y';
+  // Gerade und Parabel
+  el('line',{x1:X(XMIN),y1:Y(g(XMIN)),x2:X(XMAX),y2:Y(g(XMAX)),stroke:'var(--g)','stroke-width':3,'stroke-linecap':'round','clip-path':'url(#feld)'});
+  let d=''; for(let i=0;i<=320;i++){ const x=8*i/320; d+=(i?'L':'M')+X(x).toFixed(1)+' '+Y(p(x)).toFixed(1); }
+  el('path',{d,fill:'none',stroke:'var(--p)','stroke-width':3.4,'stroke-linecap':'round'});
+  const labP=el('text',{class:'ein',x:X(0.7)-12,y:Y(p(0.7))-2,'text-anchor':'end',style:'font-size:16px;font-weight:800;font-style:italic;fill:var(--p)'}); labP.textContent='p';
+  const labG=el('text',{class:'ein',x:X(4.4),y:Y(g(4.4))+26,style:'font-size:15px;font-weight:800;fill:var(--g)'}); labG.innerHTML='<tspan font-style="italic">g</tspan> (Hang)';
+  el('circle',{cx:X(0),cy:Y(0.5),r:4.5,fill:'var(--achse)'});
+
+  function sub(t,haupt,ind){ t.textContent=''; const a=document.createElementNS(NS,'tspan'); a.textContent=haupt; t.appendChild(a);
+    const b=document.createElementNS(NS,'tspan'); b.textContent=ind; b.setAttribute('baseline-shift','sub'); b.setAttribute('font-size','12'); t.appendChild(b); }
+  // Strecke, Maximum-Markierung
+  const gS=el('g',{class:'ein'});
+  const strecke=el('line',{stroke:'var(--strecke)','stroke-width':4,'stroke-linecap':'round'},gS);
+  const sLab=el('text',{style:'font-size:14.5px;font-weight:800;fill:var(--strecke)'},gS);
+  const gMax=el('g',{class:'ein aus'});
+  const mLine=el('line',{stroke:'var(--strecke)','stroke-width':2,'stroke-dasharray':'2 5','stroke-linecap':'round',opacity:.7},gMax);
+  const mLab=el('text',{'text-anchor':'middle',style:'font-size:12.5px;font-weight:800;fill:var(--strecke)'},gMax);
+  // Punkte
+  const gB=el('g',{class:'ein'});
+  const pB=el('circle',{r:8,fill:'var(--b)',stroke:'var(--karte)','stroke-width':2.5},gB);
+  const lB=el('text',{style:'font-size:17px;font-weight:800;font-style:italic;fill:var(--b)'},gB); sub(lB,'B','n');
+  const gA=el('g',{class:'ein'});
+  const glut=el('circle',{r:22,fill:'url(#glut)'},gA);
+  const pA=el('circle',{r:8,fill:'var(--a)',stroke:'var(--karte)','stroke-width':2.5},gA);
+  const lA=el('text',{style:'font-size:17px;font-weight:800;font-style:italic;fill:var(--a)'},gA); sub(lA,'A','n');
+
+  const an=id=>$(id).getAttribute('aria-pressed')==='true';
+  let zeigeTerm=false;
+
+  function zeichne(){
+    const gek=an('tK'), xa=r(+$('x').value), xb=gek?xa:r(+$('xb').value);
+    const ya=r(p(xa)), yb=r(g(xb)), L=r(ya-yb);
+    $('wx').textContent=z(xa); $('wxb').textContent=z(xb);
+    $('regelB').hidden=gek; $('lx').innerHTML=gek?'x · A<sub>n</sub> und B<sub>n</sub>':'x · A<sub>n</sub>';
+    gA.classList.toggle('aus',!an('tA')); gB.classList.toggle('aus',!an('tB')); gS.classList.toggle('aus',!an('tS'));
+    // Punkte
+    pA.setAttribute('cx',X(xa)); pA.setAttribute('cy',Y(ya)); glut.setAttribute('cx',X(xa)); glut.setAttribute('cy',Y(ya));
+    const aRechts=xa<3; lA.setAttribute('text-anchor',aRechts?'end':'start');
+    lA.setAttribute('x',X(xa)+(aRechts?-12:12)); lA.setAttribute('y',Y(ya)-10);
+    pB.setAttribute('cx',X(xb)); pB.setAttribute('cy',Y(yb));
+    lB.setAttribute('text-anchor','end'); lB.setAttribute('x',X(xb)-10); lB.setAttribute('y',Y(yb)+22);
+    // Kurvennamen weichen den Punkten aus
+    labP.classList.toggle('aus',an('tA')&&xa<1.8); labG.classList.toggle('aus',an('tB')&&xb>3.2&&xb<6.4);
+    // Strecke
+    strecke.setAttribute('x1',X(xa)); strecke.setAttribute('y1',Y(ya)); strecke.setAttribute('x2',X(xb)); strecke.setAttribute('y2',Y(yb));
+    strecke.setAttribute('stroke-dasharray',gek?'':'7 6');
+    const mx=(X(xa)+X(xb))/2, my=(Y(ya)+Y(yb))/2, rechts=xa<4.5;
+    sLab.setAttribute('text-anchor',rechts?'start':'end'); sLab.setAttribute('x',mx+(rechts?9:-9)); sLab.setAttribute('y',my+5);
+    sLab.textContent=gek?z(L)+' LE':'';
+    // Rechnung
+    const zeilen=(ziel,arr)=>{ ziel.innerHTML=''; arr.forEach(t=>{ const sp=document.createElement('span'); sp.className='z'; ziel.appendChild(sp); tex(t,sp); }); };
+    zeilen($('fA'),[`${cA('A_n')}\\,(x\\,|\\,-0{,}5x^2+3x+0{,}5)`, `y_A=-0{,}5\\cdot ${zk(xa)}^2+3\\cdot ${zk(xa)}+0{,}5=${cA(zl(ya))}`, `${cA('A_n')}\\,(${zl(xa)}\\,|\\,${cA(zl(ya))})`]);
+    zeilen($('fB'),[`${cB('B_n')}\\,(x\\,|\\,-x+0{,}5)`, `y_B=-${zk(xb)}+0{,}5=${cB(zl(yb))}`, `${cB('B_n')}\\,(${zl(xb)}\\,|\\,${cB(zl(yb))})`]);
+    $('bA').hidden=!an('tA'); $('bB').hidden=!an('tB'); $('bS').hidden=!an('tS');
+    $('warn').hidden=gek; $('fS').hidden=$('fM').hidden=!gek;
+    if(gek){
+      tex(`|\\overline{${cA('A_n')}${cB('B_n')}}|=y_A-y_B=${cA(zl(ya))}-${yb<0?'('+cB(zl(yb))+')':cB(zl(yb))}`,$('fS'));
+      tex(`|\\overline{A_nB_n}|=${cS(zl(L)+'\\,\\mathrm{LE}')}\\ \\widehat{=}\\ ${zl(r(L*10))}\\,\\mathrm{m}`,$('fM'));
+    }
+    $('fT').hidden=!(zeigeTerm&&gek);
+    $('kTerm').textContent=zeigeTerm?'Term ausblenden':'Term mit x zeigen';
+  }
+
+  // ---------- Ziehen: der nächste sichtbare Punkt folgt dem Finger
+  function svgPkt(ev){ const q=G.createSVGPoint(); q.x=ev.clientX; q.y=ev.clientY; const m=G.getScreenCTM(); return m?q.matrixTransform(m.inverse()):null; }
+  function rasten(xr,inp){ const s=+inp.step; let v=Math.round(xr/s)*s; v=Math.max(0,Math.min(8,v)); inp.value=r(v); }
+  let ziel=null;
+  G.addEventListener('pointerdown',ev=>{
+    if(ziel) return;                                   // zweiten Finger ignorieren
+    const q=svgPkt(ev); if(!q) return;
+    const kand=[];
+    if(an('tA')) kand.push(['x',Math.hypot(q.x-+pA.getAttribute('cx'),q.y-+pA.getAttribute('cy'))]);
+    if(an('tB')) kand.push([an('tK')?'x':'xb',Math.hypot(q.x-+pB.getAttribute('cx'),q.y-+pB.getAttribute('cy'))]);
+    if(!kand.length) return;
+    kand.sort((a,b)=>a[1]-b[1]); ziel=kand[0][0];
+    gMax.classList.add('aus');
+    G.classList.add('zieht'); try{G.setPointerCapture(ev.pointerId)}catch(e){}
+    rasten(XMIN+(q.x-PAD)/UX,$(ziel)); zeichne();
+  });
+  G.addEventListener('pointermove',ev=>{ if(!ziel) return; const q=svgPkt(ev); if(q){ rasten(XMIN+(q.x-PAD)/UX,$(ziel)); zeichne(); } });
+  ['pointerup','pointercancel'].forEach(t=>G.addEventListener(t,()=>{ ziel=null; G.classList.remove('zieht'); }));
+
+  ['x','xb'].forEach(i=>$(i).addEventListener('input',()=>{ gMax.classList.add('aus'); zeichne(); }));
+  ['tA','tB','tS','tK'].forEach(i=>$(i).addEventListener('click',()=>{
+    $(i).setAttribute('aria-pressed',String(!an(i)));
+    if(i==='tK'&&an('tK')) gMax.classList.add('aus');
+    if(i==='tK'&&!an('tK')){ gMax.classList.add('aus'); zeigeTerm=false; $('xb').value=Math.min(8,r(+$('x').value+2)); }
+    zeichne(); }));
+  $('sFein').addEventListener('change',()=>{ const s=$('sFein').checked?'0.1':'0.5'; ['x','xb'].forEach(i=>{ $(i).step=s; rasten(+$(i).value,$(i)); }); zeichne(); });
+  $('kTerm').addEventListener('click',()=>{ zeigeTerm=!zeigeTerm; if(zeigeTerm&&!an('tK')) $('tK').click(); if(zeigeTerm&&!an('tS')) $('tS').click(); zeichne(); });
+
+  // ---------- Längste Strecke: einmalige, erklärende Bewegung zu x = 4
+  const ruhig=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $('kMax').addEventListener('click',()=>{
+    ['tA','tB','tS','tK'].forEach(i=>$(i).setAttribute('aria-pressed','true'));
+    const start=+$('x').value, ziel4=4, t0=performance.now(), dauer=ruhig?0:Math.min(900,200+Math.abs(ziel4-start)*120);
+    const ein=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;     // ease-in-out
+    const s=$('x').step; $('x').step='any';
+    (function lauf(now){
+      const t=dauer?Math.min(1,(now-t0)/dauer):1;
+      $('x').value=start+(ziel4-start)*ein(t); zeichne();
+      if(t<1) requestAnimationFrame(lauf);
+      else{ $('x').step=s; $('x').value=4; zeichne();
+        mLine.setAttribute('x1',X(4)); mLine.setAttribute('x2',X(4)); mLine.setAttribute('y1',Y(YMAX)+4); mLine.setAttribute('y2',Y(p(4))-14);
+        mLab.setAttribute('x',X(4)); mLab.setAttribute('y',Y(YMAX)+16); mLab.textContent='Maximum bei x = 4';
+        gMax.classList.remove('aus'); }
+    })(t0);
+  });
+
+  const fT=$('fT');
+  [`|\\overline{A_nB_n}|(x)=y_A-y_B`,
+   `=\\big[(-0{,}5x^2+3x+0{,}5)-(-x+0{,}5)\\big]\\,\\mathrm{LE}`,
+   `=(-0{,}5x^2+3x+0{,}5+x-0{,}5)\\,\\mathrm{LE}`,
+   `=${cS('(-0{,}5x^2+4x)\\,\\mathrm{LE}')}`].forEach(t=>{ const s=document.createElement('span'); s.className='z'; fT.appendChild(s); tex(t,s); });
+  zeichne();
+})();
+</script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+</body>
+</html>
