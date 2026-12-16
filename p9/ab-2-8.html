@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3B47">
+<title>2.8 Schmelzen und Erstarren – Lernpfad</title>
+<link href="../assets/schriften/schriften.css" rel="stylesheet">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<script src="../assets/katex/katex.min.js"></script>
+<link rel="stylesheet" href="../assets/ab-pfad.css">
+</head>
+<body>
+<script>
+/* =====================================================================
+   Physik 9b · 2.8 Schmelzen und Erstarren – Lernpfad auf dem Blatt (AB vom 14./16.12.2026)
+   Bilder: bilder/2-8/ab-*.webp (aus pdf/2-8-ab.pdf, 104 px/cm) · Maße in cm wie in der PowerPoint (21 × 29,7 cm)
+   Inhalt = Lösung von Herrn Gößmann (2.8 AB - Lösung.pptx).
+   Regel: jede Zeile mit Einheit; Divisionen als Bruch; sinnvolle Ziffern.
+   ===================================================================== */
+var U = function (e) { return '\\,\\mathrm{' + e + '}'; };
+var C = '\\,{}^{\\circ}\\mathrm{C}';
+var PF = '\\,\\rightarrow\\,';
+var KJKG = '\\,\\dfrac{\\mathrm{kJ}}{\\mathrm{kg}}';
+var KJKGL = '\\,\\mathrm{kJ}/\\mathrm{kg}';
+var WS = 'W_{\\mathrm{s}}', ws = 'w_{\\mathrm{s}}';
+var FORMEL = '$' + WS + ' = ' + ws + ' \\cdot m$';
+function SATZ(x, y, z, s, o) { return Object.assign({ x: x, y: y, z: z, s: s, cls: 'satz' }, o || {}); }
+var RECH = { x0: 1.0, w: 19.0, strich: 7.0, lx: 2.05 };
+
+/* Diagramm: t = 0 bei x = 3,4 cm (1 min = 1 cm), ϑ = 0 °C bei y = 12,13 cm (10 °C = 1 cm) */
+var DX = 3.4, DY = 7.9, DW = 14.4, DH = 6.5;
+function dp(t, th) { return [t, +(12.13 - th / 10 - DY).toFixed(3)]; }
+var MESS = [[0, -18], [1, -2], [2, 0], [3, 0], [4, 0], [5, 0], [6, 0], [7, 0], [8, 0], [9, 0], [10, 2], [11, 11], [12, 20], [13, 29], [14, 38]];
+var SVG_KURVE = '<svg viewBox="0 0 ' + DW + ' ' + DH + '" width="100%" height="100%" preserveAspectRatio="none">' +
+  '<polyline points="' + MESS.map(function (m) { return dp(m[0], m[1]).join(','); }).join(' ') + '" fill="none" stroke="#1F3FBF" stroke-width="0.07" stroke-linejoin="round"/>' +
+  MESS.map(function (m) { var p = dp(m[0], m[1]); return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="0.09" fill="#1F3FBF"/>'; }).join('') + '</svg>';
+var SVG_ABSCHNITTE = '<svg viewBox="0 0 ' + DW + ' ' + DH + '" width="100%" height="100%">' +
+  '<path d="M1 0.15 V6.35 M9.8 0.15 V6.35" stroke="#1F3FBF" stroke-width="0.05" stroke-dasharray="0.2 0.13"/>' +
+  '<g font-family="Caveat, cursive" font-size="0.62" font-weight="700" fill="#1F3FBF" text-anchor="middle">' +
+  '<text x="0.5" y="3.4">I</text><text x="5.4" y="3.4">II</text><text x="12" y="3.4">III</text></g></svg>';
+
+/* ---------- Erklärungen (Glühbirne) ---------- */
+var E_PLATEAU = { schritte: [
+  { k: 'Im Diagramm', t: 'Von 2 bis 9 min liegen alle Punkte auf der 0-°C-Linie – der Graph ist <b>waagrecht</b>.' },
+  { k: 'Im Becherglas', t: 'Am Anfang ist nur Eis da, am Ende nur Wasser. Dazwischen sind <b>Eis und Wasser</b> gemischt: Das Eis schmilzt.' },
+  { k: 'Merke dir', t: 'Solange Eis schmilzt, bleibt die Temperatur bei <b>0 °C</b> (Schmelztemperatur).' }] };
+var E_RAETSEL = { schritte: [
+  { k: 'Was du erwartest', t: 'Der Brenner heizt die ganze Zeit. Normalerweise wird ein Körper dabei wärmer – wie in Abschnitt I und III.' },
+  { k: 'Was passiert', t: 'In Abschnitt II wird weiter geheizt, aber das Thermometer zeigt fast 9 Minuten lang 0 °C.' },
+  { k: 'Das Rätsel', t: 'Wo bleibt die Wärme? Die Antwort steht im Lesetext auf Seite 2.' }] };
+var E_TEILCHEN = { schritte: [
+  { k: 'Im Eis', t: 'Die Teilchen sitzen fest an ihren Plätzen – wie in einem <b>Gitter</b>.' },
+  { k: 'Beim Schmelzen', t: 'Die Wärme wird gebraucht, um die Teilchen aus dem Gitter zu lösen.' },
+  { k: 'Temperatur', t: 'Die Temperatur hängt davon ab, wie <b>schnell</b> sich die Teilchen bewegen. Sie werden nicht schneller – also steigt die Temperatur nicht.' }] };
+var E_BLUETE = { schritte: [
+  { k: 'Gefrieren', t: 'Wasser gibt beim Gefrieren genau so viel Wärme ab, wie Eis zum Schmelzen braucht: die <b>Erstarrungswärme</b>.' },
+  { k: 'Die Blüte', t: 'Diese Wärme bekommt die Blüte. Solange Wasser gefriert, bleibt sie bei 0 °C – und erst darunter würde sie erfrieren.' }] };
+var E_DEF = { schritte: [
+  { k: 'Was heißt „spezifisch“?', t: '$' + ws + '$ gilt für <b>1 kg</b>. Bei Eis: $' + ws + ' = 334' + KJKGL + '$.' },
+  { k: 'Für mehr Masse', t: '2 kg Eis brauchen doppelt so viel Wärme, 3 kg dreimal so viel … Man rechnet also <b>mal die Masse</b>.' },
+  { k: 'Formel', f: '$' + ws + ' = \\dfrac{' + WS + '}{m} \\quad |\\cdot m \\qquad\\Rightarrow\\qquad ' + WS + ' = ' + ws + ' \\cdot m$' }] };
+var E_EINHEIT = { schritte: [
+  { k: 'Mit Einheiten einsetzen', t: 'Schreib bei $' + ws + '$ die Einheit kJ/kg und bei der Masse kg dazu.' },
+  { k: 'kg kürzen', f: '$334\\,\\dfrac{\\mathrm{kJ}}{\\weg{\\mathrm{kg}}} \\cdot 1{,}5\\,\\weg{\\mathrm{kg}} = 501' + U('kJ') + '$' },
+  { k: 'Übrig bleibt', t: 'kJ – die Einheit einer Wärme. Passt!' }] };
+var E_ZIFFERN = { schritte: [
+  { k: 'Regel', t: 'Das Ergebnis bekommt so viele Ziffern wie die Angabe mit den <b>wenigsten Ziffern</b> – aber mindestens 2.' },
+  { k: 'Ziffern zählen', t: '$1{,}5' + U('kg') + '$ hat 2 Ziffern, $334' + KJKGL + '$ hat 3. Also 2 Ziffern.' },
+  { k: 'Mit Zehnerpotenz', t: '501 hat drei Stellen vor dem Komma. Mit 2 Ziffern:', f: '$501' + U('kJ') + ' \\approx 500' + U('kJ') + ' = 5{,}0 \\cdot 10^2' + U('kJ') + '$' }] };
+
+window.PFAD = {
+  fach: 'Physik 9b', titel: '2.8 Schmelzen und Erstarren', zurueck: 'material.html', breite: 21,
+  ueberschrift: 'Lernpfad zum Arbeitsblatt – Lösung Zeile für Zeile',
+  karten: [
+
+  /* ===================== Start ===================== */
+  { chip: 'Start', start: true, titel: '2.8 Schmelzen und Erstarren',
+    html:
+    '<p>Hier siehst du dein Arbeitsblatt. Mit <span class="mini" style="background:var(--petrol2);color:#fff">Nächster Schritt</span> erscheint die Lösung <b>Zeile für Zeile</b> in Blau.</p>' +
+    '<ol class="start"><li>Erst <b>selbst</b> lösen – auf dem Blatt –, dann vergleichen.</li><li>Bei der Rechenaufgabe 3: Ergebnis bei <b>Ergebnis prüfen</b> eingeben.</li>' +
+    '<li>Hängst du fest? <span class="mini" style="background:var(--gelb)">Tipp</span> hilft beim nächsten Schritt. Der gelbe Rahmen zeigt, wo die nächste Zeile hinkommt.</li>' +
+    '<li><span class="mini" style="background:var(--orange);color:#fff">Glühbirne</span> = Erklärung zu einer schwierigen Zeile.</li>' +
+    '<li>Mit <b>Bewertung einblenden</b> siehst du grüne Haken – so wird in einer Ex oder Schulaufgabe korrigiert: <span class="mini-haken"><svg viewBox="0 0 26 24"><path d="M2 13 L9 20 L24 2" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span> = 1 Punkt, <span class="mini-haken"><svg viewBox="0 0 26 24"><path d="M2 12 L8 18.5 L18 3.5 M9 10 L18.5 12.6" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span> = ½ Punkt.</li></ol>' +
+    '<div class="box">📱 Am Handy: <b>quer halten</b> oder die <b>Lupe</b> nehmen. Zoomen mit zwei Fingern geht auch.</div>' +
+    '<div class="box"><b>Fahrplan:</b> Versuch und Diagramm (A1) → Lesetext und Teilchenmodell (A2) → Merke → Definition mit Formel → Rechnen (A3).</div>' +
+    '<div class="merk"><b>Das brauchst du für A3</b><br>Spezifische Schmelzwärme von Eis: $' + ws + ' = 334' + KJKGL + '$<br>Schmelzwärme: ' + FORMEL + '</div>' },
+
+  /* ===================== A1 a) und b) ===================== */
+  { chip: 'A1 a/b', name: 'Aufgabe 1: Spurensuche im Diagramm (a, b)',
+    teile: [
+      { bild: 'bilder/2-8/ab-versuch.webp', top: 3.55, y0: 3.55, y1: 14.8,
+        zeilen: [
+          { typ: 'skizze', x: DX, y: DY, w: DW, h: DH, s: 'a) Messpunkte verbinden', html: SVG_KURVE, haken: [18.2, 9.0], birne: [18.2, 10.2],
+            tipp: 'Verbinde die Punkte der Reihe nach mit dem Lineal – von 0 min bis 14 min.',
+            erkl: { schritte: [
+              { k: 'Punkt für Punkt', t: 'Jeder Wert aus der Tabelle ist ein Punkt: z. B. nach 1 min −2 °C, nach 11 min 11 °C.' },
+              { k: 'Verbinden', t: 'Verbinde benachbarte Punkte mit geraden Linien (Lineal!).' },
+              { k: 'Was fällt auf?', t: 'Erst steigt die Kurve steil, dann bleibt sie lange <b>waagrecht</b> bei 0 °C, dann steigt sie wieder.' }] } },
+          { typ: 'skizze', x: DX, y: DY, w: DW, h: DH, s: 'a) Abschnitte I, II, III', html: SVG_ABSCHNITTE, haken: [18.2, 11.0], birne: [18.2, 12.2],
+            tipp: 'Wo knickt die Kurve ab? Dort beginnt ein neuer Abschnitt.', erkl: E_PLATEAU }
+        ] },
+      { bild: 'bilder/2-8/ab-a1b.webp', top: 14.95, y0: 14.95, y1: 22.2,
+        zeilen: [
+          SATZ(3.85, 19.06, '0 bis 1 min', 'b) I: Zeit', { tipp: 'Bis wann steigt die Temperatur am Anfang?' }),
+          SATZ(6.85, 19.06, 'steigt von −18 °C auf 0 °C', 'b) I: Temperatur', { tipp: 'Von welcher Temperatur zu welcher?' }),
+          SATZ(13.45, 19.06, 'nur Eis', 'b) I: Becherglas', { tipp: 'Ist schon Wasser da?' }),
+          SATZ(3.85, 20.16, '1 bis 10 min', 'b) II: Zeit', { tipp: 'Wie lange bleibt die Temperatur bei 0 °C?' }),
+          SATZ(6.85, 20.16, 'bleibt gleich bei 0 °C', 'b) II: Temperatur', { tipp: 'Schau auf die waagrechte Linie.' }),
+          SATZ(13.45, 19.96, 'Eis und Wasser:', 'b) II: Becherglas', { tipp: 'Am Anfang nur Eis, am Ende nur Wasser – und dazwischen?', erkl: E_PLATEAU }),
+          SATZ(13.45, 20.46, 'das Eis schmilzt', 'b) II: Becherglas (2)'),
+          SATZ(3.85, 21.26, '10 bis 14 min', 'b) III: Zeit'),
+          SATZ(6.85, 21.26, 'steigt gleichmäßig auf 38 °C', 'b) III: Temperatur', { tipp: 'Bis zu welcher Temperatur steigt die Kurve am Ende?' }),
+          SATZ(13.45, 21.26, 'nur Wasser', 'b) III: Becherglas', { tipp: 'Ist noch Eis übrig?' })
+        ] }
+    ] },
+
+  /* ===================== A1 c) und d) ===================== */
+  { chip: 'A1 c/d', name: 'Aufgabe 1: Spurensuche im Diagramm (c, d)',
+    bild: { src: 'bilder/2-8/ab-a1cd.webp', y0: 22.2, y1: 28.5 },
+    zeilen: [
+      SATZ(1.85, 22.96, 'Obwohl die ganze Zeit Wärme zugeführt wird, steigt die Temperatur', 'c) Erklärung', { p: 1, pl: 'Rätsel', birne: [19.7, 23.2],
+        tipp: 'Was macht der Brenner – und was macht das Thermometer in Abschnitt II?', erkl: E_RAETSEL }),
+      SATZ(1.85, 23.72, 'etwa 9 Minuten lang nicht.', 'c) Erklärung (2)'),
+      SATZ(1.85, 26.18, 'z. B.: Die Wärme wird gebraucht, um das Eis zu schmelzen.', 'd) Vermutung',
+        { tipp: 'Hier gibt es kein Richtig oder Falsch – Vermutungen werden nicht bewertet. Was passiert in Abschnitt II mit dem Eis?' })
+    ] },
+
+  /* ===================== A2 ===================== */
+  { chip: 'A2', name: 'Lesetext und Aufgabe 2: Spuren im Text',
+    bild: { src: 'bilder/2-8/ab-a2.webp', y0: 1.3, y1: 13.62 },
+    zeilen: [
+      SATZ(1.85, 10.48, 'Im Eis sitzen die Teilchen fest im Gitter. Die Wärme löst die Teilchen aus dem Gitter. Sie werden dabei', 'a) Gitter',
+        { p: 1, pl: 'Gitter', birne: [20.25, 10.7], tipp: 'Lies den zweiten Absatz im Lesetext: Wie sitzen die Teilchen im Eis?', erkl: E_TEILCHEN }),
+      SATZ(1.85, 11.24, 'nicht schneller – deshalb bleibt die Temperatur bei 0 °C, bis alles Eis geschmolzen ist.', 'a) Temperatur',
+        { p: 1, pl: 'Temperatur', tipp: 'Werden die Teilchen dabei schneller? Was heißt das für die Temperatur?' }),
+      SATZ(1.85, 12.86, 'Beim Gefrieren gibt das Wasser Wärme ab (Erstarrungswärme). Dadurch bleibt die Blüte bei 0 °C.', 'b) Blüte',
+        { p: 1, pl: 'Wärme', birne: [20.25, 13.1], tipp: 'Letzter Absatz im Lesetext: Was gibt Wasser beim Gefrieren ab?', erkl: E_BLUETE })
+    ] },
+
+  /* ===================== Merke und Definition ===================== */
+  { chip: 'Merke', name: 'Merke: Schmelzen und Erstarren · Definition: Schmelzwärme berechnen',
+    bild: { src: 'bilder/2-8/ab-merke.webp', y0: 13.7, y1: 22.25 },
+    zeilen: [
+      SATZ(1.85, 14.6, '1. Eis wird bis zur Schmelztemperatur (0 °C) erwärmt.', '1.', { tipp: 'Abschnitt I im Diagramm.' }),
+      SATZ(1.85, 15.36, '2. Beim Schmelzen nimmt es Wärme auf (<b>Schmelzwärme</b>). Die Temperatur bleibt dabei gleich.', '2.', { tipp: 'Abschnitt II im Diagramm.' }),
+      SATZ(1.85, 16.12, '3. Die Wärme löst die Teilchen aus dem Gitter.', '3.', { tipp: 'Wofür wird die Wärme gebraucht? (Aufgabe 2 a)', erkl: E_TEILCHEN }),
+      SATZ(1.85, 16.88, '4. Beim Erstarren gibt das Wasser dieselbe Wärme wieder ab (<b>Erstarrungswärme</b>).', '4.', { tipp: 'Denk an die Apfelblüten.', erkl: E_BLUETE }),
+      { x: 1.35, y: 20.82, z: '$' + ws + ' = \\dfrac{' + WS + '}{m}$', s: 'Definition', cmd: '\\cdot m', tipp: 'Wärme für <b>1 kg</b>: die Schmelzwärme geteilt durch die Masse.' },
+      { x: 5.6, y: 20.82, rows: 2, z: '$\\Rightarrow\\quad ' + WS + ' = ' + ws + ' \\cdot m$', s: 'Formel', birne: [10.6, 21.3],
+        tipp: 'Stelle nach $' + WS + '$ um: mal $m$ auf beiden Seiten.', erkl: E_DEF }
+    ] },
+
+  /* ===================== A3 ===================== */
+  { chip: 'A3', name: 'Aufgabe 3: Teewasser aus Schnee',
+    check: { frage: 'Ergebnis prüfen: Wie viel Wärme braucht der Schnee zum Schmelzen?', einh: 'kJ', ok: [500, 5.0e2], exakt: 501, bsp: '12,3',
+      runden: 'Sinnvoll sind 2 Ziffern wie bei 1,5 kg: $5{,}0 \\cdot 10^2' + U('kJ') + '$ (Zehnerpotenz so eingeben: 5,0·10^2).',
+      fehler: [{ w: 334, t: '<b>Masse vergessen?</b> 334 kJ braucht nur <b>1 kg</b> Schnee. Mia hat 1,5 kg: $' + WS + ' = ' + ws + ' \\cdot m$.' },
+               { w: 501000, t: '<b>Masse in Gramm eingesetzt?</b> Die Masse muss in kg rein: $1{,}5' + U('kg') + '$.' },
+               { w: 222.67, rel: 0.01, t: '<b>Geteilt statt mal?</b> Mehr Schnee braucht <b>mehr</b> Wärme: $' + WS + ' = ' + ws + ' \\cdot m$.' }] },
+    teile: [
+      { bild: 'bilder/2-8/ab-a3.webp', top: 22.3, y0: 22.3, y1: 25.0 },
+      { rechnung: Object.assign({}, RECH, {
+        links: [
+          { z: '$m = 1{,}5' + U('kg') + '$', tipp: 'Wie viel Schnee schmilzt Mia?' },
+          { z: '$' + ws + ' = 334' + KJKG + '$', tipp: 'Schnee ist Eis – der Wert steht in der Definition.' }],
+        ges: { z: '$' + WS + '$', tipp: 'Gesucht ist die Wärme zum Schmelzen.' },
+        rechts: [
+          { z: FORMEL, s: 'Formel', p: 0.5, pl: 'Formel', tipp: 'Die Formel aus der Definition.', erkl: E_DEF },
+          { z: '$' + WS + ' = 334' + KJKG + ' \\cdot 1{,}5' + U('kg') + '$', s: 'Einsetzen', p: 0.5, pl: 'Einsetzen', tipp: 'Zahlen <b>mit Einheiten</b> einsetzen.', erkl: E_EINHEIT },
+          { z: '$' + WS + ' = 501' + U('kJ') + '$', s: 'Ergebnis', p: 1, pl: [[0.5, 'Wert'], [0.5, 'Einheit']], tipp: 'Taschenrechner: 334 · 1,5. kg kürzt sich, übrig bleibt kJ.' },
+          { z: '$' + WS + ' \\approx$&nbsp;<span class="unter">$5{,}0 \\cdot 10^2' + U('kJ') + '$</span>', s: 'Sinnvoll runden', p: 0.5, pl: 'Ziffern',
+            tipp: 'Wie viele Ziffern hat 1,5 kg? Schreib das Ergebnis mit Zehnerpotenz.', erkl: E_ZIFFERN }],
+        antwort: { z: 'Der Schnee braucht etwa 5,0 · 10² kJ (also 0,50 MJ) zum Schmelzen.', tipp: 'Ganzer Satz mit Ergebnis und Einheit.' } }) }
+    ] },
+
+  /* ===================== Ende ===================== */
+  { chip: 'Ende', start: true, titel: 'Geschafft! 🎉',
+    html: '<p>Checkliste – das solltest du jetzt können:</p><ul>' +
+      '<li>Ich kann ein Temperatur-Zeit-Diagramm beim Schmelzen in die Abschnitte I, II, III einteilen und beschreiben.</li>' +
+      '<li>Ich weiß: Beim Schmelzen bleibt die Temperatur gleich (Eis: 0 °C), obwohl Wärme zugeführt wird.</li>' +
+      '<li>Ich kann mit dem Teilchenmodell erklären, wofür die <b>Schmelzwärme</b> gebraucht wird.</li>' +
+      '<li>Ich weiß, dass Wasser beim Gefrieren die <b>Erstarrungswärme</b> abgibt (Apfelblüten).</li>' +
+      '<li>Ich rechne mit ' + FORMEL + ' und $' + ws + ' = 334' + KJKGL + '$ – mit Einheiten und sinnvoll gerundet.</li></ul>' +
+      '<p><a href="uebung-2-8.html" style="color:var(--petrol2);font-weight:bold">Weiter: Lernpfad zum Übungsblatt 2.8 →</a> &nbsp;|&nbsp; <a href="krimi-2-8.html" style="color:var(--petrol2);font-weight:bold">Krimi „Der Fall Eisdolch“</a> &nbsp;|&nbsp; <a href="material.html" style="color:var(--petrol2);font-weight:bold">Zum Material</a></p>' }
+  ] };
+</script>
+<script src="../assets/ab-pfad.js"></script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>

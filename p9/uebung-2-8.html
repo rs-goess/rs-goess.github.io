@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3B47">
+<title>2.8 Übung: Schmelzwärme berechnen – Lernpfad</title>
+<link href="../assets/schriften/schriften.css" rel="stylesheet">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<script src="../assets/katex/katex.min.js"></script>
+<link rel="stylesheet" href="../assets/ab-pfad.css">
+<style>
+.mini-check .reihe{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mini-check input{font:inherit;font-size:17px;padding:7px 10px;border:2px solid #c9d3d8;border-radius:10px;width:9em}
+.mini-check button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:9px 14px;background:var(--petrol2);color:#fff;cursor:pointer}
+</style>
+</head>
+<body>
+<script>
+/* =====================================================================
+   Physik 9b · 2.8 Übungsblatt Schmelzwärme berechnen (HA bis Mo 21.12.2026) – Lernpfad auf dem Blatt
+   Bilder: bilder/2-8/ue-*.webp (aus pdf/2-8-uebungsblatt.pdf, 104 px/cm) · Blatt 21 × 29,7 cm
+   Inhalt = Lösung von Herrn Gößmann (2.8 Übungsblatt - Lösung).
+   Bewertung wie Übung 2.5 (9 I): Umrechnen ½, Δϑ ½, Formel ½, Umstellen 1, Einsetzen ½,
+   Ergebnis Wert ½ + Einheit ½, Ziffern ½, Begründung je Gedanke 1.
+   ===================================================================== */
+var U = function (e) { return '\\,\\mathrm{' + e + '}'; };
+var C = '\\,{}^{\\circ}\\mathrm{C}';
+var PF = '\\,\\rightarrow\\,';
+var KJKG = '\\,\\dfrac{\\mathrm{kJ}}{\\mathrm{kg}}';
+var KJKGL = '\\,\\mathrm{kJ}/\\mathrm{kg}';
+var CU = '\\,\\dfrac{\\mathrm{kJ}}{\\mathrm{kg}\\cdot{}^{\\circ}\\mathrm{C}}';
+var CUL = '\\,\\mathrm{kJ}/(\\mathrm{kg}\\cdot{}^{\\circ}\\mathrm{C})';
+var WS = 'W_{\\mathrm{s}}', ws = 'w_{\\mathrm{s}}', W = 'W_{\\mathrm{th}}', DT = '\\Delta\\vartheta', WG = 'W_{\\mathrm{ges}}';
+var FORMEL = '$' + WS + ' = ' + ws + ' \\cdot m$';
+var GESETZ = '$' + W + ' = m \\cdot c \\cdot ' + DT + '$';
+function SATZ(x, y, z, s, o) { return Object.assign({ x: x, y: y, z: z, s: s, cls: 'satz' }, o || {}); }
+var RECH = { x0: 1.0, w: 19.0, strich: 10.5, lx: 2.05 };
+
+/* ---------- Erklärungen (Glühbirne) ---------- */
+var E_ZIFFERN = function (angaben, erg) { return { schritte: [
+  { k: 'Regel', t: 'Das Ergebnis bekommt so viele Ziffern wie die Angabe mit den <b>wenigsten Ziffern</b> – aber mindestens 2.' },
+  { k: 'Ziffern zählen', t: angaben },
+  { k: 'Also', f: erg }] }; };
+var E_MASSE = { schritte: [
+  { k: 'Alle Eiswürfel zusammen', t: '12 Eiswürfel mit je 25 g:', f: '$m = 12 \\cdot 25' + U('g') + ' = 300' + U('g') + '$' },
+  { k: 'In kg umrechnen', t: '$w_{\\mathrm{s}}$ gilt pro <b>kg</b>. 1000 g = 1 kg, also:', f: '$300' + U('g') + ' = 0{,}300' + U('kg') + '$' }] };
+var E_EINHEIT_MAL = { schritte: [
+  { k: 'Mit Einheiten einsetzen', t: 'kg steht im Nenner von $' + ws + '$ und bei der Masse.' },
+  { k: 'kg kürzen', f: '$334\\,\\dfrac{\\mathrm{kJ}}{\\weg{\\mathrm{kg}}} \\cdot 0{,}300\\,\\weg{\\mathrm{kg}} = 100{,}2' + U('kJ') + '$' },
+  { k: 'Übrig bleibt', t: 'kJ – die Einheit einer Wärme.' }] };
+var E_UMSTELLEN_M = { schritte: [
+  { k: 'Ziel', t: '$m$ soll allein stehen. Daneben steht noch „$' + ws + ' \\cdot$“.' },
+  { k: 'Gegenteil von mal', t: 'Teile beide Seiten durch $' + ws + '$:', f: '$' + WS + ' = ' + ws + ' \\cdot m \\quad |:' + ws + ' \\qquad\\Rightarrow\\qquad m = \\dfrac{' + WS + '}{' + ws + '}$' },
+  { k: 'Auch richtig', t: 'Du kannst auch zuerst die Werte mit Einheiten einsetzen und dann durch $334' + KJKGL + '$ teilen.' }] };
+var E_DOPPELBRUCH = { schritte: [
+  { k: 'Einheiten', t: 'Oben steht kJ, unten kJ/kg.' },
+  { k: 'Durch einen Bruch teilen', t: '… heißt: mit dem Kehrbruch malnehmen.', f: '$\\dfrac{\\mathrm{kJ}}{\\;\\dfrac{\\mathrm{kJ}}{\\mathrm{kg}}\\;} = \\mathrm{kJ} \\cdot \\dfrac{\\mathrm{kg}}{\\mathrm{kJ}} = \\mathrm{kg}$' },
+  { k: 'Passt', t: 'Heraus kommt kg – eine Masse. Genau das ist gesucht.' }] };
+var E_ERSTARREN = { schritte: [
+  { k: 'Gefrieren = Erstarren', t: 'Beim Gefrieren gibt Wasser <b>genau so viel</b> Wärme ab, wie Eis zum Schmelzen braucht.' },
+  { k: 'Darum', t: 'Du rechnest mit derselben Formel ' + FORMEL + '. Die Wärme heißt hier Erstarrungswärme.' }] };
+var E_SPRUEHEN = { schritte: [
+  { k: 'Wärme nur beim Gefrieren', t: 'Die Erstarrungswärme wird nur frei, <b>während</b> Wasser zu Eis wird.' },
+  { k: 'Wenn alles gefroren ist', t: 'Dann kommt keine Wärme mehr nach. Das Eis und die Blüte kühlen mit der kalten Luft unter 0 °C ab.' },
+  { k: 'Also', t: 'Der Bauer muss immer neues Wasser sprühen, damit ständig Wasser gefriert.' }] };
+var E_ZWEI_SCHRITTE = { schritte: [
+  { k: 'Zwei Abschnitte', t: 'Wie im Diagramm auf dem AB: Abschnitt I (Eis wird wärmer bis 0 °C) und Abschnitt II (Eis schmilzt).' },
+  { k: 'a) Erwärmen', t: 'Die Temperatur ändert sich → Erwärmungsgesetz ' + GESETZ + ' mit $c$ von <b>Eis</b>.' },
+  { k: 'b) Schmelzen', t: 'Die Temperatur bleibt bei 0 °C → Schmelzwärme ' + FORMEL + '.' }] };
+var E_DT_MINUS = { schritte: [
+  { k: 'Von −18 °C auf 0 °C', t: 'Auf dem Thermometer: von −18 bis 0 sind es 18 Grad.' },
+  { k: 'Rechnung', f: '$' + DT + ' = 0' + C + ' - (-18' + C + ') = 18' + C + '$' },
+  { k: 'Typischer Fehler', t: 'Δϑ ist nie negativ – es ist der Temperatur<b>unterschied</b>.' }] };
+var E_VERGLEICH = { schritte: [
+  { k: 'Vergleichen', f: '$\\dfrac{67' + U('kJ') + '}{7{,}6' + U('kJ') + '} \\approx 8{,}8$' },
+  { k: 'Der Brenner', t: 'Er gibt jede Minute gleich viel Wärme ab. Fast 9-mal so viel Wärme braucht also fast 9-mal so lange.' },
+  { k: 'Im Diagramm', t: 'Abschnitt I dauert ungefähr 1 min, Abschnitt II ungefähr 8 bis 9 min – das passt!' }] };
+var E_GESAMT = { schritte: [
+  { k: 'Zwei Schritte', t: 'Erst schmilzt der Schnee ($' + WS + ' = 501' + U('kJ') + '$ aus dem AB), dann wird das Wasser erhitzt ($' + W + '$ aus a).' },
+  { k: 'Zusammenzählen', f: '$' + WG + ' = ' + WS + ' + ' + W + '$' },
+  { k: 'Staunen', t: 'Fast die Hälfte der Wärme geht nur fürs Schmelzen drauf – ohne dass das Wasser wärmer wird!' }] };
+
+/* ---------- Kleiner Ergebnis-Check als Zusatz ---------- */
+function miniCheck(titel, einh, ok, exakt, fehler) {
+  return { titel: titel,
+    html: '<div class="mini-check"><div class="reihe"><input type="text" inputmode="decimal" autocomplete="off" placeholder="z. B. 1,23"><span>' + einh + '</span><button type="button">Prüfen</button></div><div class="ort"></div></div>',
+    init: function (s, fmt) {
+      var inp = s.querySelector('input'), ort = s.querySelector('.ort');
+      function zahl(t) { t = (t || '').trim().replace(/\s/g, '').replace('−', '-').replace(',', '.'); var m = t.match(/^(-?\d*\.?\d+)(?:[·*x]10\^?(-?\d+))?$/i); return m ? parseFloat(m[1]) * (m[2] ? Math.pow(10, +m[2]) : 1) : NaN; }
+      function nah(a, b, r) { return Math.abs(a - b) <= Math.abs(b) * r + 1e-9; }
+      function rm(art, t) { ort.innerHTML = '<div class="rm ' + art + '">' + fmt(t) + '</div>'; }
+      function pruef() {
+        var x = zahl(inp.value);
+        if (isNaN(x)) return rm('nein', 'Gib nur eine Zahl ein. Die Einheit steht schon dahinter.');
+        if (ok.some(function (o) { return nah(x, o, 0.0001); })) return rm('gut', '<b>Richtig!</b> Vergleiche trotzdem deinen Rechenweg.');
+        if (nah(x, exakt, 0.012)) return rm('fast', '<b>Richtig gerechnet</b> – aber noch nicht sinnvoll gerundet.');
+        for (var i = 0; i < fehler.length; i++) if (nah(x, fehler[i].w, fehler[i].rel || 0.012)) return rm('nein', fehler[i].t);
+        rm('nein', '<b>Das stimmt noch nicht.</b> Deck oben die Lösung Zeile für Zeile auf.');
+      }
+      s.querySelector('button').onclick = pruef;
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') pruef(); });
+    } };
+}
+
+window.PFAD = {
+  fach: 'Physik 9b', titel: '2.8 Übung: Schmelzwärme berechnen', zurueck: 'material.html', breite: 21,
+  ueberschrift: 'Lernpfad zum Übungsblatt – Lösung Zeile für Zeile',
+  karten: [
+
+  /* ===================== Start ===================== */
+  { chip: 'Start', start: true, titel: '2.8 Übung: Schmelzwärme berechnen',
+    html:
+    '<p>Hier siehst du dein Übungsblatt. Mit <span class="mini" style="background:var(--petrol2);color:#fff">Nächster Schritt</span> erscheint die Lösung <b>Zeile für Zeile</b> in Blau.</p>' +
+    '<ol class="start"><li>Erst <b>selbst</b> lösen – auf dem Blatt –, dann vergleichen.</li><li>Bei den Rechenaufgaben: Ergebnis bei <b>Ergebnis prüfen</b> eingeben.</li>' +
+    '<li>Hängst du fest? <span class="mini" style="background:var(--gelb)">Tipp</span> hilft beim nächsten Schritt. Der gelbe Rahmen zeigt, wo die nächste Zeile hinkommt.</li>' +
+    '<li><span class="mini" style="background:var(--orange);color:#fff">Glühbirne</span> = Erklärung zu einer schwierigen Zeile.</li>' +
+    '<li>Mit <b>Bewertung einblenden</b> siehst du grüne Haken – so wird in der Schulaufgabe korrigiert: <span class="mini-haken"><svg viewBox="0 0 26 24"><path d="M2 13 L9 20 L24 2" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span> = 1 Punkt, <span class="mini-haken"><svg viewBox="0 0 26 24"><path d="M2 12 L8 18.5 L18 3.5 M9 10 L18.5 12.6" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span> = ½ Punkt. Für geg., ges. und den Antwortsatz gibt es keine Punkte – aufschreiben musst du sie trotzdem.</li></ol>' +
+    '<div class="box">📱 Am Handy: <b>quer halten</b> oder die <b>Lupe</b> nehmen. Zoomen mit zwei Fingern geht auch.</div>' +
+    '<div class="box"><b>Fahrplan:</b> geg. (g → kg gleich umrechnen) → ges. → Formel → Umstellen (wenn nötig) → Einsetzen mit Einheiten → Ergebnis (sinnvoll runden) → Antwort. <b>Jede Zeile bekommt eine Einheit.</b></div>' +
+    '<div class="merk"><b>Das brauchst du</b><br>Schmelzwärme: ' + FORMEL + ' &nbsp; mit &nbsp; $' + ws + ' = 334' + KJKGL + '$ (Eis)<br>' +
+    'Umgestellt: $m = \\dfrac{' + WS + '}{' + ws + '}$<br>' +
+    'Für A4 und A5: Erwärmungsgesetz ' + GESETZ + '</div>' },
+
+  /* ===================== Aufgabe 1 ===================== */
+  { chip: 'A1', name: 'Aufgabe 1: Eiswürfel für die Party',
+    check: { einh: 'kJ', ok: [100, 1.0e2], exakt: 100.2, bsp: '12,3', runden: 'Sinnvoll sind 2 Ziffern wie bei 25 g: $1{,}0 \\cdot 10^2' + U('kJ') + '$ (so eingeben: 1,0·10^2).',
+      fehler: [{ w: 8.35, t: '<b>Nur einen Eiswürfel gerechnet?</b> Es sind 12 Eiswürfel: $m = 12 \\cdot 25' + U('g') + ' = 300' + U('g') + '$.' },
+               { w: 100200, t: '<b>Masse in Gramm eingesetzt?</b> 300 g sind $0{,}300' + U('kg') + '$.' },
+               { w: 8350, t: '<b>Nur einen Eiswürfel – und in Gramm?</b> Alle 12 Eiswürfel zusammen: $0{,}300' + U('kg') + '$.' },
+               { w: 0.000898, rel: 0.01, t: '<b>Geteilt statt mal?</b> ' + FORMEL + '.' }] },
+    teile: [
+      { bild: 'bilder/2-8/ue-a1.webp', top: 1.1, y0: 1.1, y1: 5.2 },
+      { rechnung: Object.assign({}, RECH, {
+        links: [
+          { z: '$m = 12 \\cdot 25' + U('g') + ' = 300' + U('g') + ' = 0{,}300' + U('kg') + '$', p: 0.5, pl: 'Umrechnen', tipp: 'Alle 12 Eiswürfel zusammen – und gleich in kg umrechnen.', erkl: E_MASSE },
+          { z: '$' + ws + ' = 334' + KJKG + '$', tipp: 'Steht oben im grauen Kasten.' }],
+        ges: { z: '$' + WS + '$', tipp: 'Gesucht ist die Schmelzwärme.' },
+        rechts: [
+          { z: FORMEL, s: 'Formel', p: 0.5, pl: 'Formel', tipp: 'Die Formel steht oben im Kasten.' },
+          { z: '$' + WS + ' = 334' + KJKG + ' \\cdot 0{,}300' + U('kg') + '$', s: 'Einsetzen', p: 0.5, pl: 'Einsetzen', tipp: 'Jede Größe mit Einheit einsetzen.', erkl: E_EINHEIT_MAL },
+          { z: '$' + WS + ' = 100{,}2' + U('kJ') + '$', s: 'Ergebnis', p: 1, pl: [[0.5, 'Wert'], [0.5, 'Einheit']], tipp: 'Taschenrechner: 334 · 0,300.' },
+          { z: '$' + WS + ' \\approx$&nbsp;<span class="unter">$1{,}0 \\cdot 10^2' + U('kJ') + '$</span>', s: 'Sinnvoll runden', p: 0.5, pl: 'Ziffern', tipp: 'Wie viele Ziffern hat 25 g? Schreib das Ergebnis mit Zehnerpotenz.',
+            erkl: E_ZIFFERN('$25' + U('g') + '$: 2 Ziffern; $334' + KJKGL + '$: 3 Ziffern. Die 12 ist eine Anzahl (genau 12) – sie zählt nicht. Also 2 Ziffern.', '$100{,}2' + U('kJ') + ' \\approx 1{,}0 \\cdot 10^2' + U('kJ') + '$') }],
+        antwort: { z: 'Die Eiswürfel nehmen beim Schmelzen etwa 1,0 · 10² kJ (100 kJ) Wärme auf.', tipp: 'Ganzer Satz mit Ergebnis und Einheit.' } }) }
+    ] },
+
+  /* ===================== Aufgabe 2 ===================== */
+  { chip: 'A2', name: 'Aufgabe 2: Die Kühlbox',
+    check: { frage: 'Ergebnis prüfen: Wie viel Eis schmilzt in einer Stunde?', einh: 'kg', ok: [0.15], exakt: 0.1497, bsp: '1,23', runden: 'Sinnvoll sind 2 Ziffern wie bei 50 kJ: 0,15 kg.',
+      fehler: [{ w: 16700, t: '<b>Mal statt geteilt?</b> Gesucht ist $m$ – stelle die Formel um: $m = \\dfrac{' + WS + '}{' + ws + '}$.' },
+               { w: 6.68, t: '<b>Bruch falsch herum?</b> Oben steht die Wärme $' + WS + '$, unten $' + ws + '$.' },
+               { w: 150, t: 'Das sind <b>Gramm</b>. Gib das Ergebnis in <b>kg</b> ein: 150 g = 0,15 kg.' },
+               { w: 149.7, t: 'Das sind <b>Gramm</b>. Gib das Ergebnis in <b>kg</b> ein und runde sinnvoll.' }] },
+    teile: [
+      { bild: 'bilder/2-8/ue-a2.webp', top: 10.7, y0: 10.7, y1: 12.78 },
+      { rechnung: Object.assign({}, RECH, {
+        links: [
+          { z: '$' + WS + ' = 50' + U('kJ') + '$', tipp: 'So viel Wärme dringt in einer Stunde ein – sie schmilzt das Eis.' },
+          { z: '$' + ws + ' = 334' + KJKG + '$', tipp: 'Steht oben im grauen Kasten.' }],
+        ges: { z: '$m$', tipp: 'Gesucht ist die Masse des Eises, das schmilzt.' },
+        rechts: [
+          { z: FORMEL, s: 'Formel', p: 0.5, pl: 'Formel', cmd: ':' + ws, tipp: 'Die Formel – gesucht ist diesmal $m$.' },
+          { z: '$m = \\dfrac{' + WS + '}{' + ws + '}$', s: 'Umstellen', p: 1, pl: 'Umstellen', tipp: 'Teile beide Seiten durch $' + ws + '$.', erkl: E_UMSTELLEN_M },
+          { z: '$m = \\dfrac{50' + U('kJ') + '}{334' + KJKG + '}$', s: 'Einsetzen', rows: 3, p: 0.5, pl: 'Einsetzen', tipp: 'Werte mit Einheiten einsetzen. kJ kürzt sich, übrig bleibt kg.', erkl: E_DOPPELBRUCH },
+          { z: '$m = 0{,}1497' + U('kg') + '$', s: 'Ergebnis', p: 1, pl: [[0.5, 'Wert'], [0.5, 'Einheit']], tipp: 'Taschenrechner: 50 : 334.' },
+          { z: '$m \\approx$&nbsp;<span class="unter">$0{,}15' + U('kg') + '$</span>', s: 'Sinnvoll runden', p: 0.5, pl: 'Ziffern', tipp: 'Wie viele Ziffern hat 50 kJ?',
+            erkl: E_ZIFFERN('$50' + U('kJ') + '$: 2 Ziffern; $334' + KJKGL + '$: 3 Ziffern. Also 2 Ziffern. Nullen <b>vor</b> der ersten Ziffer (0,1…) zählen nicht.', '$0{,}1497' + U('kg') + ' \\approx 0{,}15' + U('kg') + ' = 150' + U('g') + '$') }],
+        antwort: { z: 'In einer Stunde schmelzen etwa 0,15 kg (150 g) Eis.', tipp: 'Ganzer Satz – gern auch in Gramm.' } }) }
+    ] },
+
+  /* ===================== Aufgabe 3 ===================== */
+  { chip: 'A3', name: 'Aufgabe 3: Eis schützt die Apfelblüten',
+    check: { frage: 'a) Ergebnis prüfen: Wie viel Wärme gibt das gefrierende Wasser ab?', einh: 'kJ', ok: [2.7e5, 270000], exakt: 267200, bsp: '1,2·10^3', runden: 'Sinnvoll sind 2 Ziffern: $2{,}7 \\cdot 10^5' + U('kJ') + '$ (so eingeben: 2,7·10^5).',
+      fehler: [{ w: 2.395, rel: 0.01, t: '<b>Geteilt statt mal?</b> ' + FORMEL + ' – beim Gefrieren genauso wie beim Schmelzen.' },
+               { w: 0.4174, rel: 0.01, t: '<b>Geteilt statt mal?</b> ' + FORMEL + '.' },
+               { w: 334, t: '<b>Masse vergessen?</b> 334 kJ gibt nur 1 kg Wasser ab. Hier gefrieren 800 kg.' }] },
+    teile: [
+      { bild: 'bilder/2-8/ue-a3.webp', top: 18.3, y0: 18.3, y1: 20.93 },
+      { rechnung: Object.assign({}, RECH, {
+        links: [
+          { z: '$m = 800' + U('kg') + '$', tipp: 'So viel Wasser gefriert auf den Blüten.' },
+          { z: '$' + ws + ' = 334' + KJKG + '$', tipp: 'Beim Gefrieren gibt Wasser genauso viel Wärme ab, wie Eis zum Schmelzen braucht.', erkl: E_ERSTARREN }],
+        ges: { z: '$' + WS + '$', tipp: 'Gesucht ist die Wärme, die das Wasser beim Gefrieren abgibt (Erstarrungswärme).' },
+        rechts: [
+          { z: FORMEL, s: 'Formel', p: 0.5, pl: 'Formel', tipp: 'Gefrieren ist das Gegenteil von Schmelzen – dieselbe Formel.', erkl: E_ERSTARREN },
+          { z: '$' + WS + ' = 334' + KJKG + ' \\cdot 800' + U('kg') + '$', s: 'Einsetzen', p: 0.5, pl: 'Einsetzen', tipp: 'Werte mit Einheiten einsetzen.' },
+          { z: '$' + WS + ' = 267\\,200' + U('kJ') + '$', s: 'Ergebnis', p: 1, pl: [[0.5, 'Wert'], [0.5, 'Einheit']], tipp: 'Taschenrechner: 334 · 800.' },
+          { z: '$' + WS + ' \\approx$&nbsp;<span class="unter">$2{,}7 \\cdot 10^5' + U('kJ') + '$</span>', s: 'Sinnvoll runden', p: 0.5, pl: 'Ziffern', tipp: 'Runde auf 2 Ziffern und schreib mit Zehnerpotenz.',
+            erkl: E_ZIFFERN('$800' + U('kg') + '$: Bei so einer runden Zahl rechnen wir mit dem Minimum von <b>2 Ziffern</b>.', '$267\\,200' + U('kJ') + ' \\approx 270\\,000' + U('kJ') + ' = 2{,}7 \\cdot 10^5' + U('kJ') + '$') }],
+        antwort: { z: 'Das gefrierende Wasser gibt etwa 2,7 · 10⁵ kJ Erstarrungswärme ab.', tipp: 'Ganzer Satz – das Wort Erstarrungswärme passt hier gut.' } }) },
+      { bild: 'bilder/2-8/ue-a3b.webp', top: 25.1, y0: 25.1, y1: 27.55,
+        zeilen: [
+          SATZ(1.85, 25.93, 'Wärme wird nur frei, solange Wasser gefriert. Ist alles gefroren, kühlt das Eis', 'b) Gedanke 1',
+            { p: 1, pl: 'nur beim Gefrieren', birne: [19.7, 26.1], tipp: 'Wann gibt das Wasser seine Wärme ab – die ganze Zeit oder nur in einem bestimmten Moment?', erkl: E_SPRUEHEN }),
+          SATZ(1.85, 26.69, 'mit der Blüte unter 0 °C ab – die Blüte erfriert. Also muss ständig neues Wasser gefrieren.', 'b) Gedanke 2',
+            { p: 1, pl: 'Folge', tipp: 'Was passiert mit der Blüte, wenn kein Wasser mehr gefriert?' })
+        ] }
+    ] },
+
+  /* ===================== Aufgabe 4 ===================== */
+  { chip: 'A4', name: 'Aufgabe 4: Erst erwärmen, dann schmelzen',
+    check: { frage: 'a) Ergebnis prüfen: Wie viel Wärme braucht das Eis zum Erwärmen auf 0 °C?', einh: 'kJ', ok: [7.6], exakt: 7.56, bsp: '1,2', runden: 'Sinnvoll sind 2 Ziffern wie bei 2,1: 7,6 kJ.',
+      fehler: [{ w: 7560, t: '<b>Masse in Gramm eingesetzt?</b> 200 g sind $0{,}200' + U('kg') + '$.' },
+               { w: -7.56, t: '<b>Negatives Δϑ?</b> Der Temperaturunterschied ist immer positiv: von −18 °C auf 0 °C sind es 18 °C.' },
+               { w: 0, t: '<b>Mit 0 °C gerechnet?</b> Du brauchst den Unterschied: $' + DT + ' = 18' + C + '$.' },
+               { w: 66.8, t: 'Das ist schon b) – die Schmelzwärme. In a) wird das Eis nur <b>erwärmt</b>: ' + GESETZ + '.' }] },
+    teile: [
+      { bild: 'bilder/2-8/ue-a4.webp', top: 1.2, y0: 1.2, y1: 4.42 },
+      { rechnung: Object.assign({}, RECH, {
+        links: [
+          { z: '$m = 200' + U('g') + ' = 0{,}200' + U('kg') + '$', p: 0.5, pl: 'Umrechnen', tipp: 'Gleich in kg umrechnen.' },
+          { z: '$\\vartheta_1 = -18' + C + '$', tipp: 'Temperatur im Gefrierfach.' },
+          { z: '$\\vartheta_2 = 0' + C + PF + DT + ' = 18' + C + '$', p: 0.5, pl: 'Δϑ', tipp: 'Bis 0 °C – und gleich den Unterschied ausrechnen.', erkl: E_DT_MINUS },
+          { z: '$c = 2{,}1' + CU + '$', tipp: 'Spezifische Wärmekapazität von <b>Eis</b> – steht in der Aufgabe.' },
+          { z: '$' + ws + ' = 334' + KJKG + '$', tipp: 'Für b) – steht oben auf Seite 1.' }],
+        ges: { z: 'a) $' + W + '$; &nbsp;b) $' + WS + '$', tipp: 'Zwei Wärmen: erst zum Erwärmen, dann zum Schmelzen.', erkl: E_ZWEI_SCHRITTE },
+        rechts: [
+          { z: 'a) ' + GESETZ, s: 'a) Formel', p: 0.5, pl: 'Formel', tipp: 'Das Eis wird wärmer – welches Gesetz kennst du dafür?', erkl: E_ZWEI_SCHRITTE },
+          { z: '$' + W + ' = 0{,}200' + U('kg') + ' \\cdot 2{,}1' + CU + ' \\cdot 18' + C + '$', s: 'a) Einsetzen', p: 0.5, pl: 'Einsetzen', tipp: 'Mit Einheiten: kg und °C kürzen sich, übrig bleibt kJ.' },
+          { z: '$' + W + ' = 7{,}56' + U('kJ') + ' \\approx$&nbsp;<span class="unter">$7{,}6' + U('kJ') + '$</span>', s: 'a) Ergebnis', p: 1.5, pl: [[0.5, 'Wert'], [0.5, 'Einheit'], [0.5, 'Ziffern']],
+            tipp: 'Taschenrechner: 0,200 · 2,1 · 18. Wie viele Ziffern hat 2,1?' },
+          { z: 'b) ' + FORMEL, s: 'b) Formel', p: 0.5, pl: 'Formel', tipp: 'Jetzt schmilzt das Eis bei 0 °C.' },
+          { z: '$' + WS + ' = 334' + KJKG + ' \\cdot 0{,}200' + U('kg') + '$', s: 'b) Einsetzen', p: 0.5, pl: 'Einsetzen', tipp: 'Werte mit Einheiten einsetzen.' },
+          { z: '$' + WS + ' = 66{,}8' + U('kJ') + ' \\approx$&nbsp;<span class="unter">$67' + U('kJ') + '$</span>', s: 'b) Ergebnis', p: 1.5, pl: [[0.5, 'Wert'], [0.5, 'Einheit'], [0.5, 'Ziffern']],
+            tipp: 'Taschenrechner: 334 · 0,200. 66,8 kJ (3 Ziffern) ist auch richtig.' }],
+        antwort: { z: 'Zum Erwärmen braucht das Eis etwa 7,6 kJ, zum Schmelzen etwa 67 kJ.', tipp: 'Beide Ergebnisse in einen Satz.' } }) },
+      { bild: 'bilder/2-8/ue-a4c.webp', top: 11.6, y0: 11.6, y1: 14.0,
+        zeilen: [
+          SATZ(1.85, 12.42, 'Zum Schmelzen braucht das Eis fast 9-mal so viel Wärme wie zum Erwärmen. Der Brenner gibt', 'c) Vergleich',
+            { p: 1, pl: '9-mal', birne: [19.7, 12.6], tipp: 'Vergleiche 67 kJ mit 7,6 kJ: Wie oft passt 7,6 in 67?', erkl: E_VERGLEICH }),
+          SATZ(1.85, 13.18, 'jede Minute gleich viel Wärme ab – deshalb dauert II (≈ 8 min) viel länger als I (≈ 1 min).', 'c) Erklärung',
+            { p: 1, pl: 'Brenner', tipp: 'Der Brenner heizt die ganze Zeit gleich stark. Was heißt das für die Zeit?' })
+        ] }
+    ],
+    spiele: [miniCheck('b) Ergebnis prüfen: Wie viel Wärme braucht das Eis zum Schmelzen?', 'kJ', [67, 66.8], 66.8, [
+      { w: 66800, t: '<b>Masse in Gramm eingesetzt?</b> 200 g sind $0{,}200' + U('kg') + '$.' },
+      { w: 74.36, t: 'Das ist schon die <b>Summe</b> aus a) und b). Gefragt ist nur die Schmelzwärme.' },
+      { w: 7.56, t: 'Das ist a). Für b) brauchst du ' + FORMEL + '.' }])] },
+
+  /* ===================== Aufgabe 5* ===================== */
+  { chip: 'A5*', name: 'Aufgabe 5*: Zusatz: Endlich Tee!',
+    check: { frage: 'b) Ergebnis prüfen: Wie viel Wärme braucht Mia insgesamt?', einh: 'kJ', ok: [1100, 1.1e3], exakt: 1129.5, bsp: '1,2·10^3', runden: 'Sinnvoll sind 2 Ziffern wie bei 1,5 kg: $1{,}1 \\cdot 10^3' + U('kJ') + '$ (so eingeben: 1,1·10^3).',
+      fehler: [{ w: 628.5, t: 'Das ist nur a) – das <b>Erhitzen</b>. Für b) kommt noch die Schmelzwärme 501 kJ dazu.' },
+               { w: 501, t: 'Das ist nur das <b>Schmelzen</b>. Für b) kommt noch das Erhitzen aus a) dazu.' },
+               { w: 127.5, rel: 0.01, t: '<b>Abgezogen?</b> Mia braucht beide Wärmen – also zusammenzählen.' }] },
+    teile: [
+      { bild: 'bilder/2-8/ue-a5.webp', top: 14.4, y0: 14.4, y1: 17.57 },
+      { rechnung: Object.assign({}, RECH, {
+        links: [
+          { z: '$m = 1{,}5' + U('kg') + '$', tipp: 'So viel Schneewasser hat Mia.' },
+          { z: '$\\vartheta_1 = 0' + C + '$', tipp: 'Frisch geschmolzener Schnee.' },
+          { z: '$\\vartheta_2 = 100' + C + PF + DT + ' = 100' + C + '$', p: 0.5, pl: 'Δϑ', tipp: 'Bis zum Kochen – und gleich den Unterschied ausrechnen.' },
+          { z: '$c = 4{,}19' + CU + '$', tipp: 'Wasser – steht in der Aufgabe.' },
+          { z: '$' + WS + ' = 501' + U('kJ') + '$', tipp: 'Aus dem AB 2.8, Aufgabe 3.' }],
+        ges: { z: 'a) $' + W + '$; &nbsp;b) $' + WG + '$', tipp: 'Erst die Wärme zum Erhitzen, dann die gesamte Wärme.' },
+        rechts: [
+          { z: 'a) ' + GESETZ, s: 'a) Formel', p: 0.5, pl: 'Formel', tipp: 'Das Wasser wird wärmer – Erwärmungsgesetz.' },
+          { z: '$' + W + ' = 1{,}5' + U('kg') + ' \\cdot 4{,}19' + CU + ' \\cdot 100' + C + '$', s: 'a) Einsetzen', p: 0.5, pl: 'Einsetzen', tipp: 'Werte mit Einheiten einsetzen.' },
+          { z: '$' + W + ' = 628{,}5' + U('kJ') + ' \\approx$&nbsp;<span class="unter">$6{,}3 \\cdot 10^2' + U('kJ') + '$</span>', s: 'a) Ergebnis', p: 1.5, pl: [[0.5, 'Wert'], [0.5, 'Einheit'], [0.5, 'Ziffern']],
+            tipp: 'Taschenrechner: 1,5 · 4,19 · 100. Wie viele Ziffern hat 1,5 kg?' },
+          { z: 'b) $' + WG + ' = ' + WS + ' + ' + W + '$', s: 'b) Ansatz', p: 0.5, pl: 'Ansatz', tipp: 'Erst schmelzen, dann erhitzen – beide Wärmen braucht Mia.', erkl: E_GESAMT },
+          { z: '$' + WG + ' = 501' + U('kJ') + ' + 628{,}5' + U('kJ') + '$', s: 'b) Einsetzen', p: 0.5, pl: 'Einsetzen', tipp: 'Zum Rechnen den ungerundeten Wert aus a) nehmen.' },
+          { z: '$' + WG + ' = 1129{,}5' + U('kJ') + ' \\approx$&nbsp;<span class="unter">$1{,}1 \\cdot 10^3' + U('kJ') + '$</span>', s: 'b) Ergebnis', p: 1.5, pl: [[0.5, 'Wert'], [0.5, 'Einheit'], [0.5, 'Ziffern']],
+            tipp: 'Zusammenzählen und auf 2 Ziffern runden.' }],
+        antwort: { z: 'Erhitzen: etwa 6,3 · 10² kJ. Insgesamt braucht Mia etwa 1,1 · 10³ kJ.', tipp: 'Beide Ergebnisse in einen Satz.' } }) }
+    ],
+    spiele: [miniCheck('a) Ergebnis prüfen: Wie viel Wärme braucht Mia zum Erhitzen?', 'kJ', [630, 6.3e2], 628.5, [
+      { w: 628500, t: '<b>Masse in Gramm eingesetzt?</b> Die Masse ist $1{,}5' + U('kg') + '$.' },
+      { w: 6.285, t: '<b>Δϑ falsch?</b> Von 0 °C auf 100 °C sind es 100 °C.' }])] },
+
+  /* ===================== Ende ===================== */
+  { chip: 'Ende', start: true, titel: 'Geschafft! 🎉',
+    html: '<p>Checkliste für die Schulaufgabe:</p><ul>' +
+      '<li>Ich rechne mit ' + FORMEL + ' und $' + ws + ' = 334' + KJKGL + '$ – beim Schmelzen <b>und</b> beim Gefrieren.</li>' +
+      '<li>Ich kann die Formel nach $m$ <b>umstellen</b>: $m = \\dfrac{' + WS + '}{' + ws + '}$.</li>' +
+      '<li>Ich rechne Gramm sofort in Kilogramm um.</li>' +
+      '<li>Ich unterscheide: Temperatur ändert sich → ' + GESETZ + '; Eis schmilzt bei 0 °C → ' + FORMEL + '.</li>' +
+      '<li>Ich kann erklären, warum Schmelzen so lange dauert (fast 9-mal so viel Wärme wie das Erwärmen).</li>' +
+      '<li>Jede Zeile hat eine <b>Einheit</b>, ich runde <b>sinnvoll</b> und schreibe einen <b>Antwortsatz</b>.</li></ul>' +
+      '<p><a href="ab-2-8.html" style="color:var(--petrol2);font-weight:bold">← Lernpfad zum AB 2.8</a> &nbsp;|&nbsp; <a href="krimi-2-8.html" style="color:var(--petrol2);font-weight:bold">Krimi „Der Fall Eisdolch“</a> &nbsp;|&nbsp; <a href="material.html" style="color:var(--petrol2);font-weight:bold">Zum Material</a></p>' }
+  ] };
+</script>
+<script src="../assets/ab-pfad.js"></script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>
