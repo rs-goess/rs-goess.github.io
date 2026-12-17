@@ -116,6 +116,13 @@ h1,h2,h3{letter-spacing:-.02em}
 .kw .deine{position:absolute;top:12px;right:12px;font-size:12px;font-weight:600;background:var(--k);color:#fff;padding:3px 8px;border-radius:999px}
 .k-m5{--k:#0B7F8B}.k-m6{--k:#2F5FDB}.k-m10{--k:#5B43D8}.k-p7{--k:#B36F00}.k-p8{--k:#D4501C}.k-p9{--k:#C92D47}.k-p10{--k:#94308E}
 @media (prefers-color-scheme:dark){.kw b{color:color-mix(in srgb,var(--k) 70%,#fff)}}
+/* Breite Kachel „Für alle Klassen“ (Spiel Mucksfuchs): Text neben dem Bild, am Handy Bild oben */
+.kw.breit{--k:#3F7A4C;padding:0;gap:0}
+.kw.breit>span{display:grid;gap:8px;align-content:center;padding:18px}
+.kw.breit b{font-size:30px}
+.kw.breit small{font-size:15px;line-height:1.4}
+.kw.breit img{display:block;width:100%;height:100%;aspect-ratio:2;object-fit:cover;order:-1}
+@media (min-width:600px){.kw.breit{grid-template-columns:1fr 1.1fr}.kw.breit img{order:0;min-height:190px}}
 
 /* ---------- Figur mit Sprechblase (Countdown) ---------- */
 .figur{display:flex;align-items:flex-end;gap:12px;margin:-58px 0 0;position:relative;z-index:2}
