@@ -197,7 +197,7 @@ $('#btnPruefen').onclick=pruefen;
 var ABSCHNITT={1:'Wie hat man früher gemessen?',2:'Messen mit dem Maßstab',3:'Die Längeneinheiten',4:'Die Einheitentreppe',5:'Umrechnen',6:'Schätzen und messen',7:'Hefteintrag'};
 function abHinweis(t){return '<div class="ab-hinweis"><span aria-hidden="true">📝</span><span>'+t+'</span></div>';}
 var PFAD=[
- {a:1,typ:'input',html:'<h2>So arbeitet ihr</h2><ul><li>Ihr seid zu zweit an einem Tablet.</li><li><b>Ein Kind tippt</b>, das andere <b>schreibt aufs AB</b>. In jedem neuen Abschnitt tauscht ihr.</li><li>Überlegt erst gemeinsam, dann tippt ihr die Antwort.</li><li>Kommt ihr nicht weiter? Dann hilft der 💡 Tipp.</li></ul><h2>Fragen zum Film</h2><p>Ihr habt den Film über das Messen gesehen. Beantwortet jetzt die Fragen dazu.</p>'+abHinweis('Füllt danach <b>AB Aufgabe 1</b> aus.')},
+ {a:1,typ:'input',html:'<h2>So arbeitet ihr</h2><ul><li>Ihr seid zu zweit an einem Tablet.</li><li><b>Ein Kind tippt</b> auf dem Tablet. In jedem neuen Abschnitt tauscht ihr.</li><li><b>Beide</b> füllen ihr eigenes <b>AB</b> aus. Jeder schreibt alles selbst auf.</li><li>Überlegt erst gemeinsam, dann tippt ihr die Antwort.</li><li>Kommt ihr nicht weiter? Dann hilft der 💡 Tipp.</li></ul><h2>Fragen zum Film</h2><p>Ihr habt den Film über das Messen gesehen. Beantwortet jetzt die Fragen dazu.</p>'+abHinweis('Füllt danach <b>AB Aufgabe 1</b> aus.')},
  {a:1,typ:'mc',st:0},
  {a:2,typ:'input',html:'<h2>So messt ihr richtig</h2><ol><li>Legt den Maßstab genau bei der <b>0</b> an, nicht an der Kante.</li><li>Lest am Ende ab. Die Zahlen sind <b>Zentimeter (cm)</b>. Die kleinen Striche dazwischen sind <b>Millimeter (mm)</b>.</li><li>Rundet auf ganze cm.</li></ol><p>Schätzt immer <b>zuerst</b> und messt dann. Messt euch gegenseitig.</p>'+abHinweis('Tragt alles in die Tabelle bei <b>AB Aufgabe 2</b> ein: geschätzt, ich, mein Partner.')},
  {a:2,typ:'messen'},
@@ -222,7 +222,7 @@ function zeigeSchritt(i){
   pos=Math.max(0,Math.min(PFAD.length-1,i));lsSet(POS_KEY,String(pos));
   var P=PFAD[pos];fehler=0;schritt=0;
   $('#lvName').textContent='Abschnitt '+P.a+': '+ABSCHNITT[P.a];
-  $('#lvRolle').textContent=P.typ==='fertig'?'':(P.a%2?'Kind A tippt · Kind B schreibt':'Kind B tippt · Kind A schreibt');
+  $('#lvRolle').textContent=P.typ==='fertig'?'':(P.a%2?'Kind A tippt · beide schreiben aufs AB':'Kind B tippt · beide schreiben aufs AB');
   balken();absprungMarkieren();window.scrollTo(0,0);reset();fort('');
   if(P.typ==='mc')S=STATIONEN[P.st];
   ({input:inputStart,mc:mcStart,messen:messenStart,groesse:groesseStart,ordnen:ordnenStart,treppe:treppeStart,abcheck:abcheckStart,
@@ -313,7 +313,7 @@ function groesseStart(){
 function messenStart(){
   reset();fort('Messen');
   tippText='Lege den Maßstab genau bei der 0 an. Lies dann ab, wo das Ende ist. Bei der Körpergröße: Buch flach auf den Kopf legen und an der Wand markieren (Klebezettel).';
-  var h='<div class="auftrag">📏 Messt euch gegenseitig und schreibt alles aufs AB. Tippt hier die Werte von <b>dem Kind ein, das gerade tippt</b>.</div><div class="feld">';
+  var h='<div class="auftrag">📏 Messt euch gegenseitig. Jeder schreibt seine Werte und die vom Partner aufs eigene AB. Tippt hier die Werte von <b>dem Kind ein, das gerade tippt</b>.</div><div class="feld">';
   MASSE.forEach(function(m){h+='<label for="m_'+m.k+'">'+m.l+'</label><span class="ein"><input class="zahl" id="m_'+m.k+'" inputmode="numeric"> cm</span>';});
   $('#inhalt').innerHTML=h+'</div>';
   $('#btnPruefen').hidden=false;
