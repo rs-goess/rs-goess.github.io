@@ -70,6 +70,25 @@ input.zahl.falsch{border-color:var(--rot);background:var(--rot-hell)}
 .he img{width:100%;height:auto;border-radius:12px;border:1px solid var(--linie)}
 .mitte{text-align:center}.gross{font-size:40px;letter-spacing:4px;color:var(--gold);margin:6px 0}
 .z{white-space:nowrap;font-variant-numeric:tabular-nums}
+.fortschritt{height:8px;border-radius:99px;background:var(--linie);overflow:hidden;margin:0 0 12px}
+.fortschritt i{display:block;height:100%;width:0;background:var(--blau);border-radius:99px;transition:width .4s cubic-bezier(.23,1,.32,1)}
+.leiste .rolle{letter-spacing:0;font-size:14px;color:var(--text2);font-weight:700}
+.input h2{font-size:22px;margin:2px 0 10px;line-height:1.25}
+.input p,.input li{font-size:17.5px;line-height:1.5;margin:0 0 8px}
+.input ol,.input ul{padding-left:22px;margin:0 0 8px}
+.ab-hinweis{display:flex;gap:10px;align-items:flex-start;border:2px dashed var(--blau);border-radius:16px;padding:10px 14px;font-size:16.5px;line-height:1.45;margin:10px 0 4px}
+.beispiel{background:var(--blau-hell);border-radius:14px;padding:10px 14px;margin:8px 0;font-size:18px;line-height:1.6;font-variant-numeric:tabular-nums}
+.zurueckmeldung{background:var(--gruen-hell);border-radius:14px;padding:8px 12px;font-size:15.5px;margin:0 0 10px}
+.raster{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px 18px;margin:8px 0}
+.raster .aufg{font-size:22px;margin:4px 0;justify-content:flex-start}
+.raster input.zahl{width:4.6em;font-size:20px}
+.gr{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:19px;font-weight:700;margin:6px 0 12px}
+.gr input.zahl{width:2.6em}
+.gr input.zahl.breit{width:4.2em}
+.gr .nw{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.gr.ab6{column-gap:18px}
+.gr.ab6 .lb{font-weight:600;color:var(--text2);min-width:5.2em}
+@media (max-width:480px){.gr.ab6{flex-direction:column;align-items:flex-start;row-gap:6px}}
 </style>
 </head>
 <body>
@@ -78,20 +97,14 @@ input.zahl.falsch{border-color:var(--rot);background:var(--rot-hell)}
 <header class="kopf">
   <div class="ober">Mathe 5a · 4 Größen – Teil 1 · 4.1 Längen</div>
   <h1>Längen-Labor</h1>
-  <p>Messen, schätzen, umrechnen: Arbeite die Stationen der Reihe nach durch.</p>
+  <p>Ein Lernpfad für zwei Kinder an einem Tablet. Ihr braucht: <b>Tablet, Maßstab, AB „4.1 Längen messen“</b>.</p>
 </header>
 
-<section id="start">
-  <div class="karte intro">
-    <p>Du brauchst: <b>Tablet, Maßstab, Heft</b> und für Station 2 und 5 einen <b>Partner</b>.</p>
-    <p>Für jede Station gibt es bis zu <b>3 Sterne</b>. Alles wird sofort kontrolliert. Wenn du nicht weiterkommst: 💡 Tipp.</p>
-    <div class="level" id="liste"></div>
-  </div>
-</section>
-
-<section id="spiel" hidden>
+<section id="spiel">
+  <div class="fortschritt" aria-hidden="true"><i id="balken"></i></div>
   <div class="karte">
-    <div class="leiste"><b id="lvName"></b><span id="lvFort"></span><span class="rechts" id="lvSterne"></span></div>
+    <div class="leiste"><b id="lvName"></b><span id="lvFort"></span><span class="rechts rolle" id="lvRolle"></span></div>
+    <div class="zurueckmeldung" id="wieder" hidden></div>
     <div id="inhalt"></div>
     <div class="tipp" id="tipp" hidden></div>
     <div class="erkl" id="erkl" hidden></div>
@@ -101,12 +114,12 @@ input.zahl.falsch{border-color:var(--rot);background:var(--rot-hell)}
       <button class="knopf" id="btnWeiter" type="button" hidden>Weiter</button>
     </div>
   </div>
-  <div class="knoepfe" style="justify-content:center"><button class="knopf leise" id="btnUebersicht" type="button">Zur Übersicht</button></div>
+  <div class="knoepfe" style="justify-content:center"><button class="knopf leise" id="btnVorn" type="button">Von vorn beginnen</button></div>
 </section>
 </div>
 
 <script>
-/* Längen-Labor (Mathe 5a, 4 Größen – Teil 1, 4.1 Längen) – Stationen mit Selbstkontrolle, Sterne in localStorage, keine Bestenliste. */
+/* Längen-Labor (Mathe 5a, 4 Größen – Teil 1, 4.1 Längen) – durchgehender Partner-Lernpfad zum AB 4.1, Stelle in localStorage, keine Bestenliste. */
 function lsGet(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}}
 function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
 var $=function(s){return document.querySelector(s);};
@@ -119,7 +132,7 @@ var KEY='m5-laengen-labor';
 var UZ={km:1000000,m:1000,dm:100,cm:10,mm:1};   /* in mm */
 var EINH=['km','m','dm','cm','mm'];
 
-/* ---------- Stationen ---------- */
+/* ---------- Fragen-Daten (Film, Schätzen) ---------- */
 var STATIONEN=[
  {id:'film',name:'1 Wie hat man früher gemessen?',info:'Fragen zum Film',typ:'mc',fragen:[
    {f:'Womit haben die Menschen früher Längen gemessen?',a:['Mit Körperteilen wie Fuß, Elle und Spanne','Mit einem Lineal aus Plastik','Mit einem Laser-Messgerät'],t:'Denk an den Anfang des Films: Was hatte jeder Mensch immer dabei?'},
@@ -145,43 +158,74 @@ var STATIONEN=[
  {id:'vergleich',name:'Bonus: Vergleichen',info:'Welche Länge ist größer?',typ:'vergleich',bonus:true}
 ];
 
-function sterneLesen(){try{return JSON.parse(lsGet(KEY)||'{}');}catch(e){return {};}}
-function zeigeListe(){
-  var st=sterneLesen(),h='';
-  STATIONEN.forEach(function(S,i){
-    var s=st[S.id]||0;
-    h+='<button class="lv'+(s?' fertig':'')+(S.bonus?' bonus':'')+'" data-i="'+i+'" type="button"><b>'+S.name+'</b><small>'+S.info+'</small><span class="st">'+(s?'★★★'.slice(0,s)+'☆☆☆'.slice(0,3-s):'☆☆☆')+'</span></button>';
-  });
-  $('#liste').innerHTML=h;
-  [].forEach.call(document.querySelectorAll('.lv'),function(b){b.onclick=function(){starte(+b.getAttribute('data-i'));};});
-  $('#start').hidden=false;$('#spiel').hidden=true;
-}
 
 var S=null,fehler=0,schritt=0,tippText='',weiterFn=null,pruefFn=null;
 function sterneJetzt(){return fehler<=1?3:fehler<=3?2:1;}
 function reset(){ $('#tipp').hidden=true;$('#erkl').hidden=true;$('#btnWeiter').hidden=true;$('#btnPruefen').hidden=true;$('#btnTipp').hidden=false;tippText='';weiterFn=null;pruefFn=null; }
 function erkl(text,art){var e=$('#erkl');e.innerHTML=text;e.className='erkl'+(art?' '+art:'');e.hidden=false;}
 function weiter(fn,label){weiterFn=fn;var b=$('#btnWeiter');b.textContent=label||'Weiter';b.hidden=false;}
-function fort(t){$('#lvFort').textContent=t;$('#lvSterne').textContent='★★★'.slice(0,sterneJetzt())+'☆☆☆'.slice(0,3-sterneJetzt());}
+function fort(t){$('#lvFort').textContent=t?'· '+t:'';}
 $('#btnTipp').onclick=function(){if(!tippText)return;var t=$('#tipp');t.innerHTML='💡 '+tippText;t.hidden=false;};
 $('#btnWeiter').onclick=function(){if(weiterFn)weiterFn();};
 $('#btnPruefen').onclick=function(){if(pruefFn)pruefFn();};
-$('#btnUebersicht').onclick=zeigeListe;
 
-function starte(i){
-  S=STATIONEN[i];fehler=0;schritt=0;
-  $('#start').hidden=true;$('#spiel').hidden=false;$('#lvName').textContent=S.name;
-  window.scrollTo(0,0);
-  ({mc:mcStart,messen:messenStart,ordnen:ordnenStart,treppe:treppeStart,umrechnen:umStart,heft:heftStart,vergleich:vgStart})[S.typ]();
+/* ---------- Durchgehender Lernpfad (Partnerarbeit, ein Tablet für zwei) ----------
+   Abschnitte = Aufgaben auf dem AB „4.1 Längen messen“. Die Stelle im Pfad wird gespeichert (Wiedereinstieg). */
+var ABSCHNITT={1:'Wie hat man früher gemessen?',2:'Messen mit dem Maßstab',3:'Die Längeneinheiten',4:'Die Einheitentreppe',5:'Umrechnen',6:'Schätzen und messen',7:'Hefteintrag'};
+function abHinweis(t){return '<div class="ab-hinweis"><span aria-hidden="true">📝</span><span>'+t+'</span></div>';}
+var PFAD=[
+ {a:1,typ:'input',html:'<h2>So arbeitet ihr</h2><ul><li>Ihr seid zu zweit an einem Tablet.</li><li><b>Ein Kind tippt</b>, das andere <b>schreibt aufs AB</b>. In jedem neuen Abschnitt tauscht ihr.</li><li>Überlegt erst gemeinsam, dann tippt ihr die Antwort.</li><li>Kommt ihr nicht weiter? Dann hilft der 💡 Tipp.</li></ul><h2>Fragen zum Film</h2><p>Ihr habt den Film über das Messen gesehen. Beantwortet jetzt die Fragen dazu.</p>'+abHinweis('Füllt danach <b>AB Aufgabe 1</b> aus.')},
+ {a:1,typ:'mc',st:0},
+ {a:2,typ:'input',html:'<h2>So messt ihr richtig</h2><ol><li>Legt den Maßstab genau bei der <b>0</b> an, nicht an der Kante.</li><li>Lest am Ende ab. Die Zahlen sind <b>Zentimeter (cm)</b>. Die kleinen Striche dazwischen sind <b>Millimeter (mm)</b>.</li><li>Rundet auf ganze cm.</li></ol><p>Schätzt immer <b>zuerst</b> und messt dann. Messt euch gegenseitig.</p>'+abHinweis('Tragt alles in die Tabelle bei <b>AB Aufgabe 2</b> ein: geschätzt, ich, mein Partner.')},
+ {a:2,typ:'messen'},
+ {a:2,typ:'groesse'},
+ {a:3,typ:'input',html:'<h2>Die Längeneinheiten</h2><p>Für Längen gibt es diese Einheiten:</p><div class="beispiel"><b>mm</b> Millimeter · <b>cm</b> Zentimeter · <b>dm</b> Dezimeter · <b>m</b> Meter · <b>km</b> Kilometer</div><p>Eine Länge hat immer eine <b>Maßzahl</b> und eine <b>Maßeinheit</b>:</p><div class="beispiel">146 cm → Maßzahl <b>146</b>, Maßeinheit <b>cm</b></div>'+abHinweis('Danach füllt ihr <b>AB Aufgabe 3</b> aus.')},
+ {a:3,typ:'ordnen'},
+ {a:4,typ:'input',html:'<h2>Die Einheitentreppe</h2><p>Die Einheiten stehen wie auf einer Treppe: oben die größte (km), unten die kleinste (mm).</p><p>Zwischen zwei Stufen steht die <b>Umrechnungszahl</b>. Sie sagt, wie oft die kleinere Einheit in die größere passt.</p><div class="beispiel">1 m = 10 dm, also ist die Umrechnungszahl von m nach dm <b>10</b>.</div>'+abHinweis('Tragt die Zahlen in die Treppe bei <b>AB Aufgabe 4</b> ein.')},
+ {a:4,typ:'treppe'},
+ {a:5,typ:'input',html:'<h2>Umrechnen mit der Treppe</h2><div class="beispiel"><b>3 m = ? dm</b><br>Eine Stufe hinunter: mal 10<br>3 m = <b>30 dm</b></div><div class="beispiel"><b>400 cm = ? m</b><br>Zwei Stufen hinauf: geteilt durch 100<br>400 cm = <b>4 m</b></div><div class="beispiel"><b>2 m 5 cm = ? cm</b><br>2 m = 200 cm, dazu 5 cm<br>2 m 5 cm = <b>205 cm</b></div>'+abHinweis('Löst jetzt <b>AB Aufgabe 5</b> auf Papier: jeder für sich, dann vergleicht ihr. Danach tippt ihr eure Ergebnisse ein.')},
+ {a:5,typ:'abcheck'},
+ {a:5,typ:'umrechnen'},
+ {a:6,typ:'input',html:'<h2>Schätzen mit Messhilfen</h2><p>Mit eurem Körper könnt ihr gut schätzen:</p><div class="beispiel">Daumenbreite ≈ 1 cm<br>Spanne ≈ 20 cm<br>Schritt ≈ 60 cm<br>Tür ≈ 2 m</div><p>Erst kommen ein paar Schätzfragen, dann schätzt und messt ihr selbst.</p>'},
+ {a:6,typ:'mc',st:4},
+ {a:6,typ:'ab6'},
+ {a:7,typ:'heft'},
+ {a:7,typ:'fertig'}
+];
+var POS_KEY=KEY+'.pos',pos=0;
+function balken(){$('#balken').style.width=Math.round(pos/(PFAD.length-1)*100)+'%';}
+function zeigeSchritt(i){
+  pos=Math.max(0,Math.min(PFAD.length-1,i));lsSet(POS_KEY,String(pos));
+  var P=PFAD[pos];fehler=0;schritt=0;
+  $('#lvName').textContent='Abschnitt '+P.a+': '+ABSCHNITT[P.a];
+  $('#lvRolle').textContent=P.typ==='fertig'?'':(P.a%2?'Kind A tippt · Kind B schreibt':'Kind B tippt · Kind A schreibt');
+  balken();window.scrollTo(0,0);reset();fort('');
+  if(P.typ==='mc')S=STATIONEN[P.st];
+  ({input:inputStart,mc:mcStart,messen:messenStart,groesse:groesseStart,ordnen:ordnenStart,treppe:treppeStart,abcheck:abcheckStart,
+    umrechnen:umStart,ab6:ab6Start,heft:heftStart,fertig:fertigStart,vergleich:vgStart})[P.typ]();
 }
+function naechster(){$('#wieder').hidden=true;zeigeSchritt(pos+1);}
 function ende(text){
+  if(PFAD[pos].typ==='fertig'){fertigStart();return;}
   reset();$('#btnTipp').hidden=true;
-  var s=sterneJetzt(),st=sterneLesen();if(!st[S.id]||st[S.id]<s){st[S.id]=s;lsSet(KEY,JSON.stringify(st));}
-  $('#inhalt').innerHTML='<div class="mitte"><div class="gross">'+'★★★'.slice(0,s)+'☆☆☆'.slice(0,3-s)+'</div><p class="info">'+(text||'Station geschafft!')+'</p></div>';
-  fort('fertig');
-  var idx=STATIONEN.indexOf(S);
-  if(idx<STATIONEN.length-1) weiter(function(){starte(idx+1);},'Nächste Station');
+  $('#inhalt').innerHTML='<div class="mitte"><div class="gross">✓</div><p class="info">'+(text||'Geschafft!')+'</p></div>';
+  weiter(naechster,'Weiter');
 }
+function inputStart(){
+  reset();$('#btnTipp').hidden=true;$('#inhalt').innerHTML='<div class="input">'+PFAD[pos].html+'</div>';weiter(naechster,'Los geht’s');
+}
+function fertigStart(){
+  reset();$('#btnTipp').hidden=true;$('#lvRolle').textContent='';
+  $('#inhalt').innerHTML='<div class="mitte"><div class="gross">🎉</div><p class="info"><b>Geschafft!</b> Ihr habt den ganzen Lernpfad bearbeitet. Zeigt eurem Lehrer das AB und den Hefteintrag.</p></div>'+
+    '<p class="info">Noch Zeit? Dann übt weiter:</p><div class="knoepfe"><a class="knopf" href="umwandel-werkstatt.html">Umwandel-Werkstatt</a><button class="knopf leise" type="button" id="btnBonus">Bonus: Längen vergleichen</button></div>';
+  $('#btnBonus').onclick=function(){$('#lvName').textContent='Bonus: Längen vergleichen';vgStart();};
+}
+var vornScharf=false;
+$('#btnVorn').onclick=function(){
+  var b=$('#btnVorn');
+  if(!vornScharf){vornScharf=true;b.textContent='Wirklich von vorn? Nochmal tippen';setTimeout(function(){vornScharf=false;b.textContent='Von vorn beginnen';},3500);return;}
+  vornScharf=false;b.textContent='Von vorn beginnen';$('#wieder').hidden=true;zeigeSchritt(0);
+};
 
 /* ---------- Multiple Choice ---------- */
 function mcStart(){var F=S.fragen;schritt=0;mcFrage();}
@@ -195,43 +239,46 @@ function mcFrage(){
     if(b.getAttribute('data-ok')==='1'){
       b.classList.add('ok');[].forEach.call(document.querySelectorAll('.antworten button'),function(x){x.disabled=true;});
       erkl('<b>Richtig!</b>','gut');fort('Frage '+(schritt+1)+' von '+F.length);
-      weiter(function(){schritt++;if(schritt<F.length)mcFrage();else if(S.id==='schaetzen')schaetzMessen();else ende('Super, du kennst die Geschichte der Längenmaße!');});
+      weiter(function(){schritt++;if(schritt<F.length)mcFrage();else ende(S.id==='schaetzen'?'Gut geschätzt! Jetzt schätzt und messt ihr selbst.':'Ihr kennt die Geschichte der Längenmaße! Füllt jetzt AB Aufgabe 1 aus.');});
     } else {b.classList.add('falsch');b.disabled=true;fehler++;fort('Frage '+(schritt+1)+' von '+F.length);$('#btnTipp').click();}
   };});
-}
-
-/* ---------- Station 5b: selbst schätzen und messen ---------- */
-var MESSDINGE=['die Länge eures Tisches','die Breite deines Mathebuchs','die Länge deines Mäppchens','die Breite der Tafel'];
-function schaetzMessen(){
-  reset();var ding=MESSDINGE[zufall(0,MESSDINGE.length-1)];
-  tippText='Nimm deine Spanne (gespreizte Hand, ungefähr 15 bis 20 cm) und zähle, wie oft sie hineinpasst.';
-  fort('Schätzen und messen');
-  $('#inhalt').innerHTML='<div class="auftrag">📏 <b>Auftrag mit deinem Partner:</b><br>Schätzt zuerst '+ding+'. Messt dann mit dem Maßstab nach.</div>'+
-   '<div class="feld"><label>Eure Schätzung</label><span class="ein"><input class="zahl" id="sch" inputmode="numeric"> cm</span>'+
-   '<label>Gemessen mit dem Maßstab</label><span class="ein"><input class="zahl" id="gem" inputmode="numeric"> cm</span></div>';
-  $('#btnPruefen').hidden=false;
-  pruefFn=function(){
-    var s=zahlLesen($('#sch').value),g=zahlLesen($('#gem').value);
-    if(isNaN(s)||isNaN(g)||g<1){erkl('Trage beide Zahlen ein (ganze Zentimeter).','schlecht');return;}
-    if(g>600){erkl('<b>Hm, über 6 m?</b> Prüfe noch einmal, ob du in cm gemessen hast.','schlecht');return;}
-    var abw=Math.round(Math.abs(s-g)/g*100),t;
-    t=abw<=10?'Wow, fast genau! Ihr lagt nur '+abw+' % daneben.':abw<=25?'Gut geschätzt! Ihr lagt '+abw+' % daneben.':'Ihr lagt '+abw+' % daneben. Beim nächsten Mal hilft die Spanne als Messhilfe.';
-    erkl('<b>'+t+'</b>'+g+' cm = '+tz(g*10)+' mm','gut');$('#btnPruefen').hidden=true;
-    weiter(function(){ende('Gut geschätzt ist halb gemessen!');});
-  };
 }
 
 /* ---------- Station 2: Messen ---------- */
 var MASSE=[
  {k:'daumen',l:'Breite deines Daumens',min:1,max:3,e:'Merke dir: Daumenbreite ≈ 1 cm'},
  {k:'spanne',l:'Deine Spanne (Daumen bis kleiner Finger, Hand gespreizt)',min:10,max:25,e:'Deine Spanne ist eine gute Messhilfe für kurze Längen.'},
- {k:'schritt',l:'Dein Schritt (Ferse bis Ferse, normal gehen)',min:30,max:90,e:'Mit Schritten kannst du lange Strecken schätzen.'},
- {k:'groesse',l:'Körpergröße deines Partners (Rücken an die Wand, ohne Schuhe)',min:110,max:190,e:''}
+ {k:'schritt',l:'Dein Schritt (Ferse bis Ferse, normal gehen)',min:30,max:90,e:'Mit Schritten kannst du lange Strecken schätzen.'}
 ];
+/* Körpergröße direkt in m, dm und cm (für beide Kinder) */
+function groesseStart(){
+  reset();fort('Körpergröße');
+  tippText='Lest die Größe in cm ab, z. B. 146 cm. Dann: 100 cm = 1 m, 40 cm = 4 dm, Rest 6 cm. Also 1 m 4 dm 6 cm.';
+  var h='<div class="auftrag">📏 <b>Körpergröße:</b> Rücken an die Wand, ohne Schuhe. Legt ein Buch flach auf den Kopf und markiert die Stelle mit einem Klebezettel. Messt mit dem Maßstab von unten.</div>';
+  ['Kind A','Kind B'].forEach(function(n,i){
+    h+='<p class="frage" style="margin-bottom:4px">'+n+'</p><div class="gr"><span class="nw"><input class="zahl" id="g'+i+'m" inputmode="numeric" aria-label="'+n+' Meter"> m <input class="zahl" id="g'+i+'dm" inputmode="numeric" aria-label="'+n+' Dezimeter"> dm <input class="zahl" id="g'+i+'cm" inputmode="numeric" aria-label="'+n+' Zentimeter"> cm</span><span class="nw">= <input class="zahl breit" id="g'+i+'g" inputmode="numeric" aria-label="'+n+' in Zentimeter"> cm</span></div>';
+  });
+  $('#inhalt').innerHTML=h+abHinweis('Schreibt beide Größen auch aufs AB (Aufgabe 2, unten).');
+  $('#btnPruefen').hidden=false;
+  pruefFn=function(){
+    var alles=true,erkl1='';
+    [0,1].forEach(function(i){
+      var m=zahlLesen($('#g'+i+'m').value),d=zahlLesen($('#g'+i+'dm').value),c=zahlLesen($('#g'+i+'cm').value),g=zahlLesen($('#g'+i+'g').value);
+      var teileOk=!isNaN(m)&&!isNaN(d)&&!isNaN(c)&&m>=1&&m<=1&&d<=9&&c<=9,sum=m*100+d*10+c;
+      var plaus=teileOk&&sum>=110&&sum<=195;
+      ['m','dm','cm'].forEach(function(k){$('#g'+i+k).className='zahl '+(plaus?'ok':'falsch');});
+      var gOk=plaus&&g===sum;$('#g'+i+'g').className='zahl breit '+(gOk?'ok':'falsch');
+      if(!plaus){alles=false;erkl1='Prüft m, dm und cm: Bei dm und cm steht nur eine Ziffer (0 bis 9). Ein Kind in der 5. Klasse ist etwa 1 m 3 dm bis 1 m 7 dm groß.';}
+      else if(!gOk){alles=false;erkl1=erkl1||('Rechnet: '+m+' m = '+(m*100)+' cm, '+d+' dm = '+(d*10)+' cm, dazu '+c+' cm.');}
+    });
+    if(!alles){fehler++;erkl('<b>Noch nicht ganz.</b>'+erkl1,'schlecht');return;}
+    $('#btnPruefen').hidden=true;erkl('<b>Richtig umgerechnet!</b>1 m = 100 cm und 1 dm = 10 cm.','gut');weiter(naechster);
+  };
+}
 function messenStart(){
   reset();fort('Messen');
   tippText='Lege den Maßstab genau bei der 0 an. Lies dann ab, wo das Ende ist. Bei der Körpergröße: Buch flach auf den Kopf legen und an der Wand markieren (Klebezettel).';
-  var h='<div class="auftrag">📏 <b>Partnerarbeit mit dem Maßstab:</b> Messt euch gegenseitig. Jeder trägt seine eigenen Werte ein. Runde auf ganze Zentimeter.</div><div class="feld">';
+  var h='<div class="auftrag">📏 Messt euch gegenseitig und schreibt alles aufs AB. Tippt hier die Werte von <b>dem Kind ein, das gerade tippt</b>.</div><div class="feld">';
   MASSE.forEach(function(m){h+='<label for="m_'+m.k+'">'+m.l+'</label><span class="ein"><input class="zahl" id="m_'+m.k+'" inputmode="numeric"> cm</span>';});
   $('#inhalt').innerHTML=h+'</div>';
   $('#btnPruefen').hidden=false;
@@ -243,28 +290,11 @@ function messenStart(){
       else el.className='zahl ok';
     });
     if(!ok){fehler++;fort('Messen');erkl('<b>Ein Wert passt nicht.</b> Rot markierte Werte noch einmal messen. Hast du in cm gemessen und bei 0 angelegt?','schlecht');return;}
-    var g=zahlLesen($('#m_groesse').value);
     $('#btnPruefen').hidden=true;
-    messenUmrechnen(g);
+    erkl('<b>Gut gemessen!</b>Merkt euch: Daumenbreite ≈ 1 cm · Spanne ≈ 20 cm · Schritt ≈ 60 cm.','gut');
+    weiter(naechster);
   };
 }
-function messenUmrechnen(g){
-  var m=Math.floor(g/100),cm=g%100;
-  $('#inhalt').insertAdjacentHTML('beforeend','<p class="frage">Dein Partner ist '+g+' cm groß. Schreibe das in Meter und Zentimeter:</p>'+
-    '<div class="aufg">'+g+' cm = <input class="zahl" id="gm" inputmode="numeric" style="width:3em"> m <input class="zahl" id="gcm" inputmode="numeric" style="width:3.4em"> cm</div>'+
-    '<div class="aufg">'+g+' cm = <input class="zahl" id="gmm" inputmode="numeric"> mm</div>');
-  tippText='100 cm sind 1 m. Von cm nach mm: mal 10.';
-  $('#btnPruefen').hidden=false;$('#erkl').hidden=true;
-  pruefFn=function(){
-    var a=zahlLesen($('#gm').value),b=zahlLesen($('#gcm').value),c=zahlLesen($('#gmm').value),alles=true;
-    $('#gm').className='zahl '+(a===m?'ok':'falsch');$('#gcm').className='zahl '+(b===cm?'ok':'falsch');$('#gmm').className='zahl '+(c===g*10?'ok':'falsch');
-    if(a!==m||b!==cm||c!==g*10){fehler++;fort('Messen');$('#btnTipp').click();return;}
-    $('#btnPruefen').hidden=true;
-    erkl('<b>Richtig: '+g+' cm = '+m+' m '+cm+' cm = '+tz(g*10)+' mm</b>Daumenbreite ≈ 1 cm · Spanne ≈ 20 cm · Schritt ≈ 60 cm. Diese Werte helfen dir beim Schätzen.','gut');
-    weiter(function(){ende('Ihr habt richtig gemessen!');});
-  };
-}
-
 /* ---------- Station 3: Ordnen ---------- */
 function ordnenStart(){
   reset();fort('Ordnen');
@@ -297,7 +327,7 @@ function ordnenTeil2(){
   pruefFn=function(){
     var v=zahlLesen(el.value);
     if(v===q.l){el.className='zahl ok';$('#btnPruefen').hidden=true;erkl('<b>Richtig!</b>','gut');
-      weiter(function(){schritt++;if(schritt<ORDNEN2.length)ordnenTeil2();else ende('Du kennst alle Längeneinheiten!');});}
+      weiter(function(){schritt++;if(schritt<ORDNEN2.length)ordnenTeil2();else ende('Ihr kennt alle Längeneinheiten! Füllt jetzt AB Aufgabe 3 aus, falls noch nicht geschehen.');});}
     else {el.className='zahl falsch';fehler++;fort('Frage '+(schritt+1)+' von '+ORDNEN2.length);$('#btnTipp').click();}
   };
 }
@@ -349,7 +379,7 @@ function treppeTeil2(){
     $('#inhalt').innerHTML=h+'</div>';
     [].forEach.call(document.querySelectorAll('.antworten button'),function(b){b.onclick=function(){
       if(b.getAttribute('data-ok')==='1'){b.classList.add('ok');[].forEach.call(document.querySelectorAll('.antworten button'),function(x){x.disabled=true;});
-        erkl('<b>Richtig!</b>','gut');weiter(function(){k++;if(k<TR2.length)frage();else ende('Treppe hinunter: mal. Treppe hinauf: geteilt.');});}
+        erkl('<b>Richtig!</b>','gut');weiter(function(){k++;if(k<TR2.length)frage();else ende('Treppe hinunter: mal. Treppe hinauf: geteilt. Ergänzt jetzt AB Aufgabe 4.');});}
       else {b.classList.add('falsch');b.disabled=true;fehler++;fort('Regel '+(k+1)+' von 3');$('#btnTipp').click();}
     };});
   }
@@ -381,17 +411,60 @@ function umAufgabe(n){
   return {txt:txt,erg:erg,tipp:tipp};
 }
 function umStart(){schritt=0;umFrage();}
+var UM_N=6;
 function umFrage(){
-  reset();var A=umAufgabe(schritt),versuche=0;tippText=A.tipp;fort('Aufgabe '+(schritt+1)+' von 10');
-  $('#inhalt').innerHTML='<p class="frage">Rechne um.</p><div class="aufg">'+A.txt+'</div>';
+  reset();var A=umAufgabe(schritt+2),versuche=0;tippText=A.tipp;fort('Training '+(schritt+1)+' von '+UM_N);
+  $('#inhalt').innerHTML='<p class="frage">Training: Rechnet im Kopf um.</p><div class="aufg">'+A.txt+'</div>';
   $('#btnPruefen').hidden=false;var el=$('#ein');el.focus();
   el.onkeydown=function(ev){if(ev.key==='Enter'&&!$('#btnPruefen').hidden)pruefFn();else if(ev.key==='Enter'&&weiterFn)weiterFn();};
   pruefFn=function(){
     var v=zahlLesen(el.value);if(isNaN(v)){erkl('Gib eine Zahl ein.','schlecht');return;}
     if(v===A.erg){el.className='zahl ok';$('#btnPruefen').hidden=true;erkl('<b>Richtig!</b>','gut');
-      weiter(function(){schritt++;if(schritt<10)umFrage();else ende('Du bist Umrechnen-Profi!');});}
-    else {el.className='zahl falsch';fehler++;versuche++;fort('Aufgabe '+(schritt+1)+' von 10');$('#btnTipp').click();
+      weiter(function(){schritt++;if(schritt<UM_N)umFrage();else ende('Ihr seid Umrechnen-Profis!');});}
+    else {el.className='zahl falsch';fehler++;versuche++;fort('Training '+(schritt+1)+' von '+UM_N);$('#btnTipp').click();
       if(versuche>=2){erkl('<b>Lösung: '+tz(A.erg)+'</b>Schreib sie ein und schau dir den Tipp an.','schlecht');}}
+  };
+}
+
+/* ---------- AB Aufgabe 5 kontrollieren (gleiche Aufgaben wie auf dem AB) ---------- */
+var AB5=[['a','4 m','dm',40,'Eine Stufe hinunter: mal 10.'],['b','7 cm','mm',70,'cm → mm: mal 10.'],['c','3 km','m',3000,'km → m: mal 1000.'],['d','6 m','cm',600,'Zwei Stufen hinunter: mal 100.'],
+ ['e','80 mm','cm',8,'mm → cm: eine Stufe hinauf, geteilt durch 10.'],['f','500 cm','m',5,'cm → m: zwei Stufen hinauf, geteilt durch 100.'],['g','2 m 5 cm','cm',205,'2 m = 200 cm, dazu 5 cm.'],['h','1 km 200 m','m',1200,'1 km = 1000 m, dazu 200 m.']];
+function abcheckStart(){
+  reset();fort('AB Aufgabe 5');var versuche=0;
+  tippText='Treppe hinunter: mal. Treppe hinauf: geteilt. Bei zwei Stufen: mal 100 bzw. geteilt durch 100.';
+  var h='<p class="frage">Tippt eure Ergebnisse von AB Aufgabe 5 ein.</p><div class="raster">';
+  AB5.forEach(function(q,i){h+='<div class="aufg"><span>'+q[0]+')</span> <span class="z">'+q[1]+'</span> = <input class="zahl" id="ab5_'+i+'" inputmode="numeric"> '+q[2]+'</div>';});
+  $('#inhalt').innerHTML=h+'</div>';
+  $('#btnPruefen').hidden=false;
+  pruefFn=function(){
+    var falsch=[];
+    AB5.forEach(function(q,i){var el=$('#ab5_'+i),v=zahlLesen(el.value);var ok=v===q[3];el.className='zahl '+(ok?'ok':'falsch');if(!ok)falsch.push(q);});
+    if(!falsch.length){$('#btnPruefen').hidden=true;erkl('<b>Alles richtig!</b>Habt ihr auf dem AB auch alles richtig? Sonst verbessert es jetzt.','gut');weiter(naechster);return;}
+    fehler++;versuche++;
+    var t=falsch.map(function(q){return q[0]+') '+q[4]+(versuche>=2?' Lösung: '+tz(q[3])+' '+q[2]+'.':'');}).join('<br>');
+    erkl('<b>'+falsch.length+' noch nicht richtig.</b>'+t+(versuche>=2?'<br>Verbessert es auch auf dem AB.':''),'schlecht');
+  };
+}
+/* ---------- AB Aufgabe 6: schätzen, messen, in mm umrechnen ---------- */
+var AB6=[['Länge eures Tisches',40,200],['Breite des Mathebuchs',10,40],['Länge deines Mäppchens',10,40]];
+function ab6Start(){
+  reset();fort('AB Aufgabe 6');
+  tippText='Nehmt die Spanne (≈ 20 cm) als Messhilfe. In mm: gemessene cm mal 10.';
+  var h='<div class="auftrag">📏 Schätzt zuerst, messt dann mit dem Maßstab und rechnet in mm um. Schreibt alles in die Tabelle bei <b>AB Aufgabe 6</b>.</div>';
+  AB6.forEach(function(d,i){h+='<p class="frage" style="margin-bottom:2px">'+d[0]+'</p><div class="gr ab6"><span class="nw"><span class="lb">geschätzt</span><input class="zahl breit" id="s'+i+'" inputmode="numeric" aria-label="'+d[0]+' geschätzt"> cm</span><span class="nw"><span class="lb">gemessen</span><input class="zahl breit" id="m'+i+'" inputmode="numeric" aria-label="'+d[0]+' gemessen"> cm</span><span class="nw"><span class="lb">in mm</span><input class="zahl breit" id="mm'+i+'" inputmode="numeric" aria-label="'+d[0]+' in mm"> mm</span></div>';});
+  $('#inhalt').innerHTML=h;
+  $('#btnPruefen').hidden=false;
+  pruefFn=function(){
+    var alles=true,txt=[];
+    AB6.forEach(function(d,i){
+      var s=zahlLesen($('#s'+i).value),m=zahlLesen($('#m'+i).value),mm=zahlLesen($('#mm'+i).value);
+      var sOk=!isNaN(s)&&s>0,mOk=!isNaN(m)&&m>=d[1]&&m<=d[2],mmOk=mOk&&mm===m*10;
+      $('#s'+i).className='zahl breit '+(sOk?'ok':'falsch');$('#m'+i).className='zahl breit '+(mOk?'ok':'falsch');$('#mm'+i).className='zahl breit '+(mmOk?'ok':'falsch');
+      if(!sOk||!mOk||!mmOk)alles=false;
+      if(sOk&&mOk){var abw=Math.round(Math.abs(s-m)/m*100);txt.push(d[0]+': '+(abw<=10?'super geschätzt':abw<=25?'gut geschätzt':'daneben geschätzt')+' ('+abw+' % Abweichung)');}
+    });
+    if(!alles){fehler++;erkl('<b>Noch nicht ganz.</b>Rote Felder prüfen: Habt ihr in cm gemessen? In mm sind es gemessene cm mal 10.','schlecht');return;}
+    $('#btnPruefen').hidden=true;erkl('<b>Gut gemacht!</b>'+txt.join('<br>'),'gut');weiter(naechster);
   };
 }
 
@@ -399,7 +472,7 @@ function umFrage(){
 function heftStart(){
   reset();$('#btnTipp').hidden=true;fort('Hefteintrag');
   $('#inhalt').innerHTML='<div class="auftrag">✏️ Schreibe den Hefteintrag ordentlich in dein Heft ab. Zeichne die Treppe mit dem Lineal.</div><div class="he"><img src="bilder/4-1-laengen/hefteintrag.webp" alt="Hefteintrag 4.1 Längen: Maßzahl und Maßeinheit, Einheitentreppe km, m, dm, cm, mm mit den Umrechnungszahlen 1000, 10, 10, 10"></div>';
-  weiter(function(){ende('Prima! Jetzt hast du alles Wichtige im Heft.');},'Fertig abgeschrieben');
+  weiter(naechster,'Fertig abgeschrieben');
 }
 
 /* ---------- Bonus: Vergleichen ---------- */
@@ -416,13 +489,18 @@ function vgFrage(){
   $('#inhalt').innerHTML='<p class="frage">Setze &lt;, &gt; oder = ein.</p><div class="aufg"><span class="z">'+A.l+'</span><span style="color:var(--text2)">?</span><span class="z">'+A.r+'</span></div><div class="antworten zwei" style="grid-template-columns:1fr 1fr 1fr"><button type="button">&lt;</button><button type="button">=</button><button type="button">&gt;</button></div>';
   [].forEach.call(document.querySelectorAll('.antworten button'),function(b){b.onclick=function(){
     if(b.textContent===rel){b.classList.add('ok');[].forEach.call(document.querySelectorAll('.antworten button'),function(x){x.disabled=true;});
-      erkl('<b>Richtig!</b>'+A.t,'gut');weiter(function(){schritt++;if(schritt<8)vgFrage();else ende('Stark verglichen!');});}
+      erkl('<b>Richtig!</b>'+A.t,'gut');weiter(function(){schritt++;if(schritt<8)vgFrage();else fertigStart();});}
     else {b.classList.add('falsch');b.disabled=true;fehler++;fort('Aufgabe '+(schritt+1)+' von 8');$('#btnTipp').click();}
   };});
 }
 
-/* Direktstart über ?station=3 */
-(function(){var m=/[?&]station=(\d)/.exec(location.search);zeigeListe();if(m){var i=+m[1]-1;if(STATIONEN[i])starte(i);}})();
+/* Start: an der gespeicherten Stelle weitermachen (Wiedereinstieg nach Rauswurf); ?abschnitt=n springt zum Abschnitt n */
+(function(){
+  var m=/[?&]abschnitt=(\d)/.exec(location.search),p=parseInt(lsGet(POS_KEY),10)||0;
+  if(m){var a=+m[1];for(var i=0;i<PFAD.length;i++){if(PFAD[i].a===a){p=i;break;}}}
+  if(p>0&&!m){var w=$('#wieder');w.innerHTML='Willkommen zurück! Ihr macht bei <b>Abschnitt '+PFAD[p].a+'</b> weiter.';w.hidden=false;}
+  zeigeSchritt(p);
+})();
 </script>
 </body>
 </html>
