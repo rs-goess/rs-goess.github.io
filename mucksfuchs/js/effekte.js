@@ -15,7 +15,9 @@
   }
   function setz(t) { let [x, y] = scheitel(t);
     /* Unter dem Lineal ist kein Platz: dort steht das Zeichen vor dem Kopf. */
-    if (Math.abs(x - 960) < 370 && y < 160) { x += 52 * Math.sign(t.ort.blick || 1); y = 168; }
+    if (Math.abs(x - 960 - Buehne.kam) < 370 && y < 160) { x += 52 * Math.sign(t.ort.blick || 1); y = 168; }
+    /* Im Rundblick steht mancher gerade außerhalb des Bildes. */
+    t.ausruf.style.visibility = Buehne.runde && (x < Buehne.links() - 40 || x > Buehne.rechts() + 40) ? 'hidden' : '';
     gsap.set(t.ausruf, { x: Math.max(Buehne.links() + 30, Math.min(Buehne.rechts() - 30, x)), y: Math.max(96, y + 22) }); }
   function ausruf(t, warte) {
     if (!t.ausruf) {

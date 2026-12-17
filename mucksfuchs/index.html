@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#bcd9de">
 <title>Mucksfuchs</title>
 <link rel="preload" href="assets/schriften/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="stil.css">
+<link rel="stylesheet" href="stil.css?v=35">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233f6146'/%3E%3Cpath d='M10 9l15 11h14l15-11-2 27-20 20-20-20z' fill='%23e2701f' stroke='%23fffdf7' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M14 37l11-1 7 9 7-9 11 1-18 17z' fill='%23fffdf7'/%3E%3Ccircle cx='24' cy='30' r='3' fill='%232f2a24'/%3E%3Ccircle cx='40' cy='30' r='3' fill='%232f2a24'/%3E%3Ccircle cx='32' cy='51' r='4' fill='%232f2a24'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -19,7 +19,7 @@
       <i id="m-pegel"></i><b id="m-marke"></b>
       <input type="range" id="m-grenze" min="5" max="95" value="42" aria-label="Grenze: lauter soll es nicht werden" title="Grenze verschieben">
     </div>
-    <p><span id="m-zahl">Noch kein Tier</span><span id="m-rekord"></span></p>
+    <p><span id="m-zahl"></span><span id="m-rekord"></span></p>
   </section>
 
   <nav id="knoepfe" aria-label="Spiel" hidden>
@@ -43,6 +43,16 @@
       <p id="satz">Solange es leise bleibt, trauen sich die Tiere der Rhön auf den Pausenhof.</p>
       <div id="fehler" role="alert" hidden><strong></strong> <span></span></div>
 
+      <fieldset class="umgebung">
+        <legend>Umgebung</legend>
+        <div class="wahl">
+          <label><input type="radio" name="welt" value="rhoen"><span><img src="assets/welten/rhoen.webp" alt="" width="480" height="270">Pausenhof</span></label>
+          <label><input type="radio" name="welt" value="klassenzimmer"><span><img src="assets/welten/klassenzimmer.webp" alt="" width="480" height="270">Klassenzimmer</span></label>
+          <label><input type="radio" name="welt" value="moor"><span><img src="assets/welten/moor.webp" alt="" width="480" height="270">Schwarzes Moor</span></label>
+          <label><input type="radio" name="welt" value="tiefsee"><span><img src="assets/welten/tiefsee.webp" alt="" width="480" height="270">Tiefsee</span></label>
+        </div>
+      </fieldset>
+
       <div class="klasse">
         <label for="klasse">Klasse</label>
         <input type="text" id="klasse" maxlength="16" autocomplete="off" spellcheck="false" list="klassen" placeholder="z. B. 7a">
@@ -65,7 +75,7 @@
       </fieldset>
 
       <fieldset>
-        <legend>So oft kommt ein neues Tier</legend>
+        <legend data-wort="So oft kommt {neues}">So oft kommt ein neues Tier</legend>
         <div class="wahl zwei">
           <label><input type="radio" name="tempo" value="30" checked><span>Zuhause<small>etwa alle 30 Sekunden</small></span></label>
           <label><input type="radio" name="tempo" value="300"><span>Unterricht<small>etwa alle 5 Minuten</small></span></label>
@@ -79,16 +89,24 @@
 
     <div class="blatt" id="einstellungen" hidden>
       <h2 id="titel2" tabindex="-1">Einstellungen</h2>
-      <div class="zeile"><label for="e-erstes">Erstes Tier nach</label><output for="e-erstes"></output><input type="range" id="e-erstes" min="0"></div>
-      <div class="zeile"><label for="e-abstand">Danach ein neues Tier alle</label><output for="e-abstand"></output><input type="range" id="e-abstand" min="0"></div>
-      <div class="zeile"><label for="e-hoechstens">Tiere gleichzeitig auf dem Hof</label><output for="e-hoechstens"></output><input type="range" id="e-hoechstens" min="0"></div>
-      <div class="zeile"><label for="e-flucht">Tiere erschrecken nach</label><output for="e-flucht"></output><input type="range" id="e-flucht" min="0"></div>
+      <div class="zeile"><label for="e-erstes" data-wort="{erstes} nach">Erstes Tier nach</label><output for="e-erstes"></output><input type="range" id="e-erstes" min="0"></div>
+      <div class="zeile"><label for="e-abstand" data-wort="Danach {neues} alle">Danach ein neues Tier alle</label><output for="e-abstand"></output><input type="range" id="e-abstand" min="0"></div>
+      <div class="zeile"><label for="e-hoechstens" data-wort="{viele} gleichzeitig {ort}">Tiere gleichzeitig auf dem Hof</label><output for="e-hoechstens"></output><input type="range" id="e-hoechstens" min="0"></div>
+      <div class="zeile"><label for="e-flucht" data-wort="{viele} erschrecken nach">Tiere erschrecken nach</label><output for="e-flucht"></output><input type="range" id="e-flucht" min="0"></div>
       <fieldset>
-        <legend>Größe der Tiere</legend>
+        <legend data-wort="Größe der {viele}">Größe der Tiere</legend>
         <div class="wahl">
           <label><input type="radio" name="groesse" value="0.8"><span>Klein</span></label>
           <label><input type="radio" name="groesse" value="1" checked><span>Mittel</span></label>
           <label><input type="radio" name="groesse" value="1.3"><span>Groß</span></label>
+        </div>
+      </fieldset>
+      <fieldset id="e-schwenk" hidden>
+        <legend>Die Kamera dreht sich</legend>
+        <div class="wahl">
+          <label><input type="radio" name="schwenk" value="0"><span>Gar nicht</span></label>
+          <label><input type="radio" name="schwenk" value="26" checked><span>Langsam</span></label>
+          <label><input type="radio" name="schwenk" value="52"><span>Schneller</span></label>
         </div>
       </fieldset>
       <div class="haken">
@@ -96,7 +114,7 @@
         <label><input type="checkbox" id="e-messer" checked><span>Lautstärke oben anzeigen</span></label>
       </div>
       <h3>Rekorde</h3>
-      <p class="klein" id="keine">Noch keine. Trage vor dem Start eine Klasse ein, dann merkt sich dieser Browser die höchste Zahl an Tieren.</p>
+      <p class="klein" id="keine">Noch keine. Trage vor dem Start eine Klasse ein, dann merkt sich dieser Browser den Rekord.</p>
       <ul id="rekorde"></ul>
       <button type="button" class="haupt" id="fertig">Fertig</button>
       <div class="unten"><button type="button" class="link" id="standard">Alles auf Anfang stellen</button></div>
@@ -107,27 +125,12 @@
     <label for="p-regler">Lautstärke</label>
     <div class="regler"><div class="spur" aria-hidden="true"><b id="p-grenze"></b></div><input type="range" id="p-regler" min="0" max="100" value="8"></div>
     <button type="button" id="p-knall">Kurzer Knall</button>
-    <button type="button" id="p-tier">Nächstes Tier</button>
+    <button type="button" id="p-tier" data-wort="{eins} rufen">Tier rufen</button>
   </section>
 
-  <div id="quer"><p>Bitte das Gerät quer drehen. Der Pausenhof braucht die ganze Breite.</p></div>
+  <div id="quer"><p>Bitte das Gerät quer drehen. Das Bild braucht die ganze Breite.</p></div>
   <noscript><p class="ohne-js">Dieses Spiel braucht JavaScript. Bitte schalte es im Browser ein.</p></noscript>
 </main>
-<script src="assets/gsap/gsap.min.js"></script>
-<script src="js/papier.js"></script>
-<script src="js/buehne.js"></script>
-<script src="js/figur.js"></script>
-<script src="js/tiere/rhoenschaf.js"></script>
-<script src="js/tiere/hase-fuchs-igel-katze.js"></script>
-<script src="js/tiere/voegel.js"></script>
-<script src="js/tiere/biber-schnecke.js"></script>
-<script src="js/tiere/huhn.js"></script>
-<script src="js/tiere/singvoegel.js"></script>
-<script src="js/tiere/traktor.js"></script>
-<script src="js/effekte.js"></script>
-<script src="level/rhoen.js"></script>
-<script src="js/ton.js"></script>
-<script src="js/spiel.js"></script>
-<script src="js/start.js"></script>
+<script src="js/welten.js?v=35"></script>
 </body>
 </html>

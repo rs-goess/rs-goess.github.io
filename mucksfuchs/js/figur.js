@@ -135,7 +135,7 @@
     };
     t.hin = () => { Object.assign(t.ort, { x: t.platz.x, y: t.platz.y, blick: t.platz.blick || 1, h: 0, mal: 1 }); t.sofortRuhig(); };
     t.rand = seite => seite === 'links' ? Buehne.links() - 190 : Buehne.rechts() + 190;
-    t.schildOrt = () => [t.ort.x, t.ort.y - t.ort.sockel - t.hoch * t.mass - 34];
+    t.schildOrt = () => [t.ort.x + (t.schub || 0), t.ort.y - t.ort.sockel - t.hoch * t.mass - 34];
     return t;
   }
 

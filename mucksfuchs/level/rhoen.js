@@ -494,6 +494,60 @@
     return b.roh('<path d="M-900 560C-860 420 -640 470 -560 400C-420 290 -200 350 -120 430C40 420 120 520 60 640C20 820 -260 860 -460 820C-700 860 -920 740 -900 560Z" fill="#2a2440" opacity=".2" filter="url(#ws)"/>', [-1080, 220, 240, 1000]);
   }
 
+  /* ---------- Unser Klassenzimmer: das offene Fenster rechts unten ---------- */
+  const WAND = flucht(1640, 1, 2320, 1.55), OEFFNUNG = feld(WAND, .165, .335, -10, 52), KLASSE = { x: (OEFFNUNG[0][0] + OEFFNUNG[1][0]) / 2, y: (OEFFNUNG[0][1] + OEFFNUNG[2][1]) / 2 };
+  function klassenfenster() {
+    const b = new P.Bogen(191), w = WAND, quer = (u0, u1, v0, v1) => zug(feld(w, u0, u1, v0, v1)) + 'Z';
+    b.defs += '<radialGradient id="kl"><stop offset="0" stop-color="#ffe9a0" stop-opacity=".95"/><stop offset=".5" stop-color="#ffd873" stop-opacity=".35"/><stop offset="1" stop-color="#ffd873" stop-opacity="0"/></radialGradient>';
+    b.roh(`<ellipse cx="${KLASSE.x}" cy="${KLASSE.y}" rx="130" ry="92" fill="url(#kl)"/>`, [KLASSE.x - 130, KLASSE.y - 92, KLASSE.x + 130, KLASSE.y + 92]);
+    /* innen: helles Zimmer mit grüner Tafel und Wimpelkette */
+    let wimpel = ''; for (let i = 0; i < 9; i++) { const u = .172 + i * .0185, p = w(u, -4 + Math.sin((i + .5) / 9 * 3.14) * 7), q = w(u + .0165, -4 + Math.sin((i + 1.4) / 9 * 3.14) * 7); wimpel += `<path d="M${p}L${q}L${(p[0] + q[0]) / 2} ${p[1] + 13}Z" fill="${['#d8432b', '#f3bd2e', '#3a78c2', '#4f9a4a'][i % 4]}"/>`; }
+    b.vieleck(OEFFNUNG, '#ffe7a3', { rand: 4, schatten: .8, zitter: .4, innen: `<path d="${quer(.205, .295, 12, 36)}" fill="#3f6146" stroke="#b98a52" stroke-width="3"/><path d="${quer(.215, .262, 20, 22)}" fill="#f4efdf"/><path d="${quer(.215, .25, 27, 29)}" fill="#f4efdf"/><path d="${quer(.16, .34, 44, 56)}" fill="#e2b566"/>${wimpel}` });
+    /* zwei Flügel, weit aufgeklappt */
+    [[.165, .128], [.335, .372]].forEach(([a, c]) => b.vieleck([w(a, -10), w(c, -17), w(c, 60), w(a, 52)], '#b8d3d6', { rand: 3, schatten: 1, zitter: .4, innen: `<path d="${zug([w(a, 30), w(c, -12), w(c, 6), w(a, 46)])}Z" fill="#fff" opacity=".45"/>` }));
+    b.vieleck(feld(w, .158, .342, 52, 58), '#f3ead6', { rand: 2, schatten: .8, zitter: .4 });
+    return b;
+  }
+  /* Schallwellen: Papierstreifen, die im Bogen aus dem Fenster laufen. Leise: kurze, glatte Bögen. Laut: gezackt, rot, quer über den Hof. */
+  const schall = {
+    wellen: [], rufe: [], p: 0, roh: 0, ziel: .42, laut: false, bis: 0, rufBis: 0, box: [-345, -240, 2265, 1320],
+    masse() { return this.box; },
+    malen(c, mass) { const [a, b, d, e] = this.box, m = this.m = Math.min(.8, mass * .75); c.width = Math.round((d - a) * m); c.height = Math.round((e - b) * m); c.style.cssText = `left:${a}px;top:${b}px;width:${d - a}px;height:${e - b}px`; this.x = c.getContext('2d'); this.voll = false; },
+    hoere(p, ziel, laut) { this.roh = p; this.ziel = ziel; this.laut = laut; },
+    leer() { this.wellen = []; this.rufe = []; this.p = this.roh = 0; this.laut = false; },
+    bogen(r, dick, farbe, deck, zack) {
+      const x = this.x, n = Math.max(16, Math.round(r / (zack ? 13 : 20))), A = 1.75, E = 4.15; x.beginPath();
+      for (let i = 0; i <= n; i++) { const w = A + (E - A) * i / n, rr = r + (zack ? (i % 2 ? zack : -zack) : 0); x[i ? 'lineTo' : 'moveTo'](KLASSE.x + Math.cos(w) * rr, KLASSE.y + Math.sin(w) * rr); }
+      x.lineCap = x.lineJoin = 'round'; x.globalAlpha = deck * .28; x.strokeStyle = '#2b2130'; x.lineWidth = dick + 7; x.save(); x.translate(3, 6); x.stroke(); x.restore();
+      x.globalAlpha = deck; x.strokeStyle = P.RAND; x.lineWidth = dick + 6; x.stroke(); x.strokeStyle = farbe; x.lineWidth = dick; x.stroke();
+    },
+    ruf(r) {
+      const x = this.x, f = r.alter / r.dauer, d = Math.min(1, f * 6, (1 - f) * 4); x.save(); x.globalAlpha = Math.max(0, d); x.translate(r.x + r.vx * r.alter, r.y + r.vy * r.alter + 60 * r.alter * r.alter); x.rotate(r.dreh * Math.sin(r.alter * 5)); x.scale(r.gr, r.gr); x.font = '800 34px Bricolage, sans-serif';
+      const b = x.measureText(r.text).width / 2 + 18, blase = () => { x.beginPath(); x.moveTo(-b + 14, -26); x.lineTo(b - 12, -28); x.quadraticCurveTo(b + 2, -26, b, -10); x.lineTo(b - 2, 12); x.quadraticCurveTo(b - 4, 26, b - 18, 25); x.lineTo(26, 25); x.lineTo(34, 46); x.lineTo(4, 26); x.lineTo(-b + 12, 27); x.quadraticCurveTo(-b, 25, -b, 12); x.lineTo(-b + 1, -12); x.quadraticCurveTo(-b + 2, -25, -b + 14, -26); x.closePath(); };
+      x.fillStyle = 'rgba(43,33,48,.3)'; x.save(); x.translate(4, 7); blase(); x.fill(); x.restore(); x.fillStyle = P.RAND; blase(); x.fill(); x.fillStyle = r.farbe; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(r.text, 0, 1); x.restore();
+    },
+    starte() {
+      const RUHIG = Figur.RUHIG, fenster = Buehne.lagen.klasse;
+      gsap.ticker.add((zeit, ms) => {
+        if (!this.x || gsap.globalTimeline.paused()) return; const dt = Math.min(.06, ms / 1000), x = this.x;
+        this.p += (this.roh - this.p) * Math.min(1, dt * (this.roh > this.p ? 12 : 4)); const p = this.p, q = p / this.ziel;
+        const farbe = this.laut ? '#d8432b' : q > .62 ? '#f2b431' : '#4f9fa3';
+        if (!RUHIG) {
+          if ((this.bis -= dt) <= 0 && p > .05) { const l = this.laut; this.wellen.push({ r: 34, weit: l ? 1250 + 900 * p : 110 + 620 * Math.min(1.1, q) ** 1.5, v: l ? 820 : 190 + 260 * Math.min(1.2, q), dick: l ? 15 : 6 + 7 * Math.min(1, q), farbe, zack: l ? 9 : 0 }); this.bis = l ? .3 : 1 - .5 * Math.min(1, q); }
+          if (this.laut && (this.rufBis -= dt) <= 0) { const t = ['bla bla', 'haha!', 'hihi', 'ey!', 'was?', 'bla', 'guck mal!'], z = Math.random; this.rufe.push({ text: t[Math.floor(z() * t.length)], x: KLASSE.x - 20, y: KLASSE.y - 10, vx: -130 - z() * 330, vy: -150 + z() * 130, dreh: .08 + z() * .12, gr: .8 + z() * .5, dauer: 1.7 + z() * .7, alter: 0, farbe: ['#d8432b', '#3f6146', '#2d5f93'][Math.floor(z() * 3)] }); this.rufBis = .42 + z() * .4; }
+          this.wellen = this.wellen.filter(w => (w.r += w.v * dt) < w.weit); this.rufe = this.rufe.filter(r => (r.alter += dt) < r.dauer);
+        }
+        gsap.set(fenster, { rotation: this.laut && !RUHIG ? Math.sin(zeit * 47) * 1.3 : 0, scale: 1 + (RUHIG ? 0 : Math.min(.07, p * .09)) });
+        const still = RUHIG ? p > .05 : this.wellen.length || this.rufe.length; if (!still && !this.voll) return;
+        x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, x.canvas.width, x.canvas.height); this.voll = !!still; x.setTransform(this.m, 0, 0, this.m, -this.box[0] * this.m, -this.box[1] * this.m);
+        /* Wer wenig Bewegung möchte, sieht stehende Bögen: je lauter, desto mehr. */
+        if (RUHIG) for (let i = 0; i < 4; i++) { const d = Math.max(0, Math.min(1, p * 5 - i)); if (d > .02) this.bogen(80 + i * 70, 10, farbe, d * .9, 0); }
+        this.wellen.forEach(w => { const f = w.r / w.weit; this.bogen(w.r, w.dick * (1 - f * .45), w.farbe, Math.min(1, (1 - f) * 1.7) * .92, w.zack && w.zack * (1 - f * .4)); });
+        this.rufe.forEach(r => this.ruf(r)); x.globalAlpha = 1;
+      });
+    }
+  };
+
   function bank() {
     const b = new P.Bogen(113);
     b.vieleck([[1478, 866], [1480, 826], [1530, 824], [1534, 866]], F.stein, { schatten: 1, zitter: 3, schritt: 22 });
@@ -521,6 +575,8 @@
         { id: 'dorf', tiefe: 5, bogen: dorf() },
         { id: 'hof', tiefe: 6, bogen: hof() },
         { id: 'schule', tiefe: 7, bogen: schule() },
+        { id: 'klasse', tiefe: 8, bogen: klassenfenster(), fuss: [KLASSE.x, KLASSE.y] },
+        { id: 'schall', tiefe: 729, bogen: schall },
         /* Tiefe 8: Storch im Nest, Tiefe 10: Katze auf Dach und Brücke */
         ...[1, 2, 3, 4].map(n => ({ id: 'nest' + n, tiefe: 9, bogen: nest(n), zu: true })),
         { id: 'wolkenschatten', tiefe: 1101, bogen: wolkenschatten(), zieht: [2900, 95] },
@@ -547,6 +603,11 @@
        platz: Standort auf dem Hof und Blickrichtung (1 = rechts, -1 = links)
        selten: kommt meist später und glitzert
        geduld: kommt erst nach so vielen Minuten Ruhe am Stück (bei kurzem / langem Abstand) */
+    /* Lärm kommt aus dem offenen Fenster: Schallwellen laufen über den Hof, je lauter, desto weiter. */
+    fertig() { schall.starte(); },
+    beginne() { schall.leer(); },
+    takt(dt, s, laut, pegel) { schall.hoere(pegel / 100, s.ziel / 100, laut || s.phase === 'laut' && s.laut); },
+    abstandZumLaerm(b) { return Math.hypot(b.t.ort.x - KLASSE.x, b.t.ort.y - b.t.ort.h - KLASSE.y); },
     tiere: [
       { art: 'rhoenschaf', nr: 0, platz: { x: 772, y: 916, blick: 1 }, staude: 922 },
       { art: 'feldhase', platz: { x: 1278, y: 1040, blick: -1 } },
@@ -567,6 +628,21 @@
       { art: 'birkhahn', platz: { x: 800, y: 776, blick: 1 }, selten: true },
       { art: 'schwarzstorch', platz: { x: 300, y: 890, blick: 1 }, selten: true },
       { art: 'uhu', selten: true },
+      { art: 'reh', platz: { x: 1110, y: 762, blick: -1 } },
+      { art: 'dachs', platz: { x: 636, y: 1054, blick: 1 } },
+      { art: 'moorfrosch', nr: 1, platz: { x: 1150, y: 1058, blick: -1 }, von: [-150, -16] },
+      { art: 'rhoenschaf', nr: 3, platz: { x: 452, y: 900, blick: 1 } },
+      { art: 'rhoenschaf', nr: 4, platz: { x: 912, y: 944, blick: 1 }, staude: 922 },
+      { art: 'huhn', nr: 2, platz: { x: 356, y: 1066, blick: 1 } },
+      { art: 'huhn', nr: 3, platz: { x: 1724, y: 1062, blick: -1 } },
+      { art: 'feldhase', platz: { x: 470, y: 786, blick: 1 } },
+      { art: 'amsel', platz: { x: 1556, y: 762, blick: -1 } },
+      { art: 'blaumeise', baum: [1268, 590, 1.18], platz: { x: 1268, y: 590, blick: -1 } },
+      { art: 'schwalbe', nr: 1 },
+      { art: 'rotmilan', kreis: { x: 1290, y: 190, rx: 360, ry: 56 }, klein: .78 },
+      { art: 'igel', platz: { x: 486, y: 962, blick: 1 }, klein: .7 },
+      { art: 'rotfuchs', platz: { x: 1822, y: 1002, blick: -1 }, klein: .68 },
+      { art: 'rotkehlchen', platz: { x: 66, y: 1036, blick: 1 } },
       { art: 'quellschnecke', platz: { x: 800, y: 1052, blick: 1 }, selten: true, geduld: [10, 30] }
     ]
   };

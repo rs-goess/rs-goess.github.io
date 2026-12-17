@@ -161,7 +161,7 @@
   } };
 
   /* ---------------- Rotmilan ---------------- */
-  Tiere.rotmilan = { name: 'Rotmilan', neu() {
+  Tiere.rotmilan = { name: 'Rotmilan', neu(e) {
     const F = '#a9532e', D = '#5d3524', H = '#ded8ca', K = '#2b2523', SW = '#cf6b40';
     const rumpf = B(451), sch = B(452), fr = B(453), fl = B(454);
     S(rumpf, [[-9, -56], [0, -74], [9, -56], [17, -20], [12, 42], [0, 58], [-12, 42], [-17, -20]], F, { rand: 3.2, schatten: 1, innen: `<path d="M-20 -80H20V-44Q0 -34 -20 -44Z" fill="${H}"/><path d="M-4 -80H4V-66H-4Z" fill="#e8b23a"/>` + strich('M-6 -20v14M6 -24v14M0 -4v14M-5 14v12M6 12v12', D, 3) });
@@ -170,7 +170,7 @@
     const innen = v => `<path d="M${v * 92} -30L${v * 132} -14L${v * 124} 8L${v * 90} 6Z" fill="${H}"/><path d="M${v * 132} -60L${v * 190} -20V30H${v * 130}L${v * 134} -10Z" fill="${K}"/>` + strich(`M${v * 14} 12Q${v * 60} 18 ${v * 88} 8`, D, 8) + strich(`M${v * 20} -22Q${v * 56} -36 ${v * 90} -34`, '#d98a5c', 4);
     S(fr, ff, F, { rand: 3.2, schatten: .9, innen: innen(1) }); S(fl, ff.map(p => [-p[0], p[1]]).reverse(), F, { rand: 3.2, schatten: .9, innen: innen(-1) });
     const t = baue('rotmilan', [{ name: 'kurs', gelenk: [0, 0] }, { name: 'schwanz', an: 'kurs', gelenk: [0, 46], z: -2, bogen: sch }, { name: 'fluegelL', an: 'kurs', gelenk: [-8, -14], z: -1, bogen: fl }, { name: 'fluegelR', an: 'kurs', gelenk: [8, -14], z: -1, bogen: fr }, { name: 'rumpf', an: 'kurs', gelenk: [0, 0], bogen: rumpf }], { faktor: .5, z: 720, hoch: 100 });
-    const k = t.teil, KREIS = { x: 860, y: 226, rx: 410, ry: 74 };
+    const k = t.teil, KREIS = e.kreis || { x: 860, y: 226, rx: 410, ry: 74 };
     t.hin = () => { Object.assign(t.ort, { x: KREIS.x, y: KREIS.y + KREIS.ry, mal: 1 }); t.sofortRuhig(); gsap.set(k.kurs, { rotation: 90 }); };
     t.kreist = true; t.schildOrt = () => [t.ort.x, t.ort.y - 92];
     let w = Math.PI * .5;
@@ -190,7 +190,7 @@
   } };
 
   /* ---------------- Uhu ---------------- */
-  Tiere.uhu = { name: 'Uhu', neu() {
+  Tiere.uhu = { name: 'Uhu', neu(e) {
     const F = '#a87c49', D = '#573e28', H = '#ead3a6', O = '#ee8d1f';
     const leib = B(461), kopf = B(462), gesicht = B(463), hinten = B(464), oL = B(465), oR = B(466), fL = B(467), fR = B(468), sL = B(469), sR = B(470), krall = B(471);
     const striche = (liste, f, w) => liste.map(([x, y]) => strich(`M${x} ${y}q2 8 0 15`, f, w)).join('');
@@ -213,8 +213,8 @@
       { name: 'fluegelL', an: 'rumpf', gelenk: [-44, -112], z: 1, bogen: fL }, { name: 'fluegelR', an: 'rumpf', gelenk: [44, -112], z: 1, bogen: fR },
       { name: 'kopf', an: 'rumpf', gelenk: [0, -128], z: 2, bogen: kopf }, { name: 'hinten', an: 'kopf', gelenk: [0, -154], z: 1, bogen: hinten, grund: { opacity: 0 } }, { name: 'gesicht', an: 'kopf', gelenk: [0, -154], z: 2, bogen: gesicht },
       ...aL, ...aR, { name: 'ohrL', an: 'kopf', gelenk: [-32, -192], z: 3, bogen: oL }, { name: 'ohrR', an: 'kopf', gelenk: [32, -192], z: 3, bogen: oR }
-    ], { faktor: .52, z: 725, hoch: 216 });
-    const k = t.teil, GIEBEL = { x: 1375, y: 321 }, schwingen = [k.schwingeL, k.schwingeR]; t.fliegt = () => Math.abs(t.ort.x - GIEBEL.x) > 2;
+    ], { faktor: e.faktor || .52, z: e.z || 725, hoch: 216 });
+    const k = t.teil, GIEBEL = e.giebel || { x: 1375, y: 321 }, schwingen = [k.schwingeL, k.schwingeR]; t.fliegt = () => Math.abs(t.ort.x - GIEBEL.x) > 2;
     t.hin = () => { Object.assign(t.ort, { x: GIEBEL.x, y: GIEBEL.y, mal: 1, blick: 1 }); t.sofortRuhig(); };
     t.regungen = () => blinzeln(t, tl => tl.to(k.ohrL, { rotation: -9, duration: .3, repeat: 1, yoyo: true }).to(k.ohrR, { rotation: 9, duration: .3, repeat: 1, yoyo: true }, '<.1'));
     /* Kopfdrehung: das Gesicht wandert zum Rand, dann sieht man den Hinterkopf */

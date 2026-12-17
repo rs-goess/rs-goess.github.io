@@ -17,7 +17,8 @@
     const bau = level.tiere.map(e => {
       const t = Tiere[e.art].neu(e);
       if (e.platz) t.platz = e.platz;
-      if (e.selten) Effekt.schimmer(t);
+      if (e.klein) { t.faktor *= e.klein; t.stelle(); }            // Jungtier
+      if (e.selten && t.glanz !== false) Effekt.schimmer(t);
       return { e, t, name: Tiere[e.art].name, ort: 'weg', seit: 0, starr: false };
     });
     const traktor = level.feldweg && Traktor.neu(level.feldweg);
@@ -37,7 +38,7 @@
       const da = () => {
         b.ort = 'da'; b.t.lebe(); b.t.starte();
         /* Namensschild nur beim ersten Besuch einer Art */
-        if (!genannt.has(b.name)) { genannt.add(b.name); if (s.schilder) o.schild(b); }
+        if (!genannt.has(b.name) && (!level.sichtbar || level.sichtbar(b))) { genannt.add(b.name); if (s.schilder) o.schild(b); }
       };
       b.t.hin();
       if (RUHIG) { gsap.set(b.t.el, { opacity: 0 }); b.t.zeige(true); los(b, blende(b, true), da); return; }
@@ -89,6 +90,8 @@
     function naechstes() {
       const geduldig = bau.find(b => b.e.geduld && b.ort === 'weg' && dauerRuhe >= b.e.geduld[s.abstand <= 90 ? 0 : 1] * 60);
       if (geduldig) return geduldig;
+      /* Rundum-Welten suchen selbst aus, damit neue Gäste dort auftauchen, wo man gerade hinschaut. */
+      if (level.waehle) return level.waehle(bau.filter(b => b.ort === 'weg' && !fluechtlinge.includes(b) && (!b.e.geduld || s.probe && bau.every(x => x.e.geduld || x.ort !== 'weg')) && b !== zuletztWeg && (!b.e.selten || uhr > 90 && Math.random() < .3 || s.probe)));
       while (reihe.length && reihe[0].ort !== 'weg') reihe.shift();
       if (reihe.length) return reihe.shift();
       const frei = bau.filter(b => b.ort === 'weg' && !fluechtlinge.includes(b) && (!b.e.geduld || s.probe) && b !== zuletztWeg && (!b.e.selten || s.probe || Math.random() < .3));
@@ -109,6 +112,7 @@
     function takt(dt, pegel) {
       if (!s.laeuft) return;
       uhr += dt;
+      if (level.takt) level.takt(dt, s, spitze > s.ziel, pegel);
       if (pegel >= spitze || uhr > spitzeBis) { spitze = pegel; spitzeBis = uhr + ZEIT.halten; }
       const laut = spitze > s.ziel;
       s.laut = laut;
@@ -145,15 +149,20 @@
         if (!laut) return;
         if (!gewarnt) { warne(); return; }
         if ((fluchtUhr -= dt) <= 0) {
-          const da = hier();
+          let da = hier();
+          if (level.sichtbar) { const im = da.filter(level.sichtbar, level); if (im.length) da = im; }
+          /* Steht die Lärmquelle im Bild, fliehen zuerst die, die ihr am nächsten sind. */
+          if (level.abstandZumLaerm) da = da.sort((a, b) => level.abstandZumLaerm(a) - level.abstandZumLaerm(b)).slice(0, 4);
           if (da.length) flieh(da[Math.floor(Math.random() * da.length)]);
-          fluchtUhr = zuf(...ZEIT.flucht);
+          /* Je voller der Hof, desto schneller geht es. */
+          fluchtUhr = zuf(...ZEIT.flucht) / Math.max(1, hier().length / 12);
         }
       }
     }
 
     function beginne() {
       bau.forEach(b => { weg(b); if (b.t.raeumAuf) b.t.raeumAuf(); });
+      if (level.beginne) level.beginne();
       Object.values(Buehne.lagen).forEach(l => { if (/^staude|^laub/.test(l.dataset.id)) { gsap.killTweensOf(l); gsap.set(l, { scaleY: 1, rotation: 0 }); } });
       if (traktor) traktor.weg();
       genannt = new Set(); gewarnt = false;

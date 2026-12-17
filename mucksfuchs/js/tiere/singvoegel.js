@@ -77,12 +77,12 @@
   } };
 
   /* ---------------- Blaumeise: turnt durch die Baumkrone ---------------- */
-  Tiere.blaumeise = { name: 'Blaumeise', neu() {
+  Tiere.blaumeise = { name: 'Blaumeise', neu(e) {
     const t = vogel('blaumeise', 741, {
-      f: '#f2cc3d', d: '#4b83b6', s: '#3d6f9f', k: '#fbf8ee', schwanz: 36, schnabel: 10, faktor: 1.25, b: '#5b6a78', ast: [.36, 790], von: 'links',
+      f: '#f2cc3d', d: '#4b83b6', s: '#3d6f9f', k: '#fbf8ee', schwanz: 36, schnabel: 10, faktor: 1.25, b: '#5b6a78', ast: [.36, e.baum ? 870 : 790], von: e.baum ? 'rechts' : 'links',
       bauch: '<path d="M-46 -90H20L-10 -58L-46 -46Z" fill="#7d9c55"/>', fluegel: strich('M-26 -50q16 8 34 2', '#f6f3e8', 4),
       gesicht: '<path d="M0 -120H70V-100Q36 -108 4 -98Z" fill="#3f7fba"/>' + strich('M10 -91Q34 -97 56 -90', '#22395a', 5) + '<path d="M34 -76Q44 -80 58 -78V-60H30Z" fill="#22395a"/>'
-    }), k = t.teil, PLATZ = [[640, 560], [606, 622], [676, 606], [622, 704], [664, 702]];
+    }), k = t.teil, PLATZ = [[640, 560], [606, 622], [676, 606], [622, 704], [664, 702]].map(p => e.baum ? [e.baum[0] + (p[0] - 640) * e.baum[2], e.baum[1] + (p[1] - 560) * e.baum[2]] : p);
     const turnen = () => { const z = PLATZ.filter(p => Math.abs(p[0] - t.ort.x) > 8), p = z[Math.floor(Math.random() * z.length)]; return gsap.timeline().add(t.wende(p[0] > t.ort.x ? 1 : -1, .08)).add(t.fliegeNach(p[0], p[1], 22, .5)); };
     const kopfunter = () => gsap.timeline(SANFT).to(k.rumpf, { rotation: 96, duration: .3 }).to(k.kopf, { rotation: -24, duration: .12, repeat: 7, yoyo: true }).to(k.rumpf, { rotation: 0, duration: .3 }, '+=.2').to(k.kopf, { rotation: 0, duration: .2 }, '<');
     Object.assign(t.taten, { turnen, kopfunter }); t.repertoire = [[4, turnen], [2, kopfunter], [1, t.taten.singen], [1, t.taten.picken]];
@@ -109,17 +109,17 @@
   } };
 
   /* ---------------- Rauchschwalbe: jagt in Schleifen über den Hof ---------------- */
-  Tiere.schwalbe = { name: 'Rauchschwalbe', neu() {
+  Tiere.schwalbe = { name: 'Rauchschwalbe', neu(e) {
     const F = '#26365a', H = '#f3e9d6', rumpf = B(781), fr = B(782), fl = B(783), sch = B(784);
     S(rumpf, [[0, -40], [10, -28], [11, -4], [6, 26], [0, 32], [-6, 26], [-11, -4], [-10, -28]], F, { rand: 2.8, schatten: .9, innen: '<path d="M-14 -50H14V-29Q0 -23 -14 -29Z" fill="#b5482c"/>' + strich('M-3 -14q6 14 2 34', '#4b649a', 4) });
     const ff = [[4, -20], [34, -38], [72, -30], [104, 2], [114, 26], [84, 8], [48, 0], [8, 8]];
     S(fr, ff, F, { rand: 2.8, schatten: .8, innen: strich('M14 -12Q54 -24 90 2', '#4b649a', 5) }); S(fl, ff.map(p => [-p[0], p[1]]).reverse(), F, { rand: 2.8, schatten: .8, innen: strich('M-14 -12Q-54 -24 -90 2', '#4b649a', 5) });
     S(sch, [[-6, 18], [-16, 48], [-30, 92], [-12, 62], [0, 40], [12, 62], [30, 92], [16, 48], [6, 18]], F, { rand: 2.6, schatten: .7, innen: `<circle cx="-12" cy="50" r="3" fill="${H}"/><circle cx="12" cy="50" r="3" fill="${H}"/>` });
     const t = baue('schwalbe', [{ name: 'kurs', gelenk: [0, 0] }, { name: 'schwanz', an: 'kurs', gelenk: [0, 22], z: -2, bogen: sch }, { name: 'fluegelL', an: 'kurs', gelenk: [-5, -10], z: -1, bogen: fl }, { name: 'fluegelR', an: 'kurs', gelenk: [5, -10], z: -1, bogen: fr }, { name: 'rumpf', an: 'kurs', gelenk: [0, 0], bogen: rumpf }], { faktor: .38, z: 728, hoch: 120 });
-    const k = t.teil, ort = w => [1010 + Math.sin(w) * 560, 470 + Math.sin(w * 2) * 120]; let w = Math.PI * .5;
+    const k = t.teil, W0 = Math.PI * (e.nr ? 1.5 : .5), ort = w => e.nr ? [900 + Math.sin(w) * 640, 400 - Math.sin(w * 2) * 130] : [1010 + Math.sin(w) * 560, 470 + Math.sin(w * 2) * 120]; let w = W0;
     const setz = v => { const [x, y] = ort(v), [x2, y2] = ort(v + .01); t.ort.x = x; t.ort.y = y; t.stelle(); gsap.set(k.kurs, { rotation: Math.atan2(y2 - y, x2 - x) * 180 / Math.PI + 90 }); };
     const schlag = n => gsap.timeline().to([k.fluegelL, k.fluegelR], { scaleX: .55, duration: .1, repeat: n | 1, yoyo: true, ease: 'sine.inOut' });
-    t.hin = () => { t.sofortRuhig(); w = Math.PI * .5; setz(w); };
+    t.hin = () => { t.sofortRuhig(); w = W0; setz(w); };
     t.kreist = true; t.schildOrt = () => [t.ort.x, t.ort.y - 46];
     const runde = () => { const p = { w }, tl = gsap.timeline().to(p, { w: w + Math.PI * 2, duration: 13, ease: 'none', onUpdate() { w = p.w; setz(w); } }, 0); for (let i = 0; i < 5; i++) tl.add(schlag(7), i * 2.6 + .3); return tl; };
     t.taten = { runde };
@@ -128,7 +128,7 @@
       const p = { f: 0 }; gsap.set(k.kurs, { rotation: Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI + 90 });
       return gsap.timeline().to(p, { f: 1, duration: d, ease, onUpdate() { t.ort.x = a[0] + (b[0] - a[0]) * p.f; t.ort.y = a[1] + (b[1] - a[1]) * p.f; t.stelle(); } }, 0).add(schlag(Math.round(d / .1)), 0);
     };
-    t.kommt = () => strecke([Buehne.rechts() + 60, 250], ort(Math.PI * .5), 1.8, 'sine.out');
+    t.kommt = () => strecke([e.nr ? Buehne.links() - 60 : Buehne.rechts() + 60, 250], ort(W0), 1.8, 'sine.out');
     t.geht = () => strecke([t.ort.x, t.ort.y], [Buehne.rechts() + 80, 160], 2.4, 'sine.in');
     t.flieht = () => strecke([t.ort.x, t.ort.y], [Buehne.rechts() + 80, 120], 1.1, 'sine.in');
     return t;

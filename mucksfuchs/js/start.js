@@ -1,7 +1,7 @@
 /* Start: baut die Welt auf und verbindet Karte, Knöpfe, Mikrofon und Spiel. */
 (async function () {
   'use strict';
-  const $ = id => document.getElementById(id), level = Level.rhoen, t0 = performance.now();
+  const $ = id => document.getElementById(id), W = Welten.welt, jeWelt = Welten.schluessel, level = Level[Welten.jetzt], t0 = performance.now();
   const karte = $('karte'), fehler = $('fehler'), start = $('start'), grenze = $('grenze'), knoepfe = $('knoepfe'), probe = $('probe');
   let quelle = null, wach = null;
 
@@ -11,6 +11,7 @@
   const spiel = Spiel.neu(level, { schild });
   try { await Buehne.backeAlles(); }
   catch (e) { zeigFehler('Die Szene konnte nicht gezeichnet werden.', 'Lade die Seite neu. Hilft das nicht, versuche es mit einem aktuellen Chrome, Edge oder Firefox.'); }
+  if (level.fertig) level.fertig();
   Buehne.el.classList.add('fertig');
   if (!Figur.RUHIG) treiber.forEach(([d, x], i) => gsap.to(d, { x: i % 2 ? -x : x, duration: 70 + i * 13, ease: 'sine.inOut', repeat: -1, yoyo: true }));
   if (!Figur.RUHIG) {
@@ -24,7 +25,7 @@
     const d = document.createElement('div'), s = document.createElement('span');
     d.className = 'schild'; s.textContent = b.name; d.append(s); Buehne.el.append(d);
     const halb = s.offsetWidth / 2 + 20;
-    const folge = () => { const [x, y] = b.t.schildOrt(); gsap.set(d, { x: Math.max(Buehne.links() + halb, Math.min(Buehne.rechts() - halb, x)), y: Math.max(Math.abs(x - 960) < 350 + halb ? 205 : 90, y) }); };
+    const folge = () => { const [x, y] = b.t.schildOrt(); gsap.set(d, { x: Math.max(Buehne.links() + halb, Math.min(Buehne.rechts() - halb, x)), y: Math.max(Math.abs(x - 960 - Buehne.kam) < 350 + halb ? 205 : 90, y) }); };
     folge();
     gsap.timeline({ onUpdate: folge, onComplete: () => d.remove() })
       .fromTo(d, { opacity: 0, scale: Figur.RUHIG ? 1 : .8 }, { opacity: 1, scale: 1, duration: .4, ease: 'back.out(1.4)' })
@@ -57,32 +58,35 @@
   const alle = spiel.bau.length, REGLER = {
     erstes: { stufen: [5, 10, 15, 20, 30, 60, 120, 300], sonst: 15, text: v => 'etwa ' + zeit(v), setz: v => { spiel.erstes = v; } },
     abstand: { stufen: [10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 300, 420, 600], sonst: 30, text: v => 'etwa ' + zeit(v), setz(v) { spiel.abstand = v; spiel.neuerAbstand(); document.querySelectorAll('input[name=tempo]').forEach(r => { r.checked = +r.value === v; }); } },
-    hoechstens: { stufen: [3, 4, 5, 6, 7, 8, 10, 12, 14, 16, 18, alle], sonst: alle, text: v => v === alle ? `alle ${alle}` : 'höchstens ' + v, setz: v => { spiel.hoechstens = v; } },
+    hoechstens: { stufen: [...[3, 4, 5, 6, 8, 10, 12, 15, 18, 20, 25, 30].filter(n => n < alle), alle], sonst: alle, text: v => v === alle ? `alle ${alle}` : 'höchstens ' + v, setz: v => { spiel.hoechstens = v; } },
     flucht: { stufen: [2, 3, 4, 5, 6, 8, 10, 15], sonst: 4, text: v => v + ' s Lärm', setz: v => { spiel.fluchtAb = v; } }
   };
   function setzRegler(n, v) {
     const r = REGLER[n], i = $('e-' + n); let k = r.stufen.indexOf(v); if (k < 0) { v = r.sonst; k = r.stufen.indexOf(v); }
     i.max = r.stufen.length - 1; i.value = k; i.setAttribute('aria-valuetext', r.text(v)); document.querySelector(`output[for=e-${n}]`).textContent = r.text(v);
-    r.setz(v); merke.setz(n, v);
+    r.setz(v); merke.setz(n === 'hoechstens' ? jeWelt('hoechstens35') : n, v);
   }
   for (const n in REGLER) $('e-' + n).addEventListener('input', ev => setzRegler(n, REGLER[n].stufen[ev.target.value]));
   document.querySelectorAll('input[name=tempo]').forEach(r => r.addEventListener('change', () => setzRegler('abstand', +r.value)));
   function setzGroesse(v) { v = [.8, 1, 1.3].includes(v) ? v : 1; document.querySelectorAll('input[name=groesse]').forEach(r => { r.checked = +r.value === v; }); Buehne.groesse(v); spiel.bau.forEach(b => b.t.stelle()); merke.setz('groesse', v); }
   document.querySelectorAll('input[name=groesse]').forEach(r => r.addEventListener('change', () => setzGroesse(+r.value)));
+  function setzSchwenk(v) { if (level.tempo == null) return; v = [0, 26, 52].includes(v) ? v : 26; document.querySelectorAll('input[name=schwenk]').forEach(r => { r.checked = +r.value === v; }); level.tempo = v; merke.setz('schwenk', v); }
+  $('e-schwenk').hidden = level.tempo == null; const schwenkSonst = Figur.RUHIG ? 0 : 26;
+  document.querySelectorAll('input[name=schwenk]').forEach(r => r.addEventListener('change', () => setzSchwenk(+r.value)));
   function setzHaken(n, an) { $('e-' + n).checked = an; merke.setz(n, an); if (n === 'schilder') spiel.schilder = an; else $('messer').hidden = !an || !quelle; }
   ['schilder', 'messer'].forEach(n => $('e-' + n).addEventListener('change', ev => setzHaken(n, ev.target.checked)));
   function richteEin(frisch) {
     const l = (k, sonst) => frisch ? sonst : merke.lies(k, sonst);
     setzGrenze(Math.max(5, Math.min(95, +l('grenze', 42) || 42)));
-    for (const n in REGLER) setzRegler(n, l(n, REGLER[n].sonst));
-    setzGroesse(l('groesse', 1)); setzHaken('schilder', l('schilder', true)); setzHaken('messer', l('messer', true));
+    for (const n in REGLER) setzRegler(n, l(n === 'hoechstens' ? jeWelt('hoechstens35') : n, REGLER[n].sonst));
+    setzSchwenk(l('schwenk', schwenkSonst)); setzGroesse(l('groesse', 1)); setzHaken('schilder', l('schilder', true)); setzHaken('messer', l('messer', true));
   }
   $('standard').addEventListener('click', () => richteEin(true));
 
   /* ---------- Klasse und Rekord ---------- */
-  let rekorde = merke.lies('rekorde', {}), klasse = '';
+  let rekorde = merke.lies(jeWelt('rekorde'), {}), klasse = '';
   if (typeof rekorde !== 'object' || Array.isArray(rekorde)) rekorde = {};
-  const tiere = n => n === 1 ? '1 Tier' : n + ' Tiere';
+  const tiere = n => n + ' ' + (n === 1 ? W.eins : W.viele);
   /* „7a“, „7A“ und „ 7 a “ sind dieselbe Klasse. */
   const schluessel = n => n.toLowerCase().replace(/\s+/g, '');
   const rekord = () => klasse && Object.hasOwn(rekorde, schluessel(klasse)) ? rekorde[schluessel(klasse)].zahl : 0;
@@ -99,8 +103,8 @@
   function zeigZahl(immer) {
     const n = spiel.zahl(); if (n === letzteZahl && !immer) return; letzteZahl = n;
     /* Im Testmodus lässt sich jedes Tier herbeirufen, deshalb zählt er nicht. */
-    if (klasse && spiel.laeuft && quelle && quelle.art !== 'probe' && n > rekord()) { rekorde[schluessel(klasse)] = { name: klasse, zahl: n }; merke.setz('rekorde', rekorde); }
-    $('m-zahl').textContent = n ? tiere(n) : 'Noch kein Tier';
+    if (klasse && spiel.laeuft && quelle && quelle.art !== 'probe' && n > rekord()) { rekorde[schluessel(klasse)] = { name: klasse, zahl: n }; merke.setz(jeWelt('rekorde'), rekorde); }
+    $('m-zahl').textContent = n ? tiere(n) : W.kein;
     $('m-rekord').textContent = quelle && quelle.art === 'probe' ? 'Testmodus' : klasse ? `Rekord ${klasse}: ${rekord()}` : '';
   }
   function zeigRekorde() {
@@ -110,7 +114,7 @@
       s.textContent = r.name; b.textContent = tiere(r.zahl); x.type = 'button'; x.className = 'link'; x.textContent = 'Löschen'; x.setAttribute('aria-label', `Rekord von ${r.name} löschen`);
       x.addEventListener('click', () => {
         if (x.textContent === 'Löschen') { x.textContent = 'Wirklich?'; setTimeout(() => { x.textContent = 'Löschen'; }, 4000); return; }
-        delete rekorde[k]; merke.setz('rekorde', rekorde); zeigRekorde(); setzKlasse(klasse); $('titel2').focus();
+        delete rekorde[k]; merke.setz(jeWelt('rekorde'), rekorde); zeigRekorde(); setzKlasse(klasse); $('titel2').focus();
       });
       li.append(s, b, x); return li;
     }));
@@ -169,6 +173,9 @@
   const w = document.documentElement, vollAn = w.requestFullscreen || w.webkitRequestFullscreen, vollAus = document.exitFullscreen || document.webkitExitFullscreen;
   if (!vollAn) $('k-voll').hidden = true;
   $('k-voll').addEventListener('click', () => { const p = (document.fullscreenElement || document.webkitFullscreenElement) ? vollAus.call(document) : vollAn.call(w); if (p && p.catch) p.catch(() => {}); });
+
+  /* ---------- Umgebung wechseln: lädt die Seite mit der neuen Welt ---------- */
+  document.querySelectorAll('input[name=welt]').forEach(r => r.addEventListener('change', () => { merke.setz('welt', r.value); Welten.wechsle(r.value); }));
 
   /* ---------- Testmodus ---------- */
   $('p-regler').addEventListener('input', ev => { if (quelle && quelle.setze) quelle.setze(+ev.target.value); });

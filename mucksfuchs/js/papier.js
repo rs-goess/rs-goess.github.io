@@ -162,6 +162,7 @@
 
   /* Backen: SVG → Canvas in der Auflösung, die gerade gebraucht wird. */
   function backen(bogen, canvas, mass) {
+    if (bogen.malen) { bogen.malen(canvas, mass); return Promise.resolve(); }      // andere Welten malen selbst
     const [x0, y0, x1, y1] = bogen.masse(), w = x1 - x0, h = y1 - y0;
     const pw = Math.max(1, Math.round(w * mass)), ph = Math.max(1, Math.round(h * mass));
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${pw}" height="${ph}" viewBox="${x0} ${y0} ${w} ${h}"><defs>${bogen.defs}</defs>${bogen.svg}</svg>`;

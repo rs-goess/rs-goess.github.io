@@ -10,7 +10,7 @@
   let eibogen = null, eier = 0;
 
   Tiere.huhn = { name: 'Huhn', neu(e) {
-    const nr = e.nr || 0, { f, d, h, s } = FARBEN[nr], rumpf = B(601 + nr), hals = B(611 + nr), kopf = B(621 + nr), fl = B(631 + nr), schw = B(641 + nr), kamm = B(651), lappen = B(652);
+    const nr = (e.nr || 0) % 2, { f, d, h, s } = FARBEN[nr], rumpf = B(601 + nr), hals = B(611 + nr), kopf = B(621 + nr), fl = B(631 + nr), schw = B(641 + nr), kamm = B(651), lappen = B(652);
     S(rumpf, [[-66, -72], [-58, -104], [-30, -96], [14, -98], [50, -108], [66, -80], [54, -46], [16, -30], [-30, -34], [-56, -50]], f, {
       rand: 3.4, schatten: 1.1, innen: [[-34, -52], [-14, -46], [6, -44], [26, -46], [-22, -62], [44, -58], [38, -74]].map(([x, y]) => strich(`M${x - 8} ${y}q8 9 16 0`, d, 3)).join('')
     });

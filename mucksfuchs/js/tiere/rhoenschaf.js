@@ -84,7 +84,7 @@
   const schlange = [null, null, null], TUER = [[1500, 748], [1436, 750], [1372, 749]];     /* Plätze in der Schlange */
 
   function neu(e) {
-    const t = schaf(teile || (teile = zeichne()), [1, .95, .82][e.nr || 0]), k = t.teil;   /* das dritte ist noch jung */
+    const t = schaf(teile || (teile = zeichne()), [1, .95, .82, .98, .7][e.nr || 0]), k = t.teil;   /* das dritte ist noch jung */
     let sitz = 'beet', warte = 0;
     const raus = () => { const i = schlange.indexOf(t); if (i >= 0) schlange[i] = null; };
     t.raeumAuf = raus;
@@ -115,7 +115,7 @@
       const weiter = () => {
         let was;
         if (sitz === 'tuer') was = warte <= 0 ? zurueck : warten;
-        else was = !Figur.RUHIG && Math.random() < (schlange.some(Boolean) ? .3 : .12) ? anstellen : Math.random() < .68 ? frass : t.schaut;
+        else was = !Figur.RUHIG && Math.random() < (schlange.some(Boolean) ? .3 : .12) && schlange.includes(null) ? anstellen : Math.random() < .68 ? frass : t.schaut;
         t.akt = gsap.timeline({ onComplete: weiter }).add(was(), zuf(.6, 2.6));
       };
       weiter();
