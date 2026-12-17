@@ -132,8 +132,10 @@
       <g id="rohrHinten"></g>
       <g id="magLines"></g>
       <g id="ringeHinten"></g>
+      <g id="elekHinten" style="display:none"></g>
       <g id="indFeld"></g>
       <g id="ringeVorne"></g>
+      <g id="elekVorne" style="display:none"></g>
       <g id="koerper"></g>
       <g id="pfeile"></g>
       <g id="rohrVorne"></g>
@@ -150,6 +152,7 @@
       <span><svg width="26" height="10" viewBox="0 0 26 10"><line x1="1" y1="5" x2="20" y2="5" stroke="#6CC24A" stroke-width="2.4"/><path d="M18,1 L25,5 L18,9z" fill="#5DBB46"/></svg>Magnetfeld des Magneten</span>
       <span><svg width="26" height="12" viewBox="0 0 26 12"><ellipse cx="13" cy="6" rx="11" ry="4" fill="none" stroke="#F39A3D" stroke-width="2.6"/></svg>Induktionsstrom in einem „Ring“ des Rohrs</span>
       <span><svg width="26" height="10" viewBox="0 0 26 10"><line x1="1" y1="5" x2="19" y2="5" stroke="#E8822A" stroke-width="3"/><path d="M17,0.5 L25,5 L17,9.5z" fill="#D9701B"/></svg>Bewegungsrichtung der Elektronen</span>
+      <span id="legE" style="display:none"><svg width="26" height="12" viewBox="0 0 26 12"><circle cx="6" cy="6" r="3.4" fill="#8ED1FC" stroke="#1C6EA4" stroke-width=".9"/><circle cx="18" cy="6" r="3.4" fill="#8ED1FC" stroke="#1C6EA4" stroke-width=".9"/></svg>frei bewegliche Elektronen im Kupfer</span>
       <span><svg width="26" height="10" viewBox="0 0 26 10"><line x1="1" y1="5" x2="20" y2="5" stroke="#8E5BD6" stroke-width="2.4"/><path d="M18,1 L25,5 L18,9z" fill="#7B45C8"/></svg>Magnetfeld der Induktionsströme</span>
       <span><svg width="34" height="16" viewBox="0 0 34 16"><circle cx="8" cy="8" r="7.5" fill="#D9363E"/><text x="8" y="12" text-anchor="middle" font-size="11" font-weight="bold" fill="#fff">N</text><circle cx="25" cy="8" r="7.5" fill="#3F8A4E"/><text x="25" y="12" text-anchor="middle" font-size="11" font-weight="bold" fill="#fff">S</text></svg>Pol, den die Ringe dem Magneten zeigen</span>
       <span><svg width="26" height="14" viewBox="0 0 26 14"><path d="M13,1 L20,8 L16,8 L16,13 L10,13 L10,8 L6,8z" fill="#E8822A" fill-opacity=".6" stroke="#C9661A"/></svg>Bremskraft · <svg width="14" height="14" viewBox="0 0 14 14"><path d="M7,13 L14,6 L10,6 L10,1 L4,1 L4,6 L0,6z" fill="#8d969e"/></svg> Gewichtskraft</span>
@@ -164,6 +167,7 @@
         <button id="next" type="button">weiter ▶</button>
         <button id="reset" type="button" title="Von vorn">↺</button>
       </div>
+      <div class="reihe" style="justify-content:center;margin-top:4px"><label class="check"><input type="checkbox" class="zElek"> Elektronen im Rohr zeigen (Wirbelströme)</label></div>
     </div>
 
     <!-- Selbst ausprobieren -->
@@ -187,6 +191,7 @@
         <label class="check"><input type="checkbox" id="zInd" checked> Magnetfeld der Ströme</label>
         <label class="check"><input type="checkbox" id="zPol" checked> Pole</label>
         <label class="check"><input type="checkbox" id="zKraft" checked> Kräfte</label>
+        <label class="check"><input type="checkbox" class="zElek"> Elektronen im Rohr (Wirbelströme)</label>
       </div>
       <div class="runs"><h3>Fallzeiten durch das Rohr</h3><div id="runs"><p class="leer">Noch kein Versuch – lass etwas fallen.</p></div></div>
       <p class="fuss">Du kannst den Körper auch mit der Maus oder dem Finger greifen und selbst im Rohr bewegen. Rohrlänge im Modell: 50 cm (nicht maßstäblich gezeichnet).</p>
@@ -217,6 +222,11 @@
   <details><summary><span class="nr">6</span><span>Stell auf ein Kunststoffrohr um. Was passiert – und warum?</span><span class="mehr">Lösung</span></summary>
     <div class="erkl">Der Magnet fällt so schnell wie das Eisenstück. Auch hier ändert sich das Magnetfeld, aber Kunststoff ist ein <b>Nichtleiter</b>:
       Es können keine Induktionsströme fließen → kein Magnetfeld der Ströme → keine Bremskraft.</div></details>
+  <details><summary><span class="nr">7</span><span>Blende die Elektronen im Rohr ein und lass den Magneten fallen. Welche Elektronen bewegen sich – und wie?</span><span class="mehr">Lösung</span></summary>
+    <div class="erkl">Im Kupfer gibt es viele frei bewegliche Elektronen. In Bewegung geraten nur die Elektronen in der Nähe des Magneten, denn nur dort ändert sich das Magnetfeld.
+      Sie laufen <b>im Kreis um das Rohr herum</b> – unter und über dem Magneten in <b>entgegengesetzte</b> Richtungen. Weiter weg und bei ruhendem Magneten bewegen sie sich nicht.
+      Solche kreisförmigen Induktionsströme in einem Metallstück heißen <b>Wirbelströme</b> (→ 2.4). Im Kunststoffrohr gibt es keine frei beweglichen Elektronen – deshalb fließt dort kein Strom.
+      <br><small style="color:#6b7780">Gezeigt ist nur die gerichtete Bewegung der Elektronen; die ungeordnete Wärmebewegung ist weggelassen.</small></div></details>
 </section>
 </main>
 
@@ -365,6 +375,25 @@ for (let y = Y_OBEN + 10; y < Y_UNTEN - 4; y += 18) {
   s.pf = el("path", { d: "M-9,-2.2 L3,-2.2 L3,-6 L10,0 L3,6 L3,2.2 L-9,2.2z", fill: "#E8822A", stroke: "#B8601A", "stroke-width": .8, opacity: 0 }, $("pfeile"));
   SLICES.push(s);
 }
+/* Elektronen in den Ringen (zusätzlich einblendbar): laufen mit dem Induktionsstrom im Kreis */
+const N_E = 9, OMEGA = 2.2;            // Elektronen je Ring, Winkelgeschwindigkeit bei Endgeschwindigkeit (rad/s Simulationszeit)
+const E_STIL = { r: 3, fill: "#8ED1FC", stroke: "#1C6EA4", "stroke-width": .9 };
+SLICES.forEach((s, j) => {
+  s.phi = (j % 2) * Math.PI / N_E; s.e = [];
+  for (let k = 0; k < N_E; k++) s.e.push({ h: el("circle", { ...E_STIL, opacity: .6 }, $("elekHinten")), v: el("circle", E_STIL, $("elekVorne")) });
+});
+let zeigElek = false;
+function elektronen(I, dtS) {
+  for (const s of SLICES) {
+    const i = Math.max(-1.5, Math.min(1.5, I(s.y)));
+    s.phi = (s.phi + OMEGA * i * dtS) % (2 * Math.PI);    // I > 0: vorne nach links (φ wächst)
+    s.e.forEach((e, k) => {
+      const p = s.phi + 2 * Math.PI * k / N_E, x = (CX + A * Math.cos(p)).toFixed(1), y = (s.y + KP * A * Math.sin(p)).toFixed(1), vorne = Math.sin(p) > 0;
+      e.v.setAttribute("cx", x); e.v.setAttribute("cy", y); e.v.style.display = vorne ? "" : "none";
+      e.h.setAttribute("cx", x); e.h.setAttribute("cy", y); e.h.style.display = vorne ? "none" : "";
+    });
+  }
+}
 function setRohr(cu) {
   innen.setAttribute("fill", cu ? "url(#cuInnen)" : "url(#kuInnen)");
   const w = cu ? "#c8794a" : "#dfe5ea", r = cu ? "#a35a30" : "#b7c1c9";
@@ -464,6 +493,10 @@ function zeichne(opt) {
     s.pf.setAttribute("opacity", opt.strom && frei && v > 0.25 ? v.toFixed(3) : 0);
     s.pf.setAttribute("transform", `translate(${CX},${(s.y + KP * A).toFixed(1)}) rotate(${i > 0 ? 180 : 0})`);
   }
+  const eAn = zeigElek && S.cu;
+  $("elekHinten").style.display = $("elekVorne").style.display = eAn ? "" : "none";
+  $("legE").style.display = zeigElek ? "" : "none";
+  if (eAn) elektronen(I, opt.dtS || 0);
   // Magnetfeld der Ströme und Pole: oben (Ring über dem Magneten) und unten
   const iO = I(S.y - S_PK), iU = I(S.y + S_PK);
   const vO = Math.pow(Math.min(1, Math.abs(iO)), 0.65), vU = Math.pow(Math.min(1, Math.abs(iU)), 0.65);
@@ -551,7 +584,7 @@ function frameStep(dt) {
     if (S.gelandet && (S.landZeit = (S.landZeit || 0) + dt) > 1.6) { S.landZeit = 0; startZyklus(); }
   }
   const sh = st.show;
-  zeichne({ mag: !!sh.mag, strom: !!sh.strom, ind: !!sh.ind, pol: !!sh.pol, kraft: !!sh.kraft, lab: sh.lab || "", anzeige: !!sh.anzeige, lupe: st.lupe < 1 });
+  zeichne({ mag: !!sh.mag, strom: !!sh.strom, ind: !!sh.ind, pol: !!sh.pol, kraft: !!sh.kraft, lab: sh.lab || "", anzeige: !!sh.anzeige, lupe: st.lupe < 1, dtS: dt * (st.lupe || 1) });
 }
 
 /* ---------- Selbst ausprobieren ---------- */
@@ -589,6 +622,9 @@ seg("segK", v => { S.koerper = v; $("dreh").disabled = v !== "magnet"; dynReset(
 seg("segR", v => { S.cu = v === "cu"; dynReset(); });
 for (const [id, key] of [["zMag", "mag"], ["zStrom", "strom"], ["zInd", "ind"], ["zPol", "pol"], ["zKraft", "kraft"]])
   $(id).onchange = e => SHOW[key] = e.target.checked;
+document.querySelectorAll(".zElek").forEach(c => c.onchange = () => {
+  zeigElek = c.checked; document.querySelectorAll(".zElek").forEach(x => x.checked = zeigElek);
+});
 
 function runEintragen(t) {
   const name = (S.koerper === "magnet" ? "Magnet" : "Eisenstück") + " · " + (S.cu ? "Kupfer" : "Kunststoff");
@@ -612,7 +648,7 @@ function frameDyn(dt) {
     physik(dt * lupe);
     if (vorher === null && S.tEnde !== null && D.messen) runEintragen(S.tEnde);
   }
-  zeichne({ mag: SHOW.mag, strom: SHOW.strom, ind: SHOW.ind, pol: SHOW.pol, kraft: SHOW.kraft, lab: SHOW.pol ? "kraft" : "", anzeige: true, lupe: lupe < 1 });
+  zeichne({ mag: SHOW.mag, strom: SHOW.strom, ind: SHOW.ind, pol: SHOW.pol, kraft: SHOW.kraft, lab: SHOW.pol ? "kraft" : "", anzeige: true, lupe: lupe < 1, dtS: dt * lupe });
   if (!D.messen) aT.textContent = "";
   hintT.setAttribute("opacity", D.hint ? .9 : 0);
   // Status

@@ -245,7 +245,7 @@ function aufbauen(){
   else a += '<ol><li>Fahre gegen einen Felsen. Was passiert jetzt mit den Eiskugeln? Schalte dazu die <b>Zeitlupe</b> und die <b>Bewegungspfeile</b> ein.</li><li>Wiederhole den Aufprall mit 30, 50 und 80 km/h. Die Flugweiten landen unten in der Tabelle.</li><li>Erkläre deiner Nachbarin oder deinem Nachbarn in zwei Sätzen, warum die Kugeln nach vorne fliegen.</li></ol>';
   $('auftrag').innerHTML = a;
   $('freigabe').classList.toggle('versteckt', !stand.crash || frei3());
-  ['messung','fragen','rechnet'].forEach(function(id){ $(id).classList.toggle('versteckt', !stand.real); });
+  ['messung','fragen','rechnet'].forEach(function(id){ $(id).classList.toggle('versteckt', !stand.real && !(FREI && id !== 'messung')); });
   aufloesung(); tabelle(); hud();
 }
 function aufloesung(){
