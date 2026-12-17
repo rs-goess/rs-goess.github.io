@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0F5A41">
+<title>Umwandel-Werkstatt – Längen erkennen – Mathe 5a</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23136A4D'/%3E%3Cpath d='M10 40l40-22 5 9-40 22z' fill='%23F5C330' stroke='%2316201B' stroke-width='2.5' stroke-linejoin='round'/%3E%3Cpath d='M20 39l-2-4M28 35l-2-4M36 30l-2-4M44 26l-2-4' stroke='%2316201B' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+/* Schriften: Bricolage Grotesque, Big Shoulders Stencil Display – Fontsource, SIL Open Font License */
+@font-face{font-family:"Bricolage";font-style:normal;font-display:swap;font-weight:200 800;src:url(../assets/schriften/bricolage-grotesque-latin-wght-normal.woff2) format('woff2-variations');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Bricolage";font-style:normal;font-display:swap;font-weight:200 800;src:url(../assets/schriften/bricolage-grotesque-latin-ext-wght-normal.woff2) format('woff2-variations');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Schablone";font-style:normal;font-display:swap;font-weight:800;src:url(../assets/schriften/big-shoulders-stencil-display-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+2212}
+@font-face{font-family:"Schablone";font-style:normal;font-display:swap;font-weight:800;src:url(../assets/schriften/big-shoulders-stencil-display-latin-ext-800-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+1E00-1E9F}
+
+:root{
+  --matte:#136A4D; --matte-tief:#0C4C37; --matte-hell:#1B7A5A;
+  --druck:#D8EEDC; --druck2:rgba(216,238,220,.72);
+  --gelb:#F5C330; --gelb-tief:#D9A514; --messing:#B88A3A;
+  --rot:#D3262E; --rot-hell:#F7D2CC;
+  --tinte:#16201B; --krepp:#F2E8CB; --krepp-rand:#E2D5AE;
+  --gruen-ok:#7BE0A3;
+  --text:"Bricolage",ui-sans-serif,"Segoe UI",system-ui,sans-serif;
+  --anzeige:"Schablone","Bricolage",ui-sans-serif,system-ui,sans-serif;
+  --ease-out:cubic-bezier(.23,1,.32,1); --ease-io:cubic-bezier(.77,0,.175,1);
+  --zelle:24px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{font-family:var(--text);color:var(--druck);background-color:var(--matte);
+  -webkit-user-select:none;user-select:none;touch-action:manipulation;
+  font-variant-numeric:tabular-nums;
+  background-image:
+    linear-gradient(rgba(216,238,220,.24) 1.5px,transparent 1.5px),
+    linear-gradient(90deg,rgba(216,238,220,.24) 1.5px,transparent 1.5px),
+    linear-gradient(rgba(216,238,220,.10) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(216,238,220,.10) 1px,transparent 1px);
+  background-size:calc(var(--zelle)*5) calc(var(--zelle)*5),calc(var(--zelle)*5) calc(var(--zelle)*5),var(--zelle) var(--zelle),var(--zelle) var(--zelle);
+  background-position:-1px -1px}
+::selection{background:var(--gelb);color:var(--tinte)}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gelb);outline-offset:3px;border-radius:6px}
+
+/* Schnittmatte: Winkellinien und Lineal-Rand */
+#winkel{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+#rand-oben{position:fixed;left:0;right:0;top:0;height:18px;z-index:1;pointer-events:none;
+  background:repeating-linear-gradient(90deg,var(--druck2) 0 1px,transparent 1px var(--zelle)) bottom/100% 7px no-repeat,
+             repeating-linear-gradient(90deg,var(--druck) 0 1.5px,transparent 1.5px calc(var(--zelle)*5)) bottom/100% 13px no-repeat;
+  opacity:.55}
+
+/* ---------- Bildschirme ---------- */
+.schirm{position:fixed;inset:0;z-index:20;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:max(26px,env(safe-area-inset-top)) 18px max(26px,env(safe-area-inset-bottom))}
+.innen{max-width:620px;margin:0 auto}
+.zurueck{display:inline-flex;align-items:center;gap:4px;color:var(--druck);text-decoration:none;font-weight:650;font-size:17px;
+  padding:8px 12px 8px 6px;border-radius:999px;background:rgba(12,76,55,.6);border:1.5px solid rgba(216,238,220,.28)}
+.zurueck svg{width:20px;height:20px}
+
+#start .buehne{position:relative;height:min(32vh,260px);margin:6px -18px 0}
+#start canvas,#start .ersatz{position:absolute;inset:0;width:100%;height:100%}
+#start .ersatz{display:grid;place-items:center}
+#start .ersatz svg{width:min(80%,420px)}
+h1{font-family:var(--anzeige);font-weight:800;font-size:clamp(50px,13vw,84px);line-height:.88;letter-spacing:.005em;
+  margin:4px 0 10px;color:var(--gelb);text-transform:uppercase;text-wrap:balance;
+  text-shadow:0 3px 0 var(--matte-tief),0 10px 24px rgba(5,35,24,.45)}
+.unter{font-size:20px;line-height:1.35;margin:0 0 22px;max-width:34ch;color:var(--druck)}
+.unter b{color:var(--gelb);font-weight:750}
+
+h2{font-family:var(--anzeige);font-weight:800;font-size:26px;letter-spacing:.03em;text-transform:uppercase;margin:26px 0 10px;color:var(--druck)}
+.stufen{display:grid;gap:10px}
+.stufe{position:relative;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;text-align:left;
+  padding:12px 16px 12px 12px;border:0;border-radius:6px;background:var(--krepp);color:var(--tinte);
+  box-shadow:0 2px 0 var(--krepp-rand),0 10px 18px -8px rgba(4,30,21,.55);
+  transform:rotate(var(--dreh,0deg));transition:transform 160ms var(--ease-out),box-shadow 160ms var(--ease-out)}
+.stufe:nth-child(1){--dreh:-.6deg}.stufe:nth-child(2){--dreh:.5deg}.stufe:nth-child(3){--dreh:-.3deg}
+.stufe:active{transform:rotate(var(--dreh,0deg)) scale(.98)}
+.stufe .nr{font-family:var(--anzeige);font-size:40px;line-height:1;width:44px;height:52px;display:grid;place-items:center;
+  border-radius:4px;background:var(--tinte);color:var(--krepp)}
+.stufe b{display:block;font-size:20px;font-weight:780;line-height:1.15}
+.stufe small{display:block;font-size:16px;font-weight:520;color:#4C4A3E;margin-top:2px}
+.stufe .sterne{display:flex;gap:2px}
+.stufe .sterne svg{width:20px;height:20px}
+.stufe[aria-pressed="true"]{background:var(--gelb);box-shadow:0 2px 0 var(--gelb-tief),0 0 0 3px var(--tinte),0 12px 22px -8px rgba(4,30,21,.6)}
+.stufe[aria-pressed="true"] .nr{background:var(--rot);color:#fff}
+.stufe[aria-pressed="true"] small{color:#3B3222}
+
+.modi{display:grid;grid-template-columns:1fr 1fr;background:var(--matte-tief);border-radius:10px;padding:4px;gap:4px;
+  border:1.5px solid rgba(216,238,220,.22)}
+.modus{border:0;border-radius:7px;padding:10px 8px;background:transparent;color:var(--druck);text-align:center;
+  transition:background-color 180ms ease,color 180ms ease}
+.modus b{display:block;font-size:19px;font-weight:760}
+.modus small{display:block;font-size:14.5px;opacity:.85}
+.modus[aria-pressed="true"]{background:var(--druck);color:var(--tinte)}
+.modus:active{transform:scale(.98)}
+
+.los{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin:24px 0 8px;padding:16px 20px;border:0;border-radius:8px;
+  font-family:var(--anzeige);font-size:34px;letter-spacing:.04em;text-transform:uppercase;color:var(--tinte);
+  background:
+    repeating-linear-gradient(90deg,var(--tinte) 0 2px,transparent 2px 12px) left bottom/100% 9px no-repeat,
+    repeating-linear-gradient(90deg,var(--tinte) 0 2px,transparent 2px 60px) 0 bottom/100% 15px no-repeat,
+    var(--gelb);
+  box-shadow:0 3px 0 var(--gelb-tief),0 14px 26px -10px rgba(4,30,21,.7);
+  transition:transform 140ms var(--ease-out)}
+.los:active{transform:translateY(2px) scale(.985)}
+.los svg{width:28px;height:28px}
+.regeln{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:10px;font-size:17.5px;line-height:1.4}
+.regeln li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start}
+.regeln svg{width:26px;height:26px;margin-top:1px}
+
+/* ---------- Spiel ---------- */
+#spiel{position:fixed;inset:0;z-index:5}
+#hud{position:absolute;left:0;right:0;top:0;z-index:6;padding:max(22px,calc(env(safe-area-inset-top) + 8px)) 12px 0;pointer-events:none}
+.leiste{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:760px;margin:0 auto}
+#klingen{display:flex;gap:3px;pointer-events:none}
+#klingen svg{width:42px;height:27px;transition:opacity 300ms ease,transform 300ms var(--ease-out)}
+#klingen svg.weg{opacity:.22;transform:translateY(3px) rotate(-8deg)}
+.rechts{display:flex;align-items:center;gap:8px;pointer-events:auto}
+#punkte{font-family:var(--text);font-weight:800;font-size:32px;line-height:1;color:#fff;min-width:3ch;text-align:right}
+#combo{font-weight:800;font-size:15px;color:var(--tinte);background:var(--gelb);border-radius:4px;padding:2px 6px;margin-right:2px;
+  transition:transform 180ms var(--ease-out),opacity 180ms ease}
+#combo.aus{opacity:0;transform:scale(.9)}
+.knopf{width:44px;height:44px;border-radius:10px;border:1.5px solid rgba(216,238,220,.4);background:rgba(12,76,55,.72);color:var(--druck);
+  display:grid;place-items:center;padding:0;transition:transform 140ms var(--ease-out)}
+.knopf:active{transform:scale(.94)}
+.knopf svg{width:22px;height:22px}
+
+/* Zollstock mit dem Zielmaß */
+#ziel{position:relative;margin:10px auto 0;max-width:560px;height:84px;border-radius:5px;color:var(--tinte);
+  background:
+    radial-gradient(circle at 25% 50%,var(--messing) 0 4px,#8A6526 4.5px 5.5px,transparent 6px),
+    radial-gradient(circle at 75% 50%,var(--messing) 0 4px,#8A6526 4.5px 5.5px,transparent 6px),
+    linear-gradient(90deg,transparent calc(25% - 1px),rgba(22,32,27,.45) calc(25% - 1px) calc(25% + 1px),transparent calc(25% + 1px) calc(75% - 1px),rgba(22,32,27,.45) calc(75% - 1px) calc(75% + 1px),transparent calc(75% + 1px)),
+    repeating-linear-gradient(90deg,var(--tinte) 0 1.5px,transparent 1.5px 8px) left top/100% 9px no-repeat,
+    repeating-linear-gradient(90deg,var(--tinte) 0 2px,transparent 2px 40px) left top/100% 16px no-repeat,
+    repeating-linear-gradient(90deg,var(--tinte) 0 1.5px,transparent 1.5px 8px) left bottom/100% 9px no-repeat,
+    var(--gelb);
+  box-shadow:0 2px 0 var(--gelb-tief),0 14px 26px -12px rgba(4,30,21,.75);
+  display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;transform-origin:50% 50%}
+#ziel .frage{justify-self:start;font-size:15px;font-weight:700;line-height:1.1;margin-left:10px;padding:4px 6px;max-width:12ch;background:var(--gelb);border-radius:3px}
+#zielwert{font-weight:800;font-size:clamp(30px,9.5vw,44px);letter-spacing:-.01em;line-height:1;padding:0 14px;white-space:nowrap;
+  background:var(--gelb);border-radius:4px}
+#zielwert .e{color:var(--rot)}
+#nieten{justify-self:end;display:flex;gap:6px;margin-right:10px;padding:6px;background:var(--gelb);border-radius:3px}
+#nieten i{width:14px;height:14px;border-radius:50%;background:rgba(22,32,27,.16);box-shadow:inset 0 1px 2px rgba(0,0,0,.35);
+  transition:background-color 200ms ease,transform 200ms var(--ease-out)}
+#nieten i.an{background:var(--rot);transform:scale(1.12);box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
+
+#feld{position:absolute;left:0;right:0;bottom:0;overflow:hidden;z-index:3}
+.streifen{position:absolute;left:0;top:0;height:60px;border:0;padding:0 18px;border-radius:2px;
+  display:grid;place-items:center;white-space:nowrap;color:var(--tinte);
+  font-weight:780;font-size:29px;letter-spacing:-.01em;
+  background:linear-gradient(180deg,rgba(255,255,255,.35),transparent 40%),var(--krepp);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='12' viewBox='0 0 8 12'%3E%3Cpath d='M8 0H3l2 3-3 3 2 3-2 3h6z'/%3E%3C/svg%3E") left/8px 12px repeat-y,
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='12' viewBox='0 0 8 12'%3E%3Cpath d='M0 0h5L3 3l3 3-2 3 2 3H0z'/%3E%3C/svg%3E") right/8px 12px repeat-y,
+                linear-gradient(#000,#000) center/calc(100% - 14px) 100% no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='12' viewBox='0 0 8 12'%3E%3Cpath d='M8 0H3l2 3-3 3 2 3-2 3h6z'/%3E%3C/svg%3E") left/8px 12px repeat-y,
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='12' viewBox='0 0 8 12'%3E%3Cpath d='M0 0h5L3 3l3 3-2 3 2 3H0z'/%3E%3C/svg%3E") right/8px 12px repeat-y,
+                linear-gradient(#000,#000) center/calc(100% - 14px) 100% no-repeat;
+  filter:drop-shadow(0 6px 6px rgba(4,30,21,.45));will-change:transform;touch-action:none}
+.streifen.falsch{background:var(--rot-hell);color:#7A1015}
+.halbe{position:absolute;pointer-events:none;z-index:4}
+.schnitt{position:absolute;width:3px;background:#fff;box-shadow:0 0 0 1px rgba(22,32,27,.25);pointer-events:none;z-index:5;transform-origin:50% 0;border-radius:2px}
+.plus{position:absolute;z-index:6;pointer-events:none;font-family:var(--text);font-weight:800;font-size:30px;color:var(--gelb);
+  text-shadow:0 2px 0 var(--matte-tief)}
+#boden{position:absolute;left:0;right:0;bottom:0;height:6px;z-index:4;background:var(--rot);opacity:0;pointer-events:none}
+
+#hinweis{position:absolute;left:50%;bottom:max(18px,env(safe-area-inset-bottom));z-index:8;transform:translateX(-50%);
+  max-width:min(92vw,520px);padding:10px 16px;border-radius:4px;font-size:17.5px;font-weight:620;line-height:1.3;text-align:center;
+  background:var(--tinte);color:var(--krepp);box-shadow:0 10px 24px -8px rgba(0,0,0,.6);pointer-events:none;opacity:0}
+#hinweis b{color:var(--gelb);font-weight:780}
+
+/* ---------- Zwischenrunden ---------- */
+#zwischen{position:fixed;inset:0;z-index:15;background:var(--matte-tief);display:flex;flex-direction:column;
+  padding:max(22px,calc(env(safe-area-inset-top) + 8px)) 16px max(18px,env(safe-area-inset-bottom))}
+#zwischen::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(rgba(216,238,220,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(216,238,220,.14) 1px,transparent 1px);
+  background-size:calc(var(--zelle)*5) calc(var(--zelle)*5)}
+.zkopf{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;max-width:760px;width:100%;margin:0 auto}
+.zkopf h3{font-family:var(--anzeige);font-weight:800;font-size:clamp(40px,10vw,60px);line-height:.9;margin:0;color:var(--gelb);text-transform:uppercase}
+.zkopf p{margin:6px 0 0;font-size:17px;color:var(--druck)}
+#zpunkte{font-family:var(--text);font-weight:800;font-size:32px;color:#fff;white-space:nowrap}
+.band{position:relative;max-width:760px;width:100%;margin:14px auto 0;height:22px;border-radius:3px;overflow:hidden;background:rgba(0,0,0,.25)}
+.band i{position:absolute;inset:0;transform-origin:0 50%;border-radius:3px;
+  background:repeating-linear-gradient(90deg,var(--tinte) 0 1.5px,transparent 1.5px 7px) left top/100% 7px no-repeat,
+             repeating-linear-gradient(90deg,var(--tinte) 0 2px,transparent 2px 35px) left top/100% 12px no-repeat,var(--gelb)}
+.zbereich{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;max-width:760px;width:100%;margin:0 auto;min-height:0}
+
+#aussage{position:relative;font-weight:800;font-size:clamp(36px,9.5vw,62px);line-height:1.1;text-align:center;color:var(--tinte);
+  padding:30px 30px 34px;min-width:min(88vw,520px);border-radius:3px;background:var(--krepp);touch-action:none;
+  box-shadow:0 3px 0 var(--krepp-rand),0 24px 40px -16px rgba(0,0,0,.6);will-change:transform}
+#aussage .gl{color:var(--rot);padding:0 .18em}
+#aussage .zeile{display:block}
+#aussage .stempel{position:absolute;right:14px;top:-16px;font-family:var(--anzeige);font-size:26px;text-transform:uppercase;padding:2px 10px;border-radius:3px;
+  transform:rotate(6deg);opacity:0}
+#aussage .stempel.ja{background:var(--matte);color:#fff;opacity:1}
+#aussage .stempel.nein{background:var(--rot);color:#fff;opacity:1}
+#aussage .korr{display:block;font-size:20px;font-weight:620;color:#5A3A2A;margin-top:10px;min-height:1.3em}
+.wisch{margin:12px 0 0;font-size:16px;color:var(--druck2)}
+.antworten{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:560px;margin:26px auto 0}
+.antworten button{display:flex;align-items:center;justify-content:center;gap:10px;padding:18px 10px;border-radius:8px;border:0;
+  font-family:var(--anzeige);font-size:30px;text-transform:uppercase;letter-spacing:.04em;transition:transform 140ms var(--ease-out)}
+.antworten button:active{transform:scale(.97)}
+.antworten svg{width:28px;height:28px}
+#nein{background:var(--rot);color:#fff;box-shadow:0 3px 0 #9B1A20}
+#ja{background:var(--druck);color:var(--tinte);box-shadow:0 3px 0 #9DBBA5}
+
+#paare{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;width:100%;max-width:700px;perspective:900px}
+@media (max-width:560px){#paare{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+.karte{position:relative;border:0;padding:0;background:none;height:clamp(76px,13vh,110px);transform-style:preserve-3d;
+  transition:transform 380ms var(--ease-out)}
+.karte .s{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:6px;display:grid;place-items:center}
+.karte .rueck{background:
+   repeating-linear-gradient(90deg,var(--tinte) 0 1.5px,transparent 1.5px 7px) center 38%/62% 8px no-repeat,
+   linear-gradient(var(--gelb),var(--gelb)) center 38%/62% 26px no-repeat,
+   var(--matte);border:1.5px solid rgba(216,238,220,.35)}
+.karte .vorn{transform:rotateY(180deg);background:var(--krepp);color:var(--tinte);font-weight:780;font-size:clamp(22px,4.6vw,30px);
+  box-shadow:0 2px 0 var(--krepp-rand)}
+.karte.offen,.karte.fertig{transform:rotateY(180deg)}
+.karte.fertig .vorn{background:var(--gelb);box-shadow:0 2px 0 var(--gelb-tief),inset 0 0 0 3px var(--tinte)}
+.karte.fehl .vorn{background:var(--rot-hell)}
+.karte:active{scale:.97}
+
+/* ---------- Pause, Treppe, Ende ---------- */
+.decke{position:fixed;inset:0;z-index:30;background:rgba(9,58,42,.97);display:grid;place-items:center;padding:20px}
+.blatt{width:min(560px,100%);max-height:100%;overflow-y:auto;background:var(--krepp);color:var(--tinte);border-radius:4px;padding:24px 22px;
+  box-shadow:0 30px 60px -20px rgba(0,0,0,.6)}
+.blatt h3{font-family:var(--anzeige);font-weight:800;font-size:44px;line-height:.95;margin:0 0 12px;text-transform:uppercase}
+.blatt p{font-size:18px;line-height:1.4;margin:0 0 14px}
+.knopfreihe{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.k2{flex:1 1 180px;padding:14px 16px;border-radius:7px;border:0;font-weight:780;font-size:19px;transition:transform 140ms var(--ease-out)}
+.k2:active{transform:scale(.97)}
+.k2.voll{background:var(--tinte);color:var(--gelb)}
+.k2.leer{background:transparent;color:var(--tinte);box-shadow:inset 0 0 0 2px var(--tinte)}
+
+.treppe{width:100%;height:auto;margin:4px 0 6px}
+.treppe text{font-family:var(--text);font-weight:780}
+
+#ende .wert{font-family:var(--text);font-weight:800;letter-spacing:-.03em;font-size:76px;line-height:.9;color:var(--tinte)}
+#ende .zeile{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+#ende .sterne{display:flex;gap:4px}
+#ende .sterne svg{width:38px;height:38px}
+#fehlerliste{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+#fehlerliste li{font-size:17px;line-height:1.35;padding:8px 10px;border-radius:4px;background:rgba(211,38,46,.1)}
+#fehlerliste li b{font-weight:800}
+#fehlerliste li .r{color:#0F5A41;font-weight:800}
+.leise{color:#5C5847;font-size:16px}
+
+@media (prefers-reduced-motion:reduce){
+  .stufe,.los,.knopf,.karte{transition:none}
+}
+@media (max-width:480px){
+  #ziel .frage{font-size:12.5px;max-width:7ch;margin-left:6px;padding:3px 4px}
+  #nieten{gap:4px;margin-right:6px;padding:4px}
+  #nieten i{width:10px;height:10px}
+  #zielwert{padding:0 8px}
+}
+@media (min-width:700px){
+  #zielwert{font-size:52px}
+  .streifen{height:66px;font-size:33px}
+}
+</style>
+</head>
+<body>
+<svg id="winkel" aria-hidden="true"></svg>
+<div id="rand-oben" aria-hidden="true"></div>
+
+<!-- Startbildschirm -->
+<section id="start" class="schirm" aria-labelledby="titel">
+ <div class="innen">
+  <a class="zurueck" href="spiele.html"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4l-6 6 6 6"/></svg>Spiele</a>
+  <div class="buehne" id="buehne">
+    <div class="ersatz" id="ersatz" hidden>
+      <svg viewBox="0 0 420 70" aria-hidden="true"><rect x="2" y="14" width="416" height="42" rx="3" fill="#F5C330" stroke="#16201B" stroke-width="2"/><g stroke="#16201B" stroke-width="2"><path d="M106 14v42M210 14v42M314 14v42"/></g><g fill="#16201B" font-family="Bricolage" font-weight="800" font-size="16"><text x="40" y="44">1</text><text x="140" y="44">2</text><text x="244" y="44">3</text><text x="348" y="44">4</text></g></svg>
+    </div>
+  </div>
+  <h1 id="titel">Umwandel-<br>Werkstatt</h1>
+  <p class="unter">Oben steht ein Maß. Schneide <b>jeden Streifen, der genauso lang ist</b>.</p>
+
+  <h2>Stufe</h2>
+  <div class="stufen" id="stufen">
+    <button class="stufe" data-stufe="1" aria-pressed="true"><span class="nr">1</span><span><b>Nachbarn</b><small>3 m = 30 dm · 40 cm = 400 mm</small></span><span class="sterne" data-sterne="1"></span></button>
+    <button class="stufe" data-stufe="2" aria-pressed="false"><span class="nr">2</span><span><b>Sprünge</b><small>3 m = 300 cm · 2 km = 2000 m</small></span><span class="sterne" data-sterne="2"></span></button>
+    <button class="stufe" data-stufe="3" aria-pressed="false"><span class="nr">3</span><span><b>Gemischt</b><small>2 m 5 cm = 205 cm</small></span><span class="sterne" data-sterne="3"></span></button>
+  </div>
+
+  <h2>Modus</h2>
+  <div class="modi" id="modi">
+    <button class="modus" data-modus="c" aria-pressed="true"><b>Challenge</b><small>3 Klingen, wird schneller</small></button>
+    <button class="modus" data-modus="g" aria-pressed="false"><b>Gemütlich</b><small>5 Klingen, langsam</small></button>
+  </div>
+
+  <button class="los" id="los"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 23L23 5l4 4L9 27z"/><path d="M5 23l-1 5 5-1"/></svg>Los geht’s</button>
+
+  <ul class="regeln">
+    <li><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M3 20L20 3l3 3L6 23z" fill="#F5C330" stroke="#D8EEDC" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Tippe die Streifen an, die <b>gleich lang</b> sind wie das Maß auf dem Zollstock.</span></li>
+    <li><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M3 9h14l6 4-6 4H3z" fill="none" stroke="#D8EEDC" stroke-width="2" stroke-linejoin="round"/><path d="M9 6l8 14" stroke="#D3262E" stroke-width="2.4" stroke-linecap="round"/></svg><span>Ein falscher Schnitt kostet eine Klinge. In der Challenge auch ein richtiger Streifen, der unten rausfällt.</span></li>
+    <li><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="3" y="5" width="8" height="11" rx="1.5" fill="none" stroke="#D8EEDC" stroke-width="2"/><rect x="15" y="10" width="8" height="11" rx="1.5" fill="#F5C330" stroke="#D8EEDC" stroke-width="2"/></svg><span>Zwischendurch: Blitzrunden <b>„Stimmt das?“</b> und <b>Paare finden</b> für Extrapunkte.</span></li>
+  </ul>
+ </div>
+</section>
+
+<!-- Spielfeld -->
+<section id="spiel" hidden aria-label="Spielfeld">
+  <div id="hud">
+    <div class="leiste">
+      <div id="klingen" aria-label="Klingen"></div>
+      <div class="rechts">
+        <span id="combo" class="aus">×2</span>
+        <span id="punkte" aria-live="polite">0</span>
+        <button class="knopf" id="treppe-knopf" aria-label="Einheitentreppe zeigen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 20h5v-4h4v-4h4V8h5"/></svg></button>
+        <button class="knopf" id="pause-knopf" aria-label="Pause"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg></button>
+      </div>
+    </div>
+    <div id="ziel" role="status" aria-live="polite">
+      <span class="frage">Gleich lang wie</span>
+      <span id="zielwert">3 m</span>
+      <span id="nieten"><i></i><i></i><i></i><i></i></span>
+    </div>
+  </div>
+  <div id="feld"></div>
+  <div id="boden"></div>
+  <div id="hinweis" role="status"></div>
+</section>
+
+<!-- Zwischenrunde -->
+<section id="zwischen" hidden aria-live="polite">
+  <div class="zkopf"><div><h3 id="ztitel">Stimmt das?</h3><p id="ztext">Wische nach rechts, wenn es stimmt, nach links, wenn nicht.</p></div><span id="zpunkte">+0</span></div>
+  <div class="band"><i id="zband"></i></div>
+  <div class="zbereich" id="zblitz">
+    <div id="aussage"><span class="stempel" id="stempel"></span><span class="zeile" id="aussage-text"></span><span class="korr" id="korr"></span></div>
+    <div class="antworten">
+      <button id="nein"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Falsch</button>
+      <button id="ja"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6"/></svg>Stimmt</button>
+    </div>
+  </div>
+  <div class="zbereich" id="zmemo" hidden><div id="paare"></div></div>
+</section>
+
+<!-- Pause -->
+<div class="decke" id="pause" hidden role="dialog" aria-modal="true" aria-labelledby="pause-t">
+  <div class="blatt">
+    <h3 id="pause-t">Pause</h3>
+    <p>Das Spielfeld ist zugedeckt. Weiter geht es, wenn du bereit bist.</p>
+    <div class="knopfreihe"><button class="k2 voll" id="weiter">Weiter</button><button class="k2 leer" id="abbrechen">Aufhören</button></div>
+  </div>
+</div>
+
+<!-- Einheitentreppe -->
+<div class="decke" id="treppe" hidden role="dialog" aria-modal="true" aria-labelledby="treppe-t">
+  <div class="blatt">
+    <h3 id="treppe-t">Einheitentreppe</h3>
+    <svg class="treppe" viewBox="0 0 520 250" aria-label="km mal 1000 gleich m, m mal 10 gleich dm, dm mal 10 gleich cm, cm mal 10 gleich mm">
+      <g fill="#F5C330" stroke="#16201B" stroke-width="2.5" stroke-linejoin="round">
+        <rect x="10" y="20" width="96" height="44" rx="3"/><rect x="116" y="70" width="96" height="44" rx="3"/><rect x="222" y="120" width="96" height="44" rx="3"/><rect x="328" y="170" width="96" height="44" rx="3"/><rect x="414" y="214" width="96" height="30" rx="3" fill="none" stroke="none"/>
+      </g>
+      <g fill="#16201B" font-size="26" text-anchor="middle"><text x="58" y="51">km</text><text x="164" y="101">m</text><text x="270" y="151">dm</text><text x="376" y="201">cm</text></g>
+      <rect x="434" y="216" width="80" height="30" rx="3" fill="#F5C330" stroke="#16201B" stroke-width="2.5"/>
+      <text x="474" y="239" fill="#16201B" font-size="22" text-anchor="middle">mm</text>
+      <g fill="none" stroke="#D3262E" stroke-width="2.5" stroke-linecap="round"><path d="M106 40q30 0 34 26"/><path d="M212 90q30 0 34 26"/><path d="M318 140q30 0 34 26"/><path d="M424 190q30 0 36 22"/></g>
+      <g fill="#D3262E" font-size="19"><text x="136" y="36">· 1000</text><text x="246" y="86">· 10</text><text x="352" y="136">· 10</text><text x="458" y="184">· 10</text></g>
+    </svg>
+    <p>Treppe <b>runter</b>: mal. Treppe <b>rauf</b>: geteilt.<br>Gemischt: 2 m 5 cm = 200 cm + 5 cm = 205 cm</p>
+    <div class="knopfreihe"><button class="k2 voll" id="treppe-zu">Zurück ins Spiel</button></div>
+  </div>
+</div>
+
+<!-- Ende -->
+<div class="decke" id="ende" hidden role="dialog" aria-modal="true" aria-labelledby="ende-t">
+  <div class="blatt">
+    <h3 id="ende-t">Feierabend!</h3>
+    <div class="zeile"><span class="wert" id="ende-punkte">0</span><span class="sterne" id="ende-sterne"></span></div>
+    <p class="leise" id="ende-info"></p>
+    <div id="fehler-box"><p style="margin:10px 0 4px;font-weight:780">Daraus lernst du:</p><ul id="fehlerliste"></ul></div>
+    <div class="knopfreihe"><button class="k2 voll" id="nochmal">Nochmal</button><button class="k2 leer" id="menue">Andere Stufe</button></div>
+  </div>
+</div>
+
+<script src="../assets/gsap/gsap.min.js"></script>
+<script>
+/* Umwandel-Werkstatt (Mathe 5a, 4 Größen – Teil 1): fallende Krepp-Streifen, Blitzrunden „Stimmt das?“, Paare finden.
+   Alle Längen intern in mm (ganze Zahlen); richtig ist ein Streifen genau dann, wenn seine Länge gleich der Ziellänge ist. */
+(function(){
+'use strict';
+var $=function(s){return document.querySelector(s)};
+var hatGsap=typeof window.gsap!=='undefined';
+var wenigBewegung=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function lsGet(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}}
+function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+var SPEICHER='m5-umwandel-werkstatt';
+var daten; try{daten=JSON.parse(lsGet(SPEICHER)||'{}');}catch(e){daten={};}
+daten.best=daten.best||{};
+
+/* ---------- Mathe: Einheiten und Darstellungen ---------- */
+var U={mm:1,cm:10,dm:100,m:1000,km:1000000};
+var ORD=['mm','cm','dm','m','km'];
+var MAXW=100000;
+var MAXU={mm:99999,cm:99999,dm:999,m:99999,km:999};
+function zufall(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function wahl(a){return a[Math.floor(Math.random()*a.length)];}
+function zahl(n){var s=String(n);if(n>=10000)s=s.replace(/\B(?=(\d{3})+(?!\d))/g,'\u2009');return s;}
+function text(r){return r.t.map(function(p){return zahl(p[0])+'\u00A0'+p[1];}).join(' ');}
+function html(r){return r.t.map(function(p){return zahl(p[0])+'\u00A0<span class="e">'+p[1]+'</span>';}).join(' ');}
+function einzel(L,u){if(L%U[u])return null;var n=L/U[u];if(n<1||n>MAXU[u])return null;return {L:L,t:[[n,u]]};}
+var PAARE=[['m','cm'],['km','m'],['cm','mm'],['dm','cm']];
+function gemischt(L,u1,u2){var a=Math.floor(L/U[u1]),rest=L-a*U[u1];if(a<1||rest<=0||rest%U[u2])return null;var b=rest/U[u2];if(b>=U[u1]/U[u2])return null;return {L:L,t:[[a,u1],[b,u2]]};}
+function einheiten(r){return r.t.map(function(p){return p[1];});}
+function passt(stufe,a,b){ /* sind zwei Darstellungen auf dieser Stufe eine sinnvolle Umwandlung? */
+  var ea=einheiten(a),eb=einheiten(b);
+  if(text(a)===text(b))return false;
+  var km=ea.indexOf('km')>=0||eb.indexOf('km')>=0;
+  var alle=ea.concat(eb);
+  if(km){for(var i=0;i<alle.length;i++)if(alle[i]!=='km'&&alle[i]!=='m')return false;}
+  if(stufe===1){
+    if(ea.length>1||eb.length>1)return false;
+    var d=Math.abs(ORD.indexOf(ea[0])-ORD.indexOf(eb[0]));return d===1;
+  }
+  if(stufe===2){return ea.length===1&&eb.length===1&&ea[0]!==eb[0];}
+  return ea.length+eb.length===3||(ea.length===1&&eb.length===1&&ea[0]!==eb[0]);
+}
+function darstellungen(L,stufe){
+  var r=[];ORD.forEach(function(u){var e=einzel(L,u);if(e)r.push(e);});
+  if(stufe===3)PAARE.forEach(function(p){var g=gemischt(L,p[0],p[1]);if(g)r.push(g);});
+  return r;
+}
+var ZAHLEN={
+  mm:[20,30,50,60,80,100,200,300,500,700,1000,2000,4000],
+  cm:[5,8,10,20,30,40,50,60,70,80,90,100,120,200,250,300,400,500,700,800],
+  dm:[2,3,4,5,6,7,8,9,10,12,20,30,40,50,60,80],
+  m:[2,3,4,5,6,7,8,9,10,12,15,20,25,30,40,50,60,80,100,200,300,500,700,4000,6000],
+  km:[1,2,3,4,5,6,7,8,9,12,15,20]
+};
+var REST={ /* zweiter Teil gemischter Längen */
+  'm,cm':[3,5,7,8,12,15,20,25,30,40,45,50,60,75,80,90],'km,m':[5,20,50,100,250,300,400,500,750,800],
+  'cm,mm':[2,3,4,5,6,7,8,9],'dm,cm':[2,3,4,5,6,7,8,9]
+};
+function neueLaenge(stufe){
+  if(stufe===3&&Math.random()<0.7){
+    var p=wahl(PAARE);var a=p[0]==='km'?zufall(1,9):zufall(1,9);var b=wahl(REST[p.join(',')]);
+    return a*U[p[0]]+b*U[p[1]];
+  }
+  var u=Math.random()<0.15?'km':wahl(stufe===1?['mm','cm','cm','dm','dm','m','m']:['mm','cm','dm','m','m']);
+  return wahl(ZAHLEN[u])*U[u];
+}
+function falsche(L,vorlagen){ /* typische Fehler: Nullen zu viel/zu wenig, gleiche Zahl mit anderer Einheit, Stellenfehler bei gemischt */
+  var aus={};
+  function dazu(r){if(r&&r.L!==L&&r.L>0){aus[text(r)]=r;}}
+  vorlagen.forEach(function(v){
+    if(v.t.length===1){
+      var n=v.t[0][0],u=v.t[0][1];
+      [10,100,1/10,1/100].forEach(function(f){var m=n*f;if(m===Math.round(m)&&m>=1&&m<=MAXW)dazu({L:m*U[u],t:[[m,u]]});});
+      var i=ORD.indexOf(u);
+      [i-1,i+1].forEach(function(j){var w=ORD[j];if(!w)return;if((w==='km')!==(u==='km')&&!(w==='km'&&u==='m')&&!(u==='km'&&w==='m'))return;dazu({L:n*U[w],t:[[n,w]]});});
+    }else{
+      var a=v.t[0][0],u1=v.t[0][1],b=v.t[1][0],u2=v.t[1][1],k=U[u1]/U[u2];
+      if(b*10<k)dazu({L:a*U[u1]+b*10*U[u2],t:[[a,u1],[b*10,u2]]});
+      if(b%10===0)dazu({L:a*U[u1]+b/10*U[u2],t:[[a,u1],[b/10,u2]]});
+      var zus=Number(String(a)+String(b));dazu({L:zus*U[u2],t:[[zus,u2]]});
+      if(b<10&&k>=100)dazu({L:(a*k+b*10)*U[u2],t:[[a*k+b*10,u2]]});
+      if(k>=100&&b<k/10)dazu({L:(a*k+b*10)*U[u2],t:[[a*k+b*10,u2]]});
+      dazu({L:a*10*U[u1]+b*U[u2],t:[[a*10,u1],[b,u2]]});
+    }
+  });
+  return Object.keys(aus).map(function(k){return aus[k];}).filter(function(r){return r.t.every(function(p){return p[0]>=1&&p[0]<=MAXU[p[1]];});});
+}
+function neuesZiel(stufe,alteL){
+  for(var v=0;v<400;v++){
+    var L=neueLaenge(stufe);if(L===alteL)continue;
+    var reps=darstellungen(L,stufe);
+    var kandidaten=reps.filter(function(r){return r.t.every(function(p){return p[0]<=9999;});});
+    if(stufe===3&&Math.random()<0.55){var gm=kandidaten.filter(function(r){return r.t.length===2;});if(gm.length)kandidaten=gm;}
+    if(!kandidaten.length)continue;
+    var ziel=wahl(kandidaten);
+    var richtige=reps.filter(function(r){return passt(stufe,ziel,r);});
+    if(stufe===1)richtige=richtige.filter(function(r){return r.t[0][0]<=20000;});
+    if(!richtige.length)continue;
+    var vorl=richtige.concat([ziel]);
+    var flsch=falsche(L,vorl);
+    if(flsch.length<3)continue;
+    return {L:L,ziel:ziel,richtige:richtige,falsche:flsch};
+  }
+  return {L:3000,ziel:{L:3000,t:[[3,'m']]},richtige:[{L:3000,t:[[30,'dm']]}],falsche:[{L:300,t:[[3,'dm']]},{L:30000,t:[[300,'dm']]},{L:30,t:[[3,'cm']]}]};
+}
+
+
+/* ---------- Zustand ---------- */
+var S={stufe:Number(daten.stufe)||1,modus:daten.modus==='g'?'g':'c'};
+var spiel=null;
+window.__werkstatt={neuesZiel:neuesZiel,text:text,passt:passt,U:U,zustand:function(){return spiel;}};
+var feld=$('#feld'),hud=$('#hud');
+
+/* Schnittmatte: Winkellinien */
+function winkelZeichnen(){
+  var w=innerWidth,h=innerHeight,svg=$('#winkel');
+  svg.setAttribute('viewBox','0 0 '+w+' '+h);
+  var cx=w*0.15,cy=h,len=Math.max(w,h)*1.6,s='';
+  [30,45,60].forEach(function(a){var r=a*Math.PI/180;s+='<line x1="'+cx+'" y1="'+cy+'" x2="'+(cx+Math.cos(r)*len)+'" y2="'+(cy-Math.sin(r)*len)+'" stroke="rgba(216,238,220,.16)" stroke-width="1.2" stroke-dasharray="'+(a===45?'0':'10 7')+'"/>';});
+  s+='<text x="'+(cx+Math.cos(Math.PI/4)*200+8)+'" y="'+(cy-Math.sin(Math.PI/4)*200)+'" fill="rgba(216,238,220,.32)" font-family="Bricolage" font-weight="700" font-size="14">45°</text>';
+  svg.innerHTML=s;
+}
+winkelZeichnen();addEventListener('resize',winkelZeichnen);
+
+/* ---------- Startbildschirm ---------- */
+var STERN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.6l-5.4 2.9 1.1-6.1L3.2 9.2l6.1-.8z" fill="FILL" stroke="#16201B" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+var GRENZEN=[120,320,650];
+function sterneVon(p){var n=0;GRENZEN.forEach(function(g){if(p>=g)n++;});return n;}
+function sterneHtml(n,leer){var s='';for(var i=0;i<3;i++)s+=STERN.replace('FILL',i<n?'#D3262E':(leer||'rgba(22,32,27,.14)'));return s;}
+function startZeigen(){
+  document.querySelectorAll('.stufe').forEach(function(b){
+    var st=Number(b.dataset.stufe);b.setAttribute('aria-pressed',String(st===S.stufe));
+    b.querySelector('.sterne').innerHTML=sterneHtml(sterneVon(daten.best[st]||0));
+  });
+  document.querySelectorAll('.modus').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.modus===S.modus));});
+}
+$('#stufen').addEventListener('click',function(e){var b=e.target.closest('.stufe');if(!b)return;S.stufe=Number(b.dataset.stufe);daten.stufe=S.stufe;lsSet(SPEICHER,JSON.stringify(daten));startZeigen();});
+$('#modi').addEventListener('click',function(e){var b=e.target.closest('.modus');if(!b)return;S.modus=b.dataset.modus;daten.modus=S.modus;lsSet(SPEICHER,JSON.stringify(daten));startZeigen();});
+startZeigen();
+
+/* ---------- Spiel ---------- */
+var KLINGE='<svg viewBox="0 0 34 22" aria-hidden="true"><path d="M2 18L9 4h22l-5 14z" fill="#E9EEF0" stroke="#16201B" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 4l-4 14M19 4l-4 14M26 4l-4 14" stroke="#9AA7AC" stroke-width="1.2"/><circle cx="17" cy="11" r="2.2" fill="#16201B"/></svg>';
+function klingenZeigen(){
+  var h='';for(var i=0;i<spiel.max;i++)h+=KLINGE.replace('<svg ','<svg class="'+(i>=spiel.leben?'weg':'')+'" ');
+  $('#klingen').innerHTML=h;$('#klingen').setAttribute('aria-label',spiel.leben+' von '+spiel.max+' Klingen');
+}
+function punkteZeigen(){
+  $('#punkte').textContent=spiel.punkte;
+  var m=multi();var c=$('#combo');c.textContent='×'+m;c.classList.toggle('aus',m<2);
+}
+function multi(){return Math.min(4,1+Math.floor(spiel.serie/4));}
+function nietenZeigen(){document.querySelectorAll('#nieten i').forEach(function(n,i){n.classList.toggle('an',i<spiel.treffer);});}
+
+function starten(){
+  spiel={punkte:0,leben:S.modus==='c'?3:5,max:S.modus==='c'?3:5,serie:0,treffer:0,ziele:0,zwischen:0,
+    streifen:[],letzterSpawn:0,laeuft:false,pausiert:false,fehler:[],z:null,zeit:0};
+  $('#start').hidden=true;$('#spiel').hidden=false;$('#ende').hidden=true;
+  stoppe3d();
+  klingenZeigen();punkteZeigen();
+  feldMessen();
+  zielWechseln(true);
+  spiel.laeuft=true;spiel.letzt=performance.now();
+  requestAnimationFrame(schleife);
+}
+var FH=0,FW=0;
+function feldMessen(){
+  var top=hud.getBoundingClientRect().bottom+8;
+  feld.style.top=top+'px';FW=feld.clientWidth;FH=feld.clientHeight;
+}
+addEventListener('resize',function(){if(spiel)feldMessen();});
+
+function fallzeit(){ /* Sekunden für die ganze Höhe */
+  if(S.modus==='g')return 11.5;
+  var t=(S.stufe===3?9:8)-spiel.ziele*0.32;return Math.max(4.4,t);
+}
+function zielWechseln(erstes){
+  var alt=spiel.z?spiel.z.L:0;
+  spiel.z=neuesZiel(S.stufe,alt);spiel.treffer=0;nietenZeigen();
+  var el=$('#zielwert');
+  if(hatGsap&&!erstes&&!wenigBewegung){
+    var tl=gsap.timeline();
+    tl.to('#ziel',{scaleX:.06,duration:.22,ease:'power3.in'})
+      .add(function(){el.innerHTML=html(spiel.z.ziel);})
+      .to('#ziel',{scaleX:1,duration:.55,ease:'expo.out'});
+  }else el.innerHTML=html(spiel.z.ziel);
+  $('#ziel').setAttribute('aria-label','Gleich lang wie '+text(spiel.z.ziel));
+}
+
+function neuerStreifen(){
+  var z=spiel.z;
+  var aufFeld=spiel.streifen.filter(function(s){return s.richtig&&!s.weg;}).length;
+  var p=aufFeld===0?0.6:0.38;
+  var r=Math.random()<p?wahl(z.richtige):wahl(z.falsche);
+  var el=document.createElement('button');
+  el.className='streifen';el.innerHTML='<span>'+text(r)+'</span>';el.setAttribute('aria-label',text(r));
+  feld.appendChild(el);
+  var w=el.offsetWidth,h=el.offsetHeight;
+  var spuren=Math.max(2,Math.floor(FW/(w+14)));
+  var frei=[];for(var i=0;i<spuren;i++){var x0=i*(FW/spuren),belegt=spiel.streifen.some(function(s){return !s.weg&&s.y<h*1.7&&Math.abs(s.x-x0)<w;});if(!belegt)frei.push(i);}
+  var spur=frei.length?wahl(frei):Math.floor(Math.random()*spuren);
+  var breite=FW/spuren;var x=spur*breite+Math.max(4,(breite-w)/2)+(Math.random()-.5)*Math.max(0,breite-w-8)*0.6;
+  x=Math.min(Math.max(6,x),FW-w-6);
+  var s={el:el,r:r,richtig:r.L===z.L,x:x,y:-h-4,w:w,h:h,dreh:(Math.random()-.5)*7,weg:false};
+  setzen(s);
+  el.addEventListener('pointerdown',function(e){e.preventDefault();antippen(s);});
+  el.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();antippen(s);}});
+  spiel.streifen.push(s);
+}
+function setzen(s){s.el.style.transform='translate3d('+s.x+'px,'+s.y+'px,0) rotate('+s.dreh+'deg)';}
+
+function schleife(t){
+  if(!spiel||!spiel.laeuft)return;
+  var dt=Math.min(.05,(t-spiel.letzt)/1000);spiel.letzt=t;
+  if(!spiel.pausiert){
+    spiel.zeit+=dt;
+    var T=fallzeit(),v=(FH+80)/T,abstand=T/(S.modus==='g'?5.2:5.6);
+    if(spiel.zeit-spiel.letzterSpawn>abstand&&spiel.streifen.filter(function(s){return !s.weg;}).length<7){spiel.letzterSpawn=spiel.zeit;neuerStreifen();}
+    for(var i=spiel.streifen.length-1;i>=0;i--){
+      var s=spiel.streifen[i];if(s.weg)continue;
+      s.y+=v*dt;setzen(s);
+      if(s.y>FH+4){
+        s.weg=true;s.el.remove();spiel.streifen.splice(i,1);
+        if(s.richtig){
+          spiel.serie=0;punkteZeigen();
+          if(S.modus==='c'){lebenVerlieren();hinweis('<b>'+text(s.r)+'</b> wäre richtig gewesen.');spiel.fehler.push({art:'verpasst',r:s.r,z:spiel.z.ziel});}
+          else hinweis('<b>'+text(s.r)+'</b> war auch gleich lang.');
+          bodenBlitz();
+        }
+      }
+    }
+  }
+  requestAnimationFrame(schleife);
+}
+
+function antippen(s){
+  if(s.weg||spiel.pausiert||!spiel.laeuft)return;
+  if(s.richtig){
+    s.weg=true;spiel.streifen.splice(spiel.streifen.indexOf(s),1);
+    spiel.serie++;var plus=10*multi();spiel.punkte+=plus;punkteZeigen();
+    schneiden(s,plus);
+    spiel.treffer++;nietenZeigen();
+    if(spiel.treffer>=4){spiel.ziele++;
+      if(spiel.ziele%2===0){setTimeout(zwischenrunde,520);spiel.pausiert=true;}
+      else setTimeout(function(){zielWechseln(false);},180);
+    }
+  }else{
+    s.weg=true;spiel.streifen.splice(spiel.streifen.indexOf(s),1);
+    spiel.serie=0;punkteZeigen();
+    spiel.fehler.push({art:'falsch',r:s.r,z:spiel.z.ziel});
+    s.el.classList.add('falsch');
+    var richtig=wahl(spiel.z.richtige);
+    hinweis('<b>'+text(s.r)+'</b> ist nicht '+text(spiel.z.ziel)+'. Richtig wäre z. B. <b>'+text(richtig)+'</b>.');
+    var el=s.el,y=s.y,x=s.x,d=s.dreh;
+    var a=el.animate([{transform:'translate3d('+x+'px,'+y+'px,0) rotate('+d+'deg)'},{transform:'translate3d('+(x-8)+'px,'+y+'px,0) rotate('+(d-3)+'deg)'},{transform:'translate3d('+(x+8)+'px,'+y+'px,0) rotate('+(d+3)+'deg)'},{transform:'translate3d('+x+'px,'+(y+FH*0.5)+'px,0) rotate('+(d+20)+'deg)',opacity:0}],{duration:wenigBewegung?200:720,easing:'cubic-bezier(.5,0,.75,0)',fill:'forwards'});
+    a.onfinish=function(){el.remove();};
+    lebenVerlieren();
+  }
+}
+function schneiden(s,plus){
+  var el=s.el;
+  if(wenigBewegung){el.remove();schwebe(s,plus);return;}
+  var basis='translate3d('+s.x+'px,'+s.y+'px,0) rotate('+s.dreh+'deg)';
+  var links=el.cloneNode(true),rechts=el.cloneNode(true);
+  [links,rechts].forEach(function(k){k.classList.add('halbe');k.removeAttribute('aria-label');k.tabIndex=-1;feld.appendChild(k);});
+  links.style.clipPath='inset(0 50% 0 0)';rechts.style.clipPath='inset(0 0 0 50%)';
+  el.remove();
+  var dauer=620;
+  links.animate([{transform:basis},{transform:basis+' translate(-26px,46px) rotate(-16deg)',opacity:0}],{duration:dauer,easing:'cubic-bezier(.23,1,.32,1)',fill:'forwards'}).onfinish=function(){links.remove();};
+  rechts.animate([{transform:basis},{transform:basis+' translate(26px,46px) rotate(16deg)',opacity:0}],{duration:dauer,easing:'cubic-bezier(.23,1,.32,1)',fill:'forwards'}).onfinish=function(){rechts.remove();};
+  var linie=document.createElement('div');linie.className='schnitt';
+  linie.style.left=(s.x+s.w/2-1)+'px';linie.style.top=(s.y-14)+'px';linie.style.height=(s.h+28)+'px';
+  feld.appendChild(linie);
+  linie.animate([{transform:'rotate(12deg) scaleY(0)',opacity:1},{transform:'rotate(12deg) scaleY(1)',opacity:1,offset:.45},{transform:'rotate(12deg) scaleY(1)',opacity:0}],{duration:360,easing:'cubic-bezier(.23,1,.32,1)',fill:'forwards'}).onfinish=function(){linie.remove();};
+  schwebe(s,plus);
+}
+function schwebe(s,plus){
+  var p=document.createElement('div');p.className='plus';p.textContent='+'+plus;
+  p.style.left=(s.x+s.w/2-20)+'px';p.style.top=(s.y-8)+'px';feld.appendChild(p);
+  p.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(-46px)',opacity:0}],{duration:760,easing:'cubic-bezier(.23,1,.32,1)',fill:'forwards'}).onfinish=function(){p.remove();};
+}
+function bodenBlitz(){$('#boden').animate([{opacity:.9},{opacity:0}],{duration:600,easing:'ease-out'});}
+var hinweisTimer=null;
+function hinweis(h){
+  var el=$('#hinweis');el.innerHTML=h;
+  el.getAnimations().forEach(function(a){a.cancel();});
+  el.animate([{opacity:0,transform:'translateX(-50%) translateY(10px)'},{opacity:1,transform:'translateX(-50%) translateY(0)',offset:.1},{opacity:1,transform:'translateX(-50%) translateY(0)',offset:.85},{opacity:0,transform:'translateX(-50%) translateY(0)'}],{duration:2600,easing:'ease-out',fill:'forwards'});
+}
+function lebenVerlieren(){
+  spiel.leben--;klingenZeigen();
+  if(navigator.vibrate)try{navigator.vibrate(60);}catch(e){}
+  if(spiel.leben<=0){spiel.laeuft=false;setTimeout(beenden,700);}
+}
+function feldLeeren(){spiel.streifen.forEach(function(s){s.el.remove();});spiel.streifen=[];feld.querySelectorAll('.halbe,.schnitt,.plus').forEach(function(e){e.remove();});}
+
+/* ---------- Zwischenrunden ---------- */
+var Z=null;
+function zwischenrunde(){
+  if(!spiel||!spiel.laeuft)return;
+  feldLeeren();
+  var art=(spiel.zwischen%3===2)?'memo':'blitz';spiel.zwischen++;
+  Z={art:art,punkte:0,serie:0,ende:0,fertig:false,dauer:art==='blitz'?20:45,rest:0,start:0,pauseAb:0};
+  $('#zpunkte').textContent='+0';
+  $('#zblitz').hidden=art!=='blitz';$('#zmemo').hidden=art!=='memo';
+  $('#ztitel').textContent=art==='blitz'?'Stimmt das?':'Paare finden';
+  $('#ztext').textContent=art==='blitz'?'Rechts wischen oder „Stimmt“: gleich lang. Links: nicht gleich lang.':'Decke zwei Karten auf. Finde die Paare, die gleich lang sind.';
+  var zw=$('#zwischen');zw.hidden=false;
+  if(hatGsap&&!wenigBewegung){gsap.fromTo(zw,{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0% 0)',duration:.5,ease:'expo.out'});gsap.fromTo('.zkopf h3',{y:24,opacity:0},{y:0,opacity:1,duration:.5,delay:.15,ease:'expo.out'});}
+  if(art==='blitz')blitzStart();else memoStart();
+  Z.start=performance.now();
+  var band=$('#zband');band.style.transform='scaleX(1)';
+  requestAnimationFrame(zTick);
+}
+function zTick(t){
+  if(!Z||Z.fertig)return;
+  if(spiel.pausiertZ){requestAnimationFrame(zTick);return;}
+  var vergangen=(t-Z.start)/1000;Z.rest=Math.max(0,Z.dauer-vergangen);
+  $('#zband').style.transform='scaleX('+(Z.rest/Z.dauer)+')';
+  if(Z.rest<=0){zwischenEnde();return;}
+  requestAnimationFrame(zTick);
+}
+function zPunkte(n){Z.punkte+=n;$('#zpunkte').textContent='+'+Z.punkte;}
+function zwischenEnde(){
+  if(!Z||Z.fertig)return;Z.fertig=true;
+  if(Z.art==='memo'&&Z.paare>=4){var bonus=Math.round(Z.rest)*2;zPunkte(bonus);}
+  spiel.punkte+=Z.punkte;punkteZeigen();
+  var zw=$('#zwischen');
+  setTimeout(function(){
+    function weg(){zw.hidden=true;spiel.pausiert=false;spiel.letzt=performance.now();zielWechseln(false);}
+    if(hatGsap&&!wenigBewegung)gsap.to(zw,{clipPath:'inset(100% 0 0 0)',duration:.45,ease:'expo.inOut',onComplete:function(){zw.style.clipPath='';weg();}});
+    else weg();
+  },700);
+}
+
+/* Blitz: Stimmt das? */
+var aussage=$('#aussage');
+function blitzStart(){Z.zahl=0;naechsteAussage();}
+function naechsteAussage(){
+  var z=neuesZiel(S.stufe,0);
+  var links=Math.random()<0.5?z.ziel:wahl(z.richtige);
+  var stimmt=Math.random()<0.5;
+  var rechts;
+  if(stimmt){var opt=[z.ziel].concat(z.richtige).filter(function(r){return text(r)!==text(links);});rechts=wahl(opt);}
+  else rechts=wahl(z.falsche);
+  Z.a={l:links,r:rechts,stimmt:links.L===rechts.L,richtig:wahl([z.ziel].concat(z.richtige).filter(function(r){return text(r)!==text(links);}))};
+  $('#aussage-text').innerHTML=text(links)+'<span class="gl">=</span>'+text(rechts);
+  $('#korr').textContent='';var st=$('#stempel');st.className='stempel';st.textContent='';
+  Z.sperre=false;
+  aussage.style.transform='';
+  if(!wenigBewegung)aussage.animate([{transform:'translateY(16px) scale(.97)',opacity:0},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.23,1,.32,1)'});
+}
+function blitzAntwort(sagtStimmt){
+  if(!Z||Z.fertig||Z.art!=='blitz'||Z.sperre)return;Z.sperre=true;
+  var gut=sagtStimmt===Z.a.stimmt;var st=$('#stempel');
+  if(gut){Z.serie++;zPunkte(5*Math.min(4,1+Math.floor(Z.serie/3)));st.className='stempel ja';st.textContent=Z.a.stimmt?'Stimmt':'Falsch';}
+  else{Z.serie=0;st.className='stempel nein';st.textContent='Fehler';
+    $('#korr').textContent=Z.a.stimmt?'Doch, das ist gleich lang.':'Richtig wäre: '+text(Z.a.l)+' = '+text(Z.a.richtig);
+    spiel.fehler.push({art:'blitz',l:Z.a.l,r:Z.a.r,stimmt:Z.a.stimmt,richtig:Z.a.richtig});}
+  var weg=sagtStimmt?1:-1;
+  if(!wenigBewegung)aussage.animate([{transform:aussage.style.transform||'none'},{transform:'translateX('+(weg*60)+'px) rotate('+(weg*4)+'deg)',opacity:.0}],{duration:gut?320:900,delay:gut?120:600,easing:'cubic-bezier(.23,1,.32,1)',fill:'forwards'});
+  setTimeout(function(){if(Z&&!Z.fertig){aussage.getAnimations().forEach(function(a){a.cancel();});naechsteAussage();}},gut?460:1600);
+}
+$('#ja').addEventListener('click',function(){blitzAntwort(true);});
+$('#nein').addEventListener('click',function(){blitzAntwort(false);});
+addEventListener('keydown',function(e){if(!Z||Z.fertig||Z.art!=='blitz'||$('#zwischen').hidden)return;if(e.key==='ArrowRight'){blitzAntwort(true);}if(e.key==='ArrowLeft'){blitzAntwort(false);}});
+(function(){ /* Wischen */
+  var x0=null,t0=0,id=null;
+  aussage.addEventListener('pointerdown',function(e){if(id!==null||!Z||Z.sperre)return;id=e.pointerId;x0=e.clientX;t0=performance.now();aussage.setPointerCapture(id);});
+  aussage.addEventListener('pointermove',function(e){if(e.pointerId!==id)return;var dx=e.clientX-x0;aussage.style.transform='translateX('+dx+'px) rotate('+(dx/30)+'deg)';});
+  function los(e){if(e.pointerId!==id)return;var dx=e.clientX-x0,v=Math.abs(dx)/(performance.now()-t0);id=null;
+    if(Math.abs(dx)>90||(v>0.5&&Math.abs(dx)>25)){blitzAntwort(dx>0);}else{aussage.animate([{transform:aussage.style.transform},{transform:'none'}],{duration:220,easing:'cubic-bezier(.23,1,.32,1)'});aussage.style.transform='';}}
+  aussage.addEventListener('pointerup',los);aussage.addEventListener('pointercancel',los);
+})();
+
+/* Memory: Paare finden */
+function memoStart(){
+  var karten=[],Ls={},texte={};
+  var versuche=0;
+  while(karten.length<8&&versuche<500){versuche++;
+    var z=neuesZiel(S.stufe,0);if(Ls[z.L])continue;
+    var a=z.ziel,b=wahl(z.richtige);if(texte[text(a)]||texte[text(b)])continue;
+    Ls[z.L]=1;texte[text(a)]=1;texte[text(b)]=1;karten.push(a,b);
+  }
+  for(var i=karten.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=karten[i];karten[i]=karten[j];karten[j]=t;}
+  Z.paare=0;Z.offen=[];Z.zuege=0;
+  var box=$('#paare');box.innerHTML='';
+  karten.forEach(function(r,i){
+    var b=document.createElement('button');b.className='karte';b.setAttribute('aria-label','verdeckte Karte '+(i+1));
+    b.innerHTML='<span class="s rueck"></span><span class="s vorn">'+text(r)+'</span>';
+    b._r=r;b.addEventListener('click',function(){memoKlick(b);});box.appendChild(b);
+  });
+  if(hatGsap&&!wenigBewegung)gsap.from('#paare .karte',{y:18,opacity:0,duration:.4,ease:'expo.out',clearProps:'transform,opacity',stagger:{each:.045,from:'random'}});
+}
+function memoKlick(b){
+  if(!Z||Z.fertig||Z.art!=='memo'||b.classList.contains('offen')||b.classList.contains('fertig')||Z.offen.length>=2)return;
+  b.classList.add('offen');b.setAttribute('aria-label',text(b._r));Z.offen.push(b);
+  if(Z.offen.length===2){
+    Z.zuege++;var a=Z.offen[0],c=Z.offen[1];
+    if(a._r.L===c._r.L){setTimeout(function(){a.classList.add('fertig');c.classList.add('fertig');a.classList.remove('offen');c.classList.remove('offen');Z.offen=[];Z.paare++;zPunkte(20);if(Z.paare>=4)setTimeout(zwischenEnde,350);},300);}
+    else{setTimeout(function(){a.classList.add('fehl');c.classList.add('fehl');},280);
+      setTimeout(function(){[a,c].forEach(function(k){k.classList.remove('offen','fehl');k.setAttribute('aria-label','verdeckte Karte');});Z.offen=[];},1050);}
+  }
+}
+
+/* ---------- Pause und Treppe ---------- */
+function pausieren(zeigeTreppe){
+  if(!spiel||!spiel.laeuft)return;
+  spiel.pausiert=true;spiel.pausiertZ=true;spiel.pauseAb=performance.now();
+  $(zeigeTreppe?'#treppe':'#pause').hidden=false;
+}
+function fortsetzen(){
+  $('#pause').hidden=true;$('#treppe').hidden=true;
+  if(!spiel)return;
+  var dauer=performance.now()-(spiel.pauseAb||performance.now());
+  if(Z&&!Z.fertig)Z.start+=dauer;
+  spiel.pausiertZ=false;
+  if(!Z||Z.fertig||$('#zwischen').hidden)spiel.pausiert=false;
+  spiel.letzt=performance.now();
+}
+$('#pause-knopf').addEventListener('click',function(){pausieren(false);});
+$('#treppe-knopf').addEventListener('click',function(){pausieren(true);});
+$('#weiter').addEventListener('click',fortsetzen);$('#treppe-zu').addEventListener('click',fortsetzen);
+$('#abbrechen').addEventListener('click',function(){$('#pause').hidden=true;spiel.laeuft=false;if(Z)Z.fertig=true;beenden();});
+document.addEventListener('visibilitychange',function(){if(document.hidden&&spiel&&spiel.laeuft&&$('#pause').hidden&&$('#treppe').hidden)pausieren(false);});
+
+/* ---------- Ende ---------- */
+function beenden(){
+  if(Z&&!Z.fertig){Z.fertig=true;}
+  $('#zwischen').hidden=true;feldLeeren();
+  var alt=daten.best[S.stufe]||0;var neu=spiel.punkte>alt;
+  if(neu){daten.best[S.stufe]=spiel.punkte;lsSet(SPEICHER,JSON.stringify(daten));}
+  $('#ende-punkte').textContent=spiel.punkte;
+  $('#ende-sterne').innerHTML=sterneHtml(sterneVon(spiel.punkte));
+  var naechste=GRENZEN.filter(function(g){return g>spiel.punkte;})[0];
+  $('#ende-info').textContent=(neu&&alt>0?'Neuer Rekord auf Stufe '+S.stufe+'! ':'Rekord Stufe '+S.stufe+': '+Math.max(alt,spiel.punkte)+' Punkte. ')+(naechste?'Nächster Stern ab '+naechste+' Punkten.':'Alle drei Sterne!');
+  var liste=$('#fehlerliste');liste.innerHTML='';
+  var gesehen={};
+  spiel.fehler.slice().reverse().forEach(function(f){
+    var h,k;
+    if(f.art==='blitz'){k='b'+text(f.l)+text(f.r);h=f.stimmt?'<b>'+text(f.l)+' = '+text(f.r)+'</b> stimmt doch.':'<b>'+text(f.l)+' = '+text(f.r)+'</b> stimmt nicht. <span class="r">'+text(f.l)+' = '+text(f.richtig)+'</span>';}
+    else{k='z'+text(f.r)+text(f.z);var rr=darstellungRichtig(f.z,f.r);
+      h=f.art==='falsch'?'<b>'+text(f.r)+'</b> ist nicht '+text(f.z)+'. <span class="r">'+text(f.z)+' = '+rr+'</span>':'<b>'+text(f.z)+' = '+text(f.r)+'</b> hast du verpasst.';}
+    if(gesehen[k]||Object.keys(gesehen).length>=6)return;gesehen[k]=1;
+    var li=document.createElement('li');li.innerHTML=h;liste.appendChild(li);
+  });
+  $('#fehler-box').hidden=!liste.children.length;
+  $('#ende').hidden=false;
+  if(hatGsap&&!wenigBewegung)gsap.from('#ende .blatt',{y:30,opacity:0,duration:.5,ease:'expo.out'});
+}
+function darstellungRichtig(ziel,falsch){ /* gleiche Einheit wie der falsche Streifen, wenn möglich */
+  var reps=darstellungen(ziel.L,3);var u=falsch.t.map(function(p){return p[1];}).join(',');
+  var gleich=reps.filter(function(r){return r.t.map(function(p){return p[1];}).join(',')===u;})[0];
+  if(gleich&&text(gleich)!==text(ziel))return text(gleich);
+  var anders=reps.filter(function(r){return text(r)!==text(ziel)&&r.t.length===1;})[0];return anders?text(anders):text(ziel);
+}
+$('#nochmal').addEventListener('click',function(){$('#ende').hidden=true;starten();});
+$('#menue').addEventListener('click',function(){$('#ende').hidden=true;$('#spiel').hidden=true;$('#start').hidden=false;startZeigen();starte3d();});
+$('#los').addEventListener('click',starten);
+
+/* 3D-Zollstock auf dem Startbildschirm (three.js, lokal) */
+var dreiD={an:false};
+function stoppe3d(){dreiD.an=false;if(dreiD.stopp)dreiD.stopp();}
+function starte3d(){if(dreiD.start)dreiD.start();}
+window.__dreiD=dreiD;
+})();
+</script>
+<script type="module">
+import * as THREE from '../assets/three/three.module.min.js';
+const dreiD=window.__dreiD;
+const buehne=document.getElementById('buehne');
+let renderer;
+try{
+  renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});
+}catch(e){document.getElementById('ersatz').hidden=false;}
+if(renderer){
+  renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));
+  renderer.outputColorSpace=THREE.SRGBColorSpace;
+  buehne.appendChild(renderer.domElement);
+  renderer.domElement.setAttribute('aria-hidden','true');
+  const szene=new THREE.Scene();
+  const kamera=new THREE.PerspectiveCamera(32,1,0.1,100);
+  kamera.position.set(0,1.1,11.5);kamera.lookAt(0,0,0);
+  szene.add(new THREE.HemisphereLight(0xfff6dd,0x0c4c37,1.6));
+  const sonne=new THREE.DirectionalLight(0xffffff,1.8);sonne.position.set(3,6,8);szene.add(sonne);
+
+  function textur(k){
+    const c=document.createElement('canvas');c.width=1024;c.height=96;const g=c.getContext('2d');
+    g.fillStyle='#F5C330';g.fillRect(0,0,1024,96);
+    const cm=1024/20;
+    g.strokeStyle='#16201B';
+    for(let i=0;i<=200;i++){const x=i*cm/10;const lang=i%10===0?30:(i%5===0?20:12);g.lineWidth=i%10===0?3:1.6;g.beginPath();g.moveTo(x,0);g.lineTo(x,lang);g.stroke();g.beginPath();g.moveTo(x,96);g.lineTo(x,96-lang*0.6);g.stroke();}
+    g.font='800 34px Bricolage, sans-serif';g.textAlign='center';g.textBaseline='middle';
+    for(let i=1;i<=20;i++){const n=k*20+i;const rot=n%10===0;g.fillStyle=rot?'#D3262E':'#16201B';g.fillText(String(rot?n/10*10:n),i*cm-cm*0.5+cm*0.5-2,58);}
+    const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;
+  }
+  const N=6,LEN=2,BR=0.26,DI=0.045;
+  const geo=new THREE.BoxGeometry(LEN,BR,DI);geo.translate(LEN/2,0,0);
+  const seiten=new THREE.MeshStandardMaterial({color:0xD9A514,roughness:.55});
+  const messing=new THREE.MeshStandardMaterial({color:0xB88A3A,metalness:.7,roughness:.3});
+  const niete=new THREE.CylinderGeometry(0.045,0.045,DI*2.6,20);niete.rotateX(Math.PI/2);
+  const kette=new THREE.Group();szene.add(kette);
+  const gelenke=[];let eltern=kette;
+  const halter=new THREE.Group();kette.add(halter);eltern=halter;
+  for(let k=0;k<N;k++){
+    const g=new THREE.Group();
+    if(k>0){g.position.set(LEN-0.06,0,(k%2?1:-1)*DI*1.02);gelenke.push(g);const n=new THREE.Mesh(niete,messing);eltern.add(n);n.position.set(LEN-0.06,0,0);}
+    const vorn=new THREE.MeshStandardMaterial({map:textur(k),roughness:.5});
+    const m=new THREE.Mesh(geo,[seiten,seiten,seiten,seiten,vorn,vorn]);
+    g.add(m);eltern.add(g);eltern=g;
+  }
+  const zustand={winkel:2.95};
+  function haltung(){
+    gelenke.forEach((g,i)=>{g.rotation.z=(i%2?-1:1)*zustand.winkel;});
+    halter.position.set(0,0,0);halter.updateMatrixWorld(true);
+    const box=new THREE.Box3().setFromObject(halter);const mitte=box.getCenter(new THREE.Vector3());
+    halter.position.sub(mitte);
+  }
+  let tl=null;
+  if(window.gsap){
+    tl=gsap.timeline({repeat:-1,yoyo:true,repeatDelay:1.2,paused:true});
+    tl.to(zustand,{winkel:0.42,duration:2.6,ease:'expo.inOut'});
+  }
+  function groesse(){const w=buehne.clientWidth,h=buehne.clientHeight;renderer.setSize(w,h,false);kamera.aspect=w/Math.max(1,h);
+    kamera.position.z=w<500?17:8;kamera.updateProjectionMatrix();}
+  groesse();addEventListener('resize',groesse);
+  let t0=performance.now(),rafId=0;
+  function bild(t){
+    if(!dreiD.an)return;
+    const s=(t-t0)/1000;
+    haltung();
+    kette.rotation.y=Math.sin(s*0.35)*0.5;kette.rotation.x=-0.25+Math.sin(s*0.5)*0.08;
+    renderer.render(szene,kamera);rafId=requestAnimationFrame(bild);
+  }
+  const reduziert=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  dreiD.start=()=>{if(dreiD.an)return;dreiD.an=true;if(reduziert){zustand.winkel=0.55;haltung();renderer.render(szene,kamera);dreiD.an=false;return;}
+    if(tl)tl.play();else zustand.winkel=0.6;rafId=requestAnimationFrame(bild);};
+  dreiD.stopp=()=>{dreiD.an=false;cancelAnimationFrame(rafId);if(tl)tl.pause();};
+  if(document.fonts&&document.fonts.load){document.fonts.load('800 34px Bricolage').finally(()=>{dreiD.start();});}else dreiD.start();
+}
+</script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+</body>
+</html>
