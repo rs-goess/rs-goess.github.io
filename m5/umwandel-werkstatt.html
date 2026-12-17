@@ -246,10 +246,60 @@ h2{font-family:var(--anzeige);font-weight:800;font-size:26px;letter-spacing:.03e
 #fehlerliste li .r{color:#0F5A41;font-weight:800}
 .leise{color:#5C5847;font-size:16px}
 
+/* Stufen-Anzeige im Spiel */
+#stufechip{margin-left:10px;font-weight:780;font-size:15px;padding:4px 9px;border-radius:4px;background:rgba(12,76,55,.72);
+  border:1.5px solid rgba(216,238,220,.35);color:var(--druck);white-space:nowrap}
+.links{display:flex;align-items:center}
+.hinweis-stufe{margin:10px 0 0;font-size:16.5px;line-height:1.4;color:var(--druck)}
+.hinweis-stufe b{color:var(--gelb)}
+/* Name und Bestenliste */
+.namefeld{display:block;margin:18px 0 0}
+.namefeld span{display:block;font-family:var(--anzeige);font-size:22px;letter-spacing:.03em;text-transform:uppercase;margin-bottom:6px}
+.namefeld input{width:100%;font:inherit;font-size:20px;font-weight:650;padding:12px 14px;border-radius:6px;border:0;background:var(--krepp);color:var(--tinte);
+  box-shadow:inset 0 2px 0 rgba(0,0,0,.08);-webkit-user-select:text;user-select:text}
+.namefeld input::placeholder{color:#7A7563;font-weight:520}
+.namefeld input:focus{outline:3px solid var(--gelb);outline-offset:2px}
+.hsbox{margin-top:26px;padding:16px;border-radius:8px;background:rgba(12,76,55,.72);border:1.5px solid rgba(216,238,220,.22)}
+.hsbox h2{margin:0 0 8px}
+.hstabs{display:inline-grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;border-radius:7px;background:rgba(0,0,0,.22);margin-bottom:8px}
+.hstabs button{border:0;border-radius:5px;padding:6px 14px;background:transparent;color:var(--druck);font-weight:700;font-size:15.5px}
+.hstabs button[aria-selected="true"]{background:var(--druck);color:var(--tinte)}
+.hscap{margin:0 0 8px;font-size:14.5px;color:var(--druck2)}
+.hs{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.hs li{display:grid;grid-template-columns:2.2em 1fr auto;align-items:center;gap:8px;padding:7px 10px;border-radius:4px;background:rgba(216,238,220,.08);font-size:17px}
+.hs li .pl{font-weight:800;color:var(--druck2)}
+.hs li .nm{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hs li .pk{font-weight:800}
+.hs li.ziel{color:var(--tinte);background:
+   repeating-linear-gradient(90deg,var(--tinte) 0 1.5px,transparent 1.5px 8px) left top/100% 6px no-repeat,var(--gelb)}
+.hs li.ziel .pl{color:var(--tinte)}
+.hs li.du{box-shadow:inset 0 0 0 2px var(--gelb)}
+.hs .leer{margin:6px 0;font-size:16px;color:var(--druck2)}
+.blatt .hsbox{background:rgba(22,32,27,.06);border-color:rgba(22,32,27,.15);color:var(--tinte);margin-top:14px}
+.blatt .hsbox h2{color:var(--tinte);font-size:22px}
+.blatt .hstabs{background:rgba(22,32,27,.1)}
+.blatt .hstabs button{color:var(--tinte)}
+.blatt .hstabs button[aria-selected="true"]{background:var(--tinte);color:var(--krepp)}
+.blatt .hscap,.blatt .hs .leer{color:#5C5847}
+.blatt .hs li{background:rgba(22,32,27,.06)}
+.blatt .hs li .pl{color:#5C5847}
+.blatt .hs li.du{box-shadow:inset 0 0 0 2px var(--tinte)}
+.blatt .hs li.ziel{background:repeating-linear-gradient(90deg,var(--tinte) 0 1.5px,transparent 1.5px 8px) left top/100% 6px no-repeat,var(--gelb)}
+.blatt .hs li.ziel .pl{color:var(--tinte)}
+.netstatus{margin:10px 0 0;font-size:16px;font-weight:620}
+.netstatus.ok{color:#0F5A41}.netstatus.warn{color:#9B1A20}
+.recht{font-size:13px;line-height:1.4;margin:10px 0 0;color:var(--druck2)}
+.recht a{color:inherit}
+body.modus-g .nur-c{display:none!important}
 @media (prefers-reduced-motion:reduce){
   .stufe,.los,.knopf,.karte{transition:none}
 }
 @media (max-width:480px){
+  #klingen svg{width:28px;height:19px}
+  #stufechip{margin-left:6px;font-size:13px;padding:3px 6px}
+  .knopf{width:40px;height:40px}
+  .rechts{gap:6px}
+  #punkte{font-size:28px}
   #ziel .frage{font-size:12.5px;max-width:7ch;margin-left:6px;padding:3px 4px}
   #nieten{gap:4px;margin-right:6px;padding:4px}
   #nieten i{width:10px;height:10px}
@@ -277,18 +327,21 @@ h2{font-family:var(--anzeige);font-weight:800;font-size:26px;letter-spacing:.03e
   <h1 id="titel">Umwandel-<br>Werkstatt</h1>
   <p class="unter">Oben steht ein Maß. Schneide <b>jeden Streifen, der genauso lang ist</b>.</p>
 
-  <h2>Stufe</h2>
+  <h2>Start bei</h2>
   <div class="stufen" id="stufen">
     <button class="stufe" data-stufe="1" aria-pressed="true"><span class="nr">1</span><span><b>Nachbarn</b><small>3 m = 30 dm · 40 cm = 400 mm</small></span><span class="sterne" data-sterne="1"></span></button>
     <button class="stufe" data-stufe="2" aria-pressed="false"><span class="nr">2</span><span><b>Sprünge</b><small>3 m = 300 cm · 2 km = 2000 m</small></span><span class="sterne" data-sterne="2"></span></button>
     <button class="stufe" data-stufe="3" aria-pressed="false"><span class="nr">3</span><span><b>Gemischt</b><small>2 m 5 cm = 205 cm</small></span><span class="sterne" data-sterne="3"></span></button>
   </div>
+  <p class="hinweis-stufe">Das Spiel <b>wächst mit</b>: Je länger du spielst und je sicherer du bist, desto schwerer werden die Maße. Bei Fehlern wird es wieder leichter.</p>
 
   <h2>Modus</h2>
   <div class="modi" id="modi">
-    <button class="modus" data-modus="c" aria-pressed="true"><b>Challenge</b><small>3 Klingen, wird schneller</small></button>
-    <button class="modus" data-modus="g" aria-pressed="false"><b>Gemütlich</b><small>5 Klingen, langsam</small></button>
+    <button class="modus" data-modus="c" aria-pressed="true"><b>Challenge</b><small>3 Klingen, Bestenliste</small></button>
+    <button class="modus" data-modus="g" aria-pressed="false"><b>Gemütlich</b><small>5 Klingen, langsamer</small></button>
   </div>
+
+  <label class="namefeld nur-c"><span>Dein Spitzname</span><input id="name" type="text" maxlength="14" placeholder="Spitzname, kein echter Name" autocomplete="off" autocapitalize="words" spellcheck="false"></label>
 
   <button class="los" id="los"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 23L23 5l4 4L9 27z"/><path d="M5 23l-1 5 5-1"/></svg>Los geht’s</button>
 
@@ -297,6 +350,14 @@ h2{font-family:var(--anzeige);font-weight:800;font-size:26px;letter-spacing:.03e
     <li><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M3 9h14l6 4-6 4H3z" fill="none" stroke="#D8EEDC" stroke-width="2" stroke-linejoin="round"/><path d="M9 6l8 14" stroke="#D3262E" stroke-width="2.4" stroke-linecap="round"/></svg><span>Ein falscher Schnitt kostet eine Klinge. In der Challenge auch ein richtiger Streifen, der unten rausfällt.</span></li>
     <li><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="3" y="5" width="8" height="11" rx="1.5" fill="none" stroke="#D8EEDC" stroke-width="2"/><rect x="15" y="10" width="8" height="11" rx="1.5" fill="#F5C330" stroke="#D8EEDC" stroke-width="2"/></svg><span>Zwischendurch: Blitzrunden <b>„Stimmt das?“</b> und <b>Paare finden</b> für Extrapunkte.</span></li>
   </ul>
+
+  <div class="hsbox nur-c">
+    <h2>Bestenliste</h2>
+    <div class="hstabs" role="tablist"><button type="button" data-v="woche" aria-selected="true">Woche</button><button type="button" data-v="gesamt" aria-selected="false">Gesamt</button></div>
+    <p class="hscap"></p>
+    <div class="hsliste" id="hs-start"></div>
+    <p class="recht">Nur Spitzname, kein echter Name. <a href="../datenschutz.html#bestenliste">Datenschutz</a> · <a href="../impressum.html">Impressum</a></p>
+  </div>
  </div>
 </section>
 
@@ -304,7 +365,7 @@ h2{font-family:var(--anzeige);font-weight:800;font-size:26px;letter-spacing:.03e
 <section id="spiel" hidden aria-label="Spielfeld">
   <div id="hud">
     <div class="leiste">
-      <div id="klingen" aria-label="Klingen"></div>
+      <div class="links"><div id="klingen" aria-label="Klingen"></div><span id="stufechip">Stufe 1</span></div>
       <div class="rechts">
         <span id="combo" class="aus">×2</span>
         <span id="punkte" aria-live="polite">0</span>
@@ -371,8 +432,15 @@ h2{font-family:var(--anzeige);font-weight:800;font-size:26px;letter-spacing:.03e
     <h3 id="ende-t">Feierabend!</h3>
     <div class="zeile"><span class="wert" id="ende-punkte">0</span><span class="sterne" id="ende-sterne"></span></div>
     <p class="leise" id="ende-info"></p>
+    <p class="netstatus nur-c" id="netstatus"></p>
     <div id="fehler-box"><p style="margin:10px 0 4px;font-weight:780">Daraus lernst du:</p><ul id="fehlerliste"></ul></div>
-    <div class="knopfreihe"><button class="k2 voll" id="nochmal">Nochmal</button><button class="k2 leer" id="menue">Andere Stufe</button></div>
+    <div class="knopfreihe"><button class="k2 voll" id="nochmal">Nochmal</button><button class="k2 leer" id="menue">Zum Start</button></div>
+    <div class="hsbox nur-c">
+      <h2>Bestenliste</h2>
+      <div class="hstabs" role="tablist"><button type="button" data-v="woche" aria-selected="true">Woche</button><button type="button" data-v="gesamt" aria-selected="false">Gesamt</button></div>
+      <p class="hscap"></p>
+      <div class="hsliste" id="hs-ende"></div>
+    </div>
   </div>
 </div>
 
@@ -502,7 +570,7 @@ winkelZeichnen();addEventListener('resize',winkelZeichnen);
 
 /* ---------- Startbildschirm ---------- */
 var STERN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.6l-5.4 2.9 1.1-6.1L3.2 9.2l6.1-.8z" fill="FILL" stroke="#16201B" stroke-width="1.6" stroke-linejoin="round"/></svg>';
-var GRENZEN=[120,320,650];
+var GRENZEN=[150,400,800];
 function sterneVon(p){var n=0;GRENZEN.forEach(function(g){if(p>=g)n++;});return n;}
 function sterneHtml(n,leer){var s='';for(var i=0;i<3;i++)s+=STERN.replace('FILL',i<n?'#D3262E':(leer||'rgba(22,32,27,.14)'));return s;}
 function startZeigen(){
@@ -511,6 +579,8 @@ function startZeigen(){
     b.querySelector('.sterne').innerHTML=sterneHtml(sterneVon(daten.best[st]||0));
   });
   document.querySelectorAll('.modus').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.modus===S.modus));});
+  document.body.classList.toggle('modus-g',S.modus==='g');
+  if(S.modus==='c'&&NET)hsZeigen('start');
 }
 $('#stufen').addEventListener('click',function(e){var b=e.target.closest('.stufe');if(!b)return;S.stufe=Number(b.dataset.stufe);daten.stufe=S.stufe;lsSet(SPEICHER,JSON.stringify(daten));startZeigen();});
 $('#modi').addEventListener('click',function(e){var b=e.target.closest('.modus');if(!b)return;S.modus=b.dataset.modus;daten.modus=S.modus;lsSet(SPEICHER,JSON.stringify(daten));startZeigen();});
@@ -531,7 +601,8 @@ function nietenZeigen(){document.querySelectorAll('#nieten i').forEach(function(
 
 function starten(){
   spiel={punkte:0,leben:S.modus==='c'?3:5,max:S.modus==='c'?3:5,serie:0,treffer:0,ziele:0,zwischen:0,
-    streifen:[],letzterSpawn:0,laeuft:false,pausiert:false,fehler:[],z:null,zeit:0};
+    streifen:[],letzterSpawn:0,laeuft:false,pausiert:false,fehler:[],z:null,zeit:0,r:S.stufe,druck:0,startStufe:S.stufe};
+  $('#stufechip').textContent='Stufe '+S.stufe;
   $('#start').hidden=true;$('#spiel').hidden=false;$('#ende').hidden=true;
   stoppe3d();
   klingenZeigen();punkteZeigen();
@@ -547,13 +618,26 @@ function feldMessen(){
 }
 addEventListener('resize',function(){if(spiel)feldMessen();});
 
+/* Mitwachsende Schwierigkeit: spiel.r (1,0 … 3,95) ist das Können. Treffer und Spielzeit heben es,
+   Fehler senken es. Die ganze Zahl ist die Stufe der Maße, der Rest mischt ab und zu die nächste Stufe bei.
+   spiel.druck (0 … 2) verlangsamt nach Fehlern kurz das Tempo. */
+var STUFENNAME={1:'Nachbarn',2:'Sprünge',3:'Gemischt'};
+function genStufe(){var b=Math.floor(spiel.r),f=spiel.r-b;if(b<3&&Math.random()<f*0.6)return b+1;return b;}
+function rAendern(d){
+  var alt=Math.floor(spiel.r);spiel.r=Math.max(1,Math.min(3.95,spiel.r+d));var neu=Math.floor(spiel.r);
+  if(neu===alt)return;
+  var chip=$('#stufechip');chip.textContent='Stufe '+neu;
+  if(!wenigBewegung)chip.animate([{transform:'scale(1.25)',background:neu>alt?'#F5C330':'#D3262E',color:neu>alt?'#16201B':'#fff'},{transform:'scale(1)'}],{duration:900,easing:'cubic-bezier(.23,1,.32,1)'});
+  if(neu>alt)hinweis('<b>Stufe '+neu+': '+STUFENNAME[neu]+'</b>. Du wirst sicherer!');
+}
 function fallzeit(){ /* Sekunden für die ganze Höhe */
-  if(S.modus==='g')return 11.5;
-  var t=(S.stufe===3?9:8)-spiel.ziele*0.32;return Math.max(4.4,t);
+  var leichter=spiel.druck*1.6;
+  if(S.modus==='g')return Math.max(9,12.5-(spiel.r-1)*0.9)+leichter;
+  return Math.max(4.3,9.5-spiel.ziele*0.2-(spiel.r-1)*0.7)+leichter;
 }
 function zielWechseln(erstes){
   var alt=spiel.z?spiel.z.L:0;
-  spiel.z=neuesZiel(S.stufe,alt);spiel.treffer=0;nietenZeigen();
+  var st=genStufe();spiel.z=neuesZiel(st,alt);spiel.z.stufe=st;spiel.treffer=0;nietenZeigen();
   var el=$('#zielwert');
   if(hatGsap&&!erstes&&!wenigBewegung){
     var tl=gsap.timeline();
@@ -599,7 +683,7 @@ function schleife(t){
       if(s.y>FH+4){
         s.weg=true;s.el.remove();spiel.streifen.splice(i,1);
         if(s.richtig){
-          spiel.serie=0;punkteZeigen();
+          spiel.serie=0;punkteZeigen();rAendern(-0.15);spiel.druck=Math.min(2,spiel.druck+0.6);
           if(S.modus==='c'){lebenVerlieren();hinweis('<b>'+text(s.r)+'</b> wäre richtig gewesen.');spiel.fehler.push({art:'verpasst',r:s.r,z:spiel.z.ziel});}
           else hinweis('<b>'+text(s.r)+'</b> war auch gleich lang.');
           bodenBlitz();
@@ -614,16 +698,17 @@ function antippen(s){
   if(s.weg||spiel.pausiert||!spiel.laeuft)return;
   if(s.richtig){
     s.weg=true;spiel.streifen.splice(spiel.streifen.indexOf(s),1);
-    spiel.serie++;var plus=10*multi();spiel.punkte+=plus;punkteZeigen();
+    spiel.serie++;var plus=(3+2*spiel.z.stufe)*multi();spiel.punkte+=plus;punkteZeigen();
+    spiel.druck*=0.8;rAendern(0.05);
     schneiden(s,plus);
     spiel.treffer++;nietenZeigen();
-    if(spiel.treffer>=4){spiel.ziele++;
+    if(spiel.treffer>=4){spiel.ziele++;rAendern(0.08);
       if(spiel.ziele%2===0){setTimeout(zwischenrunde,520);spiel.pausiert=true;}
       else setTimeout(function(){zielWechseln(false);},180);
     }
   }else{
     s.weg=true;spiel.streifen.splice(spiel.streifen.indexOf(s),1);
-    spiel.serie=0;punkteZeigen();
+    spiel.serie=0;punkteZeigen();rAendern(-0.3);spiel.druck=Math.min(2,spiel.druck+1);
     spiel.fehler.push({art:'falsch',r:s.r,z:spiel.z.ziel});
     s.el.classList.add('falsch');
     var richtig=wahl(spiel.z.richtige);
@@ -699,7 +784,7 @@ function zTick(t){
 function zPunkte(n){Z.punkte+=n;$('#zpunkte').textContent='+'+Z.punkte;}
 function zwischenEnde(){
   if(!Z||Z.fertig)return;Z.fertig=true;
-  if(Z.art==='memo'&&Z.paare>=4){var bonus=Math.round(Z.rest)*2;zPunkte(bonus);}
+  if(Z.art==='memo'&&Z.paare>=4){var bonus=Math.round(Z.rest);zPunkte(bonus);}
   spiel.punkte+=Z.punkte;punkteZeigen();
   var zw=$('#zwischen');
   setTimeout(function(){
@@ -713,7 +798,7 @@ function zwischenEnde(){
 var aussage=$('#aussage');
 function blitzStart(){Z.zahl=0;naechsteAussage();}
 function naechsteAussage(){
-  var z=neuesZiel(S.stufe,0);
+  var z=neuesZiel(genStufe(),0);
   var links=Math.random()<0.5?z.ziel:wahl(z.richtige);
   var stimmt=Math.random()<0.5;
   var rechts;
@@ -729,7 +814,8 @@ function naechsteAussage(){
 function blitzAntwort(sagtStimmt){
   if(!Z||Z.fertig||Z.art!=='blitz'||Z.sperre)return;Z.sperre=true;
   var gut=sagtStimmt===Z.a.stimmt;var st=$('#stempel');
-  if(gut){Z.serie++;zPunkte(5*Math.min(4,1+Math.floor(Z.serie/3)));st.className='stempel ja';st.textContent=Z.a.stimmt?'Stimmt':'Falsch';}
+  rAendern(gut?0.03:-0.12);
+  if(gut){Z.serie++;zPunkte(3*Math.min(4,1+Math.floor(Z.serie/3)));st.className='stempel ja';st.textContent=Z.a.stimmt?'Stimmt':'Falsch';}
   else{Z.serie=0;st.className='stempel nein';st.textContent='Fehler';
     $('#korr').textContent=Z.a.stimmt?'Doch, das ist gleich lang.':'Richtig wäre: '+text(Z.a.l)+' = '+text(Z.a.richtig);
     spiel.fehler.push({art:'blitz',l:Z.a.l,r:Z.a.r,stimmt:Z.a.stimmt,richtig:Z.a.richtig});}
@@ -754,7 +840,7 @@ function memoStart(){
   var karten=[],Ls={},texte={};
   var versuche=0;
   while(karten.length<8&&versuche<500){versuche++;
-    var z=neuesZiel(S.stufe,0);if(Ls[z.L])continue;
+    var z=neuesZiel(genStufe(),0);if(Ls[z.L])continue;
     var a=z.ziel,b=wahl(z.richtige);if(texte[text(a)]||texte[text(b)])continue;
     Ls[z.L]=1;texte[text(a)]=1;texte[text(b)]=1;karten.push(a,b);
   }
@@ -773,7 +859,7 @@ function memoKlick(b){
   b.classList.add('offen');b.setAttribute('aria-label',text(b._r));Z.offen.push(b);
   if(Z.offen.length===2){
     Z.zuege++;var a=Z.offen[0],c=Z.offen[1];
-    if(a._r.L===c._r.L){setTimeout(function(){a.classList.add('fertig');c.classList.add('fertig');a.classList.remove('offen');c.classList.remove('offen');Z.offen=[];Z.paare++;zPunkte(20);if(Z.paare>=4)setTimeout(zwischenEnde,350);},300);}
+    if(a._r.L===c._r.L){setTimeout(function(){a.classList.add('fertig');c.classList.add('fertig');a.classList.remove('offen');c.classList.remove('offen');Z.offen=[];Z.paare++;zPunkte(10);if(Z.paare>=4)setTimeout(zwischenEnde,350);},300);}
     else{setTimeout(function(){a.classList.add('fehl');c.classList.add('fehl');},280);
       setTimeout(function(){[a,c].forEach(function(k){k.classList.remove('offen','fehl');k.setAttribute('aria-label','verdeckte Karte');});Z.offen=[];},1050);}
   }
@@ -809,7 +895,7 @@ function beenden(){
   $('#ende-punkte').textContent=spiel.punkte;
   $('#ende-sterne').innerHTML=sterneHtml(sterneVon(spiel.punkte));
   var naechste=GRENZEN.filter(function(g){return g>spiel.punkte;})[0];
-  $('#ende-info').textContent=(neu&&alt>0?'Neuer Rekord auf Stufe '+S.stufe+'! ':'Rekord Stufe '+S.stufe+': '+Math.max(alt,spiel.punkte)+' Punkte. ')+(naechste?'Nächster Stern ab '+naechste+' Punkten.':'Alle drei Sterne!');
+  $('#ende-info').textContent='Erreicht: Stufe '+Math.floor(spiel.r)+', '+spiel.ziele+' Maße geschafft. '+(neu&&alt>0?'Neuer Rekord mit Start bei Stufe '+S.stufe+'! ':'Rekord mit Start bei Stufe '+S.stufe+': '+Math.max(alt,spiel.punkte)+' Punkte. ')+(naechste?'Nächster Stern ab '+naechste+' Punkten.':'Alle drei Sterne!');
   var liste=$('#fehlerliste');liste.innerHTML='';
   var gesehen={};
   spiel.fehler.slice().reverse().forEach(function(f){
@@ -822,6 +908,7 @@ function beenden(){
   });
   $('#fehler-box').hidden=!liste.children.length;
   $('#ende').hidden=false;
+  if(S.modus==='c')nachSpiel({n:S.name,s:spiel.punkte,l:Math.min(80,1+spiel.ziele+spiel.zwischen)});
   if(hatGsap&&!wenigBewegung)gsap.from('#ende .blatt',{y:30,opacity:0,duration:.5,ease:'expo.out'});
 }
 function darstellungRichtig(ziel,falsch){ /* gleiche Einheit wie der falsche Streifen, wenn möglich */
@@ -833,6 +920,93 @@ function darstellungRichtig(ziel,falsch){ /* gleiche Einheit wie der falsche Str
 $('#nochmal').addEventListener('click',function(){$('#ende').hidden=true;starten();});
 $('#menue').addEventListener('click',function(){$('#ende').hidden=true;$('#spiel').hidden=true;$('#start').hidden=false;startZeigen();starte3d();});
 $('#los').addEventListener('click',starten);
+
+/* ---------- Klassen-Bestenliste (Supabase, wie Kopfrechen-Challenge) ----------
+   Eigene Liste über die Spalte ops = 'Längen umwandeln' im Spiel m5-kopf (die Datenbank kennt nur feste Spielnamen).
+   Nur Spitznamen; die Datenbank prüft Namen, Punkte (Plausibilität über level = gespielte Runden) und Tempo.
+   Zielwert „Herr Gößmann“: 14 Maße (Stufe 1 → 3) ohne Fehler-Serienbruch alle 3 Maße + 7 Zwischenrunden. */
+var NET={url:'https://sliitqxickadcoghewli.supabase.co/rest/v1/',key:'sb_publishable_yWD0GRsIhkx9TGn6SSOCbg_1L0bj2v7',game:'m5-kopf',ops:'Längen umwandeln',klasse:'5a'};
+var LEHRER_RE=/^(herr|hr\.?)\s*g(ö|oe|o)(ss|ß)mann$|^hrg$/i;
+var HSV=daten.hsv==='gesamt'?'gesamt':'woche';
+S.name=typeof daten.name==='string'?daten.name:'';
+var nameFeld=$('#name');nameFeld.value=S.name;
+nameFeld.addEventListener('input',function(){S.name=nameFeld.value.trim();daten.name=S.name;lsSet(SPEICHER,JSON.stringify(daten));});
+function zielEintrag(){
+  var p=0,serie=0,N=14;
+  for(var z=1;z<=N;z++){var st=z<=3?1:(z<=8?2:3);
+    for(var c=0;c<4;c++){serie++;p+=(3+2*st)*Math.min(4,1+Math.floor(serie/4));}
+    if(z%3===0)serie=0;
+    if(z%2===0){var nr=z/2;if(nr%3===0)p+=40+20;else{for(var i=1;i<=12;i++)p+=3*Math.min(4,1+Math.floor(i/3));}}}
+  return {name:'Herr Gößmann',score:p,ziel:true};
+}
+function wochenStart(){var d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d;}
+function netHole(url,opt){
+  var ctl=window.AbortController?new AbortController():null,to=setTimeout(function(){if(ctl)ctl.abort();},7000);
+  opt=opt||{};opt.signal=ctl?ctl.signal:undefined;
+  return fetch(url,opt).then(function(r){clearTimeout(to);return r;},function(e){clearTimeout(to);throw e;});
+}
+function netTop(view){
+  var q='scores?select=name,score,level&game=eq.'+encodeURIComponent(NET.game)+'&ops=eq.'+encodeURIComponent(NET.ops)
+      +(view==='woche'?'&created_at=gte.'+encodeURIComponent(wochenStart().toISOString()):'')+'&order=score.desc,created_at.asc&limit=300';
+  return netHole(NET.url+q,{headers:{apikey:NET.key}}).then(function(r){if(!r.ok)throw new Error('http');return r.json();}).then(function(rows){
+    var gesehen={},liste=[],lehrer=null;
+    rows.forEach(function(r){var k=String(r.name).toLowerCase();if(gesehen[k])return;gesehen[k]=1;
+      if(LEHRER_RE.test(String(r.name).trim())){if(!lehrer)lehrer=r;return;}liste.push(r);});
+    var z=zielEintrag();if(lehrer&&lehrer.score>z.score)z={name:lehrer.name,score:lehrer.score,ziel:true};
+    liste.push(z);liste.sort(function(a,b){return b.score-a.score;});
+    return liste.slice(0,10);
+  });
+}
+function nameOk(n){return typeof n==='string'&&n.length>=2&&n.length<=14&&/^[A-Za-z0-9ÄÖÜäöüß .\-_]+$/.test(n);}
+function netSenden(e){
+  return netHole(NET.url+'scores',{method:'POST',headers:{apikey:NET.key,'Content-Type':'application/json',Prefer:'return=minimal'},
+      body:JSON.stringify({game:NET.game,name:e.n,score:e.s,level:e.l,ops:NET.ops})})
+    .then(function(r){if(r.ok)return 'ok';return r.text().then(function(t){return /nicht erlaubt/.test(t)?'name':(/Zu viele/.test(t)?'viele':'fehler');});},function(){return 'offline';});
+}
+var hsAnfrage={start:0,ende:0};
+function hsZeigen(wo,ich){
+  var box=$(wo==='start'?'#hs-start':'#hs-ende'),huelle=box.parentNode;
+  huelle.querySelectorAll('.hstabs button').forEach(function(b){b.setAttribute('aria-selected',String(b.dataset.v===HSV));});
+  huelle.querySelector('.hscap').textContent='Klasse '+NET.klasse+' · Challenge · '+(HSV==='woche'?'diese Woche (ab Montag)':'alle Zeiten');
+  var id=++hsAnfrage[wo];box.innerHTML='<p class="leer">Lädt …</p>';
+  var meinName=(S.name||'').toLowerCase();
+  netTop(HSV).then(function(rows){
+    if(id!==hsAnfrage[wo])return;
+    var ol=document.createElement('ol');ol.className='hs';var platz=0;
+    rows.forEach(function(r){
+      var li=document.createElement('li');if(!r.ziel)platz++;
+      if(r.ziel)li.className='ziel';else if(meinName&&String(r.name).toLowerCase()===meinName)li.className='du';
+      var a=document.createElement('span');a.className='pl';a.textContent=r.ziel?'Ziel':platz+'.';
+      var b=document.createElement('span');b.className='nm';b.textContent=r.name;
+      var c=document.createElement('span');c.className='pk';c.textContent=r.score;
+      li.appendChild(a);li.appendChild(b);li.appendChild(c);ol.appendChild(li);
+    });
+    box.innerHTML='';box.appendChild(ol);
+    if(rows.length<=1){var p=document.createElement('p');p.className='leer';p.textContent=HSV==='woche'?'Diese Woche noch kein Eintrag. Hol dir den ersten Platz!':'Noch kein Eintrag. Hol dir den ersten Platz!';box.appendChild(p);}
+  },function(){
+    if(id!==hsAnfrage[wo])return;
+    box.innerHTML='<p class="leer">Die Bestenliste ist gerade nicht erreichbar.</p>';
+  });
+}
+document.querySelectorAll('.hstabs').forEach(function(t){
+  t.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;HSV=b.dataset.v;daten.hsv=HSV;lsSet(SPEICHER,JSON.stringify(daten));
+    hsZeigen($('#ende').hidden?'start':'ende');});
+});
+function nachSpiel(e){
+  var st=$('#netstatus');st.className='netstatus nur-c';st.textContent='';
+  if(!(e.s>0)){hsZeigen('ende');return;}
+  if(!S.name){st.className+=' warn';st.textContent='Ohne Spitznamen kommst du nicht in die Bestenliste. Trag beim Start einen ein.';hsZeigen('ende');return;}
+  if(!nameOk(S.name)){st.className+=' warn';st.textContent='Dein Spitzname enthält Zeichen, die nicht gehen. Nimm nur Buchstaben und Zahlen.';hsZeigen('ende');return;}
+  st.textContent='Wird in die Bestenliste eingetragen …';
+  netSenden(e).then(function(res){
+    if(res==='ok'){st.className='netstatus nur-c ok';st.textContent='In der Klassen-Bestenliste gespeichert.';}
+    else if(res==='name'){st.className='netstatus nur-c warn';st.textContent='Dieser Spitzname ist nicht erlaubt. Wähle beim Start einen anderen.';}
+    else if(res==='viele'){st.className='netstatus nur-c warn';st.textContent='Gerade spielen sehr viele. Dein Ergebnis zählt diesmal nicht für die Liste.';}
+    else{st.className='netstatus nur-c warn';st.textContent='Keine Verbindung. Dein Ergebnis wurde nicht eingetragen.';}
+    hsZeigen('ende');
+  });
+}
+if(S.modus==='c')hsZeigen('start');
 
 /* 3D-Zollstock auf dem Startbildschirm (three.js, lokal) */
 var dreiD={an:false};
