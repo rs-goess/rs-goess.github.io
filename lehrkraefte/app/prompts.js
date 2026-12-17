@@ -393,8 +393,34 @@ Vorgaben:
 
 Teste jeden Schritt und jeden Regler in Handy- und Beamergröße, bevor du mir die Datei gibst. Sag mir zum Schluss, was vereinfacht ist und wie ich die Simulation mit dem echten Versuch verbinden kann.`,
   },
+  webseite: {
+    titel: 'Webseite bauen', fragt: ['wofür und für wen die Seite ist', 'welche Inhalte du schon hast', 'wie sie aussehen und wo sie stehen soll'],
+    text: `Baue mir eine Webseite. Ich bin Lehrkraft an einer bayerischen Realschule und kann nicht programmieren. Erklär mir alles so, dass ich es ohne Vorwissen nachmachen kann.
+
+${ZUERST}
+1. Wofür ist die Seite und wer soll sie nutzen? (eine Klasse, Eltern, Kollegium, alle)
+2. Was soll man dort als Erstes tun oder finden?
+3. Welche Inhalte habe ich schon? (Texte, Bilder, Dateien, Links)
+4. Wie soll sie wirken, zum Beispiel ruhig, bunt oder sachlich? Gibt es eine Seite, die mir gefällt, oder Schulfarben?
+5. Wo soll sie stehen: als Datei in meinem ByCS-Kurs, öffentlich über GitHub Pages oder erst einmal nur auf meinem Rechner?
+${WARTE}
+
+Zeig mir zuerst einen kurzen Plan: die Abschnitte der Seite mit je einem Satz, zwei Vorschläge für Farben und Schrift und was mir noch fehlt. Frag, ob es passt. Baue erst danach.
+
+Vorgaben:
+- eine einzige Datei mit dem Namen index.html; Bilder, Stil und Schriften stecken in der Datei, damit sie auch ohne Internet und in ByCS funktioniert
+- nichts von fremden Servern laden, also keine Google Fonts, keine Karten, keine Zählprogramme und keine Cookies
+- zuerst für das Handy gedacht, gut lesbar auch am PC und Beamer, bedienbar mit Finger, Maus und Tastatur
+- starke Kontraste, klare Überschriften, kurze Texte, beschriftete Knöpfe
+- Platzhalter statt echter Schülernamen, keine Noten, keine Fotos von Kindern, keine Schulbuchseiten; nutze nur Bilder, die ich dir gebe oder die du selbst zeichnest
+- Soll die Seite öffentlich sein, leg Platz für Impressum und Datenschutzhinweise an. Erfinde die Angaben nicht, sondern sag mir, was ich mit der Schulleitung klären muss.
+
+Öffne die Seite selbst in Handy- und PC-Größe, klick jeden Link und jeden Knopf an und behebe Fehler, bevor du sie mir gibst.
+
+Gib mir dann die Datei und eine Anleitung in höchstens sechs Schritten für den Weg, den ich bei Frage 5 gewählt habe. Sag mir zum Schluss, wie ich später Texte ändere, ohne dass etwas kaputtgeht.`,
+  },
   gutachtenStil: {
-    titel: 'Einmalig: deinen Schreibstil festhalten', fragt: ['fünf bis zehn eigene Gutachten', 'Korrekturzeichen und Fehlerschlüssel', 'was dir wichtig ist'],
+    titel: 'Einmalig: deinen Schreibstil festhalten', fragt: ['fünf bis zehn eigene Wortgutachten', 'Korrekturzeichen und Fehlerschlüssel', 'was dir wichtig ist'],
     text: `Ich schreibe Wortgutachten zu Deutsch-Schulaufgaben an einer bayerischen Realschule. Lerne meinen Schreibstil, damit du mir später Gutachten in meinem Ton vorschlagen kannst.
 
 ${ZUERST}
@@ -419,7 +445,7 @@ Lass mich das Profil verbessern. Schreib danach zur Probe ein Gutachten zu einer
 Gib mir zum Schluss das fertige Stilprofil als Text zum Speichern. Biete mir auch an, daraus einen Claude-Skill als ZIP-Datei zu bauen: ein Ordner mit SKILL.md, Beschreibung höchstens 200 Zeichen, ohne Namen und ohne meine Beispiele im Wortlaut.`,
   },
   gutachtenScan: {
-    titel: 'Gutachten aus dem Scan', fragt: ['Aufgabe, Textsorte und Jahrgangsstufe', 'Note und dein Stilprofil', 'Scan der korrigierten Arbeit'],
+    titel: 'Wortgutachten aus dem Scan', fragt: ['Aufgabe, Textsorte und Jahrgangsstufe', 'Note und dein Stilprofil', 'Scan der korrigierten Arbeit'],
     text: `Schreib mir ein Wortgutachten zu einer Deutsch-Schulaufgabe an einer bayerischen Realschule. Grundlage ist der Scan der Arbeit mit meiner Korrektur.
 
 ${ZUERST}
@@ -448,6 +474,32 @@ Schritt 2: Schreib das Gutachten:
 Schritt 3: Schreib darunter kurz, auf welche Stellen du dich stützt und wo du unsicher bist. Fehlt die Note, schlag eine mit Begründung vor. Die Entscheidung treffe ich.
 
 Bei der nächsten Arbeit schicke ich nur noch den Scan und die Note. Behandle jede Arbeit für sich und übernimm keine Sätze aus dem vorigen Gutachten.`,
+  },
+  gutachtenReferat: {
+    titel: 'Wortgutachten zu einem Referat', fragt: ['Fach, Thema und Jahrgangsstufe', 'deine Kriterien und die Note', 'Stichpunkte vom Zuhören'],
+    text: `Schreib mir ein Wortgutachten zu einem Referat an einer bayerischen Realschule. Grundlage sind meine Stichpunkte vom Zuhören.
+
+${ZUERST}
+1. Fach, Thema und Jahrgangsstufe, Einzelreferat oder Gruppe
+2. Was war die Aufgabe? (Dauer, Handout, Plakat oder Präsentation, erlaubte Hilfen)
+3. Nach welchen Kriterien bewerte ich, und wie stark zählt jedes? Wenn ich keine habe, schlag mir Inhalt, Aufbau, Vortrag, Material und Umgang mit Fragen vor.
+4. Meine Stichpunkte zu jedem Kriterium: was gut war, was gefehlt hat, gern mit einem Beispiel
+5. Die Note mit Tendenz, falls sie schon feststeht
+6. Wie lang soll das Gutachten sein, und habe ich eins, an dem du dich beim Ton orientieren kannst?
+Warte auf meine Antwort, bevor du loslegst. Nenne ich aus Versehen einen Namen, weise mich darauf hin und verwende ihn nicht.
+
+Schreib dann das Gutachten:
+- in Du-Form mit dem Platzhalter [Vorname], etwa 120 bis 180 Wörter
+- zuerst das, was gelungen ist, dann was gefehlt hat, zum Schluss ein bis zwei Tipps für das nächste Referat
+- jede Aussage stützt sich auf einen meiner Stichpunkte; erfinde keine Beobachtungen
+- bei Nervosität, Aussprache oder Auftreten besonders behutsam: beschreib, was zu sehen oder zu hören war, und nicht die Person
+- der Ton passt zur Note
+
+Gib mir danach eine kleine Tabelle mit Kriterium, Beobachtung und Einschätzung. Fehlt die Note, schlag eine mit Begründung vor. Die Entscheidung treffe ich.
+
+Bei Gruppen: Trenn klar, was für alle gilt und was für jede einzelne Person.
+
+Sag mir zum Schluss, zu welchem Kriterium meine Stichpunkte dünn sind. Beim nächsten Referat schicke ich nur noch Stichpunkte und Note.`,
   },
   fahrt: {
     titel: 'Programm und Kosten', fragt: ['Ziel, Zeitraum und Gruppe', 'Budget pro Kopf', 'was schon feststeht'],
