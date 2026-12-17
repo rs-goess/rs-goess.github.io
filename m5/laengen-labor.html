@@ -58,6 +58,10 @@ input.zahl.falsch{border-color:var(--rot);background:var(--rot-hell)}
 .treppe .lzt{font-size:24px;font-weight:800}
 .knoepfe{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
 .knopf{font:inherit;font-size:16px;font-weight:800;border:0;border-radius:999px;padding:12px 20px;min-height:48px;cursor:pointer;background:var(--blau);color:#fff}
+.absprung{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:0 0 10px;font-size:14px;color:var(--text2)}
+.absprung button{font:inherit;font-weight:700;font-size:16px;min-width:36px;height:40px;padding:0 6px;border-radius:10px;border:2px solid var(--linie);background:var(--karte);color:var(--text);cursor:pointer;transition:transform 120ms ease-out}
+.absprung button:active{transform:scale(.96)}
+.absprung button.akt{background:var(--text);color:var(--karte);border-color:var(--text)}
 .knopf.leise{background:var(--karte);color:var(--text);border:2px solid var(--linie)}
 .tipp,.erkl{border-radius:16px;padding:12px 14px;margin-top:12px;font-size:16px;line-height:1.45}
 .tipp{background:#FFFBEA;border:2px dashed var(--gold);color:#5C4300}
@@ -102,6 +106,7 @@ input.zahl.falsch{border-color:var(--rot);background:var(--rot-hell)}
 
 <section id="spiel">
   <div class="fortschritt" aria-hidden="true"><i id="balken"></i></div>
+  <nav class="absprung" id="absprung" aria-label="Zu einem Abschnitt springen"></nav>
   <div class="karte">
     <div class="leiste"><b id="lvName"></b><span id="lvFort"></span><span class="rechts rolle" id="lvRolle"></span></div>
     <div class="zurueckmeldung" id="wieder" hidden></div>
@@ -199,11 +204,20 @@ function zeigeSchritt(i){
   var P=PFAD[pos];fehler=0;schritt=0;
   $('#lvName').textContent='Abschnitt '+P.a+': '+ABSCHNITT[P.a];
   $('#lvRolle').textContent=P.typ==='fertig'?'':(P.a%2?'Kind A tippt · Kind B schreibt':'Kind B tippt · Kind A schreibt');
-  balken();window.scrollTo(0,0);reset();fort('');
+  balken();absprungMarkieren();window.scrollTo(0,0);reset();fort('');
   if(P.typ==='mc')S=STATIONEN[P.st];
   ({input:inputStart,mc:mcStart,messen:messenStart,groesse:groesseStart,ordnen:ordnenStart,treppe:treppeStart,abcheck:abcheckStart,
     umrechnen:umStart,ab6:ab6Start,heft:heftStart,fertig:fertigStart,vergleich:vgStart})[P.typ]();
 }
+function absprungBauen(){
+  var h='<span>Abschnitt:</span>';
+  for(var a=1;a<=7;a++)h+='<button type="button" data-a="'+a+'" title="'+ABSCHNITT[a]+'" aria-label="Abschnitt '+a+': '+ABSCHNITT[a]+'">'+a+'</button>';
+  $('#absprung').innerHTML=h;
+  [].forEach.call(document.querySelectorAll('#absprung button'),function(b){b.onclick=function(){
+    var a=+b.getAttribute('data-a');for(var i=0;i<PFAD.length;i++){if(PFAD[i].a===a){$('#wieder').hidden=true;zeigeSchritt(i);break;}}
+  };});
+}
+function absprungMarkieren(){[].forEach.call(document.querySelectorAll('#absprung button'),function(b){b.classList.toggle('akt',+b.getAttribute('data-a')===PFAD[pos].a);});}
 function naechster(){$('#wieder').hidden=true;zeigeSchritt(pos+1);}
 function ende(text){
   if(PFAD[pos].typ==='fertig'){fertigStart();return;}
@@ -498,6 +512,7 @@ function vgFrage(){
 (function(){
   var m=/[?&]abschnitt=(\d)/.exec(location.search),p=parseInt(lsGet(POS_KEY),10)||0;
   if(m){var a=+m[1];for(var i=0;i<PFAD.length;i++){if(PFAD[i].a===a){p=i;break;}}}
+  absprungBauen();
   if(p>0&&!m){var w=$('#wieder');w.innerHTML='Willkommen zurück! Ihr macht bei <b>Abschnitt '+PFAD[p].a+'</b> weiter.';w.hidden=false;}
   zeigeSchritt(p);
 })();
