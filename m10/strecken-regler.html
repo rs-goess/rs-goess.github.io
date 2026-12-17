@@ -70,6 +70,11 @@ svg text{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:12px;fil
 .knopf.haupt{background:var(--strecke);border-color:transparent;color:#fff}
 @media (prefers-color-scheme:dark){.knopf.haupt{color:#1B1F2A}}
 .term{margin-top:8px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.tabs a{font-weight:800;font-size:15px;text-decoration:none;color:var(--text2);border:1.5px solid var(--linie);border-radius:999px;padding:9px 15px;min-height:44px;display:inline-flex;align-items:center;transition:transform 160ms var(--ease-out),background-color 200ms ease}
+.tabs a:active{transform:scale(.97)}
+.tabs a[aria-current="page"]{color:#fff;background:var(--blau);border-color:transparent}
+@media (prefers-color-scheme:dark){.tabs a[aria-current="page"]{color:#1B1F2A}}
 .fuss sub{font-size:.75em}
 @media (max-width:879px){
   .buehne>.karte:first-child{position:sticky;top:6px;z-index:5;padding:8px 10px 6px}
@@ -83,9 +88,14 @@ svg text{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:12px;fil
 <div class="seite">
 <a class="zurueck" href="material.html"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4l-6 6 6 6"/></svg>Material</a>
 <header class="kopf">
-  <div class="ober">Mathe 10c · 2.8 Strecken zwischen Parabel und Gerade</div>
-  <h1>Leuchtkugel am Hang</h1>
-  <p>Pia schießt am Hang eine Leuchtkugel ab (1 LE ≙ 10 m). Die Kugel fliegt auf der <b style="color:var(--p)">Parabel p</b>, der Hang ist die <b style="color:var(--g)">Gerade g</b>. Zieh die Punkte: Wo ist die Kugel am höchsten <i>über dem Hang</i>?</p>
+  <div class="ober" id="ober">Mathe 10c · 2.8 Strecken zwischen Parabel und Gerade</div>
+  <h1 id="titel">Leuchtkugel am Hang</h1>
+  <p id="intro"></p>
+  <nav class="tabs" aria-label="Aufgabe wählen">
+    <a href="?aufgabe=kugel" data-a="kugel">Leuchtkugel</a>
+    <a href="?aufgabe=a1" data-a="a1">AB 2.8 · Aufgabe 1</a>
+    <a href="?aufgabe=a2" data-a="a2">AB 2.8 · Aufgabe 2</a>
+  </nav>
 </header>
 
 <div class="buehne">
@@ -99,11 +109,11 @@ svg text{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:12px;fil
     </div>
     <div class="regel">
       <label for="x" id="lx">x · A<sub>n</sub> und B<sub>n</sub></label><span class="wert" id="wx"></span>
-      <input type="range" id="x" min="0" max="8" step="0.5" value="1">
+      <input type="range" id="x" step="0.5">
     </div>
     <div class="regel b" id="regelB" hidden>
       <label for="xb">x · B<sub>n</sub></label><span class="wert" id="wxb"></span>
-      <input type="range" id="xb" min="0" max="8" step="0.5" value="5">
+      <input type="range" id="xb" step="0.5">
     </div>
   </div>
 
@@ -131,7 +141,7 @@ svg text{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:12px;fil
     <label style="display:inline-flex;align-items:center;gap:8px;margin-top:10px;font-size:15px;color:var(--text2);min-height:36px;cursor:pointer"><input type="checkbox" id="sFein" style="width:20px;height:20px;accent-color:var(--blau)">feiner (Schritte 0,1)</label>
   </div>
 </div>
-<p class="fuss">Am Beamer: Erst nur A<sub>n</sub> zeigen und schätzen lassen, dann B<sub>n</sub> und die Strecke dazu. „gleiches x“ ausschalten zeigt, warum A<sub>n</sub> und B<sub>n</sub> dieselbe Abszisse brauchen.</p>
+<p class="fuss" id="fuss"></p>
 </div>
 
 <script>
@@ -144,35 +154,76 @@ svg text{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:12px;fil
   function z(v){ v=r(v); let s=v.toString(); if(s==='-0')s='0'; return s.replace('.',',').replace('-','−'); }
   const zl=v=>{ v=r(v); let s=v.toString(); if(s==='-0')s='0'; return '{'+s.replace('.','{,}')+'}'; };
   const zk=v=>r(v)<0?'('+zl(v)+')':zl(v);
-  const plus=v=>r(v)<0?'-'+zl(-v):'+'+zl(v);
   const cA=t=>`\\htmlClass{cA}{${t}}`, cB=t=>`\\htmlClass{cB}{${t}}`, cS=t=>`\\htmlClass{cS}{${t}}`;
-  const p=x=>-0.5*x*x+3*x+0.5, g=x=>-x+0.5;
 
-  // ---------- Koordinatensystem (wie in der Präsi: y gestaucht)
-  const G=$('kos'), XMIN=-0.7, XMAX=8.7, YMIN=-8.6, YMAX=6.6, W=420, H=400, PAD=14;
+  // ---------- Aufgaben (Koeffizienten: p: y = a x² + b x + c, g: y = m x + t)
+  const AUFGABEN={
+    kugel:{ ober:'Mathe 10c · 2.8 Strecken zwischen Parabel und Gerade', titel:'Leuchtkugel am Hang',
+      intro:'Pia schießt am Hang eine Leuchtkugel ab (1 LE ≙ 10 m). Die Kugel fliegt auf der <b style="color:var(--p)">Parabel p</b>, der Hang ist die <b style="color:var(--g)">Gerade g</b>. Zieh die Punkte: Wo ist die Kugel am höchsten <i>über dem Hang</i>?',
+      fuss:'Am Beamer: Erst nur A<sub>n</sub> zeigen und schätzen lassen, dann B<sub>n</sub> und die Strecke dazu. „gleiches x“ ausschalten zeigt, warum A<sub>n</sub> und B<sub>n</sub> dieselbe Abszisse brauchen.',
+      a:-0.5,b:3,c:0.5, m:-1,t:0.5, xmin:0,xmax:8, start:1, xMax:4,
+      fx:[-0.7,8.7], fy:[-8.6,6.6], hang:true, meter:10, gName:'(Hang)', labP:0.7, labG:4.4 },
+    a1:{ ober:'Mathe 10c · AB 2.8 · Aufgabe 1', titel:'Wie lang ist die Strecke?',
+      intro:'Parabel <b style="color:var(--p)">p: y = −0,5x² + 2x + 4</b>, Gerade <b style="color:var(--g)">g: y = −x + 0,5</b>. A<sub>n</sub> auf p und B<sub>n</sub> auf g haben dieselbe Abszisse x. Stell x = 0 und x = 5 ein (Teilaufgabe a) und such die längste Strecke.',
+      fuss:'Zu d): Strecken gibt es nur, solange p über g liegt. Zieh x bis an die Ränder und lies die Schnittstellen ab.',
+      a:-0.5,b:2,c:4, m:-1,t:0.5, xmin:-1,xmax:7, start:0, xMax:3,
+      fx:[-2.4,8.4], fy:[-7.4,7], hang:false, gName:'', labP:-0.4, labG:5.6 },
+    a2:{ ober:'Mathe 10c · AB 2.8 · Aufgabe 2 (Abschlussprüfung)', titel:'Die längste Strecke',
+      intro:'Parabel <b style="color:var(--p)">p: y = −0,5x² + 2x + 5</b> mit S(2 | 7) und P(4 | 5), Gerade <b style="color:var(--g)">g: y = −0,5x</b>. A<sub>n</sub> auf p und B<sub>n</sub> auf g haben dieselbe Abszisse x. Wo ist die Strecke am längsten?',
+      fuss:'Für c) „feiner“ einschalten: Das Maximum liegt zwischen zwei halben Schritten. Runde wie in der AP auf zwei Stellen nach dem Komma.',
+      a:-0.5,b:2,c:5, m:-0.5,t:0, xmin:-1.5,xmax:6.5, start:0, xMax:2.5,
+      fx:[-2.4,7.6], fy:[-4.6,8.4], hang:false, gName:'', labP:-0.9, labG:5.4 }
+  };
+  const wahl=(new URLSearchParams(location.search).get('aufgabe')||'kugel').toLowerCase();
+  const A=AUFGABEN[wahl]||AUFGABEN.kugel, key=AUFGABEN[wahl]?wahl:'kugel';
+  document.querySelectorAll('.tabs a').forEach(l=>{ if(l.dataset.a===key) l.setAttribute('aria-current','page'); });
+  $('ober').textContent=A.ober; $('titel').textContent=A.titel; $('intro').innerHTML=A.intro; $('fuss').innerHTML=A.fuss;
+  document.title=A.titel+' – Strecken-Regler – Mathe 10c';
+  ['x','xb'].forEach(i=>{ $(i).min=A.xmin; $(i).max=A.xmax; });
+  $('x').value=A.start; $('xb').value=Math.min(A.xmax,A.start+2);
+
+  const p=x=>A.a*x*x+A.b*x+A.c, g=x=>A.m*x+A.t;
+  // Terme als LaTeX
+  function polyTex(k2,k1,k0){ const teile=[];
+    const add=(k,v)=>{ if(!r(k)) return; const s=r(k)<0?'-':'+'; const ab=Math.abs(r(k));
+      const zahl=(ab===1&&v)?'':zl(ab); teile.push([s,zahl+v]); };
+    add(k2,'x^2'); add(k1,'x'); add(k0,'');
+    if(!teile.length) return '0';
+    return teile.map(([s,t],i)=>i===0?(s==='-'?'-'+t:t):s+t).join(''); }
+  const tP=polyTex(A.a,A.b,A.c), tG=polyTex(0,A.m,A.t), tGm=polyTex(0,-A.m,-A.t);
+  const tL=polyTex(A.a,A.b-A.m,A.c-A.t);
+  // Einsetzen mit Zahl
+  function einP(x){ const s=[]; const T=(k,v,ersterTerm)=>{ if(!r(k)) return; const ab=Math.abs(r(k)); const vz=r(k)<0?'-':(s.length?'+':'');
+      s.push(vz+(v?(ab===1?'':zl(ab)+'\\cdot ')+v:zl(ab))); };
+    T(A.a,zk(x)+'^2'); T(A.b,zk(x)); T(A.c,''); return s.join(''); }
+  function einG(x){ const s=[]; const T=(k,v)=>{ if(!r(k)) return; const ab=Math.abs(r(k)); const vz=r(k)<0?'-':(s.length?'+':'');
+      s.push(vz+(v?(ab===1?'':zl(ab)+'\\cdot ')+v:zl(ab))); };
+    T(A.m,zk(x)); T(A.t,''); return s.join('')||'0'; }
+
+  // ---------- Koordinatensystem (y gestaucht wie in der Präsi)
+  const G=$('kos'), XMIN=A.fx[0], XMAX=A.fx[1], YMIN=A.fy[0], YMAX=A.fy[1], W=420, H=400, PAD=14;
   const UX=(W-2*PAD)/(XMAX-XMIN), UY=(H-2*PAD)/(YMAX-YMIN);
   const X=x=>PAD+(x-XMIN)*UX, Y=y=>PAD+(YMAX-y)*UY;
   const defs=el('defs',{});
   defs.innerHTML='<marker id="pf" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--achse)"/></marker>'+
     `<clipPath id="feld"><rect x="${X(XMIN)}" y="${Y(YMAX)}" width="${(XMAX-XMIN)*UX}" height="${(YMAX-YMIN)*UY}"/></clipPath>`+
     '<radialGradient id="glut"><stop offset="0" stop-color="var(--a)" stop-opacity=".55"/><stop offset="1" stop-color="var(--a)" stop-opacity="0"/></radialGradient>';
-  // Hang
-  el('polygon',{points:`${X(XMIN)},${Y(g(XMIN))} ${X(XMAX)},${Y(g(XMAX))} ${X(XMAX)},${Y(YMIN)} ${X(XMIN)},${Y(YMIN)}`,fill:'var(--hang)','clip-path':'url(#feld)'});
-  for(let v=0;v<=8;v++) el('line',{x1:X(v),y1:Y(YMIN),x2:X(v),y2:Y(YMAX),stroke:'var(--gitter)','stroke-width':1});
-  for(let v=-8;v<=6;v++) el('line',{x1:X(XMIN),y1:Y(v),x2:X(XMAX),y2:Y(v),stroke:'var(--gitter)','stroke-width':v%2?0.6:1.1});
+  if(A.hang) el('polygon',{points:`${X(XMIN)},${Y(g(XMIN))} ${X(XMAX)},${Y(g(XMAX))} ${X(XMAX)},${Y(YMIN)} ${X(XMIN)},${Y(YMIN)}`,fill:'var(--hang)','clip-path':'url(#feld)'});
+  for(let v=Math.ceil(XMIN);v<=Math.floor(XMAX);v++) el('line',{x1:X(v),y1:Y(YMIN),x2:X(v),y2:Y(YMAX),stroke:'var(--gitter)','stroke-width':1});
+  for(let v=Math.ceil(YMIN);v<=Math.floor(YMAX);v++) el('line',{x1:X(XMIN),y1:Y(v),x2:X(XMAX),y2:Y(v),stroke:'var(--gitter)','stroke-width':v%2?0.6:1.1});
   el('line',{x1:X(XMIN),y1:Y(0),x2:X(XMAX),y2:Y(0),stroke:'var(--achse)','stroke-width':1.7,'marker-end':'url(#pf)'});
   el('line',{x1:X(0),y1:Y(YMIN),x2:X(0),y2:Y(YMAX),stroke:'var(--achse)','stroke-width':1.7,'marker-end':'url(#pf)'});
-  for(let v=1;v<=8;v++) el('text',{x:X(v),y:Y(0)+15,'text-anchor':'middle'}).textContent=v;
-  for(let v=-8;v<=6;v+=2) if(v) el('text',{x:X(0)-6,y:Y(v)+4,'text-anchor':'end'}).textContent=String(v).replace('-','−');
+  for(let v=Math.ceil(XMIN);v<=Math.floor(XMAX-0.4);v++) if(v) el('text',{x:X(v),y:Y(0)+15,'text-anchor':'middle'}).textContent=String(v).replace('-','−');
+  for(let v=Math.ceil(YMIN/2)*2;v<=YMAX-0.4;v+=2) if(v) el('text',{x:X(0)-6,y:Y(v)+4,'text-anchor':'end'}).textContent=String(v).replace('-','−');
   el('text',{x:X(XMAX)-4,y:Y(0)-7,'text-anchor':'end','font-style':'italic'}).textContent='x';
   el('text',{x:X(0)+8,y:Y(YMAX)+11,'font-style':'italic'}).textContent='y';
   // Gerade und Parabel
   el('line',{x1:X(XMIN),y1:Y(g(XMIN)),x2:X(XMAX),y2:Y(g(XMAX)),stroke:'var(--g)','stroke-width':3,'stroke-linecap':'round','clip-path':'url(#feld)'});
-  let d=''; for(let i=0;i<=320;i++){ const x=8*i/320; d+=(i?'L':'M')+X(x).toFixed(1)+' '+Y(p(x)).toFixed(1); }
-  el('path',{d,fill:'none',stroke:'var(--p)','stroke-width':3.4,'stroke-linecap':'round'});
-  const labP=el('text',{class:'ein',x:X(0.7)-12,y:Y(p(0.7))-2,'text-anchor':'end',style:'font-size:16px;font-weight:800;font-style:italic;fill:var(--p)'}); labP.textContent='p';
-  const labG=el('text',{class:'ein',x:X(4.4),y:Y(g(4.4))+26,style:'font-size:15px;font-weight:800;fill:var(--g)'}); labG.innerHTML='<tspan font-style="italic">g</tspan> (Hang)';
-  el('circle',{cx:X(0),cy:Y(0.5),r:4.5,fill:'var(--achse)'});
+  let d=''; for(let i=0;i<=400;i++){ const x=XMIN+(XMAX-XMIN)*i/400; d+=(i?'L':'M')+X(x).toFixed(1)+' '+Y(p(x)).toFixed(1); }
+  el('path',{d,fill:'none',stroke:'var(--p)','stroke-width':3.4,'stroke-linecap':'round','clip-path':'url(#feld)'});
+  const labP=el('text',{class:'ein',x:X(A.labP)-12,y:Y(p(A.labP))-2,'text-anchor':'end',style:'font-size:16px;font-weight:800;font-style:italic;fill:var(--p)'}); labP.textContent='p';
+  const labG=el('text',{class:'ein',x:X(A.labG),y:Y(g(A.labG))+26,style:'font-size:15px;font-weight:800;fill:var(--g)'}); labG.innerHTML='<tspan font-style="italic">g</tspan>'+(A.gName?' '+A.gName:'');
+  if(A.hang) el('circle',{cx:X(0),cy:Y(g(0)),r:4.5,fill:'var(--achse)'});
 
   function sub(t,haupt,ind){ t.textContent=''; const a=document.createElementNS(NS,'tspan'); a.textContent=haupt; t.appendChild(a);
     const b=document.createElementNS(NS,'tspan'); b.textContent=ind; b.setAttribute('baseline-shift','sub'); b.setAttribute('font-size','12'); t.appendChild(b); }
@@ -194,6 +245,8 @@ svg text{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:12px;fil
 
   const an=id=>$(id).getAttribute('aria-pressed')==='true';
   let zeigeTerm=false;
+  const xS=-A.b/(2*A.a), xMitte=(A.xmin+A.xmax)/2;
+  const nahe=(x,ziel)=>Math.abs(x-ziel)<1.3;
 
   function zeichne(){
     const gek=an('tK'), xa=r(+$('x').value), xb=gek?xa:r(+$('xb').value);
@@ -201,29 +254,26 @@ svg text{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:12px;fil
     $('wx').textContent=z(xa); $('wxb').textContent=z(xb);
     $('regelB').hidden=gek; $('lx').innerHTML=gek?'x · A<sub>n</sub> und B<sub>n</sub>':'x · A<sub>n</sub>';
     gA.classList.toggle('aus',!an('tA')); gB.classList.toggle('aus',!an('tB')); gS.classList.toggle('aus',!an('tS'));
-    // Punkte
     pA.setAttribute('cx',X(xa)); pA.setAttribute('cy',Y(ya)); glut.setAttribute('cx',X(xa)); glut.setAttribute('cy',Y(ya));
-    const aRechts=xa<3; lA.setAttribute('text-anchor',aRechts?'end':'start');
+    const aRechts=xa<xS&&Math.abs(xa)>0.6; lA.setAttribute('text-anchor',aRechts?'end':'start');
     lA.setAttribute('x',X(xa)+(aRechts?-12:12)); lA.setAttribute('y',Y(ya)-10);
     pB.setAttribute('cx',X(xb)); pB.setAttribute('cy',Y(yb));
-    lB.setAttribute('text-anchor','end'); lB.setAttribute('x',X(xb)-10); lB.setAttribute('y',Y(yb)+22);
-    // Kurvennamen weichen den Punkten aus
-    labP.classList.toggle('aus',an('tA')&&xa<1.8); labG.classList.toggle('aus',an('tB')&&xb>3.2&&xb<6.4);
-    // Strecke
+    const bRechts=Math.abs(xb)<0.6; lB.setAttribute('text-anchor',bRechts?'start':'end'); lB.setAttribute('x',X(xb)+(bRechts?10:-10)); lB.setAttribute('y',Y(yb)+22);
+    labP.classList.toggle('aus',an('tA')&&nahe(xa,A.labP)); labG.classList.toggle('aus',an('tB')&&nahe(xb,A.labG+1));
     strecke.setAttribute('x1',X(xa)); strecke.setAttribute('y1',Y(ya)); strecke.setAttribute('x2',X(xb)); strecke.setAttribute('y2',Y(yb));
     strecke.setAttribute('stroke-dasharray',gek?'':'7 6');
-    const mx=(X(xa)+X(xb))/2, my=(Y(ya)+Y(yb))/2, rechts=xa<4.5;
+    const mx=(X(xa)+X(xb))/2, my=(Y(ya)+Y(yb))/2, rechts=xa<xMitte+0.5;
     sLab.setAttribute('text-anchor',rechts?'start':'end'); sLab.setAttribute('x',mx+(rechts?9:-9)); sLab.setAttribute('y',my+5);
     sLab.textContent=gek?z(L)+' LE':'';
-    // Rechnung
     const zeilen=(ziel,arr)=>{ ziel.innerHTML=''; arr.forEach(t=>{ const sp=document.createElement('span'); sp.className='z'; ziel.appendChild(sp); tex(t,sp); }); };
-    zeilen($('fA'),[`${cA('A_n')}\\,(x\\,|\\,-0{,}5x^2+3x+0{,}5)`, `y_A=-0{,}5\\cdot ${zk(xa)}^2+3\\cdot ${zk(xa)}+0{,}5=${cA(zl(ya))}`, `${cA('A_n')}\\,(${zl(xa)}\\,|\\,${cA(zl(ya))})`]);
-    zeilen($('fB'),[`${cB('B_n')}\\,(x\\,|\\,-x+0{,}5)`, `y_B=-${zk(xb)}+0{,}5=${cB(zl(yb))}`, `${cB('B_n')}\\,(${zl(xb)}\\,|\\,${cB(zl(yb))})`]);
+    zeilen($('fA'),[`${cA('A_n')}\\,(x\\,|\\,${tP})`, `y_A=${einP(xa)}=${cA(zl(ya))}`, `${cA('A_n')}\\,(${zl(xa)}\\,|\\,${cA(zl(ya))})`]);
+    zeilen($('fB'),[`${cB('B_n')}\\,(x\\,|\\,${tG})`, `y_B=${einG(xb)}=${cB(zl(yb))}`, `${cB('B_n')}\\,(${zl(xb)}\\,|\\,${cB(zl(yb))})`]);
     $('bA').hidden=!an('tA'); $('bB').hidden=!an('tB'); $('bS').hidden=!an('tS');
     $('warn').hidden=gek; $('fS').hidden=$('fM').hidden=!gek;
     if(gek){
       tex(`|\\overline{${cA('A_n')}${cB('B_n')}}|=y_A-y_B=${cA(zl(ya))}-${yb<0?'('+cB(zl(yb))+')':cB(zl(yb))}`,$('fS'));
-      tex(`|\\overline{A_nB_n}|=${cS(zl(L)+'\\,\\mathrm{LE}')}\\ \\widehat{=}\\ ${zl(r(L*10))}\\,\\mathrm{m}`,$('fM'));
+      const gerundet=Math.round(L*100)/100, extra=Math.abs(gerundet-L)>1e-9?`\\approx ${zl(gerundet)}\\,\\mathrm{LE}`:'';
+      tex(`|\\overline{A_nB_n}|=${cS(zl(L)+'\\,\\mathrm{LE}')}${extra}`+(A.meter?`\\ \\widehat{=}\\ ${zl(r(L*A.meter))}\\,\\mathrm{m}`:''),$('fM'));
     }
     $('fT').hidden=!(zeigeTerm&&gek);
     $('kTerm').textContent=zeigeTerm?'Term ausblenden':'Term mit x zeigen';
@@ -231,10 +281,10 @@ svg text{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:12px;fil
 
   // ---------- Ziehen: der nächste sichtbare Punkt folgt dem Finger
   function svgPkt(ev){ const q=G.createSVGPoint(); q.x=ev.clientX; q.y=ev.clientY; const m=G.getScreenCTM(); return m?q.matrixTransform(m.inverse()):null; }
-  function rasten(xr,inp){ const s=+inp.step; let v=Math.round(xr/s)*s; v=Math.max(0,Math.min(8,v)); inp.value=r(v); }
+  function rasten(xr,inp){ const s=+inp.step; let v=Math.round(xr/s)*s; v=Math.max(A.xmin,Math.min(A.xmax,v)); inp.value=r(v); }
   let ziel=null;
   G.addEventListener('pointerdown',ev=>{
-    if(ziel) return;                                   // zweiten Finger ignorieren
+    if(ziel) return;
     const q=svgPkt(ev); if(!q) return;
     const kand=[];
     if(an('tA')) kand.push(['x',Math.hypot(q.x-+pA.getAttribute('cx'),q.y-+pA.getAttribute('cy'))]);
@@ -252,34 +302,34 @@ svg text{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:12px;fil
   ['tA','tB','tS','tK'].forEach(i=>$(i).addEventListener('click',()=>{
     $(i).setAttribute('aria-pressed',String(!an(i)));
     if(i==='tK'&&an('tK')) gMax.classList.add('aus');
-    if(i==='tK'&&!an('tK')){ gMax.classList.add('aus'); zeigeTerm=false; $('xb').value=Math.min(8,r(+$('x').value+2)); }
+    if(i==='tK'&&!an('tK')){ gMax.classList.add('aus'); zeigeTerm=false; $('xb').value=Math.min(A.xmax,r(+$('x').value+2)); }
     zeichne(); }));
   $('sFein').addEventListener('change',()=>{ const s=$('sFein').checked?'0.1':'0.5'; ['x','xb'].forEach(i=>{ $(i).step=s; rasten(+$(i).value,$(i)); }); zeichne(); });
   $('kTerm').addEventListener('click',()=>{ zeigeTerm=!zeigeTerm; if(zeigeTerm&&!an('tK')) $('tK').click(); if(zeigeTerm&&!an('tS')) $('tS').click(); zeichne(); });
 
-  // ---------- Längste Strecke: einmalige, erklärende Bewegung zu x = 4
+  // ---------- Längste Strecke: einmalige, erklärende Bewegung zum Scheitel des Längen-Terms
   const ruhig=matchMedia('(prefers-reduced-motion: reduce)').matches;
   $('kMax').addEventListener('click',()=>{
     ['tA','tB','tS','tK'].forEach(i=>$(i).setAttribute('aria-pressed','true'));
-    const start=+$('x').value, ziel4=4, t0=performance.now(), dauer=ruhig?0:Math.min(900,200+Math.abs(ziel4-start)*120);
-    const ein=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;     // ease-in-out
+    const zx=A.xMax, start=+$('x').value, t0=performance.now(), dauer=ruhig?0:Math.min(900,200+Math.abs(zx-start)*120);
+    const ein=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
     const s=$('x').step; $('x').step='any';
     (function lauf(now){
       const t=dauer?Math.min(1,(now-t0)/dauer):1;
-      $('x').value=start+(ziel4-start)*ein(t); zeichne();
+      $('x').value=start+(zx-start)*ein(t); zeichne();
       if(t<1) requestAnimationFrame(lauf);
-      else{ $('x').step=s; $('x').value=4; zeichne();
-        mLine.setAttribute('x1',X(4)); mLine.setAttribute('x2',X(4)); mLine.setAttribute('y1',Y(YMAX)+4); mLine.setAttribute('y2',Y(p(4))-14);
-        mLab.setAttribute('x',X(4)); mLab.setAttribute('y',Y(YMAX)+16); mLab.textContent='Maximum bei x = 4';
+      else{ $('x').step=s; $('x').value=zx; zeichne();
+        mLine.setAttribute('x1',X(zx)); mLine.setAttribute('x2',X(zx)); mLine.setAttribute('y1',Y(YMAX)+4); mLine.setAttribute('y2',Y(p(zx))-14);
+        mLab.setAttribute('x',X(zx)); mLab.setAttribute('y',Y(YMAX)+16); mLab.textContent='Maximum bei x = '+z(zx);
         gMax.classList.remove('aus'); }
     })(t0);
   });
 
   const fT=$('fT');
   [`|\\overline{A_nB_n}|(x)=y_A-y_B`,
-   `=\\big[(-0{,}5x^2+3x+0{,}5)-(-x+0{,}5)\\big]\\,\\mathrm{LE}`,
-   `=(-0{,}5x^2+3x+0{,}5+x-0{,}5)\\,\\mathrm{LE}`,
-   `=${cS('(-0{,}5x^2+4x)\\,\\mathrm{LE}')}`].forEach(t=>{ const s=document.createElement('span'); s.className='z'; fT.appendChild(s); tex(t,s); });
+   `=\\big[(${tP})-(${tG})\\big]\\,\\mathrm{LE}`,
+   `=(${tP}${tGm.startsWith('-')?tGm:'+'+tGm})\\,\\mathrm{LE}`,
+   `=${cS('('+tL+')\\,\\mathrm{LE}')}`].forEach(t=>{ const s=document.createElement('span'); s.className='z'; fT.appendChild(s); tex(t,s); });
   zeichne();
 })();
 </script>
