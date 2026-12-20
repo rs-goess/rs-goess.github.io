@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3B47">
+<title>2.9 Sieden und Kondensieren – Selbstlernpfad</title>
+<link href="../assets/schriften/schriften.css" rel="stylesheet">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<script src="../assets/katex/katex.min.js"></script>
+<link rel="stylesheet" href="../assets/ab-pfad.css">
+<style>
+  .lesetext{font-size:17px;line-height:1.6}
+  .lesetext h3{margin:14px 0 4px;color:var(--petrol2);font-size:18px}
+  .lesetext p{margin:4px 0 8px}
+  .lesetext .fach{font-weight:bold;color:#9b1c1c}
+  .simknopf{display:inline-block;margin:6px 0 4px;padding:11px 18px;border-radius:12px;background:#E8822A;color:#fff !important;font-weight:bold;text-decoration:none;font-size:17px}
+  .zeitplan{margin:6px 0;padding-left:22px}
+  .zeitplan li{margin:3px 0}
+</style>
+</head>
+<body>
+<script>
+/* =====================================================================
+   Physik 9b · 2.9 Sieden und Kondensieren – Selbstlernpfad (Stunde Mo 21.12.2026, ohne Lehrervortrag)
+   Bilder: bilder/2-9/ab-*.webp (aus pdf/2-9-ab.pdf, 104 px/cm, Blatt 21 cm breit)
+   Messwerte = Simulation sim-2-9-sieden.html (16 K/min; Meer 100 °C, Everest 70 °C).
+   Lesetext: eigener Text (kein Buchtext).
+   ===================================================================== */
+var U = function (e) { return '\\,\\mathrm{' + e + '}'; };
+var KJKG = '\\,\\dfrac{\\mathrm{kJ}}{\\mathrm{kg}}';
+var WV = 'W_{\\mathrm{v}}', wv = 'w_{\\mathrm{v}}';
+var FORMEL = '$' + WV + ' = ' + wv + ' \\cdot m$';
+function SATZ(x, y, z, s, o) { return Object.assign({ x: x, y: y, z: z, s: s, cls: 'satz' }, o || {}); }
+var RECH = { x0: 1.0, w: 19.0, strich: 7.0, lx: 2.05 };
+var BLAU = '#1F3FBF', ROT = '#C0392B';
+
+/* Messwerte (Simulation) */
+var MEER = [20, 36, 52, 68, 84, 100, 100, 100, 100];
+var EVER = [20, 36, 52, 68, 70, 70, 70, 70, 70];
+
+/* Tabelle: Zeilen bei y = 6,687 (Meer) und 7,187 (Everest); Spalte k Mitte bei x = 1,4 + 3,65 + 1,6·(k + 0,5) */
+function SVG_ZEILE(werte, farbe) {
+  return '<svg viewBox="0 0 18.05 0.5" width="100%" height="100%"><g font-family="Caveat, cursive" font-size="0.42" font-weight="700" fill="' + farbe + '" text-anchor="middle">' +
+    werte.map(function (v, k) { return '<text x="' + (3.65 + 1.6 * (k + 0.5)).toFixed(2) + '" y="0.38">' + v + '</text>'; }).join('') + '</g></svg>';
+}
+/* Diagramm: t = 0 bei x = 3,4 cm (1 min = 2 cm), ϑ = 0 °C bei y = 14,64 cm (20 °C = 1 cm); Ausschnitt ab y = 8,64 */
+var DX = 3.4, DY = 8.64, DW = 16.0, DH = 6.0;
+function dp(t, th) { return [2 * t, +(6 - th / 20).toFixed(3)]; }
+function kurve(werte, farbe, tb) {
+  var pts = werte.map(function (v, t) { return dp(t, v); });
+  var knick = (tb - 20) / 16;
+  var linie = werte.map(function (v, t) { return [t, v]; }).filter(function (p) { return p[0] < knick; }).map(function (p) { return dp(p[0], p[1]); })
+    .concat([dp(knick, tb), dp(8, tb)]);
+  return '<polyline points="' + linie.map(function (p) { return p.join(','); }).join(' ') + '" fill="none" stroke="' + farbe + '" stroke-width="0.07" stroke-linejoin="round"/>' +
+    pts.map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="0.09" fill="' + farbe + '"/>'; }).join('');
+}
+var SVG_MEER = '<svg viewBox="0 0 ' + DW + ' ' + DH + '" width="100%" height="100%" preserveAspectRatio="none">' + kurve(MEER, BLAU, 100) +
+  '<text x="12.3" y="1.55" font-family="Caveat, cursive" font-size="0.55" font-weight="700" fill="' + BLAU + '">Meer</text></svg>';
+var SVG_EVER = '<svg viewBox="0 0 ' + DW + ' ' + DH + '" width="100%" height="100%" preserveAspectRatio="none">' + kurve(EVER, ROT, 70) +
+  '<text x="12.0" y="2.95" font-family="Caveat, cursive" font-size="0.55" font-weight="700" fill="' + ROT + '">Everest</text></svg>';
+var SVG_ABSCHNITTE = '<svg viewBox="0 0 ' + DW + ' ' + DH + '" width="100%" height="100%">' +
+  '<path d="M10 0.1 V5.95" stroke="' + BLAU + '" stroke-width="0.05" stroke-dasharray="0.2 0.13"/>' +
+  '<g font-family="Caveat, cursive" font-size="0.62" font-weight="700" fill="' + BLAU + '" text-anchor="middle">' +
+  '<text x="3.6" y="2.9">I</text><text x="13" y="0.75">II</text></g></svg>';
+
+/* ---------- Erklärungen (Glühbirne) ---------- */
+var E_SIEDEN = { schritte: [
+  { k: 'Im Diagramm', t: 'Ab 5 min liegen alle Punkte der Meer-Kurve auf der 100-°C-Linie – der Graph ist <b>waagrecht</b>.' },
+  { k: 'Im Topf', t: 'Das Wasser <b>siedet</b>: Überall bilden sich Dampfblasen. Das Wasser verdampft.' },
+  { k: 'Merke dir', t: 'Solange Wasser siedet, bleibt die Temperatur gleich – auch wenn man weiter heizt.' }] };
+var E_DRUCK = { schritte: [
+  { k: 'Messwerte', t: 'Am Meer siedet das Wasser bei <b>100 °C</b>, auf dem Mount Everest schon bei <b>70 °C</b>.' },
+  { k: 'Luftdruck', t: 'Die Simulation zeigt: Am Meer ist der Luftdruck etwa 1013 hPa, auf dem Everest nur etwa 314 hPa.' },
+  { k: 'Je-desto-Satz', t: 'Je <b>kleiner</b> der Luftdruck, desto <b>niedriger</b> die Siedetemperatur.' }] };
+var E_EI = { schritte: [
+  { k: 'Wie heiß wird das Wasser?', t: 'Auf dem Everest siedet es schon bei 70 °C. Heißer wird es nicht – die Wärme geht ins Verdampfen.' },
+  { k: 'Das Ei', t: 'Eiweiß wird erst ab etwa <b>80 °C</b> richtig fest. Bei 70 °C bleibt es weich – egal wie lange man kocht.' }] };
+var E_TEILCHEN = { schritte: [
+  { k: 'Im Wasser', t: 'Im flüssigen Wasser halten die Teilchen noch zusammen.' },
+  { k: 'Beim Sieden', t: 'Die Wärme löst die Teilchen voneinander. Sie fliegen als Wasserdampf (Gas) davon.' },
+  { k: 'Temperatur', t: 'Die Temperatur hängt davon ab, wie <b>schnell</b> sich die Teilchen bewegen. Sie werden nicht schneller – also steigt die Temperatur nicht.' }] };
+var E_DEF = { schritte: [
+  { k: 'Was heißt „spezifisch“?', t: '$' + wv + '$ gilt für <b>1 kg</b>. Bei Wasser: $' + wv + ' = 2257' + KJKG + '$.' },
+  { k: 'Für mehr Masse', t: '2 kg Wasser brauchen doppelt so viel Wärme … Man rechnet also <b>mal die Masse</b> – genau wie bei der Schmelzwärme.' },
+  { k: 'Formel', f: '$' + wv + ' = \\dfrac{' + WV + '}{m} \\quad |\\cdot m \\qquad\\Rightarrow\\qquad ' + WV + ' = ' + wv + ' \\cdot m$' }] };
+var E_GRAMM = { schritte: [
+  { k: 'Warum umrechnen?', t: 'In $' + wv + ' = 2257' + KJKG + '$ steht <b>kg</b>. Also muss die Masse auch in kg rein.' },
+  { k: '1000 g = 1 kg', t: 'Gramm in Kilogramm: durch 1000 teilen.', f: '$50' + U('g') + ' = 0{,}050' + U('kg') + '$' }] };
+var E_EINHEIT = { schritte: [
+  { k: 'Mit Einheiten einsetzen', t: 'Schreib bei $' + wv + '$ die Einheit dazu und bei der Masse kg.' },
+  { k: 'kg kürzen', f: '$2257\\,\\dfrac{\\mathrm{kJ}}{\\weg{\\mathrm{kg}}} \\cdot 0{,}050\\,\\weg{\\mathrm{kg}} = 112{,}85' + U('kJ') + '$' },
+  { k: 'Übrig bleibt', t: 'kJ – die Einheit einer Wärme. Passt!' }] };
+var E_ZIFFERN = { schritte: [
+  { k: 'Regel', t: 'Das Ergebnis bekommt so viele Ziffern wie die Angabe mit den <b>wenigsten Ziffern</b> – aber mindestens 2.' },
+  { k: 'Ziffern zählen', t: '50 g hat 2 Ziffern, 2257 kJ/kg hat 4. Also 2 Ziffern.' },
+  { k: 'Mit Zehnerpotenz', f: '$112{,}85' + U('kJ') + ' \\approx 110' + U('kJ') + ' = 1{,}1 \\cdot 10^2' + U('kJ') + '$' }] };
+var E_KOND = { schritte: [
+  { k: 'Was passiert am Ei?', t: 'Der heiße Dampf trifft auf die kalten Eier und wird wieder flüssig: Er <b>kondensiert</b>.' },
+  { k: 'Wärme', t: 'Dabei gibt er die <b>Kondensationswärme</b> ab – genau so viel, wie zum Verdampfen nötig war. Das ist sehr viel.' }] };
+
+var LESETEXT =
+  '<div class="lesetext">' +
+  '<h3>Wo bleibt die Wärme beim Sieden?</h3>' +
+  '<p>Wenn du Wasser erhitzt, bewegen sich seine Teilchen immer schneller – die Temperatur steigt. Am Meer beginnt Wasser bei 100&nbsp;°C zu <b>sieden</b>: Überall im Wasser bilden sich Dampfblasen, steigen auf und platzen. Ab jetzt zeigt das Thermometer immer 100&nbsp;°C, obwohl der Kocher weiter heizt.</p>' +
+  '<p>Wo bleibt die Wärme? Im flüssigen Wasser halten die Teilchen noch zusammen. Beim Sieden <b>löst die Wärme die Teilchen voneinander</b>. Sie fliegen als Wasserdampf (ein Gas) davon. Schneller werden die Teilchen dabei nicht – deshalb steigt die Temperatur nicht. Die Wärme, die zum Verdampfen gebraucht wird, heißt <span class="fach">Verdampfungswärme</span>.</p>' +
+  '<h3>Wie viel Wärme ist das?</h3>' +
+  '<p>Die <span class="fach">spezifische Verdampfungswärme</span> $' + wv + '$ gibt an, wie viel Wärme 1&nbsp;kg eines Stoffes zum Verdampfen braucht. Für Wasser sind das $2257' + KJKG + '$ – fast 7-mal so viel wie zum Schmelzen von Eis. Für mehr Wasser braucht man entsprechend mehr Wärme. Man rechnet wie bei der Schmelzwärme: ' + FORMEL + '.</p>' +
+  '<h3>Kondensieren</h3>' +
+  '<p>Trifft Wasserdampf auf etwas Kühleres, wird er wieder flüssig: Er <b>kondensiert</b>. Dabei gibt er genau die Wärme wieder ab, die beim Verdampfen nötig war – die <span class="fach">Kondensationswärme</span>. Deshalb verbrüht heißer Dampf die Haut viel schlimmer als heißes Wasser.</p>' +
+  '<h3>Sieden auf dem Berg</h3>' +
+  '<p>Die Luft drückt auf das Wasser. Je kleiner dieser <b>Luftdruck</b> ist, desto leichter können die Teilchen davonfliegen – das Wasser siedet schon bei einer niedrigeren Temperatur. Auf der Zugspitze siedet Wasser bei etwa 90&nbsp;°C, auf dem Mount Everest schon bei etwa 70&nbsp;°C. Im Schnellkochtopf ist der Druck höher als normal: Dort siedet Wasser erst bei etwa 120&nbsp;°C.</p>' +
+  '<p class="klein">Mehr dazu im Buch auf S.&nbsp;62&nbsp;f.</p>' +
+  '<div class="box">✏️ Jetzt auf dem Arbeitsblatt: <b>Aufgabe 2</b> (Spuren im Text), danach Merke und Definition.</div></div>';
+
+window.PFAD = {
+  fach: 'Physik 9b', titel: '2.9 Sieden und Kondensieren', zurueck: 'material.html', breite: 21,
+  ueberschrift: 'Selbstlernpfad zum Arbeitsblatt – erst selbst lösen, dann vergleichen',
+  karten: [
+
+  /* ===================== Start ===================== */
+  { chip: 'Start', start: true, titel: '2.9 Sieden und Kondensieren – heute arbeitest du allein',
+    html:
+    '<p>Du kennst das System schon von der Schmelzwärme. Arbeite das Arbeitsblatt <b>der Reihe nach</b> durch. Nach jedem Schritt vergleichst du hier mit der Lösung.</p>' +
+    '<ol class="start"><li>Erst <b>selbst</b> auf dem Blatt lösen – dann mit <span class="mini" style="background:var(--petrol2);color:#fff">Nächster Schritt</span> die Lösung Zeile für Zeile aufdecken und vergleichen.</li>' +
+    '<li>Hängst du fest? <span class="mini" style="background:var(--gelb)">Tipp</span> hilft. <span class="mini" style="background:var(--orange);color:#fff">Glühbirne</span> = Erklärung.</li>' +
+    '<li>Bei Aufgabe 3 dein Ergebnis bei <b>Ergebnis prüfen</b> eingeben.</li></ol>' +
+    '<div class="box"><b>Fahrplan für die Stunde (45 min):</b><ol class="zeitplan">' +
+    '<li>Simulation: Messwerte in die Tabelle, Kurven zeichnen – Aufgabe 1 (ca. 15 min)</li>' +
+    '<li>Lesetext lesen – Aufgabe 2 (ca. 8 min)</li>' +
+    '<li>Merke und Definition ausfüllen (ca. 10 min)</li>' +
+    '<li>Aufgabe 3 a: Eierkocher rechnen (ca. 8 min)</li></ol>' +
+    'Was du nicht schaffst, ist <b>Hausaufgabe</b> (auch Aufgabe 3 b und 4). Aufgabe 5 ist ein Zusatz.</div>' +
+    '<p><a class="simknopf" href="sim-2-9-sieden.html">▶ Zur Simulation „Kochen auf dem Mount Everest“</a></p>' +
+    '<div class="box">📱 Am Tablet: Simulation und Lernpfad in zwei Tabs öffnen. Zoomen mit zwei Fingern geht auch.</div>' },
+
+  /* ===================== Versuch ===================== */
+  { chip: 'Versuch', name: 'Experiment: Messwerte und Diagramm',
+    teile: [
+      { bild: 'bilder/2-9/ab-versuch.webp', top: 3.5, y0: 3.5, y1: 15.35,
+        zeilen: [
+          { typ: 'skizze', x: 1.4, y: 6.687, w: 18.05, h: 0.5, s: 'Messwerte Meer', html: SVG_ZEILE(MEER, BLAU),
+            tipp: 'Simulation: Ort „Meeresspiegel (0 m)“, Start. Die Tabelle rechts füllt sich jede Minute.' },
+          { typ: 'skizze', x: 1.4, y: 7.187, w: 18.05, h: 0.5, s: 'Messwerte Everest', html: SVG_ZEILE(EVER, ROT),
+            tipp: 'Simulation: Ort „Mount Everest (8849 m)“, Start.' },
+          { typ: 'skizze', x: DX, y: DY, w: DW, h: DH, s: 'a) Kurve Meer', html: SVG_MEER,
+            tipp: 'Trage jeden Messwert als Punkt ein (1 min = 2 cm, 20 °C = 1 cm) und verbinde die Punkte mit dem Lineal.' },
+          { typ: 'skizze', x: DX, y: DY, w: DW, h: DH, s: 'a) Kurve Everest', html: SVG_EVER,
+            tipp: 'Die ersten vier Punkte liegen auf der Meer-Kurve. Ab 4 min bleibt die Everest-Kurve bei 70 °C.' },
+          { typ: 'skizze', x: DX, y: DY, w: DW, h: DH, s: 'a) Abschnitte I und II', html: SVG_ABSCHNITTE,
+            tipp: 'Wo knickt die Meer-Kurve ab? Dort beginnt Abschnitt II.', erkl: E_SIEDEN }
+        ] }
+    ] },
+
+  /* ===================== A1 b–d ===================== */
+  { chip: 'A1', name: 'Aufgabe 1: Spurensuche im Diagramm (b, c, d)',
+    bild: { src: 'bilder/2-9/ab-a1.webp', y0: 15.4, y1: 25.05 },
+    zeilen: [
+      SATZ(1.85, 19.13, 'Die Temperatur bleibt gleich (Siedetemperatur 100 °C), obwohl weiter geheizt wird.', 'b) Abschnitt II',
+        { p: 1, pl: 'Temperatur', birne: [20.25, 19.45], tipp: 'Schau auf die Meer-Kurve ab 5 min.', erkl: E_SIEDEN }),
+      SATZ(1.85, 21.15, 'Am Meer siedet das Wasser bei 100 °C, auf dem Mount Everest schon bei etwa 70 °C.', 'c) Vergleich',
+        { p: 1, pl: 'Werte', tipp: 'Wo werden die beiden Kurven waagrecht?' }),
+      SATZ(1.85, 21.91, 'Je kleiner der Luftdruck, desto niedriger die Siedetemperatur.', 'c) Je-desto-Satz',
+        { p: 1, pl: 'Je-desto', birne: [20.25, 22.25], tipp: 'Die Simulation zeigt oben links den Luftdruck an. Wo ist er kleiner?', erkl: E_DRUCK }),
+      SATZ(1.85, 23.53, 'Das Wasser wird dort höchstens etwa 70 °C heiß – mehr geht nicht, solange es siedet.', 'd) Temperatur',
+        { p: 1, pl: '70 °C', birne: [20.25, 23.85], tipp: 'Wie heiß kann das Wasser auf dem Everest höchstens werden?', erkl: E_EI }),
+      SATZ(1.85, 24.29, 'Das Eiweiß wird aber erst ab etwa 80 °C fest. Deshalb bleibt das Ei weich.', 'd) Ei', { p: 1, pl: '80 °C',
+        tipp: 'Die Simulation verrät dir, ab welcher Temperatur Eiweiß fest wird.' })
+    ] },
+
+  /* ===================== Lesetext ===================== */
+  { chip: 'Lesetext', start: true, titel: 'Lesetext', html: LESETEXT },
+
+  /* ===================== A2 ===================== */
+  { chip: 'A2', name: 'Aufgabe 2: Spuren im Text',
+    bild: { src: 'bilder/2-9/ab-a2.webp', y0: 25.05, y1: 29.1 },
+    zeilen: [
+      SATZ(1.85, 27.51, 'Die Wärme löst die Wasserteilchen voneinander. Sie fliegen als Wasserdampf (Gas) davon.', 'a) Teilchen',
+        { p: 1, pl: 'Teilchen', birne: [20.25, 27.85], tipp: 'Lies den zweiten Absatz im Lesetext.', erkl: E_TEILCHEN }),
+      SATZ(1.85, 28.27, 'Die Teilchen werden dabei nicht schneller – deshalb steigt die Temperatur nicht.', 'a) Temperatur',
+        { p: 1, pl: 'Temperatur', tipp: 'Werden die Teilchen dabei schneller? Was heißt das für die Temperatur?' })
+    ] },
+
+  /* ===================== Merke und Definition ===================== */
+  { chip: 'Merke', name: 'Merke: Sieden und Kondensieren · Definition: Verdampfungswärme berechnen',
+    bild: { src: 'bilder/2-9/ab-merke.webp', y0: 1.05, y1: 11.05 },
+    zeilen: [
+      SATZ(1.85, 2.13, '1. Wasser wird bis zur Siedetemperatur erwärmt (am Meer 100 °C).', '1.', { tipp: 'Abschnitt I im Diagramm.' }),
+      SATZ(1.85, 2.89, '2. Beim Sieden nimmt es Wärme auf (<b>Verdampfungswärme</b>). Die Temperatur bleibt dabei gleich.', '2.', { tipp: 'Abschnitt II im Diagramm.' }),
+      SATZ(1.85, 3.65, '3. Die Wärme löst die Teilchen voneinander. Das Wasser wird zu Wasserdampf (Gas).', '3.', { tipp: 'Wofür wird die Wärme gebraucht? (Aufgabe 2)', erkl: E_TEILCHEN }),
+      SATZ(1.85, 4.41, '4. Beim Kondensieren gibt der Dampf dieselbe Wärme wieder ab (<b>Kondensationswärme</b>).', '4.', { tipp: 'Lesetext, Absatz „Kondensieren“.' }),
+      SATZ(1.85, 5.17, '5. Je kleiner der Druck, desto niedriger die Siedetemperatur (Mount Everest: ca. 70 °C).', '5.', { tipp: 'Dein Je-desto-Satz aus Aufgabe 1 c.', erkl: E_DRUCK }),
+      SATZ(2.05, 7.72, 'spezifische Verdampfungswärme', 'Lücke 1', { tipp: 'Lesetext, Absatz „Wie viel Wärme ist das?“' }),
+      { x: 8.25, y: 7.62, z: '$' + wv + '$', s: 'Lücke 2', tipp: 'Das Formelzeichen: kleines w mit dem Index v (für „verdampfen“).' },
+      SATZ(2.75, 8.42, 'Wärme', 'Lücke 3'),
+      SATZ(8.7, 8.42, 'Verdampfen', 'Lücke 4'),
+      { x: 1.65, y: 9.88, z: '$' + wv + ' = \\dfrac{' + WV + '}{m}$', s: 'Definition', cmd: '\\cdot m', tipp: 'Wärme für <b>1 kg</b>: die Verdampfungswärme geteilt durch die Masse.' },
+      { x: 5.9, y: 9.88, rows: 2, z: '$\\Rightarrow\\quad ' + FORMEL.slice(1), s: 'Formel', birne: [10.9, 10.3],
+        tipp: 'Stelle nach $' + WV + '$ um: mal $m$ auf beiden Seiten.', erkl: E_DEF }
+    ] },
+
+  /* ===================== A3 ===================== */
+  { chip: 'A3', name: 'Aufgabe 3: Der Eierkocher',
+    check: { frage: 'Ergebnis prüfen: Wie viel Wärme braucht das Wasser zum Verdampfen?', einh: 'kJ', ok: [110, 1.1e2], exakt: 112.85, bsp: '12,3',
+      runden: 'Sinnvoll sind 2 Ziffern wie bei 50 g: $1{,}1 \\cdot 10^2' + U('kJ') + '$ (Zehnerpotenz so eingeben: 1,1·10^2).',
+      fehler: [{ w: 112850, t: '<b>Masse in Gramm eingesetzt?</b> Die Masse muss in kg rein: $50' + U('g') + ' = 0{,}050' + U('kg') + '$.' },
+               { w: 2257, t: '<b>Masse vergessen?</b> 2257 kJ braucht <b>1 kg</b> Wasser. Es verdampfen nur 50 g: $' + WV + ' = ' + wv + ' \\cdot m$.' },
+               { w: 45140, rel: 0.01, t: '<b>Geteilt statt mal?</b> $' + WV + ' = ' + wv + ' \\cdot m$.' },
+               { w: 16.7, rel: 0.02, t: '<b>Schmelzwärme genommen?</b> Hier wird Wasser <b>verdampft</b>: $' + wv + ' = 2257' + KJKG + '$.' }] },
+    teile: [
+      { bild: 'bilder/2-9/ab-a3.webp', top: 11.15, y0: 11.15, y1: 13.5 },
+      { rechnung: Object.assign({}, RECH, {
+        links: [
+          { z: '$m = 50' + U('g') + ' = 0{,}050' + U('kg') + '$', p: 0.5, pl: 'Umrechnen', tipp: 'Wie viel Wasser verdampft? Gleich in kg umrechnen.', erkl: E_GRAMM },
+          { z: '$' + wv + ' = 2257' + KJKG + '$', tipp: 'Der Wert steht in der Definition (und in der Formelsammlung).' }],
+        ges: { z: '$' + WV + '$', tipp: 'Gesucht ist die Wärme zum Verdampfen.' },
+        rechts: [
+          { z: FORMEL, s: 'Formel', p: 0.5, pl: 'Formel', tipp: 'Die Formel aus der Definition.', erkl: E_DEF },
+          { z: '$' + WV + ' = 2257' + KJKG + ' \\cdot 0{,}050' + U('kg') + '$', s: 'Einsetzen', p: 0.5, pl: 'Einsetzen', tipp: 'Zahlen <b>mit Einheiten</b> einsetzen.', erkl: E_EINHEIT },
+          { z: '$' + WV + ' = 112{,}85' + U('kJ') + '$', s: 'Ergebnis', p: 1, pl: [[0.5, 'Wert'], [0.5, 'Einheit']], tipp: 'Taschenrechner: 2257 · 0,050. kg kürzt sich, übrig bleibt kJ.' },
+          { z: '$' + WV + ' \\approx$&nbsp;<span class="unter">$1{,}1 \\cdot 10^2' + U('kJ') + '$</span>', s: 'Sinnvoll runden', p: 0.5, pl: 'Ziffern',
+            tipp: 'Wie viele Ziffern hat 50 g? Schreib das Ergebnis mit Zehnerpotenz.', erkl: E_ZIFFERN }],
+        antwort: { z: 'Zum Verdampfen des Wassers sind etwa 1,1 · 10² kJ (also 0,11 MJ) nötig.', tipp: 'Ganzer Satz mit Ergebnis und Einheit.' } }) }
+    ] },
+
+  /* ===================== A3 b ===================== */
+  { chip: 'A3 b', name: 'Aufgabe 3 b: Warum reicht so wenig Wasser?',
+    bild: { src: 'bilder/2-9/ab-a3b.webp', y0: 17.1, y1: 19.6 },
+    zeilen: [
+      SATZ(1.85, 18.02, 'Der Dampf kondensiert an den kalten Eiern. Dabei gibt er viel Wärme ab (Kondensationswärme).', 'b) Kondensieren',
+        { p: 1, pl: 'Kondensieren', birne: [20.25, 18.34], tipp: 'Was passiert mit dem Dampf, wenn er auf die kalten Eier trifft?', erkl: E_KOND }),
+      SATZ(1.85, 18.78, 'Deshalb reicht wenig Wasser, um die Eier zu garen.', 'b) Folgerung', { p: 1, pl: 'Folgerung' })
+    ] },
+
+  /* ===================== A4 ===================== */
+  { chip: 'A4', name: 'Aufgabe 4: Sieden im Schnellkochtopf',
+    bild: { src: 'bilder/2-9/ab-a4.webp', y0: 19.6, y1: 24.05 },
+    zeilen: [
+      SATZ(1.85, 22.58, 'Im Schnellkochtopf ist der Druck höher. Deshalb siedet das Wasser erst bei ca. 120 °C.', 'a) Druck',
+        { p: 1, pl: 'Druck', tipp: 'Probiere den Schnellkochtopf in der Simulation aus: Bei welcher Temperatur siedet das Wasser?', erkl: E_DRUCK }),
+      SATZ(1.85, 23.34, 'Bei höherer Temperatur garen die Kartoffeln schneller.', 'a) Folgerung', { p: 1, pl: 'Folgerung' })
+    ] },
+
+  /* ===================== A5 ===================== */
+  { chip: 'A5', name: 'Aufgabe 5: Vorsicht, heißer Dampf! (Zusatz)',
+    bild: { src: 'bilder/2-9/ab-a5.webp', y0: 24.1, y1: 28.3 },
+    zeilen: [
+      SATZ(1.85, 26.65, 'Der Dampf kondensiert auf der kühleren Haut. Dabei gibt er zusätzlich die Kondensationswärme ab.', 'a) Kondensieren',
+        { p: 1, pl: 'Kondensieren', tipp: 'Lesetext, Absatz „Kondensieren“.', erkl: E_KOND }),
+      SATZ(1.85, 27.41, 'Die Haut bekommt so viel mehr Wärme ab als bei heißem Wasser.', 'a) Folgerung', { p: 1, pl: 'Folgerung' })
+    ] },
+
+  /* ===================== Ende ===================== */
+  { chip: 'Ende', start: true, titel: 'Geschafft! 🎉',
+    html: '<p>Checkliste – das solltest du jetzt können:</p><ul>' +
+      '<li>Ich weiß: Beim Sieden bleibt die Temperatur gleich, obwohl Wärme zugeführt wird.</li>' +
+      '<li>Ich kann mit dem Teilchenmodell erklären, wofür die <b>Verdampfungswärme</b> gebraucht wird.</li>' +
+      '<li>Ich weiß, dass Dampf beim Kondensieren die <b>Kondensationswärme</b> abgibt.</li>' +
+      '<li>Ich weiß: Je kleiner der Druck, desto niedriger die Siedetemperatur (Everest ca. 70 °C, Schnellkochtopf ca. 120 °C).</li>' +
+      '<li>Ich rechne mit ' + FORMEL + ' und $' + wv + ' = 2257' + KJKG + '$ – mit Einheiten und sinnvoll gerundet.</li></ul>' +
+      '<p><a href="sim-2-9-sieden.html" style="color:var(--petrol2);font-weight:bold">Zur Simulation</a> &nbsp;|&nbsp; <a href="material.html" style="color:var(--petrol2);font-weight:bold">Zum Material</a></p>' }
+  ] };
+</script>
+<script src="../assets/ab-pfad.js"></script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>

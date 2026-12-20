@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3B47">
+<title>2.9 Sieden – Kochen auf dem Mount Everest (Simulation)</title>
+<link href="../assets/schriften/schriften.css" rel="stylesheet">
+<style>
+  :root{--petrol:#0B3B47;--petrol2:#0E7490;--orange:#E8822A;--dunkel:#1f2f3d;--grau:#f2f4f5;--gelb:#ffd23f;
+        --blau:#1565C0;--lila:#6A2C9E;--gruen:#1E8449;--rot:#C62828;--mint:#BFEBD3}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--petrol);color:var(--dunkel);font-family:Nunito,Calibri,"Segoe UI",Roboto,Arial,sans-serif;
+       font-size:17px;line-height:1.45;padding-bottom:30px}
+  header{color:#fff;max-width:1040px;margin:0 auto;padding:12px 16px 6px}
+  header small{opacity:.85;display:block;font-size:13px}
+  header h1{margin:2px 0 6px;font-size:22px;line-height:1.25}
+  header p{margin:0 0 6px;font-size:15px;opacity:.92}
+  .zurStart{display:inline-block;margin:0 8px 6px 0;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.22);color:#fff;
+            font-size:14px;font-weight:bold;text-decoration:none}
+  main{max-width:1040px;margin:0 auto;padding:6px 12px}
+  .karte{background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 4px 14px rgba(0,0,0,.18);margin-bottom:14px}
+  h2{margin:2px 0 8px;font-size:20px;color:var(--petrol);line-height:1.25}
+  .ziel{background:#FFF8DB;border:2px dashed #F2B705;border-radius:12px;padding:8px 12px;margin:6px 0 10px}
+  .ziel ol{margin:4px 0 0;padding-left:24px}
+  .ziel li{margin:2px 0}
+  .szwrap{overflow-x:auto;border-radius:12px}
+  #szene{min-width:620px;width:100%;height:auto;display:block;border-radius:12px;background:#cfe6f5}
+  .knopf{border:0;border-radius:12px;padding:9px 16px;font:inherit;font-weight:800;font-size:16px;background:var(--orange);color:#fff;
+         min-height:46px;cursor:pointer}
+  .knopf.grau{background:#dfe5e9;color:var(--dunkel)}
+  .knopf:disabled{opacity:.4;cursor:default}
+  .leiste{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;background:var(--grau);border-radius:12px;padding:8px 10px;margin-top:10px}
+  .gruppe{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:700;flex-wrap:wrap}
+  .seg{display:inline-flex;flex-wrap:wrap;border:2px solid #d5dde3;border-radius:12px;overflow:hidden;background:#fff}
+  .seg button{border:0;background:#fff;padding:7px 11px;font:inherit;font-size:15px;min-height:44px;min-width:44px;cursor:pointer;color:var(--dunkel)}
+  .seg button+button{border-left:2px solid #d5dde3}
+  .seg button.an{background:var(--petrol2);color:#fff;font-weight:800}
+  .regler{display:flex;align-items:center;gap:10px;flex:1 1 320px}
+  .regler input{flex:1;accent-color:var(--petrol2);height:30px}
+  .regler output{font-weight:800;min-width:78px;text-align:right;font-variant-numeric:tabular-nums}
+  .schalter{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;cursor:pointer;min-height:44px}
+  .schalter input{width:22px;height:22px;accent-color:var(--petrol2)}
+  .unten{display:grid;grid-template-columns:3fr 2fr;gap:12px;margin-top:10px}
+  @media (max-width:760px){ .unten{grid-template-columns:1fr} }
+  .box{border:2px solid #e3e8ec;border-radius:14px;padding:8px 10px}
+  .box .kopf{font-size:13px;font-weight:900;color:var(--blau);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px}
+  #graph{width:100%;height:auto;display:block}
+  .legende{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;margin-top:4px}
+  .legende span{display:inline-flex;align-items:center;gap:6px}
+  .legende i{display:inline-block;width:22px;height:4px;border-radius:2px}
+  .tabwrap{overflow-x:auto}
+  table.mt{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+  table.mt th,table.mt td{border:1.5px solid #d5dde3;padding:4px 6px;text-align:center}
+  table.mt th{background:#EAF2FC;color:var(--blau)}
+  table.mt td.neu{animation:blink 1.2s ease-out}
+  @keyframes blink{from{background:#FFF1D6}to{background:#fff}}
+  .klein{font-size:13.5px;color:#6b7780}
+  .linkknopf{border:0;background:none;color:var(--petrol2);font:inherit;font-size:14px;font-weight:700;text-decoration:underline;cursor:pointer;padding:4px}
+  .fazit{margin-top:6px}
+  .fazit .loes{display:none;background:var(--mint);color:#0F5132;border-radius:12px;padding:8px 12px;margin-top:8px}
+  .fazit .loes.an{display:block}
+  .fazit ol{margin:4px 0;padding-left:24px}
+  .meldung{display:none;margin-top:8px;background:#FFF4E5;border-left:5px solid var(--orange);border-radius:10px;padding:8px 10px;font-size:16px}
+  .meldung.an{display:block}
+</style>
+</head>
+<body>
+<header>
+  <a class="zurStart" href="material.html">‹ Material</a><a class="zurStart" href="ab-2-9.html">‹ Lernpfad 2.9</a>
+  <small>Physik 9b · 2.9 Sieden und Kondensieren · Simulation</small>
+  <h1>Kochen auf dem Mount Everest: Siedet Wasser immer bei 100&nbsp;°C?</h1>
+</header>
+<main>
+
+<section class="karte">
+  <h2>Dein Auftrag (Arbeitsblatt, Experiment)</h2>
+  <div class="ziel"><ol>
+    <li>Stelle den Ort <b>Meeresspiegel (0&nbsp;m)</b> ein und drücke <b>▶ Start</b>.</li>
+    <li>Die Messwerte erscheinen jede Minute in der Tabelle. Übertrage sie von 0 bis 8&nbsp;min auf dein Arbeitsblatt.</li>
+    <li>Stelle den Ort <b>Mount Everest (8849&nbsp;m)</b> ein, starte neu und übertrage auch diese Werte.</li>
+    <li>Beobachte dabei das Ei: Wird es hart?</li>
+  </ol></div>
+  <div class="szwrap"><svg id="szene" viewBox="0 0 1000 520" role="img" aria-label="Topf mit Wasser und Ei auf einem Gaskocher"></svg></div>
+
+  <div class="leiste">
+    <span class="gruppe">Ort <span class="seg" id="orte"></span></span>
+  </div>
+  <div class="leiste">
+    <label class="regler"><span class="gruppe">Höhe</span><input type="range" id="hoehe" min="0" max="8849" step="1" value="0"><output id="hoeheAus">0 m</output></label>
+    <label class="schalter"><input type="checkbox" id="skt"> Schnellkochtopf (Deckel dicht, 1&nbsp;bar mehr Druck)</label>
+  </div>
+  <div class="leiste">
+    <button class="knopf" id="start" type="button">▶ Start</button>
+    <button class="knopf grau" id="reset" type="button">↺ Neu</button>
+    <span class="gruppe">Tempo <span class="seg" id="tempo"><button type="button" data-v="1" class="an">1×</button><button type="button" data-v="3">3×</button></span></span>
+  </div>
+  <div class="meldung" id="meldung"></div>
+
+  <div class="unten">
+    <div class="box">
+      <div class="kopf">Temperatur-Zeit-Diagramm</div>
+      <svg id="graph" viewBox="0 0 560 330"></svg>
+      <div class="legende" id="legende"></div>
+      <button class="linkknopf" id="loeschen" type="button">Alle Kurven löschen</button>
+    </div>
+    <div class="box">
+      <div class="kopf">Messwerte (jede Minute)</div>
+      <div class="tabwrap"><table class="mt" id="tab"></table></div>
+      <p class="klein">Für das Arbeitsblatt brauchst du die Werte von 0 bis 8&nbsp;min.</p>
+    </div>
+  </div>
+</section>
+
+<section class="karte fazit">
+  <h2>Was habe ich herausgefunden?</h2>
+  <ol>
+    <li>Bei welcher Temperatur siedet das Wasser am Meer, bei welcher auf dem Mount Everest?</li>
+    <li>Was passiert mit der Temperatur, wenn das Wasser siedet und der Kocher weiter heizt?</li>
+    <li>Warum wird das Ei auf dem Mount Everest nicht hart?</li>
+    <li>Probiere den Schnellkochtopf aus: Was ändert sich?</li>
+  </ol>
+  <button class="knopf grau" id="fazitKnopf" type="button">Lösung zum Vergleichen zeigen</button>
+  <div class="loes" id="fazitLoes"><ol>
+    <li>Am Meer siedet das Wasser bei <b>100&nbsp;°C</b>, auf dem Mount Everest schon bei etwa <b>70&nbsp;°C</b>. Dort ist der Luftdruck viel kleiner.</li>
+    <li>Die Temperatur bleibt <b>gleich</b> (Siedetemperatur), obwohl weiter geheizt wird. Die Wärme wird zum Verdampfen gebraucht.</li>
+    <li>Heißer als etwa 70&nbsp;°C wird das Wasser dort nicht. Das Eiweiß wird aber erst ab etwa 80&nbsp;°C richtig fest.</li>
+    <li>Im Schnellkochtopf ist der Druck höher. Das Wasser siedet erst bei etwa 120&nbsp;°C – das Ei ist viel schneller hart.</li>
+  </ol>
+  <p><b>Merke:</b> Je kleiner der Druck, desto niedriger die Siedetemperatur. Je größer der Druck, desto höher die Siedetemperatur.</p></div>
+</section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+  var NS = 'http://www.w3.org/2000/svg';
+  /* ---------- Physik ---------- */
+  var RATE = 16;              // K pro Minute (Gaskocher heizt gleichmäßig, 1 Liter Wasser)
+  var T0 = 20, TMAX = 12;     // Starttemperatur, Dauer in min
+  function druck(h) { return 1013.25 * Math.pow(1 - 2.25577e-5 * h, 5.25588); }        // hPa (Normatmosphäre)
+  function siede(p) { var mm = p * 0.750062; return 1730.63 / (8.07131 - Math.log10(mm)) - 233.426; } // Antoine (Wasser)
+  var ORTE = [
+    { n: 'Meeresspiegel', h: 0 }, { n: 'Mellrichstadt', h: 270 }, { n: 'Zugspitze', h: 2962 },
+    { n: 'Mont Blanc', h: 4806 }, { n: 'Mount Everest', h: 8849 } ];
+  var FARBEN = ['#1565C0', '#C62828', '#1E8449', '#E8822A', '#6A2C9E', '#0E7490'];
+
+  var S = { h: 0, skt: false, t: 0, laeuft: false, tempo: 1, T: T0, weiss: 0, gelb: 0, kurve: null, kurven: [], fertig: false };
+  function pAkt() { return druck(S.h) + (S.skt ? 1000 : 0); }
+  function tbAkt() { return siede(pAkt()); }
+  function ortName() {
+    for (var i = 0; i < ORTE.length; i++) if (ORTE[i].h === S.h) return ORTE[i].n;
+    return S.h + ' m Höhe';
+  }
+  function TvonZeit(t) { return Math.min(T0 + RATE * t, tbAkt()); }
+  function f1(x) { return x.toFixed(1).replace('.', ','); }
+  function f0(x) { return String(Math.round(x)); }
+  function tausend(x) { return String(x).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+
+  /* ---------- Szene ---------- */
+  var sz = document.getElementById('szene');
+  function el(tag, at, par) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); (par || sz).appendChild(e); return e; }
+  function txt(x, y, s, at, par) { var e = el('text', Object.assign({ x: x, y: y }, at || {}), par); e.textContent = s; return e; }
+  var defs = el('defs', {});
+  defs.innerHTML =
+    '<linearGradient id="himmel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ec5ea"/><stop offset="1" stop-color="#e4f2fb"/></linearGradient>' +
+    '<linearGradient id="wasser" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd3f2" stop-opacity=".75"/><stop offset="1" stop-color="#5aa9dc" stop-opacity=".85"/></linearGradient>' +
+    '<linearGradient id="glas" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".2" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity=".35"/></linearGradient>' +
+    '<radialGradient id="flamme" cx=".5" cy=".8" r=".7"><stop offset="0" stop-color="#bfe3ff"/><stop offset=".5" stop-color="#3b82f6"/><stop offset="1" stop-color="#1e40af" stop-opacity="0"/></radialGradient>';
+  el('rect', { x: 0, y: 0, width: 1000, height: 520, fill: 'url(#himmel)' });
+  var landschaft = el('g', {});
+  // Tisch
+  el('rect', { x: 0, y: 440, width: 1000, height: 80, fill: '#b98a5c' });
+  el('rect', { x: 0, y: 440, width: 1000, height: 10, fill: '#a0744a' });
+  // Gaskocher
+  var KX = 330;
+  el('rect', { x: KX - 120, y: 395, width: 240, height: 45, rx: 8, fill: '#E1E5EB', stroke: '#7F7F7F', 'stroke-width': 2 });
+  el('rect', { x: KX - 95, y: 380, width: 190, height: 16, rx: 4, fill: '#cfd5dc', stroke: '#7F7F7F', 'stroke-width': 2 });
+  txt(KX, 425, 'Gaskocher', { 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 700, fill: '#55606a' });
+  var flammen = el('g', {});
+  for (var i = 0; i < 7; i++) el('ellipse', { cx: KX - 72 + i * 24, cy: 368, rx: 9, ry: 16, fill: 'url(#flamme)' }, flammen);
+  // Topf (Glas, damit man hineinsieht)
+  var TX = KX - 140, TY = 200, TW = 280, TH = 160;
+  var wasser = el('rect', { x: TX + 6, y: TY + 40, width: TW - 12, height: TH - 46, fill: 'url(#wasser)' });
+  var eiG = el('g', {});
+  el('ellipse', { cx: KX + 20, cy: TY + TH - 34, rx: 40, ry: 28, fill: '#f3e4cf', stroke: '#b9a07e', 'stroke-width': 2 }, eiG);
+  var blasen = el('g', {});
+  var dampf = el('g', {});
+  el('rect', { x: TX, y: TY, width: TW, height: TH, rx: 10, fill: 'url(#glas)', stroke: '#6b7f8c', 'stroke-width': 4 });
+  el('rect', { x: TX - 18, y: TY + 2, width: 20, height: 10, rx: 4, fill: '#E1E5EB', stroke: '#7F7F7F', 'stroke-width': 2 });
+  el('rect', { x: TX + TW - 2, y: TY + 2, width: 20, height: 10, rx: 4, fill: '#E1E5EB', stroke: '#7F7F7F', 'stroke-width': 2 });
+  // Deckel Schnellkochtopf
+  var deckel = el('g', { display: 'none' });
+  el('rect', { x: TX - 8, y: TY - 16, width: TW + 16, height: 18, rx: 8, fill: '#E1E5EB', stroke: '#555', 'stroke-width': 3 }, deckel);
+  el('rect', { x: KX - 10, y: TY - 38, width: 20, height: 24, rx: 4, fill: '#cfd5dc', stroke: '#555', 'stroke-width': 2 }, deckel);
+  txt(KX + 22, TY - 22, 'Ventil', { 'font-size': 15, fill: '#333' }, deckel);
+  // Thermometer (Messfühler) mit Anzeige
+  var PX = TX + TW - 70;
+  el('line', { x1: PX, y1: 88, x2: PX, y2: TY + TH - 20, stroke: '#555', 'stroke-width': 6, 'stroke-linecap': 'round' });
+  el('rect', { x: PX - 70, y: 20, width: 140, height: 68, rx: 10, fill: '#fff', stroke: '#1565C0', 'stroke-width': 3 });
+  txt(PX, 40, 'Thermometer', { 'text-anchor': 'middle', 'font-size': 14, fill: '#1565C0', 'font-weight': 700 });
+  var tAnz = txt(PX, 74, '20,0 °C', { 'text-anchor': 'middle', 'font-size': 28, 'font-weight': 800, fill: '#1f2f3d' });
+  // Stoppuhr
+  el('rect', { x: PX + 85, y: 20, width: 150, height: 68, rx: 10, fill: '#fff', stroke: '#55606a', 'stroke-width': 3 });
+  txt(PX + 160, 40, 'Zeit', { 'text-anchor': 'middle', 'font-size': 14, fill: '#55606a', 'font-weight': 700 });
+  var uAnz = txt(PX + 160, 74, '0:00 min', { 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 800, fill: '#1f2f3d' });
+  // Ortsschild / Barometer
+  var schild = el('g', {});
+  el('rect', { x: 16, y: 14, width: 250, height: 96, rx: 12, fill: '#fff', 'fill-opacity': .92, stroke: '#0E7490', 'stroke-width': 3 }, schild);
+  var oName = txt(30, 42, '', { 'font-size': 21, 'font-weight': 800, fill: '#0B3B47' }, schild);
+  var oHoehe = txt(30, 68, '', { 'font-size': 17, fill: '#1f2f3d' }, schild);
+  var oDruck = txt(30, 94, '', { 'font-size': 17, fill: '#1f2f3d' }, schild);
+  // Siedetemperatur-Hinweis (erst nach dem Sieden)
+  var hinweisG = el('g', { display: 'none' });
+  el('rect', { x: 16, y: 120, width: 250, height: 40, rx: 10, fill: '#FFF8DB', stroke: '#F2B705', 'stroke-width': 2 }, hinweisG);
+  var hinweisT = txt(30, 146, '', { 'font-size': 17, 'font-weight': 800, fill: '#5c4a00' }, hinweisG);
+  // Ei im Schnitt (Lupe)
+  var LX = 800, LY = 262;
+  el('line', { x1: KX + 60, y1: TY + TH - 34, x2: LX - 112, y2: LY, stroke: '#7F7F7F', 'stroke-width': 2, 'stroke-dasharray': '6 5' });
+  el('circle', { cx: LX, cy: LY, r: 112, fill: '#fff', stroke: '#55606a', 'stroke-width': 4 });
+  txt(LX, LY - 124, 'Ei – aufgeschnitten', { 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 800, fill: '#1f2f3d' });
+  el('ellipse', { cx: LX, cy: LY, rx: 92, ry: 70, fill: '#f3e4cf', stroke: '#b9a07e', 'stroke-width': 3 });
+  var eiweiss = el('ellipse', { cx: LX, cy: LY, rx: 86, ry: 64 });
+  var eigelb = el('circle', { cx: LX + 4, cy: LY + 2, r: 34 });
+  el('rect', { x: LX - 125, y: LY + 124, width: 250, height: 58, rx: 10, fill: '#fff', 'fill-opacity': .94, stroke: '#b9a07e', 'stroke-width': 2 });
+  var eiText = txt(LX, LY + 148, '', { 'text-anchor': 'middle', 'font-size': 19, 'font-weight': 800, fill: '#1f2f3d' });
+  var eiText2 = txt(LX, LY + 171, '', { 'text-anchor': 'middle', 'font-size': 15, fill: '#55606a' });
+
+  function landschaftZeichnen() {
+    landschaft.innerHTML = '';
+    var h = S.h;
+    if (h < 100) {          // Meer
+      el('rect', { x: 0, y: 330, width: 1000, height: 110, fill: '#3d8fc4' }, landschaft);
+      el('path', { d: 'M0 330 Q 60 322 120 330 T 240 330 T 360 330 T 480 330 T 600 330 T 720 330 T 840 330 T 960 330 T 1080 330 V340 H0Z', fill: '#6fb3de' }, landschaft);
+      el('circle', { cx: 900, cy: 70, r: 34, fill: '#ffe680' }, landschaft);
+    } else {
+      var hoch = Math.min(1, h / 8849);
+      var spitze = 330 - 40 - 250 * hoch;
+      el('path', { d: 'M0 440 L0 330 L180 ' + (330 - 40 - 120 * hoch) + ' L330 330 L560 ' + spitze + ' L820 330 L1000 ' + (330 - 60 * hoch) + ' L1000 440Z', fill: '#7d8a96' }, landschaft);
+      if (h > 2000) {
+        var sch = 40 + 50 * hoch;
+        el('path', { d: 'M' + (560 - sch * 0.9) + ' ' + (spitze + sch) + ' L560 ' + spitze + ' L' + (560 + sch) + ' ' + (spitze + sch * 1.05) + ' L' + (560 + sch * 0.35) + ' ' + (spitze + sch * 0.8) + ' L' + (560 - sch * 0.2) + ' ' + (spitze + sch * 1.1) + 'Z', fill: '#fff' }, landschaft);
+      } else {
+        el('path', { d: 'M0 440 L0 360 Q 250 320 500 355 T 1000 350 L1000 440Z', fill: '#6aa35a' }, landschaft);
+      }
+    }
+  }
+
+  /* ---------- Ei ---------- */
+  function f(T) { return Math.max(0, Math.min(1.5, (T - 60) / 40)); }
+  function eiZeichnen() {
+    var w = S.weiss, g = S.gelb;
+    // Eiweiß: durchsichtig-gelblich (roh) -> milchig -> weiß
+    var a = Math.min(1, w);
+    eiweiss.setAttribute('fill', 'rgb(' + Math.round(240 + 15 * a) + ',' + Math.round(236 + 19 * a) + ',' + Math.round(200 + 55 * a) + ')');
+    eiweiss.setAttribute('fill-opacity', (0.35 + 0.65 * a).toFixed(2));
+    var b = Math.min(1, g);
+    eigelb.setAttribute('fill', 'rgb(' + Math.round(245 + 5 * b) + ',' + Math.round(150 + 60 * b) + ',' + Math.round(20 + 70 * b) + ')');
+    eigelb.setAttribute('stroke', b > 0.85 ? '#d7b65a' : 'none');
+    var zw = w < 0.15 ? 'flüssig' : w < 0.5 ? 'glibberig' : w < 0.9 ? 'fast fest' : 'fest';
+    var zg = g < 0.2 ? 'flüssig' : g < 0.5 ? 'weich' : g < 0.85 ? 'wachsweich' : 'hart';
+    var ges = (w < 0.15 && g < 0.2) ? 'roh' : (w >= 0.9 && g >= 0.85) ? 'hart gekocht' : (w >= 0.9 && g >= 0.5) ? 'wachsweich' : (w >= 0.9) ? 'weich gekocht' : 'nicht gar';
+    eiText.textContent = 'Ei: ' + ges;
+    eiText2.textContent = 'Eiweiß ' + zw + ' · Eigelb ' + zg;
+  }
+  function eiSchritt(dt) {
+    var T = S.T, cap = T >= 80 ? 1 : Math.max(0, (T - 62) / 18) * 0.55;
+    var capG = T >= 75 ? 1 : Math.max(0, (T - 62) / 13) * 0.65;
+    if (S.weiss < cap) S.weiss = Math.min(cap, S.weiss + 0.2 * f(T) * dt);
+    if (S.gelb < capG) S.gelb = Math.min(capG, S.gelb + 0.1 * f(T) * dt);
+  }
+
+  /* ---------- Blasen und Dampf ---------- */
+  var BL = [];
+  function blasenSchritt(dt) {
+    var tb = tbAkt(), siedet = S.T >= tb - 0.01, nahe = S.T > tb - 25;
+    var n = siedet ? 26 : nahe ? Math.round((S.T - (tb - 25)) / 25 * 8) : 0;
+    while (BL.length < n) BL.push({ x: TX + 20 + Math.random() * (TW - 40), y: TY + TH - 10, r: 2 + Math.random() * (siedet ? 7 : 3), v: 40 + Math.random() * 60 });
+    if (BL.length > n) BL.length = n;
+    blasen.innerHTML = '';
+    var oben = TY + 42;
+    BL.forEach(function (b) {
+      b.y -= b.v * dt * (siedet ? 1 : 0.5);
+      if (!siedet && b.y < TY + TH - 50) { b.y = TY + TH - 10; }   // vor dem Sieden: Bläschen lösen sich nicht
+      if (b.y < oben) { b.y = TY + TH - 10; b.x = TX + 20 + Math.random() * (TW - 40); }
+      el('circle', { cx: b.x, cy: b.y, r: b.r, fill: '#fff', 'fill-opacity': .55, stroke: '#fff', 'stroke-width': 1.2 }, blasen);
+    });
+    dampf.innerHTML = '';
+    if (siedet && !S.skt) {
+      var ph = (S.t * 3) % 1;
+      for (var k = 0; k < 5; k++) {
+        var y = TY + 30 - ((ph + k / 5) % 1) * 150, x = TX + 40 + k * 50 + 10 * Math.sin(y / 20);
+        el('ellipse', { cx: x, cy: y, rx: 22, ry: 12, fill: '#fff', 'fill-opacity': (0.55 * (1 - ((ph + k / 5) % 1))).toFixed(2) }, dampf);
+      }
+    }
+    if (siedet && S.skt) {   // Ventil zischt
+      for (var j = 0; j < 3; j++) el('ellipse', { cx: KX + 4 * Math.sin(S.t * 40 + j), cy: TY - 50 - j * 20, rx: 10 + j * 4, ry: 6, fill: '#fff', 'fill-opacity': .6 }, dampf);
+    }
+  }
+
+  /* ---------- Diagramm ---------- */
+  var gr = document.getElementById('graph');
+  var GX = 52, GY = 14, GW = 490, GH = 270, TM = TMAX, YM = 130;
+  function gx(t) { return GX + t / TM * GW; }
+  function gy(T) { return GY + GH - T / YM * GH; }
+  function gel(tag, at, par) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); (par || gr).appendChild(e); return e; }
+  function achsen() {
+    gr.innerHTML = '';
+    for (var t = 0; t <= TM; t++) gel('line', { x1: gx(t), y1: GY, x2: gx(t), y2: GY + GH, stroke: '#e3e8ec', 'stroke-width': 1 });
+    for (var T = 0; T <= YM; T += 10) gel('line', { x1: GX, y1: gy(T), x2: GX + GW, y2: gy(T), stroke: T % 20 ? '#eef1f3' : '#e3e8ec', 'stroke-width': 1 });
+    gel('line', { x1: GX, y1: GY + GH, x2: GX + GW + 6, y2: GY + GH, stroke: '#1f2f3d', 'stroke-width': 2 });
+    gel('line', { x1: GX, y1: GY + GH, x2: GX, y2: GY - 4, stroke: '#1f2f3d', 'stroke-width': 2 });
+    for (t = 0; t <= TM; t += 2) { var e = gel('text', { x: gx(t), y: GY + GH + 18, 'text-anchor': 'middle', 'font-size': 13, fill: '#1f2f3d' }); e.textContent = t; }
+    for (T = 0; T <= 120; T += 20) { e = gel('text', { x: GX - 6, y: gy(T) + 4, 'text-anchor': 'end', 'font-size': 13, fill: '#1f2f3d' }); e.textContent = T; }
+    e = gel('text', { x: GX + GW, y: GY + GH + 36, 'text-anchor': 'end', 'font-size': 13, fill: '#55606a' }); e.textContent = 't in min';
+    e = gel('text', { x: 6, y: GY + 4, 'font-size': 13, fill: '#55606a' }); e.textContent = 'ϑ in °C';
+  }
+  function graphZeichnen() {
+    achsen();
+    var alle = S.kurven.concat(S.kurve ? [S.kurve] : []);
+    alle.forEach(function (k) {
+      if (!k.punkte.length) return;
+      gel('polyline', { points: k.punkte.map(function (p) { return gx(p[0]).toFixed(1) + ',' + gy(p[1]).toFixed(1); }).join(' '), fill: 'none', stroke: k.farbe, 'stroke-width': 3, 'stroke-linejoin': 'round' });
+      k.minuten.forEach(function (m) { gel('circle', { cx: gx(m[0]), cy: gy(m[1]), r: 3.5, fill: k.farbe }); });
+    });
+    var lg = document.getElementById('legende'); lg.innerHTML = '';
+    alle.forEach(function (k) { var s = document.createElement('span'); s.innerHTML = '<i style="background:' + k.farbe + '"></i>' + k.name; lg.appendChild(s); });
+  }
+
+  /* ---------- Tabelle ---------- */
+  var tab = document.getElementById('tab');
+  function tabelle(neu) {
+    var k = S.kurve, h = '<tr><th>t in min</th><th>ϑ in °C</th></tr>';
+    for (var m = 0; m <= TMAX; m++) {
+      var w = k && k.minuten[m] ? f0(k.minuten[m][1]) : '';
+      h += '<tr><td>' + m + '</td><td' + (neu === m ? ' class="neu"' : '') + '>' + w + '</td></tr>';
+    }
+    tab.innerHTML = h;
+  }
+
+  /* ---------- Anzeige ---------- */
+  function anzeigen() {
+    var p = pAkt();
+    oName.textContent = ortName();
+    oHoehe.textContent = 'Höhe: ' + tausend(S.h) + ' m';
+    oDruck.textContent = (S.skt ? 'Druck im Topf: ' : 'Luftdruck: ') + tausend(Math.round(p)) + ' hPa';
+    deckel.setAttribute('display', S.skt ? 'inline' : 'none');
+    tAnz.textContent = f1(S.T) + ' °C';
+    var mi = Math.floor(S.t + 1e-9), se = Math.floor((S.t - mi) * 60 + 1e-6);
+    uAnz.textContent = mi + ':' + (se < 10 ? '0' : '') + se + ' min';
+    flammen.setAttribute('opacity', S.laeuft || S.t > 0 ? 1 : 0.15);
+    var siedet = S.T >= tbAkt() - 0.01;
+    hinweisG.setAttribute('display', siedet ? 'inline' : 'none');
+    hinweisT.textContent = 'Das Wasser siedet bei ' + f0(tbAkt()) + ' °C!';
+    eiZeichnen();
+    var m = document.getElementById('meldung');
+    if (siedet && tbAkt() < 80) { m.className = 'meldung an'; m.innerHTML = 'Das Wasser siedet schon bei etwa <b>' + f0(tbAkt()) + '&nbsp;°C</b> – heißer wird es nicht, egal wie lange der Kocher heizt. Das Eiweiß wird aber erst ab etwa 80&nbsp;°C richtig fest.'; }
+    else if (siedet && S.skt) { m.className = 'meldung an'; m.innerHTML = 'Im Schnellkochtopf ist der Druck höher: Das Wasser siedet erst bei etwa <b>' + f0(tbAkt()) + '&nbsp;°C</b>. Das Ei wird viel schneller hart.'; }
+    else if (S.fertig) { m.className = 'meldung an'; m.innerHTML = 'Messung fertig. Stelle einen anderen Ort ein und vergleiche die Kurven.'; }
+    else m.className = 'meldung';
+  }
+
+  function neueKurve() {
+    var nr = S.kurven.length;
+    S.kurve = { name: (S.skt ? 'Schnellkochtopf, ' : '') + ortName() + ' (' + f0(tbAkt()) + ' °C)', farbe: FARBEN[nr % FARBEN.length], punkte: [[0, T0]], minuten: [[0, T0]] };
+  }
+  function zuruecksetzen(behalten) {
+    if (behalten && S.kurve && S.kurve.punkte.length > 1) { S.kurven.push(S.kurve); if (S.kurven.length > 5) S.kurven.shift(); }
+    S.kurve = null; S.t = 0; S.T = T0; S.weiss = 0; S.gelb = 0; S.laeuft = false; S.fertig = false; BL.length = 0;
+    document.getElementById('start').textContent = '▶ Start';
+    landschaftZeichnen(); blasenSchritt(0); anzeigen(); graphZeichnen(); tabelle();
+  }
+
+  /* ---------- Schleife ---------- */
+  var SEK_PRO_MIN = 2;     // 1 Minute in der Simulation = 2 s (bei Tempo 1×)
+  var last = null;
+  function tick(ts) {
+    if (last === null) last = ts;
+    var dtR = Math.min(0.1, Math.max(0, (ts - last) / 1000)); last = ts;
+    if (S.laeuft && dtR > 0) {
+      var dt = dtR / SEK_PRO_MIN * S.tempo, schritte = Math.ceil(dt / 0.01), h = dt / schritte;
+      for (var i = 0; i < schritte && S.laeuft; i++) {
+        var altMin = Math.floor(S.t + 1e-9);
+        S.t = Math.min(TMAX, S.t + h);
+        S.T = TvonZeit(S.t);
+        eiSchritt(h);
+        var neuMin = Math.floor(S.t + 1e-9);
+        if (neuMin > altMin) { S.kurve.minuten[neuMin] = [neuMin, TvonZeit(neuMin)]; tabelle(neuMin); }
+        S.kurve.punkte.push([S.t, S.T]);
+        if (S.t >= TMAX) { S.laeuft = false; S.fertig = true; document.getElementById('start').textContent = '▶ Start'; }
+      }
+      if (S.kurve.punkte.length > 400) S.kurve.punkte = S.kurve.punkte.filter(function (p, j, a) { return j % 2 === 0 || j === a.length - 1; });
+      graphZeichnen();
+    }
+    blasenSchritt(S.laeuft ? dtR * S.tempo : 0);
+    anzeigen();
+    requestAnimationFrame(tick);
+  }
+
+  /* ---------- Bedienung ---------- */
+  var orte = document.getElementById('orte'), regler = document.getElementById('hoehe'), rAus = document.getElementById('hoeheAus');
+  ORTE.forEach(function (o) {
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = o.n + ' (' + tausend(o.h) + ' m)'; b.dataset.h = o.h;
+    b.onclick = function () { setzeHoehe(o.h); }; orte.appendChild(b);
+  });
+  function setzeHoehe(h) {
+    S.h = h; regler.value = h; rAus.textContent = tausend(h) + ' m';
+    [].forEach.call(orte.children, function (b) { b.classList.toggle('an', +b.dataset.h === h); });
+    zuruecksetzen(true);
+  }
+  regler.addEventListener('input', function () { setzeHoehe(+regler.value); });
+  document.getElementById('skt').addEventListener('change', function (e) { S.skt = e.target.checked; zuruecksetzen(true); });
+  document.getElementById('start').onclick = function () {
+    if (S.fertig) zuruecksetzen(true);
+    if (!S.kurve) neueKurve();
+    S.laeuft = !S.laeuft; this.textContent = S.laeuft ? '⏸ Pause' : '▶ Weiter';
+    if (S.laeuft) tabelle();
+  };
+  document.getElementById('reset').onclick = function () { zuruecksetzen(true); };
+  document.getElementById('loeschen').onclick = function () { S.kurven = []; zuruecksetzen(false); };
+  [].forEach.call(document.querySelectorAll('#tempo button'), function (b) {
+    b.onclick = function () { S.tempo = +b.dataset.v; [].forEach.call(document.querySelectorAll('#tempo button'), function (x) { x.classList.toggle('an', x === b); }); };
+  });
+  document.getElementById('fazitKnopf').onclick = function () { document.getElementById('fazitLoes').classList.toggle('an'); };
+
+  var start = new URLSearchParams(location.search).get('h');
+  setzeHoehe(start !== null && !isNaN(+start) ? Math.max(0, Math.min(8849, Math.round(+start))) : 0);
+  requestAnimationFrame(tick);
+  window.SIM = S; // für Tests
+})();
+</script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>
