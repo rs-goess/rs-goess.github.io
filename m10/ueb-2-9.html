@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#3B77A8">
+<title>2.9 Übungsblatt Parabel-Check – Lernpfad</title>
+<link href="../assets/schriften/schriften.css" rel="stylesheet">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<script src="../assets/katex/katex.min.js"></script>
+<link rel="stylesheet" href="../assets/ab-pfad.css">
+</head>
+<body>
+<script>
+/* =====================================================================
+   Mathe 10c · 2.9 Übungsblatt Parabel-Check – Lernpfad (20.12.2026)
+   Bilder: bilder/ueb-2-9/s1.webp und s2.webp = Seite 1 und 2 des Übungsblatts (21 cm breit)
+   Gerechnet wird auf einem Extrablatt. Alle Werte nachgerechnet (Python/sympy).
+   Gleichsetzungsverfahren wie im Unterricht.
+   ===================================================================== */
+var S1 = 'bilder/ueb-2-9/s1.webp', S2 = 'bilder/ueb-2-9/s2.webp';
+function TEIL(src, y0, y1, zeilen) { return { bild: src, top: 0, y0: y0, y1: y1, zeilen: zeilen || [] }; }
+
+/* ---------- Erklärungen (Glühbirnen) ---------- */
+var E_ABLESEN = { schritte: [
+  { k: '1. Scheitel', t: 'Den tiefsten bzw. höchsten Punkt ablesen. Bei $p_2$: $S_2\\,(-1 \\,|\\, 4)$.' },
+  { k: '2. Bauplan', f: '$y = a \\cdot (x - x_S)^2 + y_S$', t: 'Achtung: $x_S = -1$ ergibt $(x + 1)$.' },
+  { k: '3. a bestimmen', t: 'Vom Scheitel $2$ nach rechts gehen: Die Parabel fällt um $2$. Bei $2$ nach rechts ist die Änderung $a \\cdot 2^2 = 4a$.', f: '$4a = -2 \\ \\Rightarrow\\ a = -0{,}5$' },
+  { k: 'Bei p₁', t: '$1$ nach rechts, $1$ nach oben: $a = 1$ (Normalparabel).' }] };
+var E_W = { schritte: [
+  { k: 'Nach oben geöffnet', t: '$a > 0$: Der Scheitel ist der <b>tiefste</b> Punkt.', f: '$\\mathbb{W} = \\{y \\,|\\, y \\geq y_S\\}$' },
+  { k: 'Nach unten geöffnet', t: '$a < 0$: Der Scheitel ist der <b>höchste</b> Punkt.', f: '$\\mathbb{W} = \\{y \\,|\\, y \\leq y_S\\}$' }] };
+var E_BINOM = { schritte: [
+  { k: '2. binomische Formel', f: '$(a - b)^2 = a^2 - 2ab + b^2$' },
+  { k: 'Hier', f: '$(x - 1)^2 = x^2 - 2x + 1$' },
+  { k: 'Dann mal −3', t: 'Jeden Summanden der Klammer mit $-3$ multiplizieren – auch die $1$!', f: '$-3x^2 + 6x - 3$' },
+  { k: 'Zum Schluss', t: 'Die $+2$ dazurechnen: $-3 + 2 = -1$.' }] };
+var E_TR = { schritte: [
+  { k: 'TR-Menü', t: 'Gleichung/Funktion → Polynom → Grad 2. Dann $a$, $b$ und $c$ eingeben.' },
+  { k: 'Weiterdrücken', t: 'Nach den Lösungen zeigt der TR den Scheitelpunkt ($x$-Wert und $y$-Wert des Minimums bzw. Maximums).' },
+  { k: 'Hier', t: '$a = 0{,}25$, $b = -2$, $c = 1$ → $S\\,(4 \\,|\\, {-3})$.' }] };
+var E_C = { schritte: [
+  { k: 'Was ist c?', t: 'In $y = ax^2 + bx + c$ ist $c$ der $y$-Wert bei $x = 0$: der <b>$y$-Achsenabschnitt</b>.' },
+  { k: 'Scheitel', t: 'Der Scheitel liegt nur dann bei $y = c$, wenn er auf der $y$-Achse liegt ($b = 0$).' },
+  { k: 'Richtig', t: '$x_S = 2$ in die Gleichung einsetzen und $y_S$ ausrechnen.' }] };
+var E_SPF = { schritte: [
+  { k: 'Bauplan', f: '$y = a \\cdot (x - x_S)^2 + y_S$' },
+  { k: 'Scheitel einsetzen', t: '$S\\,(-2 \\,|\\, 1)$: in der Klammer steht dann $x + 2$.', f: '$y = a \\cdot (x + 2)^2 + 1$' },
+  { k: 'Punkt einsetzen', t: '$P\\,(0 \\,|\\, 3)$: $x = 0$, $y = 3$ einsetzen. Dann bleibt nur $a$ unbekannt.' }] };
+var E_GLEICH = { schritte: [
+  { k: 'Zwei Unbekannte', t: '$b$ und $c$ sind unbekannt. Jeder Punkt liefert eine Gleichung – zwei Punkte, zwei Gleichungen.' },
+  { k: '1. Einsetzen', t: 'Koordinaten in $y = -0{,}5x^2 + bx + c$ einsetzen. Negative Zahlen mit Klammer!' },
+  { k: '2. Nach c auflösen', t: 'Beide Gleichungen so umformen, dass $\\ldots = c$ dasteht.' },
+  { k: '3. Gleichsetzen', t: 'Zweimal $c$ – also sind die beiden anderen Seiten gleich.', f: '$-1 + 2b = 11 - 4b$' },
+  { k: '4. Rückwärts', t: '$b$ ausrechnen, dann in eine der $c$-Gleichungen einsetzen.' }] };
+var E_MINUSA = { schritte: [
+  { k: 'Erst quadrieren', t: 'Bei $-0{,}5 \\cdot (-2)^2$ zuerst quadrieren: $(-2)^2 = 4$.' },
+  { k: 'Dann mal −0,5', f: '$-0{,}5 \\cdot 4 = -2$' },
+  { k: 'Achtung', t: 'Nicht $+2$: Das Minus vor der $0{,}5$ bleibt.' }] };
+var E_PUNSCH = { schritte: [
+  { k: 'x = Anzahl Erhöhungen', t: 'Jede Erhöhung: Preis $+0{,}10$ €, Anzahl $-4$ Becher.' },
+  { k: 'Tabelle', t: '$x = 0$: $2{,}00$ € und $120$ Becher. $x = 1$: $2{,}10$ € und $116$ Becher. $x = 2$: $2{,}20$ € und $112$ Becher.' },
+  { k: 'Einnahmen', f: '$\\text{Einnahmen} = \\text{Preis} \\cdot \\text{Anzahl}$' }] };
+var E_AUSM = { schritte: [
+  { k: 'Jeder mit jedem', f: '$(2 + 0{,}1x) \\cdot (120 - 4x)$' },
+  { k: 'Vier Produkte', t: '$2 \\cdot 120 = 240$; $2 \\cdot (-4x) = -8x$; $0{,}1x \\cdot 120 = 12x$; $0{,}1x \\cdot (-4x) = -0{,}4x^2$' },
+  { k: 'Zusammenfassen', f: '$-0{,}4x^2 + 4x + 240$' }] };
+var E_MAX = { schritte: [
+  { k: 'Scheitel = Maximum', t: '$a = -0{,}4 < 0$: nach unten geöffnet, der Scheitel ist der höchste Punkt.' },
+  { k: 'TR', t: 'Polynom Grad 2 mit $-0{,}4$; $4$; $240$ → $S\\,(5 \\,|\\, 250)$.' },
+  { k: 'Deuten', t: '$x = 5$ heißt: <b>5 Erhöhungen</b> um $10$ ct. Das ist noch nicht der Preis!' }] };
+var E_STRECKE = { schritte: [
+  { k: 'Oben minus unten', t: 'Die Parabel liegt hier über der Geraden: $y$-Wert von $A_n$ minus $y$-Wert von $B_n$.' },
+  { k: 'Klammer!', t: 'Die ganze Geradengleichung kommt in eine Klammer.', f: '$[(-0{,}25x^2 + 2x + 2) - (x - 1)]$' },
+  { k: 'Minus vor der Klammer', t: 'Alle Vorzeichen in der Klammer drehen: $-(x - 1) = -x + 1$.' }] };
+
+window.PFAD = {
+  fach: 'Mathe 10c', titel: '2.9 Übungsblatt Parabel-Check', zurueck: 'material.html', thema: 'mathe', breite: 21,
+  ueberschrift: 'Parabel-Check – Lösung Zeile für Zeile',
+  karten: [
+
+  { chip: 'Start', start: true, titel: '2.9 Übungsblatt: Parabel-Check',
+    html:
+    '<p>Hier siehst du das Übungsblatt. Mit <span class="mini" style="background:var(--petrol2);color:#fff">Nächster Schritt</span> erscheint die Lösung <b>Zeile für Zeile</b> in Blau.</p>' +
+    '<ol class="start"><li>Erst <b>selbst</b> rechnen – auf deinem <b>Extrablatt</b>.</li>' +
+    '<li>Hängst du fest? <span class="mini" style="background:var(--gelb)">Tipp</span> hilft beim nächsten Schritt.</li>' +
+    '<li><span class="mini" style="background:var(--orange);color:#fff">Glühbirne</span> = Erklärung zu einer schwierigen Stelle.</li>' +
+    '<li>Mit <b>Bewertung einblenden</b> siehst du grüne Haken – so würde in der Prüfung korrigiert.</li></ol>' +
+    '<div class="box"><b>Reihenfolge:</b> Kreuze in der Tabelle an, wie sicher du bist. Starte bei „fast“ oder „noch nicht“. Schaffe mindestens vier Aufgaben.</div>' +
+    '<div class="box">📱 Am Handy: <b>quer halten</b> oder die <b>Lupe</b> nehmen.</div>' },
+
+  /* ===================== Aufgabe 1 ===================== */
+  { chip: 'A1', name: 'Aufgabe 1 – Graph ablesen',
+    check: { frage: 'Ergebnis prüfen: Welchen Wert hat $a$ bei $p_2$?', einh: '', ok: [-0.5], exakt: -0.5, bsp: '−0,5',
+      fehler: [{ w: 0.5, rel: 0.001, t: 'Vorzeichen prüfen: $p_2$ ist nach unten geöffnet, also ist $a$ negativ.' },
+               { w: -1, rel: 0.001, t: 'Du bist $2$ nach rechts gegangen. Die Änderung ist dann $a \\cdot 2^2 = 4a$, nicht $2a$: $4a = -2$.' },
+               { w: -2, rel: 0.001, t: 'Fast: $4a = -2$ heißt $a = -2 : 4 = -0{,}5$.' }] },
+    teile: [
+      TEIL(S1, 10.5, 18.45),
+      { loesung: { spalten: [{ x: 1.4, zeilen: [
+        { tl: 'p₁', z: '$S_1\\,(2 \\,|\\, {-3})$; $1$ nach rechts, $1$ nach oben ⇒ $a = 1$', cls: 'satz', s: 'p₁ Scheitel und a', p: 1, tipp: 'Lies den tiefsten Punkt ab. Wie weit steigt die Parabel, wenn du $1$ nach rechts gehst?', erkl: E_ABLESEN },
+        { z: '<span class="unter">$p_1\\colon\\ y = (x - 2)^2 - 3$</span>', s: 'p₁ Gleichung', p: 1, tipp: '$x_S = 2$ ergibt $(x - 2)$.' },
+        { z: '<span class="unter">$\\mathbb{W} = \\{y \\,|\\, y \\geq -3\\}$</span>', s: 'p₁ Wertemenge', p: 1, tipp: 'Nach oben geöffnet: Der Scheitel ist der tiefste Punkt.', erkl: E_W },
+        { tl: 'p₂', z: '$S_2\\,(-1 \\,|\\, 4)$; $2$ nach rechts, $2$ nach unten: $4a = -2$', cls: 'satz', s: 'p₂ Scheitel', p: 1, tipp: 'Von $S_2$ aus $2$ nach rechts: Wo ist die Parabel dann?', erkl: E_ABLESEN },
+        { z: '$a = -0{,}5$', s: 'p₂ a', tipp: '$-2 : 4 = -0{,}5$' },
+        { z: '<span class="unter">$p_2\\colon\\ y = -0{,}5 \\cdot (x + 1)^2 + 4$</span>', s: 'p₂ Gleichung', p: 1, tipp: '$x_S = -1$ ergibt $(x + 1)$.' },
+        { z: '<span class="unter">$\\mathbb{W} = \\{y \\,|\\, y \\leq 4\\}$</span>', s: 'p₂ Wertemenge', p: 1, tipp: 'Nach unten geöffnet: Der Scheitel ist der höchste Punkt.', erkl: E_W }] }] } }
+    ] },
+
+  /* ===================== Aufgabe 2 a) ===================== */
+  { chip: 'A2 a', name: 'Aufgabe 2 a) – Umwandeln',
+    check: { frage: 'Ergebnis prüfen: Welche Zahl steht in der allgemeinen Form am Ende (der Wert von $c$)?', einh: '', ok: [-1], exakt: -1, bsp: '−1',
+      fehler: [{ w: 3, rel: 0.001, t: 'Die $1$ aus der Klammer muss auch mit $-3$ multipliziert werden: $-3 + 2 = -1$.' },
+               { w: 5, rel: 0.001, t: 'Vorzeichen: $-3 \\cdot 1 = -3$, dann $-3 + 2 = -1$.' },
+               { w: 2, rel: 0.001, t: 'Das ist $y_S$. Du musst erst ausmultiplizieren.' }] },
+    teile: [
+      TEIL(S1, 18.65, 21.25),
+      { loesung: { spalten: [{ x: 1.4, zeilen: [
+        { tl: 'a)', z: '$y = -3 \\cdot (x^2 - 2x + 1) + 2$', s: 'a) Binomische Formel', p: 1, tipp: '2. binomische Formel: $(x - 1)^2 = x^2 - 2x + 1$', erkl: E_BINOM },
+        { z: '$y = -3x^2 + 6x - 3 + 2$', s: 'a) Ausmultiplizieren', p: 1, tipp: 'Jeden Summanden in der Klammer mal $-3$: $-3 \\cdot (-2x) = +6x$' },
+        { z: '<span class="unter">$y = -3x^2 + 6x - 1$</span>', s: 'a) Ergebnis', p: 1, tipp: '$-3 + 2 = -1$' }] }] } }
+    ] },
+
+  /* ===================== Aufgabe 2 b) c) ===================== */
+  { chip: 'A2 b–c', name: 'Aufgabe 2 b) und c) – Taschenrechner',
+    check: { frage: 'c) Ergebnis prüfen: Welchen $y$-Wert hat der richtige Scheitel von $y = 2x^2 - 8x + 5$?', einh: '', ok: [-3], exakt: -3, bsp: '−3',
+      fehler: [{ w: 5, rel: 0.001, t: 'Das ist Tims Fehler: $5$ ist nur der $y$-Achsenabschnitt $c$.' },
+               { w: 13, rel: 0.001, t: 'Vorzeichen: $-8 \\cdot 2 = -16$, also $8 - 16 + 5 = -3$.' },
+               { w: -19, rel: 0.001, t: 'Hast du $2 \\cdot 2^2$ als $(2 \\cdot 2)^2 = 16$ gerechnet? Erst quadrieren: $2 \\cdot 4 = 8$.' }] },
+    teile: [
+      TEIL(S1, 18.65, 21.25),
+      { loesung: { spalten: [{ x: 1.4, zeilen: [
+        { tl: 'b)', z: 'TR: <span class="unter">$S\\,(4 \\,|\\, {-3})$</span>', s: 'b) Scheitelpunkt', p: 1, tipp: 'Im TR: Polynom Grad 2 mit $a = 0{,}25$, $b = -2$, $c = 1$.', erkl: E_TR },
+        { tl: 'c)', z: 'Tims Fehler: $5$ ist nur der $y$-Achsenabschnitt $c$, nicht der $y$-Wert des Scheitels.', cls: 'satz', s: 'c) Fehler erklären', p: 1, tipp: 'Was bedeutet $c$ in der allgemeinen Form?', erkl: E_C },
+        { z: '$x_S = 2$ einsetzen: $y = 2 \\cdot 2^2 - 8 \\cdot 2 + 5$', s: 'c) Einsetzen', p: 1, tipp: 'Den $x$-Wert $2$ hat Tim richtig. Setze ihn ein.' },
+        { z: '$y = 8 - 16 + 5 = -3$ ⇒ <span class="unter">$S\\,(2 \\,|\\, {-3})$</span>', s: 'c) Richtiger Scheitel', p: 1, tipp: 'Erst quadrieren, dann multiplizieren. Kontrolle mit dem TR.' }] }] } }
+    ] },
+
+  /* ===================== Aufgabe 3 ===================== */
+  { chip: 'A3', name: 'Aufgabe 3 – Gleichung aufstellen',
+    check: { frage: 'a) Ergebnis prüfen: Welchen Wert hat $a$?', einh: '', ok: [0.5], exakt: 0.5, bsp: '0,5',
+      fehler: [{ w: 1, rel: 0.001, t: 'Hast du $(0 + 2)^2$ als $2$ gerechnet? $(0 + 2)^2 = 4$, also $2 = 4a$.' },
+               { w: 2, rel: 0.001, t: 'Umgedreht geteilt: $2 = 4a$ heißt $a = 2 : 4 = 0{,}5$.' }] },
+    teile: [
+      TEIL(S1, 21.55, 24.45),
+      { loesung: { spalten: [{ x: 1.4, zeilen: [
+        { tl: 'a)', z: '$y = a \\cdot (x + 2)^2 + 1$', s: 'a) Ansatz', p: 1, tipp: 'Scheitel $S\\,(-2 \\,|\\, 1)$ in die Scheitelpunktsform einsetzen.', erkl: E_SPF },
+        { z: '$3 = a \\cdot (0 + 2)^2 + 1$', s: 'a) P einsetzen', p: 1, tipp: '$P\\,(0 \\,|\\, 3)$: $x = 0$, $y = 3$.' },
+        { z: '$3 = 4a + 1$', cmd: '-\\,1', s: 'a) Zusammenfassen', tipp: '$(0 + 2)^2 = 4$' },
+        { z: '$2 = 4a$', cmd: ':4', s: 'a) Umformen', tipp: '$1$ auf beiden Seiten abziehen.' },
+        { z: '$a = 0{,}5$', s: 'a) a', p: 1, tipp: '$2 : 4 = 0{,}5$' },
+        { z: '<span class="unter">$p\\colon\\ y = 0{,}5 \\cdot (x + 2)^2 + 1$</span>', s: 'a) Gleichung', p: 0.5, tipp: '$a$ in den Ansatz einsetzen.' },
+        { tl: 'b)', z: '$y = 0{,}5 \\cdot (2 + 2)^2 + 1$', s: 'b) Q einsetzen', p: 1, tipp: '$x = 2$ in die Gleichung aus a) einsetzen.' },
+        { z: '$y = 0{,}5 \\cdot 16 + 1 = 9$', s: 'b) Ausrechnen', tipp: 'Erst die Klammer, dann quadrieren, dann mal $0{,}5$.' },
+        { z: '$9 = 9$ ✓ ⇒ <span class="unter">$Q$ liegt auf $p$.</span>', s: 'b) Antwort', p: 1, tipp: 'Vergleiche mit dem $y$-Wert von $Q$.' }] }] } }
+    ] },
+
+  /* ===================== Aufgabe 4 a) – Einsetzen ===================== */
+  { chip: 'A4 (I)(II)', name: 'Aufgabe 4 a) – Punkte einsetzen',
+    check: { frage: 'Ergebnis prüfen: (II) nach $c$ aufgelöst lautet $c = 11 - 4b$. Welche Zahl steht in (I) nach dem Auflösen allein (also $c = \\square + 2b$)?', einh: '', ok: [-1], exakt: -1, bsp: '−1',
+      fehler: [{ w: -5, rel: 0.001, t: 'Hast du $-0{,}5 \\cdot (-2)^2$ als $+2$ gerechnet? Es ist $-0{,}5 \\cdot 4 = -2$, also $-3 + 2 = -1$.' },
+               { w: 1, rel: 0.001, t: 'Vorzeichen prüfen: $-3 = -2 - 2b + c$. Rechne $+2$ auf beiden Seiten: $-1 = -2b + c$.' }] },
+    teile: [
+      TEIL(S2, 0.9, 4.25),
+      { loesung: { spalten: [
+        { x: 1.4, zeilen: [
+          { tl: 'a)', z: '(I) $-3 = -0{,}5 \\cdot (-2)^2 + b \\cdot (-2) + c$', s: 'a) P einsetzen', p: 1, tipp: '$P\\,(-2 \\,|\\, {-3})$ einsetzen – negative Zahlen mit Klammer!', erkl: E_GLEICH },
+          { z: '$-3 = -2 - 2b + c$', cmd: '+\\,2 + 2b', s: 'a) (I) zusammenfassen', tipp: '$-0{,}5 \\cdot (-2)^2 = -0{,}5 \\cdot 4 = -2$', erkl: E_MINUSA },
+          { z: '$-1 + 2b = c$', s: 'a) (I) nach c', p: 0.5, tipp: '$c$ allein auf eine Seite bringen.' }] },
+        { x: 10.9, zeilen: [
+          { z: '(II) $3 = -0{,}5 \\cdot 4^2 + b \\cdot 4 + c$', s: 'a) Q einsetzen', p: 1, tipp: '$Q\\,(4 \\,|\\, 3)$ einsetzen.' },
+          { z: '$3 = -8 + 4b + c$', cmd: '+\\,8 - 4b', s: 'a) (II) zusammenfassen', tipp: '$-0{,}5 \\cdot 16 = -8$' },
+          { z: '$11 - 4b = c$', s: 'a) (II) nach c', p: 0.5, tipp: '$3 + 8 = 11$' }] }] } }
+    ] },
+
+  /* ===================== Aufgabe 4 – Gleichsetzen ===================== */
+  { chip: 'A4 gleich', name: 'Aufgabe 4 a) und b) – Gleichsetzen und Scheitel',
+    check: { frage: 'Ergebnis prüfen: Welchen Wert hat $b$?', einh: '', ok: [2], exakt: 2, bsp: '2',
+      fehler: [{ w: 16 / 6, rel: 0.003, t: 'Hast du $-0{,}5 \\cdot (-2)^2$ als $+2$ gerechnet? Es ist $-2$.' },
+               { w: -2, rel: 0.001, t: 'Vorzeichen prüfen: $6b = 12$, also $b = 2$.' },
+               { w: 3, rel: 0.001, t: 'Das ist $c$. Gefragt ist $b$.' },
+               { w: 5, rel: 0.001, t: '$-1 + 2b = 11 - 4b$: Rechne $+4b$ und $+1$ auf beiden Seiten. Dann $6b = 12$.' }] },
+    teile: [
+      TEIL(S2, 0.9, 4.25),
+      { loesung: { spalten: [{ x: 1.4, zeilen: [
+        { tl: 'a)', z: '(I) = (II): $-1 + 2b = 11 - 4b$', cmd: '+\\,4b + 1', s: 'a) Gleichsetzen', p: 1, tipp: 'Beide Gleichungen haben $\\ldots = c$ – also die anderen Seiten gleichsetzen.', erkl: E_GLEICH },
+        { z: '$6b = 12$', cmd: ':6', s: 'a) Umformen', tipp: '$b$ auf eine Seite, Zahlen auf die andere.' },
+        { z: '$b = 2$', s: 'a) b', p: 1, tipp: '$12 : 6 = 2$' },
+        { z: '$b$ in (I): $-1 + 2 \\cdot 2 = c$ ⇒ $c = 3$', s: 'a) c', p: 1, tipp: '$b = 2$ in $-1 + 2b = c$ einsetzen.' },
+        { z: '<span class="unter">$p\\colon\\ y = -0{,}5x^2 + 2x + 3$</span>', s: 'a) Gleichung', p: 0.5, tipp: '$b$ und $c$ in $y = -0{,}5x^2 + bx + c$ einsetzen.' },
+        { tl: 'b)', z: 'TR: <span class="unter">$S\\,(2 \\,|\\, 5)$</span>', s: 'b) Scheitel', p: 1, tipp: 'TR: Polynom Grad 2 mit $-0{,}5$; $2$; $3$.', erkl: E_TR }] }] } }
+    ] },
+
+  /* ===================== Aufgabe 5 ===================== */
+  { chip: 'A5', name: 'Aufgabe 5 – Punsch-Verkauf',
+    check: { frage: 'b) Ergebnis prüfen: Bei welchem Preis (in €) sind die Einnahmen am größten?', einh: '€', ok: [2.5], exakt: 2.5, bsp: '2,50',
+      fehler: [{ w: 5, rel: 0.001, t: '$x = 5$ ist die Anzahl der Erhöhungen. Der Preis ist $2 + 5 \\cdot 0{,}10 = 2{,}50$ €.' },
+               { w: 250, rel: 0.001, t: '$250$ € sind die Einnahmen. Gefragt ist der Preis pro Becher.' },
+               { w: 2.05, rel: 0.001, t: 'Eine Erhöhung sind $10$ ct $= 0{,}10$ €. Fünf Erhöhungen: $0{,}50$ €.' }] },
+    teile: [
+      TEIL(S2, 4.25, 7.45),
+      { loesung: { spalten: [{ x: 1.4, zeilen: [
+        { tl: 'a)', z: 'Preis: $(2 + 0{,}1x)$ €; Anzahl: $(120 - 4x)$ Becher', cls: 'satz', s: 'a) Preis und Anzahl', p: 1, tipp: 'Jede Erhöhung: $+0{,}10$ € und $4$ Becher weniger.', erkl: E_PUNSCH },
+        { z: 'Einnahmen = Preis mal Anzahl ⇒ <span class="unter">$E(x) = (2 + 0{,}1x) \\cdot (120 - 4x)$ €</span>', cls: 'satz', s: 'a) Begründung', p: 1, tipp: 'Wie berechnet man Einnahmen?' },
+        { tl: 'b)', z: '$E(x) = (240 - 8x + 12x - 0{,}4x^2)$ €', s: 'b) Ausmultiplizieren', p: 1, tipp: 'Jeder mit jedem: vier Produkte.', erkl: E_AUSM },
+        { z: '$E(x) = (-0{,}4x^2 + 4x + 240)$ €', s: 'b) Zusammenfassen', p: 0.5, tipp: '$-8x + 12x = 4x$' },
+        { z: '$a = -0{,}4 < 0$ ⇒ Maximum; TR: $S\\,(5 \\,|\\, 250)$', s: 'b) Scheitel', p: 1, tipp: 'Der Scheitel ist hier der höchste Punkt.', erkl: E_MAX },
+        { z: 'Preis: $2 + 5 \\cdot 0{,}10 = $ <span class="unter">$2{,}50$ €</span>; $120 - 4 \\cdot 5 = 100$ Becher', cls: 'satz', s: 'b) Preis', p: 1, tipp: '$x = 5$ Erhöhungen in Preis und Anzahl einsetzen.' },
+        { z: 'Größte Einnahmen: <span class="unter">$250$ €</span>', cls: 'satz', s: 'b) Einnahmen', p: 0.5, tipp: 'Das ist der $y$-Wert des Scheitels. Kontrolle: $2{,}50 \\cdot 100 = 250$.' }] }] } }
+    ] },
+
+  /* ===================== Aufgabe 6 ===================== */
+  { chip: 'A6', name: 'Aufgabe 6 – Strecken',
+    check: { frage: 'b) Ergebnis prüfen: Wie lang ist die längste Strecke (in LE)?', einh: 'LE', ok: [4], exakt: 4, bsp: '4',
+      fehler: [{ w: 2, rel: 0.001, t: 'Minus vor der Klammer: $-(x - 1) = -x + 1$. Hast du $-x - 1$ gerechnet?' },
+               { w: 5, rel: 0.001, t: '$5$ ist der $y$-Wert von $A_0$. Die Länge ist oben minus unten: $5 - 1 = 4$.' },
+               { w: 6, rel: 0.001, t: 'Prüfe den Term: Er lautet $-0{,}25x^2 + x + 3$. Der TR liefert $S\\,(2 \\,|\\, 4)$.' }] },
+    teile: [
+      TEIL(S2, 7.45, 10.95),
+      { loesung: { spalten: [{ x: 1.4, zeilen: [
+        { tl: 'a)', z: '$|\\overline{A_nB_n}|(x) = [(-0{,}25x^2 + 2x + 2) - (x - 1)]\\ \\mathrm{LE}$', s: 'a) Ansatz', p: 1, tipp: 'Oben minus unten: $y$-Wert der Parabel minus $y$-Wert der Geraden.', erkl: E_STRECKE },
+        { dx: 1.7, z: '$= (-0{,}25x^2 + 2x + 2 - x + 1)\\ \\mathrm{LE}$', s: 'a) Klammer auflösen', p: 1, tipp: 'Minus vor der Klammer: beide Vorzeichen drehen.' },
+        { dx: 1.7, z: '<span class="unter">$= (-0{,}25x^2 + x + 3)\\ \\mathrm{LE}$</span>', s: 'a) Zusammenfassen', p: 0.5, tipp: '$2x - x = x$ und $2 + 1 = 3$' },
+        { tl: 'b)', z: '$a = -0{,}25 < 0$ ⇒ Maximum; TR: $S\\,(2 \\,|\\, 4)$', s: 'b) Scheitel', p: 1, tipp: 'TR: Polynom Grad 2 mit $-0{,}25$; $1$; $3$.', erkl: E_TR },
+        { z: '<span class="unter">$|\\overline{A_0B_0}| = 4\\ \\mathrm{LE}$</span> für $x = 2$', s: 'b) Maximale Länge', p: 0.5, tipp: 'Der $y$-Wert des Scheitels ist die Länge.' },
+        { z: '$y = -0{,}25 \\cdot 2^2 + 2 \\cdot 2 + 2 = 5$ ⇒ <span class="unter">$A_0\\,(2 \\,|\\, 5)$</span>', s: 'b) A₀', p: 1, tipp: '$x = 2$ in die Parabelgleichung einsetzen.' },
+        { z: '$y = 2 - 1 = 1$ ⇒ <span class="unter">$B_0\\,(2 \\,|\\, 1)$</span>', s: 'b) B₀', p: 1, tipp: '$x = 2$ in die Geradengleichung einsetzen. Kontrolle: $5 - 1 = 4$ ✓' }] }] } }
+    ] },
+
+  { chip: 'Ende', start: true, titel: 'Geschafft! 🎉',
+    html: '<p>Schau noch einmal auf deine Tabelle oben auf dem Blatt: Was kannst du jetzt sicher?</p><ul>' +
+      '<li>Ich lese Scheitel und $a$ am Graphen ab und gebe die Wertemenge an.</li>' +
+      '<li>Ich wandle mit der binomischen Formel in die allgemeine Form um.</li>' +
+      '<li>Den Scheitelpunkt bestimme ich mit dem TR – $c$ ist <b>nicht</b> der $y$-Wert des Scheitels.</li>' +
+      '<li>Aus Scheitel und Punkt bestimme ich $a$; aus zwei Punkten $b$ und $c$ mit dem Gleichsetzungsverfahren.</li>' +
+      '<li>Bei Extremwerten und Strecken nutze ich den Scheitel als Maximum.</li></ul>' +
+      '<p>Schöne Ferien! 🎄</p>' +
+      '<p><a href="parabel-sprung.html?stufe=4" style="color:#3B77A8;font-weight:bold">Zum Parabel-Sprung · Stufe 4</a> · <a href="parabel-navi.html" style="color:#3B77A8;font-weight:bold">Zum Parabel-Navi</a> · <a href="material.html" style="color:#3B77A8;font-weight:bold">Zum Material</a></p>' }
+  ] };
+</script>
+<script src="../assets/ab-pfad.js"></script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>
