@@ -194,9 +194,9 @@ const S = { lvl: 1, kraft: false, spur: false, tempo: 1, pause: false, P: 0, E: 
 function Box(cfg) {
   const b = Object.assign({ ps: [], sites: [], g: 420 }, cfg);
   b.vT = st => {            // Zielgeschwindigkeit (px/s) je Zustand bei Temperatur T
-    const T = b.T;
-    if (st === 'f') return 22 + 0.55 * (T + 30);
-    if (st === 'l') return 48 + 0.35 * clamp(T, 0, 100);
+    const T = b.T, sk = Math.min(1, b.r / 9);   // kleinere Teilchen: etwas langsamer, damit es gleich wirkt
+    if (st === 'f') return (22 + 0.55 * (T + 30)) * sk;
+    if (st === 'l') return (48 + 0.35 * clamp(T, 0, 100)) * (0.5 + 0.5 * sk);
     return 230 * Math.sqrt((clamp(T, 100, 200) + 273) / 373);
   };
   b.gitter = function () {   // Gitterplätze von unten nach oben, mittig
@@ -297,6 +297,51 @@ function Box(cfg) {
 
 /* ---------------- Zeichnen der Teilchen ---------------- */
 function Ansicht(box, par) {
+  // Hintergrund: Wasser (blau, leichte Wellen) und Eiswürfel (hellblau) hinter den Teilchen
+  const gWasser = el('path', { d: '', fill: '#DCEEFB', opacity: 0 }, par);
+  const gWelle = el('path', { d: '', fill: 'none', stroke: '#8CC3EC', 'stroke-width': 2.2, opacity: 0 }, par);
+  const gEis = el('rect', { x: 0, y: 0, width: 0, height: 0, rx: 7, fill: '#EAF6FD', stroke: '#A9D3EA', 'stroke-width': 2, opacity: 0 }, par);
+  const gGlanz = el('path', { d: '', fill: 'none', stroke: '#fff', 'stroke-width': 3, 'stroke-linecap': 'round', opacity: 0 }, par);
+  let pegel = null, phase = 0, tAlt = performance.now();
+  function hintergrund() {
+    const ps = box.ps, r = box.r, xa = box.x0, xb = box.xr !== undefined ? box.xr : box.x1;
+    const jetzt = performance.now(); if (!S.pause) phase += Math.min(0.05, (jetzt - tAlt) / 1000) * 2.2 * (S.tempo || 1); tAlt = jetzt;
+    // Eiswürfel um die festen Teilchen
+    let n = 0, eisB = 0, eisH = 0, x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9;
+    for (const p of ps) if (p.st === 'f') { n++; if (p.x < x1) x1 = p.x; if (p.x > x2) x2 = p.x; if (p.y < y1) y1 = p.y; if (p.y > y2) y2 = p.y; }
+    if (n >= 3) {
+      const pad = r * 1.35;
+      x1 = Math.max(xa + 1, x1 - pad); x2 = Math.min(xb - 1, x2 + pad); y1 = y1 - pad; y2 = Math.min(box.y1 - 1, y2 + pad);
+      gEis.setAttribute('x', x1.toFixed(1)); gEis.setAttribute('y', y1.toFixed(1));
+      gEis.setAttribute('width', (x2 - x1).toFixed(1)); gEis.setAttribute('height', (y2 - y1).toFixed(1));
+      gEis.setAttribute('opacity', Math.min(1, n / 10).toFixed(2));
+      eisB = x2 - x1; eisH = box.y1 - y1;
+      const g = Math.min(18, (x2 - x1) * 0.18);
+      gGlanz.setAttribute('d', 'M' + (x1 + 6) + ' ' + (y1 + 6 + g) + 'L' + (x1 + 6 + g) + ' ' + (y1 + 6) + 'M' + (x1 + 6) + ' ' + (y1 + 14 + g) + 'L' + (x1 + 14 + g) + ' ' + (y1 + 6));
+      gGlanz.setAttribute('opacity', Math.min(0.9, n / 10).toFixed(2));
+    } else { gEis.setAttribute('opacity', 0); gGlanz.setAttribute('opacity', 0); }
+    // Wasser: Fläche so hoch, wie die flüssigen Teilchen Platz brauchen (Eiswürfel verdrängt), oben eine leichte Welle
+    let nl = 0; for (const p of ps) if (p.st === 'l') nl++;
+    if (nl >= 4) {
+      const W = xb - xa, A = nl * 3.55 * r * r;                 // Platz je flüssigem Teilchen (dicht gepackt)
+      let h = A / W;
+      if (eisB > 0 && A < (W - eisB) * eisH) h = A / Math.max(1, W - eisB);
+      else if (eisB > 0) h = (A + eisB * eisH) / W;
+      // liegen flüssige Teilchen höher (z. B. auf dem Eiswürfel), reicht das Wasser bis zu ihnen
+      const ys = []; for (const p of ps) if (p.st === 'l') ys.push(p.y);
+      ys.sort((a, b) => a - b);
+      const oben = ys[Math.min(ys.length - 1, Math.round(ys.length * 0.12))] - r * 0.6;
+      const ziel = Math.max(box.y0, Math.min(box.y1 - h - r * 0.4, oben));
+      pegel = pegel === null ? ziel : pegel + (ziel - pegel) * 0.08;
+      const amp = Math.min(3, Math.max(0, (pegel - box.y0) / 4)), wl = 46;
+      let d = '';
+      for (let x = xa; x <= xb + 0.1; x += 4) d += (d ? 'L' : 'M') + x.toFixed(1) + ' ' + (pegel + amp * Math.sin(x / wl * 2 * Math.PI + phase) + amp * 0.5 * Math.sin(x / 19 - phase * 1.3)).toFixed(1);
+      gWelle.setAttribute('d', d);
+      gWasser.setAttribute('d', d + 'L' + xb + ' ' + box.y1 + 'L' + xa + ' ' + box.y1 + 'Z');
+      const op = Math.min(1, nl / 12).toFixed(2);
+      gWasser.setAttribute('opacity', op); gWelle.setAttribute('opacity', op);
+    } else { pegel = null; gWasser.setAttribute('opacity', 0); gWelle.setAttribute('opacity', 0); }
+  }
   const gB = el('path', { class: 'bond', d: '' }, par);
   const gB2 = el('path', { class: 'bond', d: '', 'stroke-width': 2, opacity: 0.75 }, par);
   const spur = el('polyline', { points: '', fill: 'none', stroke: '#E04B4B', 'stroke-width': 1.6, opacity: 0.55, 'stroke-linejoin': 'round' }, par);
@@ -306,6 +351,7 @@ function Ansicht(box, par) {
   neu();
   return { neu, zeichne() {
     if (cs.length !== box.ps.length) neu();
+    hintergrund();
     const ps = box.ps;
     for (let i = 0; i < ps.length; i++) {
       cs[i].setAttribute('cx', ps[i].x.toFixed(1)); cs[i].setAttribute('cy', ps[i].y.toFixed(1));
@@ -339,8 +385,8 @@ function teil1() {
     const x = x0 + k * (W + gap);
     txt(svg, x + W / 2, 36, n[1], 'lbl fett');
     el('rect', { x: x - 3, y: y0 - 3, width: W + 6, height: Hh + 6, rx: 8, fill: '#fff', class: 'glas' }, svg);
-    const b = Box({ x0: x, y0, x1: x + W, y1: y0 + Hh, r: 9, N: 36, cols: 6, T: n[3], zieh: n[0] === 'l' });
-    b.gitter(); b.fuellen(n[0]); b.spurNr = n[0] === 'f' ? 14 : 3;
+    const b = Box({ x0: x, y0, x1: x + W, y1: y0 + Hh, r: 6.5, N: 64, cols: 8, T: n[3], zieh: n[0] === 'l' });
+    b.gitter(); b.fuellen(n[0]); b.spurNr = n[0] === 'f' ? 27 : 5;
     const g = el('g', {}, svg);
     boxes.push(b); views.push(Ansicht(b, g));
     txt(svg, x + W / 2, y0 + Hh + 30, n[2] + ' · ' + fmt0(n[3]) + ' °C', 'lblk');
@@ -362,7 +408,7 @@ function zustandAus(E) {
 let B2 = null;
 function teil2() {
   svg.innerHTML = '';
-  const bx0 = 66, bx1 = 300, by0 = 56, by1 = 356;
+  const bx0 = 40, bx1 = 384, by0 = 56, by1 = 356;
   // Gefäß mit Deckel
   el('rect', { x: bx0 - 4, y: by0 - 4, width: bx1 - bx0 + 30, height: by1 - by0 + 8, rx: 10, fill: '#fff', class: 'glas' }, svg);
   el('rect', { x: bx0 - 10, y: by0 - 14, width: bx1 - bx0 + 42, height: 10, rx: 4, fill: '#DDE3E8', stroke: '#7F8C96', 'stroke-width': 2 }, svg);
@@ -374,8 +420,8 @@ function teil2() {
   const tPl = txt(svg, (bx0 + bx1) / 2 + 16, by1 + 45, 'Heizplatte: aus', 'lblk');
   // Teilchen
   const g = el('g', {}, svg);
-  const b = Box({ x0: bx0, y0: by0, x1: bx1, y1: by1, r: 9, N: 60, cols: 10, T: -20, zieh: true });
-  b.gitter(); b.fuellen('f'); b.spurNr = 34;
+  const b = Box({ x0: bx0, y0: by0, x1: bx1, y1: by1, r: 6.5, N: 170, cols: 17, T: -20, zieh: true });
+  b.gitter(); b.fuellen('f'); b.spurNr = 76;
   const v = Ansicht(b, g);
   // Thermometer (Messgerät in der Grafik), steckt im Gefäß rechts
   const tx = bx1 + 12, ty0 = by0 + 6, ty1 = by1 - 14;
@@ -386,14 +432,14 @@ function teil2() {
   [-20, 0, 50, 100, 150].forEach(T => { el('line', { x1: tx + 18, x2: tx + 24, y1: yT(T), y2: yT(T), stroke: '#55606a', 'stroke-width': 1.5 }, svg); txt(svg, tx + 27, yT(T) + 5, fmt0(T), 'lblk', 'start'); });
   txt(svg, tx + 27, ty0 - 16, '°C', 'lblk', 'start');
   // Anzeige Temperatur + Zustand
-  const xR = 400;
+  const xR = 466;
   const tTemp = txt(svg, xR, 46, '', 'lbl fett', 'start');
   const tZust = txt(svg, xR, 74, '', 'lbl', 'start');
   // Zustands-Schema
-  const sy = 104, kw = 96, kh = 46, kx = [xR - 14, xR + 118, xR + 250];
+  const sy = 104, kw = 90, kh = 42, kx = [xR - 12, xR + 90, xR + 192];
   const kaest = ['fest', 'flüssig', 'gasförmig'].map((n, i) => {
     const r = el('rect', { x: kx[i], y: sy, width: kw, height: kh, rx: 10, fill: '#fff', stroke: '#55606a', 'stroke-width': 2 }, svg);
-    const t = txt(svg, kx[i] + kw / 2, sy + 29, n, 'lbl fett'); t.setAttribute('font-size', '17'); return r;
+    const t = txt(svg, kx[i] + kw / 2, sy + 27, n, 'lbl fett'); t.setAttribute('font-size', '15'); return r;
   });
   function pfeil(x1, x2, y, oben, label) {
     const d = oben ? 'M' + x1 + ' ' + y + 'L' + x2 + ' ' + y : 'M' + x2 + ' ' + y + 'L' + x1 + ' ' + y;
@@ -413,7 +459,7 @@ function teil2() {
   P.schm.t.setAttribute('y', sy - 8); P.verd.t.setAttribute('y', sy - 8);
   P.erst.t.setAttribute('y', sy + kh + 20); P.kond.t.setAttribute('y', sy + kh + 20);
   // Temperaturkurve
-  const gx0 = xR + 34, gx1 = 740, gy0 = 196, gy1 = 380;
+  const gx0 = xR + 30, gx1 = 748, gy0 = 200, gy1 = 380;
   const gK = el('g', {}, svg);
   el('rect', { x: xR - 6, y: gy0 - 22, width: gx1 - xR + 14, height: gy1 - gy0 + 50, rx: 10, fill: '#fff', stroke: '#e6ebef', 'stroke-width': 2 }, gK);
   const yK = T => gy1 - (T + 20) / 170 * (gy1 - gy0);
