@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3B47">
+<title>3.3 Aggregatzustände im Teilchenmodell – Simulation</title>
+<style>
+  :root{--petrol:#0B3B47;--petrol2:#0E7490;--orange:#E8822A;--merke:#C2410C;--merke-hell:#FFF1E8;--dunkel:#1f2f3d;--grau:#f2f4f5;
+        --gelb:#ffd23f;--gelb-hell:#FFF6D6;--text2:#55606a;--teil:#5B9BD5;--teilR:#2F6FAE}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:var(--petrol);color:var(--dunkel);font-family:Calibri,Carlito,"Segoe UI",Roboto,Arial,sans-serif;
+       font-size:17px;line-height:1.45;padding-bottom:30px;-webkit-tap-highlight-color:transparent}
+  button{font:inherit;color:inherit;cursor:pointer}
+  button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--gelb);outline-offset:2px}
+  header{color:#fff;max-width:1120px;margin:0 auto;padding:12px 16px 6px}
+  header small{opacity:.85;display:block;font-size:13px}
+  header h1{margin:2px 0 10px;font-size:21px;line-height:1.25}
+  .zurStart{display:inline-block;margin:0 0 6px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.22);color:#fff;
+            font-size:14px;font-weight:bold;text-decoration:none}
+  .modi{display:flex;background:rgba(255,255,255,.14);border-radius:18px;padding:4px;gap:4px;flex-wrap:wrap}
+  .modi button{flex:1 1 0;min-width:120px;border:0;border-radius:14px;padding:6px 10px;font-size:15px;font-weight:bold;background:transparent;color:#fff;min-height:48px;
+               display:flex;align-items:center;gap:8px;justify-content:center;text-align:left;line-height:1.15}
+  .modi button .lv{flex:none;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.22);display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+  .modi button.an{background:var(--gelb);color:#222}
+  .modi button.an .lv{background:#222;color:var(--gelb)}
+  main{max-width:1120px;margin:0 auto;padding:6px 12px}
+  .karte{background:#fff;border-radius:16px;padding:12px;box-shadow:0 4px 14px rgba(0,0,0,.18);margin-bottom:12px;position:relative}
+  .ziel{margin:0 0 10px;font-size:16px;color:var(--text2)} .ziel b{color:var(--petrol2)}
+  #stage{position:relative;background:#fbfcfd;border:2px solid #e6ebef;border-radius:14px}
+  #stage svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+  .tipp2{font-size:13.5px;color:#7b8a95;margin:2px 10px 6px}
+  #fs{position:absolute;top:8px;right:8px;z-index:2;border:0;border-radius:10px;background:#eef1f3;font-size:13.5px;padding:5px 9px;opacity:.85}
+  #karte:fullscreen{border-radius:0;overflow:auto;padding:14px}
+  .bedien{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 18px;margin-top:10px;
+          border:2px solid #e6ebef;border-radius:14px;padding:4px 12px 6px}
+  .zeile{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:7px 0}
+  .zeile .lab{font-size:14px;font-weight:bold;color:var(--text2);width:100%}
+  .regler{flex:1;min-width:200px;display:flex;flex-direction:column}
+  .regler input{width:100%;accent-color:var(--orange);height:34px}
+  .regler .rw{font-size:15.5px;display:flex;justify-content:space-between}
+  .regler .rw b{font-variant-numeric:tabular-nums;font-size:18px}
+  .knopf{border:0;border-radius:12px;padding:8px 14px;font-weight:bold;font-size:15px;background:#e1e6ea;color:var(--dunkel);min-height:44px}
+  .chip{border:2px solid #d5dde3;background:#fff;border-radius:999px;padding:6px 12px;font-size:15px;min-height:44px;display:inline-flex;align-items:center;gap:7px}
+  .chip .led{width:11px;height:11px;border-radius:50%;background:#c9d2d8}
+  .chip.an{border-color:var(--petrol2);background:#EAF6F9;font-weight:bold}
+  .chip.an .led{background:var(--petrol2)}
+  .seg{display:inline-flex;border:2px solid #d5dde3;border-radius:12px;overflow:hidden;background:#fff;flex-wrap:wrap}
+  .seg button{border:0;background:#fff;padding:7px 11px;font-size:15px;min-height:42px}
+  .seg button+button{border-left:2px solid #d5dde3}
+  .seg button.an{background:var(--petrol2);color:#fff;font-weight:bold}
+  .auftraege h2{margin:2px 0 8px;font-size:19px;color:var(--petrol2)}
+  .auftraege details{border:2px solid #e3e8ec;border-radius:12px;margin:8px 0;padding:0 12px;background:#fff}
+  .auftraege summary{cursor:pointer;padding:10px 0;font-weight:bold;list-style:none;display:flex;gap:10px;align-items:baseline}
+  .auftraege summary::-webkit-details-marker{display:none}
+  .auftraege summary .nr{flex:none;background:var(--petrol2);color:#fff;border-radius:999px;font-size:13px;padding:1px 9px}
+  .auftraege summary .mehr{margin-left:auto;flex:none;font-size:13px;color:var(--petrol2);font-weight:bold}
+  .auftraege details[open] summary .mehr{visibility:hidden}
+  .auftraege .erkl{border-top:1px dashed #d5dde3;padding:8px 0 12px;font-size:16px}
+  .auftraege details.mk{border:2.5px solid var(--merke);background:var(--merke-hell)}
+  .auftraege details.mk summary{color:var(--merke)}
+  .auftraege details.mk summary .nr{background:var(--merke)}
+  .auftraege details.mk .erkl{border-top-color:#f0c6ab}
+  .erkl ol{margin:4px 0 0;padding-left:24px} .erkl li{margin:3px 0}
+  .weiter{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  .weiter p{margin:0;flex:1;min-width:220px}
+  .los{display:inline-block;border:0;border-radius:999px;min-height:50px;padding:12px 22px;font-size:18px;font-weight:bold;color:#fff;text-decoration:none;
+       background:linear-gradient(135deg,#8E3BA6,#5B3FC4)}
+  .los.zweit{background:#e1e6ea;color:var(--dunkel);font-size:16px}
+  /* SVG */
+  .tl{fill:var(--teil);stroke:var(--teilR);stroke-width:1.2}
+  .tl.rot{fill:#E04B4B;stroke:#9E2A2A}
+  .bond{fill:none;stroke:#8A949C;stroke-linecap:round}
+  .glas{fill:none;stroke:#7F8C96;stroke-width:3}
+  .lbl{font-size:19px;fill:#1f2f3d;font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif}
+  .lblk{font-size:16px;fill:#55606a;font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif}
+  .fett{font-weight:bold}
+  .griff{cursor:grab}
+  .schalterRahmen{animation:ameise 1.2s linear infinite}
+  @keyframes ameise{to{stroke-dashoffset:-18}}
+  @media (prefers-reduced-motion:reduce){ .schalterRahmen{animation:none} }
+  @media (max-width:480px){ .modi button{min-width:46%;font-size:14px} }
+</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237A2E8E'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23fff' stroke-width='5'/%3E%3Cpath d='M32 32 L45 19' stroke='%23FFD23F' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<header>
+  <a class="zurStart" href="material.html">‹ Material</a>
+  <small id="kopfKlein">Physik 7a · 3.3 Aggregatzustände im Teilchenmodell · Simulation</small>
+  <h1>Fest, flüssig, gasförmig – was machen die Teilchen?</h1>
+  <nav class="modi" role="tablist" id="tabs">
+    <button type="button" data-l="1" class="an"><span class="lv">1</span>Drei Zustände</button>
+    <button type="button" data-l="2"><span class="lv">2</span>Erwärmen und Abkühlen</button>
+    <button type="button" data-l="3"><span class="lv">3</span>Drück mal!</button>
+  </nav>
+</header>
+<main>
+<section class="karte" id="karte">
+  <p class="ziel" id="ziel"></p>
+  <div id="stage">
+    <button id="fs" type="button" title="Vollbild">⛶</button>
+    <svg id="svg" viewBox="0 0 760 430" aria-label="Simulation Teilchenmodell"></svg>
+    <p class="tipp2" id="tipp"></p>
+  </div>
+
+  <div class="bedien">
+    <div data-l="2">
+      <div class="zeile">
+        <span class="lab">Heizplatte</span>
+        <div class="regler"><input type="range" id="rP" min="-100" max="100" step="5" value="0" aria-label="Heizen oder Kühlen">
+          <span class="rw"><span>stark kühlen</span><b id="rPw">aus</b><span>stark heizen</span></span></div>
+      </div>
+      <div class="zeile">
+        <span class="seg" id="sP"><button type="button" data-v="-100">❄ Kühlen</button><button type="button" class="an" data-v="0">Aus</button><button type="button" data-v="100">🔥 Heizen</button></span>
+        <button type="button" class="knopf" id="bNeu">Neu starten (Eis)</button>
+      </div>
+    </div>
+    <div data-l="2">
+      <div class="zeile">
+        <span class="lab">Schnell springen zu</span>
+        <span class="seg" id="sSprung"><button type="button" data-v="f">Eis (fest)</button><button type="button" data-v="l">Wasser (flüssig)</button><button type="button" data-v="g">Wasserdampf (gasförmig)</button></span>
+      </div>
+      <div class="zeile">
+        <button type="button" class="chip" id="bKurve"><span class="led"></span>Temperaturkurve zeigen</button>
+      </div>
+    </div>
+    <div data-l="3">
+      <div class="zeile">
+        <span class="lab">In der Spritze ist …</span>
+        <span class="seg" id="sInhalt"><button type="button" class="an" data-v="g">Luft</button><button type="button" data-v="l">Wasser</button></span>
+      </div>
+      <div class="zeile">
+        <span class="lab">Kolben</span>
+        <div class="regler"><input type="range" id="rK" min="0" max="100" step="1" value="0" aria-label="Kolben drücken">
+          <span class="rw"><span>nicht gedrückt</span><b id="rKw"></b><span>fest gedrückt</span></span></div>
+      </div>
+    </div>
+    <div>
+      <div class="zeile">
+        <span class="lab">Anzeigen</span>
+        <button type="button" class="chip" id="bKraft"><span class="led"></span>Anziehungskräfte zeigen</button>
+        <button type="button" class="chip" id="bSpur"><span class="led"></span>Ein Teilchen verfolgen</button>
+      </div>
+      <div class="zeile">
+        <span class="lab">Tempo</span>
+        <span class="seg" id="sTempo"><button type="button" data-v="0.35">Zeitlupe</button><button type="button" class="an" data-v="1">normal</button></span>
+        <button type="button" class="knopf" id="bPause">⏸ Pause</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="karte auftraege">
+  <h2>Beobachtungsaufträge</h2>
+  <p style="margin:0 0 6px;font-size:15px;color:var(--text2)">Probiere erst selbst – dann klappst du die Erklärung auf.</p>
+  <div id="auftraege"></div>
+</section>
+
+<section class="karte weiter">
+  <p id="wTxt"></p>
+  <a class="los zweit" href="material.html">Zum Material</a>
+  <a class="los" id="wLos" href="#l2">Weiter ›</a>
+</section>
+</main>
+
+<script>
+/* =====================================================================
+   Physik 7a · 3.3 Aggregatzustände im Teilchenmodell – Simulation (Stand 17.12.2026)
+   Teil 1 Drei Zustände nebeneinander · Teil 2 Erwärmen und Abkühlen (Eis → Wasser → Wasserdampf) · Teil 3 Spritze mit Luft oder Wasser
+   Teilchenmodell in 2D: weiche Kugeln (Abstoßung bei Berührung), Langevin-Thermostat (Temperatur → Geschwindigkeit),
+   fest: Feder zum Gitterplatz (schwingen am Platz) · flüssig: Schwerkraft + schwache Anziehung (eng, verschiebbar) · gasförmig: frei.
+   Teil 2: Energie-Modell mit Haltepunkten (0 °C und 100 °C bleiben stehen, bis alle Teilchen umgewandelt sind).
+   Verdampfen dauert etwa doppelt so lange wie Schmelzen (in echt fast 7-mal) – sonst wird es zu lang.
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, at, par) { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (par) par.appendChild(e); return e; }
+function txt(par, x, y, s, cls, anchor) { const t = el('text', { x, y, class: cls || 'lbl', 'text-anchor': anchor || 'middle' }, par); t.textContent = s; return t; }
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const fmt0 = v => Math.round(v).toString().replace('-', '−');
+const svg = $('#svg');
+let gauss = () => { let u = 0, v = 0; while (u === 0) u = Math.random(); v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+
+/* Klasse über ?k=p8 (gleiche Stunde in der 8b) */
+const KL = { p7: 'Physik 7a', p8: 'Physik 8b' }[new URLSearchParams(location.search).get('k')] || 'Physik 7a';
+$('#kopfKlein').textContent = KL + ' · 3.3 Aggregatzustände im Teilchenmodell · Simulation';
+
+const S = { lvl: 1, kraft: false, spur: false, tempo: 1, pause: false, P: 0, E: 0, t: 0, hist: [], kurve: false, inhalt: 'g', kolben: 0 };
+
+/* ---------------- Teilchen-Box ---------------- */
+// cfg: x0,y0,x1,y1 (Innenraum), r, N, cols (Gitter), T (°C)
+function Box(cfg) {
+  const b = Object.assign({ ps: [], sites: [], g: 420 }, cfg);
+  b.vT = st => {            // Zielgeschwindigkeit (px/s) je Zustand bei Temperatur T
+    const T = b.T;
+    if (st === 'f') return 22 + 0.55 * (T + 30);
+    if (st === 'l') return 48 + 0.35 * clamp(T, 0, 100);
+    return 230 * Math.sqrt((clamp(T, 100, 200) + 273) / 373);
+  };
+  b.gitter = function () {   // Gitterplätze von unten nach oben, mittig
+    const d = 2 * b.r + 0.6, cols = b.cols, rows = Math.ceil(b.N / cols);
+    const w = (cols - 1) * d, xs = (b.x0 + b.x1) / 2 - w / 2;
+    b.sites = [];
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) if (b.sites.length < b.N)
+      b.sites.push({ x: xs + i * d, y: b.y1 - b.r - 0.3 - j * d, i, j, p: null });
+  };
+  b.fuellen = function (st) {
+    b.ps = [];
+    if (!b.sites.length) b.gitter();
+    b.sites.forEach(s => s.p = null);
+    for (let k = 0; k < b.N; k++) {
+      const s = b.sites[k];
+      const p = { x: s.x, y: s.y, vx: gauss() * 20, vy: gauss() * 20, st, site: null, trail: [] };
+      if (st === 'f') { p.site = s; s.p = p; }
+      if (st === 'g') { p.x = b.x0 + b.r + Math.random() * (b.x1 - b.x0 - 2 * b.r); p.y = b.y0 + b.r + Math.random() * (b.y1 - b.y0 - 2 * b.r); }
+      b.ps.push(p);
+    }
+    b.ps.forEach(p => { const v = b.vT(p.st); p.vx = gauss() * v / 1.4; p.vy = gauss() * v / 1.4; });
+  };
+  b.schritt = function (h) {
+    const ps = b.ps, n = ps.length, r2 = 2 * b.r, ks = 160, kr = 1400, ka = 260;
+    for (const p of ps) { p.ax = 0; p.ay = 0; }
+    for (let i = 0; i < n; i++) {
+      const a = ps[i];
+      for (let j = i + 1; j < n; j++) {
+        const c = ps[j];
+        const dx = c.x - a.x, dy = c.y - a.y;
+        if (dx > 2.6 * b.r || dx < -2.6 * b.r || dy > 2.6 * b.r || dy < -2.6 * b.r) continue;
+        const d = Math.hypot(dx, dy) || 0.01;
+        let f = 0;
+        if (d < r2) f = -kr * (r2 - d);                                     // Abstoßung
+        else if (b.zieh && a.st !== 'g' && c.st !== 'g' && d < 1.3 * r2) f = ka * (d - r2) * (1.3 * r2 - d) / (0.3 * r2) * 0.25;  // schwache Anziehung (flüssig)
+        if (f === 0) continue;
+        const fx = f * dx / d, fy = f * dy / d;
+        a.ax += fx; a.ay += fy; c.ax -= fx; c.ay -= fy;
+      }
+    }
+    for (const p of ps) {
+      if (p.st === 'f' && p.site) {
+        let fx = ks * (p.site.x - p.x), fy = ks * (p.site.y - p.y);
+        const m = Math.hypot(fx, fy); if (m > 4000) { fx *= 4000 / m; fy *= 4000 / m; }
+        p.ax += fx; p.ay += fy;
+      } else if (p.st === 'l') p.ay += b.g;
+      else if (p.st === 'g') p.ay += b.g * 0.04;
+      // Langevin-Thermostat
+      const gam = p.st === 'f' ? 4 : p.st === 'l' ? 2.5 : 0.6, sig = b.vT(p.st) / Math.SQRT2;
+      const k = Math.sqrt(2 * gam / h) * sig;
+      p.vx += (p.ax - gam * p.vx + k * gauss()) * h;
+      p.vy += (p.ay - gam * p.vy + k * gauss()) * h;
+      const vm = Math.hypot(p.vx, p.vy); if (vm > 900) { p.vx *= 900 / vm; p.vy *= 900 / vm; }
+      p.x += p.vx * h; p.y += p.vy * h;
+      // Wände (elastisch)
+      const xa = b.x0 + b.r, xb = (b.xr !== undefined ? b.xr : b.x1) - b.r, ya = b.y0 + b.r, yb = b.y1 - b.r;
+      if (p.x < xa) { p.x = xa; if (p.vx < 0) p.vx = -p.vx; }
+      if (p.x > xb) { p.x = xb; if (p.vx > 0) p.vx = -p.vx; }
+      if (p.y < ya) { p.y = ya; if (p.vy < 0) p.vy = -p.vy; }
+      if (p.y > yb) { p.y = yb; if (p.vy > 0) p.vy = -p.vy; }
+      if (!isFinite(p.x) || !isFinite(p.y)) { p.x = (b.x0 + b.x1) / 2; p.y = (b.y0 + b.y1) / 2; p.vx = 0; p.vy = 0; }
+    }
+  };
+  b.lauf = function (dt) {
+    const n = Math.max(1, Math.ceil(dt / 0.004)), h = dt / n;
+    for (let i = 0; i < n; i++) b.schritt(h);
+    for (const p of b.ps) { p.trail.push(p.x, p.y); if (p.trail.length > 240) p.trail.splice(0, 2); }
+  };
+  b.zaehl = st => b.ps.filter(p => p.st === st).length;
+  // Nachbarn auf dem Gitter (für Schmelzen/Erstarren an der Oberfläche)
+  b.nachbarn = s => { let c = s.j === 0 ? 1 : 0; for (const o of b.sites) if (o.p && Math.abs(o.i - s.i) + Math.abs(o.j - s.j) === 1) c++; return c; };
+  b.schmelzeEins = function () {
+    const besetzt = b.sites.filter(s => s.p); if (!besetzt.length) return;
+    let best = null, bw = 1e9;
+    for (const s of besetzt) { const w = b.nachbarn(s) * 10 - s.j + Math.random() * 3; if (w < bw) { bw = w; best = s; } }
+    const p = best.p; best.p = null; p.site = null; p.st = 'l';
+  };
+  b.erstarreEins = function () {
+    const frei = b.sites.filter(s => !s.p); const fl = b.ps.filter(p => p.st === 'l'); if (!frei.length || !fl.length) return;
+    let best = null, bw = -1e9;
+    for (const s of frei) { const w = b.nachbarn(s) * 10 - s.j * 2 + Math.random(); if (w > bw) { bw = w; best = s; } }
+    let q = null, qd = 1e12;
+    for (const p of fl) { const d = (p.x - best.x) ** 2 + (p.y - best.y) ** 2; if (d < qd) { qd = d; q = p; } }
+    q.st = 'f'; q.site = best; best.p = q;
+  };
+  b.verdampfeEins = function () {
+    const fl = b.ps.filter(p => p.st === 'l'); if (!fl.length) return;
+    let q = fl[0]; for (const p of fl) if (p.y < q.y) q = p;
+    q.st = 'g'; q.vy = -b.vT('g'); q.vx = gauss() * 60;
+  };
+  b.kondensiereEins = function () {
+    const ga = b.ps.filter(p => p.st === 'g'); if (!ga.length) return;
+    let q = ga[0]; for (const p of ga) if (p.y > q.y) q = p;
+    q.st = 'l'; q.vx *= 0.3; q.vy = Math.abs(q.vy) * 0.3;
+  };
+  return b;
+}
+
+/* ---------------- Zeichnen der Teilchen ---------------- */
+function Ansicht(box, par) {
+  const gB = el('path', { class: 'bond', d: '' }, par);
+  const gB2 = el('path', { class: 'bond', d: '', 'stroke-width': 2, opacity: 0.75 }, par);
+  const spur = el('polyline', { points: '', fill: 'none', stroke: '#E04B4B', 'stroke-width': 1.6, opacity: 0.55, 'stroke-linejoin': 'round' }, par);
+  const gT = el('g', {}, par);
+  let cs = [];
+  function neu() { gT.innerHTML = ''; cs = box.ps.map(() => el('circle', { r: (box.r * 0.8).toFixed(1), class: 'tl' }, gT)); }
+  neu();
+  return { neu, zeichne() {
+    if (cs.length !== box.ps.length) neu();
+    const ps = box.ps;
+    for (let i = 0; i < ps.length; i++) {
+      cs[i].setAttribute('cx', ps[i].x.toFixed(1)); cs[i].setAttribute('cy', ps[i].y.toFixed(1));
+    }
+    const rot = box.ps[box.spurNr || 0];
+    cs.forEach((c, i) => c.setAttribute('class', S.spur && i === (box.spurNr || 0) ? 'tl rot' : 'tl'));
+    if (S.spur && rot) { const t = rot.trail, a = []; for (let i = 0; i < t.length; i += 2) a.push(t[i].toFixed(1) + ',' + t[i + 1].toFixed(1)); spur.setAttribute('points', a.join(' ')); }
+    else spur.setAttribute('points', '');
+    if (S.kraft) {
+      let d1 = '', d2 = ''; const R = 2 * box.r;
+      for (let i = 0; i < ps.length; i++) for (let j = i + 1; j < ps.length; j++) {
+        const a = ps[i], c = ps[j]; if (a.st === 'g' || c.st === 'g') continue;
+        const dx = c.x - a.x, dy = c.y - a.y; if (Math.abs(dx) > 1.4 * R || Math.abs(dy) > 1.4 * R) continue;
+        const d = Math.hypot(dx, dy);
+        if (a.st === 'f' && c.st === 'f' && d < 1.25 * R) d1 += 'M' + a.x.toFixed(1) + ' ' + a.y.toFixed(1) + 'L' + c.x.toFixed(1) + ' ' + c.y.toFixed(1);
+        else if (d < 1.22 * R) d2 += 'M' + a.x.toFixed(1) + ' ' + a.y.toFixed(1) + 'L' + c.x.toFixed(1) + ' ' + c.y.toFixed(1);
+      }
+      gB.setAttribute('d', d1); gB.setAttribute('stroke-width', 3.5); gB2.setAttribute('d', d2);
+    } else { gB.setAttribute('d', ''); gB2.setAttribute('d', ''); }
+  } };
+}
+
+/* ---------------- Teil 1: drei Zustände ---------------- */
+let szene = null;
+function teil1() {
+  svg.innerHTML = '';
+  const boxes = [], views = [];
+  const W = 220, Hh = 270, y0 = 62, gap = 22, x0 = (760 - 3 * W - 2 * gap) / 2;
+  const name = [['f', 'fest', 'Eis', -20], ['l', 'flüssig', 'Wasser', 40], ['g', 'gasförmig', 'Wasserdampf', 130]];
+  name.forEach((n, k) => {
+    const x = x0 + k * (W + gap);
+    txt(svg, x + W / 2, 36, n[1], 'lbl fett');
+    el('rect', { x: x - 3, y: y0 - 3, width: W + 6, height: Hh + 6, rx: 8, fill: '#fff', class: 'glas' }, svg);
+    const b = Box({ x0: x, y0, x1: x + W, y1: y0 + Hh, r: 9, N: 36, cols: 6, T: n[3], zieh: n[0] === 'l' });
+    b.gitter(); b.fuellen(n[0]); b.spurNr = n[0] === 'f' ? 14 : 3;
+    const g = el('g', {}, svg);
+    boxes.push(b); views.push(Ansicht(b, g));
+    txt(svg, x + W / 2, y0 + Hh + 30, n[2] + ' · ' + fmt0(n[3]) + ' °C', 'lblk');
+  });
+  txt(svg, 380, 418, 'Modell: In echt sind die Teilchen viel kleiner, viel mehr und viel schneller.', 'lblk');
+  szene = { lauf(dt) { boxes.forEach(b => b.lauf(dt)); }, zeichne() { views.forEach(v => v.zeichne()); } };
+}
+
+/* ---------------- Teil 2: Erwärmen und Abkühlen ---------------- */
+// Energie E in "Heizsekunden" bei voller Leistung
+const E1 = 4, E2 = 11, E3 = 23, E4 = 37, EMAX = 43;   // Eis −20…0 · Schmelzen · Wasser 0…100 · Sieden · Dampf 100…150
+function zustandAus(E) {
+  if (E < E1) return { T: -20 + 20 * E / E1, f: 1, g: 0, ph: 'f' };
+  if (E < E2) return { T: 0, f: 1 - (E - E1) / (E2 - E1), g: 0, ph: 'fl' };
+  if (E < E3) return { T: 100 * (E - E2) / (E3 - E2), f: 0, g: 0, ph: 'l' };
+  if (E < E4) return { T: 100, f: 0, g: (E - E3) / (E4 - E3), ph: 'lg' };
+  return { T: 100 + 50 * (E - E4) / (EMAX - E4), f: 0, g: 1, ph: 'g' };
+}
+let B2 = null;
+function teil2() {
+  svg.innerHTML = '';
+  const bx0 = 66, bx1 = 300, by0 = 56, by1 = 356;
+  // Gefäß mit Deckel
+  el('rect', { x: bx0 - 4, y: by0 - 4, width: bx1 - bx0 + 30, height: by1 - by0 + 8, rx: 10, fill: '#fff', class: 'glas' }, svg);
+  el('rect', { x: bx0 - 10, y: by0 - 14, width: bx1 - bx0 + 42, height: 10, rx: 4, fill: '#DDE3E8', stroke: '#7F8C96', 'stroke-width': 2 }, svg);
+  txt(svg, 30, 40, 'Geschlossenes Gefäß', 'lblk', 'start');
+  // Heizplatte
+  const platte = el('rect', { x: bx0 - 14, y: by1 + 8, width: bx1 - bx0 + 58, height: 18, rx: 6, fill: '#C9D1D8', stroke: '#7F8C96', 'stroke-width': 2 }, svg);
+  const glut = el('rect', { x: bx0 - 10, y: by1 + 11, width: bx1 - bx0 + 50, height: 12, rx: 5, fill: '#E8552A', opacity: 0 }, svg);
+  el('rect', { x: bx0 + 20, y: by1 + 26, width: bx1 - bx0 - 12, height: 26, rx: 4, fill: '#E1E5EB', stroke: '#7F8C96', 'stroke-width': 2 }, svg);
+  const tPl = txt(svg, (bx0 + bx1) / 2 + 16, by1 + 45, 'Heizplatte: aus', 'lblk');
+  // Teilchen
+  const g = el('g', {}, svg);
+  const b = Box({ x0: bx0, y0: by0, x1: bx1, y1: by1, r: 9, N: 60, cols: 10, T: -20, zieh: true });
+  b.gitter(); b.fuellen('f'); b.spurNr = 34;
+  const v = Ansicht(b, g);
+  // Thermometer (Messgerät in der Grafik), steckt im Gefäß rechts
+  const tx = bx1 + 12, ty0 = by0 + 6, ty1 = by1 - 14;
+  el('rect', { x: tx - 7, y: ty0 - 4, width: 14, height: ty1 - ty0 + 6, rx: 7, fill: '#fff', stroke: '#55606a', 'stroke-width': 2 }, svg);
+  el('circle', { cx: tx, cy: ty1 + 4, r: 11, fill: '#D9363E', stroke: '#55606a', 'stroke-width': 2 }, svg);
+  const yT = T => ty1 - 6 - (T + 20) / 170 * (ty1 - ty0 - 6);
+  const saeule = el('rect', { x: tx - 3.5, y: yT(-20), width: 7, height: 10, fill: '#D9363E' }, svg);
+  [-20, 0, 50, 100, 150].forEach(T => { el('line', { x1: tx + 18, x2: tx + 24, y1: yT(T), y2: yT(T), stroke: '#55606a', 'stroke-width': 1.5 }, svg); txt(svg, tx + 27, yT(T) + 5, fmt0(T), 'lblk', 'start'); });
+  txt(svg, tx + 27, ty0 - 16, '°C', 'lblk', 'start');
+  // Anzeige Temperatur + Zustand
+  const xR = 400;
+  const tTemp = txt(svg, xR, 46, '', 'lbl fett', 'start');
+  const tZust = txt(svg, xR, 74, '', 'lbl', 'start');
+  // Zustands-Schema
+  const sy = 104, kw = 96, kh = 46, kx = [xR - 14, xR + 118, xR + 250];
+  const kaest = ['fest', 'flüssig', 'gasförmig'].map((n, i) => {
+    const r = el('rect', { x: kx[i], y: sy, width: kw, height: kh, rx: 10, fill: '#fff', stroke: '#55606a', 'stroke-width': 2 }, svg);
+    const t = txt(svg, kx[i] + kw / 2, sy + 29, n, 'lbl fett'); t.setAttribute('font-size', '17'); return r;
+  });
+  function pfeil(x1, x2, y, oben, label) {
+    const d = oben ? 'M' + x1 + ' ' + y + 'L' + x2 + ' ' + y : 'M' + x2 + ' ' + y + 'L' + x1 + ' ' + y;
+    const p = el('path', { d, stroke: '#9aa6ae', 'stroke-width': 3, fill: 'none', 'marker-end': 'url(#spitze)' }, svg);
+    const t = txt(svg, (x1 + x2) / 2, oben ? y - 9 : y + 22, label, 'lblk');
+    return { p, t };
+  }
+  const defs = el('defs', {}, svg);
+  const mk = el('marker', { id: 'spitze', viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 5, markerHeight: 5, orient: 'auto-start-reverse' }, defs);
+  el('path', { d: 'M0 0L10 5L0 10z', fill: 'context-stroke' }, mk);
+  const P = {
+    schm: pfeil(kx[0] + kw, kx[1], sy + 14, true, 'Schmelzen'), erst: pfeil(kx[0] + kw, kx[1], sy + kh - 12, false, 'Erstarren'),
+    verd: pfeil(kx[1] + kw, kx[2], sy + 14, true, 'Verdampfen'), kond: pfeil(kx[1] + kw, kx[2], sy + kh - 12, false, 'Kondensieren')
+  };
+  // pfeile kürzer, damit Text passt: Schema-Lücke 24 px ist zu klein → Beschriftung über/unter den Kästen
+  Object.values(P).forEach(o => { o.t.setAttribute('font-size', '14'); });
+  P.schm.t.setAttribute('y', sy - 8); P.verd.t.setAttribute('y', sy - 8);
+  P.erst.t.setAttribute('y', sy + kh + 20); P.kond.t.setAttribute('y', sy + kh + 20);
+  // Temperaturkurve
+  const gx0 = xR + 34, gx1 = 740, gy0 = 196, gy1 = 380;
+  const gK = el('g', {}, svg);
+  el('rect', { x: xR - 6, y: gy0 - 22, width: gx1 - xR + 14, height: gy1 - gy0 + 50, rx: 10, fill: '#fff', stroke: '#e6ebef', 'stroke-width': 2 }, gK);
+  const yK = T => gy1 - (T + 20) / 170 * (gy1 - gy0);
+  [-20, 0, 50, 100, 150].forEach(T => { el('line', { x1: gx0, x2: gx1, y1: yK(T), y2: yK(T), stroke: T === 0 || T === 100 ? '#c5ced5' : '#eef1f3', 'stroke-width': 1.2, 'stroke-dasharray': T === 0 || T === 100 ? '5 4' : '' }, gK); txt(gK, gx0 - 6, yK(T) + 5, fmt0(T), 'lblk', 'end'); });
+  el('line', { x1: gx0, x2: gx0, y1: gy0 - 6, y2: gy1, stroke: '#55606a', 'stroke-width': 1.6 }, gK);
+  el('line', { x1: gx0, x2: gx1, y1: gy1, y2: gy1, stroke: '#55606a', 'stroke-width': 1.6 }, gK);
+  txt(gK, xR, gy0 - 6, '°C', 'lblk', 'start'); txt(gK, gx1, gy1 + 20, 'Zeit', 'lblk', 'end');
+  const kurve = el('polyline', { points: '', fill: 'none', stroke: '#D9363E', 'stroke-width': 3, 'stroke-linejoin': 'round' }, gK);
+  // Hinweis, wenn Kurve aus
+  const gH = el('g', {}, svg);
+  const hinw = [
+    'Tipp: Stell die Heizplatte an',
+    'und beobachte die Teilchen.',
+    'Unten: „Ein Teilchen verfolgen“',
+    'und „Anziehungskräfte zeigen“.'];
+  hinw.forEach((s, i) => txt(gH, xR, 232 + i * 28, s, 'lblk', 'start'));
+
+  B2 = b;
+  szene = {
+    lauf(dt) {
+      S.E = clamp(S.E + S.P / 100 * dt, 0, EMAX);
+      const z = zustandAus(S.E); b.T = z.T;
+      // Teilchen umwandeln, bis die Anteile passen (höchstens 2 pro Bild)
+      for (let k = 0; k < 2; k++) {
+        const nf = Math.round(z.f * b.N), ng = Math.round(z.g * b.N);
+        const cf = b.zaehl('f'), cg = b.zaehl('g');
+        if (cf > nf) b.schmelzeEins(); else if (cf < nf && b.zaehl('l')) b.erstarreEins();
+        else if (cg < ng) b.verdampfeEins(); else if (cg > ng) b.kondensiereEins();
+      }
+      b.lauf(dt);
+      S.t += dt;
+      if (S.P !== 0 || !S.hist.length) { S.hist.push([S.t, z.T]); if (S.hist.length > 1500) S.hist.shift(); }
+    },
+    zeichne() {
+      v.zeichne();
+      const z = zustandAus(S.E);
+      saeule.setAttribute('y', yT(z.T).toFixed(1)); saeule.setAttribute('height', (ty1 + 4 - yT(z.T)).toFixed(1));
+      tTemp.textContent = 'Temperatur: ' + fmt0(z.T) + ' °C';
+      const heiz = S.P > 0, kuehl = S.P < 0;
+      let zs = { f: 'Eis (fest)', l: 'Wasser (flüssig)', g: 'Wasserdampf (gasförmig)', fl: 'Eis und Wasser', lg: 'Wasser und Wasserdampf' }[z.ph];
+      let vorgang = '';
+      if (z.ph === 'fl') vorgang = heiz ? 'Schmelzen' : kuehl ? 'Erstarren' : '';
+      if (z.ph === 'lg') vorgang = heiz ? 'Verdampfen (Sieden)' : kuehl ? 'Kondensieren' : '';
+      tZust.textContent = zs;
+      // Kästen
+      const an = { f: [0], fl: [0, 1], l: [1], lg: [1, 2], g: [2] }[z.ph];
+      kaest.forEach((r, i) => r.setAttribute('fill', an.includes(i) ? '#FFF6D6' : '#fff'));
+      kaest.forEach((r, i) => r.setAttribute('stroke', an.includes(i) ? '#C99A00' : '#55606a'));
+      const aktiv = { schm: z.ph === 'fl' && heiz, erst: z.ph === 'fl' && kuehl, verd: z.ph === 'lg' && heiz, kond: z.ph === 'lg' && kuehl };
+      for (const k in P) { P[k].p.setAttribute('stroke', aktiv[k] ? '#E8822A' : '#c5ced5'); P[k].t.setAttribute('class', aktiv[k] ? 'lbl fett' : 'lblk'); P[k].t.setAttribute('font-size', aktiv[k] ? '16' : '14'); P[k].t.setAttribute('fill', aktiv[k] ? '#C2410C' : '#55606a'); }
+      // Heizplatte
+      glut.setAttribute('fill', heiz ? '#E8552A' : '#5DA9E9'); glut.setAttribute('opacity', (Math.abs(S.P) / 100 * 0.9).toFixed(2));
+      tPl.textContent = 'Heizplatte: ' + (heiz ? 'heizt' : kuehl ? 'kühlt' : 'aus');
+      // Kurve
+      gK.style.display = S.kurve ? '' : 'none'; gH.style.display = S.kurve ? 'none' : '';
+      if (S.kurve && S.hist.length) {
+        const t1 = S.hist[S.hist.length - 1][0], span = Math.max(30, t1 - S.hist[0][0]), ta = t1 - span;
+        const a = []; let last = -1;
+        for (const [t, T] of S.hist) { const x = gx0 + (t - ta) / span * (gx1 - gx0); if (x - last < 1.5) continue; last = x; a.push(x.toFixed(1) + ',' + yK(T).toFixed(1)); }
+        kurve.setAttribute('points', a.join(' '));
+      }
+    }
+  };
+}
+function setzeE(E) {
+  S.E = E; const z = zustandAus(E); const b = B2; b.T = z.T;
+  b.sites.forEach(s => s.p = null);
+  const nf = Math.round(z.f * b.N), ng = Math.round(z.g * b.N);
+  b.ps.forEach((p, i) => {
+    p.site = null; p.trail = [];
+    if (i < nf) { p.st = 'f'; p.site = b.sites[i]; b.sites[i].p = p; p.x = p.site.x; p.y = p.site.y; }
+    else if (i >= b.N - ng) { p.st = 'g'; p.x = b.x0 + b.r + Math.random() * (b.x1 - b.x0 - 2 * b.r); p.y = b.y0 + b.r + Math.random() * (b.y1 - b.y0 - 2 * b.r); }
+    else { p.st = 'l'; const s = b.sites[i]; p.x = s.x; p.y = s.y; }
+    const v = b.vT(p.st); p.vx = gauss() * v / 1.4; p.vy = gauss() * v / 1.4;
+  });
+  S.hist = [[S.t, z.T]];
+}
+
+/* ---------------- Teil 3: Spritze ---------------- */
+let K3 = null;
+function teil3() {
+  svg.innerHTML = '';
+  const sx0 = 150, sx1 = 480, sy0 = 160, sy1 = 280, r = 8;
+  const liq = S.inhalt === 'l';
+  const N = liq ? 0 : 26;
+  const b = Box({ x0: sx0, y0: sy0, x1: sx1, y1: sy1, r, N: 1, cols: 1, T: liq ? 20 : 120, zieh: liq, g: 0 });
+  // Luft: Gas bei Zimmertemperatur (Geschwindigkeit wie Gas), Wasser: dicht gepackt
+  b.vT = st => st === 'g' ? 210 : 55;
+  b.ps = [];
+  if (liq) {
+    const d = 2 * r + 0.2, cols = Math.floor((sx1 - sx0) / (d * 0.87)), rows = Math.floor((sy1 - sy0) / d);
+    for (let j = 0; j < rows + 1; j++) for (let i = 0; i < cols; i++) {
+      const x = sx0 + r + i * d * 0.87, y = sy0 + r + j * d + (i % 2 ? d / 2 : 0);
+      if (x <= sx1 - r && y <= sy1 - r) b.ps.push({ x, y, vx: gauss() * 30, vy: gauss() * 30, st: 'l', trail: [] });
+    }
+  } else for (let k = 0; k < N; k++) b.ps.push({ x: sx0 + r + Math.random() * (sx1 - sx0 - 2 * r), y: sy0 + r + Math.random() * (sy1 - sy0 - 2 * r), vx: gauss() * 150, vy: gauss() * 150, st: 'g', trail: [] });
+  b.N = b.ps.length; b.spurNr = Math.floor(b.N / 2);
+  b.xr = sx1;
+  // Zylinder
+  el('rect', { x: sx0 - 4, y: sy0 - 4, width: sx1 - sx0 + 26, height: sy1 - sy0 + 8, rx: 6, fill: '#fff', class: 'glas' }, svg);
+  el('rect', { x: sx1 + 18, y: sy0 - 18, width: 8, height: sy1 - sy0 + 36, rx: 3, fill: '#DDE3E8', stroke: '#7F8C96', 'stroke-width': 2 }, svg);
+  for (let k = 1; k <= 8; k++) { const x = sx0 + k * (sx1 - sx0) / 8; el('line', { x1: x, x2: x, y1: sy0 - 4, y2: sy0 + 10, stroke: '#9aa6ae', 'stroke-width': 1.5 }, svg); }
+  // Spitze + Finger
+  el('path', { d: 'M' + (sx0 - 4) + ' ' + (sy0 + 44) + 'L' + (sx0 - 40) + ' ' + (sy0 + 52) + 'L' + (sx0 - 40) + ' ' + (sy1 - 52) + 'L' + (sx0 - 4) + ' ' + (sy1 - 44), fill: '#fff', class: 'glas' }, svg);
+  el('ellipse', { cx: sx0 - 54, cy: (sy0 + sy1) / 2, rx: 18, ry: 26, fill: '#F2C9A8', stroke: '#B07D5A', 'stroke-width': 2 }, svg);
+  txt(svg, sx0 - 54, sy1 + 40, 'zugehalten', 'lblk');
+  const g = el('g', {}, svg);
+  const v = Ansicht(b, g);
+  // Kolben
+  const gk = el('g', { class: 'griff' }, svg);
+  const kol = el('rect', { x: 0, y: sy0 + 2, width: 14, height: sy1 - sy0 - 4, rx: 3, fill: '#4B5862' }, gk);
+  const stange = el('rect', { x: 0, y: (sy0 + sy1) / 2 - 6, width: 196, height: 12, fill: '#C9D1D8', stroke: '#7F8C96', 'stroke-width': 1.5 }, gk);
+  const griff = el('rect', { x: 0, y: sy0 - 6, width: 14, height: sy1 - sy0 + 12, rx: 4, fill: '#C9D1D8', stroke: '#7F8C96', 'stroke-width': 2 }, gk);
+  const rahmen = el('rect', { x: 0, y: sy0 - 16, width: 40, height: sy1 - sy0 + 32, rx: 10, fill: 'none', stroke: '#E8822A', 'stroke-width': 2.5, 'stroke-dasharray': '7 5', class: 'schalterRahmen' }, gk);
+  const tGriff = txt(gk, 0, sy1 + 40, 'drücken ←', 'lbl fett');
+  tGriff.setAttribute('fill', '#C2410C');
+  // Druckanzeige (Messgerät in der Grafik)
+  const mx = sx0 + 40, my = 78, mr = 40;
+  el('rect', { x: mx - 4, y: my + mr - 2, width: 8, height: sy0 - 4 - my - mr + 4, fill: '#DDE3E8', stroke: '#7F8C96', 'stroke-width': 1.5 }, svg);
+  el('circle', { cx: mx, cy: my, r: mr, fill: '#fff', stroke: '#55606a', 'stroke-width': 3 }, svg);
+  const wink = p => Math.PI * (0.8 + 1.4 * clamp(p, 0, 1));
+  for (let k = 0; k <= 4; k++) { const a = wink(k / 4); el('line', { x1: mx + Math.cos(a) * (mr - 4), y1: my + Math.sin(a) * (mr - 4), x2: mx + Math.cos(a) * (mr - 12), y2: my + Math.sin(a) * (mr - 12), stroke: '#55606a', 'stroke-width': 2 }, svg); }
+  el('path', { d: (() => { const a = wink(0.75), c = wink(1); return 'M' + (mx + Math.cos(a) * (mr - 6)) + ' ' + (my + Math.sin(a) * (mr - 6)) + 'A' + (mr - 6) + ' ' + (mr - 6) + ' 0 0 1 ' + (mx + Math.cos(c) * (mr - 6)) + ' ' + (my + Math.sin(c) * (mr - 6)); })(), stroke: '#D9363E', 'stroke-width': 5, fill: 'none' }, svg);
+  const nadel = el('line', { x1: mx, y1: my, x2: mx, y2: my - mr + 10, stroke: '#1f2f3d', 'stroke-width': 3, 'stroke-linecap': 'round' }, svg);
+  el('circle', { cx: mx, cy: my, r: 4, fill: '#1f2f3d' }, svg);
+  txt(svg, mx + mr + 10, my + 6, 'Druck', 'lblk', 'start');
+  const tInfo = txt(svg, 470, 70, '', 'lbl fett');
+  const tInfo2 = txt(svg, 470, 98, '', 'lblk');
+  txt(svg, 380, 400, liq ? 'In der Spritze: Wasser (flüssig)' : 'In der Spritze: Luft (gasförmig)', 'lblk');
+  // Kolbenweg
+  const Lvoll = sx1 - sx0;
+  const minL = liq ? Lvoll * 0.985 : Lvoll * 0.3;
+  K3 = { soll: S.kolben, ist: 0 };
+  function setze(px) { b.xr = px; kol.setAttribute('x', px); griff.setAttribute('x', px + 196); stange.setAttribute('x', px + 8); rahmen.setAttribute('x', px + 183); tGriff.setAttribute('x', px + 203); }
+  // Ziehen am Griff
+  let zieh = null;
+  gk.addEventListener('pointerdown', e => { const pt = svgPunkt(e); zieh = { x: pt.x, s: S.kolben }; gk.setPointerCapture(e.pointerId); e.preventDefault(); });
+  gk.addEventListener('pointermove', e => { if (!zieh) return; const pt = svgPunkt(e); S.kolben = clamp(zieh.s + (zieh.x - pt.x) / (Lvoll * 0.7) * 100, 0, 100); $('#rK').value = S.kolben; });
+  gk.addEventListener('pointerup', () => zieh = null); gk.addEventListener('pointercancel', () => zieh = null);
+  let px = sx1;
+  szene = {
+    lauf(dt) {
+      const wunsch = sx0 + Lvoll * (1 - 0.7 * S.kolben / 100);
+      const grenze = sx0 + minL;
+      const ziel = Math.max(wunsch, grenze);
+      px += clamp(ziel - px, -260 * dt, 260 * dt);
+      K3.block = wunsch < grenze - 2;
+      setze(px);
+      b.lauf(dt);
+    },
+    zeichne() {
+      v.zeichne();
+      const L = px - sx0;
+      const a = wink(liq ? (K3.block ? 0.95 : 0.25) : clamp((Lvoll / L - 1) / 2.6 * 0.75 + 0.25, 0, 1));
+      nadel.setAttribute('x2', (mx + Math.cos(a) * (mr - 10)).toFixed(1)); nadel.setAttribute('y2', (my + Math.sin(a) * (mr - 10)).toFixed(1));
+      const proz = Math.round(L / Lvoll * 100);
+      tInfo.textContent = 'Platz für die Teilchen: ' + proz + ' %';
+      tInfo.setAttribute('fill', K3.block ? '#C2410C' : '#1f2f3d');
+      tInfo2.textContent = K3.block ? 'Der Kolben bewegt sich nicht weiter!' : liq ? 'Drück den Kolben nach links.' : (proz < 60 ? 'Die Luft drückt immer stärker zurück.' : 'Drück den Kolben nach links.');
+      $('#rKw').textContent = proz + ' % Platz';
+    }
+  };
+}
+function svgPunkt(e) { const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
+
+/* ---------------- Texte ---------------- */
+const TXT = {
+  1: { ziel: '<b>Ziel:</b> Vergleiche, wie die Teilchen in Eis, Wasser und Wasserdampf angeordnet sind und wie sie sich bewegen.',
+       tipp: 'Schalte unten „Ein Teilchen verfolgen“ und „Anziehungskräfte zeigen“ ein. Mit „Zeitlupe“ siehst du es besser.',
+       weiter: 'Jetzt erwärmst du selbst Eis – was passiert mit den Teilchen beim Schmelzen und Verdampfen?',
+       auftr: [
+         ['Verfolge ein Teilchen. Wie bewegt es sich in jedem Zustand?', '<b>fest:</b> Es schwingt nur an seinem Platz hin und her.<br><b>flüssig:</b> Es bleibt eng bei den anderen, verschiebt sich aber und wandert langsam herum.<br><b>gasförmig:</b> Es fliegt schnell geradeaus durch den ganzen Raum, bis es an ein anderes Teilchen oder an die Wand stößt.'],
+         ['Vergleiche die Abstände zwischen den Teilchen.', 'fest: sehr klein – flüssig: klein – gasförmig: sehr groß. Darum füllt das Gas das ganze Gefäß aus.'],
+         ['Schalte die Anziehungskräfte ein. Wo halten die Teilchen am stärksten zusammen?', 'Im festen Stoff sind die Kräfte sehr groß: Jedes Teilchen wird an seinem Platz gehalten. In der Flüssigkeit sind die Kräfte kleiner – die Teilchen halten zusammen, können sich aber verschieben. Im Gas wirken fast keine Kräfte.'],
+         ['Welche Form hat der Stoff? Wie passt das zu den Teilchen?', 'Fest: eigene, feste Form (Teilchen auf festen Plätzen). Flüssig: passt sich dem Gefäß an und liegt unten (Teilchen verschiebbar). Gasförmig: füllt den ganzen Raum (Teilchen fliegen frei).']
+       ],
+       merke: '<ol><li><b>fest:</b> sehr kleiner Abstand, sehr große Kräfte – die Teilchen schwingen an ihrem Platz.</li><li><b>flüssig:</b> kleiner Abstand, kleinere Kräfte – die Teilchen verschieben sich gegeneinander.</li><li><b>gasförmig:</b> sehr großer Abstand, fast keine Kräfte – die Teilchen fliegen frei durch den Raum.</li></ol>' },
+  2: { ziel: '<b>Ziel:</b> Erwärme Eis mit der Heizplatte. Beobachte, was die Teilchen beim Schmelzen und beim Verdampfen machen – und kühle wieder ab.',
+       tipp: 'Heizplatte nach rechts = heizen, nach links = kühlen. Thermometer und Zustand stehen in der Grafik.',
+       weiter: 'Zum Schluss: Warum kann man Luft zusammendrücken, Wasser aber nicht?',
+       auftr: [
+         ['Erwärme das Eis. Was machen die Teilchen, bevor das Eis schmilzt?', 'Sie schwingen immer schneller und stärker an ihren Plätzen. Je höher die Temperatur, desto schneller bewegen sich die Teilchen.'],
+         ['Welche Teilchen lösen sich beim Schmelzen zuerst?', 'Die Teilchen außen und oben. Sie haben die wenigsten Nachbarn, die sie festhalten. Die Kräfte können sie nicht mehr an ihren Plätzen halten – sie verschieben sich: Das Eis schmilzt.'],
+         ['Heize weiter. Was passiert beim Verdampfen?', 'Die Teilchen werden noch schneller. Einzelne Teilchen reißen sich ganz von den anderen los und fliegen frei durch das Gefäß: Aus Wasser wird Wasserdampf.'],
+         ['Kühle den Wasserdampf ab. Wie heißen die Vorgänge jetzt?', 'Die Teilchen werden langsamer. Aus Wasserdampf wird Wasser: <b>Kondensieren</b>. Aus Wasser wird Eis: <b>Erstarren</b>. Die Teilchen finden wieder feste Plätze.'],
+         ['Profis: Schalte die Temperaturkurve ein. Was passiert mit der Temperatur, solange das Eis schmilzt?', 'Sie bleibt bei 0 °C stehen, bis alles Eis geschmolzen ist. Die Wärme wird gebraucht, um die Teilchen voneinander zu lösen. Beim Sieden bleibt sie genauso bei 100 °C.']
+       ],
+       merke: '<ol><li>Man erwärmt einen festen Stoff: Seine Teilchen schwingen immer schneller.</li><li>Die Kräfte können sie nicht mehr an ihren Plätzen halten: Sie verschieben sich gegeneinander. Der Stoff <b>schmilzt</b>.</li><li>Man erwärmt weiter: Die Teilchen werden noch schneller und lösen sich ganz voneinander. Der Stoff <b>verdampft</b>.</li><li>Beim Abkühlen läuft alles rückwärts: <b>Kondensieren</b> und <b>Erstarren</b>.</li></ol>' },
+  3: { ziel: '<b>Ziel:</b> Drück den Kolben einer zugehaltenen Spritze – einmal mit Luft, einmal mit Wasser. Wie im Versuch!',
+       tipp: 'Zieh am orange markierten Griff oder benutze den Regler unten. Oben siehst du, wie viel Platz die Teilchen noch haben.',
+       weiter: 'Fertig! Jetzt kannst du die Teilchen auf dem Arbeitsblatt zeichnen.',
+       auftr: [
+         ['Drück die Spritze mit Luft zusammen. Was passiert mit den Teilchen?', 'Die Teilchen rücken näher zusammen – die Luft braucht weniger Platz. Das geht, weil zwischen den Gasteilchen große Abstände sind. Die Teilchen stoßen aber öfter gegen den Kolben: Die Luft drückt immer stärker zurück.'],
+         ['Wechsle zu Wasser. Warum lässt sich der Kolben nicht bewegen?', 'Die Wasserteilchen sind schon ganz eng beieinander. Sie können nicht näher zusammenrücken. Darum lässt sich Wasser (fast) nicht zusammendrücken.'],
+         ['Im Alltag: Warum ist in Fahrradreifen Luft und nicht Wasser?', 'Luft lässt sich zusammendrücken und federt deshalb Stöße ab. Wasser ließe sich nicht zusammendrücken – der Reifen wäre steinhart und schwer.']
+       ],
+       merke: '<ol><li>Gase lassen sich zusammendrücken: Zwischen den Teilchen sind große Abstände.</li><li>Flüssigkeiten und feste Stoffe lassen sich (fast) nicht zusammendrücken: Die Teilchen sind schon ganz eng beieinander.</li></ol>' }
+};
+
+/* ---------------- Teile wechseln ---------------- */
+function level(l, push) {
+  S.lvl = l;
+  $$('#tabs button').forEach(b => b.classList.toggle('an', +b.dataset.l === l));
+  $$('.bedien [data-l]').forEach(e => { e.hidden = !e.dataset.l.split(' ').includes(String(l)); });
+  const T = TXT[l];
+  $('#ziel').innerHTML = T.ziel; $('#tipp').textContent = T.tipp; $('#wTxt').innerHTML = T.weiter;
+  const ad = $('#auftraege'); ad.innerHTML = '';
+  T.auftr.forEach((a, i) => { const d = document.createElement('details'); d.innerHTML = '<summary><span class="nr">' + (i + 1) + '</span><span>' + a[0] + '</span><span class="mehr">Erklärung ▾</span></summary><div class="erkl">' + a[1] + '</div>'; ad.appendChild(d); });
+  const mk = document.createElement('details'); mk.className = 'mk';
+  mk.innerHTML = '<summary><span class="nr">!</span><span>Was habe ich herausgefunden?</span><span class="mehr">Aufdecken ▾</span></summary><div class="erkl">' + T.merke + '</div>'; ad.appendChild(mk);
+  if (l < 3) { $('#wLos').hidden = false; $('#wLos').href = '#l' + (l + 1); $('#wLos').textContent = 'Weiter zu Teil ' + (l + 1) + ' ›'; } else $('#wLos').hidden = true;
+  if (push !== false && location.hash !== '#l' + l) history.replaceState(null, '', '#l' + l);
+  if (l === 1) teil1();
+  if (l === 2) { teil2(); setzeE(S.E); }
+  if (l === 3) teil3();
+}
+$$('#tabs button').forEach(b => b.onclick = () => level(+b.dataset.l));
+$('#wLos').onclick = e => { e.preventDefault(); level(S.lvl + 1); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+window.addEventListener('hashchange', () => { const m = /^#l([1-3])$/.exec(location.hash); if (m && +m[1] !== S.lvl) level(+m[1], false); });
+
+function segAn(sel, v) { $$(sel + ' button').forEach(b => b.classList.toggle('an', b.dataset.v === String(v))); }
+function zeigeP() {
+  $('#rP').value = S.P;
+  $('#rPw').textContent = S.P === 0 ? 'aus' : S.P > 0 ? 'heizen ' + S.P + ' %' : 'kühlen ' + (-S.P) + ' %';
+  segAn('#sP', S.P === 100 || S.P === -100 || S.P === 0 ? S.P : 'x');
+}
+$('#rP').oninput = e => { S.P = +e.target.value; zeigeP(); };
+$$('#sP button').forEach(b => b.onclick = () => { S.P = +b.dataset.v; zeigeP(); });
+$('#bNeu').onclick = () => { S.P = 0; zeigeP(); S.t = 0; setzeE(0); };
+$$('#sSprung button').forEach(b => b.onclick = () => { S.P = 0; zeigeP(); setzeE({ f: 0, l: (E2 + E3) / 2 + 1, g: EMAX - 1 }[b.dataset.v]); });
+$('#bKurve').onclick = () => { S.kurve = !S.kurve; $('#bKurve').classList.toggle('an', S.kurve); };
+$('#bKraft').onclick = () => { S.kraft = !S.kraft; $('#bKraft').classList.toggle('an', S.kraft); };
+$('#bSpur').onclick = () => { S.spur = !S.spur; $('#bSpur').classList.toggle('an', S.spur); };
+$$('#sTempo button').forEach(b => b.onclick = () => { S.tempo = +b.dataset.v; segAn('#sTempo', b.dataset.v); });
+$('#bPause').onclick = () => { S.pause = !S.pause; $('#bPause').textContent = S.pause ? '▶ Weiter' : '⏸ Pause'; };
+$$('#sInhalt button').forEach(b => b.onclick = () => { S.inhalt = b.dataset.v; segAn('#sInhalt', S.inhalt); S.kolben = 0; $('#rK').value = 0; teil3(); });
+$('#rK').oninput = e => { S.kolben = +e.target.value; };
+$('#fs').onclick = () => { const k = $('#karte'); if (document.fullscreenElement) document.exitFullscreen(); else if (k.requestFullscreen) k.requestFullscreen(); };
+
+/* ---------------- Schleife ---------------- */
+let last = performance.now();
+function schritt(now) {
+  const dt0 = Math.min(0.04, (now - last) / 1000);
+  last = now;
+  if (dt0 > 0 && szene) {
+    if (!S.pause) szene.lauf(dt0 * S.tempo);
+    szene.zeichne();
+  }
+  requestAnimationFrame(schritt);
+}
+const m0 = /^#l([1-3])$/.exec(location.hash);
+zeigeP();
+level(m0 ? +m0[1] : 1, false);
+requestAnimationFrame(schritt);
+</script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7;color:#fff"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>
