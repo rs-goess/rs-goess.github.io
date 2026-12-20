@@ -319,8 +319,11 @@
     achsen();
     var alle = S.kurven.concat(S.kurve ? [S.kurve] : []);
     alle.forEach(function (k) {
-      if (!k.punkte.length) return;
-      gel('polyline', { points: k.punkte.map(function (p) { return gx(p[0]).toFixed(1) + ',' + gy(p[1]).toFixed(1); }).join(' '), fill: 'none', stroke: k.farbe, 'stroke-width': 3, 'stroke-linejoin': 'round' });
+      // Verlauf exakt aus der Physik: Anstieg bis zur Siedetemperatur, dann waagrecht
+      var knick = Math.max(0, (k.tb - T0) / RATE), te = k.tEnde, pkt = [[0, T0]];
+      if (te > 0) { if (te > knick) pkt.push([knick, k.tb]); pkt.push([te, Math.min(T0 + RATE * te, k.tb)]); }
+      if (pkt.length < 2) return;
+      gel('polyline', { points: pkt.map(function (p) { return gx(p[0]).toFixed(1) + ',' + gy(p[1]).toFixed(1); }).join(' '), fill: 'none', stroke: k.farbe, 'stroke-width': 3, 'stroke-linejoin': 'round' });
       k.minuten.forEach(function (m) { gel('circle', { cx: gx(m[0]), cy: gy(m[1]), r: 3.5, fill: k.farbe }); });
     });
     var lg = document.getElementById('legende'); lg.innerHTML = '';
@@ -362,10 +365,10 @@
 
   function neueKurve() {
     var nr = S.kurven.length;
-    S.kurve = { name: (S.skt ? 'Schnellkochtopf, ' : '') + ortName() + ' (' + f0(tbAkt()) + ' °C)', farbe: FARBEN[nr % FARBEN.length], punkte: [[0, T0]], minuten: [[0, T0]] };
+    S.kurve = { name: (S.skt ? 'Schnellkochtopf, ' : '') + ortName() + ' (' + f0(tbAkt()) + ' °C)', farbe: FARBEN[nr % FARBEN.length], tb: tbAkt(), tEnde: 0, minuten: [[0, T0]] };
   }
   function zuruecksetzen(behalten) {
-    if (behalten && S.kurve && S.kurve.punkte.length > 1) { S.kurven.push(S.kurve); if (S.kurven.length > 5) S.kurven.shift(); }
+    if (behalten && S.kurve && S.kurve.tEnde > 0) { S.kurven.push(S.kurve); if (S.kurven.length > 5) S.kurven.shift(); }
     S.kurve = null; S.t = 0; S.T = T0; S.weiss = 0; S.gelb = 0; S.laeuft = false; S.fertig = false; BL.length = 0;
     document.getElementById('start').textContent = '▶ Start';
     landschaftZeichnen(); blasenSchritt(0); anzeigen(); graphZeichnen(); tabelle();
@@ -386,10 +389,9 @@
         eiSchritt(h);
         var neuMin = Math.floor(S.t + 1e-9);
         if (neuMin > altMin) { S.kurve.minuten[neuMin] = [neuMin, TvonZeit(neuMin)]; tabelle(neuMin); }
-        S.kurve.punkte.push([S.t, S.T]);
+        S.kurve.tEnde = S.t;
         if (S.t >= TMAX) { S.laeuft = false; S.fertig = true; document.getElementById('start').textContent = '▶ Start'; }
       }
-      if (S.kurve.punkte.length > 400) S.kurve.punkte = S.kurve.punkte.filter(function (p, j, a) { return j % 2 === 0 || j === a.length - 1; });
       graphZeichnen();
     }
     blasenSchritt(S.laeuft ? dtR * S.tempo : 0);
