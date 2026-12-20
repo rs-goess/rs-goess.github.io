@@ -105,7 +105,7 @@ var LESETEXT =
   '<p>Wenn du Wasser erhitzt, bewegen sich seine Teilchen immer schneller – die Temperatur steigt. Am Meer beginnt Wasser bei 100&nbsp;°C zu <b>sieden</b>: Überall im Wasser bilden sich Dampfblasen, steigen auf und platzen. Ab jetzt zeigt das Thermometer immer 100&nbsp;°C, obwohl der Kocher weiter heizt.</p>' +
   '<p>Wo bleibt die Wärme? Im flüssigen Wasser halten die Teilchen noch zusammen. Beim Sieden <b>löst die Wärme die Teilchen voneinander</b>. Sie fliegen als Wasserdampf (ein Gas) davon. Schneller werden die Teilchen dabei nicht – deshalb steigt die Temperatur nicht. Die Wärme, die zum Verdampfen gebraucht wird, heißt <span class="fach">Verdampfungswärme</span>.</p>' +
   '<h3>Wie viel Wärme ist das?</h3>' +
-  '<p>Die <span class="fach">spezifische Verdampfungswärme</span> $' + wv + '$ gibt an, wie viel Wärme 1&nbsp;kg eines Stoffes zum Verdampfen braucht. Für Wasser sind das $2257' + KJKG + '$ – fast 7-mal so viel wie zum Schmelzen von Eis. Für mehr Wasser braucht man entsprechend mehr Wärme. Man rechnet wie bei der Schmelzwärme: ' + FORMEL + '.</p>' +
+  '<p>Die <span class="fach">spezifische Verdampfungswärme</span> $' + wv + '$ gibt an, wie viel Wärme man braucht, um 1&nbsp;kg eines Stoffes, der schon an der Siedetemperatur ist, zu verdampfen. Für Wasser sind das $2257' + KJKG + '$ – fast 7-mal so viel wie zum Schmelzen von Eis. Für mehr Wasser braucht man entsprechend mehr Wärme. Man rechnet wie bei der Schmelzwärme: ' + FORMEL + '.</p>' +
   '<h3>Kondensieren</h3>' +
   '<p>Trifft Wasserdampf auf etwas Kühleres, wird er wieder flüssig: Er <b>kondensiert</b>. Dabei gibt er genau die Wärme wieder ab, die beim Verdampfen nötig war – die <span class="fach">Kondensationswärme</span>. Deshalb verbrüht heißer Dampf die Haut viel schlimmer als heißes Wasser.</p>' +
   '<h3>Sieden auf dem Berg</h3>' +
@@ -191,9 +191,9 @@ window.PFAD = {
       SATZ(1.85, 4.41, '4. Beim Kondensieren gibt der Dampf dieselbe Wärme wieder ab (<b>Kondensationswärme</b>).', '4.', { tipp: 'Lesetext, Absatz „Kondensieren“.' }),
       SATZ(1.85, 5.17, '5. Je kleiner der Druck, desto niedriger die Siedetemperatur (Mount Everest: ca. 70 °C).', '5.', { tipp: 'Dein Je-desto-Satz aus Aufgabe 1 c.', erkl: E_DRUCK }),
       SATZ(2.05, 7.72, 'spezifische Verdampfungswärme', 'Lücke 1', { tipp: 'Lesetext, Absatz „Wie viel Wärme ist das?“' }),
-      { x: 8.25, y: 7.62, z: '$' + wv + '$', s: 'Lücke 2', tipp: 'Das Formelzeichen: kleines w mit dem Index v (für „verdampfen“).' },
-      SATZ(2.75, 8.42, 'Wärme', 'Lücke 3'),
-      SATZ(8.7, 8.42, 'Verdampfen', 'Lücke 4'),
+      { x: 9.55, y: 7.62, z: '$' + wv + '$', s: 'Lücke 2', tipp: 'Das Formelzeichen: kleines w mit dem Index v (für „verdampfen“).' },
+      SATZ(14.0, 7.72, 'Wärme', 'Lücke 3', { tipp: 'Was braucht man zum Verdampfen?' }),
+      SATZ(5.45, 8.42, 'verdampfen', 'Lücke 4', { tipp: 'Was passiert mit dem Wasser, wenn es siedet?' }),
       { x: 1.65, y: 9.88, z: '$' + wv + ' = \\dfrac{' + WV + '}{m}$', s: 'Definition', cmd: '\\cdot m', tipp: 'Wärme für <b>1 kg</b>: die Verdampfungswärme geteilt durch die Masse.' },
       { x: 5.9, y: 9.88, rows: 2, z: '$\\Rightarrow\\quad ' + FORMEL.slice(1), s: 'Formel', birne: [10.9, 10.3],
         tipp: 'Stelle nach $' + WV + '$ um: mal $m$ auf beiden Seiten.', erkl: E_DEF }

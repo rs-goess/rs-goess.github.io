@@ -49,7 +49,7 @@
   .legende{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;margin-top:4px}
   .legende span{display:inline-flex;align-items:center;gap:6px}
   .legende i{display:inline-block;width:22px;height:4px;border-radius:2px}
-  .tabwrap{overflow-x:auto}
+  .tabwrap{overflow:auto;max-height:430px}
   table.mt{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
   table.mt th,table.mt td{border:1.5px solid #d5dde3;padding:4px 6px;text-align:center}
   table.mt th{background:#EAF2FC;color:var(--blau)}
@@ -80,6 +80,7 @@
     <li>Die Messwerte erscheinen jede Minute in der Tabelle. Übertrage sie von 0 bis 8&nbsp;min auf dein Arbeitsblatt.</li>
     <li>Stelle den Ort <b>Mount Everest (8849&nbsp;m)</b> ein, starte neu und übertrage auch diese Werte.</li>
     <li>Beobachte dabei das Ei: Wird es hart?</li>
+    <li>Lass die Messung weiterlaufen (Tempo 10×): Was passiert mit dem Wasser im Topf?</li>
   </ol></div>
   <div class="szwrap"><svg id="szene" viewBox="0 0 1000 520" role="img" aria-label="Topf mit Wasser und Ei auf einem Gaskocher"></svg></div>
 
@@ -93,7 +94,7 @@
   <div class="leiste">
     <button class="knopf" id="start" type="button">▶ Start</button>
     <button class="knopf grau" id="reset" type="button">↺ Neu</button>
-    <span class="gruppe">Tempo <span class="seg" id="tempo"><button type="button" data-v="1" class="an">1×</button><button type="button" data-v="3">3×</button></span></span>
+    <span class="gruppe">Tempo <span class="seg" id="tempo"><button type="button" data-v="1" class="an">1×</button><button type="button" data-v="3">3×</button><button type="button" data-v="10">10×</button></span></span>
   </div>
   <div class="meldung" id="meldung"></div>
 
@@ -119,6 +120,7 @@
     <li>Was passiert mit der Temperatur, wenn das Wasser siedet und der Kocher weiter heizt?</li>
     <li>Warum wird das Ei auf dem Mount Everest nicht hart?</li>
     <li>Probiere den Schnellkochtopf aus: Was ändert sich?</li>
+    <li>Wo ist das Wasser am Ende? Was dauert länger: Erwärmen bis zum Sieden oder Verdampfen?</li>
   </ol>
   <button class="knopf grau" id="fazitKnopf" type="button">Lösung zum Vergleichen zeigen</button>
   <div class="loes" id="fazitLoes"><ol>
@@ -126,6 +128,7 @@
     <li>Die Temperatur bleibt <b>gleich</b> (Siedetemperatur), obwohl weiter geheizt wird. Die Wärme wird zum Verdampfen gebraucht.</li>
     <li>Heißer als etwa 70&nbsp;°C wird das Wasser dort nicht. Das Eiweiß wird aber erst ab etwa 80&nbsp;°C richtig fest.</li>
     <li>Im Schnellkochtopf ist der Druck höher. Das Wasser siedet erst bei etwa 120&nbsp;°C – das Ei ist viel schneller hart.</li>
+    <li>Das Wasser ist als Wasserdampf (Gas) in die Luft gegangen. Das Erwärmen dauert nur etwa 5&nbsp;min, das Verdampfen über eine halbe Stunde: Zum Verdampfen braucht man viel mehr Wärme (Verdampfungswärme).</li>
   </ol>
   <p><b>Merke:</b> Je kleiner der Druck, desto niedriger die Siedetemperatur. Je größer der Druck, desto höher die Siedetemperatur.</p></div>
 </section>
@@ -137,7 +140,8 @@
   var NS = 'http://www.w3.org/2000/svg';
   /* ---------- Physik ---------- */
   var RATE = 16;              // K pro Minute (Gaskocher heizt gleichmäßig, 1 Liter Wasser)
-  var T0 = 20, TMAX = 12;     // Starttemperatur, Dauer in min
+  var T0 = 20, TMAX = 60;     // Starttemperatur, längste Dauer in min (endet, wenn alles verdampft ist)
+  var M0 = 1000, EV = M0 * 4.19 * RATE / 2257;   // g Wasser; verdampfte Masse in g pro min (gleiche Heizleistung)
   function druck(h) { return 1013.25 * Math.pow(1 - 2.25577e-5 * h, 5.25588); }        // hPa (Normatmosphäre)
   function siede(p) { var mm = p * 0.750062; return 1730.63 / (8.07131 - Math.log10(mm)) - 233.426; } // Antoine (Wasser)
   var ORTE = [
@@ -145,7 +149,7 @@
     { n: 'Mont Blanc', h: 4806 }, { n: 'Mount Everest', h: 8849 } ];
   var FARBEN = ['#1565C0', '#C62828', '#1E8449', '#E8822A', '#6A2C9E', '#0E7490'];
 
-  var S = { h: 0, skt: false, t: 0, laeuft: false, tempo: 1, T: T0, weiss: 0, gelb: 0, kurve: null, kurven: [], fertig: false };
+  var S = { m: 1000, leer: false, h: 0, skt: false, t: 0, laeuft: false, tempo: 1, T: T0, weiss: 0, gelb: 0, kurve: null, kurven: [], fertig: false };
   function pAkt() { return druck(S.h) + (S.skt ? 1000 : 0); }
   function tbAkt() { return siede(pAkt()); }
   function ortName() {
@@ -182,6 +186,13 @@
   // Topf (Glas, damit man hineinsieht)
   var TX = KX - 140, TY = 200, TW = 280, TH = 160;
   var wasser = el('rect', { x: TX + 6, y: TY + 40, width: TW - 12, height: TH - 46, fill: 'url(#wasser)' });
+  var pegel = el('g', {});
+  [[1, '1 l'], [0.5, '0,5 l']].forEach(function (v) {
+    var y = TY + TH - 6 - (TH - 46) * v[0];
+    el('line', { x1: TX + TW - 34, y1: y, x2: TX + TW - 8, y2: y, stroke: '#3b4a55', 'stroke-width': 2.5 }, pegel);
+    txt(TX + TW - 38, y + 5, v[1], { 'text-anchor': 'end', 'font-size': 14, 'font-weight': 700, fill: '#3b4a55' }, pegel);
+  });
+  var oberflaeche = el('line', { x1: TX + 6, y1: TY + 40, x2: TX + TW - 6, y2: TY + 40, stroke: '#1565C0', 'stroke-width': 3 });
   var eiG = el('g', {});
   el('ellipse', { cx: KX + 20, cy: TY + TH - 34, rx: 40, ry: 28, fill: '#f3e4cf', stroke: '#b9a07e', 'stroke-width': 2 }, eiG);
   var blasen = el('g', {});
@@ -204,6 +215,10 @@
   el('rect', { x: PX + 85, y: 20, width: 150, height: 68, rx: 10, fill: '#fff', stroke: '#55606a', 'stroke-width': 3 });
   txt(PX + 160, 40, 'Zeit', { 'text-anchor': 'middle', 'font-size': 14, fill: '#55606a', 'font-weight': 700 });
   var uAnz = txt(PX + 160, 74, '0:00 min', { 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 800, fill: '#1f2f3d' });
+  // Wasser im Topf
+  el('rect', { x: PX + 250, y: 20, width: 160, height: 68, rx: 10, fill: '#fff', stroke: '#1565C0', 'stroke-width': 3 });
+  txt(PX + 330, 40, 'Wasser im Topf', { 'text-anchor': 'middle', 'font-size': 14, fill: '#1565C0', 'font-weight': 700 });
+  var mAnz = txt(PX + 330, 74, '1000 g', { 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 800, fill: '#1f2f3d' });
   // Ortsschild / Barometer
   var schild = el('g', {});
   el('rect', { x: 16, y: 14, width: 250, height: 96, rx: 12, fill: '#fff', 'fill-opacity': .92, stroke: '#0E7490', 'stroke-width': 3 }, schild);
@@ -274,49 +289,54 @@
   var BL = [];
   function blasenSchritt(dt) {
     var tb = tbAkt(), siedet = S.T >= tb - 0.01, nahe = S.T > tb - 25;
-    var n = siedet ? 26 : nahe ? Math.round((S.T - (tb - 25)) / 25 * 8) : 0;
+    var n = S.m <= 0 ? 0 : siedet ? Math.max(6, Math.round(26 * S.m / M0)) : nahe ? Math.round((S.T - (tb - 25)) / 25 * 8) : 0;
     while (BL.length < n) BL.push({ x: TX + 20 + Math.random() * (TW - 40), y: TY + TH - 10, r: 2 + Math.random() * (siedet ? 7 : 3), v: 40 + Math.random() * 60 });
     if (BL.length > n) BL.length = n;
     blasen.innerHTML = '';
-    var oben = TY + 42;
+    var oben = TY + TH - 6 - (TH - 46) * S.m / M0 + 4;
     BL.forEach(function (b) {
       b.y -= b.v * dt * (siedet ? 1 : 0.5);
-      if (!siedet && b.y < TY + TH - 50) { b.y = TY + TH - 10; }   // vor dem Sieden: Bläschen lösen sich nicht
+      if (!siedet && b.y < Math.max(oben, TY + TH - 50)) { b.y = TY + TH - 10; }   // vor dem Sieden: Bläschen lösen sich nicht
       if (b.y < oben) { b.y = TY + TH - 10; b.x = TX + 20 + Math.random() * (TW - 40); }
       el('circle', { cx: b.x, cy: b.y, r: b.r, fill: '#fff', 'fill-opacity': .55, stroke: '#fff', 'stroke-width': 1.2 }, blasen);
     });
     dampf.innerHTML = '';
-    if (siedet && !S.skt) {
+    if (siedet && !S.skt && S.m > 0) {
       var ph = (S.t * 3) % 1;
       for (var k = 0; k < 5; k++) {
         var y = TY + 30 - ((ph + k / 5) % 1) * 150, x = TX + 40 + k * 50 + 10 * Math.sin(y / 20);
         el('ellipse', { cx: x, cy: y, rx: 22, ry: 12, fill: '#fff', 'fill-opacity': (0.55 * (1 - ((ph + k / 5) % 1))).toFixed(2) }, dampf);
       }
     }
-    if (siedet && S.skt) {   // Ventil zischt
+    if (siedet && S.skt && S.m > 0) {   // Ventil zischt
       for (var j = 0; j < 3; j++) el('ellipse', { cx: KX + 4 * Math.sin(S.t * 40 + j), cy: TY - 50 - j * 20, rx: 10 + j * 4, ry: 6, fill: '#fff', 'fill-opacity': .6 }, dampf);
     }
   }
 
   /* ---------- Diagramm ---------- */
   var gr = document.getElementById('graph');
-  var GX = 52, GY = 14, GW = 490, GH = 270, TM = TMAX, YM = 130;
+  var GX = 52, GY = 14, GW = 490, GH = 270, TM = 12, YM = 130;
+  function tmBerechnen() {
+    var mx = 0; S.kurven.concat(S.kurve ? [S.kurve] : []).forEach(function (k) { mx = Math.max(mx, k.tEnde); });
+    TM = mx <= 12 ? 12 : Math.ceil(mx / 10) * 10;
+  }
   function gx(t) { return GX + t / TM * GW; }
   function gy(T) { return GY + GH - T / YM * GH; }
   function gel(tag, at, par) { var e = document.createElementNS(NS, tag); for (var k in at) e.setAttribute(k, at[k]); (par || gr).appendChild(e); return e; }
   function achsen() {
     gr.innerHTML = '';
-    for (var t = 0; t <= TM; t++) gel('line', { x1: gx(t), y1: GY, x2: gx(t), y2: GY + GH, stroke: '#e3e8ec', 'stroke-width': 1 });
+    var st = TM <= 12 ? 1 : 5, sl = TM <= 12 ? 2 : (TM <= 30 ? 5 : 10);
+    for (var t = 0; t <= TM; t += st) gel('line', { x1: gx(t), y1: GY, x2: gx(t), y2: GY + GH, stroke: '#e3e8ec', 'stroke-width': 1 });
     for (var T = 0; T <= YM; T += 10) gel('line', { x1: GX, y1: gy(T), x2: GX + GW, y2: gy(T), stroke: T % 20 ? '#eef1f3' : '#e3e8ec', 'stroke-width': 1 });
     gel('line', { x1: GX, y1: GY + GH, x2: GX + GW + 6, y2: GY + GH, stroke: '#1f2f3d', 'stroke-width': 2 });
     gel('line', { x1: GX, y1: GY + GH, x2: GX, y2: GY - 4, stroke: '#1f2f3d', 'stroke-width': 2 });
-    for (t = 0; t <= TM; t += 2) { var e = gel('text', { x: gx(t), y: GY + GH + 18, 'text-anchor': 'middle', 'font-size': 13, fill: '#1f2f3d' }); e.textContent = t; }
+    for (t = 0; t <= TM; t += sl) { var e = gel('text', { x: gx(t), y: GY + GH + 18, 'text-anchor': 'middle', 'font-size': 13, fill: '#1f2f3d' }); e.textContent = t; }
     for (T = 0; T <= 120; T += 20) { e = gel('text', { x: GX - 6, y: gy(T) + 4, 'text-anchor': 'end', 'font-size': 13, fill: '#1f2f3d' }); e.textContent = T; }
     e = gel('text', { x: GX + GW, y: GY + GH + 36, 'text-anchor': 'end', 'font-size': 13, fill: '#55606a' }); e.textContent = 't in min';
     e = gel('text', { x: 6, y: GY + 4, 'font-size': 13, fill: '#55606a' }); e.textContent = 'ϑ in °C';
   }
   function graphZeichnen() {
-    achsen();
+    tmBerechnen(); achsen();
     var alle = S.kurven.concat(S.kurve ? [S.kurve] : []);
     alle.forEach(function (k) {
       // Verlauf exakt aus der Physik: Anstieg bis zur Siedetemperatur, dann waagrecht
@@ -334,7 +354,8 @@
   var tab = document.getElementById('tab');
   function tabelle(neu) {
     var k = S.kurve, h = '<tr><th>t in min</th><th>ϑ in °C</th></tr>';
-    for (var m = 0; m <= TMAX; m++) {
+    var bis = Math.max(12, k ? Math.floor(k.tEnde + 1e-9) : 0);
+    for (var m = 0; m <= bis; m++) {
       var w = k && k.minuten[m] ? f0(k.minuten[m][1]) : '';
       h += '<tr><td>' + m + '</td><td' + (neu === m ? ' class="neu"' : '') + '>' + w + '</td></tr>';
     }
@@ -349,15 +370,21 @@
     oDruck.textContent = (S.skt ? 'Druck im Topf: ' : 'Luftdruck: ') + tausend(Math.round(p)) + ' hPa';
     deckel.setAttribute('display', S.skt ? 'inline' : 'none');
     tAnz.textContent = f1(S.T) + ' °C';
+    mAnz.textContent = f0(S.m) + ' g';
+    var hw = (TH - 46) * S.m / M0;
+    wasser.setAttribute('y', (TY + TH - 6 - hw).toFixed(1)); wasser.setAttribute('height', Math.max(0, hw).toFixed(1));
+    oberflaeche.setAttribute('y1', (TY + TH - 6 - hw).toFixed(1)); oberflaeche.setAttribute('y2', (TY + TH - 6 - hw).toFixed(1));
+    oberflaeche.setAttribute('display', S.m > 0 ? 'inline' : 'none');
     var mi = Math.floor(S.t + 1e-9), se = Math.floor((S.t - mi) * 60 + 1e-6);
     uAnz.textContent = mi + ':' + (se < 10 ? '0' : '') + se + ' min';
-    flammen.setAttribute('opacity', S.laeuft || S.t > 0 ? 1 : 0.15);
-    var siedet = S.T >= tbAkt() - 0.01;
+    flammen.setAttribute('opacity', (S.laeuft || S.t > 0) && !S.leer ? 1 : 0.15);
+    var siedet = S.T >= tbAkt() - 0.01 && !S.leer;
     hinweisG.setAttribute('display', siedet ? 'inline' : 'none');
     hinweisT.textContent = 'Das Wasser siedet bei ' + f0(tbAkt()) + ' °C!';
     eiZeichnen();
     var m = document.getElementById('meldung');
-    if (siedet && tbAkt() < 80) { m.className = 'meldung an'; m.innerHTML = 'Das Wasser siedet schon bei etwa <b>' + f0(tbAkt()) + '&nbsp;°C</b> – heißer wird es nicht, egal wie lange der Kocher heizt. Das Eiweiß wird aber erst ab etwa 80&nbsp;°C richtig fest.'; }
+    if (S.leer) { m.className = 'meldung an'; m.innerHTML = 'Alles Wasser ist verdampft – nach etwa <b>' + f0(S.t) + '&nbsp;min</b>. Es ist jetzt als Wasserdampf in der Luft. Der Kocher wurde abgeschaltet.<br>Das Erwärmen bis zum Sieden hat nur etwa ' + f0((tbAkt() - T0) / RATE) + '&nbsp;min gedauert: Zum Verdampfen braucht man viel mehr Wärme.'; }
+    else if (siedet && tbAkt() < 80) { m.className = 'meldung an'; m.innerHTML = 'Das Wasser siedet schon bei etwa <b>' + f0(tbAkt()) + '&nbsp;°C</b> – heißer wird es nicht, egal wie lange der Kocher heizt. Das Eiweiß wird aber erst ab etwa 80&nbsp;°C richtig fest.'; }
     else if (siedet && S.skt) { m.className = 'meldung an'; m.innerHTML = 'Im Schnellkochtopf ist der Druck höher: Das Wasser siedet erst bei etwa <b>' + f0(tbAkt()) + '&nbsp;°C</b>. Das Ei wird viel schneller hart.'; }
     else if (S.fertig) { m.className = 'meldung an'; m.innerHTML = 'Messung fertig. Stelle einen anderen Ort ein und vergleiche die Kurven.'; }
     else m.className = 'meldung';
@@ -369,7 +396,7 @@
   }
   function zuruecksetzen(behalten) {
     if (behalten && S.kurve && S.kurve.tEnde > 0) { S.kurven.push(S.kurve); if (S.kurven.length > 5) S.kurven.shift(); }
-    S.kurve = null; S.t = 0; S.T = T0; S.weiss = 0; S.gelb = 0; S.laeuft = false; S.fertig = false; BL.length = 0;
+    S.kurve = null; S.t = 0; S.T = T0; S.weiss = 0; S.gelb = 0; S.m = M0; S.leer = false; S.laeuft = false; S.fertig = false; BL.length = 0;
     document.getElementById('start').textContent = '▶ Start';
     landschaftZeichnen(); blasenSchritt(0); anzeigen(); graphZeichnen(); tabelle();
   }
@@ -385,12 +412,14 @@
       for (var i = 0; i < schritte && S.laeuft; i++) {
         var altMin = Math.floor(S.t + 1e-9);
         S.t = Math.min(TMAX, S.t + h);
+        if (S.T >= tbAkt() - 1e-9) S.m = Math.max(0, S.m - EV * h);
         S.T = TvonZeit(S.t);
         eiSchritt(h);
         var neuMin = Math.floor(S.t + 1e-9);
         if (neuMin > altMin) { S.kurve.minuten[neuMin] = [neuMin, TvonZeit(neuMin)]; tabelle(neuMin); }
         S.kurve.tEnde = S.t;
-        if (S.t >= TMAX) { S.laeuft = false; S.fertig = true; document.getElementById('start').textContent = '▶ Start'; }
+        if (S.m <= 0) S.leer = true;
+        if (S.t >= TMAX || S.leer) { S.laeuft = false; S.fertig = true; document.getElementById('start').textContent = '▶ Start'; }
       }
       graphZeichnen();
     }
