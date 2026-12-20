@@ -86,6 +86,7 @@ window.PFAD = {
     '<li>Hängst du fest? <span class="mini" style="background:var(--gelb)">Tipp</span> hilft beim nächsten Schritt.</li>' +
     '<li><span class="mini" style="background:var(--orange);color:#fff">Glühbirne</span> = Erklärung zu einer schwierigen Stelle.</li>' +
     '<li>Mit <b>Bewertung einblenden</b> siehst du grüne Haken – so würde in der Prüfung korrigiert.</li></ol>' +
+    '<div class="box"><b>Farben beim Einsetzen:</b> <b style="color:#E8590C">orange</b> = $x$-Wert, <b style="color:#2B8A3E">grün</b> = $y$-Wert. So siehst du, welche Zahl wohin kommt.</div>' +
     '<div class="box"><b>Reihenfolge:</b> Kreuze in der Tabelle an, wie sicher du bist. Starte bei „fast“ oder „noch nicht“. Schaffe mindestens vier Aufgaben.</div>' +
     '<div class="box">📱 Am Handy: <b>quer halten</b> oder die <b>Lupe</b> nehmen.</div>' },
 
@@ -132,7 +133,7 @@ window.PFAD = {
       { loesung: { spalten: [{ x: 1.4, zeilen: [
         { tl: 'b)', z: 'TR: <span class="unter">$S\\,(4 \\,|\\, {-3})$</span>', s: 'b) Scheitelpunkt', p: 1, tipp: 'Im TR: Polynom Grad 2 mit $a = 0{,}25$, $b = -2$, $c = 1$.', erkl: E_TR },
         { tl: 'c)', z: 'Tims Fehler: $5$ ist nur der $y$-Achsenabschnitt $c$, nicht der $y$-Wert des Scheitels.', cls: 'satz', s: 'c) Fehler erklären', p: 1, tipp: 'Was bedeutet $c$ in der allgemeinen Form?', erkl: E_C },
-        { z: '$x_S = 2$ einsetzen: $y = 2 \\cdot 2^2 - 8 \\cdot 2 + 5$', s: 'c) Einsetzen', p: 1, tipp: 'Den $x$-Wert $2$ hat Tim richtig. Setze ihn ein.' },
+        { z: '$x_S = \\textcolor{#E8590C}{2}$ in die Gleichung einsetzen: $y = 2 \\cdot \\textcolor{#E8590C}{2}^2 - 8 \\cdot \\textcolor{#E8590C}{2} + 5$', s: 'c) Einsetzen', p: 1, tipp: 'Den $x$-Wert $2$ hat Tim richtig. Setze ihn ein.' },
         { z: '$y = 8 - 16 + 5 = -3$ ⇒ <span class="unter">$S\\,(2 \\,|\\, {-3})$</span>', s: 'c) Richtiger Scheitel', p: 1, tipp: 'Erst quadrieren, dann multiplizieren. Kontrolle mit dem TR.' }] }] } }
     ] },
 
@@ -144,15 +145,15 @@ window.PFAD = {
     teile: [
       TEIL(S1, 21.55, 24.45),
       { loesung: { spalten: [{ x: 1.4, zeilen: [
-        { tl: 'a)', z: '$y = a \\cdot (x + 2)^2 + 1$', s: 'a) Ansatz', p: 1, tipp: 'Scheitel $S\\,(-2 \\,|\\, 1)$ in die Scheitelpunktsform einsetzen.', erkl: E_SPF },
-        { z: '$3 = a \\cdot (0 + 2)^2 + 1$', s: 'a) P einsetzen', p: 1, tipp: '$P\\,(0 \\,|\\, 3)$: $x = 0$, $y = 3$.' },
+        { tl: 'a)', z: '$S\\,(\\textcolor{#E8590C}{-2} \\,|\\, \\textcolor{#2B8A3E}{1})$ in die Scheitelform: $y = a \\cdot (x \\textcolor{#E8590C}{+ 2})^2 + \\textcolor{#2B8A3E}{1}$', cls: 'satz', s: 'a) Ansatz', p: 1, tipp: 'Scheitel $S\\,(-2 \\,|\\, 1)$ in die Scheitelpunktsform einsetzen.', erkl: E_SPF },
+        { z: '$P\\,(\\textcolor{#E8590C}{0} \\,|\\, \\textcolor{#2B8A3E}{3})$ einsetzen: $\\textcolor{#2B8A3E}{3} = a \\cdot (\\textcolor{#E8590C}{0} + 2)^2 + 1$', cls: 'satz', s: 'a) P einsetzen', p: 1, tipp: '$P\\,(0 \\,|\\, 3)$: $x = 0$, $y = 3$.' },
         { z: '$3 = 4a + 1$', cmd: '-\\,1', s: 'a) Zusammenfassen', tipp: '$(0 + 2)^2 = 4$' },
         { z: '$2 = 4a$', cmd: ':4', s: 'a) Umformen', tipp: '$1$ auf beiden Seiten abziehen.' },
         { z: '$a = 0{,}5$', s: 'a) a', p: 1, tipp: '$2 : 4 = 0{,}5$' },
         { z: '<span class="unter">$p\\colon\\ y = 0{,}5 \\cdot (x + 2)^2 + 1$</span>', s: 'a) Gleichung', p: 0.5, tipp: '$a$ in den Ansatz einsetzen.' },
-        { tl: 'b)', z: '$y = 0{,}5 \\cdot (2 + 2)^2 + 1$', s: 'b) Q einsetzen', p: 1, tipp: '$x = 2$ in die Gleichung aus a) einsetzen.' },
+        { tl: 'b)', z: '$x$-Wert von $Q\\,(\\textcolor{#E8590C}{2} \\,|\\, \\textcolor{#2B8A3E}{9})$ in $p$ einsetzen: $y = 0{,}5 \\cdot (\\textcolor{#E8590C}{2} + 2)^2 + 1$', cls: 'satz', s: 'b) Q einsetzen', p: 1, tipp: '$x = 2$ in die Gleichung aus a) einsetzen.' },
         { z: '$y = 0{,}5 \\cdot 16 + 1 = 9$', s: 'b) Ausrechnen', tipp: 'Erst die Klammer, dann quadrieren, dann mal $0{,}5$.' },
-        { z: '$9 = 9$ ✓ ⇒ <span class="unter">$Q$ liegt auf $p$.</span>', s: 'b) Antwort', p: 1, tipp: 'Vergleiche mit dem $y$-Wert von $Q$.' }] }] } }
+        { z: 'Vergleich mit dem $y$-Wert von $Q$: $9 = \\textcolor{#2B8A3E}{9}$ ✓ ⇒ <span class="unter">$Q$ liegt auf $p$.</span>', s: 'b) Antwort', p: 1, tipp: 'Vergleiche mit dem $y$-Wert von $Q$.' }] }] } }
     ] },
 
   /* ===================== Aufgabe 4 a) – Einsetzen ===================== */
@@ -164,11 +165,12 @@ window.PFAD = {
       TEIL(S2, 0.9, 4.25),
       { loesung: { spalten: [
         { x: 1.4, zeilen: [
-          { tl: 'a)', z: '(I) $-3 = -0{,}5 \\cdot (-2)^2 + b \\cdot (-2) + c$', s: 'a) P einsetzen', p: 1, tipp: '$P\\,(-2 \\,|\\, {-3})$ einsetzen – negative Zahlen mit Klammer!', erkl: E_GLEICH },
+          { tl: 'a)', z: '$P\\,(\\textcolor{#E8590C}{-2} \\,|\\, \\textcolor{#2B8A3E}{-3})$ in $y = -0{,}5x^2 + bx + c$ einsetzen:', cls: 'satz', s: 'a) Ansatz P', tipp: 'Setze für $x$ den $x$-Wert und für $y$ den $y$-Wert von $P$ ein.' },
+          { z: '(I) $\\textcolor{#2B8A3E}{-3} = -0{,}5 \\cdot (\\textcolor{#E8590C}{-2})^2 + b \\cdot (\\textcolor{#E8590C}{-2}) + c$', s: 'a) P einsetzen', p: 1, tipp: '$P\\,(-2 \\,|\\, {-3})$ einsetzen – negative Zahlen mit Klammer!', erkl: E_GLEICH },
           { z: '$-3 = -2 - 2b + c$', cmd: '+\\,2 + 2b', s: 'a) (I) zusammenfassen', tipp: '$-0{,}5 \\cdot (-2)^2 = -0{,}5 \\cdot 4 = -2$', erkl: E_MINUSA },
-          { z: '$-1 + 2b = c$', s: 'a) (I) nach c', p: 0.5, tipp: '$c$ allein auf eine Seite bringen.' }] },
-        { x: 10.9, zeilen: [
-          { z: '(II) $3 = -0{,}5 \\cdot 4^2 + b \\cdot 4 + c$', s: 'a) Q einsetzen', p: 1, tipp: '$Q\\,(4 \\,|\\, 3)$ einsetzen.' },
+          { z: '$-1 + 2b = c$', s: 'a) (I) nach c', p: 0.5, tipp: '$c$ allein auf eine Seite bringen.' },
+          { z: '$Q\\,(\\textcolor{#E8590C}{4} \\,|\\, \\textcolor{#2B8A3E}{3})$ in $y = -0{,}5x^2 + bx + c$ einsetzen:', cls: 'satz', s: 'a) Ansatz Q', tipp: 'Jetzt der zweite Punkt – er liefert die zweite Gleichung.' },
+          { z: '(II) $\\textcolor{#2B8A3E}{3} = -0{,}5 \\cdot \\textcolor{#E8590C}{4}^2 + b \\cdot \\textcolor{#E8590C}{4} + c$', s: 'a) Q einsetzen', p: 1, tipp: '$Q\\,(4 \\,|\\, 3)$ einsetzen.' },
           { z: '$3 = -8 + 4b + c$', cmd: '+\\,8 - 4b', s: 'a) (II) zusammenfassen', tipp: '$-0{,}5 \\cdot 16 = -8$' },
           { z: '$11 - 4b = c$', s: 'a) (II) nach c', p: 0.5, tipp: '$3 + 8 = 11$' }] }] } }
     ] },
@@ -186,7 +188,7 @@ window.PFAD = {
         { tl: 'a)', z: '(I) = (II): $-1 + 2b = 11 - 4b$', cmd: '+\\,4b + 1', s: 'a) Gleichsetzen', p: 1, tipp: 'Beide Gleichungen haben $\\ldots = c$ – also die anderen Seiten gleichsetzen.', erkl: E_GLEICH },
         { z: '$6b = 12$', cmd: ':6', s: 'a) Umformen', tipp: '$b$ auf eine Seite, Zahlen auf die andere.' },
         { z: '$b = 2$', s: 'a) b', p: 1, tipp: '$12 : 6 = 2$' },
-        { z: '$b$ in (I): $-1 + 2 \\cdot 2 = c$ ⇒ $c = 3$', s: 'a) c', p: 1, tipp: '$b = 2$ in $-1 + 2b = c$ einsetzen.' },
+        { z: '$b = \\textcolor{#E8590C}{2}$ in (I) einsetzen: $-1 + 2 \\cdot \\textcolor{#E8590C}{2} = c$ ⇒ $c = 3$', cls: 'satz', s: 'a) c', p: 1, tipp: '$b = 2$ in $-1 + 2b = c$ einsetzen.' },
         { z: '<span class="unter">$p\\colon\\ y = -0{,}5x^2 + 2x + 3$</span>', s: 'a) Gleichung', p: 0.5, tipp: '$b$ und $c$ in $y = -0{,}5x^2 + bx + c$ einsetzen.' },
         { tl: 'b)', z: 'TR: <span class="unter">$S\\,(2 \\,|\\, 5)$</span>', s: 'b) Scheitel', p: 1, tipp: 'TR: Polynom Grad 2 mit $-0{,}5$; $2$; $3$.', erkl: E_TR }] }] } }
     ] },
@@ -205,7 +207,7 @@ window.PFAD = {
         { tl: 'b)', z: '$E(x) = (240 - 8x + 12x - 0{,}4x^2)$ €', s: 'b) Ausmultiplizieren', p: 1, tipp: 'Jeder mit jedem: vier Produkte.', erkl: E_AUSM },
         { z: '$E(x) = (-0{,}4x^2 + 4x + 240)$ €', s: 'b) Zusammenfassen', p: 0.5, tipp: '$-8x + 12x = 4x$' },
         { z: '$a = -0{,}4 < 0$ ⇒ Maximum; TR: $S\\,(5 \\,|\\, 250)$', s: 'b) Scheitel', p: 1, tipp: 'Der Scheitel ist hier der höchste Punkt.', erkl: E_MAX },
-        { z: 'Preis: $2 + 5 \\cdot 0{,}10 = $ <span class="unter">$2{,}50$ €</span>; $120 - 4 \\cdot 5 = 100$ Becher', cls: 'satz', s: 'b) Preis', p: 1, tipp: '$x = 5$ Erhöhungen in Preis und Anzahl einsetzen.' },
+        { z: '$x = \\textcolor{#E8590C}{5}$ (5 Erhöhungen) einsetzen. Preis: $2 + \\textcolor{#E8590C}{5} \\cdot 0{,}10 = $ <span class="unter">$2{,}50$ €</span>; Anzahl: $120 - 4 \\cdot \\textcolor{#E8590C}{5} = 100$ Becher', cls: 'satz', s: 'b) Preis', p: 1, tipp: '$x = 5$ Erhöhungen in Preis und Anzahl einsetzen.' },
         { z: 'Größte Einnahmen: <span class="unter">$250$ €</span>', cls: 'satz', s: 'b) Einnahmen', p: 0.5, tipp: 'Das ist der $y$-Wert des Scheitels. Kontrolle: $2{,}50 \\cdot 100 = 250$.' }] }] } }
     ] },
 
@@ -223,8 +225,8 @@ window.PFAD = {
         { dx: 1.7, z: '<span class="unter">$= (-0{,}25x^2 + x + 3)\\ \\mathrm{LE}$</span>', s: 'a) Zusammenfassen', p: 0.5, tipp: '$2x - x = x$ und $2 + 1 = 3$' },
         { tl: 'b)', z: '$a = -0{,}25 < 0$ ⇒ Maximum; TR: $S\\,(2 \\,|\\, 4)$', s: 'b) Scheitel', p: 1, tipp: 'TR: Polynom Grad 2 mit $-0{,}25$; $1$; $3$.', erkl: E_TR },
         { z: '<span class="unter">$|\\overline{A_0B_0}| = 4\\ \\mathrm{LE}$</span> für $x = 2$', s: 'b) Maximale Länge', p: 0.5, tipp: 'Der $y$-Wert des Scheitels ist die Länge.' },
-        { z: '$y = -0{,}25 \\cdot 2^2 + 2 \\cdot 2 + 2 = 5$ ⇒ <span class="unter">$A_0\\,(2 \\,|\\, 5)$</span>', s: 'b) A₀', p: 1, tipp: '$x = 2$ in die Parabelgleichung einsetzen.' },
-        { z: '$y = 2 - 1 = 1$ ⇒ <span class="unter">$B_0\\,(2 \\,|\\, 1)$</span>', s: 'b) B₀', p: 1, tipp: '$x = 2$ in die Geradengleichung einsetzen. Kontrolle: $5 - 1 = 4$ ✓' }] }] } }
+        { z: '$x = \\textcolor{#E8590C}{2}$ in $p$ einsetzen: $y = -0{,}25 \\cdot \\textcolor{#E8590C}{2}^2 + 2 \\cdot \\textcolor{#E8590C}{2} + 2 = 5$ ⇒ <span class="unter">$A_0\\,(2 \\,|\\, 5)$</span>', s: 'b) A₀', p: 1, tipp: '$x = 2$ in die Parabelgleichung einsetzen.' },
+        { z: '$x = \\textcolor{#E8590C}{2}$ in $g$ einsetzen: $y = \\textcolor{#E8590C}{2} - 1 = 1$ ⇒ <span class="unter">$B_0\\,(2 \\,|\\, 1)$</span>', s: 'b) B₀', p: 1, tipp: '$x = 2$ in die Geradengleichung einsetzen. Kontrolle: $5 - 1 = 4$ ✓' }] }] } }
     ] },
 
   { chip: 'Ende', start: true, titel: 'Geschafft! 🎉',
