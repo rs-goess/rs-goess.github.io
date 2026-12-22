@@ -3,23 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#5B43D8">
+<meta name="theme-color" content="#101B3B">
 <title>Live-Quiz – Mitspielen</title>
 <link href="../assets/schriften/schriften.css" rel="stylesheet">
 <link rel="stylesheet" href="../assets/app.css">
 <link rel="stylesheet" href="quiz.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235B43D8'/%3E%3Cpath d='M20 34l9 9 17-21' stroke='%23fff' stroke-width='7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23101B3B'/%3E%3Cpath d='M20 34l9 9 17-21' stroke='%23FFC94D' stroke-width='7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 </head>
 <body>
 <div class="handy">
-  <div class="oben" id="oben" hidden><span class="wer" id="wer"></span><span class="pkt" id="pkt"></span></div>
+  <div class="oben" id="oben" hidden><span class="bild" id="bild"></span><span class="wer" id="wer"></span><span class="pkt" id="pkt"></span></div>
   <main id="m" aria-live="polite"></main>
 </div>
 <script src="netz.js"></script>
+<script src="avatare.js"></script>
 <script>
 (function () {
 var L = LQ, m = document.getElementById('m'), oben = document.getElementById('oben');
-var SPEICHER = 'live-quiz', ich = L.lies(SPEICHER), sig = '', stand = null, t0 = 0, uhr = 0, gesendet = null, takt = 0;
+var SPEICHER = 'live-quiz', ich = L.lies(SPEICHER), sig = '', stand = null, t0 = 0, uhr = 0, gesendet = null, takt = 0, bildNr = -1;
 var urlCode = (new URLSearchParams(location.search).get('c') || '').replace(/\D/g, '').slice(0, 4);
 if (ich && urlCode && ich.code !== urlCode) ich = null;
 
@@ -27,15 +28,17 @@ function zeige(html, mitte) { m.className = mitte ? 'mitte' : ''; m.innerHTML = 
 
 function beitreten(meldung) {
   clearTimeout(takt); clearInterval(uhr); L.aktiv = false; sig = ''; oben.hidden = true;
+  var av = L.lies('live-quiz-avatar'); if (!(av >= 0 && av < AVATARE.length) || av === null) av = Math.floor(Math.random() * AVATARE.length);
   zeige('<h1>Live-Quiz</h1><form id="f"><label>Code von der Tafel<input class="code" id="c" inputmode="numeric" maxlength="4" autocomplete="off" required value="' + L.esc(urlCode) + '"></label>' +
     '<label>Dein Spitzname<input id="n" maxlength="16" autocomplete="off" autocapitalize="words" required></label>' +
+    '<fieldset><legend>Deine Figur</legend><div class="wahl-avatare">' + AVATARE.map(function (a, i) { return '<label><input type="radio" name="a" value="' + i + '"' + (i === av ? ' checked' : '') + '>' + a.svg() + '</label>'; }).join('') + '</div></fieldset>' +
     '<p class="meldung" id="e" role="alert">' + L.esc(meldung || '') + '</p><button class="knopf" id="b">Mitspielen</button></form>' +
-    '<p class="leise-text" style="font-size:14.5px">Nimm keinen echten Namen. Alle sehen deinen Spitznamen am Beamer. Er wird nach dem Quiz gelöscht. <a href="../datenschutz.html#live-quiz" style="text-decoration:underline">Datenschutz</a> · <a href="leiten.html" style="text-decoration:underline">Quiz leiten</a></p>');
+    '<p class="fuss">Nimm keinen echten Namen. Alle sehen deinen Spitznamen am Beamer. Er wird nach dem Quiz gelöscht. <a href="../datenschutz.html#live-quiz">Datenschutz</a> · <a href="leiten.html">Quiz leiten</a></p>');
   var c = document.getElementById('c'), n = document.getElementById('n'), b = document.getElementById('b');
   (urlCode ? n : c).focus();
   document.getElementById('f').onsubmit = function (ev) {
-    ev.preventDefault(); b.disabled = true;
-    L.rpc('quiz_beitreten', { p_code: c.value.trim(), p_name: n.value }).then(function (r) {
+    ev.preventDefault(); b.disabled = true; av = +document.querySelector('input[name=a]:checked').value; L.merk('live-quiz-avatar', av);
+    L.rpc('quiz_beitreten', { p_code: c.value.trim(), p_name: n.value, p_avatar: av }).then(function (r) {
       ich = { code: c.value.trim(), id: r.id }; L.merk(SPEICHER, ich); los();
     }, function (e) { b.disabled = false; document.getElementById('e').textContent = L.fehler(e); });
   };
@@ -61,21 +64,22 @@ function weiter() { takt = setTimeout(holen, 900 + Math.random() * 500); }
 function vor() { return stand.vor - (performance.now() - t0); }        // ms bis zum Start der Antwortzeit
 function malen() {
   var s = stand, wert = s.wert != null ? s.wert : (gesendet && gesendet.nr === s.nr ? gesendet.wert : null);
-  oben.hidden = false; document.getElementById('wer').textContent = s.name; document.getElementById('pkt').textContent = L.zahl(s.punkte) + ' P.';
+  oben.hidden = false; if (bildNr !== s.avatar) { bildNr = s.avatar; document.getElementById('bild').innerHTML = avatar(bildNr); } document.getElementById('wer').textContent = s.name; document.getElementById('pkt').textContent = L.zahl(s.punkte) + ' P.';
   var teil = s.phase === 'frage' ? (wert != null ? 'ab' : vor() > 0 ? 'lesen' : vor() + s.dauer > 0 ? 'offen' : 'zu') : '';
   var neu = s.phase + s.nr + teil + (s.phase === 'rang' || s.phase === 'ende' ? s.platz : '');
   if (neu === sig) return; sig = neu; clearInterval(uhr);
   var f = s.frage, kopf = f ? '<p class="leise-text">Frage ' + s.nr + ' von ' + s.anzahl + '</p><p class="frage">' + L.fmt(f.f) + '</p>' : '';
-  if (s.phase === 'lobby') zeige('<h1>Du bist dabei, ' + L.esc(s.name) + '!</h1><p class="leise-text">Gleich geht es los. Lass diese Seite offen.</p>', true);
+  if (s.phase === 'lobby') zeige(figur('wartet') + '<h1>Du bist dabei, ' + L.esc(s.name) + '!</h1><p class="leise-text">Gleich geht es los. Lass diese Seite offen.</p>', true);
   else if (s.phase === 'frage' && teil === 'lesen') { zeige(kopf + '<p class="leise-text">Lies die Frage. Gleich kannst du antworten.</p>'); uhr = setInterval(function () { if (vor() <= 0) malen(); }, 100); }
   else if (s.phase === 'frage' && teil === 'zu') zeige(kopf + '<h1>Zeit ist um!</h1>');
   else if (s.phase === 'frage') frage(f, kopf, wert);
   else if (s.phase === 'aufloesung') aufloesung(f, kopf);
-  else if (s.phase === 'rang') zeige('<p class="leise-text">Zwischenstand</p><div class="urteil">Platz ' + s.platz + '</div><p>von ' + s.spieler + ' · ' + L.zahl(s.punkte) + ' Punkte</p>', true);
-  else zeige('<p class="leise-text">Geschafft!</p><div class="urteil">' + (s.platz <= 3 ? '🏆 ' : '') + 'Platz ' + s.platz + '</div><p>von ' + s.spieler + ' · ' + L.zahl(s.punkte) + ' Punkte</p>', true);
+  else if (s.phase === 'rang') zeige(figur('wartet') + '<p class="leise-text">Zwischenstand</p><div class="urteil">Platz ' + s.platz + '</div><p>von ' + s.spieler + ' · ' + L.zahl(s.punkte) + ' Punkte</p>', true);
+  else zeige(figur('froh') + '<p class="leise-text">' + (s.platz <= 3 ? 'Du stehst auf dem Podest!' : 'Geschafft!') + '</p><div class="urteil">Platz ' + s.platz + '</div><p>von ' + s.spieler + ' · ' + L.zahl(s.punkte) + ' Punkte</p>', true);
 }
+function figur(k) { return '<div class="gross-avatar ' + k + '">' + avatar(stand.avatar) + '</div>'; }
 function frage(f, kopf, wert) {
-  var fertig = wert != null, h = kopf + (fertig ? '' : '<div class="zeit"><i id="z"></i></div>');
+  var fertig = wert != null, h = kopf + (fertig ? '' : '<div class="zeit" id="z"><i></i><u><svg viewBox="0 0 18 26" aria-hidden="true"><path d="M9 0c2 7 9 9 9 17a9 9 0 0 1-18 0C0 11 7 8 9 0z" fill="#F2701D"/><path d="M9 11c1 4 5 5 5 9a5 5 0 0 1-10 0c0-4 4-5 5-9z" fill="#FFE9A8"/></svg></u></div>');
   if (f.art === 'wahl') h += '<div class="antworten">' + f.a.map(function (a, i) {
     return '<button class="antwort f' + i + (fertig && wert !== i ? ' blass' : '') + '" data-i="' + i + '"' + (fertig ? ' disabled' : '') + '><b>' + L.BUCHSTABEN[i] + '</b><span>' + L.fmt(a) + '</span></button>'; }).join('') + '</div>';
   else if (!fertig) h += '<form id="sf"><label>Deine Schätzung<span class="schaetz"><input id="sw" inputmode="decimal" autocomplete="off" maxlength="12"><span>' + L.fmt(f.einheit) + '</span></span></label><button class="knopf">Abschicken</button></form><p class="meldung" id="e" role="alert"></p>';
@@ -85,7 +89,7 @@ function frage(f, kopf, wert) {
   if (fertig) return;
   var z = document.getElementById('z');
   (uhr = setInterval(tick, 100)); tick();
-  function tick() { var r = (vor() + stand.dauer) / stand.dauer; if (r <= 0) { malen(); return; } z.style.transform = 'scaleX(' + Math.min(1, r) + ')'; }
+  function tick() { var r = (vor() + stand.dauer) / stand.dauer; if (r <= 0) { malen(); return; } z.style.setProperty('--weg', (Math.min(1, r) * 100 - 100).toFixed(1) + '%'); }
   m.querySelectorAll('.antwort').forEach(function (b) { b.onclick = function () { senden(+b.dataset.i); }; });
   var sf = document.getElementById('sf');
   if (sf) sf.onsubmit = function (ev) {
@@ -111,7 +115,7 @@ function aufloesung(f, kopf) {
   var s = stand, l = s.loesung, u, richtig;
   if (f.art === 'wahl') { richtig = L.BUCHSTABEN[l.wert] + ': ' + L.fmt(f.a[l.wert]); u = s.wert == null ? 'Keine Antwort' : s.wert === l.wert ? 'Richtig!' : 'Leider falsch'; }
   else { richtig = 'etwa ' + L.zahl(l.wert) + ' ' + L.fmt(f.einheit); u = s.wert == null ? 'Keine Schätzung' : s.beste ? 'Am nächsten dran!' : s.plus >= 800 ? 'Stark geschätzt!' : s.plus >= 400 ? 'Gar nicht schlecht' : 'Weit daneben'; }
-  zeige('<div class="urteil' + (s.plus >= 400 ? ' ergebnis-gut' : '') + '">' + u + '</div><div class="plus">+' + L.zahl(s.plus || 0) + ' Punkte</div>' +
+  zeige(figur(s.plus >= 400 ? 'froh' : 'schade') + '<div class="urteil">' + u + '</div><div class="plus">+' + L.zahl(s.plus || 0) + ' Punkte</div>' +
     '<div class="kasten"><p class="leise-text">Lösung</p><p style="font-weight:700;font-size:20px">' + richtig + '</p>' + (f.art === 'schaetzen' && s.wert != null ? '<p class="leise-text">Du: ' + L.zahl(s.wert) + ' ' + L.fmt(f.einheit) + '</p>' : '') + '</div>', true);
 }
 if (ich) los(); else beitreten('');

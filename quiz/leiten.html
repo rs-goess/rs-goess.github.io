@@ -10,24 +10,41 @@
 <link rel="stylesheet" href="quiz.css">
 </head>
 <body class="beamer">
+<canvas id="buehne3d" aria-hidden="true" hidden></canvas><div id="foto" aria-hidden="true" hidden></div>
 <div id="app"></div>
 <script src="qrcode.js"></script>
 <script src="netz.js"></script>
+<script src="avatare.js"></script>
+<script src="buehne3d.js"></script>
 <script src="fragen.js"></script>
 <script>
 (function () {
 var L = LQ, app = document.getElementById('app'), SPEICHER = 'live-quiz-leitung';
 var ADRESSE = 'rs-goess.github.io/quiz', raum = L.lies(SPEICHER), s = null, t0 = 0, sig = '', takt = 0, laeuft = false, meldung = '', lauf = 0, LESEN = 4000;
+var effekte = L.lies('live-quiz-effekte') !== false; document.body.classList.toggle('sparsam', !effekte);
+
+/* ---------- Hintergrund: Foto bei Fragen, sonst Winterbühne ---------- */
+function foto(f) {
+  var h = document.getElementById('foto'), alt = h.querySelector('img');
+  Buehne.halt(); h.hidden = false;
+  if (!f.bild) { h.innerHTML = ''; return ''; }
+  if (!alt || alt.dataset.b !== f.bild) { h.innerHTML = ''; var i = new Image(); i.dataset.b = f.bild; i.alt = ''; i.style.objectPosition = '50% ' + (f.lage == null ? 50 : f.lage) + '%'; i.onload = function () { i.className = 'da'; }; i.src = 'bilder/' + f.bild + '.webp'; h.appendChild(i); }
+  var q = FOTOS[f.bild]; return '<div class="quelle">Foto: <a href="' + q.u + '" target="_blank" rel="noopener">' + L.esc(q.a) + ', ' + L.esc(q.l) + '</a></div>';
+}
+function winter(m, P) { document.getElementById('foto').hidden = true; if (!effekte) { Buehne.halt(); return Promise.resolve(false); } return Buehne.zeige(m, P); }
+function vorladen(nr) { var f = s.plan[nr - 1] != null && QUIZZE[s.quiz].fragen[s.plan[nr - 1]]; if (f && f.bild) new Image().src = 'bilder/' + f.bild + '.webp'; }
+function bild(id) { var p = s.spieler.filter(function (p) { return p.id === id; })[0]; return '<i>' + avatar(p ? p.avatar : 0) + '</i>'; }
 
 /* ---------- Auswahl ---------- */
 function auswahl(txt) {
   clearTimeout(takt); raum = null; s = null; sig = ''; L.aktiv = false; L.merk(SPEICHER, null);
+  Buehne.halt(); document.getElementById('foto').hidden = true; document.body.classList.add('auswahl');
   app.innerHTML = '<div class="start"><h1>Live-Quiz leiten</h1><p style="margin:0">Öffne diese Seite am Beamer. Die Klasse scannt den QR-Code und spielt am eigenen Gerät mit.</p><p class="meldung" role="alert">' + L.esc(txt || '') + '</p>' +
     Object.keys(QUIZZE).map(function (id) {
       var q = QUIZZE[id];
-      return '<section class="quizkarte" data-id="' + id + '"><div><h2>' + L.esc(q.titel) + '</h2><p>' + L.esc(q.klasse + ' · ' + q.text) + '</p></div><p class="dauer"></p>' +
+      return '<section class="quizkarte" data-id="' + id + '">' + (q.titelbild ? '<img class="titelbild" alt="" src="bilder/' + q.titelbild + '.webp">' : '') + '<div class="innen"><div><h2>' + L.esc(q.titel) + '</h2><p>' + L.esc(q.klasse + ' · ' + q.text) + '</p></div><p class="dauer"></p>' +
         '<details><summary>Fragen auswählen</summary>' + q.fragen.map(function (f, i) { return '<label><input type="checkbox" checked value="' + i + '"><span>' + (f.art === 'schaetzen' ? '<b>Schätzfrage:</b> ' : '') + L.fmt(f.f) + '</span></label>'; }).join('') + '</details>' +
-        '<div><button class="knopf">Raum öffnen</button></div></section>';
+        '<div><button class="knopf">Raum öffnen</button></div></div></section>';
     }).join('') + '</div>';
   app.querySelectorAll('.quizkarte').forEach(function (k) {
     var q = QUIZZE[k.dataset.id], b = k.querySelector('.knopf');
@@ -44,7 +61,7 @@ function auswahl(txt) {
     };
   });
 }
-function start() { L.aktiv = true; L.wach(); holen(); }
+function start() { document.body.classList.remove('auswahl'); L.aktiv = true; L.wach(); holen(); }
 
 /* ---------- Abgleich mit der Datenbank ---------- */
 function holen() {
@@ -94,8 +111,10 @@ document.addEventListener('keydown', function (e) {
 function malen() {
   if (sig !== s.phase + s.nr) {
     sig = s.phase + s.nr;
-    app.innerHTML = '<div class="buehne"><main id="m"></main><div class="leiste"><span class="info" id="info"></span><span class="meldung" id="e" role="alert"></span><button class="knopf leise" id="voll">Vollbild</button><button class="knopf leise" id="neben" hidden></button><button class="knopf" id="gross"></button></div></div>';
+    app.innerHTML = '<div class="buehne"><main id="m"></main><div class="leiste"><span class="info" id="info"></span><span class="meldung" id="e" role="alert"></span><button class="knopf leise" id="eff"></button><button class="knopf leise" id="voll">Vollbild</button><button class="knopf leise" id="neben" hidden></button><button class="knopf" id="gross"></button></div></div>';
     document.getElementById('voll').onclick = function () { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(function () {}); this.blur(); };
+    var ek = document.getElementById('eff'); ek.textContent = effekte ? 'Effekte aus' : 'Effekte an';
+    ek.onclick = function () { effekte = !effekte; L.merk('live-quiz-effekte', effekte); document.body.classList.toggle('sparsam', !effekte); sig = ''; malen(); };
     var m = document.getElementById('m');
     ({ lobby: lobby, frage: frage, aufloesung: aufloesung, rang: rang, ende: ende })[s.phase](m);
   }
@@ -110,33 +129,43 @@ function fuss() {
   document.getElementById('info').innerHTML = s.phase === 'lobby' ? '<b>' + s.spieler.length + '</b> dabei' : s.phase === 'frage' ? '<b>' + s.antworten.length + ' von ' + s.spieler.length + '</b> haben geantwortet · Code <b>' + raum.code + '</b>' : 'Frage ' + s.nr + ' von ' + s.plan.length + ' · Code <b>' + raum.code + '</b>';
 }
 function lobby(m) {
+  winter('winter'); vorladen(1);
   var q = qrcode(0, 'M'); q.addData('https://' + ADRESSE + '/?c=' + raum.code); q.make();
   m.innerHTML = '<h1>' + L.esc(QUIZZE[s.quiz].titel) + '</h1><div class="lobby"><div class="qr" role="img" aria-label="QR-Code zum Mitspielen">' + q.createSvgTag({ cellSize: 4, margin: 8, scalable: true }) + '</div>' +
     '<div><div class="adresse">Scannen oder ' + ADRESSE + ' öffnen</div><div class="codezahl">' + raum.code + '</div></div></div><ul class="namen" id="namen"></ul>';
 }
 function namen() {
-  var ul = document.getElementById('namen'), da = {};
+  var ul = document.getElementById('namen'), da = {}; ul.classList.toggle('viele', s.spieler.length > 16);
   s.spieler.forEach(function (p) {
     da[p.id] = 1; var b = ul.querySelector('[data-id="' + p.id + '"]');
-    if (!b) { var li = document.createElement('li'); b = document.createElement('button'); b.dataset.id = p.id; b.textContent = p.name; b.title = 'Antippen, um den Namen zu entfernen';
+    if (!b) { var li = document.createElement('li'); b = document.createElement('button'); b.dataset.id = p.id; b.innerHTML = '<i>' + avatar(p.avatar) + '</i>' + L.esc(p.name); b.title = 'Antippen, um den Namen zu entfernen';
       b.onclick = function () { b.disabled = true; L.rpc('quiz_entfernen', { p_code: raum.code, p_schluessel: raum.schluessel, p_spieler: p.id }).then(function () { li.remove(); }, function () { b.disabled = false; }); };
       li.appendChild(b); ul.appendChild(li); }
     b.classList.toggle('weg', !p.da);
   });
   ul.querySelectorAll('button').forEach(function (b) { if (!da[b.dataset.id]) b.parentNode.remove(); });
 }
-function kopf(f, rechts) { return '<div class="frage-zeile"><p class="frage">' + L.fmt(f.f) + '</p>' + (rechts || '') + '</div>'; }
+function kopf(f, rechts) { return '<div class="frage-zeile"><p class="frage"><span>' + L.fmt(f.f) + '</span></p>' + (rechts || '') + '</div>'; }
 function frage(m) {
   var f = akt();
-  m.innerHTML = kopf(f, '<div class="uhr" id="uhr" role="timer"></div>') + '<div id="feld" style="margin:auto 0;visibility:hidden">' + (f.art === 'wahl' ? '<div class="antworten">' + f.a.map(function (a, i) {
+  var q = foto(f); vorladen(s.nr + 1);
+  m.innerHTML = kopf(f, '<div class="uhr" id="uhr"><svg viewBox="0 0 70 200" aria-hidden="true"><g id="wachs"><rect x="16" y="50" width="38" height="140" fill="#FFF1D6"/><rect x="16" y="50" width="10" height="140" fill="#E8D3A8"/></g><g id="spitze"><ellipse cx="35" cy="50" rx="19" ry="5.5" fill="#FFF9EA"/><path d="M35 50V37" stroke="#4A3524" stroke-width="3" stroke-linecap="round"/><g class="docht"><g class="schein"><path d="M35 0c4 13 16 17 16 28a16 14 0 0 1-32 0C19 18 31 13 35 0z" fill="#F2701D"/><path d="M35 17c2 7 8 9 8 15a8 8 0 0 1-16 0c0-6 6-8 8-15z" fill="#FFE9A8"/></g></g></g><path d="M4 188h62l-6 12H10z" fill="#C98A10"/></svg><b id="zahl" role="timer"></b></div>') + '<div id="feld" style="visibility:hidden">' + (f.art === 'wahl' ? '<div class="antworten">' + f.a.map(function (a, i) {
     return '<div class="antwort f' + i + '"><b>' + L.BUCHSTABEN[i] + '</b><span>' + L.fmt(a) + '</span></div>'; }).join('') + '</div>' :
-    '<h1>Schätzt!</h1><p style="font-size:1.3em">Gebt eure Zahl in <b>' + L.fmt(f.einheit) + '</b> ein. Je näher dran, desto mehr Punkte.</p>') + '</div>';
+    '<div class="schaetzt"><div><h1>Schätzt!</h1><p>Gebt eure Zahl in <b>' + L.fmt(f.einheit) + '</b> ein. Je näher dran, desto mehr Punkte.</p></div></div>') + '</div>' + q;
+  kerze();
+}
+/* Die Kerze brennt genau so lange, wie Zeit ist. Läuft als Animation im Browser, nicht per Zeitgeber. */
+function kerze() {
+  var v = vor(), o = { duration: s.dauer, delay: v, fill: 'both', easing: 'linear' }, w = document.getElementById('wachs'); if (!w.animate) return;
+  w.style.transformOrigin = '0 190px'; w.animate([{ transform: 'scaleY(1)' }, { transform: 'scaleY(.07)' }], o);
+  document.getElementById('spitze').animate([{ transform: 'translateY(0)' }, { transform: 'translateY(130.2px)' }], o);
 }
 function uhr() {
   if (!s || s.phase !== 'frage') return;
   var u = document.getElementById('uhr'), v = vor(), rest = v + s.dauer; if (!u) return;
   document.getElementById('feld').style.visibility = v > 0 ? 'hidden' : 'visible';
-  u.textContent = v > 0 ? '' : Math.max(0, Math.ceil(rest / 1000)); u.classList.toggle('knapp', v <= 0 && rest <= 5000);
+  var z = document.getElementById('zahl'), zt = String(Math.max(0, Math.min(s.dauer / 1000, Math.ceil(rest / 1000)))); if (z.textContent !== zt) z.textContent = zt;
+  u.querySelector('.docht').style.opacity = rest <= 0 ? 0 : 1; if (v <= 0) document.getElementById('feld').classList.add('los'); u.classList.toggle('knapp', v <= 0 && rest <= 5000);
   var g = document.getElementById('gross'); if (g) g.disabled = v > 0 || laeuft;
   /* Von allein auflösen: Zeit um (kurze Nachfrist fürs Netz) oder alle Aktiven haben geantwortet */
   var fertig = {}; s.antworten.forEach(function (a) { fertig[a.id] = 1; });
@@ -146,35 +175,57 @@ function uhr() {
 setInterval(uhr, 150);
 function name(id) { var p = s.spieler.filter(function (p) { return p.id === id; })[0]; return p ? p.name : ''; }
 function aufloesung(m) {
-  var f = akt(), A = s.antworten, h = kopf(f);
+  var f = akt(), A = s.antworten, h = kopf(f), q = foto(f);
   if (f.art === 'wahl') {
     h += '<div class="antworten">' + f.a.map(function (a, i) {
       var n = A.filter(function (x) { return x.wert === i; }).length;
-      return '<div class="antwort f' + i + (i === f.r ? ' richtig' : ' falsch') + '"><b>' + (i === f.r ? '✓' : L.BUCHSTABEN[i]) + '</b><span>' + L.fmt(a) + '</span><em>' + n + '</em></div>'; }).join('') + '</div>';
+      return '<div class="antwort f' + i + (i === f.r ? ' richtig' : ' falsch') + '" style="--teil:' + (A.length ? n / A.length : 0) + '"><b>' + (i === f.r ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5.500 5.500L20 7"/></svg>' : L.BUCHSTABEN[i]) + '</b><span>' + L.fmt(a) + '</span><em>' + n + '</em></div>'; }).join('') + '</div>';
   } else {
     var g = f.log ? function (x) { return Math.log10(Math.max(x, 1e-3)); } : function (x) { return x; };
     var soll = g(f.wert), w = Math.max.apply(null, [f.spanne * .3].concat(A.map(function (x) { return Math.min(Math.abs(g(x.wert) - soll), f.spanne * 1.2); }))) * 1.05;
     var lo = f.log ? soll - w : Math.max(0, soll - w), hi = soll + w, voll = {};
     var pos = function (x) { return Math.max(0, Math.min(100, (g(x) - lo) / (hi - lo) * 100)); };
     var rueck = function (x) { x = f.log ? Math.pow(10, x) : x; return L.zahl(x >= 100 ? Math.round(x / 10) * 10 : Math.round(x)) + ' ' + L.fmt(f.einheit); };
-    h += '<div class="achse"><div class="soll" style="left:' + pos(f.wert) + '%"><b>' + L.zahl(f.wert) + ' ' + L.fmt(f.einheit) + '</b></div>' + A.map(function (x) {
-      var p = pos(x.wert), k = Math.round(p / 2); voll[k] = (voll[k] || 0) + 1;
-      return '<span class="p" style="left:' + p + '%;bottom:' + Math.min(24, .6 + (voll[k] - 1) * 3.2) + 'vh"></span>'; }).join('') +
+    h += '<div class="achse-karte"><div class="achse"><div class="soll" style="left:' + pos(f.wert) + '%"><b>' + L.zahl(f.wert) + ' ' + L.fmt(f.einheit) + '</b></div>' + A.map(function (x, n) {
+      var p = pos(x.wert), k = Math.round(p / 3.4); voll[k] = (voll[k] || 0) + 1;
+      return '<span class="p" style="left:' + p + '%;bottom:' + Math.min(17.5, .5 + (voll[k] - 1) * 4.2) + 'vh;animation-delay:' + Math.min(400, n * 18) + 'ms">' + bild(x.id) + '</span>'; }).join('') +
       '<span class="ende" style="left:0">' + rueck(lo) + '</span><span class="ende" style="right:0">' + rueck(hi) + '</span></div>';
     var nah = A.slice().sort(function (a, b) { return Math.abs(g(a.wert) - soll) - Math.abs(g(b.wert) - soll); }).slice(0, 3);
-    if (nah.length) h += '<div class="nahe"><b>Am nächsten dran:</b>' + nah.map(function (x) { return '<span>' + L.esc(name(x.id)) + ' (' + L.zahl(x.wert) + ')</span>'; }).join('') + '</div>';
+    if (nah.length) h += '<div class="nahe"><b>Am nächsten dran:</b>' + nah.map(function (x) { return '<span>' + bild(x.id) + L.esc(name(x.id)) + ' (' + L.zahl(x.wert) + ')</span>'; }).join('') + '</div>';
+    h += '</div>';
   }
-  m.innerHTML = h + '<div class="erklaerung">' + L.fmt(f.info) + '</div>';
+  m.innerHTML = h + '<div class="erklaerung">' + L.fmt(f.info) + '</div>' + q;
 }
 function platz(p) { return s.spieler.filter(function (x) { return x.punkte > p.punkte; }).length + 1; }
 function rang(m) {
-  m.innerHTML = '<h1>Zwischenstand</h1><ol class="rang">' + s.spieler.slice(0, 6).map(function (p) {
-    return '<li><span>' + platz(p) + '.</span><span>' + L.esc(p.name) + '</span><span class="pkt">' + L.zahl(p.punkte) + '</span></li>'; }).join('') + '</ol>';
+  winter('winter'); vorladen(s.nr + 1);
+  var gab = {}; s.antworten.forEach(function (a) { gab[a.id] = a.punkte || 0; });
+  var vorher = s.spieler.slice().sort(function (a, b) { return (b.punkte - (gab[b.id] || 0)) - (a.punkte - (gab[a.id] || 0)) || a.name.localeCompare(b.name); }).map(function (p) { return p.id; });
+  var P = s.spieler.slice(0, 7);
+  m.innerHTML = '<h1>Zwischenstand</h1><ol class="rang">' + P.map(function (p) {
+    return '<li><span>' + platz(p) + '.</span><span class="bild">' + avatar(p.avatar) + '</span><span>' + L.esc(p.name) + '</span><span class="plus">' + (gab[p.id] ? '+' + L.zahl(gab[p.id]) : '') + '</span><span class="pkt">' + L.zahl(p.punkte) + '</span></li>'; }).join('') + '</ol>';
+  /* Vom alten Platz auf den neuen rutschen, dabei zählen die Punkte hoch */
+  if (!effekte || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var li = [].slice.call(m.querySelectorAll('.rang li')), h = li.length > 1 ? li[1].offsetTop - li[0].offsetTop : 0, t1 = performance.now() + 500;
+  li.forEach(function (l, i) {
+    var d = (Math.min(vorher.indexOf(P[i].id), P.length) - i) * h;
+    if (l.animate) l.animate([{ transform: 'translateY(' + d + 'px)' }, { transform: 'translateY(0)' }], { duration: 750, delay: 500, fill: 'backwards', easing: 'cubic-bezier(.77,0,.175,1)' });
+  });
+  (function zaehl(j) {
+    var u = Math.max(0, Math.min(1, (j - t1) / 750)); if (!li[0] || !li[0].isConnected) return;
+    li.forEach(function (l, i) { l.querySelector('.pkt').textContent = L.zahl(Math.round(P[i].punkte - (gab[P[i].id] || 0) * (1 - u))); });
+    if (u < 1) requestAnimationFrame(zaehl);
+  })(performance.now());
 }
 function ende(m) {
-  var P = s.spieler;
-  m.innerHTML = '<h1>Siegerehrung</h1><div class="podest">' + [1, 0, 2].map(function (i) {
-    return P[i] ? '<div class="p' + (i + 1) + '"><strong>' + L.esc(P[i].name) + '</strong><small>' + L.zahl(P[i].punkte) + ' Punkte</small><div class="stufe">' + platz(P[i]) + '</div></div>' : '<div></div>'; }).join('') + '</div>';
+  var P = s.spieler.slice(0, 3).map(function (p) { return { name: p.name, punkte: p.punkte, avatar: p.avatar, platz: platz(p) }; });
+  m.innerHTML = '<h1>Siegerehrung</h1>' + P.map(function (p) { return '<div class="schild"><strong>' + L.esc(p.name) + '</strong><small>' + L.zahl(p.punkte) + ' Punkte</small></div>'; }).join('');
+  m.querySelectorAll('.schild').forEach(function (e, i) { P[i].el = e; });
+  winter('podest', P).then(function (ok) {
+    if (ok || !m.isConnected) return;                    // ohne 3D: gezeichnetes Podest
+    m.innerHTML = '<h1>Siegerehrung</h1><div class="podest">' + [1, 0, 2].map(function (i) {
+      return P[i] ? '<div class="p' + (i + 1) + '"><i>' + avatar(P[i].avatar) + '</i><strong>' + L.esc(P[i].name) + '</strong><small>' + L.zahl(P[i].punkte) + ' Punkte</small><div class="stufe">' + P[i].platz + '</div></div>' : '<div></div>'; }).join('') + '</div>';
+  });
 }
 if (raum) start(); else auswahl('');
 })();
