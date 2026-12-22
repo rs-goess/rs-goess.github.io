@@ -71,6 +71,8 @@ const KLANG = {
   stangen: () => [0, 90, 170, 300, 380].forEach((ms, i) => setTimeout(() => ton({ von: 620 - i * 60, bis: 380, dauer: .07, form: 'square', laut: .06 }), ms)),
   platsch: () => ton({ form: 'rauschen', dauer: .4, laut: .14 }),
   wiehern: () => [0, 90, 180, 270, 360].forEach((ms, i) => setTimeout(() => ton({ von: 1000 - i * 110, bis: 820 - i * 110, dauer: .11, form: 'sawtooth', laut: .035 }), ms)),
+  schnauben: () => { for (let i = 0; i < 9; i++) setTimeout(() => ton({ form: 'rauschen', dauer: .05, laut: .11 - i * .009 }), i * 38); },
+  kauen: () => { ton({ form: 'rauschen', dauer: .05, laut: .07 }); setTimeout(() => ton({ von: 190, bis: 120, dauer: .05, laut: .05 }), 60); },
   kauf: () => [392, 523, 659, 1046].forEach((f, i) => setTimeout(() => ton({ von: f, dauer: .18, laut: .1 }), i * 80)),
   jubel: () => [0, 70, 150, 210, 300, 380, 470].forEach((ms, i) => setTimeout(() => ton({ form: 'rauschen', dauer: .09, laut: .05 + i % 3 * .015 }), ms)),
   nein: () => ton({ von: 200, bis: 140, dauer: .2, laut: .12 })
@@ -115,7 +117,7 @@ class Spiel extends Phaser.Scene {
 
   create({ los = false } = {}) {
     stilBereit(this); kamera(this);
-    Object.assign(this, { land: 0, flocken: null, zeigeKnopf: null, zaeh: 0, jubelZeit: 0 });
+    Object.assign(this, { land: 0, flocken: null, zeigeKnopf: null, zaeh: 0, jubelZeit: 0, steht: 0, siegt: false, sieger: null, gelandet: 0, arm: 0, atemZeit: 1 });
     this.modus = 'titel';
     Object.assign(this, { bahn: 1, z: 1, u: null, phase: 0, takt: 0, tempo: WERTE.tempo, strecke: 0, punkte: 0, verdient: 0, serie: 0, abwuerfe: 0, reihen: 0, naechste: 0, muenzTon: 0, stolpern: 0, wunschBahn: 0, wunschSprung: 0, halt: 0, zeit: 0, bestSerie: 0 });
     this.hindernisse = []; this.muenzen = []; this.streu = [];
@@ -123,6 +125,7 @@ class Spiel extends Phaser.Scene {
     this.schatten = this.add.ellipse(0, 0, 100, 16, STIL.tinte, .22).setDepth(20);
     this.pferdBild = this.add.graphics();
     this.staub = this.add.particles(0, 0, 'punkt', { emitting: false, speed: { min: 20, max: 90 }, angle: { min: 160, max: 260 }, lifespan: 450, scale: { start: .8, end: .1 }, alpha: { start: .8, end: 0 }, tint: F(STIL.sandHell) }).setDepth(460);
+    this.atem = this.add.particles(0, 0, 'punkt', { emitting: false, speedX: { min: 10, max: 50 }, speedY: { min: -26, max: 4 }, lifespan: 900, scale: { start: .35, end: 1.3 }, alpha: { start: .5, end: 0 }, tint: F(STIL.weiss) });
     this.spritzer = this.add.particles(0, 0, 'punkt', { emitting: false, speed: { min: 80, max: 230 }, angle: { min: 220, max: 320 }, gravityY: 500, lifespan: 600, scale: { start: .8, end: .3 }, tint: [F(STIL.wasser), F(0xbfe3f2)] }).setDepth(470);
     this.rennen = RENNEN[0]; this.gegner = []; this.ziel = null; this.schub = 0; this.platz = 0; this.weit = 0; this.geschuetzt = 0;
     Object.assign(this, { spruenge: 0, grundlos: 0, wechselZahl: 0, laender: new Set(), farben: [0, 0, 0] });
@@ -392,7 +395,7 @@ class Spiel extends Phaser.Scene {
   schritt(dt) {
     this.zeit += dt;
     this.stolpern = Math.max(0, this.stolpern - dt);
-    if (this.modus === 'ende') this.tempo = Math.max(0, this.tempo - 420 * dt);
+    if (this.modus === 'ende') { this.tempo = Math.max(0, this.tempo - (this.siegt ? 620 : 420) * dt); if (this.tempo < 20) this.steht = (this.steht || 0) + dt; }
     this.schub = Math.max(0, this.schub - dt);
     const v = this.tempo * (this.stolpern ? .62 : 1) * (this.gegner.length ? (this.schub ? 1.18 : 1) * (this.pferd.flink || 1) : 1), weg = v * dt;
     this.strecke += weg;
@@ -401,7 +404,7 @@ class Spiel extends Phaser.Scene {
     if (this.u !== null) {
       this.u += weg / this.pferd.sprung;
       if (this.u >= 1) {
-        this.u = null; KLANG.landung(); this.staub.explode(12, SICHT.x, ort(0, this.z).y);
+        this.u = null; this.gelandet = 1; KLANG.landung(); this.staub.explode(16, SICHT.x, ort(0, this.z).y);
         if (this.wunschBahn) { this.wechsel(this.wunschBahn); this.wunschBahn = 0; }
         if (this.wunschSprung > 0) this.springen();
       }
@@ -410,7 +413,7 @@ class Spiel extends Phaser.Scene {
       const takt = Math.floor(this.phase / (Math.PI / 2));
       if (takt !== this.takt) { this.takt = takt; if (this.modus === 'ritt') KLANG.huf(takt); if (takt % 2 === 0 && this.tempo > 100) this.staub.explode(2, SICHT.x - 34 + takt % 4 * 26, ort(0, this.z).y); }
     }
-    this.wunschSprung -= dt;
+    this.wunschSprung -= dt; this.gelandet = Math.max(0, this.gelandet - dt * 4.5); this.atmen(dt);
 
     if (this.modus === 'ritt') { this.naechste -= weg; while (this.naechste < 1000 && !this.ziel) this.reihe(); }
     if (this.gegner.length) this.wettlauf(weg, dt);
@@ -481,7 +484,8 @@ class Spiel extends Phaser.Scene {
       const band = eng ? (g.s < 0 ? .84 : 1.14) : g.s > 420 ? .95 : g.s < -260 ? 1.05 : 1;
       const v = (this.modus === 'ende' ? this.rennen.tempo * .8 : this.tempo * g.tempo * band * (1 + .03 * Math.sin(g.takt * .7))) * (g.stolpern ? .62 : 1);
       g.s += v * dt - weg;
-      if (g.u !== null) { g.u += v * dt / L; if (g.u >= 1) g.u = null; } else g.phase += v * dt / 34;
+      g.gelandet = Math.max(0, (g.gelandet || 0) - dt * 4);
+      if (g.u !== null) { g.u += v * dt / L; if (g.u >= 1) { g.u = null; g.gelandet = 1; } } else g.phase += v * dt / 34;
       for (const h of this.hindernisse) {
         if (h.bahn !== Math.round(g.z) || h.umgerannt || h.t !== null) continue;
         const d = h.s - g.s;
@@ -497,7 +501,10 @@ class Spiel extends Phaser.Scene {
       const sicht = g.s > -420 && g.s < 900; g.o.setVisible(sicht); g.schatten.setVisible(sicht);
       if (!sicht) continue;
       const u = g.u, h = u === null ? 0 : 420 * u * (1 - u), p = ort(g.s, g.z, h), b = ort(g.s, g.z);
-      malePferd(g.o, g.P, g.R, g.phase, u);
+      const H = rittHaltung(g.phase, u, Phaser.Math.Clamp((v - 330) / 260, 0, 1), this.zeit + g.takt);
+      H.stauch = 4 * Math.sin(g.gelandet * Math.PI); if (g.stolpern) { H.kopf -= .35; H.maul = .7; H.ohr = -.9; }
+      g.jubel = mix(g.jubel || 0, this.modus === 'ende' && g === this.sieger ? 1 : 0, .08); H.jubel = g.jubel;
+      malePferd(g.o, g.P, g.R, g.phase, u, false, { haltung: H });
       g.o.setPosition(p.x, p.y).setDepth(148 + g.z * 100).setRotation(-Math.atan(SICHT.steigung) - (u === null ? 0 : Math.atan(420 * (1 - 2 * u) / L) * .45) + (g.stolpern ? .06 * Math.sin(g.stolpern * 14) : 0));
       g.schatten.setPosition(b.x, b.y).setRotation(-.12);
     }
@@ -528,14 +535,15 @@ class Spiel extends Phaser.Scene {
     if (this.gegner.length) {
       const platz = this.platz, preis = this.rennen.preis[platz - 1], vorher = Stand.plaetze[this.rennen.id];
       Stand.muenzen += preis; Stand.plaetze[this.rennen.id] = Math.min(vorher || 9, platz); sichern();
-      this.ruf(platz === 1 ? 'Sieg!' : `Platz ${platz}`, STIL.linie, 54); if (platz === 1) { KLANG.jubel(); this.jubelZeit = 3; }
+      this.ruf(platz === 1 ? 'Sieg!' : `Platz ${platz}`, STIL.linie, 54); if (platz === 1) { KLANG.jubel(); this.jubelZeit = 5; this.siegt = true; }
+      else this.sieger = this.gegner.reduce((a, b) => b.s > a.s ? b : a);
       this.zeigeStand();
-      this.time.delayedCall(1700, () => { this.scene.launch('Ende', { platz, preis, verdient: this.verdient, serie: this.bestSerie, rennen: this.rennen.name }); this.scene.pause(); });
+      this.time.delayedCall(this.siegt ? 3300 : 1900, () => { this.scene.launch('Ende', { platz, preis, verdient: this.verdient, serie: this.bestSerie, rennen: this.rennen.name }); this.scene.pause(); });
       return;
     }
     sichern();
     const alt = bestwert('horsejumpingforever'), best = bestwert('horsejumpingforever', this.punkte);
-    this.time.delayedCall(1500, () => { this.scene.launch('Ende', { punkte: this.punkte, best, neu: this.punkte > alt, verdient: this.verdient, serie: this.bestSerie }); this.scene.pause(); });
+    this.time.delayedCall(2000, () => { this.scene.launch('Ende', { punkte: this.punkte, best, neu: this.punkte > alt, verdient: this.verdient, serie: this.bestSerie }); this.scene.pause(); });
   }
 
   sammeln(weg) {
@@ -588,12 +596,36 @@ class Spiel extends Phaser.Scene {
       if (h && h.s < 640) { this.hinweis.setText(FINGER ? 'An der leuchtenden Linie: Sprungknopf' : 'An der leuchtenden Linie: Leertaste'); this.zeigeKnopf = this.sprungKnopf; this.pfeile.setScale(1); }
     }
   }
+  haltung() {                                      // wie das Pferd sich gerade hält
+    const lauf = this.u !== null ? 1 : Phaser.Math.Clamp(this.tempo / 170, 0, 1), eile = Phaser.Math.Clamp((this.tempo - 330) / 260 + (this.gegner.length && this.schub ? .35 : 0), 0, 1);
+    const H = rittHaltung(this.phase, this.u, eile * lauf, this.zeit);
+    if (lauf < 1) { const r = ruhe(this.zeit); for (const s in r) if (typeof r[s] === 'number') H[s] = mix(r[s], H[s] || 0, lauf); H.zeit = this.zeit; }
+    H.lauf = lauf; H.stauch = 5 * Math.sin(this.gelandet * Math.PI);
+    if (this.stolpern) { const q = Math.min(1, this.stolpern * 4); H.kopf -= .42 * q; H.nase -= .2 * q; H.maul = .9 * q; H.ohr = -1; H.nuester = 1; }
+    if (this.u !== null && this.sprungArt === 'perfekt') H.froh = 1;
+    this.arm = mix(this.arm, this.modus !== 'titel' && this.jubelZeit > 0 && this.u === null && !this.stolpern ? 1 : 0, .12); H.jubel = this.arm;
+    if (this.modus === 'ende') {
+      const t = this.steht || 0;
+      if (this.siegt) { H.steigen = t < 1.3 ? Math.sin(t / 1.3 * Math.PI) ** .7 : 0; H.maul = Math.max(H.maul, H.steigen * .8); H.froh = 1; if (t > 1.3) H.blick = weich((t - 1.3) * 4); }
+      else { const q = weich(t * 1.5); H.kopf += .7 * q; H.nase -= .25 * q; H.atem = Math.sin(this.zeit * 6) * q * 1.6; H.maul = .25 * q; H.ohr = mix(H.ohr, -.4, q); }
+    }
+    return H;
+  }
+  atmen(dt) {                                      // Atemwolken: im Winter immer, sonst nach der Anstrengung
+    this.atemZeit -= dt; if (this.atemZeit > 0 || this.modus === 'titel') return;
+    const kalt = this.land === 3, muede = this.modus === 'ende' && this.steht > .2 && !this.siegt;
+    if (!kalt && !muede) return;
+    this.atemZeit = muede ? .75 : 1.05; const m = this.pferdBild.getWorldTransformMatrix().transformPoint(this.pferdBild.maul.x, this.pferdBild.maul.y);
+    this.atem.setDepth(152 + this.z * 100).explode(4, m.x + 5, m.y);
+  }
   zeichne() {
     const h = this.hoehe(), p = ort(0, this.z, h), b = ort(0, this.z), u = this.u;
     const stolper = this.stolpern ? Math.sin((.5 - this.stolpern) * 12.5) * .13 : 0;
     const winkel = -Math.atan(SICHT.steigung) - (u === null ? 0 : Math.atan(4 * this.pferd.hoch * (1 - 2 * u) / this.pferd.sprung) * .45) + stolper;
-    malePferd(this.pferdBild, this.pferd, this.reiter, this.phase, u, this.tempo < 20, this.schmuck);
-    this.pferdBild.setPosition(p.x, p.y).setRotation(winkel).setDepth(150 + this.z * 100);
+    const H = this.haltung(), steigen = H.steigen || 0, w2 = winkel + (u === null ? .025 * Math.sin(this.phase + .3) * H.lauf : 0) - .62 * steigen;
+    malePferd(this.pferdBild, this.pferd, this.reiter, this.phase, u, false, { ...this.schmuck, haltung: H });
+    // beim Steigen dreht sich alles um die Hinterhufe
+    this.pferdBild.setPosition(p.x + (-34 + 34 * Math.cos(w2)) * steigen, p.y + 34 * Math.sin(w2) * steigen).setRotation(w2).setDepth(150 + this.z * 100);
     this.schatten.setPosition(b.x, b.y).setScale(1 - h / 300, 1 - h / 300).setRotation(-.12);
   }
 }
