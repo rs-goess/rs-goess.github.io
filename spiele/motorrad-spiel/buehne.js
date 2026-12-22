@@ -1,0 +1,382 @@
+// Alles, was man sieht: Straße, Lenker, Rückspiegel, Garage.
+import * as THREE from './three.module.js';
+import * as M from './modelle.js';
+const { STIL, RAEDER, WELTEN, WETTER } = M;
+export const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const klemme = (w, a, b) => Math.min(b, Math.max(a, w));
+const weich = t => t * t * (3 - 2 * t);
+const $ = id => document.getElementById(id);
+
+// ---------- Güte: startet scharf und wird stufenweise einfacher, wenn das Gerät ruckelt ----------
+const STUFEN = [{ px: 1.5, spiegel: 2 }, { px: 1.25, spiegel: 3 }, { px: 1, spiegel: 4 }, { px: .8, spiegel: 0 }, { px: .65, spiegel: 0 }];
+let stufe = 0, bilder = 0, dauer = 0;
+export function gueteMessen(dt) {
+  if (dt > .25 || document.hidden) { bilder = dauer = 0; return; }
+  dauer += dt;
+  if (++bilder < 50) return;
+  if (dauer / bilder > .023 && stufe < STUFEN.length - 1) { stufe++; groesse(); }
+  bilder = dauer = 0;
+}
+
+export const maler = new THREE.WebGLRenderer({ canvas: $('bild'), antialias: true, powerPreference: 'high-performance' });
+const szene = new THREE.Scene(), kamera = new THREE.PerspectiveCamera(60, 1, .2, 420);
+szene.background = new THREE.Color(0xb9a58a);
+szene.fog = new THREE.Fog(STIL.himmel, 95, 215);
+const lampen = ziel => {
+  const h = new THREE.HemisphereLight(0xfffaf0, 0x9a8a6a, 1.7); ziel.add(h);
+  const l = new THREE.DirectionalLight(0xffedcc, 2.3);
+  l.position.set(-5, 8, 6); ziel.add(l);
+  return [h, l];
+};
+const licht = lampen(szene);
+const glanz = new THREE.DirectionalLight(0xffffff, 0); glanz.position.set(2, 5, -14); szene.add(glanz);   // spiegelt sich auf nasser Straße
+
+// Kurven und Hügel: Die Welt wird beim Zeichnen gebogen, gerechnet wird auf gerader Strecke.
+const biegung = { value: new THREE.Vector2() };
+function biegen(m) {
+  m.onBeforeCompile = s => {
+    s.uniforms.biegung = biegung;
+    s.vertexShader = 'uniform vec2 biegung;\n' + s.vertexShader.replace('#include <project_vertex>', `
+      vec4 mvPosition = vec4(transformed, 1.);
+      #ifdef USE_INSTANCING
+        mvPosition = instanceMatrix * mvPosition;
+      #endif
+      mvPosition = modelMatrix * mvPosition;
+      float weit = min(0., mvPosition.z);
+      mvPosition.xy += biegung * weit * weit;
+      mvPosition = viewMatrix * mvPosition;
+      gl_Position = projectionMatrix * mvPosition;`);
+  };
+  return m;
+}
+const matt = biegen(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
+const blank = biegen(new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 70, specular: 0x777777 }));
+const watte = biegen(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, emissive: 0x666660, fog: false }));
+const leucht = biegen(new THREE.MeshBasicMaterial({ vertexColors: true }));
+
+// ---------- Landschaft ----------
+const HINTEN = 60, RUNDE = 270;
+const strasse = M.flaechen.strasse(), gras = M.flaechen.boden(WELTEN[0].boden), tisch = M.flaechen.tisch();
+function boden(bild, breite, hoehe, kachelB, kachelL) {
+  bild.repeat.set(breite / kachelB, RUNDE / kachelL);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(breite, RUNDE, 1, 60).rotateX(-Math.PI / 2), biegen(new THREE.MeshPhongMaterial({ map: bild, specular: 0, shininess: 22 })));
+  m.position.set(0, hoehe, HINTEN - RUNDE / 2); m.frustumCulled = false;
+  szene.add(m);
+  return m.material;
+}
+const belag = boden(strasse, 9.8, 0, 9.8, 16);
+const wiese = boden(gras, 72, -.06, 12, 12);
+const kante = new THREE.Mesh(new THREE.BoxGeometry(72, 1.6, RUNDE, 1, 1, 60), biegen(new THREE.MeshLambertMaterial({ color: 0xc9b48c })));
+kante.position.set(0, -.9, HINTEN - RUNDE / 2); kante.frustumCulled = false; szene.add(kante);
+tisch.repeat.set(16, 16);
+const platte = new THREE.Mesh(new THREE.PlaneGeometry(700, 500, 1, 60).rotateX(-Math.PI / 2), biegen(new THREE.MeshLambertMaterial({ map: tisch, fog: false })));
+platte.position.set(0, -1.7, -120); platte.frustumCulled = false; szene.add(platte);
+const wand = new THREE.Mesh(new THREE.PlaneGeometry(620, 150), biegen(new THREE.MeshBasicMaterial({ map: M.flaechen.himmel(WELTEN[0].luft), fog: false })));
+wand.position.set(0, 70, -235); wand.frustumCulled = false; szene.add(wand);
+const huegel = [];
+for (const [z, farbe, h, f] of [[-228, 0xa9bfae, 15, .021], [-222, 0x8fa987, 8, .034]]) {
+  const s = new THREE.Shape(); s.moveTo(-300, -8);
+  for (let x = -300; x <= 300; x += 6) s.lineTo(x, h + Math.sin(x * f) * h * .5 + Math.sin(x * f * 2.7 + 1) * h * .22);
+  s.lineTo(300, -8);
+  const m = new THREE.Mesh(new THREE.ShapeGeometry(s), biegen(new THREE.MeshBasicMaterial({ color: farbe, fog: false })));
+  m.position.z = z; m.frustumCulled = false; szene.add(m); huegel.push(m.material);
+}
+
+const hilf = new THREE.Object3D(), farbe = new THREE.Color();
+function viele(form, stoff, zahl) { const m = new THREE.InstancedMesh(form, stoff, zahl); m.frustumCulled = false; szene.add(m); return m; }
+function hin(m, i, x, y, z, g = 1, gy = g, gz = g, dreh = 0) {
+  hilf.position.set(x, y, z); hilf.scale.set(g, gy, gz); hilf.rotation.y = dreh; hilf.updateMatrix(); m.setMatrixAt(i, hilf.matrix);
+}
+const wieder = (s, runde = RUNDE) => HINTEN - ((s % runde) + runde) % runde;
+// Straßenrand einer Welt aufbauen, die vorige wird weggeräumt
+const DUNKEL = 250;
+let rand = [], weltNr = -1;
+function weltBauen(nr) {
+  if (nr === weltNr) return;
+  weltNr = nr;
+  for (const r of rand) for (const m of r.netze) { szene.remove(m); m.geometry.dispose(); m.dispose(); }
+  const w = WELTEN[nr];
+  rand = M.randstuecke(nr).map(({ form, licht, zahl, lage, farbe: ton, g, dreh, paar, versatz = 0, breit }) => {
+    const netze = [viele(form, matt, zahl)];
+    if (licht) netze.push(viele(licht, leucht, zahl));
+    const plaetze = Array.from({ length: zahl }, (_, i) => {
+      const seite = i % 2 ? 1 : -1;
+      if (ton) netze[0].setColorAt(i, farbe.set(ton).offsetHSL((Math.random() - .5) * .05, 0, (Math.random() - .5) * .07));
+      return { x: lage(seite, i), s: versatz + (paar ? (i >> 1) * paar : (i + Math.random() * .8) * RUNDE / zahl), g: g ? g() : .75 + Math.random() * .7, d: dreh ? dreh(seite) : Math.random() * 6 };
+    });
+    return { netze, plaetze, breit };
+  });
+  const neu = M.flaechen.boden(w.boden); neu.repeat.copy(gras.repeat); gras.image = neu.image; gras.dispose(); gras.needsUpdate = true;
+  wand.material.map.dispose(); wand.material.map = M.flaechen.himmel(w.luft);
+  belag.color.set(w.strasse);
+  licht[0].intensity = w.licht[0]; licht[1].intensity = w.licht[1];
+  licht[1].color.set(w.abend ? 0xffb98a : 0xffedcc); licht[0].color.set(w.abend ? 0xb9c6e0 : 0xfffaf0);
+  scheinwerfer.intensity = w.abend ? 48 : 0; kegel.visible = !!w.abend;
+  wolken.visible = !w.abend;
+}
+const scheinwerfer = new THREE.SpotLight(0xfff0c8, 0, 75, .42, .7, 1); scheinwerfer.position.set(0, -.5, -1.7); scheinwerfer.target.position.set(0, -2.2, -22); kamera.add(scheinwerfer, scheinwerfer.target);
+// Lichtflecken unter den Laternen
+const kegel = viele(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), biegen(new THREE.MeshBasicMaterial({ map: M.flaechen.schein(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })), 20);
+
+// Wetter: Regenfäden, Styroporschnee, Sandkörner
+const TROPFEN = 260;
+const nieder = viele(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ transparent: true, opacity: .62 }), TROPFEN);
+const tropfen = Array.from({ length: TROPFEN }, () => ({ x: (Math.random() - .5) * 26, y: Math.random() * 10, z: 2 - Math.random() * 34, w: Math.random() * 6 }));
+const FALL = { regen: [.02, .6, .02, 19, 0xdfe9ec], schnee: [.07, .07, .07, 2.6, 0xffffff], sand: [.035, .03, .3, .8, 0xc99a58] };
+const wt = { weit: 1, menge: 0, nass: 0, wind: 0 }, ton1 = new THREE.Color(), ton2 = new THREE.Color();
+let fallArt = 'regen';
+function wetterZeichnen(Z, dt) {
+  const w = WELTEN[weltNr], ziel = WETTER[Z.wetter || 'klar'], k = dt ? Math.min(1, dt * .9) : 0;
+  if (Z.s < 5) Object.assign(wt, { weit: ziel.weit, menge: ziel.menge, nass: ziel.nass, wind: ziel.wind });
+  if (ziel.art && ziel.art !== fallArt) { wt.menge = 0; fallArt = ziel.art; }
+  for (const n of ['weit', 'menge', 'nass', 'wind']) wt[n] += (ziel[n] - wt[n]) * k;
+  // Dunst und Rückwand rücken mit der Sichtweite zusammen
+  const truebe = 1 - wt.weit;
+  ton1.set(w.himmel); if (fallArt !== 'sand') ton1.lerp(ton2.set(w.abend ? 0x4d5762 : 0xb4bec0), Math.min(.8, truebe * 1.6));
+  szene.fog.color.copy(ton1); szene.fog.near = 95 * wt.weit * wt.weit; szene.fog.far = 215 * wt.weit;
+  wand.material.color.set(0xffffff).lerp(ton1, Math.min(.85, truebe * 1.4));
+  huegel.forEach((m, i) => m.color.set(w.huegel[i]).lerp(ton1, Math.min(1, truebe * 2)));
+  belag.color.set(w.strasse).multiplyScalar(1 - wt.nass * .38); belag.specular.setScalar(wt.nass * .55); glanz.intensity = wt.nass * 1.3;
+  const [b, h, t, tempo, f] = FALL[fallArt], zahl = Math.round(TROPFEN * wt.menge * (stufe > 2 ? .5 : 1));
+  nieder.material.color.setHex(f); nieder.count = zahl;
+  const drift = wt.wind * (Z.boe ?? 1) * 3;
+  for (let i = 0; i < zahl; i++) {
+    const p = tropfen[i];
+    p.y -= tempo * dt; p.x += (drift + (fallArt === 'schnee' ? Math.sin(zeit * 1.5 + p.w) : 0)) * dt; p.z += (Z.art === 'fahrt' ? Z.v : 0) * dt * .8;
+    if (p.y < 0) p.y += 10; if (p.z > 1) p.z -= 34; if (p.x > 13) p.x -= 26; if (p.x < -13) p.x += 26;
+    hilf.rotation.set(fallArt === 'regen' ? -Math.min(1.1, Z.v * .03) : 0, 0, -drift * .06); hilf.position.set(p.x + Z.x, fallArt === 'sand' ? p.y * .5 : p.y, p.z); hilf.scale.set(b, h, t); hilf.updateMatrix(); nieder.setMatrixAt(i, hilf.matrix);
+  }
+  hilf.rotation.set(0, 0, 0); nieder.instanceMatrix.needsUpdate = true;
+}
+const pfosten = viele(M.pfosten(), matt, 20);
+const wolken = viele(M.wolke(), watte, 8);
+const dunkel = viele(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), biegen(new THREE.MeshBasicMaterial({ map: M.flaechen.schatten(), transparent: true, depthWrite: false })), DUNKEL);
+const kruemel = viele(new THREE.BoxGeometry(.05, .1, .16), biegen(new THREE.MeshLambertMaterial()), 60);
+const krumen = [];
+export function streuen(zahl, x, y, z, farben, wucht) {
+  for (let i = 0; i < zahl; i++) {
+    if (krumen.length >= 60) krumen.shift();
+    krumen.push({ x, y, z, vx: (Math.random() - .5) * wucht, vy: Math.random() * wucht * .8, vz: (Math.random() - .7) * wucht, t: 1.3, f: farben[i % farben.length] });
+  }
+}
+
+// Schilder am Highscore
+const tor = new THREE.Mesh(M.bogen(), matt); tor.frustumCulled = false; szene.add(tor);
+const schildMat = biegen(new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }));
+const schild = new THREE.Mesh(new THREE.PlaneGeometry(3, .9), schildMat); schild.position.set(0, 3.55, .06); schild.frustumCulled = false; tor.add(schild);
+export function torMalen(best) {
+  schildMat.map?.dispose();
+  schildMat.map = M.malen(512, 154, (c, b, h) => {
+    c.fillStyle = '#f3eee2'; c.fillRect(0, 0, b, h); c.strokeStyle = '#2b2a28'; c.lineWidth = 10; c.strokeRect(5, 5, b - 10, h - 10);
+    c.fillStyle = '#2b2a28'; c.textAlign = 'center'; c.font = '600 84px Schild,Arial'; c.fillText(`Highscore ${best} m`, b / 2, 106, b - 40);
+  });
+  schildMat.needsUpdate = true;
+}
+
+const FORM = M.dinge(), uhrwerk = M.schluessel();
+export const MASSE = Object.fromEntries(Object.entries(FORM).map(([k, { form, blank, ...rest }]) => [k, rest]));
+// Bahnübergang: Teile werden einmal gebaut und wiederverwendet
+const bahnForm = [], signalRot = biegen(new THREE.MeshBasicMaterial({ color: 0x4a1512 }));
+let schrankenForm, zugForm;
+const lampenForm = new THREE.CircleGeometry(.2, 18);
+function bahnBauen() {
+  const g = new THREE.Group(), dazu = (form, stoff, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(form, stoff); m.position.set(x, y, z); m.frustumCulled = false; g.add(m); return m; };
+  dazu(bahnForm[weltNr] ??= M.bahnuebergang(weltNr), matt);
+  schrankenForm ??= M.schranke(); zugForm ??= M.zug();
+  const arme = [[-5.5, 4.5], [5.5, 4.5], [-5.5, -4.5], [5.5, -4.5]].map(([x, z]) => { const m = dazu(schrankenForm, matt, x, 1, z); m.rotation.y = x > 0 ? Math.PI : 0; return m; });
+  dazu(lampenForm, signalRot, 5.9, 2.05, 5.72);
+  const zug = dazu(zugForm, blank); zug.visible = false;
+  g.userData.bahn = { arme, zug };
+  szene.add(g);
+  return g;
+}
+function bahnZeichnen(d) {
+  const { arme, zug } = d.g.userData.bahn;
+  for (const a of arme) a.rotation.z = (1 - d.zu) * 1.35;
+  zug.visible = d.zug > -26 && d.zug < 26 + M.ZUGLANG; zug.position.x = d.zug;
+  signalRot.color.setHex(d.t >= 0 && d.zu + (d.t < d.ab + 2) > 0 && (ruhig || d.t % .9 < .55) ? 0xff3b28 : 0x4a1512);
+}
+export function dingBauen(art, umgedreht) {
+  if (art === 'bahn') return bahnBauen();
+  const m = new THREE.Mesh(FORM[art].form, FORM[art].blank ? blank : matt);
+  m.frustumCulled = false;
+  if (umgedreht) m.rotation.y = Math.PI;
+  if (art === 'karte') m.scale.setScalar(1.25);
+  if (art.startsWith('auto')) {
+    const k = new THREE.Mesh(uhrwerk, blank); k.position.set(0, 1.05, -1.8); k.frustumCulled = false;
+    m.add(k); m.userData.schluessel = k;
+  }
+  szene.add(m);
+  return m;
+}
+export const dingWeg = m => szene.remove(m);
+
+// ---------- Lenker aus der Sicht des Fahrers (Form nach der Skizze) ----------
+const lenker = new THREE.Group(); kamera.add(lenker); szene.add(kamera);
+const lack = new THREE.MeshPhongMaterial({ shininess: 90, specular: 0x888888 }), gummi = new THREE.MeshPhongMaterial({ color: 0x2e2c2a, shininess: 25, specular: 0x444444 });
+const chrom = new THREE.MeshPhongMaterial({ color: STIL.blech, shininess: 120, specular: 0xffffff }), messing = new THREE.MeshPhongMaterial({ color: STIL.gold, shininess: 90, specular: 0xffe0a0 });
+const scheibe = new THREE.MeshPhongMaterial({ color: 0xbfd6d6, transparent: true, opacity: .28, shininess: 140, side: THREE.DoubleSide, depthWrite: false });
+function haube(b, hoch, spitz, dick) {
+  const s = new THREE.Shape(); s.moveTo(-b, -.34).bezierCurveTo(-b * .95, hoch * .6, -b * spitz, hoch, 0, hoch).bezierCurveTo(b * spitz, hoch, b * .95, hoch * .6, b, -.34);
+  return new THREE.ExtrudeGeometry(s, { depth: dick, bevelSize: .025, bevelThickness: .035, bevelSegments: 5, curveSegments: 24 });
+}
+const hauben = RAEDER.map((_, i) => {
+  const g = new THREE.Group(), [b, h, sp] = [[.31, .2, .75], [.33, .24, .6], [.37, .25, .7], [.36, .29, .3]][i];
+  const zier = new THREE.Mesh(haube(b + .012, h + .012, sp, .02), i === 0 ? chrom : i === 1 ? chrom : messing); zier.position.z = -.03;
+  g.add(new THREE.Mesh(haube(b, h, sp, .05), lack), zier);
+  if (i > 1) { const s = new THREE.Mesh(haube(b * .86, h + (i === 2 ? .13 : .09), sp, .005), scheibe); s.position.z = -.08; g.add(s); }
+  g.position.set(0, -.46, -1.12); lenker.add(g);
+  return g;
+});
+function strecke(punkte, dick, stoff) { lenker.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(punkte.map(p => new THREE.Vector3(...p))), 18, dick, 10), stoff)); }
+const rueckBild = new THREE.WebGLRenderTarget(384, 192), rueck = new THREE.PerspectiveCamera(34, 2, .3, 90), glaeser = [];
+const leerSpiegel = new THREE.MeshBasicMaterial({ color: 0xb4c9c6 }), vollSpiegel = new THREE.MeshBasicMaterial({ map: rueckBild.texture });
+for (const s of [-1, 1]) {
+  strecke([[s * .2, -.5, -1.06], [s * .34, -.43, -1.04], [s * .5, -.33, -1.02], [s * .57, -.29, -1]], .019, chrom);
+  strecke([[s * .46, -.352, -1.02], [s * .52, -.318, -1.01], [s * .62, -.262, -.99]], .031, gummi);
+  strecke([[s * .43, -.33, -1.05], [s * .52, -.27, -1.07], [s * .63, -.23, -1.05]], .009, chrom);
+  strecke([[s * .4, -.37, -1.05], [s * .33, -.31, -1.09], [s * .2, -.36, -1.12]], .007, gummi);
+  strecke([[s * .47, -.34, -1.03], [s * .53, -.26, -1.05], [s * .63, -.2, -1.04]], .01, gummi);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(.097, .014, 10, 36), gummi); ring.position.set(s * .65, -.13, -1.02); lenker.add(ring);
+  const form = new THREE.CircleGeometry(.092, 32), uv = form.attributes.uv;
+  for (let i = 0; i < uv.count; i++) uv.setX(i, (s < 0 ? 1 : .5) - uv.getX(i) * .5);   // spiegelverkehrt, je Seite eine Hälfte
+  const glas = new THREE.Mesh(form, leerSpiegel); glas.position.set(s * .65, -.13, -1.018); lenker.add(glas); glaeser.push(glas);
+}
+const blatt = Object.assign(document.createElement('canvas'), { width: 640, height: 250 }), stift = blatt.getContext('2d'), blattBild = new THREE.CanvasTexture(blatt);
+blattBild.colorSpace = THREE.SRGBColorSpace;
+const instrument = new THREE.Mesh(new THREE.PlaneGeometry(.54, .211), new THREE.MeshBasicMaterial({ map: blattBild, transparent: true }));
+instrument.position.set(0, -.455, -1.0); lenker.add(instrument);
+let zuletzt = '';
+export const instrumentNeu = () => { zuletzt = ''; };
+function instrumentMalen(Z, rad) {
+  const kmh = Math.round(Z.v * 3.6), m = Math.floor(Z.s), neu = kmh + '/' + m + rad.name;
+  if (zuletzt === neu) return;
+  zuletzt = neu;
+  const c = stift;
+  c.setTransform(1.25, 0, 0, 1.25, 0, 0); c.clearRect(0, 0, 512, 200);
+  c.beginPath(); c.moveTo(100, 10);
+  c.bezierCurveTo(170, 10, 200, 34, 256, 34); c.bezierCurveTo(312, 34, 342, 10, 412, 10);
+  c.bezierCurveTo(530, 10, 530, 190, 412, 190); c.bezierCurveTo(342, 190, 312, 166, 256, 166);
+  c.bezierCurveTo(200, 166, 170, 190, 100, 190); c.bezierCurveTo(-18, 190, -18, 10, 100, 10);
+  c.fillStyle = rad.blatt; c.fill(); c.lineWidth = 9; c.strokeStyle = rad.blatt === '#2b2a28' ? '#e3b23c' : '#2b2a28'; c.stroke();
+  // Tempobogen
+  c.lineWidth = 10; c.lineCap = 'round'; c.strokeStyle = 'rgba(130,125,115,.4)'; c.beginPath(); c.arc(125, 103, 74, Math.PI * .8, Math.PI * 2.2); c.stroke();
+  c.strokeStyle = rad.schrift; c.beginPath(); c.arc(125, 103, 74, Math.PI * .8, Math.PI * (.8 + 1.4 * Math.min(1, kmh / rad.top)) + .001); c.stroke();
+  c.fillStyle = rad.schrift; c.textAlign = 'center';
+  c.font = '600 78px Schild,Arial'; c.fillText(kmh, 125, 122); c.fillText(m, 372, 116, 170);
+  c.font = '600 32px Schild,Arial'; c.fillText('km/h', 125, 158); c.fillText('Meter', 372, 156);
+  blattBild.needsUpdate = true;
+}
+
+// ---------- Garage: das ganze Motorrad auf einem Sockel ----------
+const garage = new THREE.Scene(), auge = new THREE.PerspectiveCamera(30, 1, .1, 60), dreh = new THREE.Group();
+garage.background = new THREE.Color(0xc4d3c8); lampen(garage); garage.add(dreh);
+const tisch2 = M.flaechen.tisch(); tisch2.repeat.set(5, 5);
+const flaeche = new THREE.Mesh(new THREE.PlaneGeometry(26, 20).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: tisch2 })); flaeche.position.set(0, -.2, -2); garage.add(flaeche);
+const gMatt = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), gBlank = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 80, specular: 0x777777 });
+const sockel = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 1.18, .16, 48), new THREE.MeshPhongMaterial({ color: 0x8a5a36, shininess: 30 })); sockel.position.y = -.09;
+const filz = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, .02, 48), new THREE.MeshLambertMaterial({ color: STIL.gras })); 
+dreh.add(sockel, filz);
+const grund = new THREE.MeshBasicMaterial({ map: M.flaechen.schatten(), transparent: true, depthWrite: false });
+for (const [y, a, b, ziel] of [[.013, 1, .34, dreh], [-.19, 1.7, 1.6, garage]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), grund); m.position.y = y; m.scale.set(a, 1, b); ziel.add(m); }
+M.baeume().forEach((f, i) => { for (const [x, z, g] of [[[-3.4, -3.2, .5], [4.1, -4.2, .6]], [[-2.3, -4, .5], [3, -3.6, .42]], [[2.4, -2.4, .4], [-4.4, -2.6, .5]]][i]) { const m = new THREE.Mesh(f, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, color: [STIL.baum, 0x466b45, 0x78903f][i] })); m.position.set(x, -.2, z); m.scale.setScalar(g); garage.add(m); } });
+for (const [art, x, z, g, d] of [['auto', 2.1, -1.7, .3, -.7], ['kiste', -2, -1.6, .4, .4], ['kanister', -1.5, -1.15, .3, .5]]) { const m = new THREE.Mesh(FORM[art].form, FORM[art].blank ? gBlank : gMatt); m.position.set(x, -.2, z); m.scale.setScalar(g); m.rotation.y = d; garage.add(m); }
+const raeder = RAEDER.map((_, i) => { const m = new THREE.Mesh(M.motorrad(i), gBlank); m.visible = false; dreh.add(m); return m; });
+const liegend = RAEDER.map((_, i) => { const m = new THREE.Mesh(raeder[i].geometry, blank); m.visible = false; m.frustumCulled = false; szene.add(m); return m; });
+let drehung = -.45, gezeigt = -1, sprung = 0;
+let farbWelt = -1;
+function garageZeichnen(dt, wahl, welt) {
+  if (welt !== farbWelt) { farbWelt = welt; garage.background.set(WELTEN[welt].himmel).multiplyScalar(.93); filz.material.color.set(WELTEN[welt].boden[0]); }
+  if (wahl !== gezeigt) { raeder.forEach((m, i) => { m.visible = i === wahl; }); gezeigt = wahl; sprung = ruhig ? 0 : 1; }
+  sprung = Math.max(0, sprung - dt * 3.5);
+  raeder[wahl].position.y = .01 + sprung * sprung * .25;
+  if (!ruhig) drehung += dt * .35;
+  dreh.rotation.y = drehung;
+  // Motorrad mittig in den Platz setzen, den die Tafel frei lässt
+  const B = innerWidth, H = innerHeight, t = $('tafel').getBoundingClientRect(), quer = B > H;
+  const fb = quer ? B - t.right : B, fh = quer ? H : Math.max(80, t.top), hoehe = Math.max(2.6 * H / fb, 1.9 * H / fh);
+  auge.aspect = B / H; auge.position.set(0, .5 + hoehe * .28, hoehe / 2 / Math.tan(Math.PI / 12)); auge.lookAt(0, .5, 0);
+  auge.setViewOffset(B, H, quer ? -t.right / 2 : 0, quer ? 0 : (H - fh) / 2, B, H);
+  maler.render(garage, auge);
+}
+
+// ---------- Bild ----------
+let neigung = 0, takt = 0, zeit = 0;
+export function zeichnen(Z, dt, wahl, best, ort, welt) {
+  zeit += dt;
+  if (Z.art === 'menue') { garageZeichnen(dt, wahl, welt); return; }
+  weltBauen(welt); wetterZeichnen(Z, dt);
+  const S = Z.s, rad = RAEDER[wahl];
+  Z.stoss = Math.max(0, (Z.stoss || 0) - dt * 4);
+  // Unfall: erst zur Seite kippen, dann hebt sich der Blick und man sieht den Tisch
+  const aus = Z.art === 'ausblick', kipp = aus && Z.sturz && !ruhig ? 1 - (1 - Math.min(1, Z.zeit / .5)) ** 3 : 0;
+  const hoch = aus && !ruhig ? weich(klemme((Z.zeit - (Z.sturz ? .75 : .1)) / 1.1, 0, 1)) : 0;
+  const kurve = Math.sin(S / 210) * .6 + Math.sin(S / 87 + 1) * .4, an = Math.min(1, S / 150) * (1 - hoch);
+  biegung.value.set(kurve * .0011 * an, (Math.sin(S / 170) * .5 + .4) * .00018 * an);
+  neigung += ((ruhig ? 0 : -Z.vx * .024 - kurve * an * Z.v * .0012) - neigung) * Math.min(1, dt * 9);
+  kamera.position.set(Z.x * (1 - hoch), 1.45 + Z.y - kipp * .8 * (1 - hoch) - Z.stoss * .2 + hoch * 30, hoch * 27);
+  kamera.rotation.set(-.06 + (Z.luft && !ruhig ? klemme(Z.vy * .012, -.06, .06) : 0) - hoch * .62, 0, neigung * (1 - hoch) - (Z.seite || 1) * kipp * .85 * (1 - hoch));
+  lenker.visible = hoch < .04;
+  liegend.forEach((m, i) => { m.visible = hoch > .04 && i === wahl; });
+  liegend[wahl].position.set(Z.x, Z.sturz ? .15 : 0, 0); liegend[wahl].rotation.set(Z.sturz ? -1.45 : 0, Math.PI / 2 + (Z.sturz ? .5 : 0), 0); 
+  lenker.rotation.z = neigung * .8;
+  const blick = 60 + (ruhig ? 0 : klemme(Z.v * 3.6 / 240, 0, 1) * 13) * (1 - hoch), klein = Math.min(1, kamera.aspect / 1.25);
+  if (Math.abs(kamera.fov - blick) > .05) { kamera.fov = blick; kamera.updateProjectionMatrix(); }
+  lenker.scale.setScalar(klein);
+  lenker.position.set(0, -.606 * (1 - klein) + Z.stoss * -.05 + (ruhig || Z.luft ? 0 : Math.sin(S * 2.1) * .0015), 1.05 * (klein - Math.tan(Math.PI / 6) / Math.tan(blick * Math.PI / 360)));
+  hauben.forEach((h, i) => { h.visible = i === wahl; }); lack.color.setHex(rad.farbe);
+  instrumentMalen(Z, rad);
+
+  // Landschaft vorbeiziehen
+  strasse.offset.y = S / 16 % 1; gras.offset.y = S / 12 % 1;
+  let n = 0;
+  const gleise = Z.dinge.filter(d => d.art === 'bahn').map(d => S - d.s);
+  for (const { netze, plaetze, breit } of rand) {
+    plaetze.forEach((b, i) => {
+      const z = wieder(b.s - S);
+      const g = gleise.some(q => Math.abs(q - z) < breit * b.g + 2.6) ? 0 : b.g;   // Gleis frei halten
+      for (const m of netze) hin(m, i, b.x, 0, z, g, g, g, b.d);
+      if (g && n < DUNKEL - 40) hin(dunkel, n++, b.x + .7 * b.g, -.03, z - .4, breit * b.g, 1, breit * b.g * .8);
+    });
+    for (const m of netze) m.instanceMatrix.needsUpdate = true;
+  }
+  if (kegel.visible) { for (let i = 0; i < 20; i++) hin(kegel, i, i % 2 ? 4.7 : -4.7, .03, wieder(6 + (i >> 1) * 27 - S), 3.6, 1, 4.6); kegel.instanceMatrix.needsUpdate = true; }
+  for (let i = 0; i < 20; i++) hin(pfosten, i, i % 2 ? 5.35 : -5.35, -.05, wieder((i >> 1) * 27 - S));
+  pfosten.instanceMatrix.needsUpdate = true;
+  for (let i = 0; i < 8; i++) hin(wolken, i, (i * 53 % 130) - 65, 24 + i * 7 % 15, -20 - ((i * 25 - S * .12) % 200 + 200) % 200, .8 + i % 3 * .35);
+  wolken.instanceMatrix.needsUpdate = true;
+  for (const d of Z.dinge) {
+    d.g.position.set(d.x, d.hoehe ?? (d.art === 'kanister' && !ruhig ? .12 + Math.sin(zeit * 4) * .08 : 0), S - ort(d));
+    if (d.art === 'kanister' || d.art === 'karte') d.g.rotation.y = zeit * 1.8;
+    if (d.art === 'bahn') bahnZeichnen(d);
+    if (d.g.userData.schluessel) d.g.userData.schluessel.rotation.z = -zeit * 5;
+    const auto = d.art.startsWith('auto'), lang = d.art === 'rampe';
+    if (n < DUNKEL && !d.flach) hin(dunkel, n++, d.x + .15, .02, d.g.position.z - (lang ? 2.7 : 0), (d.halb || 1.3) * 1.35, 1, auto ? 2.5 : lang ? 3 : .95);
+  }
+  while (n < DUNKEL) hin(dunkel, n++, 0, -99, 0, 0);
+  dunkel.instanceMatrix.needsUpdate = true;
+  tor.visible = best > 100 && best - S < 210 && best - S > -50; tor.position.z = S - best;
+  for (const k of krumen) { k.t -= dt; k.vy -= 9.81 * dt; k.x += k.vx * dt; k.y = Math.max(.06, k.y + k.vy * dt); k.z += k.vz * dt + (aus ? 0 : Z.v * dt); }
+  while (krumen.length && krumen[0].t <= 0) krumen.shift();
+  for (let i = 0; i < 60; i++) { const k = krumen[i]; if (k) { hin(kruemel, i, k.x, k.y, k.z, Math.min(1, k.t * 2), undefined, undefined, i); kruemel.setColorAt(i, farbe.set(k.f)); } else hin(kruemel, i, 0, -99, 0, 0); }
+  kruemel.instanceMatrix.needsUpdate = true; if (kruemel.instanceColor) kruemel.instanceColor.needsUpdate = true;
+
+  const alle = STUFEN[stufe].spiegel;
+  for (const g of glaeser) g.material = alle ? vollSpiegel : leerSpiegel;
+  if (alle && lenker.visible && takt++ % alle === 0) {
+    lenker.visible = false;
+    rueck.position.set(Z.x, 1.6 + Z.y, 1); rueck.rotation.set(0, Math.PI, 0);
+    const hg = szene.background; szene.background = szene.fog.color;
+    maler.setRenderTarget(rueckBild); maler.render(szene, rueck); maler.setRenderTarget(null);
+    szene.background = hg; lenker.visible = true;
+  }
+  maler.render(szene, kamera);
+}
+export function groesse() {
+  maler.setPixelRatio(Math.min(devicePixelRatio, STUFEN[stufe].px));
+  maler.setSize(innerWidth, innerHeight, false);
+  kamera.aspect = innerWidth / innerHeight; kamera.updateProjectionMatrix();
+}
+export const gueteStufe = () => stufe;
+addEventListener('resize', groesse);
+groesse();

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Motorrad-Spiel</title>
+<meta name="description" content="3D-Motorradspiel aus Fahrersicht in einer Modellbau-Landschaft, gemacht für Tablets. Man lenkt auf einer Straße mit Bäumen um Kisten, Äste und Blechautos, springt für Bonusgeld über Rampen aus Linealen, sammelt Dieselkanister und kauft und tunt in der Garage Motorräder. Vier Strecken, Level mit Regen, Sandsturm, Schnee und Glatteis. Endlosfahrt mit Highscore.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+@font-face{font-family:Schild;src:url(schrift.woff2) format("woff2");font-weight:600;font-display:swap}
+:root{--papier:#f3eee2;--dunkel:#2b2a28;--rot:#c8372d;--messing:#e3b23c;--gruen:#2f5d46}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#c4d3c8;overflow:hidden;overscroll-behavior:none;touch-action:none}
+body{font:600 20px/1.25 Schild,"Arial Narrow",Arial,sans-serif;color:var(--dunkel);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;min-height:52px;border:3px solid var(--dunkel);border-radius:4px;background:#fffdf7;cursor:pointer;padding:4px 16px;touch-action:manipulation}
+button:active{transform:translateY(2px)}
+button:focus-visible{outline:4px solid var(--messing);outline-offset:2px}
+button:disabled{opacity:.55;cursor:default}
+
+/* Anzeigen während der Fahrt */
+.fahrt{display:none}.faehrt .fahrt{display:flex}
+#oben{position:fixed;left:16px;top:16px;gap:10px;align-items:flex-start}
+#best{display:grid;place-items:center;padding:4px 16px;background:var(--papier);border:3px solid var(--dunkel);font-variant-numeric:tabular-nums;font-size:22px}
+#werte{display:grid;gap:6px;align-content:start;justify-items:start}
+#best{height:56px}
+#level{position:relative;min-width:150px;height:34px;padding:2px 16px;background:var(--papier);border:3px solid var(--dunkel);overflow:hidden}
+#level span{position:relative;z-index:1}
+#level i{position:absolute;inset:0 auto 0 0;background:var(--messing)}
+#auftraege{display:grid;gap:3px;justify-items:start;font-size:20px;color:var(--papier);-webkit-text-stroke:4px var(--dunkel);paint-order:stroke fill}
+#auftraege .fertig{color:var(--messing)}
+#knapp{position:fixed;left:0;right:0;top:43%;text-align:center;font-size:32px;color:var(--messing);-webkit-text-stroke:7px var(--dunkel);paint-order:stroke fill;pointer-events:none}
+#knapp.hopp{animation:hopp .3s}
+#liste.auftrag button{grid-template-columns:1fr auto;cursor:default}#liste.auftrag button:active{transform:none}
+#halt{width:56px;height:56px;padding:0;display:grid;place-items:center;background:var(--papier)}
+#halt svg{width:26px;fill:var(--dunkel)}
+#rechts{position:fixed;right:16px;top:16px;gap:14px;text-align:center;font-size:20px;line-height:1.1;color:var(--papier);-webkit-text-stroke:4px var(--dunkel);paint-order:stroke fill}
+#rechts b{color:var(--dunkel);-webkit-text-stroke:0}
+.behaelter,.karte{position:relative;min-width:70px;height:86px;margin:0 auto 4px;border:3px solid var(--dunkel)}
+.behaelter{width:70px;border-radius:16px 16px 7px 7px;background:var(--papier);overflow:hidden}
+.behaelter i{position:absolute;inset:auto 0 0;background:var(--messing);transition:height .25s}
+.behaelter b,.karte b{position:absolute;inset:auto 0 8px;font-size:24px;font-variant-numeric:tabular-nums}
+.karte{padding:0 10px;border-radius:14px;background:var(--messing)}
+.karte::before{content:"";position:absolute;left:6px;top:6px;width:15px;height:21px;border-radius:50%;background:var(--dunkel);transform:rotate(30deg)}
+.karte::after{content:"";position:absolute;right:9px;top:11px;width:19px;height:10px;border-radius:50%;border:2px solid var(--dunkel)}
+.knapp .behaelter i{background:var(--rot)}
+.knapp .behaelter{animation:wippen .5s infinite alternate}
+.hopp .behaelter{animation:hopp .35s}
+@keyframes wippen{to{transform:rotate(4deg)}}
+@keyframes hopp{40%{transform:scale(1.22)}}
+#meldung{white-space:pre-line;line-height:1.15;position:fixed;left:0;right:0;top:21%;text-align:center;font-size:44px;color:var(--papier);-webkit-text-stroke:8px var(--dunkel);paint-order:stroke fill;pointer-events:none}
+
+/* Pfeile: Kreuz unten rechts (zweite Skizze) oder auf beide Daumen verteilt (erste Skizze) */
+#pfeile{position:fixed;right:20px;bottom:20px;width:228px;height:228px;touch-action:none}
+.pfeil{position:absolute;width:76px;height:76px;pointer-events:none;text-align:center;font-size:17px;color:var(--papier);-webkit-text-stroke:4px var(--dunkel);paint-order:stroke fill}
+.pfeil svg{display:block;width:100%;height:100%;fill:var(--papier);stroke:var(--dunkel);stroke-width:2.6;stroke-linejoin:round;opacity:.82}
+.pfeil.an svg{fill:var(--messing);opacity:1;scale:.93}
+.pfeil span{display:none}
+#hoch{left:76px;top:0}#runter{left:76px;bottom:0}#links{left:0;top:76px}#rechtsab{right:0;top:76px}
+#runter svg{transform:rotate(180deg)}#links svg{transform:rotate(-90deg)}#rechtsab svg{transform:rotate(90deg)}
+#pfeile.weit{left:0;right:0;bottom:0;width:auto;height:min(300px,62vh)}
+.weit .pfeil{width:clamp(76px,11.5vmax,124px);height:clamp(76px,11.5vmax,124px)}
+#pfeile.weit .pfeil{top:auto;bottom:30px}.weit #rechtsab{right:auto}
+.weit .pfeil span{display:block;margin-top:-4px;font-size:20px}
+.aus #pfeile{display:none}
+.weit #links{left:20px}.weit #rechtsab{left:calc(32px + clamp(76px,11.5vmax,124px))}
+.weit #hoch{left:auto;right:20px}.weit #runter{left:auto;right:calc(32px + clamp(76px,11.5vmax,124px))}
+
+/* Garage */
+#menue{position:fixed;inset:0;display:flex;align-items:center;padding:20px;pointer-events:none}
+#tafel{pointer-events:auto;width:min(430px,48vw);max-height:100%;overflow:auto;touch-action:pan-y;background:var(--papier);border:4px solid var(--dunkel);border-radius:6px;padding:20px 22px}
+h1{margin:0;font-size:46px;line-height:1}
+p{margin:8px 0 14px;line-height:1.3}
+#zahlen{display:flex;gap:8px;margin:8px 0 12px}
+#zahlen div{flex:1;border-top:3px solid var(--dunkel);padding-top:4px;font-size:18px}
+#zahlen b{display:block;font-size:30px;line-height:1.05;font-variant-numeric:tabular-nums}
+#reiter{display:flex;gap:6px;margin-bottom:8px}
+#reiter button{flex:1 1 auto;font-size:18px;padding:4px 3px;background:none}
+#reiter button[aria-pressed=true]{background:var(--dunkel);color:var(--papier)}
+#liste{display:grid;gap:7px;margin-bottom:12px;align-content:start;min-height:261px}
+#liste.tuning{gap:5px}#liste.tuning button{grid-template-columns:1fr auto;min-height:48px;padding:3px 12px}#liste.tuning u{grid-column:1/3}
+.stufen{-webkit-mask:repeating-linear-gradient(90deg,#000 0 calc(33.33% - 5px),transparent calc(33.33% - 5px) 33.33%);mask:repeating-linear-gradient(90deg,#000 0 calc(33.33% - 5px),transparent calc(33.33% - 5px) 33.33%)}
+#liste button{display:grid;grid-template-columns:28px 1fr auto;gap:3px 12px;align-items:center;text-align:left;min-height:60px;padding:6px 12px;white-space:nowrap}
+#liste button[aria-pressed=true]{background:var(--messing)}
+#liste i{width:28px;height:28px;border:2px solid var(--dunkel);border-radius:50% 50% 4px 4px;grid-row:span 2}
+#liste em{font-style:normal;font-size:18px}
+#liste u{grid-column:2/4;height:6px;background:rgb(43 42 40/.18)}
+#liste s{display:block;height:100%;background:var(--dunkel)}
+#los{width:100%;min-height:68px;font-size:30px;background:var(--gruen);color:var(--papier)}
+#los:disabled{background:#8b877e;opacity:1}
+.klein{display:flex;gap:8px;margin-top:8px}
+.klein button{flex:1 1 auto;font-size:18px;padding:4px 8px}
+#pause{position:fixed;inset:0;display:grid;place-items:center;background:rgb(43 42 40/.45)}
+#pause div{display:grid;gap:10px;width:min(320px,90vw);background:var(--papier);border:4px solid var(--dunkel);border-radius:6px;padding:20px 22px}
+#weiter{min-height:68px;font-size:28px;background:var(--gruen);color:var(--papier)}
+@media(orientation:portrait){#menue{align-items:flex-end;padding:12px}#tafel{width:100%;max-width:640px;margin:0 auto;max-height:72%}h1{font-size:38px}}
+@media(max-height:520px) and (orientation:landscape){
+  #menue{padding:8px}#tafel{width:56vw;padding:10px 14px}h1{font-size:28px}p{margin:2px 0 6px;font-size:16px;line-height:1.15}
+  #zahlen{margin-bottom:6px}#zahlen div{display:flex;gap:8px;align-items:baseline;font-size:16px}#zahlen b{font-size:20px;order:2}
+  #liste{grid-template-columns:1fr 1fr;gap:5px;margin-bottom:6px;min-height:0}#liste.tuning button{min-height:36px;grid-template-columns:1fr auto}#text{display:none}#reiter{margin-bottom:5px}#reiter button{min-height:36px;font-size:15px}#liste button{min-height:44px;font-size:16px;gap:1px 7px;padding:3px 7px;grid-template-columns:18px 1fr auto}#liste i{width:18px;height:18px}#liste em{font-size:14px}
+  #los{min-height:46px;font-size:22px}.klein{margin-top:5px}.klein button{min-height:40px;font-size:15px}
+  #pfeile:not(.weit){scale:.75;transform-origin:100% 100%}.behaelter,.karte{height:66px;min-width:56px}.behaelter{width:56px}.behaelter b,.karte b{font-size:19px;bottom:4px}#meldung{font-size:30px;top:16%}#knapp{font-size:24px}#auftraege{font-size:14px;gap:0}#liste.auftrag{grid-template-columns:1fr}#liste.auftrag button{grid-template-columns:1fr auto;min-height:32px}#reiter button{padding:2px}
+}
+@media(max-width:480px){.weit .pfeil{width:72px;height:72px}.weit #rechtsab{left:100px}.weit #runter{right:100px}#best{font-size:17px;padding:4px 8px}#auftraege{font-size:15px;margin-top:14px}#level{min-width:112px}#meldung{font-size:30px}#knapp{font-size:25px}#rechts{gap:8px}#oben{gap:6px}.klein{flex-wrap:wrap}}
+@media(max-width:480px) and (orientation:portrait){#pfeile.weit .pfeil{bottom:135px}#pfeile.weit{height:400px}#pfeile:not(.weit){bottom:125px}#tafel{padding:12px 16px}h1{font-size:30px}#text{font-size:17px;line-height:1.15;margin:4px 0 8px}#zahlen{margin-bottom:8px}#zahlen div{display:flex;gap:8px;align-items:baseline;font-size:16px}#zahlen b{font-size:20px;order:2}#liste{gap:5px;margin-bottom:8px;min-height:0}#liste.strecke em{font-size:14px}#tafel:not([data-r=rad]) #text{display:none}#reiter button{min-height:42px;font-size:16px}#liste button{min-height:46px;padding:3px 10px}#los{min-height:54px;font-size:24px}.klein{margin-top:6px}.klein button{min-height:44px;font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="bild"></canvas>
+<div id="oben" class="fahrt">
+  <button id="halt" aria-label="Pause"><svg viewBox="0 0 20 20"><path d="M4 2h4v16H4zM12 2h4v16h-4z"/></svg></button>
+  <div id="werte"><div id="best"></div><div id="level"><span></span><i></i></div><div id="auftraege"></div></div>
+</div>
+<div id="rechts" class="fahrt">
+  <div><div class="karte"><b id="geld"></b></div>Geld</div>
+  <div id="tank"><div class="behaelter"><i></i><b></b></div>Diesel</div>
+</div>
+<div id="pfeile" class="fahrt">
+  <div class="pfeil" id="hoch"><svg viewBox="0 0 40 40"><path d="M20 3 36 20H27V37H13V20H4Z"/></svg><span>Gas</span></div>
+  <div class="pfeil" id="runter"><svg viewBox="0 0 40 40"><path d="M20 3 36 20H27V37H13V20H4Z"/></svg><span>Bremse</span></div>
+  <div class="pfeil" id="links"><svg viewBox="0 0 40 40"><path d="M20 3 36 20H27V37H13V20H4Z"/></svg></div>
+  <div class="pfeil" id="rechtsab"><svg viewBox="0 0 40 40"><path d="M20 3 36 20H27V37H13V20H4Z"/></svg></div>
+</div>
+<div id="meldung" hidden></div>
+<div id="knapp" hidden></div>
+<div id="menue"><div id="tafel">
+  <h1 id="titel">Motorrad-Spiel</h1>
+  <p id="text">Das Spiel lädt.</p>
+  <div id="zahlen"><div><b id="rekord">0 m</b>Highscore</div><div><b id="konto">0</b>Geld</div></div>
+  <div id="reiter"><button data-r="rad">Motorräder</button><button data-r="tuning">Tuning</button><button data-r="strecke">Strecken</button><button data-r="auftrag">Aufträge</button></div>
+  <div id="liste"></div>
+  <button id="los" disabled>Lädt …</button>
+  <div class="klein"><button id="umschalten">Pfeile</button><button class="ton">Ton aus</button><button id="voll" hidden>Vollbild</button></div>
+</div></div>
+<div id="pause" hidden><div>
+  <h1>Pause</h1>
+  <button id="weiter">Weiterfahren</button>
+  <button class="ton">Ton aus</button>
+  <button id="zurueck">Fahrt beenden</button>
+</div></div>
+<script src="werkzeug.js"></script>
+<script type="module" src="spiel.js"></script>
+</body>
+</html>
