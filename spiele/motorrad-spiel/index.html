@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Motorrad-Spiel</title>
-<meta name="description" content="3D-Motorradspiel aus Fahrersicht in einer Modellbau-Landschaft, gemacht für Tablets. Man lenkt auf einer Straße mit Bäumen um Kisten, Äste und Blechautos, springt für Bonusgeld über Rampen aus Linealen, sammelt Dieselkanister und kauft und tunt in der Garage Motorräder. Vier Strecken, Level mit Regen, Sandsturm, Schnee und Glatteis. Endlosfahrt mit Highscore.">
+<meta name="description" content="3D-Motorradspiel aus Fahrersicht in einer Modellbau-Landschaft, gemacht für Tablets. Man lenkt auf einer Straße mit Bäumen um Kisten, Äste und Blechautos, springt für Bonusgeld über Rampen aus Linealen, sammelt Dieselkanister und kauft und tunt in der Garage Motorräder. 21 Erfolge, einige geheim, schalten Schmuck frei. Vier Strecken, Level mit Regen, Sandsturm, Schnee und Glatteis. Endlosfahrt mit Highscore.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>
 @font-face{font-family:Schild;src:url(schrift.woff2) format("woff2");font-weight:600;font-display:swap}
@@ -31,7 +31,15 @@ button:disabled{opacity:.55;cursor:default}
 #auftraege .fertig{color:var(--messing)}
 #knapp{position:fixed;left:0;right:0;top:43%;text-align:center;font-size:32px;color:var(--messing);-webkit-text-stroke:7px var(--dunkel);paint-order:stroke fill;pointer-events:none}
 #knapp.hopp{animation:hopp .3s}
-#liste.auftrag button{grid-template-columns:1fr auto;cursor:default}#liste.auftrag button:active{transform:none}
+#liste.auftrag{height:261px;grid-auto-rows:max-content;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;gap:5px;padding-right:4px}
+#liste.auftrag button{grid-template-columns:minmax(0,1fr) auto;min-height:48px;padding:4px 10px;gap:0 10px;touch-action:pan-y;white-space:normal;line-height:1.1}
+#liste small{grid-column:1/3;font-size:17px}
+h2{margin:6px 0 0;font-size:21px;line-height:1.1}
+#erfolg{position:fixed;z-index:5;left:50%;top:18px;translate:-50% 0;display:grid;grid-template-columns:50px auto;gap:0 12px;align-items:center;width:max-content;max-width:min(480px,92vw);padding:8px 18px 8px 10px;background:var(--papier);border:4px solid var(--dunkel);border-radius:6px;pointer-events:none;animation:herein .35s ease-out}
+#erfolg svg{width:50px;grid-row:span 2;fill:var(--messing);stroke:var(--dunkel);stroke-width:2;stroke-linejoin:round}
+#erfolg path{fill:#2b4f86}#erfolg .stern{fill:var(--papier);stroke:none}
+#erfolg b{font-size:24px;line-height:1.1}#erfolg span{font-size:18px;line-height:1.15}
+@keyframes herein{from{transform:translateY(-130%)}}
 #halt{width:56px;height:56px;padding:0;display:grid;place-items:center;background:var(--papier)}
 #halt svg{width:26px;fill:var(--dunkel)}
 #rechts{position:fixed;right:16px;top:16px;gap:14px;text-align:center;font-size:20px;line-height:1.1;color:var(--papier);-webkit-text-stroke:4px var(--dunkel);paint-order:stroke fill}
@@ -99,7 +107,7 @@ p{margin:8px 0 14px;line-height:1.3}
   #zahlen{margin-bottom:6px}#zahlen div{display:flex;gap:8px;align-items:baseline;font-size:16px}#zahlen b{font-size:20px;order:2}
   #liste{grid-template-columns:1fr 1fr;gap:5px;margin-bottom:6px;min-height:0}#liste.tuning button{min-height:36px;grid-template-columns:1fr auto}#text{display:none}#reiter{margin-bottom:5px}#reiter button{min-height:36px;font-size:15px}#liste button{min-height:44px;font-size:16px;gap:1px 7px;padding:3px 7px;grid-template-columns:18px 1fr auto}#liste i{width:18px;height:18px}#liste em{font-size:14px}
   #los{min-height:46px;font-size:22px}.klein{margin-top:5px}.klein button{min-height:40px;font-size:15px}
-  #pfeile:not(.weit){scale:.75;transform-origin:100% 100%}.behaelter,.karte{height:66px;min-width:56px}.behaelter{width:56px}.behaelter b,.karte b{font-size:19px;bottom:4px}#meldung{font-size:30px;top:16%}#knapp{font-size:24px}#auftraege{font-size:14px;gap:0}#liste.auftrag{grid-template-columns:1fr}#liste.auftrag button{grid-template-columns:1fr auto;min-height:32px}#reiter button{padding:2px}
+  #pfeile:not(.weit){scale:.75;transform-origin:100% 100%}.behaelter,.karte{height:66px;min-width:56px}.behaelter{width:56px}.behaelter b,.karte b{font-size:19px;bottom:4px}#meldung{font-size:30px;top:16%}#knapp{font-size:24px}#auftraege{font-size:14px;gap:0}#liste.auftrag{grid-template-columns:1fr;height:118px}#liste.auftrag button{grid-template-columns:1fr auto;min-height:34px}#liste small{font-size:14px}h2{font-size:17px}#erfolg{top:6px}#erfolg b{font-size:19px}#erfolg span{font-size:15px}#reiter button{padding:2px}
 }
 @media(max-width:480px){.weit .pfeil{width:72px;height:72px}.weit #rechtsab{left:100px}.weit #runter{right:100px}#best{font-size:17px;padding:4px 8px}#auftraege{font-size:15px;margin-top:14px}#level{min-width:112px}#meldung{font-size:30px}#knapp{font-size:25px}#rechts{gap:8px}#oben{gap:6px}.klein{flex-wrap:wrap}}
 @media(max-width:480px) and (orientation:portrait){#pfeile.weit .pfeil{bottom:135px}#pfeile.weit{height:400px}#pfeile:not(.weit){bottom:125px}#tafel{padding:12px 16px}h1{font-size:30px}#text{font-size:17px;line-height:1.15;margin:4px 0 8px}#zahlen{margin-bottom:8px}#zahlen div{display:flex;gap:8px;align-items:baseline;font-size:16px}#zahlen b{font-size:20px;order:2}#liste{gap:5px;margin-bottom:8px;min-height:0}#liste.strecke em{font-size:14px}#tafel:not([data-r=rad]) #text{display:none}#reiter button{min-height:42px;font-size:16px}#liste button{min-height:46px;padding:3px 10px}#los{min-height:54px;font-size:24px}.klein{margin-top:6px}.klein button{min-height:44px;font-size:16px}}
@@ -124,11 +132,12 @@ p{margin:8px 0 14px;line-height:1.3}
 </div>
 <div id="meldung" hidden></div>
 <div id="knapp" hidden></div>
+<div id="erfolg" role="status" hidden><svg viewBox="0 0 40 40"><path d="M10 2h8l4 12h-6zM30 2h-8l-4 12h6z"/><circle cx="20" cy="25" r="12"/><path class="stern" d="m20 17 2.4 5.2 5.6.6-4.2 3.8 1.2 5.6-5-2.9-5 2.9 1.2-5.6-4.2-3.8 5.6-.6z"/></svg><b></b><span></span></div>
 <div id="menue"><div id="tafel">
   <h1 id="titel">Motorrad-Spiel</h1>
   <p id="text">Das Spiel lädt.</p>
   <div id="zahlen"><div><b id="rekord">0 m</b>Highscore</div><div><b id="konto">0</b>Geld</div></div>
-  <div id="reiter"><button data-r="rad">Motorräder</button><button data-r="tuning">Tuning</button><button data-r="strecke">Strecken</button><button data-r="auftrag">Aufträge</button></div>
+  <div id="reiter"><button data-r="rad">Motorräder</button><button data-r="tuning">Tuning</button><button data-r="strecke">Strecken</button><button data-r="auftrag">Ziele</button></div>
   <div id="liste"></div>
   <button id="los" disabled>Lädt …</button>
   <div class="klein"><button id="umschalten">Pfeile</button><button class="ton">Ton aus</button><button id="voll" hidden>Vollbild</button></div>

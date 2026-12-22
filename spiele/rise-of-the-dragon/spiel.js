@@ -3,12 +3,13 @@
 import * as T from './three.module.js';
 import { FARBE, sonneStaerke, leucht, mitRand, baueDrache, baueInsel, baueBeet, baueKiste, baueMoehre, baueMensch, baueWindrad, baueSchale, baueFackel, baum, wolkenmeer, voegel } from './bau.js';
 import { E, eingabeStart, lesen, loslassen, stickZeigen, tasten, stick } from './eingabe.js';
+import { erfolg, erfolgeStart, album, stand, offen } from './erfolge.js';
 import { wecken, klangSchritt, melodie } from './klang.js';
 
 const WERTE = {
   tempo: 15, tempoSturz: 21, tempoSteig: 12.5, drehen: 1.75, neigen: .62, laufen: 8,
   groesse: [.85, 1.02, 1.18, 1.36], hoechstens: [24, 46, 46, 46], tiefstens: -30, weit: 150,
-  moehren: 6, tragen: 3, ringZeit: 13, fackelZeit: 27, glutZeit: 9,
+  moehren: 6, tragen: 3, ringZeit: 13, fackelZeit: 27, glutZeit: 11,
   schubTempo: 36, schubDauer: .85, schubPause: 2.2,
   leben: 3, feuerPause: .4, feuerTempo: 46, bossLeben: 9, runde: 3, wurfPause: [2.5, 2.4, 2.1], kugelTempo: [15, 16, 17]
 };
@@ -82,7 +83,7 @@ function neu(stufe = 0, zeit = 0) {
   Object.assign(Z, {
     modus: 'tafel', zeit: Z.zeit ?? 0, spielzeit: zeit, stufe, gr: stufe / 3, grVon: stufe / 3, wachs: 9, gier: 0, gierRate: 0, nick: 0, roll: 0, tempo: 0, phase: 0, schlag: 0, falten: 1, lauf: 0, lauftempo: 0, abheben: 0,
     getragen: 0, inKiste: 0, fuettern: 0, bissen: 0, ring: -1, ringZeit: 0, glut: 0, staunen: 0, schub: 0, schubPause: 0, feuerPause: 0, maul: 0, stolz: 0, fressen: 0,
-    leben: WERTE.leben, schutz: 0, ruck: 0, stopp: 0, stauchen: 0, kampf: 'keiner', kampfBald: 0, bossLeben: WERTE.bossLeben, bossZeit: 0, rundeZeit: 0, wurf: 2, ausholen: 0, bossSchutz: 0, schild: false, bossTreffer: 0, dunkel: 0, kamGier: 0, ende: false, siegZeit: 0, meldung: 0, geflogen: 0, seite: 0
+    leben: WERTE.leben, schutz: 0, ruck: 0, stopp: 0, stauchen: 0, kampf: 'keiner', kampfBald: 0, bossLeben: WERTE.bossLeben, bossZeit: 0, rundeZeit: 0, wurf: 2, ausholen: 0, bossSchutz: 0, schild: false, bossTreffer: 0, dunkel: 0, kamGier: 0, ende: false, siegZeit: 0, geflogen: 0, seite: 0, ringVersuche: 0, geholt: 0, treffer: 0, abgewehrt: 0, dreh: 0, gefaucht: 0, still: 0, verweht: 0, draussen: false, tief: 0, gekitzelt: 0, landungen: [], unten: new Set()
   });
   Z.insel = [start, futter, windInsel, feuerInsel][stufe]; ort.set(Z.insel.x + 1, Z.insel.y, Z.insel.z + 6); stoss.set(0, 0, 0); BOSS.y = BOSS_TIEF;
   for (const p of pflanzen) { p.da = stufe === 0; p.m.visible = p.da; } for (const f of fackeln) f.rest = stufe === 3 ? 1e9 : 0;
@@ -90,6 +91,7 @@ function neu(stufe = 0, zeit = 0) {
   lastZeigen(); bossZeigen(); hinweis(''); auftrag(''); Z.sprung = true;
 }
 function tafel(titel, zeilen = [], wahl = []) {
+  if (titel) wahl = [...wahl, [`Erfolge (${stand()})`, () => { $('tafel').hidden = $('leiste').hidden = true; album(() => { $('leiste').hidden = false; tafel(titel, zeilen, wahl.slice(0, -1)); }); }]];
   $('tafel').hidden = !titel; stickZeigen(); if (!titel) return; $('titel').textContent = titel;
   $('text').replaceChildren(...zeilen.map(z => Object.assign(document.createElement('p'), { textContent: z })));
   $('wahl').replaceChildren(...wahl.map(([t, f]) => { const b = Object.assign(document.createElement('button'), { textContent: t }); b.onclick = f; return b; })); Z.wahl = wahl[0]?.[1]; $('pauseknopf').hidden = true;
@@ -101,7 +103,7 @@ function titelbild() {
     gut ? [['Weiterspielen', () => losgehts(s.stufe, s.zeit || 0)], ['Neu anfangen', () => losgehts(0, 0)]] : [['Losfliegen', () => losgehts(0, 0)]]);
 }
 function pausieren() {
-  if (Z.modus === 'tafel') return; pause = !pause; loslassen();
+  if (Z.modus === 'tafel' || offen()) return; pause = !pause; loslassen();
   if (pause) { hinweis(''); auftrag(''); tafel('Pause', [], [['Weiter', pausieren], ['Zum Anfang', titelbild]]); } else { tafel(''); $('pauseknopf').hidden = false; $('bild').focus({ preventScroll: true }); }
 }
 function tonWechseln() { Klang.aus = !Klang.aus; $('tonknopf').classList.toggle('aus', Klang.aus); }
@@ -134,7 +136,7 @@ function fliegen(e, dt) {
   hinweis(''); if (ort.y > decke) { nickZiel = Math.min(nickZiel, -.15); if (Z.stufe === 0 && e.y > .3) hinweis('Höher schafft er es noch nicht.'); }
   if (ort.y < WERTE.tiefstens) nickZiel = .6;
   const mx = ort.x + 14, mz = ort.z + 70, weit = Math.hypot(mx, mz);   // am Rand der Welt dreht der Wind den Drachen zurück
-  if (weit > WERTE.weit) { gierRate = klemm(winkel(Math.atan2(mx, mz) - Z.gier) * 2, -2, 2); hinweis('Der Wind bläst dich zurück.'); }
+  if (weit > WERTE.weit) { gierRate = klemm(winkel(Math.atan2(mx, mz) - Z.gier) * 2, -2, 2); hinweis('Der Wind bläst dich zurück.'); if (!Z.draussen) { Z.draussen = true; if (++Z.verweht === 3) erfolg('weht'); } } else if (weit < WERTE.weit - 12) Z.draussen = false;
   if (Z.schub > 0) gierRate *= .55;
   Z.gierRate = weich(Z.gierRate, gierRate, 6, dt); Z.gier += Z.gierRate * dt; Z.nick = weich(Z.nick, nickZiel, 4.5, dt); Z.roll = weich(Z.roll, Z.gierRate * .42, 6, dt);
   Z.tempo = Z.schub > 0 ? weich(Z.tempo, WERTE.schubTempo, 9, dt) : weich(Z.tempo, Z.nick < -.15 ? WERTE.tempoSturz : Z.nick > .2 ? WERTE.tempoSteig : WERTE.tempo, Z.tempo > 22 ? 3 : 1.8, dt);
@@ -156,23 +158,30 @@ function fliegen(e, dt) {
     const m = bossMitte().clone(), d = m.distanceTo(ort);
     if (Z.schild && Z.schub > 0 && d < 9.5) schildBrechen(m); else if (d < (Z.schild ? 9 : 6)) ort.addScaledVector(v.copy(ort).sub(m).normalize(), 30 * dt);
   }
-  if (Z.ring >= 0) ringFlug(alt, dt);
+  if (Z.ring >= 0) ringFlug(alt, dt); flugErfolge(dt);
   if (e.schub && Z.stufe >= 2 && Z.schubPause <= 0) { Z.schub = WERTE.schubDauer; Z.schubPause = WERTE.schubPause; ruettel(.15); ton({ form: 'rauschen', dauer: .5, laut: .16 }); ton({ von: 160, bis: 520, dauer: .4, form: 'sine', laut: .12 }); puff(ort, 12, FARBE.hell, { wucht: 6, g: 0, dauer: .5 }); }
   if (e.aktion && Z.abheben <= .5) speien();
   aktionName(Z.stufe === 3 ? 'Feuer' : 'Fauchen', false);
 }
+function flugErfolge(dt) {
+  Z.dreh = Math.abs(Z.gierRate) < .7 || Z.dreh * Z.gierRate < 0 ? 0 : Z.dreh + Z.gierRate * dt; if (Math.abs(Z.dreh) > Math.PI * 10) erfolg('dreh');
+  Z.tief = ort.y < WERTE.tiefstens + 6 ? Z.tief + dt : 0; if (Z.tief > 8) erfolg('tief');
+  for (const i of inseln) if (!Z.unten.has(i) && ort.y < i.y - i.tief + 1 && Math.hypot(ort.x - i.x, ort.z - i.z) < 7) { Z.unten.add(i); ton({ von: 330 + Z.unten.size * 80, dauer: .2 }); if (Z.unten.size === 4) erfolg('unten'); else { Z.trost = `Unten durch! ${Z.unten.size} von 4 Inseln.`; Z.trostZeit = 2.5; } }
+  if (schwarm.nah(ort)) { if (!Z.vogel) { puff(ort, 14, FARBE.hell, { wucht: 6, g: -2 }); ton({ von: 1500, bis: 2300, dauer: .12 }); } Z.vogel = true; erfolg('vogel'); } else Z.vogel = false;
+}
 function landen(i) {
+  Z.landungen = [...Z.landungen.slice(-5), Z.zeit]; if (Z.landungen.length === 6 && Z.zeit - Z.landungen[0] < 30) erfolg('flummi'); Z.dreh = Z.tief = 0;
   if (Z.ring >= 0) ringeAus('Fast! Heb noch einmal ab, dann kommen die Ringe wieder.');
   Object.assign(Z, { modus: 'boden', insel: i, stauchen: 1, lauftempo: Math.min(8, Z.tempo * .5), schub: 0 }); ort.y = i.y; stoss.set(0, 0, 0);
   puff(v1.copy(ort), 12, '#C9CFA6', { wucht: 5, g: -2, dauer: .5 }); ton({ von: 130, bis: 55, dauer: .18, form: 'sine', laut: .22 }); ruettel(.15);
 }
 function abheben() {
   Object.assign(Z, { modus: 'flug', abheben: 1, tempo: 11, nick: .35, stauchen: -.8, glut: 0 }); ort.y += .5; puff(v1.copy(ort), 10, '#C9CFA6', { g: -2, dauer: .5 }); ton({ von: 90, bis: 260, dauer: .3, form: 'sine', laut: .18 });
-  if (Z.insel === windInsel && Z.stufe === 1) { Z.ring = 0; Z.ringZeit = WERTE.ringZeit + 4; ringe.forEach(r => r.m.visible = true); }
+  if (Z.insel === windInsel && Z.stufe === 1) { Z.ring = 0; Z.ringVersuche++; Z.ringZeit = WERTE.ringZeit + 4; ringe.forEach(r => r.m.visible = true); }
 }
 function speien() {
   if (Z.feuerPause > 0) return; Z.feuerPause = WERTE.feuerPause; Z.maul = 1; const m = maul().clone();
-  if (Z.stufe < 3) { puff(m, 6, '#8B9490', { wucht: 2, g: 2, dauer: .6 }); ton({ form: 'rauschen', dauer: .14, laut: .07 }); return; }
+  if (Z.stufe < 3) { puff(m, 6, '#8B9490', { wucht: 2, g: 2, dauer: .6 }); ton({ form: 'rauschen', dauer: .14, laut: .07 }); if (++Z.gefaucht === 20) erfolg('husten'); return; }
   const f = feuer.find(x => x.rest <= 0); if (!f) return; f.rest = 1.7; f.m.visible = true; f.m.position.copy(m); f.v.copy(blick);
   if (Z.kampf === 'laeuft') { v1.copy(BOSS).setY(BOSS.y + 3.5).sub(m).normalize(); if (v1.dot(blick) > .7) f.v.copy(v1); }   // Zielhilfe: ungefähr reicht
   f.v.multiplyScalar(WERTE.feuerTempo); ton({ von: 420, bis: 110, dauer: .22, form: 'sawtooth', laut: .1 }); puff(m, 5, FARBE.gelb, { wucht: 3, g: 0, dauer: .3 });
@@ -181,7 +190,7 @@ function ringFlug(alt, dt) {
   Z.ringZeit -= dt; const r = ringe[Z.ring], a = alt.sub(r.p).dot(r.n), b = v1.copy(ort).sub(r.p).dot(r.n);
   if (a * b <= 0 && v1.length() < 5.2) {
     r.m.visible = false; puff(r.p, 16, FARBE.gelb, { wucht: 9, g: 0 }); ton({ von: 392 * 1.122 ** Z.ring, bis: 588 * 1.122 ** Z.ring, dauer: .25, laut: .16 }); Z.ring++; Z.ringZeit = WERTE.ringZeit; Z.tempo += 3;
-    if (Z.ring === RINGE) { Z.ring = -1; zeitBalken(null); Z.stopp = .1; aufsteigen(2); }
+    if (Z.ring === RINGE) { Z.ring = -1; zeitBalken(null); Z.stopp = .1; aufsteigen(2); if (Z.ringVersuche === 1) erfolg('ringe'); }
   } else if (Z.ringZeit <= 0) ringeAus('Der Wind ist eingeschlafen. Land auf der Windinsel und heb neu ab.');
 }
 function ringeAus(t) { Z.ring = -1; ringe.forEach(r => r.m.visible = false); Z.trost = t; Z.trostZeit = 4; ton({ von: 300, bis: 150, dauer: .4 }); }
@@ -197,6 +206,7 @@ function laufen(e, dt) {
   if (a.d > a.rand * .97) {   // über die Kante: von selbst losfliegen
     ort.x += (ort.x - i.x) / a.d; ort.z += (ort.z - i.z) / a.d; Z.gier = Math.atan2(-(ort.x - i.x), -(ort.z - i.z)); return abheben();
   }
+  Z.still = staerke > .1 || e.aktion || Z.kampf !== 'keiner' ? 0 : Z.still + dt; if (Z.still > 40) erfolg('faul');
   let tun = null, name = 'Abheben', satz = ''; const vor = (o, r = 1.6) => Math.hypot(ort.x + blick.x * r - o.x, ort.z + blick.z * r - o.z);
   if (i === futter && Z.stufe === 0) {
     const kd = Math.hypot(ort.x - kisteOrt.x, ort.z - kisteOrt.z); let nah = null, nd = 3.2; for (const p of pflanzen) if (p.da) { const d = vor(p.ort); if (d < nd) { nd = d; nah = p; } }
@@ -209,19 +219,20 @@ function laufen(e, dt) {
     if (Z.glut > 0 && f.rest <= 0 && vor(f.ort, 1.2) < 3.4) { tun = () => zuenden(f); name = 'Anzünden'; } else if (sd < 5.6 && Z.glut < WERTE.glutZeit - 1) { tun = glutHolen; name = 'Feuer holen'; }
     else satz = Z.glut > 0 ? 'Zünde alle fünf Fackeln an, bevor die erste wieder ausgeht.' : 'Hol Feuer aus der Schale in der Mitte.';
   } else if (Z.kampfBald <= 0 && Z.kampf === 'keiner' && naechsteInsel()) satz = i === start && Z.stufe === 0 ? '' : ['Dein Drache hat Hunger. Flieg zur Futterinsel.', 'Weiter zur Windinsel, sie liegt weiter oben.', 'Weiter zur Feuerinsel.'][Z.stufe];
-  if (satz) hinweis(satz); else if (E.touch) hinweis(''); aktionName(name, !satz); if (e.aktion) tun ? tun() : abheben();
+  if (satz) hinweis(satz); else if (E.touch) hinweis(''); aktionName(name, !satz); Z.sperre = Math.max(0, (Z.sperre ?? 0) - dt);
+  if (e.aktion) { if (tun) { tun(); Z.sperre = .7; } else if (!Z.sperre) abheben(); }   // doppelt getippt heißt nicht gleich losfliegen
 }
 function ernten(p) { p.da = p.m.visible = false; Z.getragen++; Z.stauchen = .6; lastZeigen(); puff(p.ort, 9, FARBE.erde, { wucht: 4 }); ton({ von: 300 + Z.getragen * 90, bis: 520 + Z.getragen * 120, dauer: .12 }); }
 function ablegen() { Z.inKiste += Z.getragen; Z.getragen = 0; lastZeigen(); puff(v1.copy(kisteOrt).setY(kisteOrt.y + 2), 10, FARBE.moehre); ton({ von: 220, bis: 180, dauer: .1, form: 'square', laut: .08 }); ton({ von: 520, bis: 700, dauer: .18 }); }
 function fressen(dt) {
   Z.fuettern += dt; Z.lauftempo = 0; hinweis(''); Z.gier += winkel(Math.atan2(-(kisteOrt.x - ort.x), -(kisteOrt.z - ort.z)) - Z.gier) * Math.min(1, 6 * dt); const n = Math.min(WERTE.moehren, Math.floor(Z.fuettern / .3));
   if (n > Z.bissen) { Z.bissen = n; Z.inKiste--; lastZeigen(); puff(maul(), 6, FARBE.moehre, { wucht: 3 }); ton({ von: 240 * 1.122 ** (n * 2), dauer: .11, form: 'square', laut: .07 }); }
-  if (Z.fuettern > 2.1) { aufsteigen(1); Z.modus = 'staunen'; Z.staunen = 1.7; }
+  if (Z.fuettern > 2.1) { aufsteigen(1); erfolg('satt'); Z.modus = 'staunen'; Z.staunen = 1.7; }
 }
-function glutHolen() { Z.glut = WERTE.glutZeit; Z.maul = .6; puff(maul(), 10, FARBE.gelb, { wucht: 4, g: 2 }); ton({ form: 'rauschen', dauer: .3, laut: .12 }); ton({ von: 200, bis: 420, dauer: .25 }); }
+function glutHolen() { if (fackeln.every(f => f.rest <= 0)) Z.geholt = 0; Z.geholt++; Z.glut = WERTE.glutZeit; Z.maul = .6; puff(maul(), 10, FARBE.gelb, { wucht: 4, g: 2 }); ton({ form: 'rauschen', dauer: .3, laut: .12 }); ton({ von: 200, bis: 420, dauer: .25 }); }
 function zuenden(f) {
   f.rest = WERTE.fackelZeit; Z.maul = 1; const n = fackeln.filter(f => f.rest > 0).length; puff(v1.copy(f.ort).setY(f.ort.y + 4), 14, FARBE.gelb, { g: 2 }); ton({ von: 262 * 1.19 ** n, bis: 392 * 1.19 ** n, dauer: .22 });
-  if (n === 5) { for (const f of fackeln) f.rest = 1e9; Z.glut = 0; zeitBalken(null); aufsteigen(3); Z.modus = 'staunen'; Z.staunen = 2; Z.kampfBald = 1.2; }
+  if (n === 5) { for (const f of fackeln) f.rest = 1e9; Z.glut = 0; zeitBalken(null); aufsteigen(3); if (Z.geholt === 1) erfolg('fackeln'); Z.modus = 'staunen'; Z.staunen = 2; Z.kampfBald = 1.2; }
 }
 
 // ---------- Endkampf ----------
@@ -254,7 +265,7 @@ function schildBrechen(m) {
   for (let i = 0; i < 5; i++) puff(v.copy(m).add(v2.randomDirection().multiplyScalar(6)), 9, FARBE.gefahr, { wucht: 9 }); ton({ form: 'rauschen', dauer: .4, laut: .25 }); melodie([12, 7, 16], 70);
 }
 function getroffen() {
-  if (Z.schutz > 0 || Z.schub > 0 || Z.kampf !== 'laeuft') return; Z.leben--; Z.schutz = 1.8; Z.gestossen = 0; Z.stopp = .08; ruettel(.6); puff(ort, 14, FARBE.gefahr); ton({ form: 'rauschen', dauer: .25, laut: .22 }); ton({ von: 300, bis: 80, dauer: .3, form: 'square', laut: .1 }); $('blitz').animate([{ opacity: .35 }, { opacity: 0 }], 260);
+  if (Z.schutz > 0 || Z.schub > 0 || Z.kampf !== 'laeuft') return; Z.leben--; Z.treffer++; Z.schutz = 1.8; Z.gestossen = 0; Z.stopp = .08; ruettel(.6); puff(ort, 14, FARBE.gefahr); ton({ form: 'rauschen', dauer: .25, laut: .22 }); ton({ von: 300, bis: 80, dauer: .3, form: 'square', laut: .1 }); $('blitz').animate([{ opacity: .35 }, { opacity: 0 }], 260);
   if (Z.leben <= 0) {   // zurück auf die letzte Insel, die geschaffte Runde bleibt
     const r = rundeJetzt(); Object.assign(Z, { modus: 'boden', insel: feuerInsel, leben: WERTE.leben, bossLeben: WERTE.bossLeben - r * WERTE.runde, schild: r === 1, wurf: 3, rundeZeit: 0, lauftempo: 0, nick: 0, roll: 0, schub: 0, trost: 'Er war stärker. Ruh dich kurz aus, dann noch einmal!', trostZeit: 5, sprung: true });
     ort.set(feuerInsel.x + 3, feuerInsel.y, feuerInsel.z + 6); stoss.set(0, 0, 0); for (const k of kugeln) { k.rest = 0; k.m.visible = false; } Z.gier = Z.kamGier = Math.atan2(-(BOSS.x - ort.x), -(BOSS.z - ort.z));
@@ -264,14 +275,14 @@ function getroffen() {
 function geschosse(dt) {
   for (const f of feuer) if (f.rest > 0) {
     f.rest -= dt; f.m.position.addScaledVector(f.v, dt); f.m.rotation.x += dt * 9; f.m.scale.setScalar(.68 + Math.sin(Z.zeit * 40) * .1); if (Math.random() < dt * 40) puff(f.m.position, 1, FARBE.gelb, { wucht: 1, g: 1, dauer: .35 });
-    for (const k of kugeln) if (k.rest > 0 && k.m.position.distanceTo(f.m.position) < 2.6) { k.rest = f.rest = 0; k.m.visible = false; puff(k.m.position, 12, FARBE.gelb); ton({ von: 700, bis: 300, dauer: .12 }); }
+    for (const k of kugeln) if (k.rest > 0 && k.m.position.distanceTo(f.m.position) < 2.6) { k.rest = f.rest = 0; k.m.visible = false; puff(k.m.position, 12, FARBE.gelb); if (++Z.abgewehrt === 8) erfolg('abwehr'); ton({ von: 700, bis: 300, dauer: .12 }); }
     const d = f.m.position.distanceTo(bossMitte());
-    if (Z.kampf === 'laeuft' && f.rest > 0 && Z.schild && d < 7) { f.rest = 0; puff(f.m.position, 8, '#8B9490', { g: 1 }); ton({ von: 900, bis: 500, dauer: .08, form: 'square', laut: .06 }); }
+    if (Z.kampf === 'laeuft' && f.rest > 0 && Z.schild && d < 7) { f.rest = 0; puff(f.m.position, 8, '#8B9490', { g: 1 }); ton({ von: 900, bis: 500, dauer: .08, form: 'square', laut: .06 }); if (++Z.gekitzelt === 10) erfolg('kitzel'); }
     else if (Z.kampf === 'laeuft' && f.rest > 0 && d < 4.2) {
       f.rest = 0; puff(f.m.position, 16, FARBE.gelb, { wucht: 8 });
       if (Z.bossSchutz <= 0) {
         Z.bossLeben--; Z.stopp = .07; ruettel(.25); ton({ von: 180, bis: 60, dauer: .25, form: 'square', laut: .15 }); Z.bossTreffer = 1;
-        if (Z.bossLeben <= 0) { Z.kampf = 'besiegt'; for (const k of kugeln) { k.rest = 0; k.m.visible = false; } ruettel(.8); melodie([0, 5, 9, 12, 17, 21], 150); }
+        if (Z.bossLeben <= 0) { Z.kampf = 'besiegt'; for (const k of kugeln) { k.rest = 0; k.m.visible = false; } ruettel(.8); melodie([0, 5, 9, 12, 17, 21], 150); erfolg('sieg'); if (!Z.treffer) erfolg('kratzer'); if (Z.spielzeit < 240) erfolg('blitz'); }
         else if (Z.bossLeben % WERTE.runde === 0) { Z.bossSchutz = 1.6; Z.wurf = 2.4; Z.rundeZeit = 0; Z.schild = rundeJetzt() === 1; ton({ von: 90, bis: 300, dauer: .6, form: 'sawtooth', laut: .12 }); }
         bossZeigen();
       }
@@ -285,7 +296,7 @@ function geschosse(dt) {
 function schritt(echt) {
   const e = lesen(); Z.zeit += echt; let dt = echt; if (Z.stopp > 0) { Z.stopp -= echt; dt *= .05; }
   Z.schutz = Math.max(0, Z.schutz - dt); Z.feuerPause = Math.max(0, Z.feuerPause - dt);
-  if (Z.modus === 'tafel') { Z.phase += dt * (Z.ende ? 6 : 2); Z.schlag = Z.ende ? .6 : 0; Z.nick = weich(Z.nick, 0, 2, dt); Z.roll = weich(Z.roll, 0, 2, dt); if (e.aktion && !E.touch) Z.wahl?.(); }
+  if (Z.modus === 'tafel') { Z.phase += dt * (Z.ende ? 6 : 2); Z.schlag = Z.ende ? .6 : 0; Z.nick = weich(Z.nick, 0, 2, dt); Z.roll = weich(Z.roll, 0, 2, dt); if (e.aktion && !E.touch && !offen()) Z.wahl?.(); }
   else {
     if (Z.kampf !== 'besiegt') Z.spielzeit += echt;
     if (Z.modus === 'flug') fliegen(e, dt); else if (Z.modus === 'boden') laufen(e, dt); else if (Z.modus === 'fressen') fressen(dt);
@@ -352,8 +363,8 @@ function wegweiser() {
   p.style.transform = `translate(${(bx + 1) / 2 * innerWidth}px,${(1 - by) / 2 * innerHeight + wipp}px) rotate(${dreh}rad)`;
 }
 
-eingabeStart({ pause: pausieren, ton: tonWechseln, wecken }); addEventListener('resize', groesse); titelbild(); groesse();
+erfolgeStart(drache.kleide); eingabeStart({ pause: pausieren, ton: tonWechseln, wecken }); addEventListener('resize', groesse); titelbild(); groesse();
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (!pause) pausieren(); Klang.ctx?.suspend(); } else Klang.ctx?.resume(); });
 const uhr = new T.Timer(); uhr.connect(document);
 maler.setAnimationLoop(() => { uhr.update(); const roh = uhr.getDelta(), dt = klemm(roh, 0, .05); gueteMessen(roh); if (!pause) schritt(dt); else klangSchritt(dt, { tempo: 0, still: true }); maler.render(welt, kamera); });
-window.spiel = { Z, ort, BOSS, WERTE, inseln, futter, windInsel, feuerInsel, pflanzen, fackeln, ringe, kisteOrt, kugeln, tasten, stick, E, schritt, maler, losgehts, titelbild, guete: () => guete, malen: () => maler.render(welt, kamera), halt: () => maler.setAnimationLoop(null) };
+window.spiel = { kleide: drache.kleide, Z, ort, BOSS, WERTE, inseln, futter, windInsel, feuerInsel, pflanzen, fackeln, ringe, kisteOrt, kugeln, tasten, stick, E, schritt, maler, losgehts, titelbild, guete: () => guete, malen: () => maler.render(welt, kamera), halt: () => maler.setAnimationLoop(null) };

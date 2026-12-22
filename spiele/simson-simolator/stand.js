@@ -2,7 +2,9 @@
 const ZUBEHOER = {
   cap: { name: 'Kappe', preis: 60, platz: 'kopf' }, helm: { name: 'Helm', preis: 120, platz: 'kopf' },
   brille: { name: 'Sonnenbrille', preis: 80, platz: 'brille' }, schal: { name: 'Schal', preis: 90, platz: 'schal' },
-  fuchs: { name: 'Fuchsschwanz', preis: 150, platz: 'fuchs' }
+  fuchs: { name: 'Fuchsschwanz', preis: 150, platz: 'fuchs' },
+  // Nur als Belohnung für Erfolge
+  topf: { name: 'Kochtopf', platz: 'kopf' }, zwerg: { name: 'Gartenzwerg', platz: 'zwerg' }, blume: { name: 'Sonnenblume', platz: 'blume' }, gold: { name: 'Goldlack', platz: 'gold' }
 };
 // Belohnung beim Erreichen eines Levels
 const LEVEL = {
@@ -15,7 +17,8 @@ const ohneTuning = () => ({ motor: 0, reifen: 0, federung: 0 });
 
 const Stand = {
   geld: 0, level: 1, sterne: 0, siege: { dorf: 0, feld: 0, bruch: 0 }, strecke: 'dorf', moped: 'flitzer', mopeds: { flitzer: ohneTuning() },
-  figur: { ...NEUE_FIGUR }, besitz: [], an: { kopf: null, brille: false, schal: false, fuchs: false }, tonAus: false, rennen: 0
+  figur: { ...NEUE_FIGUR }, besitz: [], an: { kopf: null, brille: false, schal: false, fuchs: false, zwerg: false, blume: false, gold: false },
+  erfolge: {}, zaehler: { flaschen: 0, stuerze: 0, kontrollen: 0, abgehaengt: 0 }, tonAus: false, rennen: 0
 };
 try {
   const a = JSON.parse(localStorage.getItem('simson-stand')) ?? {};

@@ -205,6 +205,7 @@ function knoepfe(s) {
   knopf('kPause', 27, c => { viel(c, kasten(-10, -11, 7, 22)); viel(c, kasten(3, -11, 7, 22)); }); knopf('kWeiter', 27, c => viel(c, [[-7, -12], [13, 0], [-7, 12]]));
   knopf('kTon', 27, c => { viel(c, lp.map(([x, y]) => [x * .8, y * .8])); c.lineWidth = 3; c.beginPath(); c.arc(3, 0, 9, -.8, .8); c.stroke(); });
   knopf('kStumm', 27, c => { viel(c, lp.map(([x, y]) => [x * .8, y * .8])); c.lineWidth = 3; c.beginPath(); c.moveTo(7, -5); c.lineTo(15, 5); c.moveTo(15, -5); c.lineTo(7, 5); c.stroke(); });
+  knopf('kZurueck', 30, c => viel(c, [[-15, 0], [1, -14], [1, -5], [14, -5], [14, 5], [1, 5], [1, 14]]));
   knopf('kVoll', 27, c => { c.lineWidth = 4; for (const x of [-1, 1]) for (const y of [-1, 1]) { c.beginPath(); c.moveTo(x * 12, y * 4); c.lineTo(x * 12, y * 11); c.lineTo(x * 5, y * 11); c.stroke(); } });
   bild(s, 'tafel', 372, 78, c => { flaeche(c, [[3, 5], [368, 2], [366, 74], [5, 76]], '#4A5752', { rand: 1.5, a: 1.2 }); c.fillStyle = '#3F4B46'; for (let y = 14; y < 74; y += 13) { c.fillRect(8, y, 354, 1.6); for (let x = 10 + y % 2 * 16; x < 360; x += 33) c.fillRect(x, y - 12, 1.6, 12); } });
   for (const [n, f] of [['feld', '#8E9A8C'], ['feldAn', '#E6E8D0']]) bild(s, n, 112, 66, c => flaeche(c, [[4, 4], [108, 3], [109, 62], [3, 63]], f, { rand: n === 'feld' ? 1.5 : 3, a: .9 }));
@@ -214,6 +215,7 @@ function knoepfe(s) {
 const GRAU = { himmel: '#7E8C82', himmelL: '#8E9B8E', sonne: '#A3AE9C', fern: '#6F7E77', fernL: '#7E8C82', haeuser: ['#5C6A64', '#51605A', '#64716A'], l: '#73817A', d: '#414E49', tuer: '#333E3A', glas: '#38433F' };
 const BUNT = { himmel: '#F2D48A', himmelL: '#F8E6B4', sonne: '#F08A4B', fern: '#D9A468', fernL: '#E9BE84', haeuser: ['#B9573F', '#3F7F8C', '#5D8A4E'], l: '#F0D9A8', d: '#33403C', tuer: '#6B3A2A', glas: '#F7E3A0' };
 
+const KINO = new Set();                 // Mitte der Kinofenster, für den Erfolg „Kinoabend“
 function stadtTeil(c, P, B, W) {      // ganze Häuserreihe, wird je Teilbild verschoben gemalt
   wuerfel.sow(['stadt']); const z = wuerfel, bunt = P === BUNT, schilder = ['KINO', 'BROT', 'RADIO', 'HOTEL']; let nr = 0;
   for (let x = -30, i = 0; x < W + 40; i++) {
@@ -246,7 +248,7 @@ function stadtTeil(c, P, B, W) {      // ganze Häuserreihe, wird je Teilbild ve
       if (i % 3) { c.fillStyle = P.l; for (let q = 0; q < 5; q++) { const X = lx + z.frac() * lb * .8; kerbe(c, X, B - 60, X + 30, B - 120, 2); } }
       else for (let q = 0; q < 5; q++) flaeche(c, kasten(lx - 4, B - 136 + q * 20 + z.between(-2, 2), lb + 8, 13), f, { rand: 1.4, a: .9, licht: P.l, dichte: 4, dicke: .6 });
       const zahl = Math.ceil(lb / 22); for (let q = 0; q < zahl; q++) flaeche(c, [[lx + q * lb / zahl, B - 168], [lx + (q + 1) * lb / zahl, B - 168], [lx + (q + 1) * lb / zahl + 3, B - 134], [lx + q * lb / zahl + 1, B - 134 + (z.frac() > .75 && !bunt ? 14 : 0)]], q % 2 ? P.l : f, { rand: 1.2, a: .6 });
-      if (lb > 100) { const w = schilder[nr++ % 4]; c.font = '900 25px "Trebuchet MS",Arial,sans-serif'; c.textAlign = 'center'; c.fillStyle = P.l; c.fillText(w, lx + lb / 2, B - 177); }
+      if (lb > 100) { const w = schilder[nr++ % 4]; if (w === 'KINO') KINO.add(Math.round(lx + lb / 2)); c.font = '900 25px "Trebuchet MS",Arial,sans-serif'; c.textAlign = 'center'; c.fillStyle = P.l; c.fillText(w, lx + lb / 2, B - 177); }
     }
     x = e + z.pick([0, 0, 44]);
   }

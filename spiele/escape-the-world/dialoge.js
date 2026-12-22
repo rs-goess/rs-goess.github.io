@@ -15,7 +15,7 @@ const DIALOGE = {
     const was = [['Weiterspielen', h.zu], ['', () => { Klang.aus = !Klang.aus; ton(); male(); }], ['Raum neu anfangen', () => s.scene.restart({ level: s.level })], ['Figur ändern', () => s.scene.start('Figur')]];
     const texte = was.map(([t, tun], i) => { h.knopf(480, 160 + i * 74, 320, 62, tun); return h.text(480, 160 + i * 74, t, 30); });
     const male = () => texte[1].setText(Klang.aus ? 'Ton einschalten' : 'Ton ausschalten');
-    male(); h.text(480, 88, 'Pause', 40);
+    male(); h.text(480, 88, 'Pause', 40); let lang = 0; d.tick = dt => { if ((lang += dt) > 60) erfolg('pause'); };
     d.zeichne = g => was.forEach((_, i) => { g.lineStyle(i === d.wahl && !finger ? 5 : 2.5, STIL.kuli).strokeRoundedRect(320, 129 + i * 74, 320, 62); });
     d.taste = c => { if (c === 'ArrowDown') d.wahl = (d.wahl + 1) % 4; if (c === 'ArrowUp') d.wahl = (d.wahl + 3) % 4; if (c === 'Escape' || c === 'KeyP') h.zu(); else if (ok(c)) was[d.wahl][1](); };
   },
@@ -23,7 +23,7 @@ const DIALOGE = {
     const X = i => 324 + i * 104; d.wahl = 0; d.wert = [0, 0, 0, 0];
     const ziffern = d.wert.map((_, i) => h.text(X(i), 268, '0', 60, STIL.blei));
     const dreh = (i, um) => { d.wahl = i; d.wert[i] = (d.wert[i] + um + 10) % 10; ziffern[i].setText(d.wert[i]); ton({ von: 600, dauer: .04 }); };
-    const pruefe = () => d.wert.every((w, i) => w === d.loesung[i]) ? h.fertig() : s.falsch();
+    const pruefe = () => { if (d.wert.join('') === '1234') erfolg('code'); return d.wert.every((w, i) => w === d.loesung[i]) ? h.fertig() : s.falsch(); };
     d.wert.forEach((_, i) => { h.knopf(X(i), 200, 96, 68, () => dreh(i, 1)); h.knopf(X(i), 336, 96, 68, () => dreh(i, -1)); });
     h.text(480, 80, d.haeuser ? 'Vom kleinsten zum größten Haus' : 'Zahlenschloss', 32);
     h.schild(385, 425, finger ? 'Prüfen' : 'Leertaste: Prüfen', pruefe, 220); h.schild(620, 425, zurueck, h.zu);
@@ -84,8 +84,8 @@ const DIALOGE = {
     const spiel = () => { vor = 0; d.warte = .5; dran = 0; titel.setText(`Hör gut zu: ${n} Schläge`); };
     const druck = i => {
       if (vor !== null || d.ende) return; d.wahl = i; schlag(i);
-      if (i !== d.folge[dran]) { s.falsch(); s.time.delayedCall(700, () => s.dialog === d && spiel()); return void (vor = 99); }
-      if (++dran === n) { if (n === d.folge.length) { d.ende = true; titel.setText('Genau so!'); s.time.delayedCall(500, h.fertig); } else { n++; vor = 99; s.time.delayedCall(700, () => s.dialog === d && spiel()); } }
+      if (i !== d.folge[dran]) { s.patzer = true; s.falsch(); s.time.delayedCall(700, () => s.dialog === d && spiel()); return void (vor = 99); }
+      if (++dran === n) { if (n === d.folge.length) { d.ende = true; if (!s.patzer) erfolg('trommel'); titel.setText('Genau so!'); s.time.delayedCall(500, h.fertig); } else { n++; vor = 99; s.time.delayedCall(700, () => s.dialog === d && spiel()); } }
     };
     d.tick = dt => {
       if (d.hell >= 0 && (d.rest -= dt) <= 0) { d.hell = -1; s.dialogNeu(); }
@@ -94,7 +94,7 @@ const DIALOGE = {
     };
     d.bereit = () => vor === null; d.schritte = () => n;
     d.folge.slice(0, 4).forEach((_, i) => h.knopf(X(i), 260, 108, 190, () => druck(i)));
-    h.schild(370, 425, 'Noch mal hören', () => vor === null && !d.ende && spiel(), 200); h.schild(610, 425, zurueck, h.zu);
+    h.schild(370, 425, 'Noch mal hören', () => { if (vor === null && !d.ende) { s.patzer = true; spiel(); } }, 200); h.schild(610, 425, zurueck, h.zu);
     d.zeichne = g => [70, 92, 114, 136].forEach((l, i) => {
       const x = X(i), y = 340 - l, an = d.hell === i;
       g.lineStyle(i === d.wahl && !finger ? 5 : 2.5, STIL.kuli).fillStyle(F[i]).viel([[x - 44, y], [x + 44, y], [x + 34, 345], [x - 34, 345]]).fillStyle(an ? STIL.marker : 0xf1ead8).fillEllipse(x, y, 90, an ? 34 : 28).strokeEllipse(x, y, 90, an ? 34 : 28);
@@ -106,7 +106,7 @@ const DIALOGE = {
   waage(s, d, h) {
     const X = i => 304 + i * 88; d.wahl = 0; d.drauf = d.steine.map(() => 0); d.schief = -1;
     const ziel = () => Phaser.Math.Clamp((d.steine.reduce((a, g, i) => a + g * d.drauf[i], 0) - d.ziel) / 14, -1, 1);
-    const druck = i => { if (d.ende) return; d.wahl = i; d.drauf[i] ^= 1; ton({ von: 260 - d.steine[i] * 12, bis: 140, dauer: .12, laut: .2 }); if (ziel() === 0) { d.ende = true; s.time.delayedCall(900, h.fertig); } };
+    const druck = i => { if (d.ende) return; d.wahl = i; d.drauf[i] ^= 1; if (d.drauf.every(Boolean)) erfolg('steine'); ton({ von: 260 - d.steine[i] * 12, bis: 140, dauer: .12, laut: .2 }); if (ziel() === 0) { d.ende = true; s.time.delayedCall(900, h.fertig); } };
     d.tick = dt => { const z = ziel(); if (Math.abs(z - d.schief) > .004) { d.schief += (z - d.schief) * Math.min(1, dt * 6); if (Math.abs(z - d.schief) <= .004) d.schief = z; s.dialogNeu(); } };
     h.text(480, 80, 'Bring die Waage ins Gleichgewicht.', 29, STIL.blei);
     d.steine.forEach((_, i) => h.knopf(X(i), 362, 86, 78, () => druck(i)));
@@ -129,9 +129,9 @@ const DIALOGE = {
       if (d.ende) return; const l = d.weg.at(-1);
       if (l === i) return; if (l !== undefined && !frei(l, i)) return;
       d.weg.push(i); ton({ form: 'rauschen', dauer: .1, laut: .08 }); ton({ von: 380 + d.weg.length * 45, dauer: .07 }); s.dialogNeu();
-      if (d.weg.length === 9) { d.ende = true; s.time.delayedCall(700, h.fertig); } else if (P.every((_, j) => j === i || !frei(i, j))) hinweis.setText('Sackgasse. Fang noch mal an.').setColor(css(STIL.rot));
+      if (d.weg.length === 9) { d.ende = true; if (!s.abgesetzt) erfolg('zug'); s.time.delayedCall(700, h.fertig); } else if (P.every((_, j) => j === i || !frei(i, j))) { s.abgesetzt = true; hinweis.setText('Sackgasse. Fang noch mal an.').setColor(css(STIL.rot)); }
     };
-    const neu = () => { if (d.ende) return; d.weg = []; hinweis.setText(satz).setColor(css(STIL.blei)); s.dialogNeu(); };
+    const neu = () => { if (d.ende) return; if (d.weg.length > 1) s.abgesetzt = true; d.weg = []; hinweis.setText(satz).setColor(css(STIL.blei)); s.dialogNeu(); };
     const satz = 'Zeichne das Haus in einem Zug, keine Linie doppelt.', hinweis = h.text(480, 82, satz, 27, STIL.blei);
     d.ziehen = (x, y) => { d.finger = [x, y]; const i = P.findIndex(p => Math.hypot(p[0] - x, p[1] - y) < 34); if (i >= 0) zu(i); };
     h.schild(385, 432, 'Neu anfangen', neu, 200); h.schild(620, 432, zurueck, h.zu);

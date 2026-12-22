@@ -35,7 +35,7 @@ class Garage extends Szene {
     this.weg = false; this.kamera(); dinge(this); landschaft(this, 'dorf');
     this.hinten = this.add.container(); this.vorn = this.add.container();
     $('rennen').hidden = true; $('garage').hidden = false; $('garage').style.opacity = 1;
-    garageZeigen(); this.passen(); this.aufbauen();
+    erfolgePruefen().forEach(erfolgZeigen); garageZeigen(); this.passen(); this.aufbauen();
     this.cameras.main.fadeIn(200, 239, 230, 210);
     if (Stand.rennen === 0 && !Stand.figur.name) reiter = 'strecke';
   }
@@ -95,6 +95,7 @@ class RennSzene extends Szene {
   constructor() { super('Rennen'); }
   create() {
     const s = Stand.strecke, L = this.L = LAND[s];
+    this.neuErfolg = []; this.pruefZeit = 0;
     this.r = window.rennen = new Rennen({ siege: Stand.siege[s], tuning: Stand.mopeds[Stand.moped], moped: Stand.moped, strecke: s });
     this.vor = 2.4; this.vorbei = this.halt = false; this.serie = 0; this.takt = 0; this.kipp = 0; this.bilder = [0, 0]; this.nachlauf = 0;
     dinge(this); landschaft(this, s);
@@ -167,6 +168,7 @@ class RennSzene extends Szene {
       while (this.rest > WERTE.schritt) { this.rest -= WERTE.schritt; m.boost = 0; m.schritt(WERTE.schritt, { bremse: m.vx > 12 }); if (m.boden) m.vx *= .985; }
       if (r.polizei) { r.polizei.x += (m.x - 125 - r.polizei.x) * Math.min(1, 5 * dt); r.polizei.legen(); r.polizeiZeit += dt; }
     }
+    if (!this.vorbei && this.vor <= 0 && (this.pruefZeit += dt) > .3) { this.pruefZeit = 0; this.erfolge(); }
     if (this.meldZeit > 0 && (this.meldZeit -= dt) <= 0) this.meldung('');
     this.malen(dt);
   }
@@ -176,7 +178,10 @@ class RennSzene extends Szene {
     this.bilder[0]++; this.bilder[1] += ms;
     if (this.bilder[0] === 240) { if (this.bilder[1] / 240 > 27) { Stand.grob = true; anpassen(); } this.bilder = [0, 0]; }
   }
+  erfolge(leise) { for (const e of erfolgePruefen(this.r)) { this.neuErfolg.push(e); if (!leise) erfolgZeigen(e); } }
   ereignis(x) {
+    const zaehl = { flasche: 'flaschen', freigabe: 'kontrollen', abgehaengt: 'abgehaengt', ueberschlag: 'stuerze' }[x];
+    if (zaehl) Stand.zaehler[zaehl]++;
     const m = this.r.moped, p = m.punkt(-44, 34);
     if (x === 'flasche') {
       this.r.flaschen.forEach((f, i) => { const b = this.flaschen[i]; if (!f.da && b.active && !b.weg) { b.weg = true; this.tweens.add({ targets: b, y: b.y - 50, alpha: 0, duration: 260, onComplete: () => b.destroy() }); } });
@@ -228,7 +233,7 @@ class RennSzene extends Szene {
     an.raeder.forEach((rad, i) => { rad.y = 20 - m.druck[i] * .5; rad.rotation = m.dreh; });
     const ruettel = m.boden && !ruhig ? Math.sin(zeit * 55) * .5 : 0;
     if (this.vorbei !== 'sturz') { an.fahrer.setPosition(-this.lehn * 14, this.kipp * 40 + ruettel).setRotation(this.lehn); an.jubel.setPosition(0, ruettel); }
-    an.moped.y = ruettel * .5; if (an.fuchs) an.fuchs.rotation = -klemme(m.vx / 900, 0, .6) + Math.sin(zeit * 9) * .08;
+    an.moped.y = ruettel * .5; if (an.blume) an.blume.rotation = Math.sin(zeit * 7) * .12 - klemme(m.vx / 1500, 0, .3); if (an.zwerg) { an.zwerg.y = -26 + ruettel * 2 - this.kipp * 60; an.zwerg.rotation = -.12 + Math.sin(zeit * 11) * .05; } if (an.fuchs) an.fuchs.rotation = -klemme(m.vx / 900, 0, .6) + Math.sin(zeit * 9) * .08;
     an.decke.setVisible(r.tarnung > 0).setAlpha(r.tarnung / WERTE.tarnZeit).setPosition(0, ruettel * .5 - (1 - r.tarnung / WERTE.tarnZeit) * 40);
     an.flamme.setVisible(m.boost > 0).setScale(.33 * (1 + Math.random() * .4), .33);
     // Gegner, Polizei
@@ -270,8 +275,9 @@ class RennSzene extends Szene {
   schluss() {
     const r = this.r, st = r.status, m = r.moped, an = this.moped, sieg = st === 'sieg';
     this.vorbei = st === 'ueberschlag' ? 'sturz' : true; loslassen(); $('griffe').hidden = true; this.meldung(''); $('mitte').textContent = '';
+    r.warPleite = Stand.geld <= 0;
     const geld = Math.max(-Stand.geld, r.geld()); Stand.geld += geld; Stand.rennen++; if (sieg) Stand.siege[Stand.strecke]++;
-    const neu = sterneGeben(sieg ? 3 : st === 'zweiter' ? 2 : 1); sichern();
+    const neu = sterneGeben(sieg ? 3 : st === 'zweiter' ? 2 : 1); sichern(); this.erfolge(true);
     if (sieg) { an.fahrer.setVisible(false); an.jubel.setVisible(true); [523, 659, 784, 1047].forEach((t, i) => this.time.delayedCall(i * 130, () => ton({ von: t, dauer: .25 }))); this.streuen('zettel', m.x, m.y - 120, 24, { vx: m.vx * .5, vy: -160, wild: 420, zeit: 1.8, fall: 300 }); }
     else ton({ von: 300, bis: 80, dauer: .5, form: 'sawtooth' });
     if (st === 'ueberschlag') {                            // Fahrer fliegt im Bogen ins Gras
@@ -285,7 +291,10 @@ class RennSzene extends Szene {
     }
     this.time.delayedCall(sieg ? 1700 : 1400, () => {
       const [t, u] = ERGEBNIS[st](Stand.figur.name ? ', ' + Stand.figur.name : ''), k = document.createElement('h2'); k.textContent = t;
-      karte(k.outerHTML + `<p>${u}</p><div class="plus" style="justify-content:center">${geld < 0 ? '−' : geld ? '+' : ''}${Math.abs(geld)} €</div>${r.saltos ? `<p>${r.saltos} Salto${r.saltos > 1 ? 's' : ''} geschafft</p>` : ''}${neu.map(n => `<p class="neu">${n}</p>`).join('')}`,
+      const liste = [...neu, ...this.neuErfolg.map(e => `${e.geheim ? 'Geheimer Erfolg' : 'Erfolg'}: ${e.name}, ${e.lohn}`)], mehr = liste.length - 2;
+      if (mehr > 1) liste.splice(2, mehr, `und ${mehr} weitere, schau in der Garage`);
+      stempel.length = 0; $('erfolg').hidden = true;
+      karte(k.outerHTML + `<p>${u}</p><div class="plus" style="justify-content:center">${geld < 0 ? '−' : geld ? '+' : ''}${Math.abs(geld)} €</div>${r.saltos ? `<p>${r.saltos} Salto${r.saltos > 1 ? 's' : ''} geschafft</p>` : ''}${liste.map(n => `<p class="neu">${n}</p>`).join('')}`,
         [['Garage', 'los', zurGarage], ['Gleich nochmal', '', () => this.scene.restart()]]);
     });
   }

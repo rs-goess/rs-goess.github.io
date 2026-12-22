@@ -71,7 +71,7 @@ class Moped {
     this.s = strecke;
     this.art = art; this.tuning = tuning; this.boost = 0;
     this.einstellen(tuning);
-    Object.assign(this, { x: 0, vx: 0, vy: 0, a: 0, w: 0, druck: [0, 0], boden: false, dreh: 0 });
+    Object.assign(this, { x: 0, vx: 0, vy: 0, a: 0, w: 0, druck: [0, 0], auf: [true, true], boden: false, dreh: 0 });
     this.y = strecke.hoehe(0) - WERTE.radY - WERTE.radius + 4;
   }
   einstellen(t) {
@@ -91,7 +91,7 @@ class Moped {
       const p = this.punkt(i ? W.radX : -W.radX, W.radY);
       const st = this.s.steigung(p.x), n = Math.hypot(1, st), nx = st / n, ny = -1 / n, tx = 1 / n, ty = st / n;
       const tief = (p.y + W.radius - this.s.hoehe(p.x)) / n;
-      this.druck[i] = klemme(tief, 0, W.federweg);
+      this.druck[i] = klemme(tief, 0, W.federweg); this.auf[i] = tief > 0;
       if (tief <= 0) continue;
       this.boden = true;
       const rx = p.x - this.x, ry = p.y - this.y;
@@ -144,6 +144,8 @@ class Rennen {
     this.polizei = null; this.polizeiWar = false; this.polizeiZeit = 0;
     this.boost = W.boostStart; this.salto = 0; this.saltos = 0; this.luftWinkel = 0;
     this.tarnt = false; this.tarnung = 0; this.kontrolle = 0; this.kontrollen = 0;
+    // Messwerte für die Erfolge
+    this.werte = { tempo: 0, luft: 0, flug: 0, rad: 0, einrad: 0, saltoMax: 0, decken: 0, steht: 0, rueckwaerts: false };
     this.ausdauer = W.ausdauer; this.zeit = 0; this.rest = 0; this.stand = 0;
     this.status = 'faehrt';                            // sieg, zweiter, ueberschlag, leer, polizei
     this.flaschen = [];
@@ -164,7 +166,7 @@ class Rennen {
   // Schalter: Tuning verstecken. Versteckt fährt das Moped wie ab Werk, ohne Boost.
   tarnen(an = !this.tarnt) {
     if (this.kontrolle > 0) return;
-    this.tarnt = an; if (an) this.moped.boost = 0;
+    this.tarnt = an; if (an) { this.moped.boost = 0; this.werte.decken++; }
     this.moped.einstellen(an ? { motor: 0, reifen: 0, federung: 0 } : this.moped.tuning);
   }
   get getarnt() { return this.tarnung >= WERTE.tarnZeit; }
@@ -178,16 +180,21 @@ class Rennen {
     const warInLuft = !m.boden;
     if (m.schritt(dt, e)) return this.ende('ueberschlag');
     if (this.kontrolle > 0 && m.boden) m.vx *= 1 - 3 * dt;
+    const w = this.werte;
+    w.tempo = Math.max(w.tempo, Math.abs(m.vx) * 3.6 / W.pxProMeter);
+    if (!m.boden) w.luft += dt; else { w.flug = Math.max(w.flug, w.luft); w.luft = 0; }
+    w.rad = m.auf[0] && !m.auf[1] && m.vx > 40 ? w.rad + dt : 0; w.einrad = Math.max(w.einrad, w.rad);
+    w.steht = Math.abs(m.vx) < 10 && !this.kontrolle ? w.steht + dt : 0;
     // Salto: eine volle Drehung in der Luft
     if (!m.boden) this.luftWinkel += m.w * dt;
     else if (warInLuft) {
       const n = Math.round(Math.abs(this.luftWinkel) / 6.283);
-      if (Math.abs(this.luftWinkel) > 5) { this.saltos += n; this.boost = Math.min(W.boostMax, this.boost + n * W.boostSalto); this.meldungen.push('salto'); }
+      if (Math.abs(this.luftWinkel) > 5) { this.werte.saltoMax = Math.max(this.werte.saltoMax, n); this.saltos += n; this.boost = Math.min(W.boostMax, this.boost + n * W.boostSalto); this.meldungen.push('salto'); }
       if (m.stoss > 220) this.meldungen.push('landung');
       this.luftWinkel = 0;
       m.a = Math.atan2(Math.sin(m.a), Math.cos(m.a));
     }
-    if (m.x < -300) { m.x = -300; m.vx = Math.max(0, m.vx); }
+    if (m.x < -300) { w.rueckwaerts = true; m.x = -300; m.vx = Math.max(0, m.vx); }
     if (!this.kontrolle) this.ausdauer = Math.max(0, this.ausdauer - (e.gas ? W.verbrauchGas : W.verbrauchRollen) * dt);
     for (const f of this.flaschen) if (f.da && Math.abs(f.x - m.x) < 62 && Math.abs(f.y - (m.y - 15)) < 72) {
       f.da = false; this.ausdauer = Math.min(W.ausdauer, this.ausdauer + W.flasche);

@@ -18,6 +18,6 @@ Promise.race([Promise.all(['40px Titel', '20px Text'].map(f => document.fonts.lo
     type: Phaser.AUTO, parent: 'spiel', width: Math.round(BILD.B * BILD.f), height: Math.round(BILD.H * BILD.f),
     backgroundColor: STIL.himmel,
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-    scene: [Spiel, Einstellungen, Stall, Pflege, Menue, Ende]
+    scene: [Spiel, Einstellungen, Stall, Pflege, Menue, Erfolge, Ende, Meldung]
   });
 });

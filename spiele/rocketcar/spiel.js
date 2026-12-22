@@ -25,10 +25,10 @@ const Dauer = {
 class Spiel extends Phaser.Scene {
   constructor() { super('Spiel'); }
   create() {
-    const { fz, anh, welt } = this.wahl = this.registry.get('wahl') ?? { fz: 0, anh: 0, welt: 0 };
+    const { fz, anh, welt } = this.wahl = this.registry.get('wahl') ?? { fz: 0, anh: 0, welt: 0, lack: 0 };
     setzeWelt(welt);
-    Object.assign(this, { phase: 'anfahrt', s: SCHANZE.start, v: 0, tempo: 0, schaden: 0, still: 0, seitLandung: 0, schubRest: 0, schubFrei: true, gasVorher: true, teilchen: [], raeder: [], stuecke: [], weite: 0, landung: '', blick: null, zoom: .8, zeit: 0, gelenk: null });
-    this.auto = baueWagen(FAHRZEUGE[fz]);
+    Object.assign(this, { phase: 'anfahrt', s: SCHANZE.start, v: 0, tempo: 0, schaden: 0, still: 0, seitLandung: 0, schubRest: 0, schubFrei: true, gasVorher: true, teilchen: [], raeder: [], stuecke: [], weite: 0, landung: '', blick: null, zoom: .8, zeit: 0, gelenk: null, hupen: 0, warten: 0, kmh: 0, drehung: 0, landeX: 0, steckt: false });
+    this.auto = baueWagen(FAHRZEUGE[fz], LACKE[this.wahl.lack ?? 0]);
     this.haenger = anh ? baueWagen(ANHAENGER[anh]) : null;
     this.wagen = [this.auto, this.haenger].filter(Boolean);
     this.matter.world.setGravity(0, WELT.g);
@@ -38,7 +38,7 @@ class Spiel extends Phaser.Scene {
     this.schilder();
     const x0 = -1000, teile = 124;                         // dicker Boden, damit nichts durchfällt
     for (let i = 0; i < teile; i++) {
-      const x = x0 + i * 300, b = this.matter.add.fromVertices(0, 0, [[{ x, y: boden(x) }, { x: x + 300, y: boden(x + 300) }, { x: x + 300, y: 2000 }, { x, y: 2000 }]], { isStatic: true, friction: 1, label: 'boden' });
+      const x = x0 + i * 300, b = this.matter.add.fromVertices(0, 0, [[{ x, y: boden(x) }, { x: x + 300, y: boden(x + 300) }, { x: x + 300, y: 2000 }, { x, y: 2000 }]], { isStatic: true, friction: 1, frictionStatic: WELT.name === 'Eis' ? .3 : .5, label: 'boden' });
       M.Body.setPosition(b, { x: b.position.x + x - b.bounds.min.x, y: b.position.y + 2000 - b.bounds.max.y });
     }
     this.matter.world.on(Phaser.Physics.Matter.Events.COLLISION_START, e => e.pairs.forEach(p => this.aufprall(p)));
@@ -144,7 +144,7 @@ class Spiel extends Phaser.Scene {
   }
   abheben() {
     this.phase = 'flug'; this.hud.imFlug();
-    const w = this.auto.w;
+    const w = this.startW = this.auto.w;
     for (const f of this.wagen) {
       zentriere(f);
       const b = f.body = this.matter.add.fromVertices(f.x, f.y, [huelle(f)], { friction: .75 * WELT.reibung, frictionStatic: .5 * WELT.reibung, frictionAir: 0, restitution: .12, density: f === this.auto ? .001 : .0004, collisionFilter: { group: -1 }, label: 'fahrzeug' });
@@ -165,7 +165,7 @@ class Spiel extends Phaser.Scene {
     const k = collision.supports[0], v = M.Body.getVelocity(b), o = M.Body.getAngularVelocity(b);
     const tempo = -((v.x - o * (k.y - b.position.y)) * n.x + (v.y + o * (k.x - b.position.x)) * n.y);
     const erster = f.erster; f.erster = false;
-    if (erster && f === this.auto) { this.phase = 'boden'; this.schubRest = 0; }
+    if (erster && f === this.auto) { this.phase = 'boden'; this.schubRest = 0; this.drehung = Math.abs(b.angle - this.startW); this.landeX = b.position.x; this.hud.gelandet(); }
     // Bei mehreren Treffern im selben Moment zählt nur der stärkste
     if (tempo >= 4 && (!f.stoss || tempo > f.stoss.tempo)) f.stoss = { n, tempo, x: k.x, y: k.y, erster: erster || f.stoss?.erster };
   }
@@ -202,13 +202,15 @@ class Spiel extends Phaser.Scene {
     if (steckt) {
       const unten = Math.max(...b.vertices.map(p => p.y));
       M.Body.setPosition(b, { x: f.x, y: f.y + boden(x) + 8 - unten }); M.Body.setStatic(b, true);
-      this.landung = 'Steckt auf der Nase!';
+      this.landung = 'Steckt auf der Nase!'; this.steckt = true;
     }
     if (erster && Math.cos(f.w) > .85 && !steckt) {        // sauber auf den Rädern: rollt aus statt sich zu überschlagen
-      b.friction = .4 * WELT.reibung; M.Body.setAngularVelocity(b, M.Body.getAngularVelocity(b) * .2); f.rollt = true;
+const v = M.Body.getVelocity(b);                      // ab hier rollt es auf einer festen Bahn, damit es an keiner Bodenkante hängen bleibt
+      f.rollt = true; f.v = v.x * 60; f.huepf = 0; f.hv = -tempo * 60 * .16;
+      f.tief = Math.max(...huelle(f).map(p => p.y)); M.Body.setStatic(b, true);
     }
     if (f.schaden > 45 && f.raeder.length > 1 && !steckt) this.radAb(f);
-    const stark = grenze(tempo / 25, .2, 1), farbe = STIL[f.typ.teile.find(t => !t.ladung && !t.offen && t.f !== 'stift').f];
+    const stark = grenze(tempo / 25, .2, 1), farbe = STIL[f.farbe ?? 'papier'];
     for (let i = 0; i < 34 * stark; i++) this.teilchen.push({ x, y, vx: zufall(-420, 520), vy: zufall(-760, -80) * stark, r: zufall(4, 13), rest: zufall(.5, 1.3), f: Math.random() < .4 ? farbe : Math.random() < .4 ? STIL.stift : WELT.staub, schwer: 1 });
     for (let i = 0; i < 12 * stark; i++) this.teilchen.push({ x: x + zufall(-40, 40), y, vx: zufall(-260, 260), vy: zufall(-120, -10), r: zufall(14, 34), rest: zufall(.3, .7), f: WELT.staub });
     ton({ form: 'rauschen', dauer: .5 * stark, laut: .4 * stark }); ton({ von: 120, bis: 35, dauer: .35, form: 'square', laut: .2 * stark }); ton({ von: 1900, bis: 700, dauer: .16, form: 'square', laut: .05 * stark });
@@ -220,11 +222,12 @@ class Spiel extends Phaser.Scene {
     const k = this.matter.add.circle(p.x, p.y - 12, r.r, { restitution: .6, friction: .4, collisionFilter: { group: -1 }, label: 'rad' });
     M.Body.setVelocity(k, { x: v.x * 1.1 + 3, y: -9 }); this.raeder.push({ k, r: r.r });
   }
-  hupe() { ton({ von: 330, dauer: .28, form: 'square', laut: .1 }); ton({ von: 415, dauer: .28, form: 'square', laut: .1 }); }
+  hupe() { if (++this.hupen === 6) this.hud.melde(Erfolge.melde('hupe')); ton({ von: 330, dauer: .28, form: 'square', laut: .1 }); ton({ von: 415, dauer: .28, form: 'square', laut: .1 }); }
 
   update(_, ms) {
     const dt = Math.min(ms, 50) / 1000, T = this.tasten, f = this.auto, t = f.typ, h = this.hud;
-    this.zeit += dt;
+    this.zeit += dt; this.kmh = Math.max(this.kmh, this.tempo / WERTE.pxProMeter * 3.6);
+    if (f.farbe === 'regen') regenbogen();
     const gas = !!(T?.SPACE.isDown || T?.UP.isDown || T?.W.isDown || h.gas), neu = gas && !this.gasVorher;
     const x = (T?.RIGHT.isDown || T?.D.isDown || h.x > 0 ? 1 : 0) - (T?.LEFT.isDown || T?.A.isDown || h.x < 0 ? 1 : 0);
     this.gasVorher = gas;
@@ -233,6 +236,7 @@ class Spiel extends Phaser.Scene {
       const oben = this.s < SCHANZE.start + 300;
       if (!gas && oben && Math.abs(f.w) < .16) this.v *= 1 - Math.min(1, 3 * dt);   // oben steht man ohne Gas
       this.s += this.v * dt;
+      if (oben && !gas && this.v < 5) { const w = this.warten; this.warten += dt; if (w < 15 && this.warten >= 15) h.melde(Erfolge.melde('angst')); }
       if (this.s < SCHANZE.start) { this.s = SCHANZE.start; this.v = Math.max(0, this.v); }
       this.wagen.forEach(q => q.raeder.forEach(r => r.roll += this.v * dt / r.r));
       this.stelleAufSchanze(); this.tempo = Math.abs(this.v);
@@ -246,7 +250,7 @@ class Spiel extends Phaser.Scene {
         const w = M.Body.getAngularVelocity(b) * 60;
         if (x) M.Body.setAngularVelocity(b, grenze(w + x * WERTE.drehen * t.wendig * (this.gelenk ? this.haenger.typ.wendig : 1) * dt * 60, -WERTE.drehMax, WERTE.drehMax) / 60);
         if (neu && !t.schub) this.hupe();
-        else if (neu && this.schubFrei) { this.schubFrei = false; this.schubRest = .7; h.schubWeg(); ton({ form: 'rauschen', dauer: .7, laut: .3 }); ton({ von: 90, bis: 240, dauer: .7, form: 'sawtooth', laut: .1 }); }
+        else if (neu && this.schubFrei) { this.schubFrei = false; this.schubRest = .7; if (Math.cos(b.angle) < -.6) h.melde(Erfolge.melde('falsch')); h.schubWeg(); ton({ form: 'rauschen', dauer: .7, laut: .3 }); ton({ von: 90, bis: 240, dauer: .7, form: 'sawtooth', laut: .1 }); }
         if (this.schubRest > 0) {
           this.schubRest -= dt;
           const v = M.Body.getVelocity(b), a = t.schub * dt / 60;
@@ -256,14 +260,16 @@ class Spiel extends Phaser.Scene {
       let ruhig = true;
       for (const q of this.wagen) {
         q.x = q.body.position.x; q.y = q.body.position.y; q.w = q.body.angle;
-        const v = q.body.isStatic ? { x: 0, y: 0 } : M.Body.getVelocity(q.body), tempo = Math.hypot(v.x, v.y) * 60;
+        const v = q.rollt ? { x: q.v / 60, y: 0 } : q.body.isStatic ? { x: 0, y: 0 } : M.Body.getVelocity(q.body), tempo = Math.hypot(v.x, v.y) * 60;
         if (q === f) this.tempo = tempo;
         if (tempo > 25) ruhig = false;
         if (q.rollt) {                                     // Federung: hält auf den Rädern, solange es nicht zu schief steht
-          const schief = Phaser.Math.Angle.Wrap(q.w - (boden(q.x + 20) - boden(q.x - 20)) / 40);
-          q.raeder.forEach(r => r.roll += v.x * 60 * dt / r.r);
-          if (Math.abs(schief) > .8) { q.rollt = false; q.body.friction = .75 * WELT.reibung; }
-          else M.Body.setAngularVelocity(q.body, M.Body.getAngularVelocity(q.body) * Math.exp(-6 * dt) - schief * .35 * dt);
+          const steil = (boden(q.x + 20) - boden(q.x - 20)) / 40, brems = WERTE.rollen * WELT.reibung * WELT.g * 1000 * dt;
+          q.v += steil * 1000 * WELT.g * dt; q.v = Math.abs(q.v) <= brems ? 0 : q.v - Math.sign(q.v) * brems;
+          q.hv += 1000 * WELT.g * dt; q.huepf = Math.min(0, q.huepf + q.hv * dt); if (q.huepf === 0) q.hv = q.hv > 90 ? -q.hv * .3 : 0;
+          q.x += q.v * dt; q.w += Phaser.Math.Angle.Wrap(Math.atan(steil) - q.w) * (1 - Math.exp(-9 * dt)); q.y += (boden(q.x) - q.tief + 1 + q.huepf - q.y) * (1 - Math.exp(-25 * dt));
+          M.Body.setPosition(q.body, { x: q.x, y: q.y }); M.Body.setAngle(q.body, q.w);
+          q.raeder.forEach(r => r.roll += q.v * dt / r.r);
           if (tempo > 200 && Math.random() < .5) this.teilchen.push({ x: q.x - 40, y: boden(q.x - 40), vx: zufall(-60, 60), vy: zufall(-90, -20), r: zufall(8, 20), rest: .4, f: WELT.staub });
         }
       }
@@ -274,7 +280,7 @@ class Spiel extends Phaser.Scene {
         if (this.seitLandung > 3) for (const q of this.wagen) if (!q.body.isStatic && !q.rollt) {   // langes Weiterpurzeln ausbremsen
           const v = M.Body.getVelocity(q.body); M.Body.setVelocity(q.body, { x: v.x * Math.exp(-.8 * dt), y: v.y }); M.Body.setAngularVelocity(q.body, M.Body.getAngularVelocity(q.body) * Math.exp(-1.6 * dt));
         }
-        if (this.still > .5 || this.seitLandung > WERTE.maxZeit / Math.sqrt(WELT.g)) this.fertig();
+        if (this.still > .5 || this.seitLandung > (WELT.name === 'Eis' ? 15 : WERTE.maxZeit) / Math.sqrt(WELT.g)) this.fertig();
       }
       if (this.phase !== 'flug' && f.schaden > 40 && Math.random() < dt * 7) this.teilchen.push({ x: f.x + zufall(-20, 20), y: f.y - 14, vx: zufall(10, 40), vy: zufall(-110, -60), r: zufall(8, 20), rest: 1.3, f: STIL.grau, rauch: 1 });
     }
@@ -336,6 +342,11 @@ class Spiel extends Phaser.Scene {
     const klein = [...this.stuecke, ...this.raeder.map(({ k, r }) => ({ x: k.position.x, y: k.position.y, w: k.angle, teile: [], raeder: [{ x: 0, y: 0, r, roll: 0 }] }))];
     this.registry.set('teile', [...(this.registry.get('teile') ?? []), ...klein.map((q, i) => merke(q, 't' + i, false))].slice(-WERTE.teile));
     [400, 500, 600, 800].forEach((v, i) => (i < 3 || punkte > alt) && this.time.delayedCall(i * 90, () => ton({ von: v, dauer: .16 })));
+    const m = WERTE.pxProMeter, pinguin = WELT.name === 'Eis' && this.deko.list.some(d => d.texture?.key.endsWith('deko0') && Math.abs(d.x - f.x) < 75);
+    const neues = Erfolge.nachSprung({ weite, schaden, punkte, pinguin, schadenAuto: Math.round(f.schaden), welt: WELT.name, fahrzeug: f.typ.name, anhaenger: this.haenger?.typ.name, kmh: this.kmh, steckt: this.steckt,
+      lage: oben > .5 ? 'raeder' : oben < -.5 ? 'dach' : Math.sin(f.w) > 0 ? 'nase' : 'heck', teile: this.stuecke.length + this.raeder.length, rutsch: (f.x - this.landeX) / m,
+      saltos: Math.floor((this.drehung + .5) / (2 * Math.PI)), vorsprung: this.haenger ? (this.haenger.x - f.x) / m : 0 });
+    this.time.delayedCall(800, () => this.hud.melde(neues));
     this.hud.ergebnis({ weite, schaden, punkte, best, neu: punkte > alt, landung: this.landung });
   }
 }

@@ -15,22 +15,22 @@ const FAEHIGKEITEN = [
   ['geduld', 'Geduld', 'Der Radiergummi braucht länger.'],
   ['auge', 'Adlerauge', 'Ein leeres Versteck ist schon durchgestrichen.']
 ];
-const LEER = { level: 0, fertig: false,
+const LEER = { level: 0, fertig: false, weit: 0, erfolge: {}, lauf: { fehler: 0, ganz: true },   // weit: höchstes erreichtes Level
   punkte: { tempo: 0, kraft: 0, nase: 0, geduld: 0, auge: 0 },
-  look: { person: 0, Haare: 0, Bart: 1, Oberteil: 1, Hose: 1, Schuhe: 2, Tasche: 1, Haut: 0 } };
+  look: { person: 0, Haare: 0, Bart: 1, Oberteil: 1, Hose: 1, Schuhe: 2, Tasche: 1, Haut: 0, Extra: '' } };
 const stand = structuredClone(LEER);             // Spielstand, liegt nur auf diesem Gerät
-try { const alt = JSON.parse(localStorage.getItem('escape-the-world')); if (alt?.punkte && alt.look) Object.assign(stand, { level: alt.level | 0, fertig: !!alt.fertig, punkte: { ...LEER.punkte, ...alt.punkte }, look: { ...LEER.look, ...alt.look } }); } catch { /* neu anfangen */ }
+try { const alt = JSON.parse(localStorage.getItem('escape-the-world')); if (alt?.punkte && alt.look) Object.assign(stand, { level: alt.level | 0, fertig: !!alt.fertig, weit: Math.max(alt.weit | 0, alt.level | 0, alt.fertig ? 4 : 0), erfolge: alt.erfolge ?? {}, lauf: { ...LEER.lauf, ...(alt.lauf ?? { ganz: !alt.level }) }, punkte: { ...LEER.punkte, ...alt.punkte }, look: { ...LEER.look, ...alt.look } }); } catch { /* neu anfangen */ }
 function speichere() { try { localStorage.setItem('escape-the-world', JSON.stringify(stand)); } catch { /* ohne Speichern weiter */ } }
 const TEILE = {
   Haare: ['kurz', 'lang', 'Zopf', 'Locken', 'Mütze'], Bart: ['ohne', 'Vollbart', 'Schnurrbart'],
   Oberteil: [0xe9e2d0, 0x7d9a6b, 0xb9785a, 0x7f93ad, 0xc9a86a], Hose: [0xdcd6c6, 0x5f6f86, 0x8a6f58, 0x6d6d70],
   Schuhe: [0xe9e2d0, 0x5a5a5e, 0x9a5f4b, 0x6f8a63], Tasche: ['ohne', 0xb08a5a, 0x7f93ad, 0x8f6a80],
-  Haut: [0xf6e7d3, 0xe3bd94, 0xb98a62, 0x7d573c]
+  Extra: [], Haut: [0xf6e7d3, 0xe3bd94, 0xb98a62, 0x7d573c]
 };
 const PERSONEN = [
-  { name: 'Mann', teile: ['Haare', 'Bart', 'Oberteil', 'Hose', 'Schuhe', 'Tasche'], vor: { Haare: 0, Bart: 1 } },
-  { name: 'Frau', teile: ['Haare', 'Oberteil', 'Hose', 'Tasche', 'Schuhe'], vor: { Haare: 1, Bart: 0 } },
-  { name: 'Eigener Charakter', teile: ['Haare', 'Bart', 'Haut', 'Oberteil', 'Hose', 'Tasche', 'Schuhe'], vor: {} }
+  { name: 'Mann', teile: ['Haare', 'Bart', 'Oberteil', 'Hose', 'Schuhe', 'Tasche', 'Extra'], vor: { Haare: 0, Bart: 1 } },
+  { name: 'Frau', teile: ['Haare', 'Oberteil', 'Hose', 'Tasche', 'Schuhe', 'Extra'], vor: { Haare: 1, Bart: 0 } },
+  { name: 'Eigener Charakter', teile: ['Haare', 'Bart', 'Haut', 'Oberteil', 'Hose', 'Tasche', 'Schuhe', 'Extra'], vor: {} }
 ];
 
 // Zeichnet die Figur mit den Füßen auf (x, y), etwa 100 Pixel hoch bei m = 1. Vorlage ist die Skizze vom Bogen.
@@ -39,7 +39,9 @@ function zeichneFigur(g, x, y, look, { m = 1, gang = 0, laeuft = false, blick = 
   const X = a => x + a * m, Y = b => y + (b - hub) * m, st = 2 * Math.max(1, m * .8);
   const linie = (a, b, c, d) => g.lineBetween(X(a), Y(b), X(c), Y(d));
   const T = (n) => TEILE[n][look[n]];
+  const hut = ['entkommen', 'riecher', 'mode', 'maulwurf', 'radiert'].includes(look.Extra), extra = () => { g.lineStyle(st, STIL.blei); EXTRAS[look.Extra](g, { X, Y, m, w, f: linie, b: blick * 3, h: -70 + w * 5, P: (...p) => p.map(([a, b]) => [X(a), Y(b)]) }); };
   g.lineStyle(st, STIL.blei);
+  if (look.Extra === 'makellos') extra();                         // Umhang hinter dem Körper
   for (const s of [-1, 1]) {                                     // Beine und Schuhe
     const f = s * 8 + w * s * 10, hoch = laeuft ? Math.max(0, w * s) * 5 : 0;
     g.fillStyle(T('Hose')).flaeche([[s * 1, -36], [s * 12, -36], [f + s * 4, -5 - hoch], [f - s * 4, -5 - hoch]].map(([a, b]) => [X(a), Y(b)]));
@@ -65,13 +67,14 @@ function zeichneFigur(g, x, y, look, { m = 1, gang = 0, laeuft = false, blick = 
   g.lineStyle(st * .8, STIL.blei);
   if (look.Bart === 1) for (let i = -5; i <= 5; i++) { const a = Math.PI / 2 + i * .22; linie(Math.cos(a) * 13, -84 + Math.sin(a) * 12, Math.cos(a) * 18, -84 + Math.sin(a) * 18); }
   if (look.Bart === 2) for (const s of [-1, 1]) { linie(blick * 3, -80, s * 7 + blick * 3, -78); linie(blick * 3, -79, s * 8 + blick * 3, -80); }
-  if (look.Haare < 4) for (let i = -8; i <= 8; i++) {
+  if (look.Haare < 4 && !hut) for (let i = -8; i <= 8; i++) {
     const a = -Math.PI / 2 + i * .17, l = look.Haare === 3 ? 0 : 20;
     if (look.Haare === 3) g.strokeCircle(X(Math.cos(a) * 16), Y(-84 + Math.sin(a) * 16), 3.4 * m);
     else linie(Math.cos(a) * 12, -84 + Math.sin(a) * 12, Math.cos(a + .12) * l, -84 + Math.sin(a + .12) * l);
   }
   if (look.Haare === 2) { for (let i = 0; i < 4; i++) g.fillStyle(0x6b5a48).fillEllipse(X(-blick * 16 - (blick ? 0 : 17)), Y(-88 + i * 8), 8 * m, 9 * m); }
-  if (look.Haare === 4) { g.fillStyle(0x7f93ad).viel(g.oval(X(0), Y(-89), 33 * m, 34 * m, Math.PI, Math.PI * 2)); g.fillRect(X(-17), Y(-91), 34 * m, 6 * m).strokeRect(X(-17), Y(-91), 34 * m, 6 * m); }
+  if (look.Haare === 4 && !hut) { g.fillStyle(0x7f93ad).viel(g.oval(X(0), Y(-89), 33 * m, 34 * m, Math.PI, Math.PI * 2)); g.fillRect(X(-17), Y(-91), 34 * m, 6 * m).strokeRect(X(-17), Y(-91), 34 * m, 6 * m); }
+  if (EXTRAS[look.Extra] && look.Extra !== 'makellos') extra();
 }
 
 // Laufbilder als Bögen: 0 bis 5 Gehen, 6 und 7 Stehen, 8 bis 11 Klettern. Links schaut die Figur gespiegelt.

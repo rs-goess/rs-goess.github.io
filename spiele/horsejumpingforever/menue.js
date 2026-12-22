@@ -162,6 +162,7 @@ class Stall extends Tafel {
   }
   nimm(D, R) {
     const hat = R.an ? Stand[R.hat].includes(D.id) : D.fest && Stand.helfer[D.id];
+    if (!hat && D.erfolg) { KLANG.nein(); return; }
     if (!hat) {
       if (Stand.muenzen < D.preis) { KLANG.nein(); this.tweens.add({ targets: this.konto, x: 588, duration: 50, yoyo: true, repeat: 3 }); return; }
       Stand.muenzen -= D.preis; KLANG.kauf();
@@ -169,14 +170,15 @@ class Stall extends Tafel {
       else { Stand.helfer[D.id] = (Stand.helfer[D.id] || 0) + 1; if (!D.fest) Stand.dabei[D.id] = true; }
     } else ton({ von: 400, bis: 600 });
     if (R.an) Stand[R.an] = D.id;
+    if (Stand.pferde.filter(p => p !== 'zebra').length >= 4) erfolg('boxen');
     sichern(); this.schilderNeu();
   }
   schilderNeu() {
     this.konto.setText(zahl(Stand.muenzen));
     for (const { k, D, R, rahmen } of this.schilder) {
       const n = Stand.helfer[D.id] || 0, hat = R.an ? Stand[R.hat].includes(D.id) : D.fest && n, aktiv = R.an ? Stand[R.an] === D.id : hat;
-      k.list[1].setText(aktiv ? (R.knopf || 'Gehört dir') : hat ? 'Auswählen' : `${zahl(D.preis)} Münzen${n ? `, ${n} da` : ''}`);
-      k.list[0].setFillStyle(aktiv ? 0xa9c98b : hat ? STIL.weiss : Stand.muenzen >= D.preis ? STIL.muenze : 0xc9bfa8);
+      k.list[1].setText(aktiv ? (R.knopf || 'Gehört dir') : hat ? 'Auswählen' : D.erfolg ? D.erfolg : `${zahl(D.preis)} Münzen${n ? `, ${n} da` : ''}`);
+      k.list[0].setFillStyle(aktiv ? 0xa9c98b : hat ? STIL.weiss : !D.erfolg && Stand.muenzen >= D.preis ? STIL.muenze : 0xc9bfa8);
       rahmen.setStrokeStyle(5, aktiv ? STIL.weiss : STIL.tinte);
     }
   }

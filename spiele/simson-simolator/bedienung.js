@@ -71,7 +71,17 @@ function zurGarage() { $('karte').hidden = true; spiel.scene.getScenes(true)[0].
 
 // ---------- Garage ----------
 let reiter = 'strecke';
-const REITER = { strecke: 'Strecke', tuning: 'Tuning', mopeds: 'Mopeds', zubehoer: 'Zubehör', figur: 'Figur' };
+const REITER = { strecke: 'Strecke', tuning: 'Tuning', mopeds: 'Mopeds', zubehoer: 'Zubehör', figur: 'Figur', erfolge: 'Erfolge' };
+// Stempel oben im Bild, einer nach dem anderen
+const stempel = [];
+function erfolgZeigen(e) {
+  if (e) stempel.push(e);
+  if (!$('erfolg').hidden || !stempel.length) return;
+  const s = stempel.shift(), b = $('erfolg');
+  b.innerHTML = `<small>${s.geheim ? 'Geheimer Erfolg' : 'Erfolg'}</small>${s.name}<small>Belohnung: ${s.lohn}</small>`; b.hidden = false;
+  [660, 880, 1320].forEach((t, i) => setTimeout(() => ton({ von: t, dauer: .16 }), i * 90));
+  setTimeout(() => { b.hidden = true; setTimeout(erfolgZeigen, 150); }, 2600);
+}
 const knopfText = (preis, extra = '') => `<button class="${Stand.geld >= preis ? 'kauf' : 'zu'}" ${extra}>${preis} €</button>`;
 const SEITEN = {
   strecke: () => Object.entries(STRECKEN).map(([k, s]) => `<div class="zeile"><div><b>${s.name}</b><small>${s.text}<br>${Stand.siege[k] ? `${Stand.siege[k]} mal gewonnen` : 'Noch nicht gewonnen'}, Sieg bringt ${Math.round(s.geld * (100 + Math.min(10, Stand.siege[k]) * 10) / 5) * 5} €</small></div><span></span>${
@@ -82,10 +92,12 @@ const SEITEN = {
   }).join(''),
   mopeds: () => Object.entries(MOPEDS).map(([k, m]) => `<div class="zeile"><div><b>${m.name}</b><small>${m.text}</small></div><span></span>${
     Stand.mopeds[k] ? `<button class="${Stand.moped === k ? 'an' : ''}" data-t="moped" data-w="${k}">${Stand.moped === k ? 'Fährst du' : 'Nehmen'}</button>` : knopfText(m.preis, `data-t="mopedkauf" data-w="${k}"`)}</div>`).join(''),
-  zubehoer: () => Object.entries(ZUBEHOER).map(([k, z]) => {
+  zubehoer: () => '<div class="dinge">' + Object.entries(ZUBEHOER).map(([k, z]) => {
     const da = Stand.besitz.includes(k), an = z.platz === 'kopf' ? Stand.an.kopf === k : Stand.an[z.platz];
-    return `<div class="zeile" style="padding-bottom:4px"><b>${z.name}</b><span></span>${(da ? `<button class="${an ? 'an' : ''}" data-t="anziehen" data-w="${k}">${k === 'fuchs' ? an ? 'Abbauen' : 'Anbauen' : an ? 'Ausziehen' : 'Anziehen'}</button>` : knopfText(z.preis, `data-t="zubehoer" data-w="${k}"`)).replace('<button', '<button style="min-height:54px"')}</div>`;
-  }).join(''),
+    if (!da && !z.preis) return '<div><b>???</b><button class="zu" data-t="zu">Durch Erfolg</button></div>';
+    return `<div><b>${z.name}</b>${da ? `<button class="${an ? 'an' : ''}" data-t="anziehen" data-w="${k}">${z.platz !== 'kopf' && k !== 'brille' && k !== 'schal' ? an ? 'Abbauen' : 'Anbauen' : an ? 'Ausziehen' : 'Anziehen'}</button>` : knopfText(z.preis, `data-t="zubehoer" data-w="${k}"`)}</div>`;
+  }).join('') + '</div>',
+  erfolge: () => { const da = Object.keys(ERFOLGE).filter(k => Stand.erfolge[k]).length; return `<div>${da} von ${Object.keys(ERFOLGE).length} geschafft</div><div class="erfolge">` + Object.entries(ERFOLGE).map(([k, e]) => { const ja = Stand.erfolge[k]; return `<div class="${ja ? 'ja' : ''}"><i></i><span><b>${ja || !e.geheim ? e.name : 'Geheim'}</b><small>${ja || !e.geheim ? e.text : e.tipp}</small><small>${ja || !e.geheim ? 'Belohnung: ' + (ja || !e.ding ? lohnText(e) : 'etwas Besonderes') : 'Belohnung: ???'}</small></span></div>`; }).join('') + '</div>'; },
   figur: () => {
     const farben = (t, k, l) => `<div class="wahl"><span>${t}</span><div>${l.map((f, i) => `<button aria-label="${t} ${i + 1}" class="${Stand.figur[k] === i ? 'an' : ''}" style="--f:${f}" data-t="figur" data-k="${k}" data-w="${i}"></button>`).join('')}</div></div>`;
     return `<div class="wahl"><label for="name">Spitzname</label><input id="name" maxlength="12" autocomplete="off" placeholder="Tippe einen ein"></div>` + farben('Haut', 'haut', HAUT)
@@ -115,6 +127,7 @@ $('inhalt').onclick = e => {
   } else if (t === 'figur') Stand.figur[k] = +w;
   else gut = false;
   if (!gut) return ton({ von: 160, bis: 120 });
+  erfolgePruefen().forEach(erfolgZeigen);
   ton(gekauft ? { von: 300, bis: 900, dauer: .2 } : { von: 480, bis: 620, dauer: .08 });
   sichern(); garageZeigen(); spiel.scene.getScene('Garage').aufbauen(gekauft);
 };
