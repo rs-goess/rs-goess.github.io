@@ -144,7 +144,11 @@ window.Buehne = (function () {
     if (roh < 400) mess.push(roh);
     if (mess.length >= 50) { var m = mess.slice(8).reduce(function (a, b) { return a + b; }, 0) / 42; mess = []; if (m > 26 && !erzwinge) sparen(); }
   }
+  /* Im Hintergrund bremst der Browser selbst. Wurde nur deshalb gespart, geht es beim Zurückkommen wieder von vorn los. */
+  var fremd = false;
+  addEventListener('focus', function () { if (!fremd) return; fremd = false; stufe = 0; mess = []; schnee.geometry.setDrawRange(0, Infinity); groesse(); if (warte && !laeuft && !ruhig) { laeuft = true; letzte = performance.now(); raf = requestAnimationFrame(schritt); } });
   function sparen() {
+    if (!document.hasFocus()) fremd = true;
     stufe++; if (stufe === 3) schnee.geometry.setDrawRange(0, 300);
     if (stufe >= 4 && modus !== 'podest') { laeuft = false; cancelAnimationFrame(raf); }        // Standbild
     groesse();
@@ -161,5 +165,7 @@ window.Buehne = (function () {
     });
   }
   function halt() { warte = null; laeuft = false; cancelAnimationFrame(raf); var c = document.getElementById('buehne3d'); if (c) c.hidden = true; }
-  return { zeige: zeige, halt: halt, stand: function () { return { laeuft: laeuft, stufe: stufe, modus: modus, aufrufe: renderer ? renderer.info.render.calls : 0, dreiecke: renderer ? renderer.info.render.triangles : 0 }; } };
+  /* Reine Rechenzeit pro Bild in ms, unabhängig vom Bildschirmtakt (zum Prüfen in der Konsole) */
+  function probe(n) { var g = renderer.getContext(), px = new Uint8Array(4), a = performance.now(); for (var i = 0; i < n; i++) { renderer.render(scene, cam); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); } return (performance.now() - a) / n; }
+  return { zeige: zeige, halt: halt, probe: probe, stand: function () { return { laeuft: laeuft, stufe: stufe, modus: modus, aufrufe: renderer ? renderer.info.render.calls : 0, dreiecke: renderer ? renderer.info.render.triangles : 0 }; } };
 })();

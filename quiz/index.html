@@ -68,7 +68,7 @@ function malen() {
   var teil = s.phase === 'frage' ? (wert != null ? 'ab' : vor() > 0 ? 'lesen' : vor() + s.dauer > 0 ? 'offen' : 'zu') : '';
   var neu = s.phase + s.nr + teil + (s.phase === 'rang' || s.phase === 'ende' ? s.platz : '');
   if (neu === sig) return; sig = neu; clearInterval(uhr);
-  var f = s.frage, kopf = f ? '<p class="leise-text">Frage ' + s.nr + ' von ' + s.anzahl + '</p><p class="frage">' + L.fmt(f.f) + '</p>' : '';
+  var f = s.frage, kopf = f ? '<p class="leise-text">' + L.esc(f.st || 'Frage ' + s.nr + ' von ' + s.anzahl) + '</p><p class="frage">' + L.fmt(f.f) + '</p>' : '';
   if (s.phase === 'lobby') zeige(figur('wartet') + '<h1>Du bist dabei, ' + L.esc(s.name) + '!</h1><p class="leise-text">Gleich geht es los. Lass diese Seite offen.</p>', true);
   else if (s.phase === 'frage' && teil === 'lesen') { zeige(kopf + '<p class="leise-text">Lies die Frage. Gleich kannst du antworten.</p>'); uhr = setInterval(function () { if (vor() <= 0) malen(); }, 100); }
   else if (s.phase === 'frage' && teil === 'zu') zeige(kopf + '<h1>Zeit ist um!</h1>');

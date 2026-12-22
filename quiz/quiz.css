@@ -163,7 +163,7 @@ sub{font-size:.7em;line-height:0}
 .start{max-width:900px;margin:0 auto;padding:40px 18px 60px;display:grid;gap:18px;font-size:18px}
 .start>p{color:var(--eis)}
 .quizkarte{background:#fff;color:var(--tinte);border-radius:22px;overflow:hidden}
-.quizkarte .titelbild{display:block;width:100%;height:190px;object-fit:cover;object-position:50% 45%}
+.quizkarte .titelbild{display:block;width:100%;object-fit:cover;object-position:50% 45%}
 .quizkarte .innen{padding:20px 22px;display:grid;gap:12px}
 .quizkarte h2{margin:0;font-size:28px}
 .quizkarte p{margin:0;color:var(--tinte2)}
@@ -176,3 +176,14 @@ sub{font-size:.7em;line-height:0}
 @media (max-width:760px){.lobby{grid-template-columns:1fr}.qr{width:min(70vw,320px)}.beamer .antworten{grid-template-columns:1fr}.beamer .antwort{min-height:64px}.leiste{flex-wrap:wrap}}
 body.sparsam #foto img.da,body.sparsam .uhr .schein{animation:none}
 @media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+
+/* ---------- Runden auf der Startseite ---------- */
+.quizkarte .dabei{grid-template-columns:34px 1fr;border:0;padding:0;align-items:start;cursor:pointer;color:var(--tinte2)}
+.quizkarte .dabei h2{color:var(--tinte)}
+.quizkarte .dabei input{width:28px;height:28px;margin:3px 0 0}
+.quizkarte .titelbild{height:130px}
+.quizkarte.aus .titelbild,.quizkarte.aus .dauer,.quizkarte.aus details{opacity:.4}
+.oeffnen{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;background:var(--nacht);padding:16px 0 20px}
+.oeffnen p{margin:0;font-weight:600}
+.danach{margin:0;font-weight:600;color:var(--gold)}
+.leiste .knopf{white-space:nowrap}
