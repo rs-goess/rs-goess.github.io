@@ -1,0 +1,86 @@
+// Anzeige und Touch-Knöpfe. Eigene Szene, damit der Zoom der Spielkamera sie nicht verkleinert.
+class Anzeige extends Phaser.Scene {
+  constructor() { super('Anzeige'); }
+  create() {
+    Object.assign(this, { gas: false, x: 0, zeigt: false, bereit: false });
+    this.cameras.main.setOrigin(0, 0).setZoom(R);
+    this.spiel = this.scene.get('Spiel'); this.touch = this.sys.game.device.input.touch;
+    const t = this.spiel.auto.typ;
+    this.tafel = this.add.graphics(); this.balken = this.add.graphics();
+    this.tafel.fillStyle(STIL.stift).fillRect(21, 21, 196, 112).fillStyle(STIL.papier).fillRect(16, 16, 196, 112).lineStyle(3, STIL.stift).strokeRect(16, 16, 196, 112);
+    this.tTempo = schrift(this, 30, 42, '', 34).setOrigin(0, .5); this.tWeite = schrift(this, 30, 74, '', 27).setOrigin(0, .5); this.tSchaden = schrift(this, 30, 102, '', 21).setOrigin(0, .5);
+    this.hinweis = this.spruch(this.touch ? 'GAS gedrückt halten!' : 'Leertaste gedrückt halten: Gas!');
+    knopf(this, 886, 44, 116, 56, 'Garage', 'papier', () => this.garage(), 26);
+    this.tonKnopf = knopf(this, 758, 44, 116, 56, Klang.aus ? 'Ton aus' : 'Ton an', 'papier', () => this.tonUm(), 26);
+    this.input.addPointer(3); this.knoepfe = [];
+    if (this.touch) {
+      this.kg = this.add.graphics();
+      const y = H - 96, runde = (x, y, r, ist) => { const k = { x, y, r, ist, an: null }; this.knoepfe.push(k); return k; };
+      runde(92, y, 68, 'links'); runde(252, y, 68, 'rechts'); const g = runde(852, H - 108, 88, 'gas');
+      this.gasText = schrift(this, g.x, g.y, 'GAS', 46);
+    }
+    this.flugText = t.schub ? 'SCHUB' : 'HUPE';
+    this.input.keyboard?.on('keydown', e => {
+      if (e.code === 'Escape') this.garage(); if (e.code === 'KeyM') this.tonUm();
+      if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat) this.nochmal();
+    });
+  }
+  spruch(text, unten = !this.touch) {
+    const t = schrift(this, unten && this.touch ? 542 : 470, unten ? H - 44 : 160, text, 30), b = t.width + 44, g = this.add.graphics().setDepth(1); t.setDepth(2);
+    g.fillStyle(STIL.gelb).fillRect(t.x - b / 2, t.y - 25, b, 50).lineStyle(3, STIL.stift).strokeRect(t.x - b / 2, t.y - 25, b, 50);
+    return { weg: () => { t.destroy(); g.destroy(); } };
+  }
+  imFlug() {
+    this.hinweis.weg(); const s = this.spiel.auto.typ.schub;
+    this.hinweis = this.spruch(this.touch ? (s ? 'Drehen und einmal SCHUB!' : 'Jetzt drehen!') : 'Links/rechts: drehen     Leertaste: ' + (s ? 'einmal Schub' : 'Hupe'), true);
+    this.time.delayedCall(1800, () => this.hinweis.weg()); this.gasText?.setText(this.flugText).setFontSize(36);
+  }
+  schubWeg() { this.gasText?.setText('leer').setAlpha(.6); }
+  tonUm() { Klang.aus = !Klang.aus; this.tonKnopf.t.setText(Klang.aus ? 'Ton aus' : 'Ton an'); }
+  garage() { this.spiel.scene.start('Garage'); }
+  update() {
+    const s = this.spiel;
+    if (this.knoepfe.length && !this.zeigt) {
+      const an = {}, p = this.input.manager.pointers.filter(q => q.isDown);
+      for (const k of this.knoepfe) {
+        const jetzt = p.some(q => Math.hypot(q.x / R - k.x, q.y / R - k.y) < k.r + 16);
+        an[k.ist] = jetzt; k.neu = jetzt !== k.an; k.an = jetzt;
+      }
+      if (this.knoepfe.some(k => k.neu)) {
+        const g = this.kg.clear();
+        for (const k of this.knoepfe) {
+          const d = k.an ? 0 : 5, f = k.ist === 'gas' ? STIL.rot : STIL.papier;
+          g.fillStyle(k.an ? STIL.gelb : f).fillCircle(k.x + d, k.y + d, k.r).lineStyle(4, STIL.stift).strokeCircle(k.x, k.y, k.r);
+          if (k.ist !== 'gas') {                            // gebogener Pfeil: dreht nach hinten oder nach vorn
+            const q = k.ist === 'links' ? -1 : 1, e = -Math.PI / 2 + q * 1.15, x = k.x + 30 * Math.cos(e), y = k.y + 8 + 30 * Math.sin(e);
+            g.lineStyle(9, STIL.stift).beginPath().arc(k.x, k.y + 8, 30, -Math.PI / 2 - q * 1.3, e, q < 0).strokePath();
+            g.fillStyle(STIL.stift).fillTriangle(x + q * 20, y - 8, x - q * 14, y + 3, x + q * 10, y + 24);
+          }
+        }
+        this.gasText.setColor(an.gas ? STIL.hell : '#F3EEDF');
+      }
+      this.gas = !!an.gas; this.x = (an.rechts ? 1 : 0) - (an.links ? 1 : 0);
+    } else if (!this.touch) this.gas = this.input.activePointer.isDown && !this.zeigt && this.input.activePointer.y / R > 90;
+    const kmh = s.tempo / WERTE.pxProMeter * 3.6, klein = WELT.einheit === 'cm';
+    this.tTempo.setText(klein ? `${(kmh / 100).toFixed(1).replace('.', ',')} km/h` : `${Math.round(kmh)} km/h`);
+    this.tWeite.setText(`${Math.round(s.weite)} ${WELT.einheit}`); this.tSchaden.setText(`Schaden ${Math.round(s.schaden)} %`);
+    if (this.alt !== s.schaden) { this.alt = s.schaden; this.balken.clear().fillStyle(STIL.rot).fillRect(17.5, 117, 193 * Math.min(1, s.schaden / (100 * s.wagen.length)), 9.5); }
+  }
+  nochmal() { if (this.bereit) { this.bereit = false; this.spiel.scene.restart(); } }
+  ergebnis({ weite, schaden, punkte, best, neu, landung }) {
+    this.zeigt = true; this.gas = false; this.x = 0;
+    this.kg?.setVisible(false); this.gasText?.setVisible(false);
+    [this.tafel, this.balken, this.tTempo, this.tWeite, this.tSchaden].forEach(o => o.setVisible(false)); this.hinweis.weg();
+    const y = 18, h = 196, g = this.add.graphics();
+    g.fillStyle(STIL.stift).fillRect(196, y + 6, 480, h).fillStyle(STIL.papier).fillRect(190, y, 480, h).lineStyle(3, STIL.stift).strokeRect(190, y, 480, h);
+    g.fillStyle(neu ? STIL.rot : STIL.blau).fillRect(191.5, y + 1.5, 477, 42).lineStyle(3, STIL.stift).lineBetween(190, y + 44, 670, y + 44);
+    schrift(this, 430, y + 22, landung, 30, '#F3EEDF');
+    const zahl = schrift(this, 430, y + 84, '0 Punkte', 62);
+    this.tweens.addCounter({ from: 0, to: punkte, duration: 700, ease: 'Cubic.easeOut', onUpdate: t => zahl.setText(Math.round(t.getValue()) + ' Punkte') });
+    schrift(this, 430, y + 134, `${weite} ${WELT.einheit} Weite + ${WERTE.schadenPunkte} × ${schaden} % Schaden`, 26);
+    schrift(this, 430, y + 168, neu ? 'Neuer Rekord!' : `Rekord hier: ${best}`, 26, neu ? '#D8432B' : STIL.hell);
+    knopf(this, 640, H - 58, 330, 84, 'Nochmal!', 'rot', () => this.nochmal(), 42);
+    knopf(this, 290, H - 58, 300, 84, 'Garage', 'gelb', () => this.garage(), 38);
+    this.time.delayedCall(350, () => { this.bereit = true; });
+  }
+}

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="de" data-klasse="" data-seite="spiele">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F4F4F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1013" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="../assets/app.webmanifest">
+<link rel="apple-touch-icon" href="../assets/bilder/app-180.png">
+<title>Unsere Spiele – 7a und 8b</title>
+<link rel="stylesheet" href="../assets/app.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237A2E8E'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23fff' stroke-width='5'/%3E%3Cpath d='M32 32 L45 19' stroke='%23FFD23F' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+/* Spielkarten: Titelbild des Spiels (3:2) über Name und Beschreibung */
+.klassen h2{margin:26px 0 0;font-size:21px;font-weight:700;line-height:1.2}
+.spielkarten{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:12px;margin-top:12px}
+.spielkarten .kachel{padding:0;gap:0;min-height:0}
+.spielkarten img{display:block;width:100%;height:auto;aspect-ratio:3/2}
+.spielkarten .kachel>span{padding:14px 16px 16px}
+</style>
+</head>
+<body>
+<div class="seite klassen">
+<a class="zurueck" href="../"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4l-6 6 6 6"/></svg><span>Alle Klassen</span></a>
+<header class="kopf">
+  <h1>Unsere Spiele</h1>
+  <p>Ausgedacht und gezeichnet von der 7a und der 8b. Am besten spielst du am Tablet im Querformat.</p>
+</header>
+<h2>Spiele der 7a</h2>
+<nav class="spielkarten" aria-label="Spiele der 7a">
+  <a class="kachel" href="simson-simolator/">
+    <img src="bilder/simson-simolator.webp" width="720" height="480" alt="" loading="lazy" decoding="async">
+    <span><b>Simson Simolator (2.0)</b><small>Rennen fahren, Geld verdienen, das Moped tunen – und der Polizei entkommen</small></span>
+  </a>
+  <a class="kachel" href="backen/">
+    <img src="bilder/backen.webp" width="720" height="480" alt="" loading="lazy" decoding="async">
+    <span><b>Backen!</b><small>Obst anbauen, Kuchen backen, auf dem Markt verkaufen und ein rosa Haus mit zwei Türmen bauen</small></span>
+  </a>
+  <a class="kachel" href="rocketcar/">
+    <img src="bilder/rocketcar.webp" width="720" height="480" alt="" loading="lazy" decoding="async">
+    <span><b>Crash your Rocketcar</b><small>Mit Vollgas über die Schanze: Weite und Schaden geben Punkte, auch auf dem Mond</small></span>
+  </a>
+  <a class="kachel" href="the-world-end/">
+    <img src="bilder/the-world-end.webp" width="720" height="480" alt="" loading="lazy" decoding="async">
+    <span><b>The world End</b><small>Ein 1 m großer Mensch gegen 100 Zombies in einer verlassenen Stadt</small></span>
+  </a>
+  <a class="kachel" href="escape-the-world/">
+    <img src="bilder/escape-the-world.webp" width="720" height="480" alt="" loading="lazy" decoding="async">
+    <span><b>Escape The World</b><small>Vier Rätsel pro Level – entkomme, bevor der Radiergummi alles wegradiert</small></span>
+  </a>
+</nav>
+<h2>Spiele der 8b</h2>
+<nav class="spielkarten" aria-label="Spiele der 8b">
+  <a class="kachel" href="rise-of-the-dragon/">
+    <img src="bilder/rise-of-the-dragon.webp" width="720" height="480" alt="" loading="lazy" decoding="async">
+    <span><b>Rise of the Dragon</b><small>In 3D auf dem Drachen von Insel zu Insel: Aufgaben lösen, stärker werden, die Unterwelt besiegen</small></span>
+  </a>
+  <a class="kachel" href="horsejumpingforever/">
+    <img src="bilder/horsejumpingforever.webp" width="720" height="480" alt="" loading="lazy" decoding="async">
+    <span><b>HorseJumpingForever</b><small>Springreiten auf drei Bahnen: an der leuchtenden Linie abspringen, Münzen sammeln, Pferde pflegen</small></span>
+  </a>
+  <a class="kachel" href="knoedelking/">
+    <img src="bilder/knoedelking.webp" width="720" height="480" alt="" loading="lazy" decoding="async">
+    <span><b>Knödel King</b><small>Weizen ernten, Brei machen, Knödel backen und verkaufen – mit neun Upgrades</small></span>
+  </a>
+</nav>
+<p class="fuss">Spielstände bleiben nur auf deinem Gerät gespeichert.</p>
+</div>
+<script>
+/* Von der Klassenseite gekommen (?k=p7 oder ?k=p8): dorthin zurück */
+(function(){var k=/[?&]k=(p7|p8)\b/.exec(location.search);if(!k)return;
+var z=document.querySelector('.zurueck');z.href='../'+k[1]+'/';z.lastChild.textContent=k[1]==='p7'?'Physik 7a':'Physik 8b';})();
+</script>
+<script src="../assets/portal.js"></script>
+<script src="../assets/app.js"></script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>

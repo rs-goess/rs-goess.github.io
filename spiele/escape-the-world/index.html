@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Escape The World</title>
+<meta name="description" content="Escape The World, ein 2D-Rätselspiel im Browser. Eine Bleistiftfigur läuft durch gezeichnete Räume, löst je Level vier Rätsel mit Schaltern, Codes und Logik und entkommt, bevor der Radiergummi alles wegradiert. Mit Figur zum Selbstgestalten und Levelpunkten für Fähigkeiten. Escape-Room-Spiel, fünf Level, für Tablet und Computer.">
+<style>
+@font-face{font-family:"Patrick Hand";src:url(patrick-hand.woff2) format("woff2")}
+html,body{margin:0;height:100%;background:#8d7b63;overflow:hidden}
+#spiel{height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
+#drehen{display:none;position:fixed;inset:0;background:#f4efe2;color:#2b3f9e;font:36px "Patrick Hand",cursive;place-items:center;text-align:center;padding:24px}
+@media (orientation:portrait) and (pointer:coarse){#drehen{display:grid}}
+</style>
+</head>
+<body>
+<div id="spiel"></div>
+<div id="drehen">Dreh das Tablet bitte quer.</div>
+<script src="phaser.min.js"></script>
+<script src="werkzeug.js"></script>
+<script>
+const finger = matchMedia('(pointer: coarse)').matches, ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+</script>
+<script src="stift.js"></script>
+<script src="figur.js"></script>
+<script src="dinge.js"></script>
+<script src="raeume.js"></script>
+<script src="dialoge.js"></script>
+<script src="spiel.js"></script>
+</body>
+</html>

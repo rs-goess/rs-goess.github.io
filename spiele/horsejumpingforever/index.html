@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>HorseJumpingForever</title>
+<meta name="description" content="Springreiten auf drei Bahnen, ein Endlos-Reitspiel im Querformat. Man wechselt mit Pfeilen die Bahn, springt an der leuchtenden Absprunglinie, sammelt Münzen, tritt in Rennen gegen andere Pferde an, pflegt sein Pferd auf der Koppel und kauft Pferde, Reiter, Decken und Schmuck. Gezeichnete Wiesenlandschaft im Plakatstil.">
+<style>
+@font-face{font-family:Titel;src:url(titel.woff2)}
+@font-face{font-family:Text;src:url(text.woff2)}
+html,body{margin:0;height:100%;background:#2f5d3a;overflow:hidden;overscroll-behavior:none}
+#drehen{display:none;position:fixed;left:0;right:0;bottom:12%;text-align:center;color:#fffaf0;font:700 22px Text,sans-serif;pointer-events:none}
+@media(orientation:portrait){#drehen{display:block}}
+#spiel{height:100%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+</style>
+</head>
+<body>
+<div id="spiel"></div>
+<div id="drehen">Dreh das Tablet quer, dann ist das Bild groß.</div>
+<script src="phaser.min.js"></script>
+<script src="werkzeug.js"></script>
+<script src="figuren.js"></script>
+<script src="spiel.js"></script>
+<script src="menue.js"></script>
+<script src="pflege.js"></script>
+<script src="start.js"></script>
+</body>
+</html>

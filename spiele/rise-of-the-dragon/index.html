@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Rise of the Dragon</title>
+<meta name="description" content="3D-Browserspiel im Tintenstil, für Tablets gemacht: Man reitet auf einem Drachen zwischen vier schwebenden Inseln, erledigt auf jeder eine Aufgabe (Möhren füttern, Ringe, Fackeln), macht ihn stärker und besiegt den Menschen aus der Unterwelt. Steuerung mit Touch oder Tastatur.">
+<link rel="stylesheet" href="schrift.css">
+<style>
+:root{color-scheme:light;--tinte:#1F2A37;--hell:#F6F3E6;--rot:#D2452D;--gelb:#F2B632;--l:max(20px,env(safe-area-inset-left));--r:max(20px,env(safe-area-inset-right));--o:max(14px,env(safe-area-inset-top));--u:max(20px,env(safe-area-inset-bottom))}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#DDE7DC;color:var(--tinte);font-family:Hand,"Comic Sans MS",cursive;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+#bild{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+.ui{position:fixed;pointer-events:none}
+.schrift{-webkit-text-stroke:5px var(--hell);paint-order:stroke fill;line-height:1.15}
+#ziel{left:var(--l);top:var(--o);font-size:clamp(20px,3.4vh,32px);max-width:56vw}
+#mitte{left:50%;top:var(--o);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px}
+#herz,#boss{display:flex;gap:7px}
+#herz svg{width:34px;height:34px;overflow:visible}
+#boss i{width:6px;height:32px;background:var(--rot);transform:rotate(6deg);border-radius:3px}
+#boss i:nth-child(3n){margin-right:14px}#boss i:last-child{margin-right:0}
+#boss i.weg{opacity:.2}
+#zeit{width:min(38vw,300px);height:14px;border:3px solid var(--tinte);border-radius:9px 7px 8px 10px;background:var(--hell);overflow:hidden}
+#zeit b{display:block;height:100%;background:var(--gelb);transform-origin:left}
+#hinweis{left:50%;bottom:max(4vh,var(--u));transform:translateX(-50%);font-size:clamp(20px,3.5vh,32px);text-align:center;width:min(90vw,760px)}
+.touch #hinweis{width:min(46vw,620px)}
+#gelernt{left:0;right:0;top:19vh;text-align:center;font-size:clamp(34px,8vh,74px);-webkit-text-stroke-width:8px;opacity:0}
+#pfeil{width:54px;height:54px;margin:-27px 0 0 -27px;left:0;top:0}
+#stick{width:150px;height:150px;margin:-75px 0 0 -75px;border:3px solid var(--tinte);border-radius:50%;background:#F6F3E655;opacity:.55;display:none}
+#stick.an{opacity:.9}
+#stick b{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px;border-radius:50%;background:var(--tinte)}
+#blitz{inset:0;background:var(--rot);opacity:0}
+button{font:inherit;color:var(--tinte);background:var(--hell);border:3px solid var(--tinte);cursor:pointer;touch-action:none;padding:0}
+button:focus-visible{outline:4px solid var(--gelb);outline-offset:2px}
+button:active,button.an{background:var(--gelb)}
+#knoepfe{position:fixed;right:var(--r);bottom:var(--u);width:250px;height:230px;display:none;pointer-events:none}
+.touch #knoepfe{display:block}
+#knoepfe button{position:absolute;pointer-events:auto;border-radius:51% 49% 48% 52%/49% 52% 48% 51%;line-height:1}
+#aktion{right:0;bottom:0;width:138px;height:138px;font-size:27px}
+#schub{right:122px;bottom:98px;width:104px;height:104px;font-size:24px}
+#schub.leer{opacity:.4}
+#leiste{position:fixed;right:var(--r);top:var(--o);display:flex;gap:10px}
+#leiste button{width:50px;height:50px;border-radius:13px 11px 14px 10px;display:grid;place-items:center}
+#leiste svg{width:28px;height:28px;fill:none;stroke:var(--tinte);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#leiste .aus path.welle{display:none}#leiste path.kreuz{display:none}#leiste .aus path.kreuz{display:block}
+#tafel{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:6vh max(5vw,var(--l)) max(6vh,var(--u));pointer-events:none}
+#tafel h1{font-weight:400;font-size:clamp(46px,min(14vh,15vw),140px);line-height:.86;margin:0;max-width:7em;-webkit-text-stroke-width:0}
+#text{font-size:clamp(19px,3.3vh,30px);max-width:23em}
+#text p{margin:0 0 .45em}
+#wahl{display:flex;flex-wrap:wrap;gap:14px;margin-top:2.4vh}
+#wahl button{pointer-events:auto;min-height:64px;padding:8px 30px;font-size:clamp(24px,3.8vh,34px);border-radius:17px 13px 19px 12px}
+#wahl button:first-child{background:var(--gelb)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<canvas id="bild" tabindex="0" aria-label="Rise of the Dragon, 3D-Spiel"></canvas>
+<div class="ui" id="blitz"></div>
+<div class="ui schrift" id="ziel"></div>
+<div class="ui" id="mitte"><div id="boss" hidden></div><div id="herz" hidden></div><div id="zeit" hidden><b></b></div></div>
+<svg class="ui" id="pfeil" viewBox="-23 -23 46 46" hidden><path d="M20 0L-12 -15L-5 0L-12 15Z" fill="#F2B632" stroke="#1F2A37" stroke-width="3" stroke-linejoin="round"/></svg>
+<div class="ui schrift" id="gelernt"></div>
+<div class="ui schrift" id="hinweis" role="status"></div>
+<div class="ui" id="stick"><b></b></div>
+<div id="knoepfe"><button id="schub" hidden>Schub</button><button id="aktion">Abheben</button></div>
+<div id="tafel"><h1 id="titel">Rise of the Dragon</h1><div><div id="text" class="schrift"></div><div id="wahl"></div></div></div>
+<div id="leiste">
+<button id="voll" aria-label="Vollbild" hidden><svg viewBox="0 0 28 28"><path d="M4 10V4H10M18 4H24V10M24 18V24H18M10 24H4V18"/></svg></button>
+<button id="tonknopf" aria-label="Ton an oder aus"><svg viewBox="0 0 28 28"><path d="M4 11V17H9L15 22V6L9 11Z"/><path class="welle" d="M19 10Q22 14 19 18M22 6Q28 14 22 22"/><path class="kreuz" d="M19 11L25 17M25 11L19 17"/></svg></button>
+<button id="pauseknopf" aria-label="Pause"><svg viewBox="0 0 28 28"><path d="M9 6V22M19 6V22"/></svg></button>
+</div>
+<script src="werkzeug.js"></script>
+<script type="module" src="spiel.js"></script>
+</body>
+</html>
