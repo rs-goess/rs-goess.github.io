@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Live-Quiz leiten</title>
+<link href="../assets/schriften/schriften.css" rel="stylesheet">
+<link rel="stylesheet" href="../assets/app.css">
+<link rel="stylesheet" href="quiz.css">
+</head>
+<body class="beamer">
+<div id="app"></div>
+<script src="qrcode.js"></script>
+<script src="netz.js"></script>
+<script src="fragen.js"></script>
+<script>
+(function () {
+var L = LQ, app = document.getElementById('app'), SPEICHER = 'live-quiz-leitung';
+var ADRESSE = 'rs-goess.github.io/quiz', raum = L.lies(SPEICHER), s = null, t0 = 0, sig = '', takt = 0, laeuft = false, meldung = '', lauf = 0, LESEN = 4000;
+
+/* ---------- Auswahl ---------- */
+function auswahl(txt) {
+  clearTimeout(takt); raum = null; s = null; sig = ''; L.aktiv = false; L.merk(SPEICHER, null);
+  app.innerHTML = '<div class="start"><h1>Live-Quiz leiten</h1><p style="margin:0">Öffne diese Seite am Beamer. Die Klasse scannt den QR-Code und spielt am eigenen Gerät mit.</p><p class="meldung" role="alert">' + L.esc(txt || '') + '</p>' +
+    Object.keys(QUIZZE).map(function (id) {
+      var q = QUIZZE[id];
+      return '<section class="quizkarte" data-id="' + id + '"><div><h2>' + L.esc(q.titel) + '</h2><p>' + L.esc(q.klasse + ' · ' + q.text) + '</p></div><p class="dauer"></p>' +
+        '<details><summary>Fragen auswählen</summary>' + q.fragen.map(function (f, i) { return '<label><input type="checkbox" checked value="' + i + '"><span>' + (f.art === 'schaetzen' ? '<b>Schätzfrage:</b> ' : '') + L.fmt(f.f) + '</span></label>'; }).join('') + '</details>' +
+        '<div><button class="knopf">Raum öffnen</button></div></section>';
+    }).join('') + '</div>';
+  app.querySelectorAll('.quizkarte').forEach(function (k) {
+    var q = QUIZZE[k.dataset.id], b = k.querySelector('.knopf');
+    function plan() { return [].map.call(k.querySelectorAll('input:checked'), function (i) { return +i.value; }); }
+    function rechne() {
+      var p = plan(), sek = p.reduce(function (z, i) { return z + q.fragen[i].zeit * .7 + 35; }, 60);
+      k.querySelector('.dauer').textContent = p.length + ' Fragen, davon ' + p.filter(function (i) { return q.fragen[i].art === 'schaetzen'; }).length + ' Schätzfragen, etwa ' + Math.round(sek / 60) + ' Minuten'; b.disabled = !p.length;
+    }
+    k.onchange = rechne; rechne();
+    b.onclick = function () {
+      b.disabled = true;
+      L.rpc('quiz_neu', { p_quiz: k.dataset.id, p_plan: plan() }).then(function (r) { raum = r; L.merk(SPEICHER, r); start(); },
+        function (e) { auswahl(L.fehler(e)); });
+    };
+  });
+}
+function start() { L.aktiv = true; L.wach(); holen(); }
+
+/* ---------- Abgleich mit der Datenbank ---------- */
+function holen() {
+  clearTimeout(takt); var r = raum, nr = lauf;
+  L.rpc('quiz_leitung', { p_code: r.code, p_schluessel: r.schluessel }).then(function (x) { if (raum === r && nr === lauf) nimm(x); }, function () { if (raum === r) { meldung = 'Keine Verbindung. Ich versuche es weiter …'; fuss(); } })
+    .then(function () { if (raum === r) takt = setTimeout(holen, 900); });
+}
+function nimm(x) {
+  if (x.phase === 'weg' || !QUIZZE[x.quiz]) { auswahl('Der Raum ist geschlossen.'); return; }
+  s = x; t0 = performance.now(); meldung = ''; malen();
+}
+function schalte(phase, nr) {
+  if (laeuft) return; laeuft = true; lauf++;
+  var d = { p_code: raum.code, p_schluessel: raum.schluessel, p_phase: phase, p_nr: nr }, f;
+  if (phase === 'frage') { f = QUIZZE[s.quiz].fragen[s.plan[nr - 1]];
+    d.p_frage = f.art === 'wahl' ? { art: f.art, f: f.f, a: f.a } : { art: f.art, f: f.f, einheit: f.einheit }; d.p_dauer = f.zeit * 1000; d.p_lesen = LESEN; }
+  if (phase === 'aufloesung') { f = akt(); d.p_loesung = f.art === 'wahl' ? { wert: f.r } : { wert: f.wert, spanne: f.spanne, log: !!f.log }; }
+  fuss();
+  L.rpc('quiz_weiter', d).then(function (x) { laeuft = false; lauf++; nimm(x); }, function (e) { laeuft = false; meldung = L.fehler(e); fuss(); });
+}
+function akt() { return QUIZZE[s.quiz].fragen[s.plan[s.nr - 1]]; }
+function vor() { return s.vor - (performance.now() - t0); }
+
+/* ---------- Was der große Knopf gerade macht ---------- */
+function schritt() {
+  if (!s) return null;
+  var letzte = s.nr >= s.plan.length;
+  if (s.phase === 'lobby') return { t: 'Los geht’s', aus: !s.spieler.length, tu: function () { schalte('frage', 1); } };
+  if (s.phase === 'frage') return { t: 'Auflösen', aus: vor() > 0, tu: function () { schalte('aufloesung', s.nr); } };
+  if (s.phase === 'aufloesung' && letzte) return { t: 'Siegerehrung', tu: function () { schalte('ende', s.nr); } };
+  if (s.phase === 'aufloesung') return { t: 'Rangliste', tu: function () { schalte('rang', s.nr); }, neben: { t: 'Direkt zur nächsten Frage', tu: function () { schalte('frage', s.nr + 1); } } };
+  if (s.phase === 'rang') return { t: 'Nächste Frage', tu: function () { schalte('frage', s.nr + 1); } };
+  return { t: 'Beenden und Namen löschen', tu: beenden };
+}
+function beenden() {
+  if (laeuft) return; laeuft = true; lauf++;
+  L.rpc('quiz_loeschen', { p_code: raum.code, p_schluessel: raum.schluessel }).then(function () { laeuft = false; auswahl('Quiz beendet. Alle Spitznamen und Antworten sind gelöscht.'); },
+    function (e) { laeuft = false; meldung = L.fehler(e); fuss(); });
+}
+document.addEventListener('keydown', function (e) {
+  if (!s || e.repeat || e.target.closest('button,input,summary') && e.key !== 'PageDown') return;
+  if ([' ', 'ArrowRight', 'PageDown', 'Enter'].indexOf(e.key) < 0) return;
+  e.preventDefault(); var x = schritt(); if (x && !x.aus && s.phase !== 'ende') x.tu();
+});
+
+/* ---------- Anzeige ---------- */
+function malen() {
+  if (sig !== s.phase + s.nr) {
+    sig = s.phase + s.nr;
+    app.innerHTML = '<div class="buehne"><main id="m"></main><div class="leiste"><span class="info" id="info"></span><span class="meldung" id="e" role="alert"></span><button class="knopf leise" id="voll">Vollbild</button><button class="knopf leise" id="neben" hidden></button><button class="knopf" id="gross"></button></div></div>';
+    document.getElementById('voll').onclick = function () { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(function () {}); this.blur(); };
+    var m = document.getElementById('m');
+    ({ lobby: lobby, frage: frage, aufloesung: aufloesung, rang: rang, ende: ende })[s.phase](m);
+  }
+  if (s.phase === 'lobby') namen();
+  fuss(); uhr();
+}
+function fuss() {
+  var g = document.getElementById('gross'), x = schritt(); if (!g || !x) return;
+  g.textContent = x.t; g.disabled = !!x.aus || laeuft; g.onclick = x.tu;
+  var n = document.getElementById('neben'); n.hidden = !x.neben; if (x.neben) { n.textContent = x.neben.t; n.onclick = x.neben.tu; n.disabled = laeuft; }
+  document.getElementById('e').textContent = meldung;
+  document.getElementById('info').innerHTML = s.phase === 'lobby' ? '<b>' + s.spieler.length + '</b> dabei' : s.phase === 'frage' ? '<b>' + s.antworten.length + ' von ' + s.spieler.length + '</b> haben geantwortet · Code <b>' + raum.code + '</b>' : 'Frage ' + s.nr + ' von ' + s.plan.length + ' · Code <b>' + raum.code + '</b>';
+}
+function lobby(m) {
+  var q = qrcode(0, 'M'); q.addData('https://' + ADRESSE + '/?c=' + raum.code); q.make();
+  m.innerHTML = '<h1>' + L.esc(QUIZZE[s.quiz].titel) + '</h1><div class="lobby"><div class="qr" role="img" aria-label="QR-Code zum Mitspielen">' + q.createSvgTag({ cellSize: 4, margin: 8, scalable: true }) + '</div>' +
+    '<div><div class="adresse">Scannen oder ' + ADRESSE + ' öffnen</div><div class="codezahl">' + raum.code + '</div></div></div><ul class="namen" id="namen"></ul>';
+}
+function namen() {
+  var ul = document.getElementById('namen'), da = {};
+  s.spieler.forEach(function (p) {
+    da[p.id] = 1; var b = ul.querySelector('[data-id="' + p.id + '"]');
+    if (!b) { var li = document.createElement('li'); b = document.createElement('button'); b.dataset.id = p.id; b.textContent = p.name; b.title = 'Antippen, um den Namen zu entfernen';
+      b.onclick = function () { b.disabled = true; L.rpc('quiz_entfernen', { p_code: raum.code, p_schluessel: raum.schluessel, p_spieler: p.id }).then(function () { li.remove(); }, function () { b.disabled = false; }); };
+      li.appendChild(b); ul.appendChild(li); }
+    b.classList.toggle('weg', !p.da);
+  });
+  ul.querySelectorAll('button').forEach(function (b) { if (!da[b.dataset.id]) b.parentNode.remove(); });
+}
+function kopf(f, rechts) { return '<div class="frage-zeile"><p class="frage">' + L.fmt(f.f) + '</p>' + (rechts || '') + '</div>'; }
+function frage(m) {
+  var f = akt();
+  m.innerHTML = kopf(f, '<div class="uhr" id="uhr" role="timer"></div>') + '<div id="feld" style="margin:auto 0;visibility:hidden">' + (f.art === 'wahl' ? '<div class="antworten">' + f.a.map(function (a, i) {
+    return '<div class="antwort f' + i + '"><b>' + L.BUCHSTABEN[i] + '</b><span>' + L.fmt(a) + '</span></div>'; }).join('') + '</div>' :
+    '<h1>Schätzt!</h1><p style="font-size:1.3em">Gebt eure Zahl in <b>' + L.fmt(f.einheit) + '</b> ein. Je näher dran, desto mehr Punkte.</p>') + '</div>';
+}
+function uhr() {
+  if (!s || s.phase !== 'frage') return;
+  var u = document.getElementById('uhr'), v = vor(), rest = v + s.dauer; if (!u) return;
+  document.getElementById('feld').style.visibility = v > 0 ? 'hidden' : 'visible';
+  u.textContent = v > 0 ? '' : Math.max(0, Math.ceil(rest / 1000)); u.classList.toggle('knapp', v <= 0 && rest <= 5000);
+  var g = document.getElementById('gross'); if (g) g.disabled = v > 0 || laeuft;
+  /* Von allein auflösen: Zeit um (kurze Nachfrist fürs Netz) oder alle Aktiven haben geantwortet */
+  var fertig = {}; s.antworten.forEach(function (a) { fertig[a.id] = 1; });
+  var aktive = s.spieler.filter(function (p) { return p.da; }), alle = aktive.length && aktive.every(function (p) { return fertig[p.id]; });
+  if (!laeuft && !meldung && v <= 0 && (rest < -1200 || alle)) schalte('aufloesung', s.nr);
+}
+setInterval(uhr, 150);
+function name(id) { var p = s.spieler.filter(function (p) { return p.id === id; })[0]; return p ? p.name : ''; }
+function aufloesung(m) {
+  var f = akt(), A = s.antworten, h = kopf(f);
+  if (f.art === 'wahl') {
+    h += '<div class="antworten">' + f.a.map(function (a, i) {
+      var n = A.filter(function (x) { return x.wert === i; }).length;
+      return '<div class="antwort f' + i + (i === f.r ? ' richtig' : ' falsch') + '"><b>' + (i === f.r ? '✓' : L.BUCHSTABEN[i]) + '</b><span>' + L.fmt(a) + '</span><em>' + n + '</em></div>'; }).join('') + '</div>';
+  } else {
+    var g = f.log ? function (x) { return Math.log10(Math.max(x, 1e-3)); } : function (x) { return x; };
+    var soll = g(f.wert), w = Math.max.apply(null, [f.spanne * .3].concat(A.map(function (x) { return Math.min(Math.abs(g(x.wert) - soll), f.spanne * 1.2); }))) * 1.05;
+    var lo = f.log ? soll - w : Math.max(0, soll - w), hi = soll + w, voll = {};
+    var pos = function (x) { return Math.max(0, Math.min(100, (g(x) - lo) / (hi - lo) * 100)); };
+    var rueck = function (x) { x = f.log ? Math.pow(10, x) : x; return L.zahl(x >= 100 ? Math.round(x / 10) * 10 : Math.round(x)) + ' ' + L.fmt(f.einheit); };
+    h += '<div class="achse"><div class="soll" style="left:' + pos(f.wert) + '%"><b>' + L.zahl(f.wert) + ' ' + L.fmt(f.einheit) + '</b></div>' + A.map(function (x) {
+      var p = pos(x.wert), k = Math.round(p / 2); voll[k] = (voll[k] || 0) + 1;
+      return '<span class="p" style="left:' + p + '%;bottom:' + Math.min(24, .6 + (voll[k] - 1) * 3.2) + 'vh"></span>'; }).join('') +
+      '<span class="ende" style="left:0">' + rueck(lo) + '</span><span class="ende" style="right:0">' + rueck(hi) + '</span></div>';
+    var nah = A.slice().sort(function (a, b) { return Math.abs(g(a.wert) - soll) - Math.abs(g(b.wert) - soll); }).slice(0, 3);
+    if (nah.length) h += '<div class="nahe"><b>Am nächsten dran:</b>' + nah.map(function (x) { return '<span>' + L.esc(name(x.id)) + ' (' + L.zahl(x.wert) + ')</span>'; }).join('') + '</div>';
+  }
+  m.innerHTML = h + '<div class="erklaerung">' + L.fmt(f.info) + '</div>';
+}
+function platz(p) { return s.spieler.filter(function (x) { return x.punkte > p.punkte; }).length + 1; }
+function rang(m) {
+  m.innerHTML = '<h1>Zwischenstand</h1><ol class="rang">' + s.spieler.slice(0, 6).map(function (p) {
+    return '<li><span>' + platz(p) + '.</span><span>' + L.esc(p.name) + '</span><span class="pkt">' + L.zahl(p.punkte) + '</span></li>'; }).join('') + '</ol>';
+}
+function ende(m) {
+  var P = s.spieler;
+  m.innerHTML = '<h1>Siegerehrung</h1><div class="podest">' + [1, 0, 2].map(function (i) {
+    return P[i] ? '<div class="p' + (i + 1) + '"><strong>' + L.esc(P[i].name) + '</strong><small>' + L.zahl(P[i].punkte) + ' Punkte</small><div class="stufe">' + platz(P[i]) + '</div></div>' : '<div></div>'; }).join('') + '</div>';
+}
+if (raum) start(); else auswahl('');
+})();
+</script>
+</body>
+</html>

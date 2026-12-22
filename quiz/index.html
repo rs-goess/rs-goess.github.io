@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5B43D8">
+<title>Live-Quiz – Mitspielen</title>
+<link href="../assets/schriften/schriften.css" rel="stylesheet">
+<link rel="stylesheet" href="../assets/app.css">
+<link rel="stylesheet" href="quiz.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235B43D8'/%3E%3Cpath d='M20 34l9 9 17-21' stroke='%23fff' stroke-width='7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<div class="handy">
+  <div class="oben" id="oben" hidden><span class="wer" id="wer"></span><span class="pkt" id="pkt"></span></div>
+  <main id="m" aria-live="polite"></main>
+</div>
+<script src="netz.js"></script>
+<script>
+(function () {
+var L = LQ, m = document.getElementById('m'), oben = document.getElementById('oben');
+var SPEICHER = 'live-quiz', ich = L.lies(SPEICHER), sig = '', stand = null, t0 = 0, uhr = 0, gesendet = null, takt = 0;
+var urlCode = (new URLSearchParams(location.search).get('c') || '').replace(/\D/g, '').slice(0, 4);
+if (ich && urlCode && ich.code !== urlCode) ich = null;
+
+function zeige(html, mitte) { m.className = mitte ? 'mitte' : ''; m.innerHTML = html; }
+
+function beitreten(meldung) {
+  clearTimeout(takt); clearInterval(uhr); L.aktiv = false; sig = ''; oben.hidden = true;
+  zeige('<h1>Live-Quiz</h1><form id="f"><label>Code von der Tafel<input class="code" id="c" inputmode="numeric" maxlength="4" autocomplete="off" required value="' + L.esc(urlCode) + '"></label>' +
+    '<label>Dein Spitzname<input id="n" maxlength="16" autocomplete="off" autocapitalize="words" required></label>' +
+    '<p class="meldung" id="e" role="alert">' + L.esc(meldung || '') + '</p><button class="knopf" id="b">Mitspielen</button></form>' +
+    '<p class="leise-text" style="font-size:14.5px">Nimm keinen echten Namen. Alle sehen deinen Spitznamen am Beamer. Er wird nach dem Quiz gelöscht. <a href="../datenschutz.html#live-quiz" style="text-decoration:underline">Datenschutz</a> · <a href="leiten.html" style="text-decoration:underline">Quiz leiten</a></p>');
+  var c = document.getElementById('c'), n = document.getElementById('n'), b = document.getElementById('b');
+  (urlCode ? n : c).focus();
+  document.getElementById('f').onsubmit = function (ev) {
+    ev.preventDefault(); b.disabled = true;
+    L.rpc('quiz_beitreten', { p_code: c.value.trim(), p_name: n.value }).then(function (r) {
+      ich = { code: c.value.trim(), id: r.id }; L.merk(SPEICHER, ich); los();
+    }, function (e) { b.disabled = false; document.getElementById('e').textContent = L.fehler(e); });
+  };
+}
+function los() { L.aktiv = true; L.wach(); holen(); }
+
+function holen() {
+  clearTimeout(takt);
+  var wer = ich;
+  L.rpc('quiz_stand', { p_code: ich.code, p_spieler: ich.id }).then(function (s) {
+    if (ich !== wer) return;
+    if (s.phase === 'weg' || s.phase === 'raus') {
+      var alt = stand; ich = null; stand = null; L.merk(SPEICHER, null);
+      if (s.phase === 'weg' && alt && alt.phase === 'ende') { L.aktiv = false; return; }   // Schlussbild stehen lassen
+      if (s.phase === 'weg' && !alt) { beitreten(''); return; }
+      beitreten(s.phase === 'raus' ? 'Du bist nicht mehr dabei. Wähle einen anderen Spitznamen.' : 'Das Quiz wurde beendet.'); return;
+    }
+    stand = s; t0 = performance.now(); malen(); weiter();
+  }, function () { if (ich === wer) weiter(); });
+}
+function weiter() { takt = setTimeout(holen, 900 + Math.random() * 500); }
+
+function vor() { return stand.vor - (performance.now() - t0); }        // ms bis zum Start der Antwortzeit
+function malen() {
+  var s = stand, wert = s.wert != null ? s.wert : (gesendet && gesendet.nr === s.nr ? gesendet.wert : null);
+  oben.hidden = false; document.getElementById('wer').textContent = s.name; document.getElementById('pkt').textContent = L.zahl(s.punkte) + ' P.';
+  var teil = s.phase === 'frage' ? (wert != null ? 'ab' : vor() > 0 ? 'lesen' : vor() + s.dauer > 0 ? 'offen' : 'zu') : '';
+  var neu = s.phase + s.nr + teil + (s.phase === 'rang' || s.phase === 'ende' ? s.platz : '');
+  if (neu === sig) return; sig = neu; clearInterval(uhr);
+  var f = s.frage, kopf = f ? '<p class="leise-text">Frage ' + s.nr + ' von ' + s.anzahl + '</p><p class="frage">' + L.fmt(f.f) + '</p>' : '';
+  if (s.phase === 'lobby') zeige('<h1>Du bist dabei, ' + L.esc(s.name) + '!</h1><p class="leise-text">Gleich geht es los. Lass diese Seite offen.</p>', true);
+  else if (s.phase === 'frage' && teil === 'lesen') { zeige(kopf + '<p class="leise-text">Lies die Frage. Gleich kannst du antworten.</p>'); uhr = setInterval(function () { if (vor() <= 0) malen(); }, 100); }
+  else if (s.phase === 'frage' && teil === 'zu') zeige(kopf + '<h1>Zeit ist um!</h1>');
+  else if (s.phase === 'frage') frage(f, kopf, wert);
+  else if (s.phase === 'aufloesung') aufloesung(f, kopf);
+  else if (s.phase === 'rang') zeige('<p class="leise-text">Zwischenstand</p><div class="urteil">Platz ' + s.platz + '</div><p>von ' + s.spieler + ' · ' + L.zahl(s.punkte) + ' Punkte</p>', true);
+  else zeige('<p class="leise-text">Geschafft!</p><div class="urteil">' + (s.platz <= 3 ? '🏆 ' : '') + 'Platz ' + s.platz + '</div><p>von ' + s.spieler + ' · ' + L.zahl(s.punkte) + ' Punkte</p>', true);
+}
+function frage(f, kopf, wert) {
+  var fertig = wert != null, h = kopf + (fertig ? '' : '<div class="zeit"><i id="z"></i></div>');
+  if (f.art === 'wahl') h += '<div class="antworten">' + f.a.map(function (a, i) {
+    return '<button class="antwort f' + i + (fertig && wert !== i ? ' blass' : '') + '" data-i="' + i + '"' + (fertig ? ' disabled' : '') + '><b>' + L.BUCHSTABEN[i] + '</b><span>' + L.fmt(a) + '</span></button>'; }).join('') + '</div>';
+  else if (!fertig) h += '<form id="sf"><label>Deine Schätzung<span class="schaetz"><input id="sw" inputmode="decimal" autocomplete="off" maxlength="12"><span>' + L.fmt(f.einheit) + '</span></span></label><button class="knopf">Abschicken</button></form><p class="meldung" id="e" role="alert"></p>';
+  else h += '<div class="kasten" style="text-align:center"><p class="leise-text">Deine Schätzung</p><div class="plus">' + L.zahl(wert) + ' ' + L.fmt(f.einheit) + '</div></div>';
+  if (fertig) h += '<p class="leise-text" style="text-align:center">Abgegeben. Warte auf die anderen …</p>';
+  zeige(h);
+  if (fertig) return;
+  var z = document.getElementById('z');
+  (uhr = setInterval(tick, 100)); tick();
+  function tick() { var r = (vor() + stand.dauer) / stand.dauer; if (r <= 0) { malen(); return; } z.style.transform = 'scaleX(' + Math.min(1, r) + ')'; }
+  m.querySelectorAll('.antwort').forEach(function (b) { b.onclick = function () { senden(+b.dataset.i); }; });
+  var sf = document.getElementById('sf');
+  if (sf) sf.onsubmit = function (ev) {
+    ev.preventDefault();
+    var t = document.getElementById('sw').value.replace(/\s/g, '');
+    if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(t)) t = t.replace(/\./g, '');       // 1.600 = eintausendsechshundert
+    t = t.replace(',', '.');
+    if (!/^\d+(\.\d+)?$/.test(t)) { document.getElementById('e').textContent = 'Gib eine Zahl ein.'; return; }
+    senden(+t);
+  };
+}
+function senden(w) {
+  var nr = stand.nr, versuch = 0, wer = ich; gesendet = { nr: nr, wert: w }; malen();
+  if (navigator.vibrate) try { navigator.vibrate(10); } catch (e) {}
+  (function los() {
+    L.rpc('quiz_antworten', { p_code: wer.code, p_spieler: wer.id, p_nr: nr, p_wert: w }).then(function () {}, function () {
+      if (ich === wer && stand && stand.nr === nr && stand.phase === 'frage' && ++versuch < 6) setTimeout(los, 700);
+      else if (gesendet && gesendet.nr === nr) gesendet = null;
+    });
+  })();
+}
+function aufloesung(f, kopf) {
+  var s = stand, l = s.loesung, u, richtig;
+  if (f.art === 'wahl') { richtig = L.BUCHSTABEN[l.wert] + ': ' + L.fmt(f.a[l.wert]); u = s.wert == null ? 'Keine Antwort' : s.wert === l.wert ? 'Richtig!' : 'Leider falsch'; }
+  else { richtig = 'etwa ' + L.zahl(l.wert) + ' ' + L.fmt(f.einheit); u = s.wert == null ? 'Keine Schätzung' : s.beste ? 'Am nächsten dran!' : s.plus >= 800 ? 'Stark geschätzt!' : s.plus >= 400 ? 'Gar nicht schlecht' : 'Weit daneben'; }
+  zeige('<div class="urteil' + (s.plus >= 400 ? ' ergebnis-gut' : '') + '">' + u + '</div><div class="plus">+' + L.zahl(s.plus || 0) + ' Punkte</div>' +
+    '<div class="kasten"><p class="leise-text">Lösung</p><p style="font-weight:700;font-size:20px">' + richtig + '</p>' + (f.art === 'schaetzen' && s.wert != null ? '<p class="leise-text">Du: ' + L.zahl(s.wert) + ' ' + L.fmt(f.einheit) + '</p>' : '') + '</div>', true);
+}
+if (ich) los(); else beitreten('');
+})();
+</script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+</body>
+</html>
