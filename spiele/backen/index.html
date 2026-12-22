@@ -4,9 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Backen!</title>
-<meta name="description" content="Backen! ist ein gemütliches Browserspiel in Pink und Rosa, in dem alles wie ein verziertes Plätzchen aussieht: Obst säen und ernten, ein Haus mit zwei Türmen bauen, Kuchen backen, auf dem Markt verkaufen, an drei Orten Samen suchen und Haustiere versorgen. Für Tablet im Querformat, auch mit Tastatur.">
+<meta name="description" content="Backen! ist ein gemütliches Browserspiel in Pink und Rosa, in dem alles wie ein verziertes Plätzchen aussieht: Obst säen und ernten, ein Haus mit zwei Türmen bauen, Kuchen backen, auf dem Markt verkaufen, an fünf Orten Samen suchen, Aufträge erfüllen, Ofen und Werkzeug verbessern, geheime Erfolge finden, zwischen fünf Stilen wählen und Haustiere versorgen. Für Tablet im Querformat, auch mit Tastatur.">
 <style>
 @font-face{font-family:Grandstander;font-weight:500 800;src:url(grandstander.woff2) format("woff2")}
+@font-face{font-family:Patrick;size-adjust:112%;src:url(patrick.woff2) format("woff2")}
+@font-face{font-family:Quicksand;font-weight:500 800;src:url(quicksand.woff2) format("woff2")}
+@font-face{font-family:Jersey;font-weight:500 800;size-adjust:116%;src:url(jersey.woff2) format("woff2")}
 html,body{margin:0;height:100%;background:#fce4ec;overflow:hidden}
 #spiel{height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
 #quer{display:none;position:fixed;inset:auto 0 24px;margin:0;text-align:center;font:800 20px Grandstander,sans-serif;color:#7a1440}
@@ -20,6 +23,7 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none}
 <script src="phaser.min.js"></script>
 <script src="werkzeug.js"></script>
 <script src="daten.js"></script>
+<script src="stile.js"></script>
 <script src="bilder.js"></script>
 <script src="spiel.js"></script>
 </body>
