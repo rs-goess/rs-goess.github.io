@@ -6,14 +6,22 @@ const E = Phaser.Input.Events;
 const text = (s, x, y, t, gr = 22, farbe = STIL.dunkel, dick = 500) =>
   s.add.text(x, y, t, { fontFamily: STIL.schrift, fontSize: gr, color: farbe, fontStyle: String(dick), align: 'center' }).setOrigin(.5).setResolution(2);
 
+// Was noch nicht gefunden ist, zeigt nur seinen Umriss
+const schatten = b => b.setTint(STIL.umriss).setTintMode(Phaser.TintModes.FILL).setAlpha(stil === 'neon' ? .3 : .16);
+
 // Butterkeks-Knopf, mit oder ohne Bild. Mindesthöhe 60, damit er sich am Tablet gut trifft.
-function knopf(s, x, y, b, h, t, los, { an = true, gr = 23, bild: bd, zahl, unter } = {}) {
+function knopf(s, x, y, b, h, t, los, { an = true, gr = 23, bild: bd, zahl: marke, unter, sterne: st, quer } = {}) {
   const c = s.add.container(x, y).setDepth(500), art = ja => platte(s, b, h, ja ? 'wahl' : an ? 'hell' : 'aus'), f = zeig(s, 0, 0, art(false));
   c.add(f);
-  if (bd) {
-    const i = zeig(s, 0, -h * .16, bd), g = Math.min((b - 34) / i.displayWidth, h * .5 / i.displayHeight);
-    c.add([i.setScale(i.scale * g).setAlpha(an ? 1 : .45), text(s, 0, h * .21, t, 17, STIL.dunkel, 800), text(s, 0, h * .345, unter ?? '', 15, STIL.dunkel)]);
-    if (zahl) c.add([s.add.circle(b / 2 - 20, -h / 2 + 20, 16, STIL.pink), text(s, b / 2 - 20, -h / 2 + 21, zahl, 18, '#fff', 800)]);
+  if (bd && quer) {
+    const i = zeig(s, -b / 2 + 40, 2, bd); i.setScale(i.scale * Math.min(46 / i.displayWidth, (h - 24) / i.displayHeight));
+    c.add([i, text(s, b / 2 - 45, 10, unter, 15, STIL.dunkel, 800)]); if (c.list[2].width > 60) c.list[2].setScale(60 / c.list[2].width);
+    if (marke) c.add([s.add.circle(b / 2 - 18, -h / 2 + 15, 14, STIL.pink), text(s, b / 2 - 18, -h / 2 + 16, marke, marke > 99 ? 12 : 15, '#fff', 800)]);
+  } else if (bd) {
+    const zwei = unter?.includes('\n'), i = zeig(s, 0, -h * (zwei ? .19 : .16), bd), g = Math.min((b - 34) / i.displayWidth, h * (zwei ? .42 : .5) / i.displayHeight);
+    c.add([i.setScale(i.scale * g).setAlpha(an ? 1 : .45), text(s, 0, h * (zwei ? .15 : .21), t, 17, STIL.dunkel, 800), text(s, 0, h * (zwei ? .32 : .345), unter ?? '', 15, STIL.dunkel)]);
+    for (let n = 0; n < (st ?? 0); n++) { const q = zeig(s, -b / 2 + 22 + n * 15, -h / 2 + 22, symbol(s, 'rang')); c.add(q.setScale(q.scale * .5)); }
+    if (marke) c.add([s.add.circle(b / 2 - 20, -h / 2 + 20, 17, STIL.pink), text(s, b / 2 - 20, -h / 2 + 21, marke, marke > 99 ? 14 : 18, '#fff', 800)]);
   } else c.add(text(s, 0, 1, t, gr, an ? STIL.blau : STIL.dunkel, 800).setAlpha(an ? 1 : .7));
   c.list.forEach(o => o.type === 'Text' && o.width > b - 32 && o.setScale((b - 32) / o.width));
   c.setSize(b, h).setInteractive({ useHandCursor: an });
@@ -41,16 +49,17 @@ class Wahl {
 
 // Fenster: Punkte mit Bild werden Kacheln, ohne Bild breite Knöpfe darunter.
 function fenster(s, titel, punkte, satz) {
-  const K = punkte.filter(p => p.bild), L = punkte.filter(p => !p.bild), spalten = K.length > 5 ? 4 : Math.max(1, K.length), reihen = Math.ceil(K.length / spalten);
-  const kb = 162, kh = 158, b = Math.max(560, K.length ? spalten * (kb + 10) + 60 : 0), h = 92 + (satz ? 34 : 0) + reihen * (kh + 10) + L.length * 72 + 14, oben = H / 2 - h / 2;
-  const teile = [s.add.rectangle(B / 2, H / 2, B, H, 0x7a1440, .35).setDepth(900).setInteractive(), zeig(s, B / 2, H / 2, platte(s, b, Math.round(h), 'rosa')).setDepth(901),
+  const K = punkte.filter(p => p.bild), L = punkte.filter(p => !p.bild), spalten = Math.max(1, K.length > 10 ? 6 : K.length > 8 ? 5 : K.length > 6 ? 4 : K.length > 5 ? 3 : K.length), reihen = Math.ceil(K.length / spalten);
+  const neben = L.filter(p => p.neben).length === 2, zeilen = L.length - (neben ? 1 : 0);   // zwei Knöpfe dürfen nebeneinander stehen
+  const kb = spalten > 5 ? 143 : 164, kh = 162, b = Math.max(560, K.length ? spalten * (kb + 10) + (spalten > 5 ? 34 : 60) : 0), h = 92 + (satz ? 34 : 0) + reihen * (kh + 10) + zeilen * 72 + 14, oben = H / 2 - h / 2;
+  const teile = [s.add.rectangle(B / 2, H / 2, B, H, STIL.schleier, .35).setDepth(900).setInteractive(), zeig(s, B / 2, H / 2, platte(s, b, Math.round(h), 'rosa')).setDepth(901),
     text(s, B / 2, oben + 48, titel, 31, STIL.dunkel, 800).setDepth(902)];
   if (satz) teile.push(text(s, B / 2, oben + 88, satz, 20).setDepth(902));
   const ab = s.time.now + 250, y0 = oben + 80 + (satz ? 34 : 0);
   const zu = () => { teile.forEach(t => t.destroy()); s.dialog = null; };
   const los = p => () => { if (s.time.now < ab) return; ton({ von: 420, bis: 620 }); zu(); p.los?.(); };
   const kn = [...K.map((p, i) => { const r = Math.floor(i / spalten), n = Math.min(spalten, K.length - r * spalten); return knopf(s, B / 2 + (i % spalten - (n - 1) / 2) * (kb + 10), y0 + kh / 2 + r * (kh + 10), kb, kh, p.text, los(p), p); }),
-    ...L.map((p, i) => knopf(s, B / 2, y0 + reihen * (kh + 10) + 34 + i * 72, 480, 62, p.text, los(p), p))];
+    ...L.map((p, i) => neben ? knopf(s, B / 2 + (i ? 1 : -1) * Math.min(b * .24, 200), y0 + reihen * (kh + 10) + 34, Math.min(b * .45, 380), 62, p.text, los(p), p) : knopf(s, B / 2, y0 + reihen * (kh + 10) + 34 + i * 72, 480, 62, p.text, los(p), p))];
   kn.forEach(k => k.setDepth(910)); teile.push(...kn); teile.forEach(t => t.setScrollFactor(0, 0, true));
   const punkteIn = [...K, ...L];
   s.dialog = new Wahl(kn, Math.max(0, punkteIn.findIndex(p => p.an !== false)));
@@ -107,17 +116,38 @@ function mimik(s, key) {
   return m;
 }
 // Figur mit eigenem Gesicht: c.list[1] ist der Körper samt Gesicht, c.mimik steuert die Laune.
-function person(s, x, y, key) { const m = mimik(s, key), c = s.add.container(x, y, [zeig(s, 0, 0, key, true), m]); c.mimik = m; return c; }
+function person(s, x, y, key) { const m = key === 'tier_helfer' ? Object.assign(s.add.container(0, 0), { fuehle() {}, geht() {}, rede() {} }) : mimik(s, key), c = s.add.container(x, y, [zeig(s, 0, 0, key, true), m]); c.mimik = m; return c; }
 function gestalt(s, x, y, key) { const k = person(s, 0, 3, key), c = s.add.container(x, y, [s.add.ellipse(0, -1, 44, 13, 0x7a1440, .2), k]); c.mimik = k.mimik; return c; }
-const talerText = n => `${n} Taler`;
+const talerText = n => `${zahl(n)} Taler`;
+// Im Bogen werfen
+function wurf(s, o, x, y, hoehe, ms, danach) {
+  const x0 = o.x, y0 = o.y;
+  s.tweens.addCounter({ from: 0, to: 1, duration: ms, onUpdate: w => { if (!o.scene) return; const t = w.getValue(); o.x = x0 + (x - x0) * t; o.y = y0 + (y - y0) * t - hoehe * 4 * t * (1 - t); }, onComplete: () => danach?.() });
+}
+// Geheimer Erfolg: zählt mit und jubelt beim letzten Mal
+function geheim(s, k, n = 1) {
+  if (S.geheim.includes(k)) return;
+  const G = GEHEIM[k]; S.gz[k] = (S.gz[k] || 0) + n; if (S.gz[k] < G.n) return;
+  const geld = 50 * S.level; S.geheim.push(k); verdiene(geld); sichern(); s.urkunde(`Geheimer Erfolg: ${G.name}`, `${G.text}. +${talerText(geld)} und ein neuer Hut im Album`, G.bild);
+}
+const erfahre = n => { S.xp += n; }, fund = () => 1 + Math.floor(S.level / 3);   // wer ein höheres Level hat, findet mehr auf einmal
+// Verbesserungen kaufen, in der Küche und im Laden
+function werkstatt(s, wo, titel, danach, zurueck) {
+  fenster(s, titel, [...Object.entries(VERB).filter(([, v]) => v.wo === wo).map(([k, v]) => {
+    const n = stufe(k), voll = n >= v.max, p = verbPreis(k);
+    return { bild: symbol(s, k), text: v.name, zahl: n || '', unter: voll ? `${v.sagt(n)}\nFertig ausgebaut` : `${v.sagt(n + 1)}\n${talerText(p)}`, an: !voll && S.taler >= p, los: () => {
+      S.taler -= p; S.up[k] = n + 1; if (k === 'gehilfe' && !n) S.markt = Date.now(); erfahre(5); sichern(); ton({ von: 400, bis: 1200, dauer: .3 }); danach?.(k); werkstatt(s, wo, titel, danach, zurueck); funkeln(s, s.cameras.main.scrollX + B / 2, 120, 16);
+    } };
+  }), { text: 'Zurück', los: zurueck }], `Du hast ${talerText(S.taler)}`);
+}
 
 // ---------- Grundszene: Kamera, Tasten, Anzeige, Pause ----------
 class Basis extends Phaser.Scene {
   aufbau({ leiste = true } = {}) {
-    this.dialog = null; this.still = false; this.pausiert = null;
+    this.dialog = null; this.still = false; this.pausiert = null; this.jubel = false; this.karte = null;
     
     this.cameras.main.setOrigin(0, 0).setZoom(2).setScroll(0, 0);
-    this.cameras.main.fadeIn(220, 252, 228, 236);
+    this.cameras.main.fadeIn(220, STIL.grund >> 16, STIL.grund >> 8 & 255, STIL.grund & 255);
     const T = this.T = this.input.keyboard?.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D,SPACE,ENTER,E,M,P');
     this.ab = this.time.now + 350;
     this.leiste = leiste ? this.anzeige() : null;
@@ -126,7 +156,7 @@ class Basis extends Phaser.Scene {
   pause() {
     if (this.pausiert) { this.pausiert.forEach(o => o.destroy()); this.pausiert = null; this.tweens.resumeAll(); return; }
     this.tweens.pauseAll();
-    this.pausiert = [this.add.rectangle(B / 2, H / 2, B, H, 0x7a1440, .45).setScrollFactor(0).setDepth(1000).setInteractive(), text(this, B / 2, H / 2, 'Pause\nTippen zum Weiterspielen', 40, '#FFF7FA', 800).setScrollFactor(0).setDepth(1001)];
+    this.pausiert = [this.add.rectangle(B / 2, H / 2, B, H, STIL.schleier, .45).setScrollFactor(0).setDepth(1000).setInteractive(), text(this, B / 2, H / 2, 'Pause\nTippen zum Weiterspielen', 40, '#FFF7FA', 800).setScrollFactor(0).setDepth(1001)];
     this.pausiert[0].on(E.GAMEOBJECT_POINTER_DOWN, () => this.pause());
   }
   lies() {
@@ -140,16 +170,16 @@ class Basis extends Phaser.Scene {
     const fix = o => o.setScrollFactor(0, 0, true).setDepth(800);
     fix(zeig(this, B / 2, H - 25, platte(this, B, 54, 'hell')));
     const ziel = fix(text(this, B / 2, H - 25, '', 22, STIL.dunkel, 800));
-    const klang = fix(knopf(this, B - 62, 40, 112, 60, 'Ton an', () => { Klang.aus = !Klang.aus; }, { gr: 20 })); klang.wahl(false);
+    const klang = fix(knopf(this, B - 62, 40, 112, 60, 'Ton an', () => { Klang.aus = !Klang.aus; geheim(this, 'disko'); }, { gr: 20 })); klang.wahl(false);
     const kl = klang.list[1]; let teile = [], alt = '';
     return () => {
       kl.setText(Klang.aus ? 'Ton aus' : 'Ton an');
       const z = naechstesZiel(); if (ziel.text !== z) { ziel.setText(z).setScale(1); if (ziel.width > B - 50) ziel.setScale((B - 50) / ziel.width); }
-      const da = [['taler', S.taler], ...Object.keys(FRUCHT).filter(k => habe(k)).map(k => [k, habe(k)]), ...(waren() ? [['ware', waren()]] : [])], neu = da.join();
+      const da = [['taler', zahl(S.taler)], ['rang', S.level], ...(waren() ? [['ware', waren()]] : []), ...zuletzt.filter(k => habe(k)).map(k => [k, habe(k)])], neu = da.join() + Math.floor(S.xp / xpZiel(S.level) * 20);
       if (neu === alt) return;
       alt = neu; teile.forEach(o => o.destroy()); teile = [];
       let x = 14; const inhalt = [];
-      for (const [k, n] of da) { const i = zeig(this, x + 16, 38, k === 'ware' ? warenbild(this, 'erdbeere') : symbol(this, k)); i.setScale(i.scale * (k === 'ware' ? .58 : .84)); const t = text(this, x + 37, 39, n, 21, STIL.dunkel, 800).setOrigin(0, .5); inhalt.push(fix(i), fix(t)); x += 50 + t.width; }
+      for (const [k, n] of da) { const i = zeig(this, x + 16, 38, k === 'ware' ? warenbild(this, 'erdbeere') : symbol(this, k)); i.setScale(i.scale * (k === 'ware' ? .58 : .84)); const t = text(this, x + 37, 39, n, 21, STIL.dunkel, 800).setOrigin(0, .5); inhalt.push(fix(i), fix(t)); if (k === 'rang') { const b = 46, xb = x + 44 + t.width; inhalt.push(fix(this.add.rectangle(xb, 39, b, 12, 0xf1dcd6).setOrigin(0, .5).setStrokeStyle(2, STIL.keks)), fix(this.add.rectangle(xb + 1, 39, (b - 2) * Math.min(1, S.xp / xpZiel(S.level)), 9, STIL.gold).setOrigin(0, .5))); x += b + 8; } x += 50 + t.width; }
       const eng = Math.min(1, 824 / x); if (eng < 1) { inhalt.forEach(o => { o.x *= eng; o.setScale(o.scale * eng); }); x *= eng; }   // volle Vorräte passen neben den Tonknopf
       teile = [fix(zeig(this, (x + 8) / 2 + 2, 38, platte(this, Math.ceil((x + 8) / 20) * 20, 54, 'hell'))).setDepth(799), ...inhalt];
     };
@@ -161,11 +191,49 @@ class Basis extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { this.children.removeAll(true); raeumeAuf(this); });
     this.time.delayedCall(190, () => this.scene.start(ziel, daten));
   }
+  // Markthilfe verkauft überall weiter, sechs Stück je Sorte bleiben für Aufträge da
+  arbeiten() {
+    const n = stufe('gehilfe'), jetzt = Date.now();
+    if (n) {
+      S.markt = Math.max(S.markt || jetzt, jetzt - WERTE.offline); let geld = 0, stk = 0;
+      while (jetzt - S.markt >= gehilfeTakt(n)) {
+        const a = Object.keys(REZEPT).reverse().find(k => ware(k) > 6); if (!a) { S.markt = jetzt; break; }
+        S.markt += gehilfeTakt(n); S.ware[a]--; geld += preis(a); stk++;
+      }
+      if (stk) { verdiene(geld); S.verkauft += stk; zaehle('verkauf', stk); erfahre(stk); if (stk > 8) this.time.delayedCall(700, () => this.hinweisZeile(`Deine Markthilfe hat ${stk} Stück für ${talerText(geld)} verkauft`)); else if (this.scene.key === 'Garten') meldung(this, 160, 130, `+${talerText(geld)}`); }
+    }
+    if (S.xp >= xpZiel(S.level) && !this.dialog && !this.jubel && this.phase !== 'ofen') this.levelAuf();
+    const summe = abzSumme();
+    if (summe > (S.abz || 0)) {
+      const alt = this.abzAlt ?? {}, k = Object.keys(ABZEICHEN).find(x => abzStufe(x) > (alt[x] ?? 0)) ?? 'ernte', geld = 20 * (summe - S.abz) * abzStufe(k) ** 2; S.abz = summe; verdiene(geld);
+      this.urkunde(`Abzeichen: ${ABZEICHEN[k].name}, Stufe ${abzStufe(k)}`, `2 % mehr Taler für immer und ${talerText(geld)} Belohnung`, ABZEICHEN[k].bild);
+    }
+    this.abzAlt = Object.fromEntries(Object.keys(ABZEICHEN).map(k => [k, abzStufe(k)]));
+    if (this.warTaler > 0 && S.taler === 0 && S.verkauft) geheim(this, 'pleite'); this.warTaler = S.taler;
+    if (jetzt - (this.gesichert ?? 0) > 4000) { this.gesichert = jetzt; sichern(); }
+  }
+  urkunde(titel, satz, sym) {
+    if (this.karte || !['wahl', undefined].includes(this.phase)) { this.time.delayedCall(1500, () => this.urkunde(titel, satz, sym)); return; }
+    const k = this.karte = this.add.container(B / 2, -70, [zeig(this, 0, 0, platte(this, 640, 104, 'hell')), zeig(this, -266, 0, symbol(this, sym)).setScale(.5), text(this, 34, -17, titel, 25, STIL.rotT, 800), text(this, 34, 19, satz, 17)]);
+    [k.list[2], k.list[3]].forEach(o => o.width > 500 && o.setScale(500 / o.width)); k.setDepth(960).setScrollFactor(0, 0, true);
+    [659, 784, 988, 1319].forEach((f, i) => this.time.delayedCall(i * 80, () => ton({ von: f, dauer: .25 }))); this.tweens.add({ targets: k.list[1], angle: { from: -12, to: 12 }, yoyo: true, repeat: 6, duration: 180 });
+    this.tweens.add({ targets: k, y: 112, duration: 420, ease: 'Back.easeOut' }); this.tweens.add({ targets: k, y: -80, delay: 3200, duration: 320, ease: 'Quad.easeIn', onComplete: () => { k.destroy(); this.karte = null; } });
+  }
+  hinweisZeile(t) { const m = text(this, B / 2, H - 82, t, 24, STIL.blau, 800).setStroke(STIL.weiss, 9).setScrollFactor(0).setDepth(860); this.tweens.add({ targets: m, alpha: 0, delay: 3200, duration: 600, onComplete: () => m.destroy() }); }
+  levelAuf() {
+    S.xp -= xpZiel(S.level); S.level++; const geld = Math.round(12 * S.level ** 1.5); verdiene(geld); sichern(); this.jubel = true;
+    const y = 200, t = [this.add.image(B / 2, y, strahlenbild(this)).setTint(0xffd45e), zeig(this, B / 2, y - 10, symbol(this, 'rang')), text(this, B / 2, y - 6, S.level, 44, STIL.weiss, 800).setStroke(STIL.dunkel, 7), text(this, B / 2, y + 88, `Level ${S.level}! Geschenk: ${talerText(geld)}`, 32, STIL.dunkel, 800).setStroke(STIL.weiss, 9)];
+    t.forEach((o, i) => o.setScrollFactor(0).setDepth(870 + i)); this.tweens.add({ targets: t[0], angle: 80, duration: 2600 });
+    const g = t[1].scale * 3.4; this.tweens.add({ targets: t[1], scale: { from: 0, to: g }, duration: 420, ease: 'Back.easeOut' });
+    [523, 659, 784, 1047].forEach((f, i) => this.time.delayedCall(i * 100, () => ton({ von: f, dauer: .3 })));
+    this.tweens.add({ targets: t, alpha: 0, delay: 2100, duration: 450, onComplete: () => { t.forEach(o => o.destroy()); this.jubel = false; } });
+  }
   // true: diese Runde nichts tun
   takt(t, ms) {
     this.leiste?.();
     if (this.pausiert) return true;
     if (S.haus) S.zeit += Math.min(ms, 100);
+    this.arbeiten();
     if (this.dialog) { this.dialog.tasten(t); return true; }
     return this.still;
   }
@@ -178,13 +246,17 @@ class Laufwelt extends Basis {
     this.breite = breite; this.rand = rand; this.weg = null; this.orte = []; this.finger = null;
     this.ich = gestalt(this, x, y, figurbild(this, S.look, 'schuerze'));
     this.begleiter = tiere().map((k, i) => Object.assign(gestalt(this, x - 46 - i * 40, y + 6, tierbild(this, k)), { art: k }));
-    this.hinweis = text(this, 0, 0, '', 21, '#fff', 800).setBackgroundColor(STIL.blau).setPadding(12, 7).setDepth(700);
+    this.hinweis = text(this, 0, 0, '', 21, STIL.aufBlau, 800).setBackgroundColor(STIL.blau).setPadding(12, 7).setDepth(700);
     this.marke = this.add.ellipse(0, 0, 34, 13).setStrokeStyle(3, STIL.pink).setDepth(251).setVisible(false);
     this.wolken = [0, 1, 2].map(i => zeig(this, i * 520 + 100, 96 + i * 26, wolkenbild(this)).setScrollFactor(.4, 1).setDepth(1).setAlpha(.9));
     this.input.on(E.POINTER_DOWN, (p, ueber) => {
       if (this.dialog || this.pausiert || ueber.length) return;
-      const { x, y } = p.positionToCamera(this.cameras.main);
+      const { x, y } = p.positionToCamera(this.cameras.main), wo = this.wolken.find(w => Math.abs(w.x - this.cameras.main.scrollX * .4 - p.x / 2) < 62 && Math.abs(w.y - p.y / 2) < 30);
       const ort = this.orte.filter(o => o.text()).map(o => ({ o, d: o.feld?.contains(x, y) ? 0 : Math.hypot(o.x - x, o.y - (o.mitte ?? 18) - y) })).filter(e => e.d < 66).sort((a, b) => (a.o.nachrang ?? 0) - (b.o.nachrang ?? 0) || a.d - b.d)[0]?.o;
+      if (wo && !ort) {   // Haus und Laden gehen vor
+        ton({ von: 700, bis: 900, form: 'sine' }); this.tweens.add({ targets: wo, scaleX: { from: MASS.wolke * 1.3, to: MASS.wolke }, scaleY: { from: MASS.wolke * .7, to: MASS.wolke }, x: wo.x + 40, duration: 420, ease: 'Back.easeOut' }); geheim(this, 'wolke'); return; }
+      if (ort && this.anstellen?.(ort)) return;
+      this.reihe = [];
       this.weg = ort ? { ort } : { x, y }; this.finger = ort ? null : p;
     });
     const los = p => { if (this.finger === p) this.finger = null; };
@@ -204,7 +276,7 @@ class Laufwelt extends Basis {
     let { x, y } = t, tun = null;
     if (x || y) this.weg = this.finger = null;
     if (this.finger?.isDown) { const p = this.finger.positionToCamera(this.cameras.main); this.weg = { x: p.x, y: p.y }; }
-    const schritt = WERTE.tempo * Math.min(ms, 50) / 1000, w = this.weg;
+    const schritt = WERTE.tempo * (1 + .08 * stufe('schuhe')) * Math.min(ms, 50) / 1000, w = this.weg;
     if (w) {
       if (w.ort && !w.ort.text()) this.weg = null;
       const zx = Phaser.Math.Clamp(w.ort?.x ?? w.x, G.left, G.right), zy = Phaser.Math.Clamp(w.ort ? w.ort.y + (w.ort.davor ?? 0) : w.y, G.top, G.bottom);
@@ -213,7 +285,9 @@ class Laufwelt extends Basis {
       if (Math.hypot(x, y) <= schritt) { ich.setPosition(zx, zy); tun = w.ort; this.weg = null; x = y = 0; }
     }
     this.marke.setVisible(!!this.weg);
-    const l = Math.hypot(x, y);
+    const l = Math.hypot(x, y); this.laeuft = l > 0;
+    this.steht = l || this.ernte ? 0 : (this.steht ?? 0) + ms; if (this.steht > 60000) { this.steht = 0; geheim(this, 'zwerg'); }
+    if (l && Math.abs(x / l) > .5 && Math.sign(x) !== this.seite) { this.seite = Math.sign(x); this.wenden = [...(this.wenden ?? []), zeit].filter(q => zeit - q < 5000); if (this.wenden.length > 11) geheim(this, 'zickzack'); }
     if (l) {
       ich.x = Phaser.Math.Clamp(ich.x + x / l * schritt, G.left, G.right); ich.y = Phaser.Math.Clamp(ich.y + y / l * schritt, G.top, G.bottom);
       if (Math.abs(x / l) > .2) ich.scaleX = Math.sign(x);
@@ -240,15 +314,28 @@ class Laufwelt extends Basis {
 class Titel extends Basis {
   constructor() { super('Titel'); }
   create() {
+    if (this.registry.get('stilNeu')) { this.registry.set('stilNeu', false); vergissBilder(this); }
     this.aufbau({ leiste: false });
     zeig(this, 800, H / 2, landbild(this, 'garten', 1600, 1));
-    const h = zeig(this, 752, 512, hausbild(this, 4, 1), true); h.setScale(h.scale * 1.15);
-    [['katze', 562], ['hase', 915], ['hund', 492]].forEach(([k, x], i) => { const g = gestalt(this, x, 545 + i * 14, tierbild(this, k)); g.setScale(1.25 * (x > 700 ? -1 : 1), 1.25); this.tweens.add({ targets: g, scaleY: 1.3, yoyo: true, repeat: -1, duration: 700 + i * 130, ease: 'Sine.easeInOut' }); });
-    const t = zeig(this, 302, 172, titelbild(this)); t.setScale(t.scale * .92);
+    const h = zeig(this, 752, 490, hausbild(this, 4, 1), true); h.setScale(h.scale * 1.15);
+    [['katze', 562], ['hase', 915], ['hund', 492]].forEach(([k, x], i) => { const g = gestalt(this, x, 512 + i * 8, tierbild(this, k)); g.setScale(1.25 * (x > 700 ? -1 : 1), 1.25); this.tweens.add({ targets: g, scaleY: 1.3, yoyo: true, repeat: -1, duration: 700 + i * 130, ease: 'Sine.easeInOut' }); });
+    const t = zeig(this, 302, 158, titelbild(this)); t.setScale(t.scale * .92);
     if (!RUHIG) this.tweens.add({ targets: t, angle: { from: -1.2, to: .8 }, yoyo: true, repeat: -1, duration: 2600, ease: 'Sine.easeInOut' });
     const alt = geladen(), p = [{ t: 'Neues Spiel', los: () => this.wechsel('Avatar', { neu: true }) }];
-    if (alt) p.unshift({ t: 'Weiterspielen', los: () => { S = alt; this.wechsel('Garten'); } });
-    this.wahl = new Wahl(p.map((o, i) => knopf(this, 290, 370 + i * 88, 320, 76, o.t, () => { ton({ von: 300, bis: 700 }); o.los(); }, { gr: 28 })));
+    if (alt) p.unshift({ t: 'Weiterspielen', los: () => { S = alt; zuletzt = Object.keys(S.hat).filter(k => habe(k)).slice(-5); this.wechsel('Garten'); } });
+    const kn = p.map((o, i) => knopf(this, 290, 340 + i * 84, 320, 76, o.t, () => { ton({ von: 300, bis: 700 }); o.los(); }, { gr: 28 }));
+    // Stil wählen: jede Kachel zeigt denselben Kuchen in ihrem Stil
+    const stile = Object.entries(STILE).map(([k, o], i) => {
+      const x = B / 2 + (i - 2) * 178, c = knopf(this, x, 584, 170, 90, '', () => this.stilWechseln(k));
+      const q = zeig(this, -50, 0, probebild(this, k)); q.setScale(q.scale * .9); c.add([q, text(this, 32, 1, o.name, 20, STIL.dunkel, 800)]); if (c.list[3].width > 86) c.list[3].setScale(86 / c.list[3].width);
+      const w = c.wahl; c.wahl = ja => w(ja || k === stil); return c;
+    });
+    this.wahl = new Wahl([...kn, ...stile]);
+  }
+  stilWechseln(k) {
+    if (k === stil || this.wechselt) return;
+    this.wechselt = true; ton({ von: 400, bis: 1000, dauer: .25 }); nimmStil(k); merkeStil();
+    const neu = () => { this.wechselt = false; this.registry.set('stilNeu', true); this.scene.restart(); }; ladeSchrift().then(neu, neu);
   }
   update(z, ms) { const t = this.lies(); if (this.takt(t, 0)) return; this.wahl.tasten(t); if (Math.random() < ms / 200) glitzer(this, 612 + Math.random() * 280, 250 + Math.random() * 250); }
 }
@@ -300,15 +387,23 @@ class Garten extends Laufwelt {
     this.ort({ x: 405, y: 282, hoch: 100, feld: new Eckig(310, 100, 190, 175), text: () => 'In den Laden', los: () => this.wechsel('Laden') });
     this.ort({ x: 160, y: 282, hoch: 100, feld: new Eckig(65, 100, 190, 175), text: () => 'Auf den Markt', los: () => this.wechsel('Markt') });
     this.ort({ x: 1300, y: 312, hoch: 150, feld: new Eckig(1230, 170, 145, 130), text: () => 'Reisen', los: () => this.reisen() });
+    zeig(this, 578, 300, tafelbild(this), true).setDepth(300);
+    this.ort({ x: 578, y: 306, hoch: 134, mitte: 60, text: () => S.verkauft > 0 && 'Aufträge', los: () => this.tafel() });
+    for (const k of dekos()) { const [dx, dy] = { blumen: [932, 304], laterne: [282, 304], bank: [1012, 302], vogel: [1096, 300], windrad: [1190, 306], brunnen: [1432, 312], bogen: [1535, 312], statue: [1500, 480] }[k]; zeig(this, dx, dy, dekobild(this, k), true).setDepth(dy); if (k === 'windrad') this.rotor = zeig(this, dx, dy - 84, rotorbild(this)).setDepth(dy + 1); }
+    this.reihe = []; this.ernte = null; this.ring = this.add.graphics().setDepth(705);
     this.beete = S.beete.map((_, i) => {
-      const bx = 535 + (i % 4) * 160, by = 410 + Math.floor(i / 4) * 108;
+      const [bx, by] = beetLage(i);
       const b = { bx, by, boden: zeig(this, bx, by, beetbild(this, 'plan')).setDepth(250), pflanze: zeig(this, bx, by + 14, pflanzenbild(this, 'erdbeere', 1), true).setDepth(by + 6).setVisible(false), stand: null };
       b.preis = text(this, bx, by, '', 20, STIL.blau, 800).setDepth(252);
-      this.ort({ x: bx, y: by, davor: 30, hoch: 104, mitte: 0, text: () => this.beetText(i), los: () => this.beetTun(i) });
+      b.marke = zeig(this, bx + 52, by - 26, symbol(this, 'korb')).setDepth(by + 8).setVisible(false); b.marke.setScale(b.marke.scale * .7);
+      this.ort({ beet: i, x: bx, y: by, davor: 30, hoch: 104, mitte: 0, text: () => this.beetText(i), los: () => this.beetTun(i) });
       return b;
     });
     this.begleiter.forEach(k => this.ort({ get x() { return k.x; }, get y() { return k.y; }, mitte: 24, nachrang: 1, hoch: 72, text: () => !k.spielt && WARE[k.art].name, los: () => this.tierTun(k) }));
     this.saatKnopf();
+    knopf(this, B - 196, 40, 124, 64, 'Album', () => { if (!this.dialog && !this.pausiert) this.wechsel('Album'); }).setDepth(790).setScrollFactor(0, 0, true);
+    if (stufe('helfer')) { this.helfer = gestalt(this, 700, 350, helferbild(this)); this.helfer.t = 0; } else this.helfer = null;
+    this.aufholen();
     this.wetter();
     if (komplett() && !S.fest) this.fest();
   }
@@ -327,6 +422,8 @@ class Garten extends Laufwelt {
   }
   update(zeit, ms) {
     const frei = super.update(zeit, ms);
+    if (frei) this.pfluecken(ms, zeit); else this.ring.clear();
+    S.hier = Date.now(); if (this.rotor) this.rotor.angle += ms * .05;
     if (frei && this.T?.E && Phaser.Input.Keyboard.JustDown(this.T.E)) this.saatWahl();
     if (jahreszeit() !== this.jz) {
       this.jz = jahreszeit(); this.cameras.main.flash(500, 255, 247, 250);
@@ -340,7 +437,73 @@ class Garten extends Laufwelt {
     });
     if (S.haus > 3 && Math.random() < ms / 160) glitzer(this, 760 + Phaser.Utils.Array.GetRandom([-86, 86]) + Phaser.Math.Between(-36, 36), 256 - Phaser.Math.Between(5, 160), [0xffffff, 0xf2b035][Math.random() * 2 | 0]);
   }
-  stufe(i) { const b = S.beete[i]; return b ? Math.min(3, 1 + Math.floor((Date.now() - b.seit) / FRUCHT[b.art].zeit * 2)) : 0; }
+  // Angetippte Beete kommen der Reihe nach dran
+  anstellen(ort) {
+    const jetzt = this.ernte?.i ?? this.weg?.ort?.beet;
+    if (ort.beet === undefined || jetzt === undefined || jetzt === ort.beet || ort.beet >= S.felder) return false;
+    if (!this.reihe.includes(ort)) this.reihe.push(ort); ton({ von: 500, bis: 560, dauer: .05, laut: .07 }); return true;
+  }
+  // Ernten braucht Zeit: eine Frucht nach der anderen, jeder Tipp hilft mit
+  pfluecken(ms, zeit) {
+    const g = this.ring.clear(), e = this.ernte;
+    this.beete.forEach((b, i) => b.marke.setVisible(this.reihe.some(o => o.beet === i)));
+    if (e && (this.laeuft || this.weg || !S.beete[e.i])) this.ernte = null;
+    else if (e) {
+      e.t += ms; const b = this.beete[e.i], voll = ertrag();
+      this.ich.list[1].setAngle(Math.sin(zeit / 70) * 5); this.ich.list[1].y = 3 + Math.abs(Math.sin(zeit / 140)) * 4; b.pflanze.setAngle(Math.sin(zeit / 45) * 2.4);
+      if (e.t >= pflueckZeit()) { e.t -= pflueckZeit(); this.pflueck(e.i, 1, this.ich); }
+      if (this.ernte && S.beete[e.i]) this.kreis(g, b.bx, b.by - 74, 1 - ((S.beete[e.i].rest ?? voll) - Math.min(1, e.t / pflueckZeit())) / voll);
+    }
+    if (!this.ernte && !this.weg && !this.laeuft && this.reihe.length) this.weg = { ort: this.reihe.shift() };
+    this.helfen(ms, zeit, g);
+  }
+  kreis(g, x, y, f) { g.fillStyle(STIL.rand).fillCircle(x, y, 21).fillStyle(STIL.creme).fillCircle(x, y, 18).fillStyle(STIL.pink).slice(x, y, 18, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Phaser.Math.Clamp(f, .001, .999), false).fillPath().fillStyle(STIL.creme).fillCircle(x, y, 9); }
+  pflueck(i, n, wer) {
+    const f = S.beete[i], b = this.beete[i], a = f.art; f.rest = (f.rest ?? ertrag()) - n; plus(a, n); zaehle('ernte', n); erfahre(n * .5);
+    for (let k = 0; k < Math.min(n, 5); k++) this.time.delayedCall(k * 60, () => fliege(this, symbol(this, a), b.bx + Phaser.Math.Between(-40, 40), b.by - 20, wer.x, wer.y - 50));
+    ton({ form: 'rauschen', dauer: .05, laut: .07 }); ton({ von: 480 + (this.serie = (this.serie ?? 0) % 8 + 1) * 50, bis: 950, laut: .1 }); meldung(this, b.bx, b.by - 92, `+${n}`);
+    if (f.rest > 0) return;
+    const neu = wer === this.ich ? stufe('saemann') && S.saat : stufe('helfer') > 1 && a;
+    S.beete[i] = neu ? { art: neu, seit: Date.now() } : null; funkeln(this, b.bx, b.by - 16); sichern();
+    if (wer !== this.ich) return;
+    this.ernte = null; this.ich.mimik.fuehle('froh', 900);
+    if (stufe('korb') >= 3 && !this.reihe.length) { const o = this.orte.filter(o => o.beet < S.felder && this.stufe(o.beet) === 3 && o.beet !== this.helfer?.ziel).sort((p, q) => Math.hypot(p.x - b.bx, p.y - b.by) - Math.hypot(q.x - b.bx, q.y - b.by))[0]; if (o) this.reihe.push(o); }
+  }
+  // Der Lebkuchenmann sucht sich reife Beete
+  helfen(ms, zeit, g) {
+    const h = this.helfer; if (!h) return;
+    const n = stufe('helfer'), belegt = this.ernte?.i ?? this.weg?.ort?.beet;
+    if (h.ziel === undefined || this.stufe(h.ziel) !== 3 || h.ziel === belegt) { h.t = 0; h.ziel = this.beete.map((b, i) => ({ i, d: Math.hypot(b.bx - h.x, b.by - h.y) })).filter(o => o.i < S.felder && o.i !== belegt && this.stufe(o.i) === 3).sort((a, b) => a.d - b.d)[0]?.i; }
+    let geht = false;
+    if (h.ziel !== undefined) {
+      const b = this.beete[h.ziel], dx = b.bx + 34 - h.x, dy = b.by + 26 - h.y, d = Math.hypot(dx, dy), v = (170 + n * 25) * Math.min(ms, 50) / 1000;
+      if (d > v) { h.x += dx / d * v; h.y += dy / d * v; h.scaleX = Math.sign(dx) || 1; geht = true; }
+      else { h.t += ms; this.kreis(g, b.bx, b.by - 74, h.t / helferTakt(n)); b.pflanze.setAngle(Math.sin(zeit / 45) * 2.4); if (h.t >= helferTakt(n)) { h.t = 0; this.pflueck(h.ziel, S.beete[h.ziel].rest ?? ertrag(), h); h.ziel = undefined; } }
+    }
+    this.geh(h, geht || h.t > 0, zeit); h.setDepth(h.y);
+  }
+  // Was der Lebkuchenmann geschafft hat, während du weg warst
+  aufholen() {
+    const n = stufe('helfer'), jetzt = Date.now(), weg = Math.min(jetzt - (S.hier || jetzt), WERTE.offline); if (!n || weg < 3000) return;
+    let kraft = Math.floor(weg / (helferTakt(n) + 700)), summe = 0;
+    S.beete.forEach((b, i) => {
+      if (!b || !kraft || i >= S.felder || !beetReif(b)) return;
+      const runde = wachszeit(b.art) + helferTakt(n), mal = Math.min(kraft, n > 1 ? 1 + Math.floor(Math.min(jetzt - b.seit - wachszeit(b.art), weg) / runde) : 1), f = (b.rest ?? ertrag()) + (mal - 1) * ertrag();
+      kraft -= mal; summe += f; plus(b.art, f); S.beete[i] = n > 1 ? { art: b.art, seit: jetzt - Math.random() * wachszeit(b.art) * .6 } : null;
+    });
+    if (summe) { zaehle('ernte', summe); erfahre(summe * .5); this.time.delayedCall(600, () => this.hinweisZeile(`Dein Lebkuchenmann hat ${zahl(summe)} Früchte geerntet`)); }
+  }
+  tafel() {
+    while (S.auftraege.length < 3) S.auftraege.push(neuerAuftrag());
+    fenster(this, 'Aufträge', [...S.auftraege.map((p, i) => {
+      const teile = Object.entries(p), t = ([a, n]) => `${n}× ${REZEPT[a].name}`, lohn = auftragLohn(p), da = auftragDa(p);
+      return { bild: warenbild(this, teile[0][0]), text: t(teile[0]), unter: `${teile[1] ? 'und ' + t(teile[1]) : da ? 'Alles da, liefern!' : `Du hast ${ware(teile[0][0])}`}\n${talerText(lohn)}`, an: da, los: () => {
+        teile.forEach(([a, n]) => { S.ware[a] -= n; S.verkauft += n; }); verdiene(lohn); zaehle('auftrag'); erfahre(15 + S.level * 3); S.auftraege[i] = neuerAuftrag(); sichern(); this.ich.mimik.fuehle('froh', 2500);
+        funkeln(this, 578, 230, 20); meldung(this, 578, 170, `Auftrag erfüllt! +${talerText(lohn)}`, STIL.rotT); for (let k = 0; k < 8; k++) this.time.delayedCall(k * 70, () => { ton({ von: 800 + k * 90, bis: 900 + k * 90, dauer: .08 }); fliege(this, symbol(this, 'taler'), 578, 240, this.cameras.main.scrollX + 34, 40); });
+      } };
+    }), { text: 'Andere Aufträge', neben: true, los: () => { S.auftraege = []; geheim(this, 'waehler'); this.tafel(); } }, { text: 'Zurück', neben: true }], 'Aufträge bringen fast doppelt so viel wie der Markt.');
+  }
+  stufe(i) { const b = S.beete[i]; return b ? Math.min(3, 1 + Math.floor((Date.now() - b.seit) / wachszeit(b.art) * 2)) : 0; }
   malBeet(b, i, st) {
     b.boden.setTexture(beetbild(this, i < S.felder ? 'offen' : 'plan')); b.preis.setText(i === S.felder ? `Neues Feld\n${WERTE.felder[i]} Taler` : '');
     b.pflanze.setVisible(st > 0); if (!st) return;
@@ -351,7 +514,7 @@ class Garten extends Laufwelt {
   }
   beetText(i) {
     if (i > S.felder) return ''; if (i === S.felder) return `Feld freischalten: ${talerText(WERTE.felder[i])}`;
-    const s = this.stufe(i); return s === 0 ? `${FRUCHT[S.saat].name} säen` : s === 3 ? 'Ernten' : 'Wächst noch';
+    const s = this.stufe(i); return s === 0 ? `${FRUCHT[S.saat].name} säen` : s === 3 ? (this.ernte?.i === i ? 'Tippen hilft mit' : 'Ernten') : `Noch ${Math.max(1, Math.ceil((wachszeit(S.beete[i].art) - Date.now() + S.beete[i].seit) / 1000))} s`;
   }
   beetTun(i) {
     const b = this.beete[i], st = this.stufe(i);
@@ -360,10 +523,9 @@ class Garten extends Laufwelt {
       S.felder++; this.ich.mimik.fuehle('froh'); funkeln(this, b.bx, b.by, 14); ton({ von: 300, bis: 900, dauer: .3 }); meldung(this, b.bx, b.by - 50, 'Neues Feld!');
     } else if (st === 0) { S.beete[i] = { art: S.saat, seit: Date.now() }; ton({ von: 300, bis: 160, form: 'sine' }); }
     else if (st === 3) {
-      const a = S.beete[i].art; plus(a); S.beete[i] = null; this.ich.mimik.fuehle('froh', 900);
-      ton({ form: 'rauschen', dauer: .05, laut: .1 }); ton({ von: 480 + (this.serie = (this.serie ?? 0) % 8 + 1) * 50, bis: 950 });
-      funkeln(this, b.bx, b.by - 16); fliege(this, symbol(this, a), b.bx, b.by - 20, this.ich.x, this.ich.y - 60); meldung(this, b.bx, b.by - 60, `+1 ${FRUCHT[a].name}`);
-    } else { ton({ von: 220, bis: 200, laut: .05 }); this.tweens.add({ targets: b.pflanze, angle: { from: -4, to: 4 }, yoyo: true, duration: 80, onComplete: () => b.pflanze.setAngle(0) }); }
+      if (this.ernte?.i === i) this.ernte.t += pflueckZeit() * .4; else this.ernte = { i, t: 0 };
+      return;
+    } else { geheim(this, 'geduld'); ton({ von: 220, bis: 200, laut: .05 }); this.tweens.add({ targets: b.pflanze, angle: { from: -4, to: 4 }, yoyo: true, duration: 80, onComplete: () => b.pflanze.setAngle(0) }); }
     sichern();
   }
   zahle(n, x, y) {
@@ -396,19 +558,20 @@ class Garten extends Laufwelt {
   reisen() {
     fenster(this, 'Wohin möchtest du?', [...Object.entries(ORT).map(([k, o]) => {
       const frei = !o.noetig || besitzt(o.noetig);
-      return { bild: symbol(this, o.sammeln), text: o.name, unter: frei ? `${o.samen.filter(a => S.samen.includes(a)).length} von 2 Samen` : `${WARE[o.noetig].name} fehlen`.replace('Boot fehlen', 'Boot fehlt'), an: frei, los: () => this.wechsel('Land', { ort: k }) };
+      return { bild: symbol(this, o.sammeln), text: o.name, unter: frei ? `${o.samen.filter(a => S.samen.includes(a)).length} von 2 Samen` : `${WARE[o.noetig].name} ${o.noetig === 'stiefel' ? 'fehlen' : 'fehlt'}`, an: frei, los: () => this.wechsel('Land', { ort: k }) };
     }), { text: 'Zurück' }]);
   }
   tierTun(k) {
-    const n = WARE[k.art].name, herz = (t, m = 1) => { S.herz[k.art] = Math.min(10, (S.herz[k.art] || 0) + m); sichern(); k.mimik.fuehle('froh', 1800); this.ich.mimik.fuehle('froh', 1800); ton({ von: 500, bis: 760, form: 'sine', dauer: .3 }); fliege(this, symbol(this, 'herz'), k.x, k.y - 30, k.x, k.y - 90, null, .8); meldung(this, k.x, k.y - 80, S.herz[k.art] === WERTE.freund ? 'Beste Freunde! Hilft jetzt beim Suchen' : t, STIL.rotT); };
+    const n = WARE[k.art].name, herz = (t, m = 1) => { S.herz[k.art] = Math.min(10, (S.herz[k.art] || 0) + m); zaehle('liebe'); erfahre(1); sichern(); k.mimik.fuehle('froh', 1800); this.ich.mimik.fuehle('froh', 1800); ton({ von: 500, bis: 760, form: 'sine', dauer: .3 }); fliege(this, symbol(this, 'herz'), k.x, k.y - 30, k.x, k.y - 90, null, .8); meldung(this, k.x, k.y - 80, S.herz[k.art] === WERTE.freund ? 'Beste Freunde! Hilft jetzt beim Suchen' : t, STIL.rotT); };
     const spiel = S.sachen.filter(a => WARE[a].art === 'spielzeug'), pflege = S.sachen.filter(a => WARE[a].art === 'pflege');
     fenster(this, `${n}: ${S.herz[k.art] || 0} von 10 Herzen`, [
-      { text: 'Streicheln', los: () => herz({ katze: 'Schnurr', hase: 'Kuschel', hund: 'Wuff' }[k.art]) },
+      { text: 'Streicheln', los: () => { geheim(this, 'liebe'); herz({ katze: 'Schnurr', hase: 'Kuschel', hund: 'Wuff' }[k.art]); } },
       ...spiel.map(a => ({ bild: symbol(this, a), text: WARE[a].name, unter: 'Spielen', los: () => this.spielen(k, a, herz) })),
       ...pflege.map(a => ({ bild: symbol(this, a), text: WARE[a].name, unter: 'Pflegen', los: () => this.pflegen(k, a, herz) })),
       { text: 'Zurück' }], spiel.length + pflege.length ? '' : 'Spielzeug und Pflegesachen gibt es im Laden');
   }
   spielen(k, a, herz) {
+    if (a === 'ente') { geheim(this, 'ente'); ton({ von: 1400, bis: 700, dauer: .15 }); }
     const zx = Phaser.Math.Clamp(k.x + (k.x < this.ich.x ? -190 : 190), 60, 1540), ball = zeig(this, k.x, k.y - 14, symbol(this, a)).setDepth(k.y + 1), r = Math.sign(zx - k.x);
     k.spielt = true; k.scaleX = r;
     this.tweens.add({ targets: ball, x: zx, angle: r * 540, duration: 900, ease: 'Quad.easeOut' });
@@ -424,24 +587,30 @@ class Garten extends Laufwelt {
     S.fest = true; sichern(); this.weg = null; this.still = true;   // beim Fest kurz zuschauen, nicht weglaufen
     this.saat?.setVisible(false); this.hinweis.setVisible(false); this.ich.setPosition(690, 312); this.begleiter.forEach((k, i) => k.setPosition(640 - i * 46, 318)); this.kamera(1); [this.ich, ...this.begleiter].forEach(f => f.mimik.fuehle('froh', 9000));
     const gaeste = [0, 1, 2, 3, 4, 5].map(i => { const g = gestalt(this, 770 + i * 74, 322 + (i % 2) * 26, figurbild(this, { frisur: i % 4, haar: (i * 3 + 1) % 4, haut: (i + 1) % 4, kleidung: (i + 2) % 4 })); g.setDepth(g.y); g.mimik.fuehle('froh', 9000); this.tweens.add({ targets: g.list[1], y: -20, yoyo: true, repeat: 40, duration: 260 + i * 20, ease: 'Quad.easeOut' }); return g; });
-    const wort = Object.keys(REZEPT); wort.forEach((a, i) => { const w = zeig(this, 520 + i * 80, 366, warenbild(this, a)).setDepth(395); gaeste.push(w); });
+    const wort = Object.keys(REZEPT); wort.forEach((a, i) => { const w = zeig(this, 500 + i * 56, 366, warenbild(this, a)).setDepth(395); gaeste.push(w); });
     this.time.addEvent({ delay: 260, repeat: 24, callback: () => { funkeln(this, 420 + Math.random() * 680, 80 + Math.random() * 180, 12); ton({ von: [523, 659, 784, 1047][Math.random() * 4 | 0], dauer: .35, form: 'sine', laut: .08 }); } });
     this.time.delayedCall(5200, () => { this.still = false; fenster(this, 'Alles gebacken, alles gebaut!', [{ text: 'Weiterspielen', los: () => { gaeste.forEach(g => g.destroy()); this.saat?.setVisible(true); } }, { text: 'Zum Titel', los: () => this.wechsel('Titel') }], 'Alle sind zu deinem Fest gekommen.'); });
   }
 }
 
 // ---------- Küche ----------
+// Ablauf: wahl, zutaten, ruehren, giessen, schieben, ofen, heraus, verzieren und wieder wahl.
 class Kueche extends Basis {
   constructor() { super('Kueche'); }
   create() {
     zeig(this, B / 2, H / 2, kuechenbild(this));
-    this.phase = 'wahl'; this.winkel = null; this.dreh = 0;
-    this.schuessel = zeig(this, 300, 352, schuesselbild(this)).setDepth(10); this.teig = zeig(this, 300, 322, teigbild(this)).setDepth(11).setVisible(false);
-    this.loeffel = zeig(this, 300, 330, loeffelbild(this), true).setDepth(12);
-    this.stange = this.add.graphics().setDepth(30);
+    this.phase = 'wahl'; this.winkel = null; this.dreh = 0; this.deko = []; this.waren = [];
+    this.ofenbild = zeig(this, 725, 242, ofenbild(this, this.ofenArt())).setDepth(5);
+    this.glut = this.add.image(725, 330, weich(this, 'glut', 'rgba(255,165,70,')).setScale(1.9, 1.3).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0).setDepth(9);
+    this.klappe = zeig(this, 725, 392, klappenbild(this, this.ofenArt()), true).setDepth(10);
+    this.strudel = zeig(this, 0, 0, strudelbild(this));
+    this.topf = this.add.container(300, 352, [zeig(this, 0, 0, schuesselbild(this)), this.add.container(0, -31, [this.strudel]).setScale(.98, .2)]).setDepth(12);
+    this.strudel.setVisible(false);
+    this.loeffel = zeig(this, 300, 330, loeffelbild(this), true).setDepth(13);
+    this.stange = this.add.graphics().setDepth(30); this.strahl = this.add.graphics().setDepth(14);
     this.aufbau();
-    this.ansage = text(this, B / 2 - 60, 100, '', 30, STIL.dunkel, 800).setStroke(STIL.weiss, 8).setDepth(40);
-    this.input.on(E.POINTER_DOWN, (p, u) => { if (this.dialog || this.pausiert || u.length) return; if (this.phase === 'ruehren') this.ruehren(WERTE.tasteRuehren / 2); else if (this.phase === 'ofen') this.heraus(); });
+    this.ansage = text(this, 420, 108, '', 30, STIL.dunkel, 800).setStroke(STIL.weiss, 8).setDepth(40);
+    this.input.on(E.POINTER_DOWN, (p, u) => { if (this.dialog || this.pausiert || u.length) return; if (this.phase === 'ruehren') this.ruehren(WERTE.tasteRuehren / 2); else if (this.phase === 'ofen') this.heraus(); else if (this.phase === 'verzieren') this.ende(); });
     this.input.on(E.POINTER_UP, () => { this.winkel = null; });
     this.input.on(E.POINTER_MOVE, p => {
       if (this.phase !== 'ruehren' || !p.isDown || this.dialog) return;
@@ -451,71 +620,171 @@ class Kueche extends Basis {
     });
     this.waehlen();
   }
+  ofenArt() { return Math.min(5, Math.ceil(stufe('ofen') / 2)); }
   waehlen() {
     this.phase = 'wahl'; this.ansage.setText('');
-    fenster(this, 'Was möchtest du backen?', [...S.samen.map(a => ({
-      bild: warenbild(this, a), text: REZEPT[a].name, zahl: ware(a) || '', an: reicht(a),
-      unter: reicht(a) ? 'Backen' : 'Es fehlt: ' + Object.entries(REZEPT[a].braucht).filter(([k, n]) => habe(k) < n).map(([k, n]) => `${n - habe(k)} ${n - habe(k) === 1 ? FRUCHT[k].name : FRUCHT[k].viele}`)[0],
-      los: () => this.zutaten(a)
-    })), { text: 'Raus in den Garten', los: () => this.wechsel('Garten', { von: 'Kueche' }) }]);
+    fenster(this, 'Was möchtest du backen?', [...S.samen.map(a => {
+      const n = maxBleche(a), f = Object.entries(REZEPT[a].braucht).find(([k, m]) => habe(k) < m);
+      return { bild: warenbild(this, a), text: REZEPT[a].name, zahl: ware(a) || '', an: n > 0, sterne: sterne(a), unter: n > 0 ? (bleche() > 1 ? `${n} ${n === 1 ? 'Blech' : 'Bleche'}` : 'Backen') : `Es fehlt: ${f[1] - habe(f[0])} ${f[1] - habe(f[0]) === 1 ? FRUCHT[f[0]].name : FRUCHT[f[0]].viele}`, los: () => this.zutaten(a, n) };
+    }), { text: 'Küche verbessern', los: () => this.verbessern(), neben: true }, { text: 'Raus in den Garten', los: () => this.wechsel('Garten', { von: 'Kueche' }), neben: true }]);
   }
-  zutaten(a) {
-    this.art = a; this.phase = 'zutaten'; this.fort = 0; this.ware?.destroy(); this.ware = null;
-    this.ansage.setText(REZEPT[a].name);
-    this.teig.setVisible(true).setTint(0xfff3dc);
-    let n = 0; const alle = Object.entries(REZEPT[a].braucht).flatMap(([k, z]) => Array(z).fill(k));
-    Object.entries(REZEPT[a].braucht).forEach(([k, z]) => plus(k, -z)); sichern();
-    alle.forEach((k, i) => this.time.delayedCall(i * 170, () => fliege(this, symbol(this, k), 180 + i * 60, 120, 270 + i * 14, 320, () => {
-      ton({ von: 260 + i * 40, bis: 180 + i * 40, form: 'sine' });
-      if (++n === alle.length) { this.phase = 'ruehren'; this.ansage.setText('Rühr mit dem Finger im Kreis'); }
-    })));
+  verbessern() {
+    werkstatt(this, 'kueche', 'Küche verbessern', k => {
+      if (k !== 'ofen') return;
+      const alt = this.ofenbild.texture.key; this.ofenbild.setTexture(ofenbild(this, this.ofenArt())); this.klappe.setTexture(klappenbild(this, this.ofenArt()));
+      if (alt !== this.ofenbild.texture.key) { this.dampf(725, 300, 14, 2); ton({ von: 300, bis: 1200, dauer: .5 }); }
+    }, () => this.waehlen());
   }
-  farbe() { return { erdbeere: 0xf2a0b4, kuerbis: 0xf0a860, himbeere: 0xe98aae, zitrone: 0xf8e08a, heidelbeere: 0xa9afe0, kirsche: 0xd9788c, kakao: 0x8a5a3a }[this.art]; }
+
+  // kleine Effekte
+  dampf(x, y, n = 6, gr = 1) {
+    if (RUHIG) return;
+    for (let i = 0; i < n; i++) {
+      const o = this.add.image(x + Phaser.Math.Between(-60, 60) * gr * .6, y + Phaser.Math.Between(-14, 14), weich(this, 'dampf', 'rgba(255,255,255,')).setScale(.2 * gr).setAlpha(.75).setDepth(32);
+      this.tweens.add({ targets: o, y: y - Phaser.Math.Between(70, 170), x: o.x + Phaser.Math.Between(-30, 30), scale: Phaser.Math.FloatBetween(.5, 1) * gr, alpha: 0, delay: i * 35, duration: Phaser.Math.Between(700, 1300), ease: 'Sine.easeOut', onComplete: () => o.destroy() });
+    }
+  }
+  spritzer(x, y, farbe, n = 8, weit = 70) {
+    for (let i = 0; i < n; i++) { const o = this.add.circle(x, y, Phaser.Math.Between(2, 6), farbe).setStrokeStyle(1.5, 0xffffff, .6).setDepth(31), r = (i / (n - 1) - .5) * 2; wurf(this, o, x + r * weit, y + 26, 34 + Math.random() * 46, 420 + Math.random() * 160, () => o.destroy()); }
+  }
+  druecken(o, x = 1.12, y = .86, ms = 260) { this.tweens.add({ targets: o, scaleX: { from: x, to: 1 }, scaleY: { from: y, to: 1 }, duration: ms, ease: 'Back.easeOut' }); }
+  tuer(auf, danach) {
+    const g = MASS[this.klappe.texture.key]; ton(auf ? { von: 180, bis: 260, dauer: .12 } : { form: 'rauschen', dauer: .07, laut: .14 });
+    this.tweens.add({ targets: this.klappe, scaleY: auf ? g * .14 : g, duration: auf ? 260 : 200, ease: auf ? 'Quad.easeOut' : 'Back.easeOut', onComplete: danach });
+  }
+
+  zutaten(a, n = 1) {
+    this.art = a; this.n = n; this.phase = 'zutaten'; this.fort = 0;
+    this.ansage.setText(n > 1 ? `${n} Bleche ${REZEPT[a].name}` : REZEPT[a].name);
+    Object.entries(REZEPT[a].braucht).forEach(([k, z]) => plus(k, -z * n)); sichern();
+    this.strudel.setVisible(true).setTint(0xfffaf0).setAlpha(0); this.topf.setVisible(true);
+    const alle = Object.entries(REZEPT[a].braucht).flatMap(([k, z]) => Array(Math.min(z, 5)).fill(k)), reihe = ['mehl', 'ei', ...alle]; let da = 0;
+    reihe.forEach((k, i) => this.time.delayedCall(i * 130, () => {
+      const fertig = () => {
+        this.druecken(this.topf, 1.07, .92, 200); this.strudel.setAlpha(Math.min(1, .35 + i * .15));
+        if (k === 'mehl') { this.dampf(300, 318, 12, 1.1); ton({ form: 'rauschen', dauer: .2, laut: .07 }); }
+        else { this.spritzer(300, 318, k === 'ei' ? 0xf6cf45 : this.farbe(), 7, 80); ton({ von: 300 + i * 35, bis: 190 + i * 35, form: 'sine', dauer: .09 }); }
+        if (k === 'ei') for (const r of [-1, 1]) { const h = zeig(this, 300, 300, symbol(this, 'ei')).setDepth(31).setCrop(r < 0 ? 0 : 60, 0, 60, 120); this.tweens.add({ targets: h, angle: r * 200, duration: 520 }); wurf(this, h, 300 + r * 120, 420, 90, 520, () => h.destroy()); }
+        if (++da === reihe.length) { this.phase = 'ruehren'; this.ansage.setText(stufe('ruehrer') >= 4 ? 'Dein Rührgerät rührt für dich' : 'Rühr mit dem Finger im Kreis'); }
+      };
+      if (k === 'mehl') { const tu = zeig(this, 300, 150, symbol(this, 'tuete')).setOrigin(.5, 1).setDepth(33); tu.setScale(tu.scale * 1.7); this.tweens.add({ targets: tu, y: 142, angle: 5, yoyo: true, repeat: 2, duration: 90, onComplete: () => this.tweens.add({ targets: tu, y: 40, alpha: 0, duration: 260, onComplete: () => tu.destroy() }) }); const st = this.add.rectangle(300, 130, 34, 10, 0xffffff).setOrigin(.5, 0).setDepth(11); this.tweens.add({ targets: st, height: { from: 10, to: 180 }, duration: 260, onComplete: () => { fertig(); this.tweens.add({ targets: st, scaleX: 0, duration: 160, onComplete: () => st.destroy() }); } }); return; }
+      const o = zeig(this, 330 + (i % 5) * 44, 190, symbol(this, k)).setDepth(33); this.tweens.add({ targets: o, angle: Phaser.Math.Between(-260, 260), duration: 460 });
+      wurf(this, o, 262 + (i * 37) % 80, 318, 80, 460, () => { o.destroy(); fertig(); });
+    }));
+  }
+  farbe() { return { erdbeere: 0xf2a0b4, kuerbis: 0xf0a860, himbeere: 0xe98aae, zitrone: 0xf8e08a, heidelbeere: 0xa9afe0, kirsche: 0xd9788c, kakao: 0x8a5a3a, kokos: 0xf6ead8, ananas: 0xf8d878, traube: 0xc79ade, sternfrucht: 0x9d86dc }[this.art]; }
   misch(a, b, t) { const C = Phaser.Display.Color, f = C.Interpolate.ColorWithColor(C.ValueToColor(a), C.ValueToColor(b), 100, Phaser.Math.Clamp(t * 100, 0, 100)); return C.GetColor(f.r, f.g, f.b); }
   ruehren(n) {
+    if (this.phase !== 'ruehren') return;
+    n *= 1 + .5 * stufe('ruehrer');
     const vor = Math.floor(this.fort * 16);
     this.fort = Math.min(1, this.fort + n); this.dreh += n * WERTE.ruehren * Math.PI * 2;
-    if (Math.floor(this.fort * 16) > vor) ton({ von: 200 + this.fort * 250, bis: 260 + this.fort * 250, form: 'sine', dauer: .08 });
-    this.teig.setTint(this.misch(0xfff3dc, this.farbe(), this.fort));
+    if (Math.floor(this.fort * 16) > vor) {
+      ton({ von: 200 + this.fort * 250, bis: 260 + this.fort * 250, form: 'sine', dauer: .08 });
+      const x = 300 + Math.cos(this.dreh) * 70; this.spritzer(x, 316, this.misch(0xfffaf0, this.farbe(), this.fort), 3, 34);
+      if (this.fort > .5) glitzer(this, 300 + Phaser.Math.Between(-90, 90), 318 + Phaser.Math.Between(-14, 14), 0xffffff, .3);
+    }
+    this.strudel.setTint(this.misch(0xfffaf0, this.farbe(), this.fort)).setRotation(this.dreh * .8).setAlpha(1);
     if (this.fort < 1) return;
-    this.phase = 'schieben'; this.teig.setVisible(false); this.winkel = null; this.stange.clear();
-    this.blech = zeig(this, 300, 330, teigling(this, REZEPT[this.art].form), true).setDepth(20).setTint(this.farbe());
-    this.g = this.blech.scale; this.blech.scaleY = this.g * .6;
-    this.ansage.setText('Ab in den Ofen');
-    this.tweens.add({ targets: this.blech, x: 725, y: 378, duration: 520, ease: 'Sine.easeInOut', onComplete: () => { this.phase = 'ofen'; this.seit = 0; ton({ von: 300, bis: 500, dauer: .2 }); this.ansage.setText('Gut aufpassen, gleich ist es so weit'); } });
+    this.phase = 'giessen'; this.winkel = null; this.stange.clear(); this.ansage.setText('Und jetzt in die Form');
+    ton({ von: 500, bis: 900, dauer: .2 }); funkeln(this, 300, 316, 12); this.giessen();
+  }
+  // Schüssel kippt, Teig fließt in die Backform
+  giessen() {
+    this.form = zeig(this, 508, 424, formbild(this), true).setDepth(20); const g = this.form.scale; this.form.setScale(0);
+    this.tweens.add({ targets: this.form, scale: g, duration: 240, ease: 'Back.easeOut' });
+    const teig = this.teig = zeig(this, 508, 408, teigling(this, REZEPT[this.art].form), true).setDepth(19).setTint(this.farbe()).setVisible(false), tg = teig.scale; this.tg = tg;
+    this.tweens.add({ targets: this.topf, x: 392, y: 262, angle: 52, duration: 420, delay: 120, ease: 'Sine.easeInOut', onComplete: () => {
+      teig.setVisible(true); ton({ von: 320, bis: 140, form: 'sine', dauer: .6, laut: .1 });
+      this.tweens.addCounter({ from: 0, to: 1, duration: 640, onUpdate: w => {
+        const t = w.getValue(), y0 = 288, kopf = y0 + 126 * Math.min(1, t * 4), fuss = t > .8 ? y0 + 126 * (t - .8) * 5 : y0, b = 13 + Math.sin(t * 26) * 2.5;
+        this.strahl.clear().fillStyle(this.misch(this.farbe(), 0x7a1440, .22)).fillRoundedRect(500 - b / 2 - 1.5, fuss, b + 3, Math.max(4, kopf - fuss), 6).fillStyle(this.farbe()).fillRoundedRect(500 - b / 2, fuss, b, Math.max(4, kopf - fuss), 6);
+        teig.scaleY = tg * (.08 + .52 * t); teig.scaleX = tg * (.96 + Math.sin(t * 22) * .03); this.strudel.setAlpha(1 - t * .8);
+        if (Math.random() < .25) this.spritzer(500, 404, this.farbe(), 2, 26);
+      }, onComplete: () => { this.strahl.clear(); this.strudel.setVisible(false); this.tweens.add({ targets: this.topf, x: 300, y: 352, angle: 0, duration: 380, ease: 'Back.easeOut' }); this.schieben(); } });
+    } });
+  }
+  schieben() {
+    this.phase = 'schieben'; this.ansage.setText('Ab in den Ofen');
+    this.tuer(true, () => {
+      this.dampf(725, 360, 3, .8); this.form.setVisible(false);
+      const reihen = Math.min(3, this.n); this.waren = []; this.teig.setVisible(false);
+      for (let i = 0; i < reihen; i++) {
+        const o = zeig(this, 508, 408, teigling(this, REZEPT[this.art].form), true).setDepth(8).setTint(this.farbe()); o.g = this.tg * (reihen > 1 ? .72 : 1.12); o.setScale(this.tg, this.tg * .6); this.waren.push(o);
+        this.time.delayedCall(i * 140, () => { ton({ von: 300, bis: 420, dauer: .08 }); this.tweens.add({ targets: o, scaleX: o.g, scaleY: o.g * .6, duration: 380 }); wurf(this, o, 725, [358, 314, 270][i], 60, 400, () => { if (i === reihen - 1) this.tuer(false, () => { this.form.destroy(); this.teig.destroy(); this.phase = 'ofen'; this.seit = 0; this.puff = 0; this.tweens.add({ targets: this.glut, alpha: .7, duration: 500 }); this.ansage.setText('Gut aufpassen, gleich ist es so weit'); }); }); });
+      }
+    });
   }
   heraus(zwang) {
-    if (!zwang && this.seit < WERTE.ofenSperre) return;
-    const t = this.seit / WERTE.ofen, in_ = ([a, b]) => t >= a && t <= b, note = in_(WERTE.gold) ? 2 : in_(WERTE.gut) ? 1 : 0, n = WERTE.stueck[note], a = this.art, erst = !S.gebacken[a];
-    S.ware[a] = ware(a) + n; S.gebacken[a] = (S.gebacken[a] || 0) + 1; sichern();
-    this.phase = 'fertig'; this.stange.clear();
+    if (this.phase !== 'ofen' || !zwang && this.seit < Math.min(WERTE.ofenSperre, ofenZeit() * .3)) return;
+    const t = this.seit / ofenZeit(), in_ = ([a, b]) => t >= a && t <= b, note = in_(goldZone()) ? 2 : in_([WERTE.gut[0] - .012 * stufe('ofen'), WERTE.gut[1]]) ? 1 : 0, a = this.art, n = WERTE.stueck[note] * this.n, vor = sterne(a), erst = !S.gebacken[a];
+    S.ware[a] = ware(a) + n; S.gebacken[a] = (S.gebacken[a] || 0) + 1; S.stueck[a] = (S.stueck[a] || 0) + n; zaehle('back', n); if (note === 2) zaehle('perfekt'); erfahre(n * 2); sichern();
+    this.phase = 'heraus'; this.stange.clear();
     this.ansage.setText([t < .6 ? 'Noch etwas weich, schmeckt trotzdem' : 'Etwas knusprig, schmeckt trotzdem', 'Gut gebacken!', 'Perfekt goldbraun!'][note]);
-    ton({ von: 880, dauer: .5, form: 'sine' }); if (note === 2) ton({ von: 1320, dauer: .7, form: 'sine' });
-    this.tweens.add({ targets: this.blech, x: 300, y: 352, duration: 480, ease: 'Sine.easeInOut', onComplete: () => {
-      this.blech.destroy(); this.schuessel.setVisible(false);
-      const k = warenbild(this, a); this.ware = zeig(this, 300, 418, k, true).setDepth(20);
-      this.tweens.add({ targets: this.ware, scale: { from: MASS[k], to: MASS[k] * 2.7 }, duration: 420, ease: 'Back.easeOut' });
-      funkeln(this, 300, 320, 10 + note * 6); meldung(this, 300, 250, `${erst ? 'Neu gebacken!\n' : ''}${n} Stück ${REZEPT[a].name}`, erst ? STIL.rotT : STIL.dunkel);
-      this.time.delayedCall(1500, () => { this.schuessel.setVisible(true); this.ware?.destroy(); this.ware = null; this.waehlen(); });
-    } });
+    ton({ von: 1180, dauer: .5, form: 'sine' }); this.time.delayedCall(130, () => ton({ von: 1480, dauer: .6, form: 'sine' }));
+    this.tweens.add({ targets: this.glut, alpha: 0, duration: 500 });
+    this.tuer(true, () => {
+      this.dampf(725, 330, 18, 1.7); const k1 = warenbild(this, a, 1), g = MASS[k1];
+      this.waren.slice(1).forEach(o => o.destroy()); const o = this.waren[0]; o.setTexture(k1).clearTint().setDepth(22).setScale(g * 1.4); this.topf.setVisible(false);
+      this.tweens.add({ targets: o, scale: g * 2.9, duration: 560, ease: 'Sine.easeIn' });
+      wurf(this, o, 300, 418, 150, 580, () => { this.dampf(300, 400, 8, 1.2); ton({ form: 'rauschen', dauer: .08, laut: .12 }); ton({ von: 170, bis: 90, form: 'sine', dauer: .15 }); this.tweens.add({ targets: o, scaleX: { from: g * 3.4, to: g * 2.9 }, scaleY: { from: g * 2.2, to: g * 2.9 }, duration: 420, ease: 'Elastic.easeOut' }); this.time.delayedCall(80, () => this.tuer(false)); this.verzieren(o, a, n, note, erst, sterne(a) > vor); });
+    });
+  }
+  // Guss aufspritzen, Früchte drauf, Streusel, Applaus. Ein Tipp überspringt.
+  verzieren(o, a, n, note, erst, neuerStern) {
+    this.phase = 'verzieren'; const D = this.deko = [o], g = MASS[warenbild(this, a, 2)], zeiten = this.zeiten = [], nach = (ms, f) => zeiten.push(this.time.delayedCall(ms, f)), neu = x => { D.push(x); return x; };
+    const kopf = 418 - 60 * 2.9;                                       // Oberkante der Ware
+    nach(300, () => {
+      const guss = neu(zeig(this, 300, 418, warenbild(this, a, 2), true).setDepth(23).setScale(g * 2.9).setCrop(0, 0, 320, 0)), tuete = neu(zeig(this, 210, kopf + 20, symbol(this, 'tuete')).setDepth(34)); tuete.setScale(tuete.scale * 2.1).setOrigin(.5, 1);
+      this.tweens.add({ targets: tuete, x: 390, yoyo: true, repeat: 1, duration: 200, ease: 'Sine.easeInOut', onComplete: () => this.tweens.add({ targets: tuete, y: kopf - 160, alpha: 0, duration: 220 }) });
+      this.tweens.addCounter({ from: 0, to: 300, duration: 800, ease: 'Sine.easeIn', onUpdate: w => guss.scene && guss.setCrop(0, 0, 320, w.getValue()) });
+      for (let i = 0; i < 6; i++) nach(i * 130, () => { ton({ von: 420 + i * 50, bis: 520 + i * 50, form: 'sine', dauer: .1, laut: .09 }); this.spritzer(230 + (i * 61) % 150, kopf + 60, 0xffffff, 2, 20); });
+    });
+    const frucht = Object.keys(REZEPT[a].braucht), orte = [[-62, 74], [62, 76], [-22, 58], [26, 58], [0, 88]];
+    orte.forEach(([x, y], i) => nach(1150 + i * 110, () => {
+      const f = neu(zeig(this, 300 + x, kopf - 130, symbol(this, frucht[i > 2 && frucht[1] ? 1 : 0])).setDepth(35)); f.setScale(f.scale * 1.15);
+      this.tweens.add({ targets: f, angle: i % 2 ? 360 : -360, duration: 300 });
+      this.tweens.add({ targets: f, y: kopf + y, duration: 300, ease: 'Quad.easeIn', onComplete: () => { ton({ von: 520 + i * 90, bis: 620 + i * 90, dauer: .09 }); this.spritzer(f.x, f.y, 0xffffff, 4, 26); this.tweens.add({ targets: f, scaleY: { from: f.scaleY * .6, to: f.scaleY }, duration: 200, ease: 'Back.easeOut' }); } });
+    }));
+    nach(2060, () => {
+      const s = neu(this.add.image(300, 330, strahlenbild(this)).setDepth(15).setScale(0).setTint(note === 2 ? 0xffd45e : 0xffffff)); this.tweens.add({ targets: s, scale: .95, duration: 380, ease: 'Back.easeOut' }); this.tweens.add({ targets: s, angle: 90, duration: 4000 });
+      D.slice(1).filter(x => x !== s).forEach(x => x.setVisible(false)); o.setTexture(warenbild(this, a)); this.tweens.add({ targets: o, scaleX: { from: g * 3.5, to: g * 2.9 }, scaleY: { from: g * 2.4, to: g * 2.9 }, duration: 520, ease: 'Elastic.easeOut' });
+      const farben = [0xe8437f, 0xffffff, 0xf2b035, 0x3b47a6, 0x8dbf95];
+      if (!RUHIG) for (let i = 0; i < 20 + note * 14; i++) { const r = neu(this.add.rectangle(300 + Phaser.Math.Between(-130, 130), 150 - Math.random() * 80, 4, 12, farben[i % 5]).setDepth(36).setAngle(Math.random() * 180)); this.tweens.add({ targets: r, angle: r.angle + 400, y: 420 + Math.random() * 10, duration: 600 + Math.random() * 500, ease: 'Quad.easeIn', onComplete: () => r.scene && this.tweens.add({ targets: r, alpha: 0, duration: 400 }) }); }
+      funkeln(this, 300, 330, 12 + note * 8); [523, 659, 784, 1047].slice(0, 2 + note).forEach((f, i) => nach(i * 90, () => ton({ von: f, dauer: .3, form: 'triangle' })));
+      const z = neu(text(this, 300, 214, `${erst ? 'Neu gebacken!\n' : ''}${n} Stück ${REZEPT[a].name}`, 30, note === 2 ? STIL.rotT : STIL.dunkel, 800).setStroke(STIL.weiss, 9).setDepth(41)); this.tweens.add({ targets: z, scale: { from: 0, to: 1 }, duration: 320, ease: 'Back.easeOut' });
+      if (neuerStern) { this.ansage.setText(`Neuer Stern! ${REZEPT[a].name} ist jetzt mehr wert`); for (let i = 0; i < sterne(a); i++) { const q = neu(zeig(this, 300 + (i - (sterne(a) - 1) / 2) * 46, 456, symbol(this, 'rang')).setDepth(42)); this.tweens.add({ targets: q, scale: { from: 0, to: q.scale * 1.2 }, delay: 200 + i * 120, duration: 300, ease: 'Back.easeOut' }); } }
+    });
+    nach(neuerStern || erst ? 4400 : 3500, () => this.ende());
+  }
+  ende() {
+    if (this.phase !== 'verzieren') return;
+    this.zeiten.forEach(z => z.remove()); this.deko.forEach(o => { this.tweens.killTweensOf(o); o.destroy(); }); this.deko = [];
+    this.topf.setVisible(true); this.druecken(this.topf); this.dreh = 0; this.waehlen();
   }
   update(zeit, ms) {
     const t = this.lies(), g = this.stange;
     this.loeffel.setPosition(300 + Math.cos(this.dreh) * 62, 332 + Math.sin(this.dreh) * 12).setAngle(Math.cos(this.dreh) * 16).setVisible(['wahl', 'zutaten', 'ruehren'].includes(this.phase));
     if (this.takt(t, ms)) return;
-    const leiste = (x, b, f) => { g.clear().fillStyle(0x96592a).fillRoundedRect(x - 5, 455, b + 10, 38, 12).fillStyle(STIL.creme).fillRoundedRect(x, 460, b, 28, 8); f(); };
+    const leiste = (x, b, f) => { g.clear().fillStyle(STIL.rand).fillRoundedRect(x - 5, 465, b + 10, 38, 12).fillStyle(STIL.creme).fillRoundedRect(x, 470, b, 28, 8); f(); };
     if (this.phase === 'ruehren') {
+      this.topf.setAngle(Math.sin(this.dreh) * 2.2);
+      if (stufe('ruehrer') >= 4) this.ruehren(ms / 5200);
       if (t.hoch || t.runter || t.links || t.rechts || t.aktion) this.ruehren(WERTE.tasteRuehren);
-      if (this.phase === 'ruehren') leiste(170, 260, () => this.fort > .06 && g.fillStyle(STIL.pink).fillRoundedRect(170, 460, 260 * this.fort, 28, 8));
+      if (this.phase === 'ruehren') leiste(170, 260, () => this.fort > .06 && g.fillStyle(STIL.pink).fillRoundedRect(170, 470, 260 * this.fort, 28, 8));
     } else if (this.phase === 'ofen') {
       this.seit += Math.min(ms, 60);
-      const f = Math.min(1, this.seit / WERTE.ofen), [a, b] = WERTE.gold, gar = this.misch(this.farbe(), 0xe0a050, f / .7);
-      this.blech.setTint(f < .7 ? gar : this.misch(0xe0a050, 0x6b3a1a, (f - .7) / .3)); this.blech.scaleY = this.g * (.6 + Math.min(f, .7) * .62 + Math.sin(zeit / 130) * .015);
-      leiste(595, 260, () => g.fillStyle(STIL.gold).fillRect(595 + 260 * a, 460, 260 * (b - a), 28).fillStyle(STIL.blauZ).fillRoundedRect(591 + 260 * f, 450, 9, 48, 4));
-      if (f > a - .03 && Math.random() < ms / 90) glitzer(this, 725 + Phaser.Math.Between(-90, 90), 330 + Phaser.Math.Between(-50, 40));
-      if (this.seit > WERTE.ofenSperre) this.ansage.setText('Tippe im goldenen Bereich, um es herauszuholen');
-      if (f >= 1) this.heraus(true); else if (t.aktion) this.heraus();
-    }
+      const f = Math.min(1, this.seit / ofenZeit()), [a, b] = goldZone(), mitte = f >= a && f <= b;
+      this.waren.forEach((o, i) => { o.setTint(f < .7 ? this.misch(this.farbe(), 0xe0a050, f / .7) : this.misch(0xe0a050, 0x6b3a1a, (f - .7) / .3)); const w = Math.sin(zeit / 170 + i) * .025; o.scaleY = o.g * (.6 + Math.min(f, .7) * .62 + w); o.scaleX = o.g * (1 - w * .5); });
+      this.glut.setAlpha(.55 + Math.sin(zeit / 110) * .1 + (mitte ? .3 : 0));
+      if (!RUHIG) this.ofenbild.setAngle(mitte ? Math.sin(zeit / 40) * .7 : 0);
+      if ((this.puff += ms) > (mitte ? 170 : 420)) { this.puff = 0; this.dampf(f > .85 ? 725 : 700 + Math.random() * 60, 168, 2, .8); if (mitte) ton({ von: 1400, bis: 1500, dauer: .04, laut: .05 }); }
+      leiste(595, 260, () => { g.fillStyle(mitte && zeit % 260 < 130 ? 0xffd45e : STIL.gold).fillRect(595 + 260 * a, 470, 260 * (b - a), 28).fillStyle(STIL.blauZ).fillRoundedRect(591 + 260 * f, 460, 9, 48, 4); });
+      if (f > a - .03 && Math.random() < ms / 70) glitzer(this, 725 + Phaser.Math.Between(-90, 90), 310 + Phaser.Math.Between(-60, 50), 0xffffff, .3);
+      if (this.seit > Math.min(WERTE.ofenSperre, ofenZeit() * .3)) this.ansage.setText(mitte ? 'Jetzt!' : f < a ? 'Tippe, wenn der Zeiger im goldenen Bereich ist' : 'Schnell heraus damit!');
+      if (f >= 1) { geheim(this, 'kohle'); this.heraus(true); } else if (t.aktion) this.heraus();
+    } else if (this.phase === 'verzieren' && t.aktion) this.ende();
+    if (this.phase !== 'ofen') this.ofenbild.setAngle(0); if (this.phase !== 'ruehren' && this.phase !== 'giessen') this.topf.setAngle(0);
   }
 }
 
@@ -527,18 +796,20 @@ class Laden extends Basis {
     const v = figurbild(this, { frisur: 0, haar: 0, haut: 1, kleidung: 1 }, 'bart'); this.mann = person(this, 480, 440, v).setScale(2.6); this.mann.list[0].setCrop(0, 0, 288, 330);
     this.tweens.add({ targets: this.mann, scaleY: this.mann.scaleY * 1.015, yoyo: true, repeat: -1, duration: 1300, ease: 'Sine.easeInOut' });
     this.aufbau();
+    this.add.zone(480, 300, 150, 190).setInteractive().on(E.GAMEOBJECT_POINTER_DOWN, () => { if (this.dialog) return; geheim(this, 'bart'); this.mann.mimik.fuehle('froh', 1200); this.sag(['Hihi, das kitzelt!', 'Finger weg vom\nSchnurrbart!', 'Der ist echt,\nwirklich!'][Math.floor(Math.random() * 3)]); });
     this.blase = zeig(this, 700, 150, bild(this, 'rede', 330, 130, c => keks(c, Weg('M30 8H306Q322 8 322 24V88Q322 104 306 104H70L22 122L40 98Q22 98 22 84V24Q22 8 30 8Z'), '#FFFFFF', 3)));
     this.satz = text(this, 704, 141, '', 22);
     this.sag('Willkommen! Schau dich\nin Ruhe um.');
-    const g = (art, t, k, x) => knopf(this, x, 502, 200, 150, t, () => this.regal(art, t), { bild: warensymbol(this, k), unter: '' });
-    this.wahl = new Wahl([g('tier', 'Haustiere', 'katze', 162), g('spielzeug', 'Spielzeug', 'wolle', 374), g('pflege', 'Tierpflege', 'buerste', 586), g('reise', 'Für die Reise', 'stiefel', 798),
+    const g = (art, t, k, i) => knopf(this, 78 + i * 134, 502, 130, 150, t, () => this.regal(art, t), { bild: warensymbol(this, k), unter: '' });
+    const w = (wo, t, k, i, satz) => knopf(this, 78 + i * 134, 502, 130, 150, t, () => werkstatt(this, wo, t, () => this.sag(satz), () => this.sag('Sonst noch etwas?')), { bild: symbol(this, k), unter: '' });
+    this.wahl = new Wahl([w('garten', 'Werkzeug', 'korb', 0, 'Gute Wahl! Das spart\ndir viel Zeit.'), w('helfer', 'Helfer', 'helfer', 1, 'Die beiden sind fleißig,\nversprochen!'), g('tier', 'Haustiere', 'katze', 2), g('spielzeug', 'Spielzeug', 'wolle', 3), g('pflege', 'Tierpflege', 'buerste', 4), g('reise', 'Reise', 'stiefel', 5), g('deko', 'Gartendeko', 'blumen', 6),
       knopf(this, 90, 110, 150, 66, 'Raus', () => this.wechsel('Garten', { von: 'Laden' }))]);
   }
   sag(t) { this.satz.setText(t); this.mann.mimik.rede(500 + t.length * 28); this.tweens.add({ targets: [this.satz], scale: { from: .9, to: 1 }, duration: 220, ease: 'Back.easeOut' }); [0, 1, 2].forEach(i => this.time.delayedCall(i * 90, () => ton({ von: 190 + i * 30, bis: 230, dauer: .07, form: 'sine', laut: .1 }))); }
   regal(art, titel) {
     fenster(this, titel, [...Object.entries(WARE).filter(([, w]) => w.art === art).map(([k, w]) => {
       const zuFrueh = (art === 'spielzeug' || art === 'pflege') && !tiere().length;
-      return { bild: warensymbol(this, k), text: w.name, unter: besitzt(k) ? 'Gehört dir' : zuFrueh ? 'Erst ein Tier' : talerText(w.preis), an: !besitzt(k) && !zuFrueh && S.taler >= w.preis, los: () => this.kaufen(k) };
+      return { bild: warensymbol(this, k), text: w.name, unter: besitzt(k) ? 'Gehört dir' : zuFrueh ? 'Erst ein Tier' : art === 'reise' ? `${ORT[w.ort].name}\n${talerText(w.preis)}` : art === 'deko' ? `3 % mehr Taler\n${talerText(w.preis)}` : talerText(w.preis), an: !besitzt(k) && !zuFrueh && S.taler >= w.preis, los: () => this.kaufen(k) };
     }), { text: 'Zurück', los: () => this.sag('Sonst noch etwas?') }], `Du hast ${talerText(S.taler)}`);
   }
   kaufen(k) {
@@ -547,7 +818,7 @@ class Laden extends Basis {
     const b = zeig(this, 480, 372, warensymbol(this, k)).setDepth(50), g = b.scale;
     this.tweens.add({ targets: b, scale: { from: 0, to: g * 1.9 }, duration: 380, ease: 'Back.easeOut' }); this.tweens.add({ targets: b, y: 660, delay: 1300, duration: 380, ease: 'Quad.easeIn', onComplete: () => b.destroy() });
     funkeln(this, 480, 372, 16);
-    this.sag({ tier: 'Pass gut auf ihn auf!'.replace('ihn', k === 'katze' ? 'sie' : 'ihn'), spielzeug: 'Da wird sich aber\njemand freuen.', pflege: 'Damit glänzt das Fell\nwie Zuckerguss.', reise: k === 'boot' ? 'Am Schokosee wachsen\nKirschen und Kakao.' : 'In den Bergen gibt es\nZitronen, habe ich gehört.' }[WARE[k].art]);
+    this.sag({ tier: 'Pass gut auf ihn auf!'.replace('ihn', k === 'katze' ? 'sie' : 'ihn'), spielzeug: 'Da wird sich aber\njemand freuen.', pflege: 'Damit glänzt das Fell\nwie Zuckerguss.', deko: 'Das wird deinen Garten\nverzaubern!', reise: { boot: 'Am Schokosee wachsen\nKirschen und Kakao.', stiefel: 'In den Bergen gibt es\nZitronen, habe ich gehört.', hut: 'Am Karamellstrand wird\nes richtig warm.', ballon: 'Grüß mir die Wolken!\nDort wachsen Sterne.' }[k] }[WARE[k].art]);
   }
   update(z, ms) { const t = this.lies(); if (!this.takt(t, ms)) this.wahl.tasten(t); }
 }
@@ -564,15 +835,15 @@ class Markt extends Basis {
   jemand() { const z = () => Phaser.Math.Between(0, 3); return { frisur: z(), haar: z(), haut: z(), kleidung: z() }; }
   auslage() {
     this.kacheln?.forEach(k => k.destroy()); this.leer?.destroy(); this.leer = null;
-    const da = Object.keys(REZEPT).filter(ware), b = da.length > 6 ? 126 : 142, i = this.wahl?.i ?? 0;
-    this.kacheln = da.map((a, n) => Object.assign(knopf(this, B / 2 + (n - (da.length - 1) / 2) * (b + 6), 508, b, 146, REZEPT[a].name, () => this.gib(a), { bild: warenbild(this, a), zahl: ware(a), unter: talerText(REZEPT[a].preis) }).setDepth(60), { a }));
+    const da = Object.keys(REZEPT).filter(ware), viele = da.length > 6, b = 142, oben = Math.ceil(da.length / 2), i = this.wahl?.i ?? 0;
+    this.kacheln = da.map((a, n) => Object.assign(knopf(this, B / 2 + (viele ? n % oben - ((n < oben ? oben : da.length - oben) - 1) / 2 : n - (da.length - 1) / 2) * (b + 10), viele ? (n < oben ? 470 : 550) : 508, b, viele ? 76 : 146, REZEPT[a].name, () => this.gib(a), { bild: warenbild(this, a), zahl: ware(a), unter: talerText(preis(a)), sterne: sterne(a), quer: viele }).setDepth(60), { a }));
     if (!da.length) this.leer = text(this, B / 2, 508, S.verkauft ? 'Dein Stand ist leer. Back etwas Neues!' : 'Dein Stand ist noch leer. Back zuerst etwas in deiner Küche.', 25, STIL.dunkel, 800);
     this.wahl = new Wahl([...this.kacheln, this.raus], Math.min(i, da.length ? da.length - 1 : 0));
   }
   naechster(warte = 350) {
     this.kunde = null; if (!waren()) return;
     this.time.delayedCall(warte, () => {
-      const da = Object.keys(REZEPT).filter(ware), w = Phaser.Utils.Array.GetRandom(Math.random() < .85 ? da : S.samen), menge = Phaser.Math.Between(1, Math.min(3, Math.max(1, ware(w))));
+      const da = Object.keys(REZEPT).filter(ware), w = Phaser.Utils.Array.GetRandom(Math.random() < .85 ? da : S.samen), menge = Phaser.Math.Between(1, Math.min(3 + stufe('stand'), Math.max(1, ware(w))));
       const g = gestalt(this, B + 60, 468, figurbild(this, this.jemand())); g.setScale(1.7).setDepth(20);
       const k = this.kunde = { g, w, menge, da: false };
       this.tweens.add({ targets: g.list[1], y: -7, yoyo: true, repeat: 3, duration: 105 });
@@ -585,8 +856,8 @@ class Markt extends Basis {
   }
   gib(a) {
     const k = this.kunde; if (!k?.da || !ware(a)) return;
-    const wunsch = a === k.w, n = wunsch ? Math.min(k.menge, ware(a)) : 1, geld = n * REZEPT[a].preis + (wunsch ? Math.ceil(REZEPT[a].preis * WERTE.trinkgeld) : 0);
-    k.g.mimik.fuehle(wunsch ? 'froh' : 'staunen', 3000); k.da = false; S.ware[a] -= n; S.taler += geld; S.verkauft += n; sichern();
+    const wunsch = a === k.w, n = wunsch ? Math.min(k.menge, ware(a)) : 1, geld = n * preis(a) + (wunsch ? Math.ceil(preis(a) * WERTE.trinkgeld) : 0);
+    if (!wunsch) geheim(this, 'falsch'); k.g.mimik.fuehle(wunsch ? 'froh' : 'staunen', 3000); k.da = false; S.ware[a] -= n; verdiene(geld); S.verkauft += n; zaehle('verkauf', n); erfahre(n + (wunsch ? 2 : 0)); sichern();
     k.teile.forEach(o => o.destroy());
     const von = this.kacheln.find(o => o.a === a)?.x ?? 480;
     fliege(this, warenbild(this, a), von, 480, k.g.x, 370, () => {
@@ -624,21 +895,21 @@ class Land extends Laufwelt {
     });
     // Berge: Kristalle liegen herum. See: Vanille treibt auf dem Fluss vorbei.
     this.lose = [];
-    if (ort === 'berge') for (const [x, y] of Phaser.Utils.Array.Shuffle([[420, 470], [620, 400], [620, 560], [830, 440], [1040, 420], [1040, 560], [1250, 450], [1260, 560]]).slice(0, 5)) this.lose.push(zeig(this, x, y, symbol(this, 'kristall')).setDepth(y));
-    if (ort === 'see') for (let i = 0; i < 4; i++) { const o = zeig(this, 500 + i * 330, 268, symbol(this, 'vanille')).setDepth(252); o.v = -.05 - i * .008; this.lose.push(o); this.ort({ get x() { return o.x; }, y: 300, hoch: 88, mitte: 32, text: () => o.active && o.x > 60 && o.x < W - 40 && 'Herausfischen', los: () => this.nimm(o) }); }
-    this.begleiter.filter(k => (S.herz[k.art] || 0) >= WERTE.freund).forEach((k, i) => this.time.delayedCall(2600 + i * 900, () => { if (!this.still) { plus(O.sammeln); sichern(); meldung(this, k.x, k.y - 60, `${WARE[k.art].name} hat 1 ${FRUCHT[O.sammeln].name} gefunden`, STIL.blau); ton({ von: 600, bis: 1000 }); } }));
+    if (ort === 'berge' || ort === 'strand') for (const [x, y] of Phaser.Utils.Array.Shuffle([[420, 470], [620, 400], [620, 560], [830, 440], [1040, 420], [1040, 560], [1250, 450], [1260, 560]]).slice(0, 5)) this.lose.push(zeig(this, x, y, symbol(this, O.sammeln)).setDepth(y));
+    if (ort === 'see' || ort === 'wolken') for (let i = 0; i < 4; i++) { const o = zeig(this, 500 + i * 330, 268, symbol(this, O.sammeln)).setDepth(252); o.v = -.05 - i * .008; this.lose.push(o); this.ort({ get x() { return o.x; }, y: 300, hoch: 88, mitte: 32, text: () => o.active && o.x > 60 && o.x < W - 40 && (ort === 'see' ? 'Herausfischen' : 'Fangen'), los: () => this.nimm(o) }); }
+    this.begleiter.filter(k => (S.herz[k.art] || 0) >= WERTE.freund).forEach((k, i) => this.time.delayedCall(2600 + i * 900, () => { if (!this.still) { plus(O.sammeln, fund()); zaehle('suche', fund()); sichern(); meldung(this, k.x, k.y - 60, `${WARE[k.art].name} hat etwas gefunden: +${fund()}`, STIL.blau); ton({ von: 600, bis: 1000 }); } }));
   }
   nimm(o) {
     if (!o.active) return;
-    const k = this.O.sammeln; this.ich.mimik.fuehle('froh', 900); plus(k); sichern(); fliege(this, symbol(this, k), o.x, o.y, this.ich.x, this.ich.y - 60); funkeln(this, o.x, o.y, 8); meldung(this, o.x, o.y - 40, `+1 ${FRUCHT[k].name}`); ton({ von: 600, bis: 1100 }); o.destroy();
+    const k = this.O.sammeln; this.ich.mimik.fuehle('froh', 900); plus(k, fund()); zaehle('suche', fund()); erfahre(1); sichern(); fliege(this, symbol(this, k), o.x, o.y, this.ich.x, this.ich.y - 60); funkeln(this, o.x, o.y, 8); meldung(this, o.x, o.y - 40, `+${fund()} ${fund() === 1 ? FRUCHT[k].name : FRUCHT[k].viele}`); ton({ von: 600, bis: 1100 }); o.destroy();
   }
   suchen(o) {
     o.leer = true; ton({ form: 'rauschen', dauer: .15, laut: .08 });
     this.tweens.add({ targets: o.b, angle: { from: -7, to: 7 }, yoyo: true, repeat: 2, duration: 70, onComplete: () => o.b.setAngle(0).setAlpha(.55) });
     const k = o.inhalt; this.ich.mimik.fuehle(k ? 'froh' : 'staunen', k ? 1800 : 900);
     if (!k) return meldung(this, o.x, o.y - 90, this.O.leer);
-    if (k === this.O.sammeln) { plus(k); sichern(); fliege(this, symbol(this, k), o.x, o.y - 40, this.ich.x, this.ich.y - 60); ton({ von: 600, bis: 1100 }); return meldung(this, o.x, o.y - 90, `+1 ${FRUCHT[k].name}`); }
-    S.samen.push(k); S.saat = k; sichern(); this.weg = null;
+    if (k === this.O.sammeln) { plus(k, fund()); zaehle('suche', fund()); erfahre(1); sichern(); fliege(this, symbol(this, k), o.x, o.y - 40, this.ich.x, this.ich.y - 60); ton({ von: 600, bis: 1100 }); return meldung(this, o.x, o.y - 90, `+${fund()} ${fund() === 1 ? FRUCHT[k].name : FRUCHT[k].viele}`); }
+    S.samen.push(k); S.saat = k; erfahre(10); zaehle('suche'); sichern(); this.weg = null;
     ton({ von: 500, bis: 1300, dauer: .5 }); funkeln(this, o.x, o.y - 40, 20);
     fenster(this, `Neuer Samen: ${FRUCHT[k].name}`, [{ bild: symbol(this, 'samen'), text: FRUCHT[k].name, unter: 'zum Säen' }, { bild: warenbild(this, k), text: REZEPT[k].name, unter: 'neues Rezept' }, { text: 'Super!' }], 'Du brauchst: ' + Object.entries(REZEPT[k].braucht).map(([z, n]) => `${n} ${n === 1 ? FRUCHT[z].name : FRUCHT[z].viele}`).join(', '));
   }
@@ -655,6 +926,37 @@ class Land extends Laufwelt {
   }
 }
 
+// ---------- Album: Abzeichen, Rezepte, Vorrat ----------
+class Album extends Basis {
+  constructor() { super('Album'); }
+  create({ tab = 'abzeichen' } = {}) {
+    zeig(this, B / 2, H / 2, landbild(this, 'wolken', 1500)); this.aufbau({ leiste: false }); zeig(this, B / 2, 350, platte(this, 940, 560, 'rosa'));
+    const kn = [['abzeichen', 'Abzeichen'], ['rezepte', 'Rezepte'], ['vorrat', 'Vorrat'], ['geheim', 'Geheim']].map(([k, t], i) => knopf(this, 92 + i * 158, 40, 152, 64, t, () => { if (k !== tab) this.scene.restart({ tab: k }); }));
+    kn.push(knopf(this, 724, 40, 136, 64, 'Start', () => { sichern(); this.wechsel('Titel'); }), knopf(this, 872, 40, 144, 64, 'Garten', () => this.wechsel('Garten', { von: 'Album' }))); this.wahl = new Wahl(kn, 5);
+    const satz = t => text(this, B / 2, 108, t, 22, STIL.dunkel, 800), balken = (x, y, b, f) => { this.add.rectangle(x, y, b, 14, STIL.leer).setStrokeStyle(2, STIL.keks); this.add.rectangle(x - b / 2 + 1, y, Math.max(0, (b - 2) * Math.min(1, f)), 11, STIL.pink).setOrigin(0, .5); };
+    const reihe = (x, y, n) => { for (let i = 0; i < 5; i++) { const q = zeig(this, x + (i - 2) * 24, y, symbol(this, 'rang')); q.setScale(q.scale * .62); if (i >= n) q.setTint(0xb0a0a8).setAlpha(.35); } };
+    if (tab === 'abzeichen') {
+      satz(`Level ${S.level}. Alle Abzeichen zusammen bringen dir ${pz(.02 * abzSumme())} mehr Taler.`);
+      Object.entries(ABZEICHEN).forEach(([k, a], i) => { const x = 144 + (i % 4) * 224, y = 238 + Math.floor(i / 4) * 236, n = abzStufe(k), z = a.ziele[Math.min(n, 4)], w = S.zahl[k] || 0; zeig(this, x, y, platte(this, 214, 222, 'hell')); const b = zeig(this, x, y - 52, symbol(this, a.bild)); b.setScale(b.scale * 1.9); if (!n) b.setAlpha(.5); text(this, x, y + 8, a.name, 21, STIL.dunkel, 800); reihe(x, y + 36, n); balken(x, y + 62, 160, w / z); text(this, x, y + 84, n > 4 ? `${zahl(w)} ${a.wort}` : `${zahl(w)} von ${zahl(z)} ${a.wort}`, 15).setScale(Math.min(1, 186 / text(this, -900, 0, `${zahl(w)} von ${zahl(z)} ${a.wort}`, 15).width)); });
+    } else if (tab === 'rezepte') {
+      satz('Viel gebacken gibt Sterne. Jeder Stern bringt 20 % mehr Taler.');
+      Object.keys(REZEPT).forEach((a, i) => { const x = 104 + (i % 6) * 150, y = 238 + Math.floor(i / 6) * 236, da = S.samen.includes(a), n = sterne(a), w = S.stueck[a] || 0, z = WERTE.sterne[Math.min(n, 4)]; zeig(this, x, y, platte(this, 144, 222, da ? 'hell' : 'aus')); const b = zeig(this, x, y - 52, warenbild(this, a)); b.setScale(b.scale * 1.35); if (!da) schatten(b); const t = text(this, x, y + 8, da ? REZEPT[a].name : '???', 17, STIL.dunkel, 800); if (t.width > 106) t.setScale(106 / t.width); if (!da) return; reihe(x, y + 34, n); balken(x, y + 58, 112, w / z); text(this, x, y + 80, `${zahl(w)} Stück, ${zahl(preis(a))} T`, 14); });
+    } else if (tab === 'geheim') {
+      satz(`${S.geheim.length} von 12 gefunden. Tippe auf einen Erfolg, um ihn als Hut zu tragen.`);
+      Object.entries(GEHEIM).forEach(([k, g], i) => {
+        const x = 104 + (i % 6) * 150, y = 238 + Math.floor(i / 6) * 236, da = S.geheim.includes(k), an = S.look.hut === g.bild;
+        const c = zeig(this, x, y, platte(this, 144, 222, an ? 'wahl' : da ? 'hell' : 'aus')), b = zeig(this, x, y - 46, symbol(this, g.bild)); b.setScale(b.scale * 1.8); if (!da) schatten(b);
+        const passt = (o, w) => o.setScale(Math.min(1, w / o.width)); passt(text(this, x, y + 18, da ? g.name : '???', 18, STIL.dunkel, 800), 120); text(this, x, y + 58, da ? g.text : g.tipp, 14).setWordWrapWidth(112);
+        if (da) c.setInteractive({ useHandCursor: true }).on(E.GAMEOBJECT_POINTER_DOWN, () => { S.look = { ...S.look, hut: an ? undefined : g.bild }; sichern(); ton({ von: 500, bis: 900 }); this.scene.restart({ tab }); });
+      });
+    } else {
+      satz('Das hast du alles gesammelt.');
+      Object.keys(FRUCHT).forEach((k, i) => { const x = 104 + (i % 6) * 150, y = 206 + Math.floor(i / 6) * 156, n = habe(k); zeig(this, x, y, platte(this, 144, 148, n ? 'hell' : 'aus')); const b = zeig(this, x, y - 26, symbol(this, k)); b.setScale(b.scale * 1.35).setAlpha(n ? 1 : .35); text(this, x, y + 26, n ? FRUCHT[k].viele : '', 14); text(this, x, y + 48, zahl(n), 22, STIL.dunkel, 800); });
+    }
+  }
+  update(z, ms) { const t = this.lies(); if (!this.takt(t, ms)) this.wahl.tasten(t); }
+}
+
 // iPad: Klang darf erst nach dem Loslassen des Fingers starten
 window.addEventListener('touchend', () => Klang.ctx?.resume(), { passive: true });
 window.addEventListener('pagehide', () => S.haus && sichern());
@@ -662,7 +964,7 @@ const starten = () => {
   window.spiel = new Phaser.Game({
     type: Phaser.AUTO, parent: 'spiel', width: B * 2, height: H * 2, backgroundColor: '#fce4ec', disableContextMenu: true,
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH }, fps: { smoothStep: true },
-    scene: [Titel, Avatar, Garten, Kueche, Laden, Markt, Land]
+    scene: [Titel, Avatar, Garten, Kueche, Laden, Markt, Land, Album]
   });
 };
-Promise.all([500, 800].map(g => document.fonts.load(`${g} 24px Grandstander`))).then(starten, starten);
+ladeSchrift().then(starten, starten);
