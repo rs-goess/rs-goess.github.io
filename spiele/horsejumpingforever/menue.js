@@ -143,6 +143,10 @@ class Stall extends Tafel {
     this.schilderNeu();
     this.tasten(['ESC', 'SPACE'], () => this.zurueck());
   }
+  schauPferd(t) {                                  // im Regal schaut jedes Pferd ab und zu zu dir
+    const h = ruhe(t), q = t % 8.5; h.blick = weich(q * 5) * weich((3.2 - q) * 5); h.froh = q > 1.3 && q < 2.6 ? 1 : 0; h.neig = h.blick * .12 * Math.sin(q * 2);
+    return h;
+  }
   fach(x, y, b, h, D, R) {
     const g = this.add.graphics(), rahmen = this.add.rectangle(x + b / 2, y + h / 2, b, h).setStrokeStyle(5, STIL.tinte);
     g.fillStyle(0xe2c795); g.fillRect(x, y, b, h);
@@ -153,7 +157,7 @@ class Stall extends Tafel {
       const m = Math.min(1.5, platz / (R.an === 'pferd' ? 118 : 134));
       g.fillStyle(0xe0b64a); g.fillRect(x, unten - 5, b, h - (unten - 5 - y));
       const bild = this.add.graphics({ x: x + b / 2 - 10 * m, y: unten }).setScale(m), S = meinSchmuck();
-      const malen = { pferd: t => malePferd(bild, D, null, t, null, true), reiterAn: t => malePferd(bild, meinPferd(), D, t, null, true, S), decke: t => malePferd(bild, meinPferd(), null, t, null, true, { ...S, decke: D }), schmuck: t => malePferd(bild, meinPferd(), null, t, null, true, { ...S, schmuck: D }) }[R.an];
+      const malen = { pferd: t => malePferd(bild, D, null, 0, null, true, { haltung: this.schauPferd(t) }), reiterAn: t => malePferd(bild, meinPferd(), D, t, null, true, S), decke: t => malePferd(bild, meinPferd(), null, t, null, true, { ...S, decke: D }), schmuck: t => malePferd(bild, meinPferd(), null, t, null, true, { ...S, schmuck: D }) }[R.an];
       this.bilder.push({ malen, t: Math.random() * 6 });
     } else HELFERBILD[D.id](this.add.graphics({ x: x + b / 2, y: unten - platz / 2 }).setScale(Math.min(1.5, platz / 74)));
     rahmen.setInteractive().on('pointerdown', () => this.nimm(D, R));
