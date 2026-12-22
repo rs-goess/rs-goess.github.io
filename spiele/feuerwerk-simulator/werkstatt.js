@@ -2,7 +2,7 @@
 
 // Menüszenen liegen über der schlafenden Dorfszene und bauen sich bei Größenänderung neu auf
 function menue(sz) {
-  kamera(sz); sz.cameras.main.setBackgroundColor(STIL.papier); sz.add.image(480, 270, 'himmel').setScale(.8).setAlpha(.22);
+  kamera(sz); sz.cameras.main.setBackgroundColor(STIL.papier); sz.add.image(480, 270, tx('himmel')).setScale(.8).setAlpha(.22);
   const neu = () => sz.scene.restart();
   sz.scale.on(Phaser.Scale.Events.RESIZE, neu);
   sz.events.once(Phaser.Scenes.Events.SHUTDOWN, () => sz.scale.off(Phaser.Scale.Events.RESIZE, neu));
@@ -36,7 +36,7 @@ class Werkstatt extends Phaser.Scene {
     schrift(this, 770, 302, 'Effekte zum Einfüllen', 21);
     this.effekte = Object.entries(EFFEKTE).map(([id, e], i) => { const k = knopf(this, 642 + i * 85.5, 338, 80, 48, e.name, () => this.fuellen(id, k), 17); k.id = id; return k; });
     schrift(this, 770, 379, 'Fantasie zum Einfüllen', 21);
-    this.wunder = Object.entries(WUNDER).map(([id, e], i) => { const k = knopf(this, 656 + i * 114, 415, 108, 48, e.name, () => Stand.kauf[id] ? this.fuellen(id, k) : wechsel(this, 'Laden'), 17); k.id = id; k.text.setFontSize(id === 'loch' ? 15 : 17); k.setAlpha(Stand.kauf[id] ? 1 : .5); return k; });
+    this.wunder = Object.entries(WUNDER).map(([id, e], i) => { const k = knopf(this, 656 + i * 114, 415, 108, 48, e.name, () => Stand.kauf[id] ? this.fuellen(id, k) : wechsel(this, 'Laden'), 17); k.id = id; k.text.setFontSize((id === 'loch' ? 15 : 17) * STIL.mass); k.setAlpha(Stand.kauf[id] ? 1 : .5); return k; });
     knopf(this, 465, 482, 150, 52, 'Leeren', () => { this.werk.fuellung.length = 0; this.neu(); }, 22);
     knopf(this, 677, 482, 150, 60, `Upgrades\n${Stand.taler} Taler`, () => wechsel(this, 'Laden'), 20);
     knopf(this, 852, 482, 176, 60, 'Ab ins Dorf', () => this.zurueck(), 28).waehlen(true);

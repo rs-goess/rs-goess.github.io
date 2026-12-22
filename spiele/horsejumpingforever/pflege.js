@@ -8,6 +8,7 @@ class Pflege extends Tafel {
   constructor() { super('Pflege'); }
   create() {
     this.passend();
+    stilUeberzug(this, 19);
     const { l, r, o, u } = BILD;
     this.P = meinPferd(); this.wert = pflegeVon(this.P.id); this.t = 0; this.nick = 0; this.hand = null; this.letzt = 0; this.strich = 0;
     this.mitte = { x: 505, y: u - 180, m: Math.min(3.1, (u - o - 242) / 112) };
@@ -21,10 +22,10 @@ class Pflege extends Tafel {
     this.flecken = SCHMUTZ.map((p, i) => ({ x: p[0], y: p[1], a: Phaser.Math.Clamp((1 - this.wert.sauber) * SCHMUTZ.length - i, 0, 1) }));
     this.steine = HUFE.map((p, i) => ({ x: p[0], y: p[1], a: Phaser.Math.Clamp((1 - this.wert.hufe) * 4 - i, 0, 1) > .4 ? 1 : 0 }));
     this.anzeige(); this.werkzeuge(); this.steuern();
-    schrift(this, l + 20, o + 38, this.P.name, 40, STIL.weiss, 'titel', kontur).setOrigin(0, .5);
-    knopf(this, r - 100, o + 38, 176, 54, 'Fertig', () => this.zurueck(), STIL.huegel, 22);
-    knopf(this, r - 290, o + 38, 176, 54, Stand.ort === 'koppel' ? 'In den Stall' : 'Auf die Koppel', () => { Stand.ort = Stand.ort === 'koppel' ? 'stall' : 'koppel'; sichern(); this.scene.restart(); }, STIL.weiss, 20);
-    if (Stand.pferde.length > 1) knopf(this, r - 480, o + 38, 176, 54, 'Anderes Pferd', () => { const i = Stand.pferde.indexOf(this.P.id); Stand.pferd = Stand.pferde[(i + 1) % Stand.pferde.length]; sichern(); KLANG.wiehern(); this.scene.restart(); }, STIL.weiss, 20);
+    schrift(this, l + 20, o + 38, this.P.name, 40, STIL.weiss, 'titel', kontur).setOrigin(0, .5).setDepth(45);
+    knopf(this, r - 100, o + 38, 176, 54, 'Fertig', () => this.zurueck(), STIL.huegel, 22).setDepth(45);
+    knopf(this, r - 290, o + 38, 176, 54, Stand.ort === 'koppel' ? 'In den Stall' : 'Auf die Koppel', () => { Stand.ort = Stand.ort === 'koppel' ? 'stall' : 'koppel'; sichern(); this.scene.restart(); }, STIL.weiss, 20).setDepth(45);
+    if (Stand.pferde.length > 1) knopf(this, r - 480, o + 38, 176, 54, 'Anderes Pferd', () => { const i = Stand.pferde.indexOf(this.P.id); Stand.pferd = Stand.pferde[(i + 1) % Stand.pferde.length]; sichern(); KLANG.wiehern(); this.scene.restart(); }, STIL.weiss, 20).setDepth(45);
     this.tasten(['ESC', 'SPACE'], () => this.zurueck());
     this.malen();
     if (PFLEGE.some(p => this.wert[p.id] < GEPFLEGT)) this.sage('Zieh die Sachen zum Pferd');
@@ -35,7 +36,7 @@ class Pflege extends Tafel {
     this.add.rectangle(480, 270, B, u - o, 0, 0).setInteractive();
     const kasten = (f, x, y, b, h) => { g.fillStyle(f); g.fillRect(x, y, b, h); };
     if (Stand.ort === 'koppel') {
-      kasten(STIL.himmel, l - 2, o - 2, B + 4, u - o + 4);
+      const [oben, unten] = ART.himmel(STIL.himmel); g.fillLinearGradient(0, o, 0, boden, [oben, unten]); g.fillRect(l - 2, o - 2, B + 4, u - o + 4);
       g.fillStyle(0xfff6d0); g.fillCircle(r - 130, o + 120, 36);
       for (const [x, y, m] of [[l + 300, o + 100, .6], [l + 620, o + 120, .45]]) this.add.image(x, y, 'wolke').setScale(m);
       this.add.image(480, boden - 95, 'berge0').setScale(.62, .5); this.add.image(480, boden - 40, 'huegel0').setScale(.62, .5);
@@ -59,7 +60,7 @@ class Pflege extends Tafel {
 
   anzeige() {                                      // drei Balken links, mit Marke, ab wo der Bonus gilt
     const { l, o } = BILD;
-    this.balken = this.add.graphics().setDepth(20);
+    this.balken = this.add.graphics().setDepth(20); this.balken.roh = true;
     this.balkenTexte = PFLEGE.map((p, i) => [schrift(this, l + 30, o + 96 + i * 62, p.name, 19, STIL.tinte).setOrigin(0, .5).setDepth(21), schrift(this, l + 30, o + 135 + i * 62, p.bonus, 15, STIL.tinte).setOrigin(0, .5).setDepth(21)]);
     this.hatte = Object.fromEntries(PFLEGE.map(p => [p.id, this.wert[p.id] >= GEPFLEGT]));
   }
@@ -91,9 +92,9 @@ class Pflege extends Tafel {
     ];
     this.geraete.forEach((w, i) => {
       const x = 330 + i * 175, f = this.add.graphics().setDepth(22);
-      f.fillStyle(STIL.sandHell); f.fillCircle(x, y - 8, 50); f.lineStyle(4, STIL.tinte); f.strokeCircle(x, y - 8, 50);
+      f.roh = true; f.fillStyle(STIL.sandHell); f.fillCircle(x, y - 8, 50); f.lineStyle(4, STIL.tinte); f.strokeCircle(x, y - 8, 50);
       schrift(this, x, y + 48, w.text, 18, STIL.weiss, 'text', kontur).setDepth(23);
-      w.x0 = x; w.y0 = y - 8; w.o = this.add.graphics({ x, y: y - 8 }).setDepth(35); w.malen(w.o);
+      w.x0 = x; w.y0 = y - 8; w.o = this.add.graphics({ x, y: y - 8 }).setDepth(35); w.o.roh = true; w.malen(w.o);
     });
   }
 
@@ -161,5 +162,5 @@ class Pflege extends Tafel {
     for (const s of this.steine) if (s.a > 0) { g.fillStyle(0x5a4632); g.fillEllipse(s.x, s.y, 11, 6); g.fillStyle(0x9a8f80); g.fillCircle(s.x - 2, s.y - 1, 2.2); g.fillCircle(s.x + 2.5, s.y, 1.8); }
     this.zeigeBalken();
   }
-  update(_, ms) { this.t += ms / 1000; this.malen(); }
+  update(_, ms) { stilTakt(this, Math.min(ms, 50) / 1000); this.t += ms / 1000; this.malen(); }
 }

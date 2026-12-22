@@ -12,7 +12,7 @@ addEventListener('touchend', () => { if (Klang.ctx?.state !== 'running') ton({ l
 document.addEventListener('contextmenu', e => e.preventDefault());
 
 // Schriften zuerst laden, sonst malt Phaser die ersten Texte in der Ersatzschrift
-Promise.race([Promise.all(['40px Kratz'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]).catch(() => {}).then(() => {
+Promise.race([Promise.all(['40px Kratz', '40px Pinsel', '40px Neonroehre', '40px Pixelschrift'].map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 2500))]).catch(() => {}).then(() => {
   messen();
   window.spiel = new Phaser.Game({
     type: Phaser.AUTO, parent: 'spiel', width: Math.round(BILD.B * BILD.f), height: Math.round(BILD.H * BILD.f),

@@ -11,6 +11,7 @@ function messen() {
   const l = (B - Bild.b * Bild.k) / 2, o = (H - Bild.h * Bild.k) / 2;
   Object.assign($('ui').style, { width: Bild.b + 'px', height: Bild.h + 'px', left: l + 'px', top: o + 'px', transform: `scale(${Bild.k})` });
   Object.assign($('spiel').style, { left: l + 'px', top: o + 'px' });
+  $('ui').classList.toggle('flach', Bild.h < 600);
   $('quer').hidden = !(H > B * 1.15 && matchMedia('(pointer: coarse)').matches);
 }
 
@@ -70,7 +71,7 @@ $('pause').onclick = pausieren;
 function zurGarage() { $('karte').hidden = true; spiel.scene.getScenes(true)[0].scene.start('Garage'); }
 
 // ---------- Garage ----------
-let reiter = 'strecke';
+let reiter = 'start';                                    // beim Öffnen zuerst die Stilauswahl
 const REITER = { strecke: 'Strecke', tuning: 'Tuning', mopeds: 'Mopeds', zubehoer: 'Zubehör', figur: 'Figur', erfolge: 'Erfolge' };
 // Stempel oben im Bild, einer nach dem anderen
 const stempel = [];
@@ -84,6 +85,7 @@ function erfolgZeigen(e) {
 }
 const knopfText = (preis, extra = '') => `<button class="${Stand.geld >= preis ? 'kauf' : 'zu'}" ${extra}>${preis} €</button>`;
 const SEITEN = {
+  start: () => '<div class="frage">Wie soll dein Spiel aussehen?</div><div class="stile">' + Object.entries(STILE).map(([k, s]) => `<button class="${ART === s ? 'an' : ''}" data-t="stil" data-w="${k}"><img alt="" src="${vorschau(k)}"${s.pixel ? ' style="image-rendering:pixelated"' : ''}><span><b>${s.name}</b><small>${s.text}</small></span></button>`).join('') + '</div>',
   strecke: () => Object.entries(STRECKEN).map(([k, s]) => `<div class="zeile"><div><b>${s.name}</b><small>${s.text}<br>${Stand.siege[k] ? `${Stand.siege[k]} mal gewonnen` : 'Noch nicht gewonnen'}, Sieg bringt ${Math.round(s.geld * (100 + Math.min(10, Stand.siege[k]) * 10) / 5) * 5} €</small></div><span></span>${
     Stand.level < s.ab ? `<button class="zu" data-t="zu">Ab Level ${s.ab}</button>` : `<button class="${Stand.strecke === k ? 'an' : ''}" data-t="strecke" data-w="${k}">${Stand.strecke === k ? 'Ausgewählt' : 'Auswählen'}</button>`}</div>`).join(''),
   tuning: () => `<div>Tuning für: ${MOPEDS[Stand.moped].name}</div>` + Object.entries(TEILE).map(([k, t]) => {
@@ -107,6 +109,7 @@ const SEITEN = {
 };
 function garageZeigen() {
   $('geld').textContent = Stand.geld + ' €'; $('level').textContent = 'Level ' + Stand.level; $('sterne').style.setProperty('--v', Stand.sterne / sterneBis(Stand.level) * 100 + '%');
+  $('reiter').hidden = reiter === 'start'; $('los').textContent = reiter === 'start' ? 'Spielen' : 'Zum Rennen'; $('stil').hidden = reiter === 'start';
   $('reiter').innerHTML = Object.entries(REITER).map(([k, t]) => `<button class="${k === reiter ? 'an' : ''}" data-r="${k}">${t}</button>`).join('');
   $('inhalt').innerHTML = SEITEN[reiter]();
   const n = $('name'); if (n) { n.value = Stand.figur.name; n.oninput = () => { Stand.figur.name = n.value.trim(); sichern(); }; n.onblur = () => setTimeout(anpassen, 300); n.onkeydown = e => e.key === 'Enter' && n.blur(); }
@@ -116,6 +119,7 @@ $('inhalt').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   const { t, w, k } = b.dataset, zahlen = p => Stand.geld >= p && (Stand.geld -= p, true);
   let gut = true, gekauft = false;
+  if (t === 'stil') { if (ART !== STILE[w]) { ton({ von: 420, bis: 840, dauer: .12 }); stilWaehlen(w); } return; }
   if (t === 'strecke') Stand.strecke = w;
   else if (t === 'tuning') { if (gut = gekauft = zahlen(tuningPreis(w))) Stand.mopeds[Stand.moped][w]++; }
   else if (t === 'moped') Stand.moped = w;
@@ -131,4 +135,7 @@ $('inhalt').onclick = e => {
   ton(gekauft ? { von: 300, bis: 900, dauer: .2 } : { von: 480, bis: 620, dauer: .08 });
   sichern(); garageZeigen(); spiel.scene.getScene('Garage').aufbauen(gekauft);
 };
-$('los').onclick = () => { document.activeElement?.blur(); spiel.scene.getScene('Garage').los(); };
+$('stil').onclick = () => { reiter = 'start'; garageZeigen(); };
+$('los').onclick = () => {
+  if (reiter === 'start') { reiter = 'strecke'; ton({ von: 420, bis: 640, dauer: .1 }); return garageZeigen(); }
+  document.activeElement?.blur(); spiel.scene.getScene('Garage').los(); };

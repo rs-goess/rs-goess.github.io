@@ -26,6 +26,7 @@ const ERFOLGE = [
   { id: 'kuscheln', geheim: 'Pferde mögen das', name: 'Streichelzoo', text: '60 Mal gestreichelt', zahl: 60, lohn: 300 },
   { id: 'muffel', geheim: 'Es riecht nach Sieg', name: 'Müffelmeister', text: 'Mit völlig verdrecktem Pferd gewonnen', lohn: 600 },
   { id: 'letzter', geheim: 'Dabei sein ist alles', name: 'Von hinten Erster', text: 'Letzter im Großen Preis', lohn: 200 },
+  { id: 'kunst', geheim: 'Kunstkenner gesucht', name: 'Vernissage', text: 'In allen fünf Stilen geritten', lohn: 500 },
   { id: 'zickzack', geheim: 'Kann sich nicht entscheiden', name: 'Slalompferd', text: '40 Bahnwechsel in einem Ritt', lohn: 300 }
 ];
 const ZEBRA_AB = 12;

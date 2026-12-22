@@ -54,7 +54,7 @@ class Erfolge extends Phaser.Scene {
     schrift(this, 92, 468, 'Hüte für\ndie Eule', 21);
     Object.entries(HUETE).forEach(([hut, ab], i) => {
       const k = knopf(this, 206 + i * 106, 468, 98, 92, '', () => { if (n < ab) return ton({ von: 200, bis: 140, dauer: .2 }); Stand.hut = hut; sichern(); this.scene.restart(); }).waehlen(Stand.hut === hut), g = this.add.graphics();
-      if (n >= ab) maleEule(g, 206 + i * 106, 482, hut); else { k.setAlpha(.5); k.text.setText(`ab ${ab}\nErfolgen`).setFontSize(18); }
+      if (n >= ab) maleEule(g, 206 + i * 106, 482, hut); else { k.setAlpha(.5); k.text.setText(`ab ${ab}\nErfolgen`).setFontSize(18 * STIL.mass); }
     });
     knopf(this, 830, 468, 210, 66, 'Zurück', () => { this.scene.stop(); const d = this.scene.get('Dorf'); this.scene.resume('Dorf'); d.lohn(0); }, 28).waehlen(true);
   }

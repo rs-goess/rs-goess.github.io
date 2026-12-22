@@ -29,7 +29,14 @@ function weg(c, p, zu, eckig) {
 }
 // Bleistiftstrich: zwei Durchgänge, leicht versetzt
 function strich(c, p, b = 1.6, farbe = F.stift, { zu, eckig, mal = 2 } = {}) {
-  c.strokeStyle = farbe; c.lineCap = c.lineJoin = 'round';
+  farbe = ART.linie(farbe); c.strokeStyle = farbe; c.lineCap = c.lineJoin = 'round';
+  if (ART !== STILE.gemalt) {                           // ein sauberer Strich, bei Neon mit Lichtschein
+    c.globalAlpha = 1; c.lineWidth = ART.pixel ? Math.max(ART.pixel * 1.1, b) : ART === STILE.blaupause ? Math.min(1.6, .5 + b * .4) : b;
+    if (ART === STILE.neon) { c.lineWidth = Math.min(2.4, .8 + b * .45); c.shadowColor = farbe; c.shadowBlur = 9; }
+    weg(c, p, zu, eckig); c.stroke();
+    if (ART === STILE.neon) { c.shadowBlur = 0; c.globalAlpha = .75; c.lineWidth *= .4; c.strokeStyle = '#FFFFFF'; c.stroke(); c.globalAlpha = 1; }
+    return;
+  }
   for (let k = 0; k < mal; k++) {
     const w = .25 + b * .12;
     c.globalAlpha = k ? .55 : .85; c.lineWidth = b * (k ? .7 : 1);
@@ -39,23 +46,35 @@ function strich(c, p, b = 1.6, farbe = F.stift, { zu, eckig, mal = 2 } = {}) {
 }
 // Fläche mit Grundton, Schraffur und Rand
 function flaeche(c, p, farbe, { hatch, winkel = .9, abstand = 2.4, dick = .8, rand = 1.5, randfarbe = F.stift, eckig } = {}) {
-  weg(c, p, true, eckig); c.fillStyle = farbe; c.fill();
-  if (hatch) {
+  weg(c, p, true, eckig); c.fillStyle = ART.fuell(farbe); c.fill();
+  if (ART === STILE.neon) { if (rand) strich(c, p, rand, randfarbe === F.stift ? farbe : randfarbe, { zu: true, eckig }); return; }
+  if (ART === STILE.blaupause) abstand *= 2.6;
+  if (hatch && (ART === STILE.modern || ART.pixel)) {     // Licht von links oben statt Schraffur
+    const xs = p.map(q => q[0]), ys = p.map(q => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), b = x1 - x0, h = y1 - y0;
+    c.save(); weg(c, p, true, eckig); c.clip(); c.fillStyle = ART.fuell(hatch); c.globalAlpha = .5;
+    c.beginPath(); c.moveTo(x0 + b * .72, y0 - 1); c.lineTo(x1 + 1, y0 - 1); c.lineTo(x1 + 1, y1 + 1); c.lineTo(x0 - 1, y1 + 1); c.lineTo(x0 - 1, y0 + h * .74); c.quadraticCurveTo(x0 + b * .6, y0 + h * .8, x0 + b * .72, y0 - 1); c.fill(); c.restore();
+    if (ART === STILE.modern) hatch = null;
+  } else if (hatch) {
     const xs = p.map(q => q[0]), ys = p.map(q => q[1]), mx = (Math.min(...xs) + Math.max(...xs)) / 2, my = (Math.min(...ys) + Math.max(...ys)) / 2;
     const r = Math.hypot(Math.max(...xs) - mx, Math.max(...ys) - my) + 3;
     c.save(); weg(c, p, true, eckig); c.clip(); c.translate(mx, my); c.rotate(winkel);
-    c.strokeStyle = hatch; c.lineWidth = dick; c.globalAlpha = .75; c.lineCap = 'round';
+    c.strokeStyle = ART.linie(hatch); c.lineWidth = dick; c.globalAlpha = ART === STILE.blaupause ? .4 : .75; c.lineCap = 'round';
     for (let x = -r; x < r; x += abstand * (.7 + zuf() * .6)) { c.beginPath(); c.moveTo(x, -r + zuf() * 4); c.lineTo(x + (zuf() - .5) * 2, r - zuf() * 4); c.stroke(); }
     c.restore(); c.globalAlpha = 1;
   }
+  if (rand && ART === STILE.modern) { c.globalAlpha = .9; c.strokeStyle = randfarbe === F.stift ? dunkler(ART.fuell(farbe), .55) : ART.linie(randfarbe); c.lineWidth = rand * .75; c.lineJoin = 'round'; weg(c, p, true, eckig); c.stroke(); c.globalAlpha = 1; return; }
   if (rand) strich(c, p, rand, randfarbe, { zu: true, eckig });
 }
 const kreis = (x, y, r, ry = r, n = 12) => Array.from({ length: n }, (_, i) => [x + Math.cos(i / n * 6.283) * r * 1.03, y + Math.sin(i / n * 6.283) * ry * 1.03]);
 const kasten = (x, y, b, h) => [[x, y], [x + b, y], [x + b, y + h], [x, y + h]];
 
 // Textur in Z-facher Auflösung. rand = heller Papierrand rundherum wie ausgeschnitten, dadurch überall gut zu sehen.
-function bild(szene, key, b, h, ox, oy, malen, { Z = 3, rand = 0 } = {}) {
+const eigene = new Set();                                // für den Stilwechsel: alles neu zeichnen
+function bilderWeg(szene) { for (const k of eigene) szene.textures.remove(k); eigene.clear(); }
+function bild(szene, key, b, h, ox, oy, malen, { Z = 3, rand = 0, weich } = {}) {
   if (szene.textures.exists(key)) return key;
+  rand *= ART.rand; const pix = ART.pixel;
+  if (pix) { Z = 1 / pix; rand = rand ? pix : 0; }       // Pixel: wirklich klein zeichnen, ohne Glättung vergrößern
   const B = Math.ceil(b * Z), H = Math.ceil(h * Z), neu = () => Object.assign(document.createElement('canvas'), { width: B, height: H });
   const a = neu(), c = a.getContext('2d');
   zuf = wuerfel(key.length * 997 + key.charCodeAt(0));
@@ -65,7 +84,14 @@ function bild(szene, key, b, h, ox, oy, malen, { Z = 3, rand = 0 } = {}) {
     for (let i = 0; i < 16; i++) z.drawImage(a, Math.cos(i / 8 * Math.PI) * rand * Z, Math.sin(i / 8 * Math.PI) * rand * Z);
     z.globalCompositeOperation = 'source-in'; z.fillStyle = F.weiss; z.fillRect(0, 0, B, H); z.globalCompositeOperation = 'source-over';
   }
-  z.drawImage(a, 0, 0); t.refresh();
+  z.drawImage(a, 0, 0);
+  if (pix) {                                            // halbe Deckung gibt es nicht, Farben in groben Stufen
+    const d = z.getImageData(0, 0, B, H), q = d.data;
+    for (let i = 0; i < q.length; i += 4) { const an = q[i + 3] > (weich ? 0 : 95); if (!weich) q[i + 3] = an ? 255 : 0; for (let k = 0; k < 3; k++) q[i + k] = Math.min(255, Math.round(q[i + k] / 36) * 36); }
+    z.putImageData(d, 0, 0);
+  }
+  t.refresh(); if (pix) t.setFilter(Phaser.Textures.FilterMode.NEAREST);
+  eigene.add(key);
   t.ursprung = [ox / b, oy / h, 1 / Z];
   return key;
 }
@@ -73,15 +99,18 @@ const setze = (szene, key, x = 0, y = 0) => { const [ox, oy, s] = szene.textures
 
 // ---------- Moped (Mittelpunkt wie in fahrt.js, Räder bei ±44, 20) ----------
 function rad(c, typ) {
-  c.strokeStyle = F.stift;
-  const R = 19.5;
+  c.strokeStyle = ART.linie(F.stift);
+  const R = 19.5, schlicht = ART.pixel;
+  if (ART === STILE.neon) { c.shadowColor = c.strokeStyle; c.shadowBlur = 8; }
   if (typ === 'ziege') for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283; strich(c, [[Math.cos(a) * 17, Math.sin(a) * 17], [Math.cos(a) * 21.5, Math.sin(a) * 21.5]], 2.6, F.stift, { mal: 1 }); }
-  c.beginPath(); c.arc(0, 0, R - 2.5, 0, 7); c.fillStyle = 'rgba(251,246,234,.55)'; c.fill();
+  c.beginPath(); c.arc(0, 0, R - 2.5, 0, 7); c.fillStyle = ART === STILE.neon ? 'rgba(10,16,34,.7)' : ART === STILE.blaupause ? 'rgba(31,85,151,.8)' : 'rgba(251,246,234,.55)'; c.fill();
   for (const [r, b, a] of [[R - 2.6, 4.6, .9], [R - 1.2, 1.4, .7], [R - 4.6, 1.2, .6], [R - 6.2, .7, .5]]) {
+    if (ART !== STILE.gemalt && b < 1.3) continue;
+    if (ART === STILE.neon || ART === STILE.blaupause) { c.globalAlpha = 1; c.lineWidth = b > 3 ? 1.8 : 1.2; c.beginPath(); c.arc(0, 0, b > 3 ? r - 2 : r + .6, 0, 7); c.stroke(); continue; }
     c.globalAlpha = a; c.lineWidth = b; c.beginPath(); c.ellipse(zuf() * .6, zuf() * .6, r, r * (.98 + zuf() * .03), zuf() * 3, 0, 7); c.stroke();
   }
-  c.globalAlpha = 1;
-  const n = typ === 'falke' ? 5 : 14;
+  c.globalAlpha = 1; c.shadowBlur = 0;
+  const n = schlicht ? 3 : typ === 'falke' ? 5 : 14;
   for (let i = 0; i < n; i++) { const a = i / n * 6.283 + .1; strich(c, [[Math.cos(a) * 3, Math.sin(a) * 3], [Math.cos(a + .12) * 8, Math.sin(a + .12) * 8], [Math.cos(a) * 14, Math.sin(a) * 14]], n === 5 ? 2.2 : .8, F.stift, { mal: 1 }); }
   flaeche(c, kreis(0, 0, 3.6), '#6B6762', { hatch: F.stift, abstand: 1.2 });
 }
@@ -141,7 +170,7 @@ function mopedbild(c, typ, tuning, gold) {
 function decke(c) {
   flaeche(c, [[-24, -24], [4, -24], [28, -26], [30, -2], [26, 26], [6, 30], [-22, 28], [-26, 2]], '#E9DDC2', { rand: 1.6 });
   c.save(); weg(c, [[-24, -24], [4, -24], [28, -26], [30, -2], [26, 26], [6, 30], [-22, 28], [-26, 2]], true); c.clip();
-  c.globalAlpha = .5; c.fillStyle = F.gruen; for (let i = -24; i < 32; i += 12) { c.fillRect(i, -30, 5, 64); c.fillRect(-30, i, 64, 5); } c.restore();
+  c.globalAlpha = ART === STILE.neon || ART === STILE.blaupause ? .25 : .5; c.fillStyle = ART.linie(F.gruen); for (let i = -24; i < 32; i += 12) { c.fillRect(i, -30, 5, 64); c.fillRect(-30, i, 64, 5); } c.restore();
   for (const [x, y] of [[-12, -8], [12, 4], [-6, 16], [18, -14]]) { for (let i = 0; i < 5; i++) flaeche(c, kreis(x + Math.cos(i * 1.257) * 3, y + Math.sin(i * 1.257) * 3, 2, 2, 6), F.weiss, { rand: .5 }); flaeche(c, kreis(x, y, 1.6, 1.6, 6), '#E3C04A', { rand: .5 }); }
 }
 
@@ -157,7 +186,7 @@ function kopf(c, x, y, r, f, an) {
   flaeche(c, kreis(0, 0, 9.6, 10.2), HAUT[f.haut], { rand: 1.3 });
   strich(c, [[9.4, 0], [11.4, 2.4], [9, 3.4]], 1.1);
   // Augen und breites Lachen wie auf dem Bogen
-  for (const ex of [1.4, 6.2]) { flaeche(c, kreis(ex, -1.8, 1.9, 2.4, 8), F.weiss, { rand: .8 }); c.fillStyle = F.stift; c.beginPath(); c.arc(ex + .7, -1.5, .9, 0, 7); c.fill(); }
+  for (const ex of [1.4, 6.2]) { flaeche(c, kreis(ex, -1.8, 1.9, 2.4, 8), F.weiss, { rand: .8 }); c.fillStyle = ART.linie(F.stift); c.beginPath(); c.arc(ex + .7, -1.5, .9, 0, 7); c.fill(); }
   flaeche(c, [[-1.5, 3.4], [3.4, 5], [8, 3.6], [6.4, 7.6], [1.6, 7.6]], F.weiss, { rand: 1 });
   if (an.kopf !== 'helm') {
     if (f.frisur === 0) {                               // Strähnen mit roten Spitzen
@@ -226,19 +255,20 @@ function streifenwagen(c, links) {
   flaeche(c, kreis(62, -13, 4), '#F7E7A8', { rand: 1.2 });
   for (const x of [-40, 40]) { flaeche(c, kreis(x, 5, 14), '#5A5550', { hatch: F.stift, abstand: 1.8, rand: 2 }); flaeche(c, kreis(x, 5, 6), '#DDD6C6', { rand: 1.2 }); }
   c.restore();
-  c.fillStyle = F.stift; c.font = '700 11px "Cabin Sketch"'; c.textAlign = 'center'; c.fillText('POLIZEI', links ? 8 : -8, -5);
+  c.fillStyle = ART.linie(F.stift); c.font = schriftIn(11, 1); c.textAlign = 'center'; c.fillText('POLIZEI', links ? 8 : -8, -5);
 }
 function flasche(c) {
   flaeche(c, [[-4, -30], [4, -30], [4, -20], [9, -11], [9, 18], [-9, 18], [-9, -11], [-4, -20]], '#B9621C', { hatch: '#7C3D10', abstand: 3, winkel: .15, rand: 1.8 });
   flaeche(c, kasten(-5, -34, 10, 5), F.orange, { eckig: true, rand: 1.3 });
   flaeche(c, kasten(-9, -8, 18, 19), '#F8E3B4', { eckig: true, rand: 1.2 });
-  c.fillStyle = F.stift; c.textAlign = 'center'; c.font = '4.6px "Patrick Hand"'; c.fillText('Paulaner', 0, -2.4); c.font = '700 7.5px "Cabin Sketch"'; c.fillText('SPEZI', 0, 5); 
+  c.fillStyle = ART.linie(F.stift); c.textAlign = 'center'; if (!ART.pixel) { c.font = schriftIn(4.4); c.fillText('Paulaner', 0, -2.4); c.font = schriftIn(6.6, 1); c.fillText('SPEZI', 0, 5); }
   strich(c, [[-6, -10], [-6, -14], [-2, -21]], 1.2, '#F3CB96', { mal: 1 });
 }
 const DEKO = {
   haus: [250, 210, c => {
     flaeche(c, kasten(-90, -150, 180, 150), F.ziegel, { eckig: true, rand: 2 });
     for (let y = -138, i = 0; y < 0; y += 12, i++) { strich(c, [[-89, y], [89, y]], .8, '#8E543B', { mal: 1 }); for (let x = -80 + i % 2 * 12; x < 88; x += 24) if (zuf() > .3) strich(c, [[x, y], [x, y - 11]], .8, '#8E543B', { mal: 1 }); }
+    flaeche(c, kasten(48, -206, 18, 44), '#A06A54', { eckig: true, rand: 1.8 });
     flaeche(c, [[-104, -148], [0, -204], [104, -148]], '#8C5A4A', { hatch: '#5F3A30', eckig: true, winkel: 1.2, rand: 2 });
     for (const x of [-60, 24]) { flaeche(c, kasten(x, -112, 36, 38), '#DCE6E0', { eckig: true, rand: 1.8 }); strich(c, [[x + 18, -112], [x + 18, -74]], 1.4); strich(c, [[x, -94], [x + 36, -94]], 1.4); }
     flaeche(c, kasten(-18, -58, 36, 58), '#6F7F5A', { eckig: true, hatch: '#4C5A3B', winkel: 0, rand: 1.8 });
@@ -278,27 +308,40 @@ function dinge(szene) {
     flaeche(c, [[-10, 0], [-12, -14], [-6, -24], [6, -24], [12, -14], [10, 0]], '#4F6FA8', { hatch: '#33496F' }); for (const s of [-6, 6]) flaeche(c, kreis(s + 2, 1, 6, 3.4, 8), '#6B4A33', { rand: 1.2 });
     flaeche(c, kreis(0, -28, 8, 7.4), HAUT[0], { rand: 1.2 }); flaeche(c, [[-9, -28], [0, -24], [9, -28], [6, -13], [0, -8], [-6, -13]], F.weiss, { hatch: '#CFC9BC', rand: 1.2 });
     flaeche(c, [[-10, -31], [-7, -36], [-3, -54], [5, -37], [10, -31], [0, -33]], F.rot, { hatch: '#9E2A35' }); flaeche(c, kreis(2, -27, 2.4, 2, 7), '#E79A86', { rand: .8 });
-    c.fillStyle = F.stift; for (const x of [-3, 5]) { c.beginPath(); c.arc(x, -30, 1.1, 0, 7); c.fill(); }
+    c.fillStyle = ART.linie(F.stift); for (const x of [-3, 5]) { c.beginPath(); c.arc(x, -30, 1.1, 0, 7); c.fill(); }
   }, { rand: 1.4 });
   bild(szene, 'blume', 44, 60, 14, 54, c => {
     strich(c, [[0, 0], [2, -16], [10, -30]], 2.2, '#5F7440'); flaeche(c, [[1, -14], [-9, -20], [-6, -11]], '#93A56D', { rand: 1 });
     for (let i = 0; i < 11; i++) { const a = i / 11 * 6.283; flaeche(c, kreis(12 + Math.cos(a) * 8.5, -36 + Math.sin(a) * 8.5, 3.6, 3.6, 6), '#EFC544', { rand: .9 }); } flaeche(c, kreis(12, -36, 6.4), '#7A4E2A', { hatch: '#4C2F18', abstand: 1.6, rand: 1.2 });
   }, { rand: 1.2 });
+  for (let i = 0; i < 4; i++) { const f = [{ haut: 0, frisur: 2, haar: 1, hemd: 3, hose: 4 }, { haut: 2, frisur: 3, haar: 0, hemd: 2, hose: 1 }, { haut: 1, frisur: 1, haar: 2, hemd: 5, hose: 1 }, { haut: 3, frisur: 0, haar: 0, hemd: 1, hose: 5 }][i]; bild(szene, 'zuschauer' + i, 150, 190, 75, 182, c => stehend(c, f, { kopf: i === 1 ? 'cap' : null, schal: i === 2 }), { Z: 2, rand: 2 }); }
+  bild(szene, 'schild', 60, 90, 30, 84, c => { flaeche(c, kasten(-2.5, -50, 5, 54), '#CDBB9A', { eckig: true, rand: 1.3 }); flaeche(c, [[0, -80], [24, -56], [0, -32], [-24, -56]], '#EFC544', { hatch: '#C79A1E', eckig: true, rand: 2 }); strich(c, [[-13, -48], [2, -52], [9, -64]], 3.4, F.stift, { eckig: true }); strich(c, [[2, -63], [9, -65], [12, -57]], 3, F.stift, { eckig: true }); }, { Z: 2, rand: 2 });
+  bild(szene, 'glut', 16, 16, 8, 8, c => { c.fillStyle = '#F7E7A8'; c.globalAlpha = .35; c.beginPath(); c.arc(0, 0, 7, 0, 7); c.fill(); c.globalAlpha = 1; c.beginPath(); c.arc(0, 0, 2.6, 0, 7); c.fill(); }, { Z: 2 });
+  bild(szene, 'blatt', 16, 12, 8, 6, c => flaeche(c, [[-6, 0], [0, -4], [6, 0], [0, 4]], '#C9973F', { rand: .9 }), { Z: 2 });
   bild(szene, 'vogel', 40, 20, 20, 10, c => strich(c, [[-16, -4], [-8, -8], [0, 2], [8, -8], [16, -4]], 1.8), { Z: 2 });
   bild(szene, 'wolke', 200, 70, 100, 40, c => flaeche(c, [[-80, 14], [-92, 0], [-66, -12], [-50, -30], [-16, -24], [6, -36], [40, -26], [54, -10], [86, -4], [82, 14]], F.weiss, { hatch: '#D8D2C2', abstand: 7, rand: 1.6, randfarbe: '#8A8478' }), { Z: 2 });
-  bild(szene, 'schatten', 150, 20, 75, 10, c => { c.globalAlpha = .28; c.fillStyle = F.stift; c.beginPath(); c.ellipse(0, 0, 70, 7, 0, 0, 7); c.fill(); }, { Z: 1 });
+  bild(szene, 'schatten', 150, 20, 75, 10, c => { c.globalAlpha = .28; c.fillStyle = ART === STILE.neon ? '#7FE9FF' : '#33302E'; c.beginPath(); c.ellipse(0, 0, 70, 7, 0, 0, 7); c.fill(); }, { Z: 1, weich: true });
   bild(szene, 'ziel', 150, 200, 16, 190, c => {
     for (const x of [0, 118]) flaeche(c, [[x - 4, 6], [x - 3, -170], [x + 3, -170], [x + 4, 6]], '#CDBB9A', { hatch: '#94805C', winkel: 0, rand: 1.6 });
     flaeche(c, [[-6, -172], [60, -166], [126, -172], [126, -128], [60, -122], [-6, -128]], F.orange, { hatch: '#B4661A', abstand: 5, rand: 2 });
-    c.fillStyle = F.weiss; c.font = '700 36px "Cabin Sketch"'; c.textAlign = 'center'; c.fillText('ZIEL', 60, -135);
+    c.fillStyle = ART.linie(F.weiss); c.font = schriftIn(34, 1); c.textAlign = 'center'; c.fillText('ZIEL', 60, -135);
   }, { rand: 2.5 });
-  bild(szene, 'korn', 256, 256, 0, 0, c => { for (let i = 0; i < 2600; i++) { c.fillStyle = zuf() > .5 ? 'rgba(51,48,46,.09)' : 'rgba(255,250,235,.12)'; c.fillRect(zuf() * 256, zuf() * 256, 1 + zuf() * 1.4, 1); } }, { Z: 1 });
+  bild(szene, 'korn', 256, 256, 0, 0, c => { if (ART.korn) for (let i = 0; i < 2600; i++) { c.fillStyle = zuf() > .5 ? 'rgba(51,48,46,.09)' : 'rgba(255,250,235,.12)'; c.fillRect(zuf() * 256, zuf() * 256, 1 + zuf() * 1.4, 1); } }, { Z: 1, weich: true });
 }
 // Himmel in flachen Druckstreifen mit unruhiger Kante
 function himmel(szene, key, farben, mehr) {
   return bild(szene, key, 640, 480, 0, 0, c => {
-    farben.forEach((f, i) => {
-      const y = i * 480 / farben.length * .82; c.fillStyle = f; c.beginPath(); c.moveTo(0, 480);
+    if (ART === STILE.modern || ART === STILE.neon) {
+      const v = c.createLinearGradient(0, 0, 0, 400); farben.forEach((f, i) => v.addColorStop(i / (farben.length - 1), f)); c.fillStyle = v; c.fillRect(0, 0, 640, 480);
+      if (ART === STILE.neon) { c.strokeStyle = 'rgba(127,233,255,.10)'; c.lineWidth = 1; for (let y = 24; y < 480; y += 24) { c.beginPath(); c.moveTo(0, y); c.lineTo(640, y); c.stroke(); } }
+    } else if (ART === STILE.blaupause) {
+      c.fillStyle = farben[0]; c.fillRect(0, 0, 640, 480);
+      for (let i = 0; i <= 640; i += 8) { c.strokeStyle = i % 40 ? 'rgba(255,255,255,.06)' : 'rgba(255,255,255,.17)'; c.lineWidth = .7; c.beginPath(); c.moveTo(i, 0); c.lineTo(i, 480); if (i <= 480) { c.moveTo(0, i); c.lineTo(640, i); } c.stroke(); }
+      return;
+    } else farben.forEach((f, i) => {
+      const y = i * 480 / farben.length * .82; c.fillStyle = f;
+      if (ART.pixel) { c.fillRect(0, y, 640, 480 - y); if (i) for (let k = 0; k < 3; k++) for (let x = (k % 2) * 4; x < 640; x += 8 * (k + 1)) c.fillRect(x, y - 6 - k * 6, 4, 4); return; }
+      c.beginPath(); c.moveTo(0, 480);
       for (let x = 0; x <= 640; x += 8) c.lineTo(x, i ? y + Math.sin(x / 90 + i * 2) * 9 + Math.sin(x / 31 + i) * 3 + zuf() * 2 : 0);
       c.lineTo(640, 480); c.fill();
       if (i) for (let k = 0; k < 420; k++) { const x = zuf() * 640; c.fillRect(x, y + Math.sin(x / 90 + i * 2) * 9 - zuf() ** 2 * 34, 1.8, 1.8); }
@@ -310,19 +353,27 @@ function himmel(szene, key, farben, mehr) {
 function kette(szene, key, farbe, art, hoch) {
   return bild(szene, key, 1200, 300, 0, 0, c => {
     const w = 6.2832 / 1200, h = x => art === 'bruch' ? 110 - Math.round((Math.sin(x * w * 2 + hoch) + Math.sin(x * w * 5) * .5) * 2.4) * 26 - hoch * 12 : 110 - Math.sin(x * w * 2 + hoch) * 38 - Math.sin(x * w * 5 + 1) * 14 - hoch * 10;
+    if (ART === STILE.neon || ART === STILE.blaupause) {  // nur die Umrisslinie
+      const p = []; for (let x = 0; x <= 1200; x += 12) p.push([x, h(x)]);
+      c.fillStyle = ART === STILE.neon ? (hoch ? '#0A0F22' : '#0D1330') : hoch ? 'rgba(20,66,126,.85)' : 'rgba(23,73,138,.6)'; weg(c, p); c.lineTo(1200, 300); c.lineTo(0, 300); c.fill();
+      c.globalAlpha = hoch ? .8 : .5; c.strokeStyle = farbe; c.lineWidth = 1.8; if (ART === STILE.neon) { c.shadowColor = farbe; c.shadowBlur = 14; } else c.setLineDash([9, 6]);
+      weg(c, p); c.stroke(); return;
+    }
     c.fillStyle = farbe; c.beginPath(); c.moveTo(0, 300); for (let x = 0; x <= 1200; x += 4) c.lineTo(x, h(x)); c.lineTo(1200, 300); c.fill();
     const d = dunkler(farbe, .84); c.fillStyle = d;
     if (art !== 'bruch') for (let i = 0; i < (hoch ? 26 : 60); i++) { const x = 20 + zuf() * 1160, g = hoch ? 9 + zuf() * 9 : 4 + zuf() * 5; c.beginPath(); c.arc(x, h(x) - g * .7, g, 0, 7); c.arc(x + g, h(x) - g * .3, g * .7, 0, 7); c.fill(); }
     if (art === 'dorf' && hoch) for (const x of [300, 330, 366, 820, 850]) { const y = h(x); c.fillRect(x - 11, y - 14, 22, 18); c.beginPath(); c.moveTo(x - 14, y - 13); c.lineTo(x, y - 27); c.lineTo(x + 14, y - 13); c.fill(); if (x === 330) { c.fillRect(x + 12, y - 52, 10, 52); c.beginPath(); c.moveTo(x + 10, y - 50); c.lineTo(x + 17, y - 76); c.lineTo(x + 24, y - 50); c.fill(); } }
-    for (let i = 0; i < 90; i++) { const x = zuf() * 1190, y = h(x) + 20 + zuf() * 150; strich(c, [[x, y], [x + 7, y + 9]], 1, d, { mal: 1 }); }
+    if (ART.korn) for (let i = 0; i < 90; i++) { const x = zuf() * 1190, y = h(x) + 20 + zuf() * 150; strich(c, [[x, y], [x + 7, y + 9]], 1, d, { mal: 1 }); }
   }, { Z: 1.5 });
 }
 function landschaft(szene, s) {
-  const L = LAND[s];
+  const L = landVon(s);
   himmel(szene, 'himmel-' + s, L.himmel, s === 'bruch' ? c => { for (let i = 0; i < 26; i++) { const x = zuf() * 640, y = zuf() * 210; strich(c, [[x - 2, y], [x + 2, y]], .8, '#CFC9BC', { mal: 1 }); strich(c, [[x, y - 2], [x, y + 2]], .8, '#CFC9BC', { mal: 1 }); } } : null);
   if (L.himmel2) himmel(szene, 'himmel2-' + s, L.himmel2);
   kette(szene, 'fern-' + s, L.fern, s, 0); kette(szene, 'mitte-' + s, L.mitte, s, 1.5);
-  if (s === 'feld') bild(szene, 'sonne', 260, 260, 130, 130, c => { [[120, '#F6D58A'], [92, '#F3B65C'], [64, '#EC8A45'], [40, '#DE6040']].forEach(([r, f]) => { c.fillStyle = f; weg(c, kreis(0, 0, r, r, 20), true); c.fill(); }); }, { Z: 2 });
+  if (s === 'feld') bild(szene, 'sonne', 260, 260, 130, 130, c => { [[120, '#F6D58A'], [92, '#F3B65C'], [64, '#EC8A45'], [40, '#DE6040']].forEach(([r, f]) => {
+      if (ART === STILE.blaupause || ART === STILE.neon) { flaeche(c, kreis(0, 0, r * .8, r * .8, 24), '#EC8A45', { rand: 2 }); return; }
+      c.fillStyle = f; weg(c, kreis(0, 0, r, r, 20), true); c.fill(); }); }, { Z: 2 });
   if (s === 'bruch') bild(szene, 'mond', 120, 120, 60, 60, c => { flaeche(c, kreis(0, 0, 44, 44, 18), '#F2E9CF', { hatch: '#D3C8A8', abstand: 8, rand: 1.6 }); for (const [x, y, r] of [[-14, -10, 8], [12, 14, 11], [16, -16, 5]]) strich(c, bogen(x, y, r, .3, 5.8), 1.2, '#A89E80'); }, { Z: 2 });
 }
 
@@ -343,4 +394,19 @@ function baueMoped(szene, { typ, tuning = { motor: 0, reifen: 0, federung: 0 }, 
     c.fahrer = setze(szene, fk); c.jubel = setze(szene, fk + 'j').setVisible(false); c.add([c.fahrer, c.jubel]);
   }
   return c;
+}
+
+// Kleines Vorschaubild für die Stilauswahl
+const vorschauBilder = {};
+function vorschau(k) {
+  if (vorschauBilder[k]) return vorschauBilder[k];
+  const alt = ART; ART = STILE[k]; const L = landVon('dorf'), Z = ART.pixel ? .5 : 2, a = Object.assign(document.createElement('canvas'), { width: 200 * Z, height: 160 * Z }), c = a.getContext('2d');
+  c.scale(Z, Z); L.himmel.forEach((f, i) => { c.fillStyle = f; c.fillRect(0, i * 32, 260, 160); });
+  if (k === 'blaupause') { c.strokeStyle = 'rgba(255,255,255,.15)'; for (let i = 0; i < 260; i += 13) { c.beginPath(); c.moveTo(i, 0); c.lineTo(i, 160); c.moveTo(0, i); c.lineTo(260, i); c.stroke(); } }
+  const hex = n => '#' + n.toString(16).padStart(6, '0');
+  c.fillStyle = hex(L.boden); c.fillRect(0, 130, 260, 40); c.fillStyle = hex(L.strich); c.fillRect(0, 127, 260, k === 'modern' ? 6 : 3);
+  const b = (x, y, f) => { c.save(); c.translate(x, y); f(c); c.restore(); };
+  c.save(); c.translate(104, 98); c.scale(.8, .8);
+  for (const x of [-44, 44]) b(x, 20, q => rad(q, 'flitzer')); mopedbild(c, 'flitzer', ohneTuning()); fahrer(c, NEUE_FIGUR, {}); c.restore();
+  ART = alt; return vorschauBilder[k] = a.toDataURL();
 }

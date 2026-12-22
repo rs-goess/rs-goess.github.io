@@ -18,7 +18,7 @@ const ohneTuning = () => ({ motor: 0, reifen: 0, federung: 0 });
 const Stand = {
   geld: 0, level: 1, sterne: 0, siege: { dorf: 0, feld: 0, bruch: 0 }, strecke: 'dorf', moped: 'flitzer', mopeds: { flitzer: ohneTuning() },
   figur: { ...NEUE_FIGUR }, besitz: [], an: { kopf: null, brille: false, schal: false, fuchs: false, zwerg: false, blume: false, gold: false },
-  erfolge: {}, zaehler: { flaschen: 0, stuerze: 0, kontrollen: 0, abgehaengt: 0 }, tonAus: false, rennen: 0
+  erfolge: {}, zaehler: { flaschen: 0, stuerze: 0, kontrollen: 0, abgehaengt: 0 }, tonAus: false, rennen: 0, stile: {}, stil: 'gemalt'
 };
 try {
   const a = JSON.parse(localStorage.getItem('simson-stand')) ?? {};
@@ -26,6 +26,7 @@ try {
   else for (const k in Stand) if (k in a) Stand[k] = a[k] && typeof a[k] === 'object' && !Array.isArray(a[k]) ? { ...Stand[k], ...a[k] } : a[k];
 } catch { /* neuer Stand */ }
 Klang.aus = Stand.tonAus;
+ART = STILE[Stand.stil] ?? STILE.gemalt; document.documentElement.dataset.stil = stilName();
 const sichern = () => { try { localStorage.setItem('simson-stand', JSON.stringify(Stand)); } catch { /* ohne Speicher weiterspielen */ } };
 const tuningPreis = k => { const p = WERTE.preise[Stand.mopeds[Stand.moped][k]]; return p && Math.round(p * MOPEDS[Stand.moped].teil / 10) * 10; };
 // Sterne gutschreiben, liefert die Texte erreichter Level

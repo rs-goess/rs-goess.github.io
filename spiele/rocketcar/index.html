@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Crash your Rocketcar</title>
-<meta name="description" content="Browserspiel fürs Tablet: Fahrzeug, Anhänger und Welt wählen, Gas geben, über eine große Schanze springen, in der Luft drehen und beim Aufprall kaputtgehen. Weite und Schaden geben Punkte, 26 Erfolge schalten Lackierungen und Geheimfahrzeuge frei. Seitenansicht im Look eines gedruckten Autoquartetts, Touch und Tastatur.">
+<meta name="description" content="Browserspiel fürs Tablet: Fahrzeug, Anhänger und Welt wählen, Gas geben, über eine große Schanze springen, in der Luft drehen und beim Aufprall kaputtgehen. Weite und Schaden geben Punkte, 26 Erfolge schalten Lackierungen und Geheimfahrzeuge frei. Seitenansicht in fünf Zeichenstilen: gedrucktes Autoquartett, Buntstift, modern, Neon, Blaupause. Touch und Tastatur.">
 <style>
 @font-face{font-family:Quartett;src:url(schrift.woff2) format('woff2');font-weight:700}
+@font-face{font-family:Gemalt;src:url(schrift-gemalt.woff2) format('woff2');font-weight:700}
 html,body{margin:0;height:100%;background:#2E2F33;overflow:hidden;overscroll-behavior:none}
 #spiel{height:100%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #quer{display:none;position:fixed;inset:0;background:#F0B429;color:#2E2F33;font:700 34px/1.2 Quartett,Arial,sans-serif;align-items:center;justify-content:center;text-align:center;padding:24px}
@@ -19,6 +20,7 @@ html,body{margin:0;height:100%;background:#2E2F33;overflow:hidden;overscroll-beh
 <script src="phaser.min.js"></script>
 <script src="werkzeug.js"></script>
 <script src="daten.js"></script>
+<script src="stile.js"></script>
 <script src="zeichnen.js"></script>
 <script src="welten.js"></script>
 <script src="fahrzeug.js"></script>

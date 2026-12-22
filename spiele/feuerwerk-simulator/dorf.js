@@ -20,14 +20,17 @@ class Dorf extends Phaser.Scene {
     this.modus = los ? 'spiel' : 'titel';
     this.pausiert = this.sicher = false; this.time.timeScale = 1; this.zielX = 600; this.winkel = 0; this.ziel = null;
     this.funken = []; this.flieger = []; this.schall = []; this.teile = []; this.uhr = null; this.zeit = 0; this.zaeh = 0; this.auto = .6; this.blitz = 0; this.wunder = []; this.spaeter = []; this.rufe = 0;
-    this.add.image(480 + 0, 270, 'himmel').setScale(.8);
-    this.wolken = [[120, 60, .9], [430, 150, .7], [900, 40, .8]].map(([x, y, m]) => this.add.image(x, y, 'wolke').setScale(m / 2));
-    this.mond = this.add.image(MOND.x, MOND.y, Stand.erfolge.mond ? 'mondBoese' : 'mond').setScale(.5);
-    this.boden = this.add.image(ERDE.x, ERDE.y, 'erde').setOrigin(0).setScale(.8).setDepth(1);
+    this.welt = this.add.layer(); this.pixel = null;      // alles außer der Anzeige, damit der Pixelstil nur die Welt rastert
+    this.cameras.main.setBackgroundColor(STIL.papier);
+    this.inWelt(this.add.image(480, 270, tx('himmel')).setScale(.8));
+    this.wolken = [[120, 60, .9], [430, 150, .7], [900, 40, .8]].map(([x, y, m]) => this.inWelt(this.add.image(x, y, tx('wolke')).setScale(m / 2)));
+    this.mond = this.inWelt(this.add.image(MOND.x, MOND.y, tx(Stand.erfolge.mond ? 'mondBoese' : 'mond')).setScale(.5));
+    this.boden = this.inWelt(this.add.image(ERDE.x, ERDE.y, tx('erde')).setOrigin(0).setScale(.8).setDepth(1));
     this.ruhe = this.kraterHier = this.streich = this.entenZahl = this.enteHoch = 0;
-    this.rotor = this.add.graphics().setDepth(4);
-    this.leucht = this.add.graphics().setDepth(5);
-    this.eule = this.add.graphics().setDepth(6);
+    this.rotor = this.inWelt(this.add.graphics().setDepth(4));
+    this.glut = this.inWelt(this.add.graphics().setDepth(4.5)); if (STIL.id === 'neon') this.glut.setBlendMode(Phaser.BlendModes.ADD);
+    this.leucht = this.inWelt(this.add.graphics().setDepth(5));
+    this.eule = this.inWelt(this.add.graphics().setDepth(6));
     this.uhrText = schrift(this, 20, EULE.y - 58, '', 22).setOrigin(0, .5).setDepth(8);
     this.haeuser = []; this.fertig = this.tastet = false; this.bodenNeu(); this.haeuserBauen();
     this.anzeige();
@@ -55,6 +58,8 @@ class Dorf extends Phaser.Scene {
     if (los) this.auftragZeigen();
   }
 
+  inWelt(o) { this.welt.add(o); return o; }
+
   // ---------- Dorf und Boden ----------
   grund(x) {                                       // unbeschädigter Boden
     if (x < 140) return 420 - 82 * (.5 + .5 * Math.cos(Math.PI * Phaser.Math.Clamp((x - 60) / 80, 0, 1)));
@@ -75,10 +80,11 @@ class Dorf extends Phaser.Scene {
     this.bodenMalen(); if (this.modus === 'spiel') { Stand.krater++; if (++this.kraterHier >= 10) erfolg(this, 'krater'); }
   }
   bodenMalen() {                                   // Erdmuster entlang der Bodenlinie ausschneiden
-    const t = this.textures.get('erde'), c = t.getContext(), linie = () => this.hoehe.forEach((y, i) => c.lineTo(RAND + i * STUFE, y));
+    const t = this.textures.get(tx('erde')), c = t.getContext(), linie = () => this.hoehe.forEach((y, i) => c.lineTo(RAND + i * STUFE, y));
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, t.width, t.height); c.setTransform(1.25, 0, 0, 1.25, -ERDE.x * 1.25, -ERDE.y * 1.25);
     c.fillStyle = css(STIL.wasser); c.fillRect(TEICH.l + 6, 427, TEICH.r - TEICH.l - 12, 41);
-    c.save(); c.beginPath(); c.moveTo(RAND, 780); linie(); c.lineTo(1160, 780); c.closePath(); c.clip(); c.drawImage(this.textures.get('erdmuster').getSourceImage(), ERDE.x, ERDE.y, ERDE.b, ERDE.h);
+    c.save(); c.beginPath(); c.moveTo(RAND, 780); linie(); c.lineTo(1160, 780); c.closePath(); c.clip(); c.drawImage(this.textures.get(tx('erdmuster')).getSourceImage(), ERDE.x, ERDE.y, ERDE.b, ERDE.h);
+    if (STIL.id !== 'kratz') { c.restore(); bodenSaum(c, this); return t.refresh(); }
     const z = zufall(77); c.lineWidth = 2; c.strokeStyle = bunt(c, 960);      // in Kratern liegt die bunte Schicht frei
     for (let i = 0; i < this.hoehe.length; i++) { const x = RAND + i * STUFE, tief = this.hoehe[i] - this.grund(x); if (tief > 3) for (let k = 0; k < 3; k++) strich(c, x + z() * 6, this.hoehe[i], x + z() * 6, this.hoehe[i] + 6 + tief * .5 * z(), z); }
     c.restore(); c.strokeStyle = css(STIL.kreide); c.lineWidth = 2.6; c.beginPath(); linie(); c.stroke();
@@ -96,7 +102,7 @@ class Dorf extends Phaser.Scene {
       const haus = { ...h, teile: [], kaputt: false };
       const setz = (art, s, z) => {
         const x = h.x + (s + .5) * T, y = 420 - (z + .5) * T;
-        const b = this.add.image(x, y, 't-' + art).setScale(1 / 3.5).setTint(h.ton).setDepth(3);
+        const b = this.inWelt(this.add.image(x, y, tx('t-' + art)).setScale(1 / 3.5).setTint(h.ton).setDepth(3));
         const t = { b, x, y, hx: x, hy: y, s, z, fest: true, ruht: true, vx: 0, vy: 0, dreh: 0, haus };
         haus.teile.push(t); this.teile.push(t);
       };
@@ -109,7 +115,7 @@ class Dorf extends Phaser.Scene {
     }
     this.beiwerk = BEIWERK.map(([x, liste]) => {
       const haus = { teile: [] }; let y = 422;
-      liste.forEach(([art, m], z) => { const h = T * m; y -= h / 2; const b = this.add.image(x, y, 't-' + art).setScale(m / 3.5).setDepth(z ? 2.6 : 2.5), t = { b, x, y, hx: x, hy: y, s: 0, z, fest: true, ruht: true, vx: 0, vy: 0, dreh: 0, haus, art }; haus.teile.push(t); this.teile.push(t); y -= h / 2 - (z ? 0 : 8); });
+      liste.forEach(([art, m], z) => { const h = T * m; y -= h / 2; const b = this.inWelt(this.add.image(x, y, tx('t-' + art)).setScale(m / 3.5).setDepth(z ? 2.6 : 2.5)), t = { b, x, y, hx: x, hy: y, s: 0, z, fest: true, ruht: true, vx: 0, vy: 0, dreh: 0, haus, art }; haus.teile.push(t); this.teile.push(t); y -= h / 2 - (z ? 0 : 8); });
       return haus;
     });
     this.zwerg = this.teile.find(t => t.art === 'zwerg');
@@ -185,11 +191,18 @@ class Dorf extends Phaser.Scene {
     if (e.form === 'bild' && typ !== 'boeller' && JSON.stringify(Stand.bild) !== JSON.stringify(SMILEY)) erfolg(this, 'kunst');
     if (wunder === 'drache') erfolg(this, 'drache');
     if (this.wunder.some(w => w.art === 'drache') && this.wunder.some(w => w.art === 'loch')) erfolg(this, 'duell');
-    if (Math.hypot(x - MOND.x, y - MOND.y) < 52) { this.mond.setTexture('mondBoese'); erfolg(this, 'mond'); }
+    if (Math.hypot(x - MOND.x, y - MOND.y) < 52) { this.mond.setTexture(tx('mondBoese')); erfolg(this, 'mond'); }
     if (weite < 120) erfolg(this, 'eule');
     this.melden({ ...e, art: 'platzt' });
   }
+  rauchen(x, y, m) {
+    for (let i = 0; i < 3; i++) {
+      const b = this.inWelt(this.add.image(x + (Math.random() - .5) * 60 * m, y + (Math.random() - .5) * 40 * m, tx('rauch')).setDepth(2).setScale(.5 * m).setAlpha(.2).setTint(STIL.blass).setRotation(Math.random() * 6));
+      this.tweens.add({ targets: b, x: b.x + 40 + Math.random() * 40, y: b.y - 20, scale: 1.7 * m, alpha: 0, duration: 2600 + Math.random() * 900, onComplete: () => b.destroy() });
+    }
+  }
   funkeln(x, y, typ, werk, m) {                    // jede Farbschicht ein Kranz aus Funken, die erste außen
+    this.rauchen(x, y, typ === 'kugelbombe' ? 1.5 : 1);
     const { lagen, effekte } = inhalt(werk), form = typ === 'boeller' ? 'kugel' : werk.form, n = lagen.length || 1, palme = form === 'palme', bild = form === 'bild';
     const v = (palme ? 100 : 120) * (typ === 'kugelbombe' ? 1.45 : typ === 'rakete' ? 1 + .06 * n : .65) * m, je = Math.min(palme ? 72 : 64, 240 / n);
     const art = { knister: effekte.includes('knistern'), dreh: effekte.includes('heuler') ? 3.2 : 0, glitzer: effekte.includes('glitzer') };
@@ -289,7 +302,9 @@ class Dorf extends Phaser.Scene {
       if (t.ruht) { if (t.y < g - 3) t.ruht = false; else continue; }
       t.vy += 520 * dt; t.x += t.vx * dt; t.y += t.vy * dt; t.b.rotation += t.dreh * dt;
       if (t.x < 10 || t.x > 1050) { t.x = Phaser.Math.Clamp(t.x, 10, 1050); t.vx *= -.5; }
-      if (t.y >= g) { t.y = g; t.vy *= -.32; t.vx *= .55; t.dreh *= .5; if (Math.abs(t.vy) < 35) { t.ruht = true; t.vx = t.vy = 0; } }
+      if (t.y >= g) {
+        if (t.vy > 170 && this.funken.length < 900) for (const s of [-1, 1]) this.funken.push({ x: t.x, y: g + 8, vx: s * (30 + Math.random() * 50), vy: -20 - Math.random() * 30, farbe: STIL.blass, t: 0, l: .5, zug: .06, g: 60, brems: 2 });
+        t.y = g; t.vy *= -.32; t.vx *= .55; t.dreh *= .5; if (Math.abs(t.vy) < 35) { t.ruht = true; t.vx = t.vy = 0; } }
       t.b.setPosition(t.x, t.y);
     }
     if (tafeln.liste.length && !tafeln.laeuft) naechsteTafel(this);
@@ -301,14 +316,14 @@ class Dorf extends Phaser.Scene {
 
   // ---------- Zeichnen, jedes Bild neu ----------
   malen() {
-    const g = this.leucht.clear();
-    if (this.blitz) { g.fillStyle(this.blitzFarbe, this.blitz * .6); g.fillRect(BILD.l, BILD.o, BILD.B, BILD.H); }
+    const g = this.leucht.clear(), h = this.glut.clear(), funke = FUNKEN[STIL.id];
+    if (this.blitz) { h.fillStyle(this.blitzFarbe, this.blitz * .6); h.fillRect(BILD.l, BILD.o, BILD.B, BILD.H); }
     for (const p of this.funken) {
       const k = Math.max(.12, 1 - (p.t / p.l) ** 2);
       if (p.glitzer && p.t > .5 && Math.sin(p.t * 26 + p.vx) < 0) continue;
-      if (p.punkt) { g.fillStyle(p.farbe, k); g.fillCircle(p.x, p.y, 3.4); continue; }
-      const x = p.vx * p.zug, y = p.vy * p.zug;      // Kratzer: vorn kräftig, hinten dünn
-      g.lineStyle(1.4, p.farbe, k * .6); g.lineBetween(p.x, p.y, p.x - x, p.y - y); g.lineStyle(3, p.farbe, k); g.lineBetween(p.x, p.y, p.x - x * .4, p.y - y * .4);
+      if (p.x > TEICH.l + 8 && p.x < TEICH.r - 8 && p.y < 415) { h.lineStyle(2, p.farbe, k * .55); h.lineBetween(p.x - 4, 428 + (420 - p.y) * .045, p.x + 4, 428 + (420 - p.y) * .045); }   // Spiegelung im Teich
+      if (p.punkt) { if (STIL.id === 'neon') { h.fillStyle(p.farbe, k * .2); h.fillCircle(p.x, p.y, 9); } h.fillStyle(p.farbe, k); h.fillCircle(p.x, p.y, 3.4); continue; }
+      funke(h, p, k, p.vx * p.zug, p.vy * p.zug);
     }
     for (const f of this.flieger) if (f.typ === 'brocken') { g.lineStyle(5, WUNDER.meteore.farbe, .7); g.lineBetween(f.x, f.y, f.x - 28, f.y - 62); g.fillStyle(STIL.blass); g.fillCircle(f.x, f.y, 9); g.lineStyle(2, STIL.kreide); g.strokeCircle(f.x, f.y, 9); } else maleWerk(g, f.x, f.y, .38, f.typ, huelle(f.werk));
     for (const w of this.wunder) this.wunderMalen(g, w);
@@ -349,6 +364,7 @@ class Dorf extends Phaser.Scene {
   }
 
   // ---------- Anzeige ----------
+  stil(id) { stilSetzen(id); ton({ von: 420, bis: 840, dauer: .12 }); sichern(); this.scene.restart({ los: this.modus === 'spiel' }); }
   lohn(n) { Stand.taler += n; this.talerText?.setText(`${Stand.taler} Taler`); }
   anzeige() {
     const D = 20, spiel = this.modus === 'spiel';
@@ -361,11 +377,12 @@ class Dorf extends Phaser.Scene {
     this.tonKnopf = knopf(this, 0, 0, 84, 56, '', () => { Klang.aus = !Klang.aus; this.leiste(); }, 20).setDepth(D);
     this.erfolgKnopf = knopf(this, 0, 0, 92, 56, 'Erfolge', () => { this.ziel = null; sichern(); this.scene.pause(); this.scene.launch('Erfolge'); this.scene.bringToTop('Erfolge'); }, 20).setDepth(D);
     this.pauseKnopf = knopf(this, 0, 0, 84, 56, 'Pause', () => this.pause(!this.pausiert), 20).setDepth(D + 11);
-    this.pauseBild = this.add.container(480, 270, [this.add.rectangle(0, 0, 1300, 900, STIL.papier, .8), schrift(this, 0, -90, 'Pause', 64), knopf(this, 0, 10, 280, 70, 'Weiter', () => this.pause(false), 28), this.neuKnopf = knopf(this, 0, 100, 280, 70, 'Neues Spiel', () => { if (!this.sicher) { this.sicher = true; return this.neuKnopf.text.setText('Wirklich alles löschen?'); } Stand = neuesSpiel(); sichern(); this.scene.restart({ los: true }); }, 24)]).setDepth(D + 10).setVisible(false);
+    this.pauseBild = this.add.container(480, 270, [this.add.rectangle(0, 0, 1300, 900, STIL.papier, .8), schrift(this, 0, -90, 'Pause', 64), knopf(this, 0, 10, 280, 70, 'Weiter', () => this.pause(false), 28), knopf(this, 0, 95, 280, 70, `Stil: ${STIL.name}`, () => { const l = Object.keys(STILE); this.stil(l[(l.indexOf(STIL.id) + 1) % l.length]); }, 26), this.neuKnopf = knopf(this, 0, 180, 280, 70, 'Neues Spiel', () => { if (!this.sicher) { this.sicher = true; return this.neuKnopf.text.setText('Wirklich alles löschen?'); } Stand = neuesSpiel(); sichern(); this.scene.restart({ los: true }); }, 24)]).setDepth(D + 10).setVisible(false);
     for (const k of [...this.typKnoepfe, this.werkKnopf, this.bauKnopf, this.pauseKnopf]) k.setVisible(spiel);
     if (!spiel) {
-      this.titel = this.add.container(480, 0, [schrift(this, 0, 150, 'Feuerwerk Simulator', 74, STIL.kreide, { stroke: css(STIL.papier), strokeThickness: 10 }),
+      this.titel = this.add.container(480, 0, [schrift(this, -34, 150, 'Feuerwerk Simulator', 70, STIL.kreide, { stroke: css(STIL.papier), strokeThickness: 10 }),
         knopf(this, 0, 260, 300, 80, Stand.schuesse ? 'Weiterspielen' : 'Los zum Dorffest', () => { ton({ von: 300, bis: 700 }); this.scene.restart({ los: true }); }, 32)]).setDepth(D);
+      this.stilKnoepfe = Object.entries(STILE).map(([id, s]) => { const k = knopf(this, 0, 0, 180, 60, s.name, () => this.stil(id), 26).setDepth(D).waehlen(id === STIL.id); k.text.setFontFamily(s.schrift).setFontSize(26 * s.mass); return k; });
       this.warnung = schrift(this, 480, 0, 'Nur im Spiel: Feuerwerk baut man nie selbst, das ist lebensgefährlich.', 21, STIL.kreide).setDepth(D);
     }
     this.leiste();
@@ -375,17 +392,18 @@ class Dorf extends Phaser.Scene {
     this.tonKnopf.text.setText(Klang.aus ? 'Ton aus' : 'Ton an');
   }
   anordnen() {
-    kamera(this); const { l, r, o, u, B, H } = BILD, y = u - 44;
+    kamera(this); const { l, r, o, u } = BILD, y = u - 44;
+    if (STIL.id === 'pixel' && this.renderer.type === Phaser.WEBGL) { if (!this.pixel) { this.welt.enableFilters(); this.pixel = this.welt.filters.internal.addPixelate(1); } this.pixel.amount = Math.max(0, 3 * BILD.f - 2); }
     this.typKnoepfe.forEach((k, i) => k.setPosition(480 - 356 + i * 168, y)); this.werkKnopf.setPosition(480 + 154, y); this.bauKnopf.setPosition(480 + 333, y);
     this.pauseKnopf.setPosition(r - 56, o + 42); this.tonKnopf.setPosition(this.modus === 'spiel' ? r - 150 : r - 56, o + 42);
     this.talerText.setPosition(r - 14, o + 90);
     this.erfolgKnopf.setPosition(this.modus === 'spiel' ? r - 247 : r - 153, o + 42);
     this.auftragText.setPosition(l + 18, o + 12); this.hinweis.setPosition(l + 18, o + 12 + this.auftragText.height);
-    this.warnung?.setPosition(480, u - 34);
+    this.warnung?.setPosition(480, u - 22); this.stilKnoepfe?.forEach((k, i) => k.setPosition(192 + i * 192, u - 74));
   }
   rufen(text, x, y) {
     y -= this.rufe++ % 5 * 30;
-    const t = schrift(this, Phaser.Math.Clamp(x, BILD.l + 120, BILD.r - 120), y, text, 28, STIL.wahl, { stroke: css(STIL.papier), strokeThickness: 6 }).setDepth(19);
+    const t = schrift(this, Phaser.Math.Clamp(x, BILD.l + 370, BILD.r - 120), y, text, 28, STIL.wahl, { stroke: css(STIL.papier), strokeThickness: 6 }).setDepth(19);
     this.tweens.add({ targets: t, y: y - 40, alpha: 0, duration: 1900, ease: 'Quad.easeIn', onComplete: () => { t.destroy(); this.rufe = Math.max(0, this.rufe - 1); } });
   }
   auftragZeigen(tipp) {

@@ -1,7 +1,8 @@
 // Rise of the Dragon. Drei Inseln mit je einer Aufgabe, jede macht den Drachen stärker, dann der Endkampf.
 // Z.stufe: 0 klein, 1 gefüttert (fliegt höher), 2 Schub, 3 Feuerball
 import * as T from './three.module.js';
-import { FARBE, sonneStaerke, leucht, mitRand, baueDrache, baueInsel, baueBeet, baueKiste, baueMoehre, baueMensch, baueWindrad, baueSchale, baueFackel, baum, wolkenmeer, voegel } from './bau.js';
+import { FARBE, LINIEN, RAND, leucht, mitRand, baueDrache, baueInsel, baueBeet, baueKiste, baueMoehre, baueMensch, baueWindrad, baueSchale, baueFackel, baum, blumen, wolkenmeer, voegel, baueWasserfall, baueGras, baueSpur } from './bau.js';
+import { U, STILE, baueHimmel, stilLesen, stilMerken } from './stile.js';
 import { E, eingabeStart, lesen, loslassen, stickZeigen, tasten, stick } from './eingabe.js';
 import { erfolg, erfolgeStart, album, stand, offen } from './erfolge.js';
 import { wecken, klangSchritt, melodie } from './klang.js';
@@ -21,7 +22,7 @@ const weich = (a, b, k, dt) => misch(a, b, 1 - Math.exp(-k * dt)), winkel = w =>
 const maler = new T.WebGLRenderer({ canvas: $('bild'), antialias: true, powerPreference: 'high-performance' });
 maler.shadowMap.enabled = true; maler.shadowMap.type = T.PCFShadowMap;
 const welt = new T.Scene(), kamera = new T.PerspectiveCamera(55, 1, .4, 420);
-const himmelHell = new T.Color(FARBE.himmel), himmelDunkel = new T.Color('#A39A98');
+const himmelHell = new T.Color(FARBE.himmel), himmelDunkel = new T.Color(), obenHell = new T.Color(), obenDunkel = new T.Color(), himmel = baueHimmel(); welt.add(himmel); let stil = STILE[0];
 welt.background = himmelHell.clone(); welt.fog = new T.Fog(FARBE.himmel, 80, 300);
 const sonne = new T.DirectionalLight('#FFF6E0', 2.7); sonne.castShadow = true; sonne.shadow.mapSize.set(1024, 1024); sonne.shadow.normalBias = .07;
 Object.assign(sonne.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 1, far: 120 });
@@ -30,22 +31,22 @@ welt.add(sonne, sonne.target, new T.HemisphereLight('#FFFFFF', '#B9C2A0', 1.1));
 // Bildschärfe passt sich dem Gerät an: ruckelt es, wird erst die Auflösung, dann der Schatten gespart.
 const GUETE = [1.5, 1.25, 1, .8, .65]; let guete = 0, bildZeit = 1 / 60, bildZahl = 0;
 function groesse() {
-  const b = innerWidth, h = innerHeight; maler.setPixelRatio(Math.min(devicePixelRatio, GUETE[guete])); maler.setSize(b, h, false);
+  const b = innerWidth, h = innerHeight; const schaerfe = stil.zeilen ? stil.zeilen / Math.min(h, b * .75) : Math.min(devicePixelRatio, GUETE[guete]); maler.setPixelRatio(schaerfe); maler.setSize(b, h, false); U.uKaro.value = Math.max(8, Math.round(Math.min(b, h) / 27 * schaerfe));
   kamera.aspect = b / h; kamera.fov = b < h ? 70 : 55; kamera.updateProjectionMatrix(); stickZeigen();
 }
 function gueteMessen(dt) {
   if (dt > .25) return; bildZeit = misch(bildZeit, dt, .05); if (++bildZahl < 80) return;
-  if (bildZeit > 1 / 44 && guete < GUETE.length - 1) { guete++; bildZahl = 0; bildZeit = 1 / 60; if (guete === 3) sonne.castShadow = false; groesse(); }
+  if (bildZeit > 1 / 44 && guete < GUETE.length - 1) { guete++; bildZahl = 0; bildZeit = 1 / 60; if (guete === 2) for (const g of gras) g.count >>= 1; if (guete === 3) sonne.castShadow = false; if (guete === 4) for (const g of gras) g.visible = false; groesse(); }
 }
 
-const start = baueInsel({ x: 0, y: 0, z: 0, r: 13, tief: 19, saat: 1, wellen: [[.07, 2, .4], [.05, 5, 1], [.03, 9, 2]] });
-const futter = baueInsel({ x: 42, y: 5, z: -78, r: 18, tief: 32, saat: 5, wellen: [[.12, 2, 2.6], [.08, 3, .6], [.03, 7, 1]] });
-const windInsel = baueInsel({ x: -76, y: 13, z: -34, r: 14, tief: 26, saat: 8, wellen: [[.1, 3, 1], [.06, 4, .3], [.03, 8, 1]], schmuck: b => { baum(b, -7, -5, 1.1); baum(b, -4, 7.5, .85); baum(b, -9.5, 2.5, .7); } });
+const start = baueInsel({ x: 0, y: 0, z: 0, r: 13, tief: 19, saat: 1, wellen: [[.07, 2, .4], [.05, 5, 1], [.03, 9, 2]], schmuck: (b, z, u) => blumen(b, z, u, 9, ['#F6F3E6', '#B9A6D3']) });
+const futter = baueInsel({ x: 42, y: 5, z: -78, r: 18, tief: 32, saat: 5, wellen: [[.12, 2, 2.6], [.08, 3, .6], [.03, 7, 1]], schmuck: (b, z, u) => blumen(b, z, u, 11, ['#F6F3E6', '#E9B7C0'], (x, y) => Math.hypot(x - 8, y - 2.5) < 7 || Math.hypot(x + 5, y + 6.5) < 3) });
+const windInsel = baueInsel({ x: -76, y: 13, z: -34, r: 14, tief: 26, saat: 8, wellen: [[.1, 3, 1], [.06, 4, .3], [.03, 8, 1]], schmuck: (b, z, u) => { blumen(b, z, u, 10, ['#B9A6D3', '#F6F3E6', '#9DC3DA']); baum(b, -7, -5, 1.1); baum(b, -4, 7.5, .85); baum(b, -9.5, 2.5, .7); } });
 const feuerInsel = baueInsel({ x: -42, y: 3, z: -146, r: 17, tief: 30, saat: 12, oben: '#A7805A', kante: '#7D5C44', fels: '#8A6A5C', wellen: [[.08, 2, 1.2], [.07, 5, .6], [.04, 9, 1]] });
 const inseln = [start, futter, windInsel, feuerInsel];
 const fern = [[-150, 16, -190, 15], [120, 28, -190, 20], [-140, -6, 60, 13], [115, 2, 40, 14], [40, 34, -240, 17]].map(([x, y, z, r], i) => baueInsel({ x, y, z, r, tief: r * 1.6, saat: i + 21, nah: false, wellen: [[.1, 2, i], [.06, 5, i * 2]] }));
 for (const i of [...inseln, ...fern]) welt.add(i.gruppe);
-const schwarm = voegel(7); welt.add(wolkenmeer(150), schwarm);
+const schwarm = voegel(7), wasser = baueWasserfall(3.4, 30), wasserW = 2.5; wasser.position.set(Math.cos(wasserW) * (windInsel.umriss(wasserW) - 2.5), 0, Math.sin(wasserW) * (windInsel.umriss(wasserW) - 2.5)); wasser.rotation.y = Math.PI / 2 - wasserW; windInsel.gruppe.add(wasser); welt.add(wolkenmeer(150), schwarm);
 
 const beet = baueBeet(5, 3), kiste = baueKiste(), windrad = baueWindrad(), schale = baueSchale();
 beet.gruppe.position.set(8, 0, 2.5); beet.gruppe.rotation.y = -.5; kiste.gruppe.position.set(-5, 0, -6.5); kiste.gruppe.rotation.y = .5; futter.gruppe.add(beet.gruppe, kiste.gruppe);
@@ -54,6 +55,9 @@ const pflanzen = [0, 2, 5, 7, 9, 14].map(i => { const m = baueMoehre(); m.positi
 const fackeln = [0, 1, 2, 3, 4].map(i => { const f = baueFackel(), w = i / 5 * Math.PI * 2 + .3; f.gruppe.position.set(Math.sin(w) * 10, 0, Math.cos(w) * 10); feuerInsel.gruppe.add(f.gruppe); return { ...f, rest: 0, ort: V(feuerInsel.x + Math.sin(w) * 10, feuerInsel.y, feuerInsel.z + Math.cos(w) * 10) }; });
 futter.gruppe.updateMatrixWorld(true); for (const p of pflanzen) p.m.getWorldPosition(p.ort); const kisteOrt = kiste.gruppe.getWorldPosition(V());
 const hindernisse = [[kisteOrt.x, kisteOrt.z, 2.7], [windInsel.x + 5, windInsel.z - 6, 1.2], [windInsel.x - 7, windInsel.z - 5, 1.2], [windInsel.x - 4, windInsel.z + 7.5, 1.1], [windInsel.x - 9.5, windInsel.z + 2.5, 1], [feuerInsel.x, feuerInsel.z, 3], ...fackeln.map(f => [f.ort.x, f.ort.z, 1.1])];
+
+const gras = [baueGras(start, 420, [], '#8FA956', FARBE.grasDunkel), baueGras(futter, 520, [[8, 2.5, 6.6], [-5, -6.5, 3]], '#8FA956', FARBE.grasDunkel), baueGras(windInsel, 420, [[5, -6, 1], [Math.cos(wasserW) * 12, Math.sin(wasserW) * 12, 3]], '#9DB765', '#5F7A38'), baueGras(feuerInsel, 120, [[0, 0, 4]], '#C49A5E', '#7D5C44')];
+const spuren = [-1, 1].map(s => { const m = baueSpur(); welt.add(m); return { s, m, dick: 0 }; });
 
 // Ringe im Bogen um die Windinsel
 const ringForm = new T.TorusGeometry(4.6, .38, 6, 28), RINGE = 7;
@@ -127,6 +131,13 @@ function aufsteigen(stufe) {
   Object.assign(Z, { stufe, grVon: Z.gr, wachs: 0, stolz: 1 }); speicher.schreiben({ ...speicher.lesen(), stufe, zeit: Math.round(Z.spielzeit) });
   meldung(['', 'Er ist gewachsen und fliegt jetzt höher!', 'Dein Drache kann jetzt Schub!', 'Dein Drache spuckt jetzt Feuer!'][stufe]); melodie([0, 4, 7, 12, 16]); ruettel(.4); puff(v1.copy(ort).setY(ort.y + 2), 34, FARBE.gelb, { wucht: 11, dauer: .9 });
 }
+
+function stilSetzen(s) {
+  stil = s; U.uModus.value = STILE.indexOf(s); U.uRand.value = s.rand; [welt.fog.near, welt.fog.far] = s.dunst ?? [80, 300]; U.uTinte.value.set(s.tinte); RAND.visible = s.rand > 0; himmelHell.set(s.himmel); himmelDunkel.set(s.abend); obenHell.set(s.oben); obenDunkel.set(s.abendOben);
+  for (const [m, art] of LINIEN) m.color.set(art === 'gras' ? s.linie : s.tinte); windBild.material.color.set(s.wind); wasser.farben.a.value.set(s.wasser[0]); wasser.farben.b.value.set(s.wasser[1]); for (const p of spuren) p.m.material.color.set(s.wind); innen.material.color.set(s.id === 'heft' ? '#4B525C' : '#2A161C');
+  document.body.dataset.stil = s.id; groesse(); document.querySelectorAll('#stile button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === s.id));
+}
+$('stile').append(...STILE.map(s => { const b = document.createElement('button'), i = document.createElement('i'); b.dataset.id = s.id; i.style.background = `linear-gradient(135deg,${s.probe[0]} 50%,${s.probe[1]} 50%)`; b.append(i, s.name); b.onclick = () => { stilSetzen(s); stilMerken(s.id); ton({ von: 500, bis: 760, dauer: .1 }); }; return b; }));
 
 // ---------- Fliegen ----------
 function fliegen(e, dt) {
@@ -333,11 +344,12 @@ function darstellen(dt, echt) {
   boss.kopf.rotation.x = klemm((ort.y - BOSS.y - 6) * .02, -.4, .4); boss.arme.forEach((a, i) => { const s = i ? 1 : -1; a.rotation.set(Z.ausholen * 2.7 + .2, 0, s * (.25 + Math.sin(Z.zeit * 2) * .05 + Z.ausholen * .25)); });
   boss.schild.visible = Z.schild; boss.schild.rotation.set(Z.zeit * .4, Z.zeit * .7, 0); boss.schild.scale.setScalar(1 + Math.sin(Z.zeit * 5) * .03);
   schlund.visible = auf > .01; schlund.scale.setScalar(Math.max(.01, Math.min(1, auf * 2.2) * (15 + Math.sin(Z.zeit * 3) * .6)));
-  welt.background.copy(himmelHell).lerp(himmelDunkel, Z.dunkel); welt.fog.color.copy(welt.background); sonneStaerke.value = sonne.intensity = 2.7 - Z.dunkel * .7;
+  welt.background.copy(himmelHell).lerp(himmelDunkel, Z.dunkel); welt.fog.color.copy(welt.background); himmel.position.copy(kamOrt); himmel.material.uniforms.uUnten.value.copy(welt.background); himmel.material.uniforms.uOben.value.copy(obenHell).lerp(obenDunkel, Z.dunkel); U.uDunkel.value = Z.dunkel; U.uZeit.value = Z.zeit; U.uSonne.value = sonne.intensity = 2.7 - Z.dunkel * .7;
 
   teilchen.forEach((t, i) => { if (t.rest > 0) { t.rest -= dt; t.v.y += t.g * dt; t.p.addScaledVector(t.v, dt); } hilfe.position.copy(t.p); hilfe.rotation.set(t.rest * 5, t.rest * 3, 0); hilfe.scale.setScalar(Math.max(0, t.rest / t.dauer) * t.s); hilfe.updateMatrix(); teilchenBild.setMatrixAt(i, hilfe.matrix); }); teilchenBild.instanceMatrix.needsUpdate = true;
   windBild.visible = Z.modus === 'flug';
   if (windBild.visible) { hilfe.rotation.order = 'YXZ'; windPunkte.forEach((w, i) => { for (const [a, b] of [['x', 45], ['y', 25], ['z', 45]]) { const d = w[a] - ort[a]; if (d > b) w[a] -= 2 * b; else if (d < -b) w[a] += 2 * b; } hilfe.position.copy(w); hilfe.rotation.set(Z.nick * .5, Z.gier, 0); hilfe.scale.set(1, 1, klemm((Z.tempo - 8) / 6, .2, 4)); hilfe.updateMatrix(); windBild.setMatrixAt(i, hilfe.matrix); }); hilfe.rotation.order = 'XYZ'; windBild.instanceMatrix.needsUpdate = true; }
+  drache.gruppe.updateMatrixWorld(true); for (const p of spuren) { p.dick = weich(p.dick, Z.modus === 'flug' && (Z.schub > 0 || Math.abs(Z.roll) > .4 || Z.nick < -.3) ? (Z.schub > 0 ? .3 : .13) : 0, 6, echt); if (echt) p.m.weiter(drache.fluegelspitze(p.s, v), p.dick); }
   const unten = inselUnter(ort, .97); fleck.visible = !!unten && ort.y > unten.y - .1 && (!sonne.castShadow || ort.y - unten.y > 2); if (fleck.visible) { fleck.position.set(ort.x, unten.y + .06, ort.z); fleck.scale.setScalar(1.7 * g); }
 
   // Kamera: schräg von oben wie in der Skizze
@@ -363,8 +375,8 @@ function wegweiser() {
   p.style.transform = `translate(${(bx + 1) / 2 * innerWidth}px,${(1 - by) / 2 * innerHeight + wipp}px) rotate(${dreh}rad)`;
 }
 
-erfolgeStart(drache.kleide); eingabeStart({ pause: pausieren, ton: tonWechseln, wecken }); addEventListener('resize', groesse); titelbild(); groesse();
+erfolgeStart(drache.kleide); eingabeStart({ pause: pausieren, ton: tonWechseln, wecken }); addEventListener('resize', groesse); titelbild(); stilSetzen(STILE[stilLesen()]);
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (!pause) pausieren(); Klang.ctx?.suspend(); } else Klang.ctx?.resume(); });
 const uhr = new T.Timer(); uhr.connect(document);
 maler.setAnimationLoop(() => { uhr.update(); const roh = uhr.getDelta(), dt = klemm(roh, 0, .05); gueteMessen(roh); if (!pause) schritt(dt); else klangSchritt(dt, { tempo: 0, still: true }); maler.render(welt, kamera); });
-window.spiel = { kleide: drache.kleide, Z, ort, BOSS, WERTE, inseln, futter, windInsel, feuerInsel, pflanzen, fackeln, ringe, kisteOrt, kugeln, tasten, stick, E, schritt, maler, losgehts, titelbild, guete: () => guete, malen: () => maler.render(welt, kamera), halt: () => maler.setAnimationLoop(null) };
+window.spiel = { STILE, stilSetzen, kleide: drache.kleide, Z, ort, BOSS, WERTE, inseln, futter, windInsel, feuerInsel, pflanzen, fackeln, ringe, kisteOrt, kugeln, tasten, stick, E, schritt, maler, losgehts, titelbild, guete: () => guete, malen: () => maler.render(welt, kamera), halt: () => maler.setAnimationLoop(null) };

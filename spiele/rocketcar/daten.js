@@ -10,7 +10,7 @@ const STIL = {
   gruen: 0x5E8F6B, orange: 0xE5822E, glas: 0xBFD9DE, grau: 0xB9B6AA, holz: 0xC98F55,
   rosa: 0xEE93AE, gold: 0xD9AE3C, regen: 0xD8432B
 };
-const css = f => '#' + (typeof f === 'number' ? f : STIL[f]).toString(16).padStart(6, '0');
+const css = f => hex(F(f));                                // Farbe im aktuellen Stil (stile.js)
 
 const WERTE = {
   pxProMeter: 20, bodenY: 1150, nasenWinkel: .65,      // Nase höchstens so weit (rad) von senkrecht: bleibt stecken

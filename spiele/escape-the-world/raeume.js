@@ -63,7 +63,10 @@ const RAEUME = [
         g.fillStyle(0xf1ead8).fillCircle(700, 125, 27).strokeCircle(700, 125, 27).lineBetween(700, 125, 700, 106).lineBetween(700, 125, 713, 131);
         g.fillStyle(0xd9b45f).kasten(440, 85, 92, 62).lineBetween(448, 138, 474, 104).lineBetween(474, 104, 490, 124).lineBetween(490, 124, 506, 110).lineBetween(506, 110, 526, 138);
         g.fillStyle(0xb9785a, .7).fillEllipse(470, 466, 270, 12).strokeEllipse(470, 466, 270, 12);
-      }
+      },
+      leben: [                                             // schlafende Katze auf dem Bett, Uhrpendel
+        { x: 520, y: 193, b: 70, h: 34, malen(g) { g.lineStyle(2, STIL.blei).fillStyle(0xd99a5b).viel(g.oval(0, 6, 48, 22)).viel(g.oval(-20, 3, 18, 16)).viel([[-27, -3], [-26, -11], [-20, -5]]).viel([[-19, -5], [-14, -11], [-13, -2]]).lineBetween(-25, 4, -21, 5).bogen(20, 8, 24, 12, -1, 2.4); }, tun(b, t) { b.setScale(1 / SCHARF, (1 + Math.sin(t * 2) * .05) / SCHARF); } },
+        { x: 700, y: 158, b: 30, h: 60, malen(g) { g.lineStyle(2, STIL.blass).lineBetween(0, -26, 0, 12).fillStyle(STIL.marker).fillCircle(0, 17, 6).strokeCircle(0, 17, 6); }, tun(b, t) { b.setOrigin(.5, .05).setY(150).setRotation(Math.sin(t * 2.6) * .28); } }]
     };
   },
   // 1 Schlüssel → Spind mit Zettel ─┐
@@ -108,7 +111,8 @@ const RAEUME = [
         g.fillStyle(0xb98f63).kasten(470, 428, 80, 8).kasten(690, 428, 80, 8).lineBetween(480, 436, 474, 468).lineBetween(540, 436, 546, 468).lineBetween(700, 436, 694, 468).lineBetween(760, 436, 766, 468);
         g.lineStyle(1.3, STIL.blass); for (let x = 60; x < 910; x += 50) g.lineBetween(x, 258, x + 28, 258);
         g.fillStyle(0xc98f7f).kasten(330, 90, 44, 56).fillStyle(0x7f93ad).kasten(382, 100, 36, 44);
-      }
+      },
+      leben: [{ x: 0, y: 0, b: 50, h: 30, malen(g) { g.lineStyle(2, STIL.blei).fillStyle(0xfffdf6).viel([[-20, -4], [21, 0], [-14, 10], [-9, 2]]).lineBetween(-9, 2, 21, 0); }, tun(b, t) { const w = t * .55, r = Math.cos(w) > 0; b.setPosition(480 + Math.sin(w) * 380, 290 + Math.sin(t * 1.7) * 16).setFlipX(!r).setRotation(Math.sin(t * 1.7 + 1) * .2); } }]
     };
   },
   // 1 Sicherung → 2 Kabel im Stromkasten → Hausnummern leuchten ─┐
@@ -134,7 +138,10 @@ const RAEUME = [
         for (const [x, b, h, f] of [[180, 70, 88, 0xc9a08c], [262, 54, 120, 0xb7b39a], [440, 60, 100, 0xa7b3bd], [570, 44, 76, 0xc9a08c], [690, 80, 116, 0xb7b39a]]) { g.fillStyle(f, .8).kasten(x, 262 - h, b, h); for (let u = x + 9; u < x + b - 12; u += 18) for (let v = 270 - h; v < 246; v += 24) g.strokeRect(u, v, 9, 12); }
         g.fillStyle(0x8f8f8c, .6).fillRect(47, 450, 866, 18); for (let x = 70; x < 900; x += 60) g.lineStyle(2.5, 0xf1ead8).lineBetween(x, 460, x + 28, 460);
         g.lineStyle(2.5, STIL.blass).lineBetween(700, 450, 700, 320).lineBetween(700, 320, 676, 326).fillStyle(0xe0c67a).fillEllipse(672, 330, 20, 12);
-      }
+      },
+      leben: [
+        { x: 0, y: 443, b: 110, h: 50, malen(g) { g.lineStyle(2, STIL.blass).fillStyle(0xc98f7f, .8).viel([[-46, 12], [-46, -4], [-26, -6], [-14, -20], [18, -20], [30, -4], [46, 0], [46, 12]]).fillStyle(0xc9dbe0).kasten(-12, -16, 13, 11).kasten(5, -16, 12, 11).fillStyle(0x5a5a5e).fillCircle(-26, 13, 8).strokeCircle(-26, 13, 8).fillCircle(27, 13, 8).strokeCircle(27, 13, 8); }, tun(b, t) { const w = t % 14; b.setX(w < 5 ? 105 + w * 150 : -200).setVisible(w < 5 && b.x > 100 && b.x < 860); } },
+        { x: 500, y: 84, b: 90, h: 44, fassungen: 2, malen(g, i) { g.lineStyle(2, STIL.blei); for (const [x, y] of [[-24, 4], [0, -8], [24, 6]]) g.lineBetween(x - 9, y - (i ? 6 : -3), x, y).lineBetween(x, y, x + 9, y - (i ? 6 : -3)); }, tun(b, t, o) { o.zeig(Math.floor(t * 4) % 2); b.setPosition(110 + (t * 34) % 740, 86 + Math.sin(t) * 9); } }]
     };
   },
   // 1 Schaufel → 2 richtiger Sandhügel (Schatzkarte) → Edelstein ─┐
@@ -173,7 +180,10 @@ const RAEUME = [
         }
         g.fillStyle(0x7fa9b5, .7).viel([[770, 468], [800, 446], [912, 440], [912, 468]], false);
         gras(g, 262);
-      }
+      },
+      leben: [
+        { x: 560, y: 205, b: 80, h: 60, malen(g) { g.lineStyle(2, STIL.blei).fillStyle(0xb98f63).viel([[-28, 6], [28, 6], [18, 18], [-18, 18]]).fillStyle(0xfffdf6).viel([[-2, 2], [-2, -26], [20, 2]]).fillStyle(0xc98f7f).viel([[-6, 2], [-6, -18], [-22, 2]]); }, tun(b, t) { b.setPosition(560 + Math.sin(t * .13) * 130, 200 + Math.sin(t * 1.5) * 3).setRotation(Math.sin(t * 1.5) * .06); } },
+        { x: 700, y: 455, b: 50, h: 34, fassungen: 2, malen(g, i) { g.lineStyle(2, STIL.blei).fillStyle(0xd0604a).viel(g.oval(0, 4, 24, 15)); for (const s of [-1, 1]) g.lineBetween(s * 11, 6, s * 17, i ? 12 : 9).lineBetween(s * 9, 9, s * 13, i ? 11 : 14).lineBetween(s * 10, 0, s * 17, i ? -7 : -4).fillCircle(s * 18, i ? -9 : -6, 3.5).lineBetween(s * 4, -3, s * 4, -8); }, tun(b, t, o) { o.zeig(Math.floor(t * 7) % 2); b.setX(560 + Math.sin(t * .5) * 170); } }]
     };
   },
   // 1 Bleistift ───────────────────────┐
@@ -201,7 +211,10 @@ const RAEUME = [
         g.fillStyle(0x86a06c, .8).fillCircle(640, 350, 32).strokeCircle(640, 350, 32).fillStyle(0xa98660).kasten(634, 382, 12, 68);
         g.schrift('Mathe  S. 47  Nr. 3', 560, 90, 24, STIL.blass).schrift('Hausi!!', 500, 128, 24, 0xc98f7f).schrift('2D Spiel', 340, 330, 26, STIL.blass);
         g.strokeRect(150, 296, 54, 54).lineBetween(168, 296, 168, 350).lineBetween(186, 296, 186, 350).lineBetween(150, 314, 204, 314).lineBetween(150, 332, 204, 332).schrift('X', 159, 305, 16, STIL.blass).schrift('O', 177, 323, 16, STIL.blass).schrift('X', 195, 341, 16, STIL.blass);
-      }
+      },
+      leben: [
+        { x: 600, y: 180, b: 60, h: 44, fassungen: 2, malen(g, i) { const w = i ? 8 : 17; g.lineStyle(2, STIL.blei).fillStyle(0x8f6aa8).viel(g.oval(-w * .6, -5, w, 17)).viel(g.oval(w * .6, -5, w, 17)).fillStyle(0xd99a5b).viel(g.oval(-w * .5, 8, w * .8, 12)).viel(g.oval(w * .5, 8, w * .8, 12)).lineBetween(0, -12, 0, 13).lineBetween(0, -12, -5, -19).lineBetween(0, -12, 5, -19); }, tun(b, t, o) { o.zeig(Math.floor(t * 6) % 2); b.setPosition(560 + Math.sin(t * .4) * 120, 175 + Math.sin(t * 1.3) * 34); } },
+        { x: 330, y: 420, b: 90, h: 60, fassungen: 2, malen(g, i) { g.lineStyle(2.2, STIL.blass).strokeCircle(-14, -14, 9).lineBetween(-14, -5, -14, 10).lineBetween(-14, 10, -22, 24).lineBetween(-14, 10, -6, 24).lineBetween(-14, 0, -25, i ? -10 : 5).lineBetween(-14, 0, -3, i ? 5 : -10); }, tun(b, t, o) { o.zeig(Math.floor(t * 2.5) % 2); } }]
     };
   }
 ];

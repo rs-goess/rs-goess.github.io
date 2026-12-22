@@ -1,7 +1,6 @@
 // Farben, Stellschrauben, Fähigkeiten und die gezeichnete Figur.
 const STIL = {
-  schrift: '"Patrick Hand", cursive',
-  papier: 0xf4efe2, blei: 0x4a4a4d, blass: 0xa9a59b, kuli: 0x2b3f9e, rot: 0xc8322b, marker: 0xf2c230
+  papier: 0xf4efe2, blei: 0x4a4a4d, blass: 0xa9a59b, kuli: 0x2b3f9e, rot: 0xc8322b, marker: 0xf2c230, feld: 0xf2c231       // feld: Markerfläche, auf der Text steht
 };
 const WERTE = {
   tempo: 190, klettern: 150, schieben: 60,      // Pixel je Sekunde
@@ -15,11 +14,11 @@ const FAEHIGKEITEN = [
   ['geduld', 'Geduld', 'Der Radiergummi braucht länger.'],
   ['auge', 'Adlerauge', 'Ein leeres Versteck ist schon durchgestrichen.']
 ];
-const LEER = { level: 0, fertig: false, weit: 0, erfolge: {}, lauf: { fehler: 0, ganz: true },   // weit: höchstes erreichtes Level
+const LEER = { stil: 'gemalt', level: 0, fertig: false, weit: 0, erfolge: {}, lauf: { fehler: 0, ganz: true },   // weit: höchstes erreichtes Level
   punkte: { tempo: 0, kraft: 0, nase: 0, geduld: 0, auge: 0 },
   look: { person: 0, Haare: 0, Bart: 1, Oberteil: 1, Hose: 1, Schuhe: 2, Tasche: 1, Haut: 0, Extra: '' } };
 const stand = structuredClone(LEER);             // Spielstand, liegt nur auf diesem Gerät
-try { const alt = JSON.parse(localStorage.getItem('escape-the-world')); if (alt?.punkte && alt.look) Object.assign(stand, { level: alt.level | 0, fertig: !!alt.fertig, weit: Math.max(alt.weit | 0, alt.level | 0, alt.fertig ? 4 : 0), erfolge: alt.erfolge ?? {}, lauf: { ...LEER.lauf, ...(alt.lauf ?? { ganz: !alt.level }) }, punkte: { ...LEER.punkte, ...alt.punkte }, look: { ...LEER.look, ...alt.look } }); } catch { /* neu anfangen */ }
+try { const alt = JSON.parse(localStorage.getItem('escape-the-world')); if (alt?.punkte && alt.look) Object.assign(stand, { stil: STILE[alt.stil] ? alt.stil : 'gemalt', level: alt.level | 0, fertig: !!alt.fertig, weit: Math.max(alt.weit | 0, alt.level | 0, alt.fertig ? 4 : 0), erfolge: alt.erfolge ?? {}, lauf: { ...LEER.lauf, ...(alt.lauf ?? { ganz: !alt.level }) }, punkte: { ...LEER.punkte, ...alt.punkte }, look: { ...LEER.look, ...alt.look } }); } catch { /* neu anfangen */ }
 function speichere() { try { localStorage.setItem('escape-the-world', JSON.stringify(stand)); } catch { /* ohne Speichern weiter */ } }
 const TEILE = {
   Haare: ['kurz', 'lang', 'Zopf', 'Locken', 'Mütze'], Bart: ['ohne', 'Vollbart', 'Schnurrbart'],
@@ -34,7 +33,7 @@ const PERSONEN = [
 ];
 
 // Zeichnet die Figur mit den Füßen auf (x, y), etwa 100 Pixel hoch bei m = 1. Vorlage ist die Skizze vom Bogen.
-function zeichneFigur(g, x, y, look, { m = 1, gang = 0, laeuft = false, blick = 0 } = {}) {
+function zeichneFigur(g, x, y, look, { m = 1, gang = 0, laeuft = false, blick = 0, zu = false } = {}) {
   const w = laeuft ? Math.sin(gang) : 0, hub = laeuft ? Math.abs(Math.cos(gang)) * 2 : 0;
   const X = a => x + a * m, Y = b => y + (b - hub) * m, st = 2 * Math.max(1, m * .8);
   const linie = (a, b, c, d) => g.lineBetween(X(a), Y(b), X(c), Y(d));
@@ -61,7 +60,8 @@ function zeichneFigur(g, x, y, look, { m = 1, gang = 0, laeuft = false, blick = 
     linie(6, -43, 22, -43);
   }
   g.fillStyle(T('Haut')).fillCircle(X(0), Y(-84), 15 * m).strokeCircle(X(0), Y(-84), 15 * m);
-  for (const s of [-1, 1]) g.fillStyle(0xffffff).fillEllipse(X(s * 5 + blick * 3), Y(-87), 6 * m, 4 * m).strokeEllipse(X(s * 5 + blick * 3), Y(-87), 6 * m, 4 * m);
+  if (zu) for (const s of [-1, 1]) linie(s * 5 + blick * 3 - 3, -87, s * 5 + blick * 3 + 3, -86);
+  else for (const s of [-1, 1]) g.fillStyle(0xffffff).fillEllipse(X(s * 5 + blick * 3), Y(-87), 6 * m, 4 * m).strokeEllipse(X(s * 5 + blick * 3), Y(-87), 6 * m, 4 * m);
   g.strokeCircle(X(blick * 4), Y(-82), 1.3 * m);
   linie(-5 + blick * 3, -77, 5 + blick * 3, -77);
   g.lineStyle(st * .8, STIL.blei);
@@ -79,12 +79,12 @@ function zeichneFigur(g, x, y, look, { m = 1, gang = 0, laeuft = false, blick = 
 
 // Laufbilder als Bögen: 0 bis 5 Gehen, 6 und 7 Stehen, 8 bis 11 Klettern. Links schaut die Figur gespiegelt.
 function figurBild(s, x, y, m = 1) {
-  const malen = (g, i) => zeichneFigur(g, 0, 0, stand.look, i < 6 ? { m, gang: i / 6 * Math.PI * 2, laeuft: true, blick: 1 } : i < 8 ? { m, blick: 1 } : { m, gang: (i - 8) / 4 * Math.PI * 2, laeuft: true });
-  const b = 100 * m, f = blatt(s, x, y, b, 122 * m, malen, { ax: b / 2, ay: 112 * m, fassungen: 12 });
+  const malen = (g, i) => zeichneFigur(g, 0, 0, stand.look, i < 6 ? { m, gang: i / 6 * Math.PI * 2, laeuft: true, blick: 1 } : i < 8 || i === 12 ? { m, blick: 1, zu: i === 12 } : { m, gang: (i - 8) / 4 * Math.PI * 2, laeuft: true });
+  const b = 100 * m, f = blatt(s, x, y, b, 122 * m, malen, { ax: b / 2, ay: 112 * m, fassungen: 13 });
   return {
     ...f, bild: f.bild,
     setze(px, py, art, gang, blick = 1, t = 0) {
-      f.zeig(art === 'geht' ? Math.floor((gang / (Math.PI * 2) % 1) * 6) : art === 'klettert' ? 8 + Math.floor((gang / (Math.PI * 2) % 1) * 4) : 6 + (ruhig ? 0 : Math.floor(t * 2.5) % 2));
+      f.zeig(art === 'geht' ? Math.floor((gang / (Math.PI * 2) % 1) * 6) : art === 'klettert' ? 8 + Math.floor((gang / (Math.PI * 2) % 1) * 4) : t % 3.7 < .13 ? 12 : 6 + (ruhig ? 0 : Math.floor(t * 2.5) % 2));
       f.bild.setFlipX(blick < 0).setPosition(px - b / 2, py - 112 * m);
     }
   };

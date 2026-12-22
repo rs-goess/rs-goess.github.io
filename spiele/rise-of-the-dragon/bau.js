@@ -1,6 +1,7 @@
 // Alles, was man sieht: Tintenmaterial, Drache, Inseln, Mensch aus der Unterwelt.
 // Feste Teile werden zu einer Form verschmolzen, damit Tablets wenig zeichnen müssen.
 import * as T from './three.module.js';
+import { U, KOPF, FARBTON, RASTER } from './stile.js';
 
 export const FARBE = {
   himmel: '#DDE7DC', tinte: '#1F2A37', gras: '#7E9A4B', grasDunkel: '#5F7A38', fels: '#B98A5E', erde: '#7A5638', holz: '#C79A62',
@@ -9,34 +10,35 @@ export const FARBE = {
 };
 const V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 
-// ---------- Material: zwei Farbstufen, im Schatten Tintenschraffur ----------
-export const sonneStaerke = { value: 2.7 };
-function tintenStoff(mehr = {}) {
-  const m = new T.MeshToonMaterial({ vertexColors: true, ...mehr });
+// ---------- Material: Schattierung kommt aus stile.js, WEHT lässt Gras im Wind schwanken ----------
+export function tintenStoff(mehr = {}, defs = {}) {
+  const m = new T.MeshToonMaterial({ vertexColors: true, ...mehr }); m.defines = { ...m.defines, ...defs };
   m.onBeforeCompile = s => {
-    s.uniforms.uSonne = sonneStaerke;
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vStrich;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvStrich = position;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vStrich;\nuniform float uSonne;')
-      .replace('#include <opaque_fragment>', `
-        float hell = dot(reflectedLight.directDiffuse, vec3(1.0)) / max(dot(diffuseColor.rgb, vec3(1.0)), 0.02) * 3.1416 / uSonne;
-        float q = (vStrich.x * 0.9 + vStrich.y * 1.35 + vStrich.z * 0.75) * 2.6 + sin(vStrich.y * 1.7 + vStrich.x) * 0.25;
-        float w = fwidth(q), l = abs(fract(q) - 0.5);
-        float breit = hell < 0.35 ? 0.15 : 0.09;
-        float strich = (1.0 - smoothstep(breit, breit + w * 1.3, l)) * (1.0 - smoothstep(0.18, 0.42, w));
-        if (hell < 0.85) outgoingLight = mix(outgoingLight, vec3(0.013, 0.023, 0.038), strich * 0.42);
-        #include <opaque_fragment>`);
+    Object.assign(s.uniforms, U);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vStrich; varying float vOben; uniform float uZeit;').replace('#include <begin_vertex>', `#include <begin_vertex>
+      vStrich = position; vOben = normal.y;
+      #ifdef WEHT
+        vec3 fuss = vec3(instanceMatrix[3]); float b = sin(uZeit * 2.1 + fuss.x * 0.55 + fuss.z * 0.35) * 0.30 + sin(uZeit * 5.3 + fuss.x * 1.9) * 0.08 + 0.12; transformed.x += b * position.y * position.y * 1.5; vStrich = fuss; vOben = 0.0;
+      #endif`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + KOPF).replace('#include <opaque_fragment>', FARBTON).replace('#include <dithering_fragment>', RASTER);
   };
-  m.customProgramCacheKey = () => 'tinte';
-  return m;
+  m.customProgramCacheKey = () => 'tinte' + Object.keys(defs).join(); return m;
 }
 export const TINTE = tintenStoff(), TINTE2 = tintenStoff({ side: T.DoubleSide });
+export const LINIEN = [];   // Strichmaterialien, die der Stil umfärbt
+const linienStoff = art => { const m = new T.LineBasicMaterial({ color: FARBE.tinte }); LINIEN.push([m, art]); return m; };
 
-// Tintenrand: dieselbe Form noch einmal von innen, am Bildschirm immer gleich breit.
-const RAND = new T.MeshBasicMaterial({ color: FARBE.tinte, side: T.BackSide });
+// Umriss: dieselbe Form noch einmal von innen, am Bildschirm immer gleich breit. Im Neonstil leuchtet er in der Farbe des Teils.
+export const RAND = new T.MeshBasicMaterial({ color: '#ffffff', side: T.BackSide, vertexColors: true });
 RAND.onBeforeCompile = s => {
-  s.vertexShader = s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+  Object.assign(s.uniforms, U);
+  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uRand;').replace('#include <project_vertex>', `#include <project_vertex>
     vec4 n4 = projectionMatrix * vec4(normalize(normalMatrix * normal), 0.0);
-    gl_Position.xy += normalize(n4.xy + 1e-5) * min(gl_Position.w * 0.0036, 0.17);`);
+    gl_Position.xy += normalize(n4.xy + 1e-5) * min(gl_Position.w * uRand, 0.17 * uRand / 0.0036);`);
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform int uModus; uniform vec3 uTinte;')
+    .replace('#include <opaque_fragment>', `outgoingLight = uTinte;
+      if (uModus == 4) { vec3 c = diffuseColor.rgb; float m = max(max(c.r, c.g), max(c.b, 0.02)), n = min(min(c.r, c.g), c.b); outgoingLight = m < 0.035 ? vec3(0.05, 0.75, 0.9) : mix(c / m, (c - n * 0.85) / max(m - n * 0.85, 0.02), 0.75); }
+      #include <opaque_fragment>`);
 };
 function weicheNormalen(pos, nor) {
   const summe = new Map(), n = pos.length / 3, key = i => `${Math.round(pos[i * 3] * 400)},${Math.round(pos[i * 3 + 1] * 400)},${Math.round(pos[i * 3 + 2] * 400)}`;
@@ -49,7 +51,7 @@ function weicheNormalen(pos, nor) {
 // Bauer sammelt Teile und macht daraus ein einziges Mesh (plus Tintenrand).
 const hilf = new T.Object3D(), fc = new T.Color();
 export class Bauer {
-  constructor() { this.p = []; this.n = []; this.c = []; this.rp = []; this.rn = []; }
+  constructor() { this.p = []; this.n = []; this.c = []; this.rp = []; this.rn = []; this.rc = []; }
   teil(form, farbe, [x = 0, y = 0, z = 0] = [], [rx = 0, ry = 0, rz = 0] = [], s = 1, linie = true) {
     const g = (form.index ? form.toNonIndexed() : form.clone());
     hilf.position.set(x, y, z); hilf.rotation.set(rx, ry, rz); Array.isArray(s) ? hilf.scale.set(...s) : hilf.scale.setScalar(s); hilf.updateMatrix();
@@ -57,7 +59,7 @@ export class Bauer {
     const p = g.attributes.position.array, n = g.attributes.normal.array, alt = g.attributes.color;
     for (let i = 0; i < p.length; i++) { this.p.push(p[i]); this.n.push(n[i]); if (linie) { this.rp.push(p[i]); this.rn.push(n[i]); } }
     fc.set(farbe ?? '#fff');
-    for (let i = 0; i < p.length / 3; i++) alt ? this.c.push(alt.getX(i), alt.getY(i), alt.getZ(i)) : this.c.push(fc.r, fc.g, fc.b);
+    for (let i = 0; i < p.length / 3; i++) { const c = alt ? [alt.getX(i), alt.getY(i), alt.getZ(i)] : [fc.r, fc.g, fc.b]; this.c.push(...c); if (linie) this.rc.push(...c); }
     return this;
   }
   ohne(form, farbe, p, r, s) { return this.teil(form, farbe, p, r, s, false); }
@@ -65,7 +67,7 @@ export class Bauer {
     const f = (a, k = new T.BufferGeometry(), n = 'position') => k.setAttribute(n, new T.Float32BufferAttribute(a, 3));
     const g = f(this.p); f(this.n, g, 'normal'); f(this.c, g, 'color');
     const m = new T.Mesh(g, stoff); m.castShadow = schatten; m.receiveShadow = true;
-    if (this.rp.length) { const r = f(this.rp); f(weicheNormalen(this.rp, this.rn), r, 'normal'); m.add(new T.Mesh(r, RAND)); }
+    if (this.rp.length) { const r = f(this.rp); f(weicheNormalen(this.rp, this.rn), r, 'normal'); f(this.rc, r, 'color'); m.add(new T.Mesh(r, RAND)); }
     return m;
   }
 }
@@ -78,7 +80,7 @@ const KU = kugel(), KUK = kugel(8, 6);
 const licht = new Map();
 export const leucht = f => licht.get(f) ?? licht.set(f, new T.MeshBasicMaterial({ color: f })).get(f);
 export function mitRand(form, stoff) {
-  const g = form.index ? form.toNonIndexed() : form, m = new T.Mesh(g, stoff), r = new T.BufferGeometry();
+  const g = form.index ? form.toNonIndexed() : form, m = new T.Mesh(g, stoff), r = new T.BufferGeometry(), c = new Float32Array(g.attributes.position.count * 3); for (let i = 0; i < c.length; i += 3) stoff.color.toArray(c, i); r.setAttribute('color', new T.BufferAttribute(c, 3));
   r.setAttribute('position', g.attributes.position); r.setAttribute('normal', new T.BufferAttribute(weicheNormalen(g.attributes.position.array, g.attributes.normal.array), 3));
   m.add(new T.Mesh(r, RAND)); return m;
 }
@@ -132,8 +134,8 @@ export function baueDrache() {
   const c1 = new T.Color('#5DAE9A'), c2 = new T.Color('#469383'); for (let i = 0; i < hC.length / 9; i++) for (let j = 0; j < 3; j++) (i % 4 < 2 ? c1 : c2).toArray(hC, i * 9 + j * 3);
   hG.setAttribute('color', new T.BufferAttribute(hC, 3));
   const hautBild = new T.Mesh(hG, TINTE2); hautBild.castShadow = true; hautBild.frustumCulled = false; k.add(hautBild);
-  const kP = new Float32Array(2 * (S - 1) * 2 * 6), kG = new T.BufferGeometry(), kA = dyn(kG, 'position', kP), kante = new T.LineSegments(kG, new T.LineBasicMaterial({ color: FARBE.tinte })); kante.frustumCulled = false; k.add(kante);
-  const streben = new T.InstancedMesh(zyl(.55, 1, 1, 6).translate(0, .5, 0), new T.MeshToonMaterial(), S * 2); streben.frustumCulled = false; streben.castShadow = true; k.add(streben);
+  const kP = new Float32Array(2 * (S - 1) * 2 * 6), kG = new T.BufferGeometry(), kA = dyn(kG, 'position', kP), kante = new T.LineSegments(kG, linienStoff('rand')); kante.frustumCulled = false; k.add(kante);
+  const streben = new T.InstancedMesh(zyl(.55, 1, 1, 6).translate(0, .5, 0), tintenStoff({ vertexColors: false }), S * 2); streben.frustumCulled = false; streben.castShadow = true; k.add(streben);
   for (let i = 0; i < S * 2; i++) streben.setColorAt(i, fc.set(i % S ? FARBE.dracheDunkel : FARBE.tinte));
 
   // Reiter mit gelbem Schal
@@ -164,10 +166,10 @@ export function baueDrache() {
     for (let i = 0; i < S * 2; i++) if (i % S) streben.setColorAt(i, neu[1]); streben.instanceColor.needsUpdate = true;
   }
 
-  const hoch = V(0, 1, 0), v = V(), w = V(), kopfOrt = V(), M = new T.Matrix4(), Q = new T.Quaternion(), SK = V(), spitzen = laengen.map(() => V()), wurzel = V();
+  const hoch = V(0, 1, 0), v = V(), w = V(), kopfOrt = V(), M = new T.Matrix4(), Q = new T.Quaternion(), SK = V(), spitzen = laengen.map(() => V()), wurzel = V(), spitzeL = V(), spitzeR = V();
   const dreieck = (A, n, a, b, c) => { a.toArray(A, n * 9); b.toArray(A, n * 9 + 3); c.toArray(A, n * 9 + 6); };
   return {
-    gruppe: d, kopf, last, reiter, flamme, kleide,
+    gruppe: d, kopf, last, reiter, flamme, kleide, fluegelspitze: (s, ziel) => k.localToWorld(ziel.copy(s < 0 ? spitzeL : spitzeR)),
     // z: {phase, schlag, falten, roll, nick, lauf, tempo, locker, zeit, fressen, stolz, maul}
     bewege(z) {
       k.position.y = -Math.sin(z.phase) * .17 * z.schlag; kipp.rotation.set(z.nick, 0, z.roll);
@@ -219,6 +221,7 @@ export function baueDrache() {
           spitzen[i].copy(v).multiplyScalar(laengen[i] * kurz).add(wurzel);
           Q.setFromUnitVectors(hoch, v); const dick = i ? .06 : .13; M.compose(wurzel, Q, SK.set(dick, laengen[i] * kurz, dick)); streben.setMatrixAt((s < 0 ? 0 : S) + i, M);
         }
+        (s < 0 ? spitzeL : spitzeR).copy(spitzen[1]);
         for (let i = 0; i < S - 1; i++) {
           v.copy(spitzen[i]).add(spitzen[i + 1]).multiplyScalar(.5).lerp(wurzel, .15); w.copy(v);
           dreieck(hP, h++, wurzel, spitzen[i], w); dreieck(hP, h++, wurzel, w, spitzen[i + 1]);
@@ -261,11 +264,11 @@ export function baueInsel({ x, y, z, r, tief, wellen, saat, oben = FARBE.gras, k
     const b = new Bauer(), stein = flach(new T.IcosahedronGeometry(1, 0));
     for (let i = 0; i < 5; i++) { const w = zufall(i + 300) * 6.28, q = 1.05 + zufall(i + 310) * .35, s = .5 + zufall(i + 320) * 1.3; b.teil(stein, fels, [Math.cos(w) * r * q * .8, -tief * (.45 + zufall(i + 330) * .4), Math.sin(w) * r * q * .8], [i, i * 2, 0], [s, s * 1.5, s]); }
     for (let i = 0; i < 7; i++) { const w = zufall(i + 400) * 6.28, s = .25 + zufall(i + 420) * .45; b.teil(stein, '#C9BFA5', [Math.cos(w) * umriss(w) * .9, s * .4, Math.sin(w) * umriss(w) * .9], [i, i, 0], [s, s * .8, s]); }
-    schmuck?.(b, zufall); g.add(b.fertig());
+    schmuck?.(b, zufall, umriss); g.add(b.fertig());
     const st = [];
-    for (let i = 0; i < 60; i++) { const w = zufall(i) * 6.28, q = Math.sqrt(zufall(i + 99)) * .92 * umriss(w), a = Math.cos(w) * q, e = Math.sin(w) * q;
+    for (let i = 0; i < 26; i++) { const w = zufall(i) * 6.28, q = Math.sqrt(zufall(i + 99)) * .92 * umriss(w), a = Math.cos(w) * q, e = Math.sin(w) * q;
       for (const o of [-.16, 0, .16]) st.push(a + o, .02, e, a + o * 2.2, .4 + zufall(i + o) * .3, e); }
-    const sf = new T.BufferGeometry(); sf.setAttribute('position', new T.Float32BufferAttribute(st, 3)); g.add(new T.LineSegments(sf, new T.LineBasicMaterial({ color: '#465C2C' })));
+    const sf = new T.BufferGeometry(); sf.setAttribute('position', new T.Float32BufferAttribute(st, 3)); g.add(new T.LineSegments(sf, linienStoff('gras')));
   }
   return { gruppe: g, x, y, z, r, tief, umriss, abstand(px, pz) { const dx = px - x, dz = pz - z, d = Math.hypot(dx, dz); return { d, rand: umriss(Math.atan2(dz, dx)) }; } };
 }
@@ -322,16 +325,55 @@ export function baueMensch() {
 }
 
 export function wolkenmeer(anzahl) {
-  const m = new T.InstancedMesh(new T.IcosahedronGeometry(1, 2), new T.MeshToonMaterial({ color: '#F6F3E6' }), anzahl), o = new T.Object3D();
+  const m = new T.InstancedMesh(new T.IcosahedronGeometry(1, 2), tintenStoff({ vertexColors: false, color: '#F6F3E6' }, { WOLKE: '' }), anzahl + 60), o = new T.Object3D();
   for (let i = 0; i < anzahl; i++) {
     const w = i * 2.39996, q = Math.sqrt(i / anzahl) * 240, s = 14 + (Math.sin(i * 3.7) + 1) * 7;
     o.position.set(-15 + Math.cos(w) * q, -48 + Math.sin(i * 7.3) * 3, -65 + Math.sin(w) * q); o.scale.set(s, s * .42, s); o.updateMatrix(); m.setMatrixAt(i, o.matrix);
   }
+  // Wolkenballen in Flughöhe, weit außen
+  for (let b = 0; b < 12; b++) for (let i = 0; i < 5; i++) {
+    const w = b / 12 * 6.283 + .2, R = 165 + (b * 37 % 50), s = (i === 2 ? 11 : 7.5 - Math.abs(i - 2)) * (.8 + (b * 7 % 5) * .13);
+    o.position.set(-15 + Math.cos(w) * R - Math.sin(w) * (i - 2) * 9, 14 + (b * 13 % 38) + (i === 2 ? 2 : 0), -65 + Math.sin(w) * R + Math.cos(w) * (i - 2) * 9); o.scale.set(s, s * .55, s); o.updateMatrix(); m.setMatrixAt(anzahl + b * 5 + i, o.matrix);
+  }
   m.frustumCulled = false; return m;
+}
+// Wasserfall über den Inselrand, fließt als gestreiftes Band
+export function baueWasserfall(breit, tief) {
+  const g = new T.PlaneGeometry(breit, 1, 6, 24), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { const t = .5 - p.getY(i), x = p.getX(i); p.setXYZ(i, x * (1 + t * .5), t < .12 ? .08 : .08 - tief * ((t - .12) / .88) ** 1.5, (t < .12 ? t * 22 : 2.64 + (t - .12) * 5) - Math.abs(x) * .1); }
+  g.computeVertexNormals();
+  const farben = { a: { value: new T.Color('#9CC9CC') }, b: { value: new T.Color('#F6F3E6') } };
+  const m = new T.Mesh(g, new T.ShaderMaterial({ side: T.DoubleSide, transparent: true, uniforms: { ...U, ...farben }, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `varying vec2 vUv; uniform float uZeit; uniform vec3 a, b; void main(){ float t = 1.0 - vUv.y, s = floor(vUv.x * 11.0), z = fract(sin(s * 91.7) * 437.5), f = fract(t * (2.0 + z * 1.5) - uZeit * (0.55 + z * 0.35) + z * 7.0);
+      vec3 c = mix(a, b, step(0.62, f) * step(0.12, fract(vUv.x * 11.0))); float al = 1.0 - smoothstep(0.55, 1.0, t + z * 0.18); if (al < 0.02) discard; gl_FragColor = vec4(c, al);
+      #include <colorspace_fragment>
+    }` })); m.farben = farben; return m;
+}
+// Wehende Halme auf einer Insel; frei: [[x, z, r]] bleibt ohne Gras
+export function baueGras(insel, anzahl, frei, f1, f2) {
+  const g = new T.BufferGeometry(), P = [], n = []; for (const w of [0, 2.1]) { const c = Math.cos(w) * .075, s = Math.sin(w) * .075; P.push(-c, 0, -s, c, 0, s, -c * .6, .45, -s * .6, c, 0, s, c * .6, .45, s * .6, -c * .6, .45, -s * .6, -c * .6, .45, -s * .6, c * .6, .45, s * .6, 0, 1, 0); }
+  for (let i = 0; i < P.length / 3; i++) n.push(0, 1, 0); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(n, 3));
+  const m = new T.InstancedMesh(g, tintenStoff({ vertexColors: false, side: T.DoubleSide }, { WEHT: '' }), anzahl), o = new T.Object3D(), a = new T.Color(f1), b = new T.Color(f2), c = new T.Color(); let k = 0;
+  for (let i = 0; k < anzahl && i < anzahl * 4; i++) {
+    const r1 = Math.abs(Math.sin(i * 12.9898 + insel.r) * 43758.5) % 1, r2 = Math.abs(Math.sin(i * 78.233 + insel.r) * 23421.6) % 1, w = (Math.floor(i / 5) * 2.39996) + r1 * .16, q = Math.sqrt((Math.floor(i / 5) * 5 + .5) / anzahl / 1.25) * .97, x = Math.cos(w) * insel.umriss(w) * q + (r2 - .5) * .9, z = Math.sin(w) * insel.umriss(w) * q + (r1 - .5) * .9;
+    if (q > .97 || frei.some(([fx, fz, fr]) => Math.hypot(x - fx, z - fz) < fr)) continue;
+    o.position.set(x, 0, z); o.rotation.y = r1 * .8 - .4; o.scale.set(1, .42 + r2 * .5, 1); o.updateMatrix(); m.setMatrixAt(k, o.matrix); m.setColorAt(k++, c.copy(a).lerp(b, r1));
+  }
+  m.count = k; m.receiveShadow = true; insel.gruppe.add(m); return m;
+}
+export function blumen(b, z, umriss, n, farben, nicht = () => false) {
+  for (let i = 0; i < n; i++) { const w = z(i + 500) * 6.28, q = (.45 + z(i + 540) * .48) * umriss(w), x = Math.cos(w) * q, y = Math.sin(w) * q; if (nicht(x, y)) continue; const h = .45 + z(i + 580) * .35; b.ohne(zyl(.03, .04, h, 4), FARBE.grasDunkel, [x, h / 2, y]); for (let k = 0; k < 5; k++) b.ohne(KUK, farben[i % farben.length], [x + Math.cos(k * 1.257) * .15, h, y + Math.sin(k * 1.257) * .15], [], [.11, .05, .11]); b.ohne(KUK, FARBE.gelb, [x, h + .03, y], [], .08); }
+}
+// Spuren hinter den Flügelspitzen
+export function baueSpur(n = 22) {
+  const p = new Float32Array(n * 6), a = new T.BufferAttribute(p, 3), g = new T.BufferGeometry(), idx = [], punkte = Array.from({ length: n }, () => ({ o: new T.Vector3(), d: 0 })); g.setAttribute('position', a); for (let i = 0; i < n - 1; i++) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); g.setIndex(idx);
+  const m = new T.Mesh(g, new T.MeshBasicMaterial({ color: FARBE.hell, transparent: true, opacity: .6, side: T.DoubleSide, depthWrite: false })); m.frustumCulled = false;
+  m.weiter = (ort, dick) => { const e = punkte.pop(); e.o.copy(ort); e.d = dick; punkte.unshift(e); punkte.forEach((q, i) => { const h = q.d * (1 - i / (n - 1)) * .5; p.set([q.o.x, q.o.y + h, q.o.z, q.o.x, q.o.y - h, q.o.z], i * 6); }); a.needsUpdate = true; m.visible = punkte.some(q => q.d > .02); };
+  return m;
 }
 export function voegel(n) {
   const g = new T.BufferGeometry(), a = new Float32Array(n * 12), A = new T.BufferAttribute(a, 3); g.setAttribute('position', A);
-  const m = new T.LineSegments(g, new T.LineBasicMaterial({ color: FARBE.tinte })); m.frustumCulled = false; m.nah = p => { for (let i = 0; i < n; i++) if (Math.hypot(a[i * 12 + 3] - p.x, a[i * 12 + 4] - p.y, a[i * 12 + 5] - p.z) < 5) return true; return false; };
+  const m = new T.LineSegments(g, linienStoff('rand')); m.frustumCulled = false; m.nah = p => { for (let i = 0; i < n; i++) if (Math.hypot(a[i * 12 + 3] - p.x, a[i * 12 + 4] - p.y, a[i * 12 + 5] - p.z) < 5) return true; return false; };
   m.fliege = t => { for (let i = 0; i < n; i++) { const w = t * .09 + i * .16 + (i > 3 ? 2.4 : 0), R = 58 + (i % 4) * 5, x = -15 + Math.cos(w) * R, z = -65 + Math.sin(w) * R, y = 26 + (i % 3) * 2 + Math.sin(t + i) * 1.5, f = Math.sin(t * 6 + i * 1.3) * .7 + .25, c = Math.cos(w), s = Math.sin(w); a.set([x + c * 1.3, y + f, z + s * 1.3, x, y, z, x, y, z, x - c * 1.3, y + f, z - s * 1.3], i * 12); } A.needsUpdate = true; };
   return m;
 }

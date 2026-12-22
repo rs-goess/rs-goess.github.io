@@ -7,10 +7,10 @@ const tanne = (c, x, y, h, f) => {
 const wolke = (c, x, y, s, f = '#F8F6EE') => druck(c, [[-60, 0], [-66, -14], [-48, -26], [-34, -24], [-22, -44], [4, -48], [20, -34], [38, -38], [56, -22], [66, -8], [60, 0]].map(([a, b]) => [x + a * s, y + b * s]), f, { raster: .3, strich: 2.5 });
 
 const WELTEN = [
-  { name: 'Berge', g: 1, reibung: 1, einheit: 'm', welle: 1,
+  { name: 'Berge', belag: 'gras', g: 1, reibung: 1, einheit: 'm', welle: 1,
     schanze: [-900, 60, -560, 45, -260, 12, -60, 0, 120, 60, 420, 250, 760, 470, 1010, 610, 1190, 655, 1330, 640, 1450, 585],
     boden: 0x93B56F, tief: 0x6F9159, rampe: 0x93B56F, rampeTief: 0x6F9159, staub: 0x6F9159,
-    himmel(c, b, h) { c.fillStyle = '#CBE2E4'; c.fillRect(0, 0, b, h); wolke(c, 180, h * .22, 1.1); wolke(c, 560, h * .14, .8); wolke(c, 850, h * .3, 1); },
+    himmel(c, b, h) { grund(c, b, h, '#CBE2E4'); wolke(c, 180, h * .22, 1.1); wolke(c, 560, h * .14, .8); wolke(c, 850, h * .3, 1); },
     fern(c, b, h) {
       const ys = [.62, .3, .55, .38, .66, .22, .52, .44, .6, .33];
       const p = zug(c, b, h, ys, '#9FB8BF', { raster: .75 });
@@ -22,10 +22,10 @@ const WELTEN = [
     beweger: { b: 60, h: 70, male(c) { strecke(c, [[30, 0], [30, 24]]); druck(c, kasten(8, 24, 42, 36), '#D8432B', { raster: .4 }); druck(c, kasten(15, 30, 28, 14), '#BFD9DE', { strich: 2 }); },
       ort: (t, h) => ({ x: B + 60 - (t * 26) % (B + 160), y: h * .3 + ((t * 26) % (B + 160)) * .1 }) } },
 
-  { name: 'Wüste', g: 1, reibung: 1.1, einheit: 'm', welle: 1.6,
+  { name: 'Wüste', belag: 'stein', g: 1, reibung: 1.1, einheit: 'm', welle: 1.6,
     schanze: [-900, 40, -560, 30, -260, 8, -60, 0, 140, 70, 420, 300, 700, 520, 900, 625, 1060, 650, 1200, 610, 1330, 500],
     boden: 0xEBC27C, tief: 0xCB9657, rampe: 0xEBC27C, rampeTief: 0xCB9657, staub: 0xCB9657,
-    himmel(c, b, h) { c.fillStyle = '#F6DDB0'; c.fillRect(0, 0, b, h); druck(c, kreis(690, h * .3, 74, 40), '#F0B429', { raster: .4 }); },
+    himmel(c, b, h) { grund(c, b, h, '#F6DDB0'); druck(c, kreis(690, h * .3, 74, 40), '#F0B429', { raster: .4 }); },
     fern(c, b, h) {
       zug(c, b, h, [.72, .7, .73, .71], '#E0A066', { strich: 2.5 });
       for (const [x, w, o] of [[120, 190, .4], [470, 110, .3], [760, 260, .48], [1180, 150, .36]]) {
@@ -38,12 +38,12 @@ const WELTEN = [
     beweger: { b: 54, h: 54, male(c) { druck(c, kreis(27, 27, 22, 14), '#B98B52', { strich: 2.5 }); strecke(c, [[10, 20], [38, 42], [20, 8], [44, 30], [12, 36], [36, 10]], 2); },
       ort: (t, h) => ({ x: (t * 90) % (B + 200) - 60, y: h * .8 - Math.abs(Math.sin(t * 2.6)) * 46, w: t * 3.4 }) } },
 
-  { name: 'Eis', g: 1, reibung: .28, einheit: 'm', welle: .5,
+  { name: 'Eis', belag: 'riss', g: 1, reibung: .28, einheit: 'm', welle: .5,
     schanze: [-900, 30, -500, 15, -60, 0, 200, 60, 600, 260, 1000, 455, 1300, 570, 1500, 605, 1680, 595, 1820, 555],
     boden: 0xF6FAFA, tief: 0xA5CDDF, rampe: 0xF6FAFA, rampeTief: 0xA5CDDF, staub: 0xFFFFFF,
-    himmel(c, b, h) { c.fillStyle = '#D3E6EE'; c.fillRect(0, 0, b, h); druck(c, kreis(200, h * .34, 44, 30), '#F7E3A6', { strich: 2.5 }); wolke(c, 620, h * .18, 1.2); },
+    himmel(c, b, h) { grund(c, b, h, '#D3E6EE'); druck(c, kreis(200, h * .34, 44, 30), '#F7E3A6', { strich: 2.5 }); wolke(c, 620, h * .18, 1.2); },
     fern(c, b, h) {
-      c.fillStyle = '#7FB2CB'; c.fillRect(0, h * .66, b, h);
+      c.fillStyle = css('#7FB2CB'); c.fillRect(0, h * .66, b, h);
       for (const [x, w, o] of [[60, 230, .36], [420, 150, .5], [700, 280, .3], [1120, 210, .44]]) druck(c, [[x, h * .69], [x + w * .1, h * (o + .14)], [x + w * .32, h * (o + .05)], [x + w * .42, h * o], [x + w * .62, h * (o + .1)], [x + w * .8, h * (o + .08)], [x + w, h * .69]], '#EAF5F8', { raster: .5 });
       for (let i = 0; i < 9; i++) strecke(c, [[i * 160 + 20, h * (.72 + .03 * (i % 3))], [i * 160 + 90, h * (.72 + .03 * (i % 3))]], 2.5, '#F6FAFA');
     },
@@ -53,11 +53,11 @@ const WELTEN = [
     beweger: { b: 90, h: 50, male(c) { druck(c, [[4, 46], [18, 20], [44, 10], [66, 24], [84, 4], [80, 34], [66, 46]], '#4C7389', { raster: .5 }); },
       ort: (t, h) => ({ x: B - (t * 22) % (B + 200), y: h * .73 + Math.max(-26, 30 * Math.sin(t * .9)) }) } },
 
-  { name: 'Mond', besonders: 1, g: .34, reibung: .9, einheit: 'm', welle: 1.3,
+  { name: 'Mond', belag: 'stein', besonders: 1, g: .34, reibung: .9, einheit: 'm', welle: 1.3,
     schanze: [-900, 60, -560, 45, -260, 12, -60, 0, 120, 60, 420, 250, 760, 470, 1010, 610, 1190, 655, 1330, 640, 1450, 585],
     boden: 0xD2CEC2, tief: 0x9A978E, rampe: 0xD2CEC2, rampeTief: 0x9A978E, staub: 0xB9B6AA,
     himmel(c, b, h) {
-      c.fillStyle = '#343B4F'; c.fillRect(0, 0, b, h);
+      grund(c, b, h, '#343B4F');
       for (let i = 0; i < 46; i++) druck(c, kreis(wuerfel(i) * b, wuerfel(i + 99) * h * .7, 1 + 1.6 * wuerfel(i + 7), 6), '#F3EEDF', { strich: 0 });
       druck(c, kreis(720, h * .28, 66, 40), '#5B93B8', { raster: .5 });
       druck(c, [[672, h * .28 - 34], [700, h * .28 - 52], [724, h * .28 - 34], [708, h * .28 - 8], [716, h * .28 + 18], [698, h * .28 + 34], [682, h * .28 + 2]], '#7FA36A', { strich: 2 });
@@ -69,11 +69,11 @@ const WELTEN = [
     beweger: { b: 86, h: 50, male(c) { druck(c, kreis(43, 20, 20, 20, 16), '#BFD9DE'); druck(c, kreis(43, 30, 39, 26, 11), '#D8432B', { raster: .4 }); for (const x of [20, 43, 66]) druck(c, kreis(x, 31, 3.5, 10), '#F0B429', { strich: 1.5 }); },
       ort: (t, h) => ({ x: (t * 38) % (B + 300) - 100, y: h * .42 + 22 * Math.sin(t * 1.3), w: .12 * Math.sin(t * 1.3) }) } },
 
-  { name: 'Kinderzimmer', besonders: 1, g: 1, reibung: 1.3, einheit: 'cm', welle: .35, brett: 1,   // Spielzeugmaßstab: 1 m wird 1 cm
+  { name: 'Kinderzimmer', belag: 'flausch', besonders: 1, g: 1, reibung: 1.3, einheit: 'cm', welle: .35, brett: 1,   // Spielzeugmaßstab: 1 m wird 1 cm
     schanze: [-900, 0, -500, 0, -200, 0, -60, 4, 90, 60, 360, 270, 640, 490, 860, 610, 1030, 645, 1180, 615, 1310, 530],
     boden: 0x4F8C8B, tief: 0xB07A4A, rampe: 0xE5822E, rampeTief: 0xC2661C, staub: 0xF0B429,
     himmel(c, b, h) {
-      c.fillStyle = '#F4D3C0'; c.fillRect(0, 0, b, h); c.fillStyle = '#EFC5AE'; for (let x = 0; x < b; x += 80) c.fillRect(x, 0, 40, h);
+      grund(c, b, h, '#F4D3C0'); c.fillStyle = css('#EFC5AE'); for (let x = 0; x < b; x += 80) c.fillRect(x, 0, 40, h);
       const y = h * .1; druck(c, kasten(600, y, 220, 200), '#F8F6EE'); druck(c, kasten(616, y + 16, 188, 168), '#BFDDE6'); wolke(c, 720, y + 120, .8); strecke(c, [[710, y + 16], [710, y + 184]], 6, '#F8F6EE'); strecke(c, [[616, y + 98], [804, y + 98]], 6, '#F8F6EE');
       druck(c, [[570, y - 14], [640, y - 14], [628, y + 90], [582, y + 226], [560, y + 226]], '#3F63B5', { raster: .5 }); druck(c, [[780, y - 14], [850, y - 14], [862, y + 226], [838, y + 226], [792, y + 90]], '#3F63B5', { raster: .5 });
       druck(c, kasten(150, h * .16, 150, 110), '#F8F6EE'); druck(c, [[176, h * .16 + 88], [214, h * .16 + 28], [236, h * .16 + 60], [250, h * .16 + 44], [280, h * .16 + 88]], '#5E8F6B', { strich: 2.5 });
@@ -84,7 +84,7 @@ const WELTEN = [
       const t = [640, h * .74]; druck(c, kreis(t[0], t[1] - 46, 48, 26, 50), '#B98B52', { raster: .4 }); for (const d of [-30, 30]) druck(c, kreis(t[0] + d, t[1] - 142, 16), '#B98B52'); druck(c, kreis(t[0], t[1] - 112, 38), '#C99C63', { raster: .3 }); druck(c, kreis(t[0], t[1] - 102, 15, 18, 11), '#F3EEDF', { strich: 2 }); for (const d of [-14, 14, 0]) druck(c, kreis(t[0] + d, t[1] - (d ? 122 : 106), 3.5, 10), '#2E2F33', { strich: 0 });
     },
     nah(c, b, h) { zug(c, b, h, [.84, .84], '#C98F55', { raster: .3 }); for (let i = 0; i < 9; i++) strecke(c, [[i * 160, h * .86], [i * 160 - 30, h]], 2); },
-    deko: [[100, 100, (c, b, h) => { druck(c, kasten(10, h - 78, 74, 74), '#F0B429', { raster: .4 }); c.fillStyle = css('stift'); c.font = '700 56px Quartett'; c.textAlign = 'center'; c.fillText('A', 47, h - 22); }],
+    deko: [[100, 100, (c, b, h) => { druck(c, kasten(10, h - 78, 74, 74), '#F0B429', { raster: .4 }); c.fillStyle = S.ui.fahne; c.font = `700 56px ${S.schrift}`; c.textAlign = 'center'; c.fillText('A', 47, h - 22); }],
       [130, 124, (c, b, h) => { druck(c, kasten(8, h - 58, 54, 54), '#D8432B', { raster: .4 }); druck(c, kasten(66, h - 58, 54, 54), '#5E8F6B', { raster: .4 }); druck(c, [[34, h - 60], [64, h - 112], [94, h - 60]], '#3F63B5', { raster: .4 }); }]],
     beweger: { b: 150, h: 60, male(c) { for (const [x, f] of [[4, '#5E8F6B'], [52, '#F0B429']]) druck(c, kasten(x, 18, 42, 28), f, { raster: .4 }); druck(c, [[100, 46], [100, 8], [122, 8], [122, 24], [144, 24], [144, 46]], '#D8432B', { raster: .4 }); druck(c, kasten(132, 10, 7, 14), '#2E2F33'); for (const x of [14, 36, 62, 84, 110, 134]) druck(c, kreis(x, 49, 7, 12), '#F3EEDF', { strich: 2.5 }); },
       ort: (t, h) => ({ x: (t * 60) % (B + 400) - 160, y: h * .815 }) } }
