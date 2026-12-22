@@ -71,7 +71,8 @@ class Pflege extends Tafel {
       g.fillStyle(0xb98f52); g.fillRect(l + 36, y, 200, 12); g.fillStyle(gut ? 0x4c8a47 : 0xe8792b); g.fillRect(l + 36, y, 200 * w, 12);
       g.fillStyle(STIL.tinte); g.fillRect(l + 36 + 200 * GEPFLEGT - 1.5, y - 4, 3, 20);
       this.balkenTexte[i][1].setAlpha(gut ? 1 : .5);
-      if (gut && !this.hatte[p.id]) { this.hatte[p.id] = true; KLANG.perfekt(); this.sage(`${p.name}! Bonus fürs Rennen`); }
+      if (gut && !this.hatte[p.id]) {
+        if (PFLEGE.every(q => this.wert[q.id] >= GEPFLEGT)) erfolg('wellness'); this.hatte[p.id] = true; KLANG.perfekt(); this.sage(`${p.name}! Bonus fürs Rennen`); }
     });
   }
   sage(text) {
@@ -122,7 +123,7 @@ class Pflege extends Tafel {
     if (!this.trifft(this.amPferd(q))) return;
     this.strich += d;
     if (this.strich < 120 && d !== 40) return;
-    this.strich = 0; this.herzen.explode(2, q.x, q.y - 10); this.nick = .5;
+    this.strich = 0; zaehle('kuscheln'); this.herzen.explode(2, q.x, q.y - 10); this.nick = .5;
     if (this.t - this.letzt > 3) { this.letzt = this.t; KLANG.wiehern(); }
   }
   benutze(q, d) {
@@ -130,7 +131,7 @@ class Pflege extends Tafel {
     if (this.hand.id === 'satt') {
       if (Math.hypot(p.x - 70, p.y + 77) > 17 || this.t - this.letzt < .45) return;
       this.letzt = this.t;
-      if (w.satt >= 1) { if (!this.sattGesagt) { this.sattGesagt = true; this.sage('Pappsatt!'); } return; }
+      if (w.satt >= 1) { zaehle('voll'); if (!this.sattGesagt) { this.sattGesagt = true; this.sage('Pappsatt!'); } return; }
       w.satt = Math.min(1, w.satt + .1); this.nick = .4;
       this.hand.bissen = (this.hand.bissen || 0) + 1; this.hand.o.setScale(1.25 - this.hand.bissen * .28);
       ton({ form: 'rauschen', dauer: .07, laut: .12 }); setTimeout(() => ton({ form: 'rauschen', dauer: .05, laut: .08 }), 110);

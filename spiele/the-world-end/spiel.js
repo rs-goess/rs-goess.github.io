@@ -1,6 +1,6 @@
 // The world End. Grafik in grafik.js, Klang-Grundfunktionen in werkzeug.js.
 // Maßstab: 1 m = 90 Spielpixel. Der Mensch ist 1 m groß. Hauptgerät: Tablet im Querformat.
-const STIL = { schrift: '"Trebuchet MS", "Avenir Next", Roboto, Arial, sans-serif', hell: '#E6E8D0', gelbText: '#F2C230', tinte: 0x1D2423, gelb: 0xF2C230, dunkel: 0x56635D };
+const STIL = { schrift: '"Trebuchet MS", "Avenir Next", Roboto, Arial, sans-serif', hell: '#E6E8D0', gelbText: '#F2C230', dunkelText: '#1D2423', tinte: 0x1D2423, gelb: 0xF2C230, dunkel: 0x56635D };
 const WERTE = {
   ziel: 100, start: 0, leben: 3, schutz: 1500,
   breite: 2400, boden: 470, rand: 250,
@@ -105,7 +105,7 @@ function striche(g, x, y, zahl, k = 1) {
 // ---------- Szenen ----------
 class Laden extends Phaser.Scene {
   constructor() { super('Laden'); }
-  create() { kamera(this); schreibe(this, 480, 250, 'Die Stadt wird gedruckt …', 26); this.time.delayedCall(60, () => { bilderBauen(this); this.scene.start('Titel'); }); }
+  create() { kamera(this); schreibe(this, 480, 250, 'Die Stadt wird gedruckt …', 26); this.time.delayedCall(60, () => { bilderBauen(this); erfolgBilder(this); this.scene.start('Titel'); }); }
 }
 
 class Titel extends Phaser.Scene {
@@ -113,7 +113,9 @@ class Titel extends Phaser.Scene {
   create() {
     kamera(this); stadt(this); leben(this);
     this.add.rectangle(480, 200, 960, 1200, STIL.tinte, .3);
-    gib(this, 180, B + 9, 'menschVorn').setOrigin(.5, 1).setScale(3 / SCHARF.menschVorn);
+    this.figur = gib(this, 180, B + 9, 'menschVorn').setOrigin(.5, 1).setScale(3 / SCHARF.menschVorn);
+    this.hut = this.add.image(0, 0, 'muetze'); hutVorn(this.hut, 180, B + 9, 3); this.kitzel = 0;
+    this.add.zone(180, B - 125, 220, 280).setInteractive().on('pointerdown', () => { this.ein.gesperrt = true; this.kitzeln(); });
     const m = this.add.graphics().lineStyle(5, 0xE6E8D0), o = B - 270, u = B + 5;
     m.lineBetween(312, o, 311, u); m.lineBetween(300, o + 1, 324, o); m.lineBetween(299, u, 323, u + 1);
     gib(this, 364, (o + u) / 2, 'einMeter');
@@ -121,12 +123,18 @@ class Titel extends Phaser.Scene {
     schreibe(this, 655, 192, 'Mission: 100 Zombies.', 27);
     schreibe(this, 655, 224, 'Stirbst du, fängst du wieder bei 0 an.', 20);
     this.hilfe = schreibe(this, 655, 318, '', 20).setLineSpacing(8);
-    this.los = schreibe(this, 655, 420, '', 32, STIL.gelbText);
+    this.los = schreibe(this, 655, 400, '', 32, STIL.gelbText);
+    [, this.wandText] = knopfText(this, 655, 500, `Stempelwand ${geschafft()}/${ERFOLGE.length}`, () => this.scene.start('Wand'));
     if (document.fullscreenEnabled) {
       this.voll = gib(this, 920, 0, 'kVoll').setInteractive().setScrollFactor(0);
       this.voll.on('pointerdown', () => { this.ein.gesperrt = true; }).on('pointerup', () => { try { this.scale.toggleFullscreen(); } catch { /* nicht erlaubt */ } });
     }
-    this.ein = new Steuer(this); this.anordnen();
+    this.ein = new Steuer(this); this.meldetGerade = false; this.meldungen = []; this.anordnen();
+  }
+  kitzeln() {
+    ton({ von: 500 + this.kitzel * 45, bis: 800 + this.kitzel * 45, dauer: .09, laut: .1 });
+    this.tweens.killTweensOf([this.figur, this.hut]); this.tweens.add({ targets: [this.figur, this.hut], angle: { from: this.kitzel % 2 ? 5 : -5, to: 0 }, duration: 220, ease: 'Back.easeOut' });
+    if (++this.kitzel === 10 && erfolg(this, 'nase')) { hutVorn(this.hut, 180, B + 9, 3); this.wandText.setText(`Stempelwand ${geschafft()}/${ERFOLGE.length}`); }
   }
   anordnen() {
     this.voll?.setPosition(920, 40);
@@ -142,7 +150,7 @@ class Titel extends Phaser.Scene {
 class Spiel extends Phaser.Scene {
   constructor() { super('Spiel'); }
   create() {
-    Object.assign(this, { zahl: WERTE.start, leben: WERTE.leben, vorbei: false, ruht: false, uhr: 0, naechster: 900, richtung: 1, schutzBis: 0, amBoden: -999, sprungWunsch: -999, warHoch: true, wegBis: 0, waffe: 0, serie: 0, serieBis: 0, takt: 0, taktZeit: 0, rueck: 0, luft: false, messung: [0, 0] });
+    Object.assign(this, { zahl: WERTE.start, leben: WERTE.leben, vorbei: false, ruht: false, uhr: 0, naechster: 900, richtung: 1, schutzBis: 0, amBoden: -999, sprungWunsch: -999, warHoch: true, wegBis: 0, waffe: 0, serie: 0, serieBis: 0, takt: 0, taktZeit: 0, rueck: 0, luft: false, messung: [0, 0], meldetGerade: false, meldungen: [], neueErfolge: [], nurPistole: true, inLuft: 0, daneben: 0, ruhigSeit: 0, imKino: 0 });
     this.magazine = WAFFEN.map(w => ({ voll: w.magazin, bereit: 0, laedtBis: 0 }));
     kamera(this); stadt(this); leben(this);
     this.physics.world.resume(); this.physics.world.gravity.y = WERTE.schwere;
@@ -157,7 +165,7 @@ class Spiel extends Phaser.Scene {
     // Absperrungen halten nur den Menschen auf, damit Zombies vom Rand nie direkt neben ihm auftauchen
     this.sperre = this.physics.add.staticGroup();
     for (const x of [WERTE.rand - 20, W - WERTE.rand + 20]) { this.sperre.add(this.add.zone(x, 100, 20, 1200)); gib(this, x, B + 4, 'sperre').setOrigin(.5, 1).setDepth(9); }
-    this.kraehen = [[466, B - 361], [1226, B - 361], [1800, B - 122], [2006, B - 361]].map(([x, y], i) => gib(this, x, y, 'kraehe0').setOrigin(.5, .92).setDepth(3).setFlipX(i % 2 > 0).setData({ x, y }));
+    this.kraehen = [[466, B - 361], [830, B - 122], [1800, B - 122], [2006, B - 361]].map(([x, y], i) => gib(this, x, y, 'kraehe0').setOrigin(.5, .92).setDepth(3).setFlipX(i % 2 > 0).setData({ x, y }));
 
     this.flecken = [];
     this.zombies = this.physics.add.group();
@@ -165,14 +173,15 @@ class Spiel extends Phaser.Scene {
     const m = this.mensch = this.physics.add.sprite(W / 2 - 80, B - 60, 'steht0').setScale(1 / Q).setDepth(10);
     m.body.setSize(24 * Q, 84 * Q).setOffset(28 * Q, 11 * Q);
     this.arm = gib(this, 0, 0, 'arm_pistole').setOrigin(14 / 96, 12 / 48).setDepth(11);
+    this.hut = this.add.image(0, 0, 'muetze').setDepth(12); this.hutZeigen();
     this.blitz = gib(this, 0, 0, 'blitz').setOrigin(0, .5).setDepth(13).setVisible(false);
-    const streu = (bild, scale, life) => this.add.particles(0, 0, bild, { emitting: false, speed: { min: 60, max: 280 }, angle: { min: 195, max: 345 }, gravityY: 850, scale, rotate: { start: 0, end: 400 }, lifespan: { min: life * .6, max: life } }).setDepth(14);
-    this.krumen = streu('scherbe', { start: .9, end: .25 }, 750); this.blut = streu('tropfen', { start: .6, end: .3 }, 500);
+    const streu = (bild, scale, life, tint = 0xffffff) => this.add.particles(0, 0, bild, { emitting: false, tint, speed: { min: 60, max: 280 }, angle: { min: 195, max: 345 }, gravityY: 850, scale, rotate: { start: 0, end: 400 }, lifespan: { min: life * .6, max: life } }).setDepth(14);
+    this.krumen = streu('scherbe', { start: .9, end: .25 }, 750); this.blut = Stand.konfetti ? streu('konfetti', { start: .8, end: .5 }, 900, [0xF2C230, 0x3F9FB0, 0xE4603F, 0x7DBB62, 0xE6E8D0]) : streu('tropfen', { start: .6, end: .3 }, 500);
 
     this.physics.add.collider(m, this.fest);
     this.physics.add.collider(m, this.sperre);
     this.physics.add.collider(this.zombies, this.fest);
-    this.physics.add.overlap(this.schuesse, this.fest, (a, b) => { (a.getData('w') ? a : b).destroy(); });
+    this.physics.add.overlap(this.schuesse, this.fest, (a, b) => { this.schussWeg(a.getData('w') ? a : b); });
     this.physics.add.overlap(this.schuesse, this.zombies, (k, z) => this.getroffen(k, z));
     this.physics.add.overlap(m, this.zombies, (_, z) => this.gebissen(z));
 
@@ -185,6 +194,8 @@ class Spiel extends Phaser.Scene {
     });
     const weg = () => this.pausieren(true), E = Phaser.Core.Events;
     this.game.events.on(E.HIDDEN, weg); this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.game.events.off(E.HIDDEN, weg));
+    const nach = () => { if (this.ruht) return; this.armZeigen(this.schritt || 16); this.zombieHuete(); };
+    this.events.on(Phaser.Scenes.Events.POST_UPDATE, nach); this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.events.off(Phaser.Scenes.Events.POST_UPDATE, nach));
     this.kameraFolgt(1); this.anordnen();
   }
 
@@ -242,7 +253,7 @@ class Spiel extends Phaser.Scene {
     const k = this.touchKnoepfe; for (const n in k) k[n].setVisible(Flaeche.touch);
     if (this.ruht) return;
     this.kameraFolgt(1 - Math.exp(-dt / 130));
-    this.armZeigen(dt);
+    this.schritt = dt;
     if (this.vorbei) return;
     this.uhr += dt;
     const t = this.uhr, m = this.mensch, b = m.body, { x, hoch, feuer } = this.ein.lesen();
@@ -272,9 +283,10 @@ class Spiel extends Phaser.Scene {
     });
     if (feuer) this.schiessen(t);
 
-    for (const s of this.schuesse.getChildren().slice()) if (Math.abs(s.x - s.getData('x0')) > s.getData('w').weite) s.destroy();
+    for (const s of this.schuesse.getChildren().slice()) if (Math.abs(s.x - s.getData('x0')) > s.getData('w').weite) this.schussWeg(s);
     this.zombiesLenken(t);
     this.kraehenPruefen(feuer ? 210 : 130);
+    this.erfolgePruefen(t, dt, feuer);
     this.trommel(dt);
     if (t >= this.naechster) this.zombieKommt(t);
   }
@@ -294,16 +306,28 @@ class Spiel extends Phaser.Scene {
   kraehenPruefen(nah) {
     for (const k of this.kraehen) {
       if (k.getData('weg') || Math.abs(k.x - this.mensch.x) > nah) continue;
-      k.setData('weg', true); const r = k.x < this.mensch.x ? -1 : 1; k.setFlipX(r < 0);
+      k.setData('weg', true); Stand.kraehen++; sichern(); if (Stand.kraehen >= 15) erfolg(this, 'kraehe'); const r = k.x < this.mensch.x ? -1 : 1; k.setFlipX(r < 0);
       ton({ von: 520, bis: 300, dauer: .12, form: 'sawtooth', laut: .03 });
       this.tweens.add({ targets: k, x: k.x + r * 520, y: -260, duration: 2300, ease: 'Sine.easeIn', onUpdate: () => k.setTexture(Math.floor(this.time.now / 90) % 2 ? 'kraehe1' : 'kraehe2'), onComplete: () => this.time.delayedCall(15000, () => k.setTexture('kraehe0').setPosition(k.getData('x'), k.getData('y')).setData('weg', Math.abs(k.getData('x') - this.mensch.x) < 560)) });
     }
+  }
+
+  zombieHuete() { if (Stand.zhut) for (const z of this.zombies.getChildren()) z.getData('hut')?.setPosition(z.x + Math.sin(z.rotation) * 35 + (z.flipX ? -1 : 1), z.y - Math.cos(z.rotation) * 35).setAngle(z.angle); }
+  hutZeigen() { this.hut?.setVisible(!!Stand.hut); if (Stand.hut) this.hut?.setTexture(Stand.hut).setScale(1 / 6); }
+  erfolgePruefen(t, dt, feuer) {
+    if (feuer) { this.ruhigSeit = t; this.imKino = 0; }
+    if (t - this.ruhigSeit > 30000) erfolg(this, 'frieden');
+    const m = this.mensch, z = this.zombies.getChildren();
+    this.imKino = [...KINO].some(x => Math.abs(m.x - x) < 90) ? this.imKino + dt : 0;
+    if (this.imKino > 8000) erfolg(this, 'kino');
+    if (z.length >= 6 && [-1, 1].some(r => { const d = z.map(q => (q.x - m.x) * r).filter(q => q > 0 && q < 620).sort((a, b) => a - b); return d.length >= 6 && d.length === z.length && d.slice(0, 6).every((q, i) => !i || q - d[i - 1] < 110); })) erfolg(this, 'polonaise');
   }
 
   armZeigen(dt) {
     const m = this.mensch, r = this.richtung; this.rueck *= Math.exp(-dt / 60);
     const wipp = m.body.blocked.down && Math.abs(m.body.velocity.x) > 40 ? Math.sin(this.uhr / 58) * 1.2 : 0;
     this.arm.setFlipX(r < 0).setOrigin(r < 0 ? 82 / 96 : 14 / 96, 12 / 48).setPosition(m.x + r * (1 - this.rueck * .5), m.y - 16 + wipp).setAngle(-r * this.rueck * 1.4);
+    if (Stand.hut && !this.vorbei) this.hut.setFlipX(r < 0).setOrigin(.5, 38 / 60).setPosition(m.x + r * (m.body.blocked.down && !wipp ? 1 : 4), m.y - 36.5 + wipp).setAlpha(m.alpha);
   }
 
   schiessen(t) {
@@ -311,9 +335,10 @@ class Spiel extends Phaser.Scene {
     if (g.laedtBis || t < g.bereit) return;
     g.bereit = t + w.pause;
     if (--g.voll <= 0) g.laedtBis = t + w.laden;
+    if (this.waffe) this.nurPistole = false;
     const r = this.richtung, x = this.mensch.x + r * [48, 54, 66][this.waffe], y = this.mensch.y - [11, 11, 13][this.waffe];
     const k = this.schuesse.create(this.mensch.x + r * 14, y, 'schuss').setScale(this.waffe === 2 ? .8 : .5).setDepth(9);
-    k.setData({ w, x0: this.mensch.x, durch: w.durch, alt: new Set() });
+    k.setData({ w, x0: this.mensch.x, durch: w.durch, alt: new Set(), tote: 0 });
     const a = Phaser.Math.DegToRad(Phaser.Math.FloatBetween(-w.streuung, w.streuung));
     k.setVelocity(Math.cos(a) * 1000 * r, Math.sin(a) * 1000).setFlipX(r < 0).setRotation(a * r);
     k.body.setSize(26 / k.scaleX, 8 / k.scaleY);
@@ -338,6 +363,7 @@ class Spiel extends Phaser.Scene {
     // Taucht nie in einem Hindernis auf
     while (this.fest.getChildren().slice(1).some(o => Phaser.Geom.Intersects.RectangleToRectangle(o.getBounds(), new Phaser.Geom.Rectangle(z.x - 20, z.y - 40, 40, 80)))) z.y -= 20;
     z.body.reset(z.x, z.y);
+    if (Stand.zhut) z.setData('hut', this.add.image(z.x, z.y, 'party').setScale(1 / 6).setOrigin(.5, 38 / 60).setDepth(8));
     if (Math.random() < .35) ton({ von: 95, bis: 70, dauer: .5, form: 'sawtooth', laut: .03 });
   }
 
@@ -354,17 +380,19 @@ class Spiel extends Phaser.Scene {
       else if (b.blocked.down) b.setVelocityY(d.name === 'huepfer' ? -230 : d.name === 'wanker' ? -65 : 0);
     }
   }
+  schussWeg(k) { if (k.active && !k.getData('alt').size && ++this.daneben >= 40) erfolg(this, 'loecher'); k.destroy(); }
   getroffen(k, z) {
     if (!k.active || !z.active) return;
     const d = z.data.values, w = k.getData('w'), alt = k.getData('alt'), r = Math.sign(k.body.velocity.x);
     if (alt.has(z)) return;
-    alt.add(z);
+    alt.add(z); this.daneben = 0;
     d.leben -= w.schaden; d.stossBis = this.uhr + 110;
     z.setVelocityX(r * w.stoss / d.a.breit);
     this.blut.emitParticleAt(k.x, k.y, 3);
     z.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
     this.time.delayedCall(60, () => z.active && z.clearTint().setTintMode(Phaser.TintModes.MULTIPLY));
     const weg = k.getData('durch') - 1; k.setData('durch', weg);
+    if (d.leben <= 0) { const n = k.getData('tote') + 1; k.setData('tote', n); if (n === 2) erfolg(this, 'doppelt'); }
     if (weg <= 0) k.destroy();
     d.leben <= 0 ? this.besiegt(z) : ton({ von: 190, bis: 110, dauer: .05, laut: .08 });
   }
@@ -373,15 +401,21 @@ class Spiel extends Phaser.Scene {
     const { x, y } = z;
     this.krumen.emitParticleAt(x, y, z.getData('name') === 'brocken' ? 26 : 15);
     this.blut.emitParticleAt(x, y - 10, 5);
-    if (z.body.blocked.down && y > B - 60) {
+    if (!Stand.konfetti && z.body.blocked.down && y > B - 60) {
       this.flecken.push(gib(this, x, B + 5, 'fleck').setAlpha(.85).setFlipX(x % 2 > 1).setDepth(4)); if (this.flecken.length > 25) this.flecken.shift().destroy();
     }
-    z.destroy();
+    z.getData('hut')?.destroy(); z.destroy();
     this.zahl++; this.zaehlerZeigen();
     this.serie = this.uhr < this.serieBis ? Math.min(this.serie + 1, 12) : 0; this.serieBis = this.uhr + 1500;
     ton({ von: 260 * 2 ** (this.serie / 12), bis: 130, dauer: .14, laut: .15 }); ton({ von: 1300, bis: 700, dauer: .03, form: 'triangle', laut: .08 });
     if (!RUHIG) this.tweens.add({ targets: this.ziffern, scale: { from: 1.3 / Q, to: 1 / Q }, duration: 140 });
-    if (this.zahl >= WERTE.ziel) return this.ende(true);
+    const n = this.zahl, neu = id => erfolg(this, id);
+    if (n >= 1) neu('erster'); if (n >= 25) neu('z25'); if (n >= 50) neu('z50');
+    if (n >= 40 && this.leben === WERTE.leben) neu('heil');
+    if (n >= 30 && this.nurPistole) neu('pistole');
+    if (this.serie >= 5) neu('serie');
+    if (this.uhr - this.amBoden > 60 && ++this.inLuft >= 10) neu('luft');
+    if (n >= WERTE.ziel) { neu('z100'); if (this.uhr < 165000) neu('schnell'); return this.ende(true); }
     this.physics.world.pause();
     this.time.delayedCall(WERTE.zeitstopp, () => this.vorbei || this.ruht || this.physics.world.resume());
   }
@@ -401,23 +435,25 @@ class Spiel extends Phaser.Scene {
   ende(sieg) {
     this.vorbei = true;
     this.physics.world.pause(); this.mensch.stop(); this.blitz.setVisible(false); this.arm.setVisible(sieg);
+    if (!sieg) { if (!this.zahl) erfolg(this, 'null'); if (this.zahl >= WERTE.ziel - 10) erfolg(this, 'knapp'); }
+    if (!sieg && Stand.hut) this.tweens.add({ targets: this.hut, y: '-=70', x: '+=' + 60 * -this.richtung, angle: 300, duration: 800, ease: 'Quad.easeOut' });
     if (!sieg) {             // auch der Mensch verliert seine Farben
       this.mensch.setTint(0x59635E).setTintMode(Phaser.TintModes.FILL).setAlpha(1);
       if (!RUHIG) this.tweens.add({ targets: this.mensch, angle: -90 * this.richtung, y: this.mensch.y + 34, duration: 380, ease: 'Bounce.easeOut' });
     }
-    this.time.delayedCall(sieg ? 600 : 1000, () => this.scene.start('Ende', { sieg, zahl: this.zahl, zeit: this.uhr }));
+    this.time.delayedCall(sieg ? 600 : 1000, () => this.scene.start('Ende', { sieg, zahl: this.zahl, zeit: this.uhr, neue: this.neueErfolge }));
   }
 }
 
 class Ende extends Phaser.Scene {
   constructor() { super('Ende'); }
-  create({ sieg = false, zahl = 0, zeit = 0 }) {
+  create({ sieg = false, zahl = 0, zeit = 0, neue = [] }) {
     const s = Math.round(zeit / 1000), dauer = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} Minuten`, rekord = bestwert('the-world-end', zahl);
     kamera(this); stadt(this);
     if (sieg) {              // die Stadt bekommt Farbe
       kulisse(this, true); const farbe = stadt(this, 'b'); farbe.forEach(o => o.setAlpha(0)); this.tweens.add({ targets: farbe, alpha: 1, duration: 1800, delay: 500 });
       [0, 4, 7, 12, 7, 12, 16].forEach((n, i) => this.time.delayedCall(500 + i * 170, () => ton({ von: 262 * 2 ** (n / 12), dauer: .4, laut: .12 })));
-      gib(this, 480, B + 9, 'menschVorn').setOrigin(.5, 1);
+      gib(this, 480, B + 9, 'menschVorn').setOrigin(.5, 1); hutVorn(this.add.image(0, 0, 'muetze').setDepth(2), 480, B + 9, 1);
     } else this.add.rectangle(480, 200, 960, 1200, STIL.tinte, .45);
     leben(this);
     gib(this, 480, 205, 'tafel').setDisplaySize(760, 350);
@@ -430,7 +466,8 @@ class Ende extends Phaser.Scene {
       this.time.delayedCall(700, () => ton({ dauer: .5, form: 'rauschen', laut: .05 }));
       this.time.delayedCall(2600, () => unten.setText(`Wieder 100 Zombies. Dein Rekord: ${rekord}`));
     }
-    this.ein = null; this.time.delayedCall(700, () => { this.ein = new Steuer(this); });
+    knopfText(this, sieg ? 800 : 480, 446, `Stempelwand ${geschafft()}/${ERFOLGE.length}`, () => this.scene.start('Wand')); if (neue.length) neue.slice(-5).forEach((e, i) => { const [a, b] = stempel(this, 54, 60 + i * 80, e.bild, true); if (!RUHIG) this.tweens.add({ targets: a, scale: { from: 2 / Q, to: 1 / Q }, duration: 200, delay: 300 + i * 160, ease: 'Quad.easeIn' }); b.setDepth(2); });
+    this.ein = { gesperrt: false, start: () => false }; this.time.delayedCall(700, () => { this.ein = new Steuer(this); });
   }
   update() { if (this.ein?.start()) { this.ein = null; this.scene.start('Spiel'); } }
 }
@@ -441,6 +478,6 @@ window.spiel = new Phaser.Game({
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   input: { activePointers: 5 }, disableContextMenu: true,
   physics: { default: 'arcade' },
-  scene: [Laden, Titel, Spiel, Ende]
+  scene: [Laden, Titel, Spiel, Ende, Wand]
 });
 let warten; addEventListener('resize', () => { clearTimeout(warten); warten = setTimeout(() => anpassen(window.spiel), 150); });

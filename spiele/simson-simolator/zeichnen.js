@@ -88,8 +88,8 @@ function rad(c, typ) {
 function bogen(cx, cy, r, von, bis, n = 8) { return Array.from({ length: n + 1 }, (_, i) => { const a = von + (bis - von) * i / n; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; }); }
 const TANK = { flitzer: [F.weiss, '#B9B3A6'], ziege: ['#A9BC76', '#6F8443'], falke: ['#7C8CB0', '#46567E'], gegner: ['#C9C4B8', '#8F8A80'] };
 
-function mopedbild(c, typ, tuning) {
-  const [hell, dunkel] = TANK[typ], hoch = typ === 'ziege', flach = typ === 'falke';
+function mopedbild(c, typ, tuning, gold) {
+  const [hell, dunkel] = gold ? ['#F2CF63', '#B98A1E'] : TANK[typ], hoch = typ === 'ziege', flach = typ === 'falke';
   // Gabel und Federbein
   strich(c, [[37, -32], [44, 20]], 3.4); strich(c, [[34, -32], [41, 18]], 1.2, F.stift, { mal: 1 });
   const windung = []; for (let i = 0; i <= 14; i++) windung.push([-43 + (i % 2 ? 5 : -5) + i * .3, 14 - i * 2.2]);
@@ -172,6 +172,10 @@ function kopf(c, x, y, r, f, an) {
     const hf = an.helmfarbe ?? F.orange;
     flaeche(c, [[-12, 6], [-13, -5], [-7, -13], [3, -14.5], [11, -9], [12.5, -5], [-1, -5.5], [-3, 6], [-7, 9]], hf, { hatch: dunkler(hf), abstand: 3.4 });
     strich(c, [[-4, 8], [1, 11], [6, 9.6]], 1.3); strich(c, [[-12, -5], [-2, -8], [11, -8.5]], 1.6, F.weiss, { mal: 1 });
+  }
+  if (an.kopf === 'topf') {
+    flaeche(c, [[-13, -3], [-12, -16], [11, -16], [12, -3]], '#B9BDBD', { hatch: '#7F8586', eckig: true, winkel: 0, abstand: 3.4 });
+    strich(c, [[-14, -3], [13, -3]], 2.6); strich(c, [[-13, -11], [-19, -12], [-19, -7], [-13, -7]], 2); strich(c, [[12, -12], [27, -14]], 3.4); strich(c, [[-8, -13], [-8, -6]], 1.2, F.weiss, { mal: 1 });
   }
   if (an.brille) { flaeche(c, [[-1, -4.4], [3.8, -4.4], [3.6, .6], [0, .8]], F.stift, { rand: 1 }); flaeche(c, [[4.8, -4.4], [9.6, -4.4], [9, .6], [5.4, .8]], F.stift, { rand: 1 }); strich(c, [[-1, -3.6], [-9, -3]], 1.2); strich(c, [[.6, -2.8], [2, -1]], .8, F.weiss, { mal: 1 }); }
   c.restore();
@@ -270,6 +274,16 @@ function dinge(szene) {
   bild(szene, 'flamme', 60, 26, 56, 13, c => { flaeche(c, [[0, -7], [-24, -10], [-52, 0], [-24, 10], [0, 7]], F.orange, { hatch: F.rot, winkel: 1.57, rand: 1.4 }); flaeche(c, [[0, -3.5], [-14, -4], [-28, 0], [-14, 4], [0, 3.5]], '#F8E3B4', { rand: 0 }); });
   bild(szene, 'zettel', 12, 12, 6, 6, c => flaeche(c, kasten(-4, -3, 8, 6), F.weiss, { eckig: true, rand: .8 }), { Z: 2 });
   bild(szene, 'fuchs', 60, 80, 8, 74, c => { strich(c, [[0, 0], [-2, -38], [-1, -66]], 1.6); flaeche(c, [[0, -66], [16, -62], [34, -48], [30, -40], [12, -50], [0, -58]], '#C8743A', { hatch: '#8A4A1E' }); flaeche(c, [[30, -49], [42, -38], [29, -40]], F.weiss, { rand: 1.1 }); }, { rand: 1 });
+  bild(szene, 'zwerg', 44, 64, 22, 58, c => {
+    flaeche(c, [[-10, 0], [-12, -14], [-6, -24], [6, -24], [12, -14], [10, 0]], '#4F6FA8', { hatch: '#33496F' }); for (const s of [-6, 6]) flaeche(c, kreis(s + 2, 1, 6, 3.4, 8), '#6B4A33', { rand: 1.2 });
+    flaeche(c, kreis(0, -28, 8, 7.4), HAUT[0], { rand: 1.2 }); flaeche(c, [[-9, -28], [0, -24], [9, -28], [6, -13], [0, -8], [-6, -13]], F.weiss, { hatch: '#CFC9BC', rand: 1.2 });
+    flaeche(c, [[-10, -31], [-7, -36], [-3, -54], [5, -37], [10, -31], [0, -33]], F.rot, { hatch: '#9E2A35' }); flaeche(c, kreis(2, -27, 2.4, 2, 7), '#E79A86', { rand: .8 });
+    c.fillStyle = F.stift; for (const x of [-3, 5]) { c.beginPath(); c.arc(x, -30, 1.1, 0, 7); c.fill(); }
+  }, { rand: 1.4 });
+  bild(szene, 'blume', 44, 60, 14, 54, c => {
+    strich(c, [[0, 0], [2, -16], [10, -30]], 2.2, '#5F7440'); flaeche(c, [[1, -14], [-9, -20], [-6, -11]], '#93A56D', { rand: 1 });
+    for (let i = 0; i < 11; i++) { const a = i / 11 * 6.283; flaeche(c, kreis(12 + Math.cos(a) * 8.5, -36 + Math.sin(a) * 8.5, 3.6, 3.6, 6), '#EFC544', { rand: .9 }); } flaeche(c, kreis(12, -36, 6.4), '#7A4E2A', { hatch: '#4C2F18', abstand: 1.6, rand: 1.2 });
+  }, { rand: 1.2 });
   bild(szene, 'vogel', 40, 20, 20, 10, c => strich(c, [[-16, -4], [-8, -8], [0, 2], [8, -8], [16, -4]], 1.8), { Z: 2 });
   bild(szene, 'wolke', 200, 70, 100, 40, c => flaeche(c, [[-80, 14], [-92, 0], [-66, -12], [-50, -30], [-16, -24], [6, -36], [40, -26], [54, -10], [86, -4], [82, 14]], F.weiss, { hatch: '#D8D2C2', abstand: 7, rand: 1.6, randfarbe: '#8A8478' }), { Z: 2 });
   bild(szene, 'schatten', 150, 20, 75, 10, c => { c.globalAlpha = .28; c.fillStyle = F.stift; c.beginPath(); c.ellipse(0, 0, 70, 7, 0, 0, 7); c.fill(); }, { Z: 1 });
@@ -314,14 +328,15 @@ function landschaft(szene, s) {
 
 // Fahrzeug aus Einzelbildern. Schlüssel aus dem Aussehen, damit nichts doppelt gemalt wird.
 function baueMoped(szene, { typ, tuning = { motor: 0, reifen: 0, federung: 0 }, figur, an = {}, name = 'ich', ohneFahrer }) {
-  const mk = `moped-${typ}-${tuning.motor}${tuning.reifen}${tuning.federung}`, fk = `fahrer-${name}-${JSON.stringify([figur, an])}-${typ === 'falke'}`, flach = typ === 'falke';
+  const mk = `moped-${typ}-${tuning.motor}${tuning.reifen}${tuning.federung}${an.gold ? 'g' : ''}`, fk = `fahrer-${name}-${JSON.stringify([figur, an])}-${typ === 'falke'}`, flach = typ === 'falke';
   bild(szene, 'rad-' + typ, 48, 48, 24, 24, c => rad(c, typ), { Z: 4, rand: 1.6 });
-  bild(szene, mk, 156, 130, 90, 86, c => mopedbild(c, typ, tuning), { Z: 4, rand: 1.6 });
+  bild(szene, mk, 156, 130, 90, 86, c => mopedbild(c, typ, tuning, an.gold), { Z: 4, rand: 1.6 });
   const c = szene.add.container(0, 0);
   c.raeder = [-44, 44].map(x => setze(szene, 'rad-' + typ, x, 20));
   c.fuchs = an.fuchs ? setze(szene, 'fuchs', -58, -12) : null;
+  c.zwerg = an.zwerg ? setze(szene, 'zwerg', -52, -26) : null; c.blume = an.blume ? setze(szene, 'blume', 40, typ === 'falke' ? -38 : -44) : null;
   c.moped = setze(szene, mk); c.decke = setze(szene, 'decke').setVisible(false); c.flamme = setze(szene, 'flamme', -78, typ === 'ziege' ? -16 : 28).setVisible(false);
-  c.add([c.flamme, ...(c.fuchs ? [c.fuchs] : []), ...c.raeder, c.moped, c.decke]);
+  c.add([c.flamme, ...(c.fuchs ? [c.fuchs] : []), ...(c.blume ? [c.blume] : []), ...c.raeder, c.moped, ...(c.zwerg ? [c.zwerg] : []), c.decke]);
   if (!ohneFahrer) {
     bild(szene, fk, 130, 150, 66, 124, x => fahrer(x, figur, an, { flach }), { Z: 4, rand: 1.6 });
     bild(szene, fk + 'j', 130, 150, 66, 124, x => fahrer(x, figur, an, { flach, jubel: true }), { Z: 4, rand: 1.6 });

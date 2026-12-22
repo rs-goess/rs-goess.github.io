@@ -94,22 +94,24 @@ function baecker(szene, x, y) {
   const arm = px => { const u = szene.add.container(0, 29, [bild(szene, 'unterarm', 0, 0, 8, 4)]), a = szene.add.container(px, -111, [u, bild(szene, 'oberarm', 0, 0, 9, 7)]); a.unten = u; return a; };
   const bein = px => { const u = szene.add.container(0, 24, [bild(szene, 'unterbein', 0, 0, 10, 5)]), a = szene.add.container(px, -56, [u, bild(szene, 'oberbein', 0, 0, 10, 6)]); a.unten = u; return a; };
   c.beinL = bein(-11); c.beinR = bein(11); c.armL = arm(-31); c.armR = arm(31);
-  c.bauch = bild(szene, 'bauch', 0, -66, 23, 12); c.rumpf = bild(szene, 'rumpf', 0, -92); c.kopf = bild(szene, 'kopf', 0, -118, 23, 60);
+  c.bauch = szene.add.container(0, -66, [bild(szene, 'bauch', 0, 0, 23, 12)]); c.rumpf = bild(szene, 'rumpf', 0, -92); c.kopf = szene.add.container(0, -118, [bild(szene, 'kopf', 0, 0, 23, 60)]);
   c.werkzeug = bild(szene, 'anfang', 0, 26, 12, 6).setVisible(false); c.armR.unten.addAt(c.werkzeug, 0);
   c.add([c.beinL, c.beinR, bild(szene, 'huefte', 0, -55), c.bauch, c.armL, c.armR, c.kopf, c.rumpf]);
   c.blick = r => { c.setScale(r * Math.abs(c.scaleY), c.scaleY); c.rumpf.setFlipX(r < 0); };   // Aufschrift bleibt lesbar
+  c.kleide = ohne => kleide(szene, c, ohne);
   c.nimm = w => {
     c.werkzeug.setVisible(w !== 'hand');
     if (w === 'hand') return;
     const px = { klatsche: 19, laser: 13 }[w] ?? 12;
     c.werkzeug.setTexture(w); c.werkzeug.setOrigin((px + RAND) * K / c.werkzeug.width, (6 + RAND) * K / c.werkzeug.height);
   };
+  c.kleide();
   return c;
 }
 
 class Laden extends Phaser.Scene {
   constructor() { super('Laden'); }
-  create() { maleAlles(this); this.scene.start('Titel'); }
+  create() { maleAlles(this); maleOrden(this); this.scene.start('Titel'); }
 }
 
 class Titel extends Phaser.Scene {
@@ -129,15 +131,22 @@ class Titel extends Phaser.Scene {
     this.figur.nimm('sichel'); this.figur.blick(-1);
     knopf(this, 310, 345 + o * 1.3, 340, 74, this.stand ? 'Weiterspielen' : 'Los geht’s', () => this.los(this.stand), 'gold', 30);
     if (this.stand) knopf(this, 310, 425 + o * 1.3, 250, 54, 'Neu anfangen', () => this.los(null), 'hell', 20);
+    this.ordenKnopf = knopf(this, 692, 40, 170, 48, `Orden ${Orden.zahl()}/${ORDENZAHL}`, () => { if (!this.vorhangLaeuft) this.scene.start('Orden'); }, 'gold', 18);
+    this.bauchTipps = this.sonnenTipps = 0; this.wabbel = 9; this.ordenSchild = null;
+    this.input.on(Phaser.Input.Events.POINTER_DOWN, p => this.tippe(p.x / K, p.y / K));
     const best = speicher.lesen(BESTZEIT), hilfe = istTouch ? 'Tipp dahin, wo du arbeiten willst, und halt den Finger drauf.' : 'Klick dahin, wo du arbeiten willst, und halt gedrückt.\nOder: Pfeiltasten und Leertaste, L Laden, H Handy, M Ton, P Pause';
     schrift(this, 310, h - 42, hilfe + (best ? `\nBestzeit: ${zeitText(best)}` : ''), 19);
     if (document.fullscreenEnabled && istTouch) { const v = knopf(this, 868, 40, 160, 48, 'Vollbild', () => {}, 'hell', 18); v.flaeche.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.scale.toggleFullscreen()); }
     this.input.keyboard?.once(Phaser.Input.Keyboard.Events.KEY_DOWN + 'SPACE', () => this.los(this.stand));
-    vorhang(this, false);
+    vorhang(this, false); Orden.zeige(this);
   }
-  update(t) {
-    t /= 1000; pendeln(this, t);
-    const f = this.figur; f.armL.rotation = 2.5 + Math.sin(t * 5) * .25; f.armL.unten.rotation = .3; f.armR.rotation = -.25 + Math.sin(t * 1.5) * .06; f.kopf.rotation = Math.sin(t * 1.5) * .05;
+  tippe(x, y) {   // zwei Geheimnisse auf dem Titelbild
+    if (Math.hypot(x - 770, y - (MASS.boden - 51)) < 48) { this.wabbel = 0; ton({ von: 500 + this.bauchTipps * 40, bis: 900 + this.bauchTipps * 40, dauer: .09 }); if (++this.bauchTipps >= 10) Orden.gib(this, 'bauch'); }
+    else if (Math.hypot(x - 845, y - 60 - MASS.boden * .26) < 58) { this.tweens.add({ targets: this.sonne.list[1], angle: '+=52', duration: 250 }); ton({ von: 700 + this.sonnenTipps * 60, dauer: .12 }); if (++this.sonnenTipps >= 7) Orden.gib(this, 'sonne'); }
+  }
+  update(t, ms) {
+    t /= 1000; pendeln(this, t); this.wabbel += ms / 1000;
+    const f = this.figur; f.bauch.y = -66 + 5 * Math.exp(-this.wabbel * 4) * Math.sin(this.wabbel * 22); f.armL.rotation = 2.5 + Math.sin(t * 5) * .25; f.armL.unten.rotation = .3; f.armR.rotation = -.25 + Math.sin(t * 1.5) * .06; f.kopf.rotation = Math.sin(t * 1.5) * .05;
     this.buchstaben.forEach((b, i) => { b.rotation = Math.sin(t * .9 + i) * .012; });
   }
   los(stand) { if (this.vorhangLaeuft) return; if (!stand) speicher.weg(BRETT); ton({ von: 300, bis: 700 }); vorhang(this, true, () => this.scene.start('Spiel', { stand })); }
@@ -148,11 +157,11 @@ class Spiel extends Phaser.Scene {
   create({ stand }) {
     this.s = { weizen: 0, inMaschine: 0, brei: 0, imOfen: 0, ofenRest: 0, tisch: 0, taler: 0, zeit: 0, geklaut: 0, hat: [], ...stand };
     Object.assign(this, { maschinenZeit: 0, sperre: 0, naechsteFliege: 4, schwung: 0, art: '', laufPhase: 0, summen: 0, sichern: 0, stopp: 0, bauchZeit: 9, takt: 0, taktZeit: 0,
-      fliegen: [], ladenOffen: false, handyOffen: false, clip: 0, fertig: false, ruht: false, finger: {}, inHand: null, gemalt: -1, zeigtTaler: null });
+      faulenzt: 0, ordenSchild: null, fliegen: [], ladenOffen: false, handyOffen: false, clip: 0, fertig: false, ruht: false, finger: {}, inHand: null, gemalt: -1, zeigtTaler: null });
     kamera(this);
     this.szenerie(); this.anzeigen(); this.baueLaden(); this.baueHandy(); this.steuerung();
     this.zeigeAusbau(); this.zeichne();
-    vorhang(this, false);
+    vorhang(this, false); Orden.zeige(this);
   }
   hat(k) { return this.s.hat.includes(k); }
   menge() { return Math.max(1, ...this.s.hat.map(k => KAUF[k].menge ?? 1)); }
@@ -195,7 +204,7 @@ class Spiel extends Phaser.Scene {
   anzeigen() {
     const wert = (x, was, g) => { bild(this, was, x, 27).gr(g).setDepth(100); return gross(this, x + 22, 27, '', 22).setOrigin(0, .5).setDepth(101); };
     bild(this, 'leiste', 480, 0, 490, 2).setDepth(99);
-    this.tTaler = wert(32, 'taler', 1.15); this.tWeizen = wert(150, 'halm', .55); this.tBrei = wert(256, 'teig', .6); this.tZeit = gross(this, 390, 27, '', 18).setDepth(101);
+    this.tTaler = wert(32, 'taler', 1.15); this.tWeizen = wert(150, 'halm', .55); this.tBrei = wert(276, 'teig', .6); this.tZeit = gross(this, 412, 27, '', 18).setDepth(101);
     this.tonKnopf = knopf(this, 556, 28, 52, 46, '', () => this.stumm(), 'hell'); this.tonBild = bild(this, 'ton', 0, 0); this.tonKnopf.add(this.tonBild);
     this.ladenKnopf = knopf(this, 680, 28, 158, 46, 'Laden', () => this.laden(), 'hell', 21);
     this.ladenHell = bild(this, schild(this, 158, 46, 'gold'), 0, 0); this.ladenKnopf.addAt(this.ladenHell, 1);
@@ -310,7 +319,7 @@ class Spiel extends Phaser.Scene {
     d.setOrigin(.5); this.clipBall.setAngle(0).gr(1); k.art(0, this.clipBall, d);
   }
   wische(r) {
-    this.clip = (this.clip + r + CLIPS.length) % CLIPS.length; this.zeigeClip(); ton({ von: 500, bis: 800, dauer: .07, laut: .06 });
+    this.clip = (this.clip + r + CLIPS.length) % CLIPS.length; this.zeigeClip(); ton({ von: 500, bis: 800, dauer: .07, laut: .06 }); Orden.zaehle(this, 'scrollen');
     for (const o of [this.clipText, this.clipKonto]) { const y = o === this.clipText ? 126 : 178; this.tweens.add({ targets: o, y: { from: y + r * 40, to: y }, alpha: { from: 0, to: 1 }, duration: 180 }); }
   }
   handy(auf = !this.handyOffen) {
@@ -343,7 +352,8 @@ class Spiel extends Phaser.Scene {
   griff() { this.schwung = 1; this.art = 'griff'; }
   hackeWeizen() {
     const n = this.menge(), f = this.figur.x;
-    this.s.weizen += n; this.schwung = 1; this.art = 'hacken';
+    this.s.weizen += n; if (this.s.weizen >= 1000) Orden.gib(this, 'stroh');
+    this.schwung = 1; this.art = 'hacken';
     const nah = this.halme.filter(h => !h.weg).sort((a, b) => Math.abs(a.x - f) - Math.abs(b.x - f)).slice(0, n);
     nah.forEach((h, i) => { h.weg = 1 + Math.abs(h.x - f) / 700; h.seite = h.x < f ? -1 : 1; });
     ton({ form: 'rauschen', dauer: .12, laut: .1 }); ton({ von: 240, bis: 120, dauer: .06, laut: .06 });
@@ -354,6 +364,7 @@ class Spiel extends Phaser.Scene {
     let geld = 0, extra = 0;
     for (let i = 0; i < this.s.tisch; i++) { const z = this.hat('zauber') && Math.random() < WERTE.chance; geld += z ? WERTE.bonusTaler : 1; extra += z ? 1 : 0; }
     this.s.taler += geld; this.s.tisch = 0; this.griff();
+    Orden.gib(this, 'erster'); if (this.s.taler >= 300) Orden.gib(this, 'reich');
     for (let i = 0; i < Math.min(geld, 10); i++) {
       const m = bild(this, 'taler', ORT.kasse + 8, MASS.tisch - 40).setDepth(120);
       this.tweens.add({ targets: m, x: 32, y: 27, duration: 520, delay: i * 55, ease: 'Quad.easeIn', onComplete: () => { m.destroy(); ton({ von: 600 + i * 70, dauer: .12 }); } });
@@ -366,10 +377,11 @@ class Spiel extends Phaser.Scene {
     const w = SCHLAG[this.waffe()], x = this.figur.x, ziele = this.nahe().sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x));
     this.schwung = 1; this.art = 'schlagen'; this.stopp = .08;
     this.figur.blick(ziele[0].x < x ? -1 : 1);
+    if (w.alle && ziele.length >= 3) Orden.gib(this, 'streich');
     for (const f of w.alle ? ziele : ziele.slice(0, 1)) {
-      f.leben -= w.kraft; this.konfetti(f.x, f.y, 5, 70);
+      f.leben -= w.kraft; if (this.waffe() !== 'hand') f.waffeBenutzt = true; this.konfetti(f.x, f.y, 5, 70);
       if (f.leben > 0) { f.y -= 45; f.x += f.x < x ? -30 : 30; f.sitzt = 0; continue; }
-      this.s.tisch += f.beute;
+      this.s.tisch += f.beute; Orden.zaehle(this, 'fliegen'); if (f.gross && !f.waffeBenutzt) Orden.gib(this, 'faust');
       this.fliegen.splice(this.fliegen.indexOf(f), 1);
       f.faden.destroy();   // Faden reißt, die Pappfliege klappt um
       this.tweens.add({ targets: f, y: MASS.boden + 40, angle: 180, scaleY: .25, duration: 420, ease: 'Bounce.easeOut', onComplete: () => this.tweens.add({ targets: f, alpha: 0, duration: 400, onComplete: () => f.destroy() }) });
@@ -398,7 +410,7 @@ class Spiel extends Phaser.Scene {
       const zx = f.beute || !duft ? f.ziel + 200 : f.ziel, zy = f.beute || !duft ? -60 : MASS.tisch - (f.gross ? 46 : 34);
       const dx = zx - f.x, dy = zy - f.y, d = Math.hypot(dx, dy), v = f.tempo * dt;
       if (d > v) { f.x += dx / d * v; f.y += dy / d * v + Math.sin(f.takt) * .8; f.setScale(dx > 0 ? -1 : 1, 1); }
-      else if (zy < 0) { this.s.geklaut += f.beute; this.fliegen.splice(this.fliegen.indexOf(f), 1); f.faden.destroy(); f.destroy(); continue; }
+      else if (zy < 0) { this.s.geklaut += f.beute; if (this.s.geklaut >= 10) Orden.gib(this, 'buffet'); this.fliegen.splice(this.fliegen.indexOf(f), 1); f.faden.destroy(); f.destroy(); continue; }
       else if (this.s.tisch && (f.sitzt += dt) > WERTE.fliegeSitzt) { f.beute = Math.min(this.s.tisch, f.ladung.length); this.s.tisch -= f.beute; f.ladung.forEach((l, i) => l.setVisible(i < f.beute)); ton({ von: 400, bis: 180, dauer: .2, form: 'square', laut: .05 }); }
       f.fluegel.forEach((g, i) => g.setAngle((i ? 1 : -1) * (15 + 30 * Math.abs(Math.sin(f.takt * 3)))));
       f.faden.setPosition(f.x, 0).setSize(1.5, Math.max(1, f.y));
@@ -430,6 +442,9 @@ class Spiel extends Phaser.Scene {
       this.plus(ORT.ofen, MASS.boden - 110, 'Fertig!');
       this.konfetti(ORT.ofen, MASS.tisch - 20, 6, 80);
     }
+    if (s.tisch >= 40) Orden.gib(this, 'berg');
+    this.faulenzt = x || aktion || this.handyOffen ? 0 : this.faulenzt + dt;
+    if (this.faulenzt > 45) Orden.gib(this, 'faul');
     this.bewegeFliegen(dt);
     if ((this.sichern += dt) > 5) { this.sichern = 0; this.speichern(); }
   }
@@ -535,10 +550,10 @@ class Ende extends Phaser.Scene {
   constructor() { super('Ende'); }
   create({ zeit = 0, geklaut = 0, neu = false }) {
     const h = MASS.hoehe, o = (h - 540) / 2, fuss = MASS.boden + 90;
-    this.daten = { zeit, geklaut, neu };
+    this.daten = { zeit, geklaut, neu }; this.ordenSchild = null;
     kamera(this); landschaft(this);
     this.sonne.x = 66; this.wolken.forEach(w => w.setVisible(false));
-    const f = this.figur = baecker(this, 225, fuss).setScale(2.05);
+    const f = this.figur = baecker(this, 225, fuss).setScale(2.05); f.kleide(['hut']);   // Platz für die Krone
     for (let i = 0; i < 15; i++) bild(this, 'knoedel', 60 + i * 24, fuss + 2 + (i % 3) * 6).gr(1.3);
     const krone = bild(this, 'krone', 225, -120, 55, 60);
     this.tweens.add({ targets: krone, y: fuss - 2.05 * 163, duration: 900, delay: 600, ease: 'Bounce.easeOut' });
@@ -551,28 +566,8 @@ class Ende extends Phaser.Scene {
       knopf(this, 660, 410 + o, 290, 70, 'Noch einmal', los, 'gold', 26);
       this.input.keyboard?.once(Phaser.Input.Keyboard.Events.KEY_DOWN + 'SPACE', los);
     });
-    this.krone = krone; vorhang(this, false);
+    this.krone = krone; this.ordenOrt = [690, Math.min(h - 46, 495 + o)]; vorhang(this, false);
+    this.time.delayedCall(1900, () => { Orden.gib(this, 'king'); if (zeit < 420) Orden.gib(this, 'schnell'); if (!geklaut) Orden.gib(this, 'sauber'); f.kleide(['hut']); Orden.zeige(this); });
   }
   update(t) { t /= 1000; pendeln(this, t); const f = this.figur; f.armL.rotation = 2.6 + Math.sin(t * 6) * .15; f.armR.rotation = -2.6 - Math.sin(t * 6) * .15; f.bauch.y = -66 + Math.sin(t * 12) * 1.2; }
 }
-
-// Schriften zuerst laden, sonst malt der Browser die Schilder in einer Ersatzschrift.
-Promise.race([Promise.all(['20px Titel', 'bold 20px Text'].map(f => document.fonts.load(f, 'Knödel♥'))), new Promise(r => setTimeout(r, 3000))]).catch(() => {}).then(() => {
-  messen();
-  window.spiel = new Phaser.Game({
-    type: Phaser.AUTO, parent: 'spiel', width: 960 * K, height: MASS.hoehe * K, backgroundColor: '#8a5f38',
-    scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-    scene: [Laden, Titel, Spiel, Ende]
-  });
-  // Andere Bildschirmform (gedreht, Vollbild, geteilter Bildschirm): Bühne neu aufbauen, Spielstand bleibt.
-  let warten;
-  addEventListener('resize', () => { clearTimeout(warten); warten = setTimeout(() => {
-    const alt = MASS.hoehe;
-    if (hochkant()) return;
-    messen();
-    if (Math.abs(alt - MASS.hoehe) < 8) return;
-    spiel.scale.setGameSize(960 * K, MASS.hoehe * K);
-    for (const z of spiel.scene.getScenes(true)) { if (z.fertig) continue; z.scene.restart(z.s ? { stand: z.s } : z.daten); }
-  }, 250); });
-  addEventListener('touchend', () => Klang.ctx?.resume());   // iPad gibt den Ton erst beim Loslassen frei
-});

@@ -28,6 +28,31 @@ const AUFTRAEGE = {
   bahn: { werte: [1, 2, 3], text: n => n > 1 ? `${n} Bahnübergänge schaffen` : 'Einen Bahnübergang schaffen' }
 };
 const PRAEMIE = [40, 100, 220];
+// Erfolge gibt es einmal. geheim: erst sichtbar, wenn man ihn hat
+const ERFOLGE = [
+  { id: 'abheber', name: 'Abheber', text: 'Zum ersten Mal über eine Rampe springen', geld: 20 },
+  { id: 'gerade', name: 'Gerade noch', text: 'Unter der fallenden Schranke durchziehen', geld: 60 },
+  { id: 'kette', name: 'Viererkette', text: 'Vier Rampen in Folge erwischen', geld: 80 },
+  { id: 'haar', name: 'Haarscharf', text: 'Den Knapp-vorbei-Bonus auf ×5 bringen', geld: 100 },
+  { id: 'wetter', name: 'Wetterfest', text: '1000 m bei Nässe oder Glätte in einer Fahrt', geld: 100 },
+  { id: 'fahrplan', name: 'Fahrplanmäßig', text: 'Drei Bahnübergänge in einer Fahrt', geld: 120 },
+  { id: 'flieger', name: 'Weitflieger', text: 'Ein Sprung über 60 m', geld: 120 },
+  { id: 'vollgas', name: 'Tacho am Anschlag', text: '239 km/h erreichen', geld: 150 },
+  { id: 'lang', name: 'Sitzfleisch', text: '5000 m in einer Fahrt', geld: 200 },
+  { id: 'reise', name: 'Weltreise', text: 'Auf jeder Strecke 1000 m schaffen', geld: 200 },
+  { id: 'schrauber', name: 'Schrauber', text: 'Ein Motorrad komplett tunen', geld: 200 },
+  { id: 'sammler', name: 'Volle Garage', text: 'Alle vier Motorräder besitzen', geld: 300 },
+  { id: 'frueh', geheim: true, name: 'Das ging schnell', text: 'Unfall auf den ersten 150 Metern', geld: 15 },
+  { id: 'schranke', geheim: true, name: 'Welche Schranke?', text: 'In den Bahnübergang gekracht', geld: 25 },
+  { id: 'holz', geheim: true, name: 'Kleinholz', text: 'Zehn Kisten mit dem Gesicht geöffnet', geld: 60 },
+  { id: 'hupe', geheim: true, name: 'Finger weg vom Modell', text: 'Zehnmal auf das Ausstellungsstück getippt', geld: 30 },
+  { id: 'winken', geheim: true, name: 'Lokführer gegrüßt', text: 'Brav gewartet, bis der ganze Zug durch war', geld: 40 },
+  { id: 'sonntag', geheim: true, name: 'Sonntagsfahrer', text: '1200 m weit, ohne einmal Gas zu geben', geld: 80 },
+  { id: 'reserve', geheim: true, name: 'Nur noch Dämpfe', text: 'Kanister erwischt bei höchstens 3 % Diesel', geld: 100 },
+  { id: 'geist', geheim: true, name: 'Falsche Seite', text: '400 m am Stück im Gegenverkehr überlebt', geld: 120 },
+  { id: 'luft', geheim: true, name: 'Leer, aber hoch', text: 'Mitten im Sprung ging der Diesel aus', geld: 150 }
+];
+const SCHMUCK = [{ ab: 5, name: 'Gummiente am Lenker' }, { ab: 10, name: 'Goldlack', lack: 1 }, { ab: 18, name: 'Karopapier-Lack', lack: 2 }];
 // Tuning: je Motorrad drei Stufen. Preis = Grundpreis des Motorrads × Stufe
 const TUNING = [
   { id: 'motor', name: 'Beschleunigung' }, { id: 'bremse', name: 'Bremsen' }, { id: 'reifen', name: 'Bodenhaftung' },
@@ -41,7 +66,7 @@ const klemme = (w, a, b) => Math.min(b, Math.max(a, w));
 const zufall = liste => liste[Math.floor(Math.random() * liste.length)];
 
 // ---------- Spielstand auf diesem Gerät ----------
-const stand = { geld: 0, besitz: [0], wahl: 0, best: [0, 0, 0, 0], welt: 0, tuning: {}, auftraege: [], erledigt: 0, daumen: matchMedia('(pointer: coarse)').matches };
+const stand = { geld: 0, besitz: [0], wahl: 0, best: [0, 0, 0, 0], welt: 0, tuning: {}, auftraege: [], erledigt: 0, erfolge: [], kisten: 0, lack: 0, ente: true, daumen: matchMedia('(pointer: coarse)').matches };
 try { Object.assign(stand, JSON.parse(localStorage.getItem('motorrad-spiel'))); } catch { /* neu anfangen */ }
 if (!Array.isArray(stand.best)) stand.best = [Number(stand.best) || 0, 0, 0, 0];   // Spielstand der ersten Fassung
 const best = () => stand.best[stand.welt], weltOffen = i => i === 0 || stand.best[i - 1] >= WELTEN[i].ab;
@@ -125,7 +150,7 @@ const grund = s => Math.min(WERTE.grundtempo + WERTE.mehrJe400m * s / 400, RAEDE
 function leeren() { for (const d of Z.dinge) B.dingWeg(d.g); Z.dinge = []; }
 function start() {
   leeren();
-  Object.assign(Z, { art: 'fahrt', s: 0, x: 0, y: 0, v: WERTE.grundtempo / 3.6, vy: 0, vx: 0, luft: false, aufRampe: false, tank: 100, verdient: 0, zeit: 0, stoss: 0, rampen: 0, serie: 0, letzteRampe: 0, spruenge: 0, sprungGeld: 0, wetter: wetterBei(0), haft: 1, rutscht: false, boe: 0, uhr: 0, rufe: [], knapp: 0, knappUhr: 0, bahn: null, bahnBei: WERTE.bahnErste, zaehl: {}, geschafft: 0, sturz: false, hinweis: 0, ruf: '', naechste: 80, frei: 1, belegt: [-99, -99, -99], kanisterBei: 0 });
+  Object.assign(Z, { art: 'fahrt', s: 0, x: 0, y: 0, v: WERTE.grundtempo / 3.6, vy: 0, vx: 0, luft: false, aufRampe: false, tank: 100, verdient: 0, zeit: 0, stoss: 0, rampen: 0, serie: 0, letzteRampe: 0, spruenge: 0, sprungGeld: 0, wetter: wetterBei(0), haft: 1, rutscht: false, boe: 0, uhr: 0, rufe: [], knapp: 0, knappUhr: 0, bahn: null, bahnBei: WERTE.bahnErste, zaehl: {}, geschafft: 0, gasGegeben: false, links: 0, steht: 0, sturz: false, hinweis: 0, ruf: '', naechste: 80, frei: 1, belegt: [-99, -99, -99], kanisterBei: 0 });
   auftraegeFuellen(); sichern(); auftraegeZeigen();
   $('menue').hidden = true; document.body.classList.add('faehrt'); B.torMalen(best());
   document.activeElement?.blur();
@@ -172,6 +197,7 @@ function schritt(dt) {
   }
   if (best() > 100 && vorher <= best() && Z.s > best()) { rufen('Neuer Highscore!'); [523, 659, 784].forEach((f, i) => setTimeout(() => ton({ von: f, dauer: .22 }), i * 110)); }
   Z.verdient += weg / 10 * rate;
+  erfolgePruefen(dt, e);
   zaehlen('strecke', weg); if (WETTER[Z.wetter].haft < .7) zaehlen('glatt', weg);
   bahnSchritt(dt, vorher, rate);
   if (Z.art !== 'fahrt') return;
@@ -219,11 +245,14 @@ function schritt(dt) {
     }
     if (d.art === 'kanister') {
       d.weg = true;
+      if (Z.tank <= 3) erfolg('reserve');
       Z.tank = Math.min(100, Z.tank + WERTE.kanister); zaehlen('kanister');
       ton({ von: 420, bis: 840, dauer: .16 });
       B.streuen(12, d.x, 1, -1.5, [0xe3b23c, 0xf3eee2], 4);
       $('tank').classList.remove('hopp'); void $('tank').offsetWidth; $('tank').classList.add('hopp');
     } else {
+      if (Z.s < 150) erfolg('frueh');
+      if (d.art === 'kiste' && ++stand.kisten >= 10) erfolg('holz');
       unfall('Unfall', Z.x > d.x ? 1 : -1, -4, { kiste: [0xddb878, 0xc79a5b, 0xc8372d], ast: [0x6b5138, 0xa58a3f] }[d.art] ?? [0xc8372d, 0xb8bcb8, 0x9fb9bb]);
       return;
     }
@@ -257,6 +286,52 @@ function auftraegeZeigen() {
   $('auftraege').replaceChildren(...stand.auftraege.map(() => document.createElement('div')));
 }
 
+// ---------- Erfolge ----------
+const tafeln = [];
+let tafelUhr = 0;
+function erfolg(id) {
+  if (stand.erfolge.includes(id)) return;
+  const e = ERFOLGE.find(e => e.id === id), zahl = stand.erfolge.push(id), frei = SCHMUCK.find(x => x.ab === zahl);
+  if (Z.art === 'menue') stand.geld += e.geld; else Z.verdient += e.geld;
+  tafeln.push([e.geheim ? `Geheimer Erfolg: ${e.name}` : `Erfolg: ${e.name}`, `${e.text}. +${e.geld} Geld`]);
+  if (frei) { tafeln.push([`Neu: ${frei.name}`, 'Steht in der Garage unter „Ziele“']); if (frei.lack) stand.lack = frei.lack; }
+  schmuecken(); sichern();
+}
+function schmuecken() { B.schmuck.lack = stand.lack; B.schmuck.ente = stand.ente && stand.erfolge.length >= SCHMUCK[0].ab; }
+function erfolgePruefen(dt, e) {
+  const z = Z.zaehl, kmh = Z.v * 3.6;
+  if (Z.serie >= 4) erfolg('kette');
+  if (Z.knapp >= 5) erfolg('haar');
+  if (z.glatt >= 1000) erfolg('wetter');
+  if (z.bahn >= 3) erfolg('fahrplan');
+  if (z.weit > 60) erfolg('flieger');
+  if (kmh >= 239) erfolg('vollgas');
+  if (Z.s >= 5000) erfolg('lang');
+  if (Z.s >= 1000 && WELTEN.every((_, i) => i === stand.welt || stand.best[i] >= 1000)) erfolg('reise');
+  if (e.y > .35) Z.gasGegeben = true;
+  if (Z.s >= 1200 && !Z.gasGegeben) erfolg('sonntag');
+  if (Z.luft && Z.tank <= 0) erfolg('luft');
+  Z.links = Z.x < -1.7 && Z.s > WERTE.gegenverkehrAb ? Z.links + Z.v * dt : 0;
+  if (Z.links >= 400) erfolg('geist');
+  if (Z.v === 0 && Z.bahn?.t >= 0) { Z.steht += dt; if (Z.steht > 2.5 && Z.bahn.t > Z.bahn.ab + 5) erfolg('winken'); } else Z.steht = 0;
+}
+function hupen() {   // Tippen auf das Motorrad in der Garage
+  B.huepfen(); ton({ von: 392, dauer: .16, form: 'square', laut: .07 }); ton({ von: 494, dauer: .16, form: 'square', laut: .07 });
+  if (++hupen.zahl >= 10) { erfolg('hupe'); listeMalen(); }
+}
+hupen.zahl = 0;
+const quak = () => { if (B.schmuck.ente) for (const t of [0, 130]) setTimeout(() => ton({ von: 620, bis: 330, dauer: .1, form: 'sawtooth', laut: .08 }), t); };
+function tafelZeigen(dt) {
+  if ((tafelUhr -= dt) > 0) return;
+  const t = tafeln.shift();
+  $('erfolg').hidden = !t;
+  if (!t) return;
+  $('erfolg').children[1].textContent = t[0]; $('erfolg').children[2].textContent = t[1];
+  $('erfolg').style.animation = 'none'; void $('erfolg').offsetWidth; $('erfolg').style.animation = '';
+  tafelUhr = 3.4;
+  [659, 784, 988, 1319].forEach((f, i) => setTimeout(() => ton({ von: f, dauer: .2 }), i * 90));
+}
+
 // ---------- Bahnübergang ----------
 // d.t: Sekunden seit dem ersten Blinken (-1 = ruhig), d.ab: dann senkt sich die Schranke, d.zu: Schranke 0 offen bis 1 zu, d.zug: Ort der Lok
 function bahnSchritt(dt, vorher, rate) {
@@ -281,11 +356,11 @@ function bahnSchritt(dt, vorher, rate) {
       Z.hinweis = 0; Z.rufe = ['Bahnübergang!\n' + (Z.v * zeit + zug * zeit * zeit / 2 > weg ? 'Bremsen oder durchziehen' : 'Bremsen!')]; }
   }
   if (vorher < linie && Z.s >= linie) {
-    if (b.zu > .6) { unfall('Unfall am Bahnübergang', 1, -3, [0xc8372d, 0xf3eee2]); return; }
+    if (b.zu > .6) { erfolg('schranke'); unfall('Unfall am Bahnübergang', 1, -3, [0xc8372d, 0xf3eee2]); return; }
     const husch = b.zu > 0 && b.t < b.ab + 1.4, geld = Math.round((husch ? WERTE.bahnHusch : WERTE.bahnGeld) * rate);
     Z.verdient += geld; rufen(`${husch ? 'Gerade noch durch' : 'Freie Fahrt'}: +${geld} Geld`);
     Z.bahnBei = b.s + WERTE.bahnAlle + Math.random() * 500; Z.bahn = null;
-    zaehlen('bahn');
+    zaehlen('bahn'); if (husch) erfolg('gerade');
   }
 }
 
@@ -295,6 +370,7 @@ function landen(rate) {
   Z.serie = Math.min(WERTE.serieMax, Z.serie + 1); Z.spruenge++;
   const geld = Math.round((weite * WERTE.sprungJeMeter * (1 + .1 * teil('feder')) + Z.ueber * WERTE.sprungHindernis) * (sauber ? WERTE.sauber : 1) * (1 + (Z.serie - 1) * .33) * rate);
   Z.verdient += geld; Z.sprungGeld += geld;
+  erfolg('abheber'); quak();
   zaehlen('weit', weite, true); zaehlen('serie', Z.serie, true); if (sauber) zaehlen('sauber');
   rufen(`${Math.round(weite)} m${sauber ? ', sauber gelandet' : ''}: +${geld} Geld` + (Z.serie > 1 ? `\n${Z.serie}. Sprung in Folge` : ''));
   [0, 1, 2].slice(0, Z.serie).forEach(i => setTimeout(() => ton({ von: 620 + i * 160, dauer: .13 }), i * 70));
@@ -334,7 +410,7 @@ const ueberspringen = () => { if (Z.art === 'ausblick' && Z.zeit > .5) ende(); }
 function tonSchalten() { Klang.aus = !Klang.aus; motorRegeln(); for (const k of document.querySelectorAll('.ton')) k.textContent = Klang.aus ? 'Ton an' : 'Ton aus'; }
 addEventListener('blur', () => { tasten.clear(); finger.clear(); pause(true); });
 document.addEventListener('visibilitychange', () => document.hidden && pause(true));
-$('bild').addEventListener('pointerdown', ueberspringen);
+$('bild').addEventListener('pointerdown', () => Z.art === 'menue' ? hupen() : ueberspringen());
 for (const n of ['contextmenu', 'gesturestart', 'dblclick']) addEventListener(n, e => e.preventDefault());
 const feld = $('pfeile');
 const greifen = e => finger.set(e.pointerId, [e.clientX, e.clientY]);
@@ -411,7 +487,7 @@ function losKnopf() {
   const r = RAEDER[schau];
   if (hat(schau)) return start();
   if (stand.geld < r.preis) return;
-  stand.geld -= r.preis; stand.besitz.push(schau);
+  stand.geld -= r.preis; stand.besitz.push(schau); if (stand.besitz.length === RAEDER.length) erfolg('sammler');
   [392, 523, 659, 784].forEach((f, i) => setTimeout(() => ton({ von: f, dauer: .25 }), i * 90));
   ansehen(schau);
 }
@@ -423,11 +499,23 @@ function zeilen() {
     rechts: weltOffen(i) ? `Geld ×${String(w.faktor).replace('.', ',')}` : `ab ${w.ab} m: ${WELTEN[i - 1].name}`,
     tu: () => { stand.welt = i; sichern(); listeMalen(); }
   }));
-  if (reiter === 'auftrag') return stand.auftraege.map(a => ({ name: AUFTRAEGE[a.id].text(auftragZiel(a)), rechts: `+${PRAEMIE[a.stufe]} Geld`, tu: () => {} }));
+  if (reiter === 'auftrag') {
+    const n = stand.erfolge.length, hatE = e => stand.erfolge.includes(e.id), nix = () => {};
+    return [
+      { titel: 'Aufträge' }, ...stand.auftraege.map(a => ({ name: AUFTRAEGE[a.id].text(auftragZiel(a)), rechts: `+${PRAEMIE[a.stufe]} Geld`, tu: nix })),
+      { titel: 'Belohnungen' }, ...SCHMUCK.map(x => {
+        const an = x.lack ? stand.lack === x.lack : stand.ente;
+        return { name: x.name, rechts: n < x.ab ? `ab ${x.ab} Erfolgen` : an ? 'an' : 'aus', aus: n < x.ab, an: n >= x.ab && an, tu: () => { if (x.lack) stand.lack = an ? 0 : x.lack; else stand.ente = !an; schmuecken(); quak(); sichern(); listeMalen(); } };
+      }),
+      { titel: `Erfolge: ${n} von ${ERFOLGE.length}` },
+      ...ERFOLGE.filter(e => !e.geheim || hatE(e)).map(e => ({ name: e.name, unter: e.text, rechts: hatE(e) ? 'geschafft' : `+${e.geld} Geld`, an: hatE(e), tu: nix })),
+      ...(ERFOLGE.some(e => e.geheim && !hatE(e)) ? [{ name: `${ERFOLGE.filter(e => e.geheim && !hatE(e)).length} geheime Erfolge`, unter: 'Probier auch mal Unsinn aus', rechts: '?', tu: nix }] : [])
+    ];
+  }
   return TUNING.map(({ id, name }) => {
     const n = teil(id, schau), preis = Math.round(TUNINGPREIS[schau] * STUFENPREIS[n]);
     return { name, balken: n / 3 * 100, stufen: true, rechts: n > 2 ? 'fertig getunt' : `${preis} Geld`, aus: n > 2 || !hat(schau) || stand.geld < preis, tu: () => {
-      stand.geld -= preis; (stand.tuning[schau] ??= {})[id] = n + 1; sichern(); listeMalen();
+      stand.geld -= preis; (stand.tuning[schau] ??= {})[id] = n + 1; if (TUNING.every(t => teil(t.id, schau) > 2)) erfolg('schrauber'); sichern(); listeMalen();
       ton({ von: 300, bis: 600, dauer: .2, form: 'square', laut: .06 });
     } };
   });
@@ -436,10 +524,13 @@ function listeMalen() {
   $('konto').textContent = stand.geld; $('rekord').textContent = `${best()} m`;
   for (const k of $('reiter').children) k.ariaPressed = k.dataset.r === reiter;
   const fokus = [...$('liste').children].indexOf(document.activeElement);
+  const oben = $('liste').className === reiter ? $('liste').scrollTop : 0;
   $('liste').className = $('tafel').dataset.r = reiter;
   $('liste').replaceChildren(...zeilen().map(z => {
+    if (z.titel) return Object.assign(document.createElement('h2'), { textContent: z.titel });
     const b = document.createElement('button');
-    b.innerHTML = (z.farbe ? '<i></i>' : '') + '<span></span><em></em>' + (z.balken == null ? '' : '<u><s></s></u>');
+    b.innerHTML = (z.farbe ? '<i></i>' : '') + '<span></span><em></em>' + (z.balken == null ? '' : '<u><s></s></u>') + (z.unter ? '<small></small>' : '');
+    if (z.unter) b.querySelector('small').textContent = z.unter;
     if (z.farbe) b.firstChild.style.background = z.farbe;
     b.querySelector('span').textContent = z.name; b.querySelector('em').textContent = z.rechts;
     if (z.balken != null) b.querySelector('s').style.width = Math.min(100, z.balken) + '%';
@@ -448,7 +539,8 @@ function listeMalen() {
     b.disabled = !!z.aus; b.onclick = z.tu;
     return b;
   }));
-  if (fokus >= 0) $('liste').children[fokus]?.focus();
+  $('liste').scrollTop = oben;
+  if (fokus >= 0) $('liste').children[fokus]?.focus({ preventScroll: true });
   const r = RAEDER[schau], fehlt = r.preis - stand.geld;
   $('los').textContent = hat(schau) ? 'Losfahren' : fehlt > 0 ? `Noch ${fehlt} Geld sparen` : `Kaufen für ${r.preis} Geld`;
   $('los').disabled = !hat(schau) && fehlt > 0;
@@ -496,7 +588,8 @@ function zeichnen(dt = 0) {
   document.body.classList.toggle('aus', Z.art === 'ausblick');
   if (Z.art !== 'menue') { anzeigen(); motorRegeln(); }
 }
-menue('Motorrad-Spiel', 'Weiche Kisten, Ästen und Autos aus und sammle Kanister. Rampen lohnen sich: Weite Sprünge, saubere Landungen und Serien bringen viel Geld. An der Schranke darfst du ganz anhalten.');
+schmuecken();
+menue('Motorrad-Spiel', 'Weiche Kisten, Ästen und Autos aus und sammle Kanister. Rampen lohnen sich: Weite Sprünge, saubere Landungen und Serien bringen viel Geld.');
 document.fonts.load('600 40px Schild').then(B.instrumentNeu, () => {});
 
 let vorher = performance.now();
@@ -504,7 +597,7 @@ B.maler.setAnimationLoop(() => {
   const jetzt = performance.now(), roh = (jetzt - vorher) / 1000, dt = klemme(roh, 0, .1);
   vorher = jetzt;
   for (let rest = dt; rest > 1e-5; rest -= 1 / 60) schritt(Math.min(rest, 1 / 60));
-  zeichnen(dt);
+  zeichnen(dt); tafelZeigen(dt);
   B.gueteMessen(roh);
 });
-window.motorrad = { Z, stand, maler: B.maler, guete: B.gueteStufe, tasten, start, schritt, zeichnen, wetterBei }; // zum Testen in der Konsole
+window.motorrad = { Z, stand, maler: B.maler, guete: B.gueteStufe, tasten, start, schritt, zeichnen, wetterBei, tafelZeigen }; // zum Testen in der Konsole

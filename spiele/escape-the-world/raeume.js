@@ -12,7 +12,7 @@ function verstecke(s, orte, fund, fundText) {
     ...o, art: 'versteck', offen: false, leer: leer.includes(i), voll: i === voll,
     frage() { return this.offen || this.leer ? null : `${this.name} durchsuchen`; },
     tun() {
-      this.offen = true;
+      this.offen = true; s.gesucht = (s.gesucht || 0) + 1; if (i === voll && s.gesucht === 1) erfolg('riecher');
       if (i === voll) { s.nimm(fund); s.sag(fundText); s.loese(0); } else { ton({ von: 220, bis: 160 }); s.sag('Hier ist nichts.'); this.leer = true; }
     }
   }));
@@ -32,7 +32,7 @@ function klappe(s, nr, sek, schalterX, schalterStock, wandX, radX, stock) {
   };
 }
 function schiebekiste(s, nr, start, ziel, satz) { return { art: 'kiste', x: start, stock: 0, start, ziel, fest: () => s.geloest[nr], amZiel() { s.loese(nr); s.sag(satz); } }; }
-function ausgang(s, x, art, zuFrage, zu) { return { art, x, stock: 0, offen: () => s.geloest[3], frage: () => s.geloest[3] ? 'Hinausgehen' : zuFrage, tun() { s.geloest[3] ? s.raus() : zu(); } }; }
+function ausgang(s, x, art, zuFrage, zu) { return { art, x, stock: 0, offen: () => s.geloest[3], frage: () => s.geloest[3] ? 'Hinausgehen' : zuFrage, tun() { if (s.geloest[3]) return s.raus(); if (++s.geruettelt === 7) erfolg('tuer'); zu(); } }; }
 const gras = (g, y, f = 0x9db07a) => { g.lineStyle(1.5, f); for (let x = 52; x < 910; x += 11) g.lineBetween(x, y, x + g.z() * 6, y - 7 - g.z() * 6); };
 const fenster = (g, x, y, b, h) => { g.lineStyle(2, STIL.blass).fillStyle(0xc9dbe0, .8).kasten(x, y, b, h).lineBetween(x + b / 2, y, x + b / 2, y + h).lineBetween(x, y + h / 2, x + b, y + h / 2); };
 const wolke = (g, x, y, m = 1) => { g.fillStyle(0xe3e8e6).lineStyle(1.8, STIL.blass); for (const [a, b, c] of [[-22, 4, 30], [22, 4, 30], [0, -3, 42]]) g.fillEllipse(x + a * m, y + b * m, c * m, 24 * m).bogen(x + a * m, y + b * m, c * m, 24 * m, 3.1, 6.3); g.lineBetween(x - 36 * m, y + 14 * m, x + 36 * m, y + 14 * m); };
@@ -149,7 +149,7 @@ const RAEUME = [
     const huegel = [0, 1, 2, 3].map(i => ({ art: 'huegel', x: 430 + i * 86, stock: 0, muschel: i === 2, loch: () => gegraben.includes(i), frage: () => s.geloest[1] || gegraben.includes(i) ? null : 'Hier graben',
       tun() {
         if (!s.tasche.includes('Schaufel')) return s.sag('Mit bloßen Händen? Such erst eine Schaufel.', true);
-        gegraben.push(i); ton({ form: 'rauschen', dauer: .25 });
+        gegraben.push(i); if (gegraben.length === 3 && i !== 2) erfolg('maulwurf'); ton({ form: 'rauschen', dauer: .25 });
         if (i === 2) { s.gib('Schaufel'); s.nimm('Edelstein'); s.loese(1); s.sag('Ein schwerer Edelstein! Wozu der wohl gut ist?'); } else { s.falsch(); s.strafe(10); s.sag('Nur Sand, und das Graben hat Zeit gekostet.'); }
       } }));
     const trommeln = { art: 'trommeln', x: 600, stock: 1, an: () => s.geloest[2], frage: () => s.geloest[2] ? null : 'Trommeln spielen',

@@ -43,7 +43,8 @@ const PFERDE = [
   { id: 'schimmel', name: 'Apfelschimmel', preis: 5000, kann: 'Zieht Münzen leicht an', fell: 0xb9c1c6, dunkel: 0x939da4, hell: 0xd8dee1, maehne: 0x6d767d, decke: 0x2e7d4f, huf: 0x3a3a3e, sprung: 330, hoch: 105, perfekt: 1, abwuerfe: 3, tupfen: 0xe6eaec, zug: true },
   { id: 'schecke', name: 'Schecke', preis: 8000, kann: 'Im Wettrennen schneller', fell: 0xfaf3e6, dunkel: 0xd9cdb8, hell: 0xffffff, maehne: 0x4a2f20, decke: 0xc8352b, huf: 0x3a2a20, sprung: 330, hoch: 105, perfekt: 1, abwuerfe: 3, flecken: 0x7a4a2c, flink: 1.02 },
   { id: 'einhorn', name: 'Einhorn', preis: 40000, kann: 'Serie zählt bis × 7', fell: 0xfff6fa, dunkel: 0xe6cfdc, hell: 0xffffff, maehne: 0x58b8b0, decke: 0x58b8b0, huf: 0xd9a520, sprung: 350, hoch: 110, perfekt: 1.1, abwuerfe: 3, horn: true, serieMax: 7 },
-  { id: 'pegasus', name: 'Pegasus', preis: 82000, kann: 'Springt weiter und höher', fell: 0xfffdf6, dunkel: 0xcfd8dc, hell: 0xffffff, maehne: 0xb9d6e6, decke: 0xf0a81c, huf: 0xd9a520, sprung: 430, hoch: 135, perfekt: 1.25, abwuerfe: 3, fluegel: true }
+  { id: 'pegasus', name: 'Pegasus', preis: 82000, kann: 'Springt weiter und höher', fell: 0xfffdf6, dunkel: 0xcfd8dc, hell: 0xffffff, maehne: 0xb9d6e6, decke: 0xf0a81c, huf: 0xd9a520, sprung: 430, hoch: 135, perfekt: 1.25, abwuerfe: 3, fluegel: true },
+  { id: 'zebra', name: 'Zebra', erfolg: '12 Erfolge', kann: 'Hält sich für ein Pferd', fell: 0xfffaf0, dunkel: 0xd5d3c8, hell: 0xffffff, maehne: 0x26282c, decke: 0xe8792b, huf: 0x26282c, sprung: 350, hoch: 112, perfekt: 1.3, abwuerfe: 4, flink: 1.02, streifen: 0x26282c }
 ];
 const REITER = [
   { id: 'rot', name: 'Rote Jacke', preis: 0, jacke: 0xc8352b, helm: 0x26352b, hose: 0xfffaf0, haar: 0x5a3a22 },
@@ -51,7 +52,8 @@ const REITER = [
   { id: 'ritter', name: 'Ritter', preis: 6000, jacke: 0x9fb0b8, helm: 0xb9c7cd, hose: 0x7f9099, haar: 0xc8352b, visier: true },
   { id: 'blau', name: 'Blaue Jacke', preis: 1500, jacke: 0x2c6e8f, helm: 0xfffaf0, hose: 0xfffaf0, haar: 0x26201c },
   { id: 'cowboy', name: 'Cowboyhut', preis: 4000, jacke: 0xb98a4e, helm: 0x7a4a2c, hose: 0x3f5f86, haar: 0x8a5a34, hut: 'cowboy' },
-  { id: 'zauber', name: 'Zauberhut', preis: 9000, jacke: 0x2b3f73, helm: 0x2b3f73, hose: 0x22304f, haar: 0xe9e3d2, hut: 'zauber' }
+  { id: 'zauber', name: 'Zauberhut', preis: 9000, jacke: 0x2b3f73, helm: 0x2b3f73, hose: 0x22304f, haar: 0xe9e3d2, hut: 'zauber' },
+  { id: 'huhn', name: 'Huhn', erfolg: 'Geheimer Erfolg', huhn: true, jacke: 0xfffaf0 }
 ];
 const DECKEN = [
   { id: 'eigen', name: 'Einfarbig', preis: 0 },
@@ -59,14 +61,17 @@ const DECKEN = [
   { id: 'punkte', name: 'Tupfendecke', preis: 1200, f: [0x2c6e8f, 0xfffaf0] },
   { id: 'blumen', name: 'Blumenwiese', preis: 1800, f: [0x4c8a47, 0xe86a92] },
   { id: 'regenbogen', name: 'Regenbogen', preis: 3500, f: [0xd23c2e, 0xe8792b, 0xf6d047, 0x4c8a47, 0x3c8fc4] },
-  { id: 'gold', name: 'Siegerdecke', preis: 10000, f: [0xe0a526, 0xfff0b8] }
+  { id: 'gold', name: 'Siegerdecke', preis: 10000, f: [0xe0a526, 0xfff0b8] },
+  { id: 'schluepfer', name: 'Schlüpferdecke', erfolg: 'Geheimer Erfolg', f: [0x9fdcf0, 0xfffaf0, 0xe8647f] }
 ];
 const SCHMUCK = [
   { id: 'ohne', name: 'Ohne', preis: 0 },
   { id: 'schleife', name: 'Schweifschleife', preis: 500 },
   { id: 'kranz', name: 'Blumenkranz', preis: 1500 },
   { id: 'feder', name: 'Federbusch', preis: 3000 },
-  { id: 'krone', name: 'Krone', preis: 15000 }
+  { id: 'krone', name: 'Krone', preis: 15000 },
+  { id: 'bauhelm', name: 'Bauhelm', erfolg: 'Geheimer Erfolg' },
+  { id: 'taucher', name: 'Taucherbrille', erfolg: 'Geheimer Erfolg' }
 ];
 const HELFER = [
   { id: 'hufeisen', name: 'Glückshufeisen', preis: 300, kann: 'Ein Fehler wird verziehen' },
@@ -124,6 +129,11 @@ function malePferd(g, P, R, phase, u = null, steht = false, A = {}) {
   form(g, P.hell, [30, -80 + y, 38 + v, -91 + n, 44 + v, -93 + n, 40 + v, -78 + n, 33, -68 + y]);
   if (P.tupfen) { g.fillStyle(P.tupfen); for (const [a, b, q] of [[-38, -58, 2.6], [-30, -62, 2], [-33, -51, 2.4], [-24, -56, 2.8], [-20, -47, 2], [22, -62, 2.4], [28, -56, 2.6], [20, -50, 2], [33, -65, 2], [30, -48, 1.8]]) g.fillCircle(a, b + y, q); }
   if (P.flecken) { form(g, P.flecken, [-45, -62 + y, -30, -67 + y, -20, -63 + y, -24, -52 + y, -34, -46 + y, -46, -50 + y]); form(g, P.flecken, [22, -72 + y, 33, -80 + y, 40, -70 + y, 36, -54 + y, 24, -54 + y]); form(g, P.flecken, [50 + v, -103 + n, 60 + v, -96 + n, 62 + v, -86 + n, 53 + v, -84 + n]); }
+  if (P.streifen) {
+    g.lineStyle(3.2, P.streifen);
+    for (const [a, b, c, d] of [[-43, -60, -45, -50], [-36, -64, -37, -46], [-28, -66, -28, -44], [-20, -63, -19, -42], [17, -64, 19, -43], [25, -70, 27, -46], [33, -68, 34, -50], [24, -75, 36, -73], [30, -84, 43, -76], [36, -92, 48, -84]]) g.lineBetween(a, b + y, c, d + y);
+    g.lineStyle(2, P.streifen); for (const k of [0, 5, 10]) g.lineBetween(60 + k + v, -94 + k * .9 + n, 59 + k + v, -84 + k * .6 + n);
+  }
   if (P.blesse) form(g, STIL.weiss, [60 + v, -96.5 + n, 66 + v, -91 + n, 73 + v, -83 + n, 70 + v, -83 + n, 63 + v, -90 + n]);
   form(g, P.fell, [45 + v, -101 + n, 47 + v, -114 + n, 53 + v, -102 + n]);
   // Mähne
@@ -132,10 +142,12 @@ function malePferd(g, P, R, phase, u = null, steht = false, A = {}) {
   if (P.horn) { eck(g, 0xe0a526, [{ x: 55 + v, y: -102 + n }, { x: 62 + v, y: -96 + n }, { x: 74 + v, y: -122 + n }]); g.lineStyle(1.4, 0xfff0b8); g.lineBetween(59 + v, -104.5 + n, 64.5 + v, -101 + n); g.lineBetween(64 + v, -110 + n, 68 + v, -107.5 + n); }
   if (schmuck === 'kranz') for (let i = 0; i < 6; i++) { const t = i / 5, x = mix(44, 58, t) + v, Y = mix(-110, -99, t) + n - 3 * Math.sin(t * 3.14); g.fillStyle(i % 2 ? STIL.weiss : 0xe86a92); for (let k = 0; k < 4; k++) g.fillCircle(x + 1.8 * Math.cos(k * 1.57), Y + 1.8 * Math.sin(k * 1.57), 1.9); g.fillStyle(0xf6d047); g.fillCircle(x, Y, 1.3); }
   if (schmuck === 'feder') { form(g, STIL.gefahr, [52 + v, -106 + n, 50 + v, -120 + n, 42 + v - s * .4, -130 + n, 38 + v - s * .4, -124 + n, 44 + v, -116 + n]); form(g, STIL.weiss, [52 + v, -106 + n, 54 + v, -118 + n, 51 + v - s * .4, -129 + n, 46 + v - s * .4, -126 + n, 48 + v, -116 + n]); }
+  if (schmuck === 'bauhelm') { form(g, 0xf6c62f, [42 + v, -104 + n, 43 + v, -115 + n, 51 + v, -120 + n, 59 + v, -113 + n, 61 + v, -101 + n, 52 + v, -103 + n]); glied(g, 0xf6c62f, 41 + v, -104 + n, 1.8, 66 + v, -98 + n, 1.8); g.lineStyle(2, 0xc9961a); g.lineBetween(51 + v, -119 + n, 52 + v, -104 + n); }
   if (schmuck === 'krone') eck(g, 0xe0a526, [[44, -109], [42, -121], [47.5, -115], [51, -123], [53.5, -114], [60, -117], [57, -105]].map(([a, b]) => ({ x: a + v, y: b + n })));
   // Auge, Nüster, Zaumzeug
   g.fillStyle(STIL.tinte); g.fillCircle(58 + v, -92 + n, 1.8); g.fillCircle(72.5 + v, -79 + n, 1.2);
   g.lineStyle(1.8, P.decke); g.lineBetween(64 + v, -94 + n, 61 + v, -79 + n); g.lineBetween(52 + v, -102 + n, 54 + v, -82 + n);
+  if (schmuck === 'taucher') { g.lineStyle(3, STIL.tinte); g.lineBetween(46 + v, -95 + n, 56 + v, -92 + n); g.fillStyle(0xf6c62f); g.fillCircle(59 + v, -92 + n, 6.4); g.fillStyle(0x9fdcf0); g.fillCircle(59 + v, -92 + n, 4.4); g.fillStyle(STIL.tinte); g.fillCircle(59 + v, -92 + n, 1.8); glied(g, 0xe8792b, 66 + v, -75 + n, 2, 50 + v, -80 + n, 2); glied(g, 0xe8792b, 50 + v, -80 + n, 2, 46 + v, -122 + n, 2); glied(g, STIL.weiss, 46 + v, -118 + n, 2.3, 46 + v, -124 + n, 2.3); }
   // vordere Beine
   bein(-37, -48 + y, phase + 3.2, false, P.fell);
   bein(27, -46 + y, phase, true, P.fell);
@@ -147,11 +159,19 @@ function malePferd(g, P, R, phase, u = null, steht = false, A = {}) {
     if (art === 'punkte') { g.fillStyle(D[1]); for (const [a, b] of [[-11, -59], [-4, -53], [3, -59], [9, -53], [-12, -51]]) g.fillCircle(a, b + y, 1.9); }
     if (art === 'blumen') for (const [a, b] of [[-10, -57], [-1, -52], [8, -57]]) { g.fillStyle(D[1]); for (let k = 0; k < 5; k++) g.fillCircle(a + 2 * Math.cos(k * 1.257), b + y + 2 * Math.sin(k * 1.257), 1.6); g.fillStyle(0xf6d047); g.fillCircle(a, b + y, 1.3); }
     if (art === 'regenbogen') D.forEach((f, i) => eck(g, f, [{ x: -15.5 + i * .2, y: -63 + i * 3 + y }, { x: 12.5, y: -63 + i * 3 + y }, { x: 12.5, y: -60 + i * 3 + y }, { x: -15.5, y: -60 + i * 3 + y }]));
+    if (art === 'schluepfer') { eck(g, D[1], [[-9, -61], [6, -61], [6, -56], [1, -51], [-4, -51], [-9, -56]].map(([a, b]) => ({ x: a, y: b + y }))); g.fillStyle(D[2]); for (const [a, b] of [[-5, -58], [2, -58], [-1.5, -54]]) g.fillCircle(a, b + y, 1.3); }
     if (art === 'gold') { g.lineStyle(1.8, D[1]); g.lineBetween(-14, -50 + y, 12, -51 + y); g.fillStyle(D[1]); g.fillCircle(-1, -56.5 + y, 3.2); g.fillStyle(STIL.gefahr); g.fillCircle(-1, -56.5 + y, 1.6); }
   }
   form(g, STIL.holz, [-14, -68 + y, -4, -66 + y, 10, -70 + y, 9, -62 + y, -12, -62 + y]);
   // Reiter: geht beim Sprung aus dem Sattel nach vorn
-  if (R) {
+  if (R && R.huhn) {                                // flattert beim Sprung
+    const Y = -72 + y - w * 9, f = w ? Math.sin(phase * 3 + (u || 0) * 40) * 9 : 0;
+    form(g, STIL.weiss, [-16, Y - 14, -12, Y - 3, 0, Y + 2, 10, Y - 4, 13, Y - 18, 12, Y - 30, 5, Y - 31, 2, Y - 20, -6, Y - 14]);
+    form(g, 0xe3e6da, [-10, Y - 11 - f, 2, Y - 13, 5, Y - 7, -2, Y - 3, -10, Y - 5 - f * .6]);
+    g.fillStyle(STIL.gefahr); for (const [a, b] of [[4, -32], [8, -34], [11, -31]]) g.fillCircle(a, Y + b, 2.8); g.fillCircle(14, Y - 20, 2.2);
+    eck(g, 0xf0a81c, [{ x: 12, y: Y - 28 }, { x: 20, y: Y - 24.5 }, { x: 12, y: Y - 22.5 }]); g.fillStyle(STIL.tinte); g.fillCircle(9, Y - 27, 1.4);
+    g.lineStyle(2, 0xf0a81c); g.lineBetween(-2, Y, -1, Y + 7); g.lineBetween(4, Y, 5, Y + 7);
+  } else if (R) {
     const hx = -3 + w * 5, hy = -71 + y - w * 7, sx = hx + 9 + w * 8, sy = hy - 25 + w * 5;
     glied(g, R.haar, sx - 3, sy - 6, 3, sx - 14, sy + 4 + s * .5, 1.5);
     glied(g, R.hose, hx, hy, 5.5, 10 + w * 2, -58 + y, 4.8);

@@ -10,10 +10,10 @@ function fein({ p, offen }, schritt = 11) {
   if (offen) aus.push({ x: p.at(-1)[0], y: p.at(-1)[1] });
   return aus;
 }
-function baueWagen(typ) {
+function baueWagen(typ, lack) {
   const punkt = p => p && { x: p[0], y: p[1] };
-  return { typ, x: 0, y: 0, w: 0, knick: 0, schaden: 0, erster: true, rollt: false, stoss: null, body: null,
-    teile: typ.teile.map(t => ({ ...t, p: fein(t) })),
+  return { typ, farbe: lack?.f ?? typ.lack, x: 0, y: 0, w: 0, knick: 0, schaden: 0, erster: true, rollt: false, stoss: null, body: null,
+    teile: typ.teile.map(t => ({ ...t, f: lack?.f && !t.offen && (t.f === typ.lack || lack.alles && t.f !== 'stift') ? lack.f : t.f, p: fein(t) })),
     raeder: typ.achse.map(x => ({ x, y: -typ.r, r: typ.r, roll: 0 })),
     duesen: (typ.duesen ?? []).map(punkt), haken: punkt(typ.haken), kupplung: punkt(typ.kupplung) };
 }

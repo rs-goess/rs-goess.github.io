@@ -24,7 +24,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#DDE7DC;color:var(--ti
 #zeit b{display:block;height:100%;background:var(--gelb);transform-origin:left}
 #hinweis{left:50%;bottom:max(4vh,var(--u));transform:translateX(-50%);font-size:clamp(20px,3.5vh,32px);text-align:center;width:min(90vw,760px)}
 .touch #hinweis{width:min(46vw,620px)}
-#gelernt{left:0;right:0;top:19vh;text-align:center;font-size:clamp(34px,8vh,74px);-webkit-text-stroke-width:8px;opacity:0}
+#gelernt{left:0;right:0;top:25vh;text-align:center;font-size:clamp(34px,8vh,74px);-webkit-text-stroke-width:8px;opacity:0}
 #pfeil{width:54px;height:54px;margin:-27px 0 0 -27px;left:0;top:0}
 #stick{width:150px;height:150px;margin:-75px 0 0 -75px;border:3px solid var(--tinte);border-radius:50%;background:#F6F3E655;opacity:.55;display:none}
 #stick.an{opacity:.9}
@@ -50,6 +50,22 @@ button:active,button.an{background:var(--gelb)}
 #wahl{display:flex;flex-wrap:wrap;gap:14px;margin-top:2.4vh}
 #wahl button{pointer-events:auto;min-height:64px;padding:8px 30px;font-size:clamp(24px,3.8vh,34px);border-radius:17px 13px 19px 12px}
 #wahl button:first-child{background:var(--gelb)}
+#erfolg{left:var(--l);top:calc(var(--o) + 52px);display:flex;gap:14px;align-items:center;max-width:min(420px,41vw);padding:12px 20px 12px 14px;background:var(--hell);border:3px solid var(--tinte);border-radius:15px 11px 17px 12px;font-size:21px;line-height:1.15}
+#erfolg b,#erfolg span,#erfolg em,#liste b,#liste span{display:block;font-weight:400}
+#erfolg b{font-size:26px}#erfolg em{font-style:normal;margin-top:4px;background:var(--gelb);padding:2px 8px;border-radius:6px 8px 5px 9px;width:fit-content}
+.stern{flex:none;width:54px;height:54px}
+#album{position:fixed;inset:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--hell);padding:var(--o) max(5vw,var(--r)) max(40px,var(--u)) max(5vw,var(--l));font-size:21px;line-height:1.15}
+#album button{touch-action:pan-y;min-height:52px;padding:6px 18px;border-radius:13px 10px 15px 11px}
+#albumkopf{display:flex;justify-content:space-between;align-items:center;gap:16px;position:sticky;top:0;background:var(--hell);padding:8px 0;z-index:1}
+#album h2{font-weight:400;font-size:clamp(32px,6vh,54px);line-height:1;margin:0}
+#liste{list-style:none;margin:10px 0 26px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:16px 28px}
+#liste li{display:flex;gap:14px;align-items:center}#liste b{font-size:25px}#liste li:not(.hat) div{opacity:.72}
+#liste i{flex:none;width:44px;height:44px;border:3px dashed var(--tinte);border-radius:52% 48% 50% 50%/49% 52% 48% 51%;opacity:.5}
+#liste .hat i{background:var(--gelb);border-style:solid;opacity:1;transform:rotate(-8deg)}
+#liste .hat i::after{content:"";display:block;width:11px;height:21px;margin:3px auto;border:solid var(--tinte);border-width:0 4px 4px 0;transform:rotate(40deg)}
+.reihe{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:14px}.reihe>b{font-weight:400;font-size:25px;width:3em}
+.reihe button[aria-pressed=true]{background:var(--gelb)}.reihe button:disabled{opacity:.5;border-style:dashed;cursor:default;background:none}
+.reihe button i{display:inline-block;width:22px;height:22px;border:2px solid var(--tinte);border-radius:50%;margin-right:9px;vertical-align:-4px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -69,6 +85,8 @@ button:active,button.an{background:var(--gelb)}
 <button id="tonknopf" aria-label="Ton an oder aus"><svg viewBox="0 0 28 28"><path d="M4 11V17H9L15 22V6L9 11Z"/><path class="welle" d="M19 10Q22 14 19 18M22 6Q28 14 22 22"/><path class="kreuz" d="M19 11L25 17M25 11L19 17"/></svg></button>
 <button id="pauseknopf" aria-label="Pause"><svg viewBox="0 0 28 28"><path d="M9 6V22M19 6V22"/></svg></button>
 </div>
+<div class="ui" id="erfolg" role="status" hidden><svg class="stern" viewBox="-27 -27 54 54"><path d="M0-24L7-8L24-7L11 5L15 22L0 13L-15 22L-11 5L-24-7L-7-8Z" fill="#F2B632" stroke="#1F2A37" stroke-width="3" stroke-linejoin="round"/></svg><div></div></div>
+<section id="album" aria-labelledby="albumtitel" hidden><div id="albumkopf"><h2 id="albumtitel"></h2><button id="albumzu">Zurück</button></div><ul id="liste"></ul><h2>Kleiderkiste</h2><div id="schrank"></div></section>
 <script src="werkzeug.js"></script>
 <script type="module" src="spiel.js"></script>
 </body>

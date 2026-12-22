@@ -29,7 +29,7 @@ const FINGER = matchMedia('(pointer: coarse)').matches;
 const STAND_KEY = 'spiel-horsejumpingforever-stand';
 const neuerStand = () => ({
   muenzen: 0, pferde: ['fuchs'], pferd: 'fuchs', reiter: ['rot'], reiterAn: 'rot', decken: ['eigen'], decke: 'eigen', schmuckHat: ['ohne'], schmuck: 'ohne',
-  helfer: {}, dabei: {}, pflege: {}, rennen: 'endlos', land: 'reise', plaetze: {}, ort: 'koppel'
+  helfer: {}, dabei: {}, pflege: {}, rennen: 'endlos', land: 'reise', plaetze: {}, ort: 'koppel', erfolge: {}, zaehler: {}
 });
 const Stand = { ...neuerStand(), ton: true };
 try { Object.assign(Stand, JSON.parse(localStorage.getItem(STAND_KEY)) || {}); } catch { /* neuer Stand */ }
@@ -125,6 +125,7 @@ class Spiel extends Phaser.Scene {
     this.staub = this.add.particles(0, 0, 'punkt', { emitting: false, speed: { min: 20, max: 90 }, angle: { min: 160, max: 260 }, lifespan: 450, scale: { start: .8, end: .1 }, alpha: { start: .8, end: 0 }, tint: STIL.sandHell }).setDepth(460);
     this.spritzer = this.add.particles(0, 0, 'punkt', { emitting: false, speed: { min: 80, max: 230 }, angle: { min: 220, max: 320 }, gravityY: 500, lifespan: 600, scale: { start: .8, end: .3 }, tint: [STIL.wasser, 0xbfe3f2] }).setDepth(470);
     this.rennen = RENNEN[0]; this.gegner = []; this.ziel = null; this.schub = 0; this.platz = 0; this.weit = 0; this.geschuetzt = 0;
+    Object.assign(this, { spruenge: 0, grundlos: 0, wechselZahl: 0, laender: new Set(), farben: [0, 0, 0] });
     this.landWahl = Stand.land === 'reise' ? -1 : +Stand.land;
     this.ausruesten();
     this.titelbild();
@@ -187,6 +188,7 @@ class Spiel extends Phaser.Scene {
   }
   reiseNach(n) {
     const alt = this.land; this.land = n;
+    this.laender.add(alt).add(n); if (this.laender.size === LAENDER.length) erfolg('welt');
     for (const e of [this.berge, this.huegel]) {
       const name = e === this.berge ? 'berge' : 'huegel';
       e[0].setTexture(name + alt).setAlpha(1); e[1].setTexture(name + n).setAlpha(0);
@@ -297,7 +299,7 @@ class Spiel extends Phaser.Scene {
     const a = schrift(this, 480, 150, 'HorseJumpingForever', 70, STIL.weiss, 'titel', { stroke: css(STIL.gefahr), strokeThickness: 12 }).setAngle(-6.8);
     const best = bestwert('horsejumpingforever');
     this.titel.add(a);
-    this.knoepfe = [['Rennen wählen', 'Menue', STIL.gefahr], ['Pferd pflegen', 'Pflege', STIL.huegel], ['Pferdeshop', 'Stall', STIL.muenze]].map(([t, wo, f], i) => knopf(this, 200 + i * 280, BILD.u - 62, 256, 68, t, () => this.oeffnen(wo), f, 26));
+    this.knoepfe = [['Rennen', 'Menue', STIL.gefahr], ['Pferd pflegen', 'Pflege', STIL.huegel], ['Pferdeshop', 'Stall', STIL.muenze], ['Erfolge', 'Erfolge', STIL.weiss]].map(([t, wo, f], i) => knopf(this, 129 + i * 234, BILD.u - 62, 218, 68, t, () => this.oeffnen(wo), f, 26));
     this.titel.add(this.knoepfe);
     this.pfeile.setVisible(false); this.sprungKnopf.setVisible(false);
     if (best) this.titel.add(schrift(this, 480, BILD.o + 40, `Bestwert ${zahl(best)}`, 20, STIL.weiss, 'text', kontur));
@@ -344,7 +346,9 @@ class Spiel extends Phaser.Scene {
     if (this.modus !== 'ritt') return;
     this.druck(this.pfeile);
     if (this.u !== null) { this.wunschBahn = d; return; }
-    this.bahn = Phaser.Math.Clamp(this.bahn + d, 0, 2);
+    const neu = Phaser.Math.Clamp(this.bahn + d, 0, 2);
+    if (neu !== this.bahn && ++this.wechselZahl >= 40) erfolg('zickzack');
+    this.bahn = neu;
   }
   druck(o) { this.tweens.add({ targets: o, scale: { from: .88, to: 1 }, duration: 140 }); }
   springen() {
@@ -352,10 +356,10 @@ class Spiel extends Phaser.Scene {
     if (this.modus !== 'ritt') return;
     this.druck(this.sprungKnopf);
     if (this.u !== null) { this.wunschSprung = .13; return; }
-    this.u = 0; this.sprungArt = ''; this.wunschSprung = 0;
+    this.spruenge++; this.u = 0; this.sprungArt = ''; this.wunschSprung = 0;
     KLANG.absprung(); this.staub.explode(8, SICHT.x - 30, ort(0, this.z).y);
     const L = this.pferd.sprung, h = this.hindernisse.find(h => !h.fertig && h.bahn === this.bahn && Math.abs(h.s - L / 2) < L / 2 + 60);
-    if (!h) return;
+    if (!h) { if (++this.grundlos >= 10) erfolg('huepf'); return; }
     const fehler = h.s - L / 2;                    // >0 zu früh, <0 zu spät
     const fenster = Math.max(WERTE.perfekt, this.tempo * WERTE.perfektZeit) * this.pferd.perfekt * this.weit;
     this.sprungArt = Math.abs(fehler) <= fenster ? 'perfekt' : fehler > 0 ? 'früh' : 'spät';
@@ -429,11 +433,14 @@ class Spiel extends Phaser.Scene {
     const perfekt = this.sprungArt === 'perfekt';
     if (perfekt) { this.serie++; this.bestSerie = Math.max(this.bestSerie, this.serie); } else { this.serie = Math.max(0, this.serie - 1); this.ruf('Gut', STIL.weiss, 32); }
     if (perfekt) this.schub = 1.1;
+    erfolg('erster'); if (this.serie >= 10) erfolg('serie10'); if (this.serie >= 25) erfolg('serie25');
     if (perfekt && this.serie % 5 === 0) { KLANG.jubel(); this.ruf(`${this.serie} in Folge!`, STIL.linie, 46); this.jubelZeit = 1.6; }
     this.punkte += perfekt ? WERTE.punktePerfekt * this.mal() : WERTE.punkteGut;
+    if (!this.gegner.length) { if (this.punkte >= 1000) erfolg('punkte1'); if (this.punkte >= 5000) erfolg('punkte5'); if (this.tempo >= WERTE.tempoMax - 50) erfolg('tempo'); }
     this.weiter();
   }
   abwurf(h) {
+    zaehle('abriss'); if (h.art === 'moehren') zaehle('moehren'); if (h.art === 'graben') zaehle('nass'); if (h.art === 'waesche') zaehle('waesche');
     h.fertig = true; h.t = 0; h.linie.setVisible(false);
     this.serie = 0; this.abwuerfe++; this.halt = .08; this.schub = 0;
     const rennen = this.gegner.length > 0, verziehen = rennen && this.abwuerfe <= this.erlaubt();
@@ -498,6 +505,12 @@ class Spiel extends Phaser.Scene {
 
   beenden() {
     this.modus = 'ende'; KLANG.wiehern();
+    if (this.gegner.length) {
+      const p = pflegeVon(this.pferd.id), id = this.rennen.id;
+      if (this.platz === 1) { erfolg(id === 'gross' ? 'gross' : 'sieg'); if (p.sauber < .05 && p.hufe < .05) erfolg('muffel'); }
+      if (!this.abwuerfe && this.spruenge) erfolg('nullfehler'); if (!this.spruenge) erfolg('flach');
+      if (id === 'gross' && this.platz === 4) erfolg('letzter');
+    }
     const pflege = pflegeVon(this.pferd.id);         // nach dem Ritt ist das Pferd hungrig und staubig
     for (const p of PFLEGE) pflege[p.id] = Math.max(0, pflege[p.id] - p.verbrauch * (p.id === 'satt' && Stand.helfer.futter ? .5 : 1));
     if (this.gegner.length) {
@@ -529,6 +542,7 @@ class Spiel extends Phaser.Scene {
       if (this.modus !== 'ritt' || Math.abs(m.s - 12) > weit || Math.abs(m.bahn - this.z) > spur || (!this.magnet && Math.abs(m.h - hoch - 38) > (this.pferd.zug ? 75 : 46))) return true;
       const wert = Math.round(WERTE.muenzwert * this.mal() * this.muenzFaktor);
       Stand.muenzen += wert; this.verdient += wert; this.zeigeStand();
+      this.farben[m.bahn]++; if (Math.min(...this.farben) >= 20) erfolg('farben'); if (Stand.muenzen >= 10000) erfolg('sparen');
       KLANG.muenze(this.muenzTon++);
       m.o.setDepth(940).setScale(.48);
       this.tweens.add({ targets: m.o, x: this.muenzBild.x, y: this.muenzBild.y, scale: .3, duration: 380, ease: 'Quad.In', onComplete: () => m.o.destroy() });

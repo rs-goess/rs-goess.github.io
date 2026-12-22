@@ -11,14 +11,14 @@ document.fonts.load('700 30px Quartett').catch(() => {}).then(() => {
     type: Phaser.AUTO, parent: 'spiel', width: Math.round(B * R), height: Math.round(H * R), backgroundColor: STIL.stift,
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     physics: { default: 'matter', matter: { gravity: { x: 0, y: 1 }, runner: { fps: 120 } } },
-    scene: [Garage, Spiel, Anzeige]
+    scene: [Garage, Album, Spiel, Anzeige]
   });
   // Andere Bildschirmform (gedreht, geteilter Bildschirm): neu einrichten, aber nie mitten im Sprung
   addEventListener('resize', () => {
     const h = H, r = R; messe();
-    const garage = spiel.scene.isActive('Garage');
+    const garage = spiel.scene.isActive('Garage') || spiel.scene.isActive('Album');
     if ((Math.abs(h - H) < 8 && Math.abs(r - R) < .15) || !garage) { H = h; R = r; return; }
     spiel.textures.getTextureKeys().filter(n => /^(w-|klein|garage|schild|fahne)/.test(n)).forEach(n => spiel.scene.getScene('Garage').textures.remove(n));
-    spiel.scale.setGameSize(Math.round(B * R), Math.round(H * R)); spiel.scene.getScene('Garage').scene.restart();
+    spiel.scale.setGameSize(Math.round(B * R), Math.round(H * R)); spiel.scene.getScenes(true)[0].scene.restart();
   });
 });

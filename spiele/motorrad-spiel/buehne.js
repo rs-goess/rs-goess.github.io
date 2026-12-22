@@ -220,6 +220,11 @@ function haube(b, hoch, spitz, dick) {
   const s = new THREE.Shape(); s.moveTo(-b, -.34).bezierCurveTo(-b * .95, hoch * .6, -b * spitz, hoch, 0, hoch).bezierCurveTo(b * spitz, hoch, b * .95, hoch * .6, b, -.34);
   return new THREE.ExtrudeGeometry(s, { depth: dick, bevelSize: .025, bevelThickness: .035, bevelSegments: 5, curveSegments: 24 });
 }
+// Schmuck aus den Erfolgen
+export const schmuck = { lack: 0, ente: false };
+const karo = M.flaechen.karo(); karo.repeat.set(17, 17);
+const ente = new THREE.Mesh(M.ente(), new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 60, specular: 0x666666 }));
+ente.scale.setScalar(.085); lenker.add(ente);
 const hauben = RAEDER.map((_, i) => {
   const g = new THREE.Group(), [b, h, sp] = [[.31, .2, .75], [.33, .24, .6], [.37, .25, .7], [.36, .29, .3]][i];
   const zier = new THREE.Mesh(haube(b + .012, h + .012, sp, .02), i === 0 ? chrom : i === 1 ? chrom : messing); zier.position.z = -.03;
@@ -281,7 +286,17 @@ const grund = new THREE.MeshBasicMaterial({ map: M.flaechen.schatten(), transpar
 for (const [y, a, b, ziel] of [[.013, 1, .34, dreh], [-.19, 1.7, 1.6, garage]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), grund); m.position.y = y; m.scale.set(a, 1, b); ziel.add(m); }
 M.baeume().forEach((f, i) => { for (const [x, z, g] of [[[-3.4, -3.2, .5], [4.1, -4.2, .6]], [[-2.3, -4, .5], [3, -3.6, .42]], [[2.4, -2.4, .4], [-4.4, -2.6, .5]]][i]) { const m = new THREE.Mesh(f, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, color: [STIL.baum, 0x466b45, 0x78903f][i] })); m.position.set(x, -.2, z); m.scale.setScalar(g); garage.add(m); } });
 for (const [art, x, z, g, d] of [['auto', 2.1, -1.7, .3, -.7], ['kiste', -2, -1.6, .4, .4], ['kanister', -1.5, -1.15, .3, .5]]) { const m = new THREE.Mesh(FORM[art].form, FORM[art].blank ? gBlank : gMatt); m.position.set(x, -.2, z); m.scale.setScalar(g); m.rotation.y = d; garage.add(m); }
-const raeder = RAEDER.map((_, i) => { const m = new THREE.Mesh(M.motorrad(i), gBlank); m.visible = false; dreh.add(m); return m; });
+const formen = {}, radForm = (i, l) => formen[i + '/' + l] ??= M.motorrad(i, l);
+gBlank.onBeforeCompile = s => {   // Karopapier-Lack
+  s.vertexShader = 'varying vec3 vOrt;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvOrt = position;');
+  s.fragmentShader = 'varying vec3 vOrt;\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+    if (distance(vColor.rgb, vec3(${new THREE.Color(M.LACKE[2]).toArray().map(x => x.toFixed(4)).join(',')})) < .012) {
+      vec2 k = fract(vOrt.xy / .05); if (min(k.x, k.y) < .11) diffuseColor.rgb = vec3(.27, .4, .63);
+    }`);
+};
+const ente2 = new THREE.Mesh(ente.geometry, ente.material); ente2.scale.setScalar(.2); ente2.position.set(.45, .01, .66); ente2.rotation.y = 2.6; dreh.add(ente2);
+export const huepfen = () => { sprung = 1; };
+const raeder = RAEDER.map((_, i) => { const m = new THREE.Mesh(radForm(i, 0), gBlank); m.visible = false; dreh.add(m); return m; });
 const liegend = RAEDER.map((_, i) => { const m = new THREE.Mesh(raeder[i].geometry, blank); m.visible = false; m.frustumCulled = false; szene.add(m); return m; });
 let drehung = -.45, gezeigt = -1, sprung = 0;
 let farbWelt = -1;
@@ -289,6 +304,7 @@ function garageZeichnen(dt, wahl, welt) {
   if (welt !== farbWelt) { farbWelt = welt; garage.background.set(WELTEN[welt].himmel).multiplyScalar(.93); filz.material.color.set(WELTEN[welt].boden[0]); }
   if (wahl !== gezeigt) { raeder.forEach((m, i) => { m.visible = i === wahl; }); gezeigt = wahl; sprung = ruhig ? 0 : 1; }
   sprung = Math.max(0, sprung - dt * 3.5);
+  raeder[wahl].geometry = radForm(wahl, schmuck.lack); ente2.visible = schmuck.ente;
   raeder[wahl].position.y = .01 + sprung * sprung * .25;
   if (!ruhig) drehung += dt * .35;
   dreh.rotation.y = drehung;
@@ -318,13 +334,16 @@ export function zeichnen(Z, dt, wahl, best, ort, welt) {
   kamera.rotation.set(-.06 + (Z.luft && !ruhig ? klemme(Z.vy * .012, -.06, .06) : 0) - hoch * .62, 0, neigung * (1 - hoch) - (Z.seite || 1) * kipp * .85 * (1 - hoch));
   lenker.visible = hoch < .04;
   liegend.forEach((m, i) => { m.visible = hoch > .04 && i === wahl; });
+  liegend[wahl].geometry = radForm(wahl, schmuck.lack);
   liegend[wahl].position.set(Z.x, Z.sturz ? .15 : 0, 0); liegend[wahl].rotation.set(Z.sturz ? -1.45 : 0, Math.PI / 2 + (Z.sturz ? .5 : 0), 0); 
   lenker.rotation.z = neigung * .8;
   const blick = 60 + (ruhig ? 0 : klemme(Z.v * 3.6 / 240, 0, 1) * 13) * (1 - hoch), klein = Math.min(1, kamera.aspect / 1.25);
   if (Math.abs(kamera.fov - blick) > .05) { kamera.fov = blick; kamera.updateProjectionMatrix(); }
   lenker.scale.setScalar(klein);
   lenker.position.set(0, -.606 * (1 - klein) + Z.stoss * -.05 + (ruhig || Z.luft ? 0 : Math.sin(S * 2.1) * .0015), 1.05 * (klein - Math.tan(Math.PI / 6) / Math.tan(blick * Math.PI / 360)));
-  hauben.forEach((h, i) => { h.visible = i === wahl; }); lack.color.setHex(rad.farbe);
+  hauben.forEach((h, i) => { h.visible = i === wahl; }); lack.color.setHex(schmuck.lack === 2 ? 0xffffff : M.LACKE[schmuck.lack] ?? rad.farbe);
+  if ((lack.map !== null) !== (schmuck.lack === 2)) { lack.map = schmuck.lack === 2 ? karo : null; lack.needsUpdate = true; }
+  ente.visible = schmuck.ente; ente.position.set(0, [-.245, -.205, -.195, -.155][wahl] + Z.stoss * .05, -1.1); ente.rotation.set(Z.luft && !ruhig ? -.3 : 0, ruhig ? 0 : -neigung * 2.5, ruhig ? 0 : Math.sin(zeit * 7) * .05);
   instrumentMalen(Z, rad);
 
   // Landschaft vorbeiziehen

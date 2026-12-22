@@ -74,8 +74,8 @@ function maleAlles(s) {
     c.fillStyle = F.feuer; c.strokeStyle = F.tinte; c.lineWidth = 1.5; weg(c, [[13, 47], [34, 44], [30, 52], [19, 53]]); c.fill(); c.stroke();
     c.fillStyle = '#fff'; c.fillRect(20, 46.4, 8, 2.6);
   });
-  T('rumpf', 50, 58, c => {
-    pappe(c, [[0, 1], [25, 0], [50, 1], [49, 30], [50, 57], [38, 52], [25, 50], [12, 52], [0, 57]], F.shirt);
+  for (const [n, f] of [['rumpf', F.shirt], ['rumpf-rot', '#e8705a'], ['rumpf-gold', '#f4c93f']]) T(n, 50, 58, c => {
+    pappe(c, [[0, 1], [25, 0], [50, 1], [49, 30], [50, 57], [38, 52], [25, 50], [12, 52], [0, 57]], f);
     wort(c, 'I', 16, 20, 15); herz(c, 31, 20, 6.5); wort(c, 'Knödel', 25, 39, 10.5);
   });
   T('bauch', 46, 34, c => { pappe(c, oval(23, 16, 22, 15), F.haut); c.fillStyle = F.tinte; c.beginPath(); c.arc(23, 21, 1.7, 0, 7); c.fill(); });

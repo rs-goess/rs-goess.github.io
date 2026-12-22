@@ -7,7 +7,8 @@ let H = 540, R = 1;
 const STIL = {
   schrift: 'Quartett, "Arial Narrow", Arial, sans-serif', hell: '#2E2F33',
   papier: 0xF3EEDF, stift: 0x2E2F33, rot: 0xD8432B, gelb: 0xF0B429, blau: 0x3F63B5,
-  gruen: 0x5E8F6B, orange: 0xE5822E, glas: 0xBFD9DE, grau: 0xB9B6AA, holz: 0xC98F55
+  gruen: 0x5E8F6B, orange: 0xE5822E, glas: 0xBFD9DE, grau: 0xB9B6AA, holz: 0xC98F55,
+  rosa: 0xEE93AE, gold: 0xD9AE3C, regen: 0xD8432B
 };
 const css = f => '#' + (typeof f === 'number' ? f : STIL[f]).toString(16).padStart(6, '0');
 
@@ -15,13 +16,13 @@ const WERTE = {
   pxProMeter: 20, bodenY: 1150, nasenWinkel: .65,      // Nase höchstens so weit (rad) von senkrecht: bleibt stecken
   drehen: .16, drehMax: 4.2,                           // rad/s je Schritt, höchstens rad/s
   schadenPunkte: 2, zeitstopp: 80, wracks: 12, teile: 50,
-  kupplungReisst: 13, maxZeit: 11
+  rollen: .8, kupplungReisst: 13, maxZeit: 11
 };
 
 // x nach vorn, y nach oben negativ, Räder stehen auf y = 0. offen = nur Linie, ladung = fliegt beim ersten Aufprall weg.
 // ab = bricht beim Crash ab, loch = darunter bleibt ein dunkles Loch, an = gehört zusammen (Tür mit Blitz drauf).
 const FAHRZEUGE = [
-  { name: 'Blitzauto', nr: 'A1', gas: 560, schub: 1100, wendig: 1, robust: 1, achse: [-36, 38], r: 14, haken: [-60, -18], ton: 1.3,
+  { name: 'Blitzauto', lack: 'gelb', nr: 'A1', gas: 560, schub: 1100, wendig: 1, robust: 1, achse: [-36, 38], r: 14, haken: [-60, -18], ton: 1.3,
     karte: { Masse: '1,1 t', Leistung: '480 PS', Rakete: '2 Düsen', Blech: '0,8 mm' },
     teile: [
       { f: 'gelb', p: [[-60, -14], [-66, -52], [-22, -62], [2, -60], [14, -40], [48, -42], [66, -36], [68, -26], [56, -14]] },
@@ -34,7 +35,7 @@ const FAHRZEUGE = [
       { f: 'stift', ab: 1, p: [[-66, -35], [-42, -37], [-40, -26], [-65, -24]] },
       { f: 'papier', p: [[60, -35], [67, -33], [67, -27], [60, -28]] }],
     duesen: [[-69, -45], [-67, -29]] },
-  { name: 'Raketenbus', nr: 'A2', gas: 500, schub: 1500, wendig: .65, robust: 1.35, achse: [-60, 64], r: 16, haken: [-94, -22], ton: .8,
+  { name: 'Raketenbus', lack: 'rot', nr: 'A2', gas: 500, schub: 1500, wendig: .65, robust: 1.35, achse: [-60, 64], r: 16, haken: [-94, -22], ton: .8,
     karte: { Masse: '9,5 t', Leistung: '620 PS', Rakete: '1 große', Blech: '1,5 mm' },
     teile: [
       { f: 'rot', p: [[-92, -16], [-102, -44], [-94, -68], [-72, -78], [36, -74], [62, -62], [76, -42], [106, -34], [110, -24], [98, -16]] },
@@ -47,7 +48,7 @@ const FAHRZEUGE = [
       { f: 'papier', p: [[98, -33], [108, -31], [109, -25], [99, -26]] },
       { f: 'stift', ab: 1, p: [[-122, -56], [-110, -62], [-66, -54], [-52, -44], [-68, -42], [-116, -48]] }],
     duesen: [[-122, -52]] },
-  { name: 'Laster', nr: 'B1', gas: 480, wendig: .6, robust: 1.1, achse: [-80, -42, 68], r: 17, haken: [-104, -24], ton: .6,
+  { name: 'Laster', lack: 'blau', nr: 'B1', gas: 480, wendig: .6, robust: 1.1, achse: [-80, -42, 68], r: 17, haken: [-104, -24], ton: .6,
     karte: { Masse: '18 t', Leistung: '430 PS', Rakete: 'keine', Ladung: 'Ziegel' },
     teile: [
       { f: 'rot', ladung: 1, p: [[-100, -76], [-82, -92], [-60, -90], [-42, -104], [-10, -98], [6, -90], [28, -76]] },
@@ -62,7 +63,7 @@ const FAHRZEUGE = [
       { f: 'grau', ab: 1, p: [[-114, -80], [-106, -80], [-98, -36], [-106, -36]] },
       { f: 'gelb', p: [[90, -42], [99, -41], [100, -32], [91, -33]] }],
     duesen: [[46, -118]] },
-  { name: 'Kombi', nr: 'B2', gas: 530, wendig: .95, robust: .8, achse: [-42, 44], r: 14, haken: [-72, -18], ton: 1,
+  { name: 'Kombi', lack: 'gruen', nr: 'B2', gas: 530, wendig: .95, robust: .8, achse: [-42, 44], r: 14, haken: [-72, -18], ton: 1,
     karte: { Masse: '1,4 t', Leistung: '90 PS', Rakete: 'keine', Ladung: 'Koffer' },
     teile: [
       { f: 'holz', ladung: 1, p: [[-56, -68], [-54, -86], [-20, -86], [-18, -78], [8, -78], [10, -68]] },
@@ -75,7 +76,7 @@ const FAHRZEUGE = [
       { f: 'grau', ab: 1, p: [[-82, -23], [-66, -22], [-66, -13], [-82, -14]] },
       { f: 'papier', p: [[66, -36], [74, -32], [74, -26], [66, -28]] }],
     duesen: [[-74, -14]] },
-  { name: 'Müllwagen', nr: 'C1', gas: 470, wendig: .55, robust: 1.2, achse: [-76, -38, 66], r: 17, haken: [-108, -24], ton: .65,
+  { name: 'Müllwagen', lack: 'orange', nr: 'C1', gas: 470, wendig: .55, robust: 1.2, achse: [-76, -38, 66], r: 17, haken: [-108, -24], ton: .65,
     karte: { Masse: '15 t', Leistung: '320 PS', Rakete: 'keine', Ladung: 'Müllsäcke' },
     teile: [
       { f: 'stift', ladung: 1, p: [[-128, -40], [-136, -60], [-124, -76], [-110, -78], [-106, -40]] },
@@ -88,7 +89,30 @@ const FAHRZEUGE = [
       { f: 'grau', ab: 1, p: [[84, -23], [104, -24], [104, -13], [84, -12]] },
       { f: 'orange', ab: 1, loch: 1, p: [[-74, -48], [-30, -48], [-30, -26], [-74, -26]] },
       { f: 'gelb', ab: 1, p: [[50, -88], [52, -98], [64, -98], [66, -88]] }],
-    duesen: [[38, -108]] }
+    duesen: [[38, -108]] },
+  // Geheimfahrzeuge: ab = so viele Erfolge braucht man
+  { name: 'Badewanne', lack: 'papier', ab: 6, nr: '?1', gas: 520, schub: 1300, wendig: 1.15, robust: .9, achse: [-40, 40], r: 13, haken: [-66, -18], ton: 1.7,
+    karte: { Masse: '0,2 t', Leistung: '1 Ente', Rakete: 'Dusche', Ladung: 'Schaum' },
+    teile: [
+      { f: 'glas', ladung: 1, p: [[-60, -62], [-54, -80], [-36, -78], [-24, -90], [-4, -82], [10, -92], [28, -80], [46, -84], [56, -62]] },
+      { f: 'gelb', ab: 1, p: [[8, -72], [6, -86], [18, -90], [20, -104], [34, -106], [40, -98], [50, -95], [40, -90], [40, -76], [30, -70]] },
+      { f: 'papier', p: [[-62, -18], [-74, -58], [-80, -62], [-78, -69], [76, -69], [78, -62], [70, -56], [56, -18]] },
+      { offen: 1, p: [[-73, -58], [70, -57]] },
+      { f: 'grau', ab: 1, p: [[-76, -68], [-76, -102], [-58, -106], [-50, -96], [-57, -94], [-68, -96], [-69, -68]] },
+      { f: 'gold', ab: 1, p: [[-52, -20], [-58, -30], [-44, -34], [-36, -20]] },
+      { f: 'gold', ab: 1, p: [[34, -20], [40, -34], [54, -30], [50, -20]] }],
+    duesen: [[-78, -46]] },
+  { name: 'Fliegendes Sofa', lack: 'rot', ab: 17, nr: '?2', gas: 540, schub: 1600, wendig: .9, robust: 1.5, achse: [-52, 52], r: 13, haken: [-80, -20], ton: 1.1,
+    karte: { Masse: '90 kg', Leistung: 'gemütlich', Rakete: 'im Polster', Ladung: 'Popcorn' },
+    teile: [
+      { f: 'papier', ladung: 1, p: [[-18, -58], [-24, -84], [-14, -90], [-4, -86], [6, -91], [12, -84], [6, -58]] },
+      { f: 'rot', p: [[-78, -16], [-84, -64], [-76, -96], [-60, -102], [-52, -58], [58, -58], [62, -68], [82, -68], [82, -16]] },
+      { f: 'rot', ab: 1, loch: 1, p: [[-50, -58], [-50, -44], [4, -44], [4, -58]] },
+      { f: 'rot', ab: 1, loch: 1, p: [[6, -58], [6, -44], [58, -44], [58, -58]] },
+      { f: 'gelb', ab: 1, p: [[-54, -60], [-48, -88], [-24, -82], [-30, -58]] },
+      { f: 'blau', ab: 1, p: [[28, -58], [34, -82], [58, -76], [54, -58]] },
+      { f: 'holz', ab: 1, p: [[-74, -16], [-72, -6], [-66, -6], [-64, -16]] }],
+    duesen: [[-84, -40]] }
 ];
 
 const ANHAENGER = [

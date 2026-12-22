@@ -194,8 +194,10 @@ export const bogen = () => {   // Highscore-Tor aus Streichhölzern mit Wimpeln
 };
 
 // ---------- Die vier Motorräder, Seitenansicht, vorn ist +x ----------
-export function motorrad(nr) {
-  const b = new Bau(), F = RAEDER[nr].farbe, D = STIL.dunkel, B = STIL.blech, G = STIL.gold;
+// Lacke: 0 eigene Farbe, 1 Gold, 2 Karopapier (die Linien malt der Shader in buehne.js auf genau diese Farbe)
+export const LACKE = [null, 0xe0a92e, 0xf4f1e6];
+export function motorrad(nr, lack = 0) {
+  const b = new Bau(), F = LACKE[lack] ?? RAEDER[nr].farbe, D = STIL.dunkel, B = STIL.blech, G = STIL.gold;
   const m = [
     { r: .27, dick: .055, w: .56, kopf: [.36, .86], tank: [[-.12, .62], [.2, .66], [.3, .8], [.12, .87], [-.1, .8]], sitz: [[-.6, .74], [-.1, .76], [-.08, .83], [-.35, .86], [-.62, .83]] },
     { r: .33, dick: .065, w: .7, kopf: [.42, .98], tank: [[-.16, .74], [.3, .78], [.38, .94], [.18, 1.03], [-.12, .92]], sitz: [[-.72, .78], [-.14, .78], [-.12, .87], [-.45, .87], [-.74, .93]] },
@@ -408,6 +410,13 @@ function karte() {
 export const dinge = () => ({ kiste: kiste(), ast: ast(), auto: auto(false), auto2: auto(true), rampe: rampe(), kanister: kanister(), karte: karte(),
   pfuetze: fleck(0x7f98a3, 0x4a4b4c, .3), eis: fleck(0xcfe8f2, 0xeef6f9, .3), wehe: fleck(0xe3c48c, 0xcfab70, .3) });
 
+export function ente() {   // Gummiente mit Helm, schaut nach -z
+  const E = 0xf4c81e, b = new Bau().dazu(kugel, E, [0, .42, .05], [.46, .4, .6]).dazu(kugel, E, [0, 1, -.2], [.34, .33, .34]);
+  b.dazu(kugel, E, [0, .6, .62], [.2, .16, .26], [-.7, 0, 0]).dazu(kugel, 0xe0762a, [0, .93, -.56], [.19, .06, .2]);
+  for (const s of [-1, 1]) b.dazu(kugel, E, [s * .42, .46, .1], [.1, .22, .34]).dazu(kugel, STIL.dunkel, [s * .15, 1.06, -.49], [.05, .06, .04]);
+  return b.dazu(new THREE.SphereGeometry(1, 16, 8, 0, PI * 2, 0, PI * .5), 0x2b4f86, [0, 1.08, -.17], [.38, .34, .39]).dazu(kasten, STIL.papier, [0, 1.3, -.17], [.1, .26, .6]).fertig();
+}
+
 // ---------- Gemalte Oberflächen ----------
 export function malen(b, h, tu, wiederholen) {
   const c = Object.assign(document.createElement('canvas'), { width: b, height: h }), t = new THREE.CanvasTexture(c);
@@ -443,6 +452,7 @@ export const flaechen = {
     c.fillStyle = g; c.fillRect(0, 0, b, h);
     for (let i = 0; i < 260; i++) { c.fillStyle = `rgba(${Math.random() < .6 ? '255,255,255' : '120,170,178'},${w(.01, .06)})`; c.fillRect(w(-60, b), w(0, h), w(60, 260), w(3, 12)); }
   }),
+  karo: () => malen(64, 64, c => { c.fillStyle = '#f4f1e6'; c.fillRect(0, 0, 64, 64); c.fillStyle = '#8fa9cf'; c.fillRect(0, 0, 64, 4); c.fillRect(0, 0, 4, 64); }, true),
   schein: () => malen(64, 64, c => {
     const g = c.createRadialGradient(32, 32, 2, 32, 32, 31); g.addColorStop(0, 'rgba(255,205,120,.5)'); g.addColorStop(1, 'rgba(255,205,120,0)');
     c.fillStyle = g; c.fillRect(0, 0, 64, 64);

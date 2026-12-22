@@ -2,7 +2,7 @@
 class Anzeige extends Phaser.Scene {
   constructor() { super('Anzeige'); }
   create() {
-    Object.assign(this, { gas: false, x: 0, zeigt: false, bereit: false });
+    Object.assign(this, { gas: false, x: 0, zeigt: false, bereit: false, zettel: 0 });
     this.cameras.main.setOrigin(0, 0).setZoom(R);
     this.spiel = this.scene.get('Spiel'); this.touch = this.sys.game.device.input.touch;
     const t = this.spiel.auto.typ;
@@ -34,6 +34,18 @@ class Anzeige extends Phaser.Scene {
     this.hinweis.weg(); const s = this.spiel.auto.typ.schub;
     this.hinweis = this.spruch(this.touch ? (s ? 'Drehen und einmal SCHUB!' : 'Jetzt drehen!') : 'Links/rechts: drehen     Leertaste: ' + (s ? 'einmal Schub' : 'Hupe'), true);
     this.time.delayedCall(1800, () => this.hinweis.weg()); this.gasText?.setText(this.flugText).setFontSize(36);
+  }
+  gelandet() { this.gasText?.setText(this.flugText).setAlpha(.35); }
+  // Zettel für neue Erfolge, rechts untereinander, jeder kommt etwas später
+  melde(liste) {
+    for (const e of liste) {
+      const i = this.zettel++, y = 90 + (i % 5) * 70, k = this.add.container(300, 0).setDepth(20), g = this.add.graphics();
+      g.fillStyle(STIL.stift).fillRect(693, y + 5, 256, 62).fillStyle(e.preis ? STIL.rot : STIL.gelb).fillRect(688, y, 256, 62).lineStyle(3, STIL.stift).strokeRect(688, y, 256, 62);
+      const c = e.preis ? '#F3EEDF' : STIL.hell;
+      k.add([g, schrift(this, 702, y + 17, e.kopf, 18, c).setOrigin(0, .5), schrift(this, 702, y + 42, e.name, 28, c).setOrigin(0, .5)]);
+      this.tweens.add({ targets: k, x: 0, delay: (i % 5) * 260, duration: RUHIG ? 1 : 260, ease: 'Back.easeOut', onStart: () => [523, 659, 784].forEach((v, j) => this.time.delayedCall(j * 70, () => ton({ von: v * (e.preis ? 1.33 : 1), dauer: .16, laut: .12 }))) });
+      if (!this.zeigt) this.time.delayedCall(3200, () => { k.destroy(); this.zettel = Math.max(0, this.zettel - 1); });
+    }
   }
   schubWeg() { this.gasText?.setText('leer').setAlpha(.6); }
   tonUm() { Klang.aus = !Klang.aus; this.tonKnopf.t.setText(Klang.aus ? 'Ton aus' : 'Ton an'); }

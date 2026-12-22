@@ -29,12 +29,19 @@ class Titel extends Phaser.Scene {
     text(this, 410, 142, 'Escape The World', 88);
     text(this, 410, 262, 'Du bist auf dieses Blatt gezeichnet.\nLöse in jedem Level 4 Rätsel und lauf hinaus,\nbevor der Radiergummi alles wegradiert.', 27, STIL.blei, { align: 'center' });
     const weiter = stand.level > 0 && !stand.fertig;
-    const los = () => { Object.assign(stand, { level: 0, fertig: false, punkte: stand.fertig ? stand.punkte : { ...LEER.punkte } }); speichere(); ton({ von: 300, bis: 700 }); this.scene.start('Figur'); };
+    if (!this.scene.isActive('Meldung')) this.scene.launch('Meldung');
+    const los = () => { Object.assign(stand, { level: 0, fertig: false, lauf: { ...LEER.lauf }, punkte: stand.fertig ? stand.punkte : { ...LEER.punkte } }); speichere(); ton({ von: 300, bis: 700 }); this.scene.start('Figur'); };
     const fort = () => { ton({ von: 300, bis: 700 }); this.scene.start('Spiel', { level: stand.level }); };
-    if (weiter) { schild(this, 270, 395, `Weiter: Level ${stand.level + 1}`, fort, 260); schild(this, 550, 395, 'Neu anfangen', los, 240); } else schild(this, 410, 395, 'Los geht’s', los, 260);
-    text(this, 410, 480, finger ? 'Am schönsten im Querformat und mit Ton.' : 'Pfeiltasten: laufen und klettern     Leertaste: benutzen     P: Pause', 22, STIL.blei);
+    if (weiter) { schild(this, 270, 372, `Weiter: Level ${stand.level + 1}`, fort, 260); schild(this, 550, 372, 'Neu anfangen', los, 240); } else schild(this, 410, 372, 'Los geht’s', los, 260);
+    const heft = () => this.scene.start('Heft');
+    schild(this, stand.weit ? 250 : 410, 452, `Stickerheft ${habe().length}/${ERFOLGE.length}`, heft, 250, 56, 28);
+    if (stand.weit) {                                                    // schon erreichte Level einzeln spielen
+      text(this, 440, 452, 'Level:', 26, STIL.blei);
+      for (let i = 0; i <= stand.weit; i++) schild(this, 504 + i * 58, 452, i + 1, () => { stand.level = i; stand.fertig = false; stand.lauf = { fehler: 0, ganz: i === 0 }; speichere(); fort(); }, 50, 56, 30);
+    }
+    text(this, 410, 515, finger ? 'Am schönsten im Querformat und mit Ton.' : 'Pfeiltasten: laufen und klettern     Leertaste: benutzen     P: Pause     H: Heft', 22, STIL.blei);
     this.f = figurBild(this, 810, 436, 2.6); this.t = 0;
-    tasten(this, c => { if (ok(c)) weiter ? fort() : los(); if (c === 'KeyN') los(); });
+    tasten(this, c => { if (ok(c)) weiter ? fort() : los(); if (c === 'KeyN') los(); if (c === 'KeyH') heft(); });
   }
   update(_, d) { this.t += d / 1000; this.f.setze(810, 436, ruhig ? 'steht' : 'geht', this.t * 7, 1, this.t); }
 }
@@ -42,7 +49,7 @@ class Titel extends Phaser.Scene {
 class Figur extends Phaser.Scene {
   constructor() { super('Figur'); }
   create() {
-    buehne(this); this.reihe = 0; this.zeilen = [];
+    buehne(this); this.reihe = 0; this.zeilen = []; this.umgezogen = 0;
     text(this, 480, 30, 'Wer entkommt?', 38);
     this.blatt = blatt(this, 0, 0, 960, 540, g => this.male(g));
     this.namen = PERSONEN.map((p, i) => { knopf(this, 230 + i * 250, 84, 236, 60, () => this.person(i)); return text(this, 230 + i * 250, 84, p.name, 30); });
@@ -69,14 +76,19 @@ class Figur extends Phaser.Scene {
     });
     this.neu();
   }
-  wechsel(i, um) { const n = this.zeilen[i].n, l = TEILE[n].length; stand.look[n] = (stand.look[n] + um + l) % l; ton({ von: 500, bis: 620, dauer: .07 }); this.neu(); }
-  neu() { this.zeilen.forEach(z => { const w = TEILE[z.n][stand.look[z.n]]; z.wort.setText(typeof w === 'string' ? `${z.n}\n${w}` : z.n); }); this.blatt.neu(); }
+  wechsel(i, um) {
+    const n = this.zeilen[i].n, l = TEILE[n].length;
+    if (++this.umgezogen === 30) erfolg('mode');
+    if (n === 'Extra') { const e = ['', ...habe().map(x => x[0])]; stand.look.Extra = e[(e.indexOf(stand.look.Extra) + um + e.length) % e.length]; ton({ von: 500, bis: 620, dauer: .07 }); return this.neu(); }
+    stand.look[n] = (stand.look[n] + um + l) % l; ton({ von: 500, bis: 620, dauer: .07 }); this.neu(); }
+  neu() { this.zeilen.forEach(z => { if (z.n === 'Extra') return z.wort.setFontSize(24).setText(`Extra\n${extraVon(stand.look.Extra) ?? (habe().length ? 'ohne' : 'noch keins')}`); const w = TEILE[z.n][stand.look[z.n]]; z.wort.setText(typeof w === 'string' ? `${z.n}\n${w}` : z.n); }); this.blatt.neu(); }
   male(g) {
     g.lineStyle(2, STIL.blass).lineBetween(330, 458, 630, 458);
     zeichneFigur(g, 480, 455, stand.look, { m: 3 });
     this.namen?.forEach((t, i) => { if (i === stand.look.person) g.fillStyle(STIL.marker).fillRect(t.x - t.width / 2 - 6, 70, t.width + 12, 30); });
     this.zeilen.forEach((z, i) => {
       const r = z.rechts ? -1 : 1, w = TEILE[z.n][stand.look[z.n]], x0 = z.x + r * 72, x1 = z.n === 'Tasche' ? 552 : 480 - r * (z.n === 'Schuhe' ? 62 : z.n === 'Oberteil' || z.n === 'Hose' ? 44 : 58), a = Math.atan2(z.zy - z.y, x1 - x0);
+      if (z.n === 'Extra') return g.lineStyle(i === this.reihe && !finger ? 4 : 1.5, STIL.kuli).strokeRoundedRect(z.x - 92, z.y - 36, 184, 74);
       if (typeof w === 'number') g.lineStyle(1.8, STIL.blei).fillStyle(w).kasten(z.x - 20, z.y + 18, 40, 15);
       g.lineStyle(2.5, STIL.kuli).lineBetween(x0, z.y, x1, z.zy); for (const k of [2.6, -2.6]) g.lineBetween(x1, z.zy, x1 + Math.cos(a + k) * 14, z.zy + Math.sin(a + k) * 14);
       g.lineStyle(i === this.reihe && !finger ? 4 : 1.5, STIL.kuli).strokeRoundedRect(z.x - 70, z.y - 36, 140, 74);
@@ -89,7 +101,8 @@ class Spiel extends Phaser.Scene {
   constructor() { super('Spiel'); }
   create({ level = 0 }) {
     const P = stand.punkte, W = WERTE.proPunkt;
-    Object.assign(this, { level, geloest: [false, false, false, false], tasche: [], dialog: null, stille: 0, zeitWeg: 0, sperre: 0, gang: 0, fertig: false, meldungBis: 0, uhr: 0, benutzt: false, nah: null, art: 'steht' });
+    Object.assign(this, { level, geloest: [false, false, false, false], tasche: [], dialog: null, stille: 0, zeitWeg: 0, sperre: 0, gang: 0, fertig: false, meldungBis: 0, uhr: 0, benutzt: false, nah: null, art: 'steht',
+      dauer: 0, still: 0, drueckt: 0, geklettert: 0, geruettelt: 0, gesucht: 0, patzer: false, abgesetzt: false });    // zählt für die Erfolge
     this.tempo = 1 + P.tempo * W.tempo; this.kraft = 1 + P.kraft * W.kraft;
     this.zeit = WERTE.zeit + P.geduld * W.geduld; this.hinweisNach = Math.max(5, WERTE.hinweisNach - P.nase * W.nase);
     this.figur = { x: 0, y: BODEN[0], stock: 0, blick: 1 };
@@ -150,12 +163,16 @@ class Spiel extends Phaser.Scene {
   }
   strafe(sek) { this.zeitWeg += sek; }
   falsch() {
+    stand.lauf.fehler++;
     ton({ von: 160, bis: 90, form: 'square', laut: .08, dauer: .25 }); if (!ruhig) this.cameras.main.shake(120, .003);
     const b = blatt(this, 330, 100, 300, 180, g => g.lineStyle(8, STIL.rot).lineBetween(10, 14, 290, 166).lineBetween(16, 160, 284, 20)); b.bild.setDepth(20);
     this.time.delayedCall(450, () => b.weg());
   }
   raus() {
     if (this.fertig) return; this.fertig = true;
+    if (this.dauer < 45) erfolg('flott'); if (this.zeit - this.zeitWeg < 10) erfolg('kruemel');
+    if (this.level + 1 >= RAEUME.length) { erfolg('entkommen'); if (stand.lauf.ganz && !stand.lauf.fehler) erfolg('makellos'); }
+    stand.weit = Math.max(stand.weit, Math.min(this.level + 1, RAEUME.length - 1));
     ton({ form: 'rauschen', dauer: .3 }); [500, 630, 750, 1000].forEach((v, i) => this.time.delayedCall(120 + i * 90, () => ton({ von: v, dauer: .25 })));
     this.tweens.add({ targets: this.f.bild, alpha: 0, duration: 400 });
     this.cameras.main.fadeOut(650, 244, 239, 226);
@@ -194,8 +211,10 @@ class Spiel extends Phaser.Scene {
   }
   schritt(e, dt) {
     const f = this.figur;
-    this.zeitWeg += dt; this.stille += dt;
+    this.zeitWeg += dt; this.stille += dt; this.dauer += dt;
+    if (this.lookAlt !== stand.look.Extra) { if (this.lookAlt !== undefined) this.f.neu(); this.lookAlt = stand.look.Extra; }
     this.bewege(e, dt); this.raum.tick(dt);
+    this.still = this.art === 'steht' ? this.still + dt : 0; if (this.still > 40) erfolg('still');
     this.nah = f.y === BODEN[f.stock] ? this.raum.dinge.filter(d => d.stock === f.stock && Math.abs(d.x - f.x) < 42 && d.frage?.()).sort((a, b) => Math.abs(a.x - f.x) - Math.abs(b.x - f.x))[0] : null;
     if (this.benutzt && this.nah && this.uhr > this.sperre) this.nah.tun();
     if (this.zeitWeg >= this.zeit) this.wegradiert();
@@ -206,6 +225,7 @@ class Spiel extends Phaser.Scene {
     if (y && (unterwegs || amLeiter && (y < 0 ? f.stock === 0 : f.stock === 1))) {
       f.x = l; f.y = Phaser.Math.Clamp(f.y + y * WERTE.klettern * this.tempo * dt, BODEN[1], BODEN[0]);
       f.stock = f.y <= BODEN[1] ? 1 : 0; this.art = 'klettert';
+      if (f.y === BODEN[f.stock] && ++this.geklettert === 12) erfolg('leiter');
     } else if (unterwegs) this.art = 'haengt';
     else if (x) {
       let v = x * WERTE.tempo * this.tempo * dt; const alt = f.x, k = r.kiste;
@@ -215,11 +235,13 @@ class Spiel extends Phaser.Scene {
       }
       f.x = Phaser.Math.Clamp(f.x + v, LINKS + 20, RECHTS - 20);
       for (const w of r.waende) if (w.stock === f.stock && !w.offen()) { if (alt < w.x && f.x > w.x - 20) f.x = Math.min(f.x, Math.max(alt, w.x - 20)); if (alt >= w.x && f.x < w.x + 20) f.x = Math.max(f.x, Math.min(alt, w.x + 20)); }
+      this.drueckt = Math.abs(f.x - alt) < .01 ? this.drueckt + dt : 0; if (this.drueckt > 6) erfolg('wand');
       f.blick = x; this.art = 'geht';
     }
     if (this.art === 'geht' || this.art === 'klettert') { const alt = Math.floor(this.gang / Math.PI); this.gang += dt * 11 * this.tempo; if (Math.floor(this.gang / Math.PI) !== alt) ton({ form: 'rauschen', dauer: .035, laut: .03 }); }
   }
   wegradiert() {
+    erfolg('radiert');
     Object.assign(this.figur, { x: this.raum.start, y: BODEN[0], stock: 0 });
     this.raum.neu(); this.zeitWeg = 0; this.stille = 0;
     ton({ von: 400, bis: 80, dauer: .5 }); this.cameras.main.flash(500, 244, 239, 226);
@@ -268,7 +290,7 @@ class Levelpunkt extends Phaser.Scene {
     this.blatt = blatt(this, 0, 0, 960, 540, g => FAEHIGKEITEN.forEach(([k], i) => {
       const y = 170 + i * 72, n = stand.punkte[k], da = i === this.wahl && (!finger || this.fest);
       g.lineStyle(da ? 4.5 : 1.8, STIL.kuli).fillStyle(da && this.fest ? STIL.marker : 0xfffdf6).fillRoundedRect(265, y - 33, 610, 64).strokeRoundedRect(265, y - 33, 610, 64);
-      for (let j = 0; j < Math.max(4, n); j++) { if (j < n) g.fillStyle(STIL.marker).fillRect(740 + j * 30, y - 12, 23, 23); g.lineStyle(2, STIL.blei).strokeRect(740 + j * 30, y - 12, 23, 23); }
+      for (let j = 0; j < 4; j++) { if (j < n) g.fillStyle(STIL.marker).fillRect(740 + j * 30, y - 12, 23, 23); g.lineStyle(2, STIL.blei).strokeRect(740 + j * 30, y - 12, 23, 23); }
     }));
     text(this, 480, 44, `Level ${level + 1} geschafft!`, 48); text(this, 480, 98, 'Du bekommst 1 Levelpunkt. Was willst du verbessern?', 27, STIL.blei);
     FAEHIGKEITEN.forEach(([, n, was], i) => { const y = 170 + i * 72; text(this, 285, y - 13, n, 30).setOrigin(0, .5); text(this, 285, y + 15, was, 21, STIL.blei).setOrigin(0, .5); knopf(this, 570, y, 610, 68, () => { this.wahl = i; this.nimm(); }); });
@@ -277,8 +299,10 @@ class Levelpunkt extends Phaser.Scene {
     tasten(this, c => { if (c === 'ArrowDown') this.wahl = (this.wahl + 1) % 5; if (c === 'ArrowUp') this.wahl = (this.wahl + 4) % 5; if (ok(c)) this.nimm(); else this.blatt.neu(); });
   }
   nimm() {
+    const k = FAEHIGKEITEN[this.wahl][0], alleVoll = FAEHIGKEITEN.every(([n]) => stand.punkte[n] >= 4);
     if (this.fest || this.uhr < .4) return;
-    this.fest = true; stand.punkte[FAEHIGKEITEN[this.wahl][0]]++; speichere(); this.blatt.neu();
+    if (stand.punkte[k] >= 4 && !alleVoll) return ton({ von: 200, bis: 140 });          // schon voll
+    this.fest = true; if (!alleVoll) stand.punkte[k]++; speichere(); this.blatt.neu();
     ton({ von: 500, bis: 1000, dauer: .25 }); this.time.delayedCall(800, () => this.scene.start('Spiel', { level: this.level + 1 }));
   }
   update(_, d) { this.uhr += d / 1000; this.f.setze(140, 440 - (this.fest && !ruhig ? Math.abs(Math.sin(this.uhr * 9)) * 26 : 0), 'steht', 0, 1, this.uhr); }
@@ -299,10 +323,11 @@ class Ende extends Phaser.Scene {
     text(this, 285, 205, `Du bist vom Blatt herunter.\nFünf Welten, zwanzig Rätsel.\nDie anderen 95 Level\nmüssen noch gezeichnet werden.`, 28, STIL.blei, { align: 'center' });
     schild(this, 285, 340, 'Noch einmal', () => this.neu(), 240);
     text(this, 285, 415, 'Deine Fähigkeiten nimmst du mit.', 23, STIL.blei);
+    schild(this, 285, 470, `Stickerheft ${habe().length}/${ERFOLGE.length}`, () => this.scene.start('Heft'), 240, 52, 27);
     this.f = figurBild(this, 600, 470, 1.7);
     tasten(this, c => { if (ok(c)) this.neu(); });
   }
-  neu() { if (this.t < .6) return; stand.level = 0; stand.fertig = false; speichere(); this.scene.start('Figur'); }
+  neu() { if (this.t < .6) return; stand.level = 0; stand.fertig = false; stand.lauf = { ...LEER.lauf }; speichere(); this.scene.start('Figur'); }
   update(_, d) { this.t += d / 1000; const x = Math.min(780, 540 + this.t * 85), da = x >= 780; this.f.setze(x, 470 - (da && !ruhig ? Math.abs(Math.sin(this.t * 5)) * 34 : 0), da ? 'steht' : 'geht', this.t * 9, 1, this.t); }
 }
 
@@ -314,6 +339,6 @@ document.fonts.load('24px "Patrick Hand"').catch(() => {}).finally(() => {
   window.spiel = new Phaser.Game({
     type: Phaser.AUTO, parent: 'spiel', width: 960 * SCHARF, height: HOCH * SCHARF, backgroundColor: css(STIL.papier),
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH }, input: { activePointers: 4 },
-    scene: [Titel, Figur, Spiel, Levelpunkt, Ende]
+    scene: [Titel, Figur, Spiel, Levelpunkt, Ende, Heft, Meldung]
   });
 });
