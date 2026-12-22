@@ -1,0 +1,341 @@
+// Anfahrt auf der Schanzenkurve (ohne Physik-Engine), dann Flug und Aufprall mit Matter.
+
+// Dauerklänge: Motor und Fahrtwind
+const Dauer = {
+  start() {
+    if (this.an || !Klang.ctx) return;
+    const c = Klang.ctx, puffer = c.createBuffer(1, c.sampleRate, c.sampleRate), d = puffer.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    this.motor = c.createOscillator(); this.motor.type = 'sawtooth'; this.mg = c.createGain(); const tief = c.createBiquadFilter(); tief.frequency.value = 480;
+    this.wind = c.createBufferSource(); this.wind.buffer = puffer; this.wind.loop = true; this.wg = c.createGain(); this.wf = c.createBiquadFilter(); this.wf.type = 'bandpass';
+    this.mg.gain.value = this.wg.gain.value = 0;
+    this.motor.connect(tief).connect(this.mg).connect(c.destination); this.wind.connect(this.wf).connect(this.wg).connect(c.destination);
+    this.motor.start(); this.wind.start(); this.an = true;
+  },
+  setze(motorLaut, hoehe, windLaut) {
+    try {
+      this.start(); if (!this.an) return;
+      const t = Klang.ctx.currentTime, s = Klang.aus ? 0 : 1;
+      this.mg.gain.setTargetAtTime(motorLaut * s, t, .05); this.motor.frequency.setTargetAtTime(hoehe, t, .05);
+      this.wg.gain.setTargetAtTime(windLaut * s, t, .08); this.wf.frequency.setTargetAtTime(350 + windLaut * 5000, t, .1);
+    } catch { /* ohne Ton weiterspielen */ }
+  }
+};
+
+class Spiel extends Phaser.Scene {
+  constructor() { super('Spiel'); }
+  create() {
+    const { fz, anh, welt } = this.wahl = this.registry.get('wahl') ?? { fz: 0, anh: 0, welt: 0 };
+    setzeWelt(welt);
+    Object.assign(this, { phase: 'anfahrt', s: SCHANZE.start, v: 0, tempo: 0, schaden: 0, still: 0, seitLandung: 0, schubRest: 0, schubFrei: true, gasVorher: true, teilchen: [], raeder: [], stuecke: [], weite: 0, landung: '', blick: null, zoom: .8, zeit: 0, gelenk: null });
+    this.auto = baueWagen(FAHRZEUGE[fz]);
+    this.haenger = anh ? baueWagen(ANHAENGER[anh]) : null;
+    this.wagen = [this.auto, this.haenger].filter(Boolean);
+    this.matter.world.setGravity(0, WELT.g);
+    this.kulisse(welt);
+    this.g = this.add.graphics().setDepth(0);
+    this.gf = this.add.graphics().setDepth(5);
+    this.schilder();
+    const x0 = -1000, teile = 124;                         // dicker Boden, damit nichts durchfällt
+    for (let i = 0; i < teile; i++) {
+      const x = x0 + i * 300, b = this.matter.add.fromVertices(0, 0, [[{ x, y: boden(x) }, { x: x + 300, y: boden(x + 300) }, { x: x + 300, y: 2000 }, { x, y: 2000 }]], { isStatic: true, friction: 1, label: 'boden' });
+      M.Body.setPosition(b, { x: b.position.x + x - b.bounds.min.x, y: b.position.y + 2000 - b.bounds.max.y });
+    }
+    this.matter.world.on(Phaser.Physics.Matter.Events.COLLISION_START, e => e.pairs.forEach(p => this.aufprall(p)));
+    this.tasten = this.input.keyboard?.addKeys('LEFT,RIGHT,UP,SPACE,A,D,W');
+    this.scene.launch('Anzeige'); this.hud = this.scene.get('Anzeige');
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { this.scene.stop('Anzeige'); Dauer.setze(0, 60, 0); });
+    this.kHinten.ignore([this.g, this.gf, this.deko]);       // sonst malt die Kulissenkamera sie ein zweites Mal
+    this.stelleAufSchanze(); this.kamera(1);
+  }
+
+  // ---------- Kulisse ----------
+  kulisse(nr) {
+    // Nur die Bilder der aktuellen Welt behalten, das spart Speicher auf dem Tablet
+    for (const n of this.textures.getTextureKeys()) if (n.startsWith('w-') && !n.startsWith(`w-${nr}-${H}-`)) this.textures.remove(n);
+    const k = n => `w-${nr}-${H}-${n}`, w = WELT;
+    // Himmel und Ferne hängen an einer zweiten Kamera ohne Zoom
+    const lage = [
+      this.add.image(0, 0, textur(this, k('himmel'), B, H, w.himmel)).setOrigin(0).setScale(1 / R),
+      this.add.tileSprite(0, -20, B * R, (H + 60) * R, textur(this, k('fern'), 1440, H + 60, w.fern)).setOrigin(0).setScale(1 / R),
+      this.add.image(0, 0, textur(this, k('beweger'), w.beweger.b, w.beweger.h, w.beweger.male)).setScale(1 / R),
+      this.add.tileSprite(0, -10, B * R, (H + 60) * R, textur(this, k('nah'), 1440, H + 60, w.nah)).setOrigin(0).setScale(1 / R)];
+    this.lage = lage;
+    const hinten = this.add.layer(lage).setDepth(-10), haupt = this.cameras.main;
+    this.kHinten = this.cameras.add(0, 0, B * R, H * R).setOrigin(0, 0).setZoom(R);
+    this.cameras.cameras.reverse();                        // Kulisse zuerst zeichnen
+    haupt.ignore(hinten); this.hinten = hinten;
+    // Dinge am Boden, für jede Welt immer gleich verteilt
+    w.deko.forEach(([b, h, male], i) => textur(this, k('deko' + i), b, h, male, R * .9));
+    this.deko = this.add.layer().setDepth(1);
+    let x = SCHANZE.kante.x + 160;
+    for (let i = 0; x < 30000; i++) {
+      const d = wuerfel(i + nr * 31) < .72 ? 0 : 1, m = .85 + .5 * wuerfel(i * 5 + nr);
+      this.deko.add(this.add.image(x, boden(x) + 3, k('deko' + d)).setOrigin(.5, 1).setScale(m / (R * .9)));
+      x += 170 + 720 * wuerfel(i * 3 + nr);
+    }
+    if (!w.brett) for (const x of [-620, -430, 330, 720]) this.deko.add(this.add.image(x, SCHANZE.hoehe(x) + 6, k('deko' + (x === -430 ? 1 : 0))).setOrigin(.5, 1).setScale(1 / (R * .9)));
+    // Alte Wracks als fertige Bilder
+    const wracks = [...(this.registry.get('wracks') ?? []), ...(this.registry.get('teile') ?? [])];
+    wracks.filter(q => q.welt === nr).forEach(q => {
+      const n = k('wrack' + q.id);
+      if (!this.textures.exists(n)) { const g = this.make.graphics({}, false); const b = q.gross ? 400 : 150; zeichne(g, { ...q.wagen, x: b / 2 * R, y: b / 2 * R }, R); g.generateTexture(n, b * R, b * R); g.destroy(); }
+      this.deko.add(this.add.image(q.x, q.y, n).setScale(1 / R));
+    });
+  }
+  schilder() {
+    const m = WERTE.pxProMeter, k = SCHANZE.kante;
+    const n = textur(this, `schild-${H}`, 104, 96, c => { strecke(c, [[52, 40], [52, 94]], 5); druck(c, kasten(4, 4, 92, 44), 'blau', { raster: .4 }); });
+    for (let w = 50; w <= 1500; w += w < 600 ? 50 : 100) {
+      const x = k.x + w * m, y = boden(x) + 4;
+      this.deko.add(this.add.image(x, y, n).setOrigin(.5, 1).setScale(1 / R));
+      this.deko.add(schrift(this, x - 2, y - 69, `${w} ${WELT.einheit}`, 30, '#F3EEDF'));
+    }
+    const rekord = bestwert(schluessel('weite'));
+    if (rekord) {
+      const x = k.x + rekord * m;
+      const f = textur(this, `fahne-${H}`, 150, 170, c => { strecke(c, [[10, 6], [10, 168]], 6); druck(c, [[12, 10], [142, 22], [124, 44], [142, 70], [12, 64]], 'gelb', { raster: .4 }); c.fillStyle = css('stift'); c.font = '700 32px Quartett'; c.fillText('Rekord', 26, 49); });
+      this.deko.add(this.add.image(x, boden(x) + 4, f).setOrigin(.07, 1).setScale(1 / R));
+    }
+  }
+  // Boden und Schanze: nur der sichtbare Teil, als Streifen aus Dreiecken
+  streifen(von, bis, hoehe, dick, farbe, tief) {
+    const g = this.g, n = Math.max(1, Math.ceil((bis - von) / (16 / this.zoom))), d = (bis - von) / n, rand = 26, linie = [];
+    let x = von, y = hoehe(x), r = rand + 7 * Math.sin(x * .021);
+    linie.push({ x, y });
+    const p = [];
+    for (let i = 1; i <= n; i++) { const x2 = von + i * d, y2 = hoehe(x2), r2 = rand + 7 * Math.sin(x2 * .021); p.push([x, y, r, x2, y2, r2]); linie.push({ x: x2, y: y2 }); x = x2; y = y2; r = r2; }
+    g.fillStyle(tief); for (const [x, y, , x2, y2] of p) { const u = dick ? y + dick : 3200, u2 = dick ? y2 + dick : 3200; g.fillTriangle(x, y, x2, y2, x, u).fillTriangle(x2, y2, x2, u2, x, u); }
+    if (!dick) { g.fillStyle(farbe); for (const [x, y, r, x2, y2, r2] of p) g.fillTriangle(x, y, x2, y2, x, y + r).fillTriangle(x2, y2, x2, y2 + r2, x, y + r); }
+    g.lineStyle(4, STIL.stift).strokePoints(linie);
+  }
+  maleBoden() {
+    const g = this.g.clear(), w = WELT, k = SCHANZE.kante, halb = B / 2 / this.zoom + 40, l = this.blick.x - halb, r = this.blick.x + halb;
+    const xb = w.brett ? l : Math.max(l, k.x - 120);
+    if (r > xb) this.streifen(xb, r, boden, 0, w.boden, w.tief);
+    if (l < k.x) {
+      const bis = Math.min(r, k.x);
+      if (w.brett) {                                       // Kinderzimmer: Holzbahn auf Bücherstapeln
+        const farben = ['rot', 'blau', 'gelb', 'gruen', 'papier'];
+        for (let i = Math.max(-12, Math.floor((l - 200) / 260)); i * 260 < bis - 60; i++) {
+          const x = i * 260 + 20, o = Math.max(SCHANZE.hoehe(x), SCHANZE.hoehe(x + 120)) + 22; let y = boden(x + 60) + 2;
+          for (let j = 0; y > o; j++) { const h = Math.min(34 + 16 * wuerfel(i * 7 + j), y - o), e = 12 * wuerfel(i + j * 3); y -= h; g.fillStyle(STIL[farben[Math.floor(wuerfel(i * 3 + j * 5) * 5)]]).fillRect(x + e + 2, y + 2, 120, h).lineStyle(3, STIL.stift).strokeRect(x + e, y, 120, h); }
+        }
+        this.streifen(l, bis, SCHANZE.hoehe, 24, w.rampe, w.rampe);
+        g.lineBetween(k.x, k.y, k.x - 8, k.y + 24);
+      } else {
+        this.streifen(l, bis, SCHANZE.hoehe, 0, w.rampe, w.rampeTief);
+        if (r > k.x - 200) { g.lineStyle(4, STIL.stift).lineBetween(k.x, k.y, k.x, boden(k.x)); g.lineStyle(3, STIL.stift, .5); for (let y = k.y + 40; y < boden(k.x) - 20; y += 58) g.lineBetween(k.x - 14, y, k.x - 60 - 30 * wuerfel(y), y + 16); }
+      }
+      g.fillStyle(STIL.rot).fillRect(k.x - 5, k.y - 58, 5, 58).fillTriangle(k.x, k.y - 58, k.x + 40, k.y - 45, k.x, k.y - 32).lineStyle(3, STIL.stift).strokeTriangle(k.x, k.y - 58, k.x + 40, k.y - 45, k.x, k.y - 32);
+    }
+  }
+
+  // ---------- Fahren und Fliegen ----------
+  stelleAufSchanze() {
+    const f = this.auto, h = f.typ.achse[0], v = f.typ.achse.at(-1), a = SCHANZE.bei(this.s), b = SCHANZE.bei(this.s + v - h);
+    f.w = Math.atan2(b.y - a.y, b.x - a.x); let o = dreh(-h, 0, f.w); f.x = a.x + o.x; f.y = a.y + o.y;
+    if (this.haenger) {                                    // Achse rollt auf der Bahn, Deichsel zeigt zum Haken
+      const q = this.haenger, x = q.typ.achse[0], [kx, ky] = q.typ.kupplung, p = inWelt(f, f.haken);
+      const c = SCHANZE.bei(this.s - (h - f.haken.x) - (kx - x));
+      q.w = Math.atan2(p.y - c.y, p.x - c.x) - Math.atan2(ky, kx - x);
+      o = dreh(kx, ky, q.w); q.x = p.x - o.x; q.y = p.y - o.y;
+    }
+  }
+  abheben() {
+    this.phase = 'flug'; this.hud.imFlug();
+    const w = this.auto.w;
+    for (const f of this.wagen) {
+      zentriere(f);
+      const b = f.body = this.matter.add.fromVertices(f.x, f.y, [huelle(f)], { friction: .75 * WELT.reibung, frictionStatic: .5 * WELT.reibung, frictionAir: 0, restitution: .12, density: f === this.auto ? .001 : .0004, collisionFilter: { group: -1 }, label: 'fahrzeug' });
+      b.wagen = f; M.Body.setAngle(b, f.w);
+      M.Body.setVelocity(b, { x: Math.cos(w) * this.v / 60, y: Math.sin(w) * this.v / 60 });
+      M.Body.setAngularVelocity(b, .006);
+    }
+    if (this.haenger) {
+      const a = this.auto, q = this.haenger;
+      this.gelenk = this.matter.add.constraint(a.body, q.body, 0, .8, { pointA: dreh(a.haken.x, a.haken.y, a.w), pointB: dreh(q.kupplung.x, q.kupplung.y, q.w), damping: .1 });
+    }
+    ton({ von: 500, bis: 180, dauer: .5, laut: .08 });
+  }
+  aufprall({ bodyA, bodyB, collision }) {
+    const b = [bodyA, bodyB].find(q => q.wagen), f = b?.wagen;
+    if (!f || this.phase === 'fertig' || b.isStatic) return;
+    const n = collision.normal.y > 0 ? { x: -collision.normal.x, y: -collision.normal.y } : { ...collision.normal };
+    const k = collision.supports[0], v = M.Body.getVelocity(b), o = M.Body.getAngularVelocity(b);
+    const tempo = -((v.x - o * (k.y - b.position.y)) * n.x + (v.y + o * (k.x - b.position.x)) * n.y);
+    const erster = f.erster; f.erster = false;
+    if (erster && f === this.auto) { this.phase = 'boden'; this.schubRest = 0; }
+    // Bei mehreren Treffern im selben Moment zählt nur der stärkste
+    if (tempo >= 4 && (!f.stoss || tempo > f.stoss.tempo)) f.stoss = { n, tempo, x: k.x, y: k.y, erster: erster || f.stoss?.erster };
+  }
+  verarbeiteStoss(f) {
+    const { n, tempo, x, y, erster } = f.stoss, b = f.body, auto = f === this.auto;
+    f.stoss = null;
+    const nase = Math.abs(Phaser.Math.Angle.Wrap(f.w - Math.PI / 2));
+    const steckt = auto && erster && nase < WERTE.nasenWinkel && tempo > 9;
+    f.schaden = Math.min(100, f.schaden + (tempo - 3) * (steckt ? 3.6 : 2.2) / f.typ.robust * (auto ? 1 : .6));
+    this.schaden = this.wagen.reduce((s, q) => s + q.schaden, 0);
+    if (this.gelenk && (steckt || tempo > WERTE.kupplungReisst)) { this.matter.world.removeConstraint(this.gelenk); this.gelenk = null; ton({ von: 900, bis: 300, dauer: .1, form: 'square', laut: .1 }); }
+    if (steckt) f.w = Math.PI / 2 + Phaser.Math.Angle.Wrap(f.w - Math.PI / 2) * .5;
+    f.x = b.position.x; f.y = b.position.y;
+    const ladung = f.teile.find(t => t.ladung && !t.offen);
+    if (ladung && tempo > 7) {                             // Ziegel, Heu, Koffer und Müll fliegen raus
+      const v = M.Body.getVelocity(b), farbe = ladung.f;
+      ladung.p.forEach(p => { const q = inWelt(f, p); this.teilchen.push({ x: q.x, y: q.y, vx: v.x * 50 + zufall(-160, 260), vy: zufall(-820, -260), r: zufall(9, 16), rest: zufall(1.4, 2.4), f: STIL[farbe], schwer: 1 }); });
+      f.teile = f.teile.filter(t => !t.ladung);
+    }
+    const v0 = M.Body.getVelocity(b);
+    if (tempo > 5) for (const q of brichAb(f, tempo > 20 ? 4 : tempo > 13 ? 3 : tempo > 8 ? 2 : 1, { x, y })) {
+      q.k = this.matter.add.fromVertices(q.x, q.y, [M.Vertices.hull(q.teile[0].p.map(p => ({ ...p })))], { restitution: .35, friction: .5 * WELT.reibung, density: .0005, collisionFilter: { group: -1 }, label: 'teil' });
+      M.Body.setAngle(q.k, q.w); M.Body.setVelocity(q.k, { x: v0.x * zufall(.3, 1) + zufall(-4, 4), y: -zufall(5, 14) * Math.sqrt(WELT.g) }); M.Body.setAngularVelocity(q.k, zufall(-.3, .3));
+      this.stuecke.push(q);
+    }
+    if (tempo > 9) for (const t of f.teile) if (t.f === 'glas') {      // Scheiben zersplittern
+      t.f = 'stift'; const p = inWelt(f, t.p[0]);
+      for (let i = 0; i < 9; i++) this.teilchen.push({ x: p.x + zufall(-10, 20), y: p.y, vx: v0.x * 40 + zufall(-200, 260), vy: zufall(-520, -60), r: zufall(4, 9), rest: zufall(.8, 1.8), f: STIL.glas, schwer: 1 });
+    }
+    verforme(f, n, tempo); const c = zentriere(f);
+    M.Body.setVertices(b, huelle(f).map(p => dreh(p.x, p.y, f.w)));
+    M.Body.setPosition(b, { x: f.x, y: f.y });
+    if (this.gelenk) { const p = auto ? this.gelenk.pointA : this.gelenk.pointB; p.x -= c.x; p.y -= c.y; }
+    if (steckt) {
+      const unten = Math.max(...b.vertices.map(p => p.y));
+      M.Body.setPosition(b, { x: f.x, y: f.y + boden(x) + 8 - unten }); M.Body.setStatic(b, true);
+      this.landung = 'Steckt auf der Nase!';
+    }
+    if (erster && Math.cos(f.w) > .85 && !steckt) {        // sauber auf den Rädern: rollt aus statt sich zu überschlagen
+      b.friction = .4 * WELT.reibung; M.Body.setAngularVelocity(b, M.Body.getAngularVelocity(b) * .2); f.rollt = true;
+    }
+    if (f.schaden > 45 && f.raeder.length > 1 && !steckt) this.radAb(f);
+    const stark = grenze(tempo / 25, .2, 1), farbe = STIL[f.typ.teile.find(t => !t.ladung && !t.offen && t.f !== 'stift').f];
+    for (let i = 0; i < 34 * stark; i++) this.teilchen.push({ x, y, vx: zufall(-420, 520), vy: zufall(-760, -80) * stark, r: zufall(4, 13), rest: zufall(.5, 1.3), f: Math.random() < .4 ? farbe : Math.random() < .4 ? STIL.stift : WELT.staub, schwer: 1 });
+    for (let i = 0; i < 12 * stark; i++) this.teilchen.push({ x: x + zufall(-40, 40), y, vx: zufall(-260, 260), vy: zufall(-120, -10), r: zufall(14, 34), rest: zufall(.3, .7), f: WELT.staub });
+    ton({ form: 'rauschen', dauer: .5 * stark, laut: .4 * stark }); ton({ von: 120, bis: 35, dauer: .35, form: 'square', laut: .2 * stark }); ton({ von: 1900, bis: 700, dauer: .16, form: 'square', laut: .05 * stark });
+    if (!RUHIG) this.cameras.main.shake(260 * stark, .014 * stark);
+    if (tempo > 9 && auto) { this.matter.world.pause(); this.time.delayedCall(WERTE.zeitstopp, () => this.matter.world.resume()); }
+  }
+  radAb(f) {
+    const r = f.raeder.pop(), p = inWelt(f, r), v = M.Body.getVelocity(f.body);
+    const k = this.matter.add.circle(p.x, p.y - 12, r.r, { restitution: .6, friction: .4, collisionFilter: { group: -1 }, label: 'rad' });
+    M.Body.setVelocity(k, { x: v.x * 1.1 + 3, y: -9 }); this.raeder.push({ k, r: r.r });
+  }
+  hupe() { ton({ von: 330, dauer: .28, form: 'square', laut: .1 }); ton({ von: 415, dauer: .28, form: 'square', laut: .1 }); }
+
+  update(_, ms) {
+    const dt = Math.min(ms, 50) / 1000, T = this.tasten, f = this.auto, t = f.typ, h = this.hud;
+    this.zeit += dt;
+    const gas = !!(T?.SPACE.isDown || T?.UP.isDown || T?.W.isDown || h.gas), neu = gas && !this.gasVorher;
+    const x = (T?.RIGHT.isDown || T?.D.isDown || h.x > 0 ? 1 : 0) - (T?.LEFT.isDown || T?.A.isDown || h.x < 0 ? 1 : 0);
+    this.gasVorher = gas;
+    if (this.phase === 'anfahrt') {
+      this.v += (1000 * WELT.g * Math.sin(f.w) + (gas ? t.gas * (this.haenger?.typ.bremse ?? 1) : 0) - this.v * .1) * dt;
+      const oben = this.s < SCHANZE.start + 300;
+      if (!gas && oben && Math.abs(f.w) < .16) this.v *= 1 - Math.min(1, 3 * dt);   // oben steht man ohne Gas
+      this.s += this.v * dt;
+      if (this.s < SCHANZE.start) { this.s = SCHANZE.start; this.v = Math.max(0, this.v); }
+      this.wagen.forEach(q => q.raeder.forEach(r => r.roll += this.v * dt / r.r));
+      this.stelleAufSchanze(); this.tempo = Math.abs(this.v);
+      if (gas) t.schub ? this.flamme(.5) : this.qualm();
+      Dauer.setze(gas ? .09 : .045, (50 + this.tempo * .09) * t.ton + (gas ? 14 : 0), this.tempo / 1600 * .03);
+      if (this.s - t.achse[0] >= SCHANZE.L - 4) this.abheben();
+    } else {
+      const b = f.body;
+      for (const q of this.wagen) if (q.stoss) this.verarbeiteStoss(q);
+      if (this.phase === 'flug') {
+        const w = M.Body.getAngularVelocity(b) * 60;
+        if (x) M.Body.setAngularVelocity(b, grenze(w + x * WERTE.drehen * t.wendig * (this.gelenk ? this.haenger.typ.wendig : 1) * dt * 60, -WERTE.drehMax, WERTE.drehMax) / 60);
+        if (neu && !t.schub) this.hupe();
+        else if (neu && this.schubFrei) { this.schubFrei = false; this.schubRest = .7; h.schubWeg(); ton({ form: 'rauschen', dauer: .7, laut: .3 }); ton({ von: 90, bis: 240, dauer: .7, form: 'sawtooth', laut: .1 }); }
+        if (this.schubRest > 0) {
+          this.schubRest -= dt;
+          const v = M.Body.getVelocity(b), a = t.schub * dt / 60;
+          M.Body.setVelocity(b, { x: v.x + Math.cos(b.angle) * a, y: v.y + Math.sin(b.angle) * a }); this.flamme(1);
+        }
+      }
+      let ruhig = true;
+      for (const q of this.wagen) {
+        q.x = q.body.position.x; q.y = q.body.position.y; q.w = q.body.angle;
+        const v = q.body.isStatic ? { x: 0, y: 0 } : M.Body.getVelocity(q.body), tempo = Math.hypot(v.x, v.y) * 60;
+        if (q === f) this.tempo = tempo;
+        if (tempo > 25) ruhig = false;
+        if (q.rollt) {                                     // Federung: hält auf den Rädern, solange es nicht zu schief steht
+          const schief = Phaser.Math.Angle.Wrap(q.w - (boden(q.x + 20) - boden(q.x - 20)) / 40);
+          q.raeder.forEach(r => r.roll += v.x * 60 * dt / r.r);
+          if (Math.abs(schief) > .8) { q.rollt = false; q.body.friction = .75 * WELT.reibung; }
+          else M.Body.setAngularVelocity(q.body, M.Body.getAngularVelocity(q.body) * Math.exp(-6 * dt) - schief * .35 * dt);
+          if (tempo > 200 && Math.random() < .5) this.teilchen.push({ x: q.x - 40, y: boden(q.x - 40), vx: zufall(-60, 60), vy: zufall(-90, -20), r: zufall(8, 20), rest: .4, f: WELT.staub });
+        }
+      }
+      this.weite = Math.max(0, (f.x - SCHANZE.kante.x) / WERTE.pxProMeter);
+      Dauer.setze(0, 60, this.phase === 'fertig' ? 0 : Math.min(.1, this.tempo / 2000 * .1));
+      if (this.phase === 'boden') {
+        this.seitLandung += dt; this.still = ruhig ? this.still + dt : 0;
+        if (this.seitLandung > 3) for (const q of this.wagen) if (!q.body.isStatic && !q.rollt) {   // langes Weiterpurzeln ausbremsen
+          const v = M.Body.getVelocity(q.body); M.Body.setVelocity(q.body, { x: v.x * Math.exp(-.8 * dt), y: v.y }); M.Body.setAngularVelocity(q.body, M.Body.getAngularVelocity(q.body) * Math.exp(-1.6 * dt));
+        }
+        if (this.still > .5 || this.seitLandung > WERTE.maxZeit / Math.sqrt(WELT.g)) this.fertig();
+      }
+      if (this.phase !== 'flug' && f.schaden > 40 && Math.random() < dt * 7) this.teilchen.push({ x: f.x + zufall(-20, 20), y: f.y - 14, vx: zufall(10, 40), vy: zufall(-110, -60), r: zufall(8, 20), rest: 1.3, f: STIL.grau, rauch: 1 });
+    }
+    this.kamera(dt); this.maleBoden();
+    const g = this.gf.clear();
+    for (const q of this.wagen) { const luft = this.phase === 'anfahrt' ? 0 : boden(q.x) - q.y, a = grenze(1 - luft / 900, 0, 1); if (a > 0 && this.phase !== 'anfahrt') g.fillStyle(STIL.stift, .28 * a).fillEllipse(q.x, boden(q.x) + 9, 150 * (.5 + .5 * a), 13); }
+    this.bewegeTeilchen(g, dt);
+    if (this.haenger) zeichne(g, this.haenger);
+    zeichne(g, f);
+    for (const q of this.stuecke) { q.x = q.k.position.x; q.y = q.k.position.y; q.w = q.k.angle; zeichne(g, q); }
+    for (const { k, r } of this.raeder) zeichneRad(g, k.position.x, k.position.y, r, k.angle);
+  }
+  flamme(stark) {
+    const f = this.auto, r = dreh(-1, 0, f.w), v = this.phase === 'anfahrt' ? this.tempo : this.tempo * .8;
+    if (this.teilchen.length < 220) for (const d of f.duesen) {
+      const p = inWelt(f, d);
+      this.teilchen.push({ x: p.x, y: p.y, vx: r.x * (300 - v) + zufall(-50, 50), vy: r.y * (300 - v) + zufall(-50, 50), r: zufall(7, 14) * (.6 + stark * .9), rest: .3 * stark + .1, f: Math.random() < .5 ? STIL.rot : STIL.gelb });
+      if (stark === 1) this.teilchen.push({ x: p.x, y: p.y, vx: r.x * 60 + zufall(-30, 30), vy: r.y * 60 + zufall(-30, 30), r: zufall(10, 22), rest: 1.1, f: STIL.papier, rauch: 1 });
+    }
+  }
+  qualm() { if (Math.random() < .4) { const p = inWelt(this.auto, this.auto.duesen[0]); this.teilchen.push({ x: p.x, y: p.y, vx: zufall(-60, 20), vy: zufall(-120, -50), r: zufall(6, 13), rest: .7, f: STIL.grau, rauch: 1 }); } }
+  bewegeTeilchen(g, dt) {
+    this.teilchen = this.teilchen.filter(t => (t.rest -= dt) > 0);
+    for (const t of this.teilchen) {
+      if (t.schwer) t.vy += 1000 * WELT.g * dt;
+      t.x += t.vx * dt; t.y += t.vy * dt;
+      if (t.schwer && t.y > boden(t.x)) { t.y = boden(t.x); t.vy *= -.35; t.vx *= .6; }
+      const r = t.r * Math.min(1, t.rest * 4);
+      g.fillStyle(t.f, t.rauch ? Math.min(.7, t.rest) : 1);
+      t.schwer ? g.fillTriangle(t.x - r, t.y, t.x + r, t.y - r * .4, t.x + r * .2, t.y - r) : g.fillCircle(t.x, t.y, t.rauch ? t.r * (1.8 - t.rest * .6) : r);
+    }
+  }
+  kamera(dt) {
+    const c = this.cameras.main, f = this.auto, luft = this.phase !== 'anfahrt', unten = this.phase === 'boden' || this.phase === 'fertig', a = 1 - Math.exp(-5 * dt);
+    const hoch = Math.max(0, boden(f.x) - f.y);
+    const zoom = luft ? grenze(H * .74 / (hoch + 240), .4, unten ? .92 : .95) : .85 - .25 * grenze(this.tempo / 1500, 0, 1);
+    this.zoom += (zoom - this.zoom) * a * .7;
+    const zx = f.x + (unten ? 60 : 200 + this.tempo * .08);
+    const zy = this.phase === 'fertig' ? f.y - H * .1 / this.zoom : luft ? Math.min(f.y + hoch * .5 - 20, f.y + H * .27 / this.zoom) : f.y + 40;
+    if (!this.blick) { this.blick = { x: zx, y: zy }; this.zoom = zoom; }
+    this.blick.x += (zx - this.blick.x) * a; this.blick.y += (zy - this.blick.y) * a;
+    this.blick.x = Math.max(this.blick.x, f.x - 330 / this.zoom);
+    this.blick.y = grenze(this.blick.y, f.y - H * .3 / this.zoom, f.y + H * .36 / this.zoom);
+    c.setZoom(this.zoom * R).centerOn(this.blick.x, this.blick.y);
+    const [, fern, bew, nah] = this.lage, tief = grenze((this.blick.y - 500) * .03, -20, 20), o = WELT.beweger.ort(this.zeit, H);
+    fern.tilePositionX = this.blick.x * .05 * R; nah.tilePositionX = this.blick.x * .14 * R;
+    fern.y = -20 - tief * .5; nah.y = -20 - tief; bew.setPosition(o.x, o.y).setRotation(o.w ?? 0);
+  }
+  fertig() {
+    this.phase = 'fertig';
+    const f = this.auto, oben = Math.cos(f.w), { fz, welt } = this.wahl;
+    this.landung ||= oben > .5 ? 'Steht auf den Rädern' : oben < -.5 ? 'Liegt auf dem Dach' : Math.sin(f.w) > 0 ? 'Steht auf der Nase' : 'Steht auf dem Heck';
+    const weite = Math.round(this.weite), schaden = Math.round(this.schaden), punkte = weite + schaden * WERTE.schadenPunkte;
+    const alt = bestwert(schluessel('punkte')), best = bestwert(schluessel('punkte'), punkte);
+    bestwert(schluessel('weite'), weite); bestwert('rocketcar-fz-' + fz, punkte);
+    // Alles bleibt liegen: Wracks und abgebrochene Teile
+    const id = this.registry.inc('sprung').get('sprung'), merke = (q, i, gross) => ({ welt, id: `${id}-${i}`, gross, x: q.x, y: q.y, wagen: { w: q.w, teile: q.teile, raeder: q.raeder } });
+    this.registry.set('wracks', [...(this.registry.get('wracks') ?? []), ...this.wagen.map((q, i) => merke(q, i, true))].slice(-WERTE.wracks));
+    const klein = [...this.stuecke, ...this.raeder.map(({ k, r }) => ({ x: k.position.x, y: k.position.y, w: k.angle, teile: [], raeder: [{ x: 0, y: 0, r, roll: 0 }] }))];
+    this.registry.set('teile', [...(this.registry.get('teile') ?? []), ...klein.map((q, i) => merke(q, 't' + i, false))].slice(-WERTE.teile));
+    [400, 500, 600, 800].forEach((v, i) => (i < 3 || punkte > alt) && this.time.delayedCall(i * 90, () => ton({ von: v, dauer: .16 })));
+    this.hud.ergebnis({ weite, schaden, punkte, best, neu: punkte > alt, landung: this.landung });
+  }
+}

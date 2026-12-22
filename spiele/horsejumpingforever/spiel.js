@@ -1,0 +1,566 @@
+// HorseJumpingForever: Spielstand, Regeln und Ablauf des Ritts.
+// figuren.js zeichnet, menue.js hat Menü, Shop und Ergebnis, pflege.js die Koppel, start.js startet.
+
+const WERTE = {
+  tempo: 330, tempoPlus: 7, tempoMax: 700,      // Pixel je Sekunde, Zuwachs je Reihe
+  huf: 42,                                      // so weit vor der Pferdemitte sind die Vorderhufe
+  perfekt: 24, perfektZeit: .065,               // Fenster in Pixeln oder Sekunden, das größere gilt
+  hufRand: 20,                                  // Luft, die über der Stange nötig ist
+  punkteGut: 10, punktePerfekt: 25, muenzwert: 10, serieMax: 5,
+  luft: 1.25, luftMin: .8,                      // Sekunden zwischen Landung und nächster Linie
+  bahnTempo: 7,
+  landWechsel: 12                               // nach so vielen Reihen kommt die nächste Landschaft
+};
+
+// ---------- Bildgröße: füllt Tablets (4:3 bis 16:10) und breite Handys ----------
+// Gerechnet wird um die Mitte (480, 270). l, r, o, u sind die sichtbaren Ränder, f die Pixel je Einheit.
+const BILD = {};
+let schaerfe = 1;                                // sinkt, wenn das Gerät nicht hinterherkommt
+function messen() {
+  const w = innerWidth || 960, h = innerHeight || 540, a = Math.min(2.17, Math.max(1.25, w / h));
+  const B = a > 16 / 9 ? 540 * a : 960, H = B / a;
+  const f = Math.max(1, Math.min(2, Math.min(w / B, h / H) * (devicePixelRatio || 1)) * schaerfe);
+  Object.assign(BILD, { B, H, f, l: 480 - B / 2, r: 480 + B / 2, o: 270 - H / 2, u: 270 + H / 2 });
+}
+messen();
+const FINGER = matchMedia('(pointer: coarse)').matches;
+
+// ---------- Spielstand auf diesem Gerät ----------
+const STAND_KEY = 'spiel-horsejumpingforever-stand';
+const neuerStand = () => ({
+  muenzen: 0, pferde: ['fuchs'], pferd: 'fuchs', reiter: ['rot'], reiterAn: 'rot', decken: ['eigen'], decke: 'eigen', schmuckHat: ['ohne'], schmuck: 'ohne',
+  helfer: {}, dabei: {}, pflege: {}, rennen: 'endlos', land: 'reise', plaetze: {}, ort: 'koppel'
+});
+const Stand = { ...neuerStand(), ton: true };
+try { Object.assign(Stand, JSON.parse(localStorage.getItem(STAND_KEY)) || {}); } catch { /* neuer Stand */ }
+const sichern = () => { try { localStorage.setItem(STAND_KEY, JSON.stringify(Stand)); } catch { /* ohne Speichern weiter */ } };
+Klang.aus = !Stand.ton;
+const meinPferd = () => PFERDE.find(p => p.id === Stand.pferd) || PFERDE[0];
+const meinReiter = () => REITER.find(r => r.id === Stand.reiterAn) || REITER[0];
+const meinSchmuck = () => ({ decke: DECKEN.find(d => d.id === Stand.decke), schmuck: SCHMUCK.find(d => d.id === Stand.schmuck) });
+
+// ---------- Rennen ----------
+// reihen = Hindernisse bis zum Ziel. gegner: tempo im Verhältnis zu dir, patzer = Anteil gerissener Hindernisse.
+const RENNEN = [
+  { id: 'endlos', name: 'Forever', text: 'Allein, so weit du kommst', text2: 'Drei Abwürfe, dann ist Schluss', tempo: 330 },
+  { id: 'wett', name: 'Wettrennen', text: '2 Gegner, 15 Hindernisse', text2: 'Sieg: 600 Münzen', tempo: 360, reihen: 15, preis: [600, 300, 100], gegner: [{ tempo: 1.0, patzer: .12 }, { tempo: 1.035, patzer: .12 }] },
+  { id: 'gross', name: 'Großer Preis', text: '3 Gegner, 25 Hindernisse', text2: 'Sieg: 2.000 Münzen', tempo: 420, reihen: 25, preis: [2000, 900, 400, 100], gegner: [{ tempo: 1.03, patzer: .1 }, { tempo: 1.055, patzer: .08 }, { tempo: 1.085, patzer: .06 }] }
+];
+const meinRennen = () => RENNEN.find(r => r.id === Stand.rennen) || RENNEN[0];
+
+// ---------- Pflege: jedes Pferd hat eigene Werte von 0 bis 1, ab GEPFLEGT gibt es den Bonus ----------
+const GEPFLEGT = .7;
+const PFLEGE = [
+  { id: 'satt', name: 'Satt', bonus: 'Ein Fehler wird verziehen', kurz: 'satt', verbrauch: .3 },
+  { id: 'sauber', name: 'Geputzt', bonus: 'Münzen zählen 25 % mehr', kurz: 'geputzt', verbrauch: .35 },
+  { id: 'hufe', name: 'Hufe sauber', bonus: '„Perfekt“ gelingt leichter', kurz: 'Hufe sauber', verbrauch: .5 }
+];
+const pflegeVon = id => Stand.pflege[id] ??= { satt: .4, sauber: .3, hufe: .25 };
+const gepflegt = was => pflegeVon(Stand.pferd)[was] >= GEPFLEGT;
+
+const zahl = n => Math.round(n).toLocaleString('de-DE');
+const RUHIG = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------- Klänge ----------
+const KLANG = {
+  huf: i => ton({ form: 'rauschen', dauer: .035, laut: i % 4 ? .025 : .045 }),
+  absprung: () => ton({ von: 190, bis: 420, dauer: .2, laut: .12 }),
+  perfekt: () => [523, 659, 784].forEach((f, i) => setTimeout(() => ton({ von: f, dauer: .22, laut: .11 }), i * 60)),
+  landung: () => ton({ von: 110, bis: 55, dauer: .13, form: 'sine', laut: .25 }),
+  muenze: n => ton({ von: 780 * 2 ** (Math.min(n, 12) / 12), bis: 1170 * 2 ** (Math.min(n, 12) / 12), dauer: .1, laut: .07 }),
+  stangen: () => [0, 90, 170, 300, 380].forEach((ms, i) => setTimeout(() => ton({ von: 620 - i * 60, bis: 380, dauer: .07, form: 'square', laut: .06 }), ms)),
+  platsch: () => ton({ form: 'rauschen', dauer: .4, laut: .14 }),
+  wiehern: () => [0, 90, 180, 270, 360].forEach((ms, i) => setTimeout(() => ton({ von: 1000 - i * 110, bis: 820 - i * 110, dauer: .11, form: 'sawtooth', laut: .035 }), ms)),
+  kauf: () => [392, 523, 659, 1046].forEach((f, i) => setTimeout(() => ton({ von: f, dauer: .18, laut: .1 }), i * 80)),
+  jubel: () => [0, 70, 150, 210, 300, 380, 470].forEach((ms, i) => setTimeout(() => ton({ form: 'rauschen', dauer: .09, laut: .05 + i % 3 * .015 }), ms)),
+  nein: () => ton({ von: 200, bis: 140, dauer: .2, laut: .12 })
+};
+
+// ---------- Gemeinsames ----------
+const schrift = (sz, x, y, t, gr, farbe = STIL.weiss, art = 'text', extra = {}) =>
+  sz.add.text(x, y, t, { fontFamily: STIL[art], fontSize: gr, color: css(farbe), padding: { x: 6, y: 4 }, ...extra }).setOrigin(.5).setResolution(BILD.f);
+const kontur = { stroke: css(STIL.tinte), strokeThickness: 5 };
+const kamera = sz => sz.cameras.main.setSize(sz.scale.width, sz.scale.height).setZoom(BILD.f).centerOn(480, 270);
+
+function knopf(sz, x, y, b, h, text, tun, farbe = STIL.weiss, gr = 20) {
+  const k = sz.add.container(x, y);
+  const r = sz.add.rectangle(0, 0, b, h, farbe).setStrokeStyle(3, STIL.tinte);
+  k.add([r, schrift(sz, 0, 0, text, gr, farbe === STIL.weiss || farbe === STIL.muenze ? STIL.tinte : STIL.weiss)]);
+  r.setInteractive({ useHandCursor: true }).on('pointerdown', () => { k.setScale(.94); tun(); }).on('pointerup', () => k.setScale(1)).on('pointerout', () => k.setScale(1));
+  return k;
+}
+
+function maleZahnrad(g) {
+  g.fillStyle(STIL.weiss); g.lineStyle(3, STIL.tinte);
+  const p = [];
+  for (let i = 0; i < 32; i++) { const a = i / 32 * Math.PI * 2, r = i % 4 < 2 ? 19 : 14; p.push({ x: r * Math.cos(a), y: r * Math.sin(a) }); }
+  g.fillPoints(p, true); g.strokePoints(p, true); g.fillStyle(STIL.himmel); g.fillCircle(0, 0, 6); g.strokeCircle(0, 0, 6);
+}
+function maleStall(g) {                          // wie auf der Skizze: Dach und Tor mit Kreuz
+  const haus = [{ x: -20, y: -6 }, { x: -11, y: -20 }, { x: 11, y: -20 }, { x: 20, y: -6 }, { x: 20, y: 20 }, { x: -20, y: 20 }];
+  g.lineStyle(3, STIL.tinte);
+  eck(g, STIL.gefahr, haus); g.strokePoints(haus, true);
+  g.fillStyle(STIL.weiss); g.fillRect(-14, -4, 28, 24); g.strokeRect(-14, -4, 28, 24);
+  g.lineBetween(-14, -4, 14, 20); g.lineBetween(14, -4, -14, 20);
+}
+const PFEIL = [[0, -34], [21, -12], [9, -12], [9, 2], [-9, 2], [-9, -12], [-21, -12]];
+function malePfeil(g, dreh = 1, dy = 0, m = 1) {
+  const p = PFEIL.map(([x, y]) => ({ x: x * m, y: (y * dreh) * m + dy }));
+  g.lineStyle(3.5, STIL.tinte); eck(g, STIL.weiss, p); g.strokePoints(p, true);
+}
+
+// ---------- Ritt ----------
+class Spiel extends Phaser.Scene {
+  constructor() { super('Spiel'); }
+
+  create({ los = false } = {}) {
+    maleTexturen(this); kamera(this);
+    Object.assign(this, { land: 0, flocken: null, zeigeKnopf: null, zaeh: 0, jubelZeit: 0 });
+    this.modus = 'titel';
+    Object.assign(this, { bahn: 1, z: 1, u: null, phase: 0, takt: 0, tempo: WERTE.tempo, strecke: 0, punkte: 0, verdient: 0, serie: 0, abwuerfe: 0, reihen: 0, naechste: 0, muenzTon: 0, stolpern: 0, wunschBahn: 0, wunschSprung: 0, halt: 0, zeit: 0, bestSerie: 0 });
+    this.hindernisse = []; this.muenzen = []; this.streu = [];
+    this.landschaft(); this.anzeigen(); this.steuerung();
+    this.schatten = this.add.ellipse(0, 0, 100, 16, STIL.tinte, .22).setDepth(20);
+    this.pferdBild = this.add.graphics();
+    this.staub = this.add.particles(0, 0, 'punkt', { emitting: false, speed: { min: 20, max: 90 }, angle: { min: 160, max: 260 }, lifespan: 450, scale: { start: .8, end: .1 }, alpha: { start: .8, end: 0 }, tint: STIL.sandHell }).setDepth(460);
+    this.spritzer = this.add.particles(0, 0, 'punkt', { emitting: false, speed: { min: 80, max: 230 }, angle: { min: 220, max: 320 }, gravityY: 500, lifespan: 600, scale: { start: .8, end: .3 }, tint: [STIL.wasser, 0xbfe3f2] }).setDepth(470);
+    this.rennen = RENNEN[0]; this.gegner = []; this.ziel = null; this.schub = 0; this.platz = 0; this.weit = 0; this.geschuetzt = 0;
+    this.landWahl = Stand.land === 'reise' ? -1 : +Stand.land;
+    this.ausruesten();
+    this.titelbild();
+    this.events.on(Phaser.Scenes.Events.RESUME, this.ausruesten, this);
+    this.scale.on(Phaser.Scale.Events.RESIZE, this.anordnen, this);
+    const weg = () => { if (document.hidden && this.modus === 'ritt' && !this.scene.isPaused()) this.oeffnen('Einstellungen'); };
+    document.addEventListener('visibilitychange', weg);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.events.off(Phaser.Scenes.Events.RESUME, this.ausruesten, this);
+      this.scale.off(Phaser.Scale.Events.RESIZE, this.anordnen, this);
+      document.removeEventListener('visibilitychange', weg);
+    });
+    this.anordnen();
+    this.schritt(0);
+    if (los) this.starten();
+    else if (this.landWahl > 0) this.setzeLand(this.landWahl);
+  }
+
+  ausruesten() {
+    this.pferd = meinPferd(); this.reiter = meinReiter(); this.schmuck = meinSchmuck();
+    for (const h of this.hindernisse) if (!h.fertig) maleLinie(h.linie, this.linieVor());
+    this.zeigeStand();
+  }
+  linieVor() { return WERTE.huf - this.pferd.sprung / 2; }   // Lage der Linie relativ zum Hindernis
+
+  // ----- Welt -----
+  landschaft() {
+    this.add.circle(700, 40, 34, 0xfff6d0).setDepth(0);
+    this.wolken = [[120, 60, .9], [430, 38, .6], [820, 80, .75], [1080, 50, .5]].map(([x, y, m]) => this.add.image(x, y, 'wolke').setScale(m / 2).setDepth(1).setData('m', m));
+    const fern = (bild, y, h, tiefe) => [0, 1].map(i => this.add.tileSprite(480, y, 2500, h, bild + '0').setScale(.5).setDepth(tiefe + i * .1).setAlpha(1 - i));
+    this.berge = fern('berge', 140, 380, 2); this.huegel = fern('huegel', 195, 340, 3);
+    this.wiese = this.add.graphics().setDepth(4);
+    const g = this.add.graphics().setDepth(4.5), W = [-520, 1000];
+    const streifen = (z1, z2, farbe) => eck(g, farbe, [ort(W[0], z1), ort(W[1], z1), ort(W[1], z2), ort(W[0], z2)]);
+    this.faerben(0, 0, 1);
+    [STIL.sand, STIL.sandHell, STIL.sand].forEach((f, z) => streifen(z - .5, z + .5, f));
+    g.lineStyle(3, 0xb98f52);
+    for (const z of [-.5, 2.5]) { const a = ort(W[0], z), b = ort(W[1], z); g.lineBetween(a.x, a.y, b.x, b.y); }
+    g.lineStyle(3, STIL.weiss);
+    for (const z of [.5, 1.5]) { const a = ort(W[0], z), b = ort(W[1], z); g.lineBetween(a.x, a.y, b.x, b.y); }
+    // weißer Zaun hinten
+    const zaun = this.add.graphics().setDepth(40); zaun.lineStyle(4, STIL.weiss);
+    for (const h of [14, 26]) { const a = ort(W[0], -.62, h), b = ort(W[1], -.62, h); zaun.lineBetween(a.x, a.y, b.x, b.y); }
+    const setze = (bild, s, z, m, tiefe, lauf, art) => this.streu.push({ art, nr: this.streu.length, hub: bild === 'zuschauer' ? 1 : 0, o: this.add.image(0, 0, bild).setOrigin(.5, 1).setScale(m / 2).setDepth(tiefe), s, z, lauf });
+    const L = 1400, r = (a, b) => a + Math.random() * (b - a);
+    for (let i = 0; i < 14; i++) this.streu.push({ o: this.add.rectangle(0, 0, 6, 32, STIL.weiss).setOrigin(.5, 1).setDepth(41), s: i * 100, z: -.62, lauf: L });
+    const A = LAENDER[0], aus = (l, i) => l[i % l.length];
+    for (let i = 0; i < 12; i++) { const z = r(-1.3, -.85); setze(aus(A.baum, i), i * 116 + r(-30, 30), z, r(.7, 1), 20 + z * 10, L, 'baum'); }
+    for (let i = 0; i < 8; i++) setze(aus(A.busch, i), i * 175 + r(-30, 30), -.72, .75, 38, L, 'busch');
+    for (let i = 0; i < 24; i++) setze('gras', i * 58 + r(-20, 20), r(2.6, 5), 1, 420, L, 'gras');
+    for (let i = 0; i < 10; i++) { const z = r(2.85, 4.8); setze(aus(A.blume, i), i * 140 + r(-40, 40), z, 1.05 + (z - 2.8) * .12, 430 + z * 4, L, 'blume'); }
+    for (let i = 0; i < 32; i++) setze('spur', i * 43.7 + r(-10, 10), Math.floor(r(0, 3)) + r(-.35, .35), 1, 10, L);
+  }
+
+  faerben(von, nach, t) {                          // Himmel und Wiesen von einer Landschaft zur nächsten
+    const A = LAENDER[von], B = LAENDER[nach], W = [-520, 1000], g = this.wiese.clear();
+    const streifen = (z1, z2, f) => eck(g, f, [ort(W[0], z1), ort(W[1], z1), ort(W[1], z2), ort(W[0], z2)]);
+    this.cameras.main.setBackgroundColor(mixFarbe(A.himmel, B.himmel, t));
+    streifen(-1.35, -.5, mixFarbe(A.hinten, B.hinten, t)); streifen(2.5, 7, mixFarbe(A.vorn, B.vorn, t));
+  }
+  reiseNach(n) {
+    const alt = this.land; this.land = n;
+    for (const e of [this.berge, this.huegel]) {
+      const name = e === this.berge ? 'berge' : 'huegel';
+      e[0].setTexture(name + alt).setAlpha(1); e[1].setTexture(name + n).setAlpha(0);
+    }
+    this.tweens.addCounter({ from: 0, to: 1, duration: 3000, onUpdate: tw => { const t = tw.getValue(); this.faerben(alt, n, t); this.berge[1].setAlpha(t); this.huegel[1].setAlpha(t); }, onComplete: () => { for (const [e, name] of [[this.berge, 'berge'], [this.huegel, 'huegel']]) { e[0].setTexture(name + n); e[1].setAlpha(0); } } });
+    this.streueFlocken();
+  }
+  streueFlocken() {
+    this.flocken?.stop(); this.flocken = null;
+    const F = LAENDER[this.land].flocken;
+    if (F && !RUHIG) this.flocken = this.add.particles(0, 0, 'punkt', { x: { min: BILD.l, max: BILD.r + 250 }, y: BILD.o - 10, speedX: { min: -150, max: -70 }, speedY: { min: 60, max: 110 }, lifespan: 8000, frequency: 170, scale: { min: .2, max: .45 }, rotate: { min: 0, max: 360 }, tint: F }).setDepth(480);
+  }
+
+  setzeLand(n) {                                   // sofort, ohne Übergang
+    this.land = n; this.faerben(n, n, 1);
+    for (const e of this.berge) e.setTexture('berge' + n); for (const e of this.huegel) e.setTexture('huegel' + n);
+    for (const d of this.streu) this.kleide(d);
+    this.streueFlocken();
+  }
+  kleide(d) {
+    if (!d.art) return;
+    const w = LAENDER[this.land][d.art], b = Array.isArray(w) ? w[d.nr % w.length] : w;
+    d.o.setTexture(b); d.hub = b === 'zuschauer' ? 1 : 0;
+  }
+
+  reihe() {                                        // eine neue Hindernisreihe, davor Münzen
+    const n = ++this.reihen, v = this.tempo, L = this.pferd.sprung, s = this.naechste, wahl = Phaser.Utils.Array.Shuffle([0, 1, 2]);
+    if (this.landWahl < 0 && n % WERTE.landWechsel === 0) this.reiseNach((this.land + 1) % LAENDER.length);
+    const arten = ['stangen', 'kreuz', 'graben', 'moehren', 'stroh', 'waesche', 'mauer', 'stifte'].slice(0, Math.min(8, 2 + Math.floor(n / 3)));
+    const zufall = Math.random();
+    const viele = n < 5 ? 1 : n < 12 ? (zufall < .45 ? 2 : 1) : zufall < .3 ? 3 : zufall < .75 ? 2 : 1;
+    const bahnen = n === 1 ? [1] : wahl.slice(0, viele);
+    for (const b of bahnen) this.hindernis(s, b, Phaser.Utils.Array.GetRandom(arten));
+    // Münzbogen über dem ersten Hindernis: liegt genau auf der Sprungparabel
+    for (let i = 1; i < 6; i++) { const u = i / 6; this.muenze(s + (u - .5) * L, bahnen[0], 36 + 4 * this.pferd.hoch * u * (1 - u)); }
+    const abstand = L + v * Math.max(WERTE.luftMin, WERTE.luft - n * .012) + Math.random() * 170;
+    const frei = abstand - L - 90, m = Math.min(7, Math.floor(frei / 46));
+    let b = Phaser.Math.Between(0, 2); const kurve = Math.random() < .4 ? (b === 2 ? -1 : b === 0 ? 1 : Phaser.Math.RND.sign()) : 0;
+    for (let i = 0; i < m; i++) this.muenze(s + L / 2 + 60 + i * 46, b + (kurve && i > m / 2 ? kurve : 0), 22);
+    this.naechste = s + abstand;
+    if (this.rennen.reihen && n >= this.rennen.reihen) this.baueZiel(this.naechste);
+  }
+  hindernis(s, bahn, art) {
+    const h = { s, bahn, art, t: null, fertig: false, zufall: [Math.random(), Math.random(), Math.random()], hinten: this.add.graphics().setDepth(120 + bahn * 100), vorn: this.add.graphics().setDepth(180 + bahn * 100), linie: this.add.graphics().setDepth(15) };
+    maleHindernis(h.hinten, h.vorn, art, null, h.zufall); maleLinie(h.linie, this.linieVor());
+    this.hindernisse.push(h);
+  }
+  baueZiel(s) {
+    const g = this.add.graphics().setDepth(16), v = this.add.graphics().setDepth(395), h = this.add.graphics().setDepth(45);
+    for (let i = 0; i < 18; i++) for (let k = 0; k < 2; k++) eck(g, (i + k) % 2 ? STIL.tinte : STIL.weiss, [nah(k * 16, -.5 + i / 6), nah(k * 16 + 16, -.5 + i / 6), nah(k * 16 + 16, -.5 + (i + 1) / 6), nah(k * 16, -.5 + (i + 1) / 6)]);
+    const mast = (b, z) => { const a = nah(0, z), o = nah(0, z, 190); glied(b, STIL.weiss, a.x, a.y, 6, o.x, o.y, 5); };
+    mast(h, -.62); mast(v, 2.6);
+    const A = nah(0, -.62, 190), B = nah(0, 2.6, 190);
+    eck(v, STIL.gefahr, [A, B, { x: B.x, y: B.y + 40 }, { x: A.x, y: A.y + 40 }]);
+    const t = schrift(this, 0, 0, 'ZIEL', 30, STIL.weiss, 'titel').setDepth(396).setRotation(Math.atan2(B.y - A.y, B.x - A.x));
+    this.ziel = { s, teile: [g, h, v], t, tx: (A.x + B.x) / 2, ty: (A.y + B.y) / 2 + 20 };
+  }
+  muenze(s, bahn, h) { this.muenzen.push({ s, bahn, h, o: this.add.image(-99, 0, 'muenze' + bahn).setScale(.42).setDepth(130 + bahn * 100) }); }
+
+  // ----- Anzeige -----
+  anzeigen() {
+    const oben = 900, bild = (x, y, f) => { const g = this.add.graphics({ x, y }).setDepth(oben); f(g); return g; };
+    const klick = (g, x, y, w, h, tun) => g.setInteractive(new Phaser.Geom.Rectangle(x, y, w, h), Phaser.Geom.Rectangle.Contains).on('pointerdown', (p, a, b, e) => { e.stopPropagation(); tun(); });
+    klick(this.zahnrad = bild(38, 36, maleZahnrad), -30, -30, 60, 60, () => this.oeffnen('Einstellungen'));
+    klick(this.stallBild = bild(98, 36, maleStall), -30, -30, 60, 60, () => this.oeffnen('Stall'));
+    this.pfeile = bild(64, 446, g => { g.fillStyle(STIL.tinte, .12); g.fillRoundedRect(-52, -86, 104, 172, 28); malePfeil(g, 1, -10, 1.85); malePfeil(g, -1, 10, 1.85); });
+    this.sprungKnopf = bild(884, 452, g => { g.fillStyle(STIL.himmel, .9); g.lineStyle(4, STIL.tinte); g.fillCircle(0, 0, 68); g.strokeCircle(0, 0, 68); malePfeil(g, 1, 27, 1.8); });
+    this.textPunkte = schrift(this, 480, 36, '0', 44, STIL.weiss, 'titel', kontur).setDepth(oben);
+    this.textSerie = schrift(this, 480, 72, '', 20, STIL.weiss, 'text', kontur).setDepth(oben);
+    this.muenzBild = this.add.image(930, 32, 'muenze').setScale(.45).setDepth(oben);
+    this.textMuenzen = schrift(this, 908, 32, '0', 28, STIL.weiss, 'text', kontur).setOrigin(1, .5).setDepth(oben);
+    this.leben = this.add.graphics().setDepth(oben);
+    this.bahnBild = this.add.graphics().setDepth(oben);
+    this.hinweis = schrift(this, 480, 118, '', 26, STIL.weiss, 'text', kontur).setDepth(oben);
+  }
+  anordnen() {                                     // alles an die Ränder des Bildschirms rücken
+    const { l, r, o, u } = BILD;
+    kamera(this);
+    this.zahnrad.setPosition(l + 42, o + 40); this.stallBild.setPosition(l + 108, o + 40);
+    this.pfeile.setPosition(l + 72, u - 104); this.sprungKnopf.setPosition(r - 92, u - 90);
+    this.textPunkte.setPosition(480, o + 38); this.textSerie.setPosition(480, o + 76); this.hinweis.setPosition(480, o + 128); this.bahnBild.setPosition(480, o + 106);
+    this.knoepfe?.forEach(k => k.setY(u - 62));
+    this.muenzBild.setPosition(r - 32, o + 32); this.textMuenzen.setPosition(r - 54, o + 32);
+    this.leben.setPosition(r - 960, o);
+    for (const t of [this.textPunkte, this.textSerie, this.textMuenzen, this.hinweis]) t.setResolution(BILD.f);
+  }
+  zeigeStand() {
+    this.textPunkte.setText(this.modus === 'titel' ? '' : this.gegner.length ? `Platz ${this.platz}` : zahl(this.punkte));
+    this.textMuenzen.setText(zahl(Stand.muenzen));
+    this.textSerie.setText(this.serie > 0 ? `Serie ${this.serie}, Münzen × ${this.mal()}` : '');
+    const g = this.leben.clear(), n = this.erlaubt();
+    if (this.modus !== 'titel' && n) for (let i = 0; i < n; i++) {     // jede heile Stange ist ein erlaubter Abwurf
+      const x = 936 - i * 50, weg = i >= n - this.abwuerfe;
+      if (weg) { g.lineStyle(2, STIL.tinte, .35); g.strokeRect(x - 42, 61, 40, 7); } else maleStange(g, { x: x - 38, y: 64 }, { x: x - 4, y: 64 }, 'rot');
+    }
+  }
+  // Fehler, die nicht zählen: Pferd, volle Futterkrippe, Hufeisen. Beim Forever kommen die drei Abwürfe dazu.
+  erlaubt() { return (this.rennen.reihen ? 0 : 3) + this.pferd.abwuerfe - 3 + this.geschuetzt; }
+  mal() { return Math.min(this.pferd.serieMax || WERTE.serieMax, 1 + this.serie); }
+  ruf(text, farbe = STIL.weiss, gr = 42) {
+    this.letzterRuf?.destroy();
+    const t = this.letzterRuf = schrift(this, SICHT.x + 230, Math.max(BILD.o + 165, ort(0, this.z).y - 215), text, gr, farbe, 'titel', kontur).setDepth(950).setScale(.6);
+    this.tweens.add({ targets: t, scale: 1, duration: 160, ease: 'Back.Out' });
+    this.tweens.add({ targets: t, alpha: 0, y: t.y - 26, delay: 650, duration: 300, onComplete: () => t.destroy() });
+  }
+  titelbild() {
+    this.titel = this.add.container(0, 0).setDepth(950);
+    const a = schrift(this, 480, 150, 'HorseJumpingForever', 70, STIL.weiss, 'titel', { stroke: css(STIL.gefahr), strokeThickness: 12 }).setAngle(-6.8);
+    const best = bestwert('horsejumpingforever');
+    this.titel.add(a);
+    this.knoepfe = [['Rennen wählen', 'Menue', STIL.gefahr], ['Pferd pflegen', 'Pflege', STIL.huegel], ['Pferdeshop', 'Stall', STIL.muenze]].map(([t, wo, f], i) => knopf(this, 200 + i * 280, BILD.u - 62, 256, 68, t, () => this.oeffnen(wo), f, 26));
+    this.titel.add(this.knoepfe);
+    this.pfeile.setVisible(false); this.sprungKnopf.setVisible(false);
+    if (best) this.titel.add(schrift(this, 480, BILD.o + 40, `Bestwert ${zahl(best)}`, 20, STIL.weiss, 'text', kontur));
+  }
+
+  // ----- Steuerung -----
+  steuerung() {
+    const k = this.input.keyboard;
+    if (k) {
+      k.addCapture('UP,DOWN,SPACE');
+      const an = (t, f) => k.on('keydown-' + t, e => { if (!e.repeat) f(); });
+      an('UP', () => this.wechsel(-1)); an('W', () => this.wechsel(-1));
+      an('DOWN', () => this.wechsel(1)); an('S', () => this.wechsel(1));
+      an('SPACE', () => this.springen());
+      an('P', () => this.oeffnen('Einstellungen')); an('ESC', () => this.oeffnen('Einstellungen'));
+      an('M', () => { Klang.aus = !Klang.aus; Stand.ton = !Klang.aus; sichern(); });
+    }
+    this.input.addPointer(2);
+    // großzügig: links unten Bahn wechseln, rechte Hälfte springen
+    this.input.on('pointerdown', p => {
+      if (this.modus !== 'ritt') return;
+      if (p.worldX > 430 && p.worldY > BILD.o + 90) this.springen();
+      else if (p.worldX < 330 && p.worldY > 200) this.wechsel(p.worldY < this.pfeile.y ? -1 : 1);
+    });
+  }
+  oeffnen(was) { if (this.modus === 'ende') return; sichern(); this.scene.launch(was); this.scene.pause(); }
+  starten() {
+    this.modus = 'ritt'; this.titel.destroy(); this.knoepfe = null; this.naechste = 900;
+    this.pfeile.setVisible(true); this.sprungKnopf.setVisible(true);
+    this.rennen = meinRennen(); this.tempo = this.rennen.tempo;
+    if (this.landWahl > 0) this.setzeLand(this.landWahl);
+    // Boni gelten für diesen einen Ritt: gute Pflege und eingepackte Helfer
+    const mit = {};
+    for (const h of HELFER) if (!h.fest && Stand.dabei[h.id] && Stand.helfer[h.id] > 0) { Stand.helfer[h.id]--; mit[h.id] = true; if (!Stand.helfer[h.id]) Stand.dabei[h.id] = false; }
+    this.geschuetzt = (gepflegt('satt') ? 1 : 0) + (mit.hufeisen ? 1 : 0);
+    this.muenzFaktor = (gepflegt('sauber') ? 1.25 : 1) * (mit.doppelt ? 2 : 1);
+    this.weit = gepflegt('hufe') ? 1.3 : 1; this.magnet = !!mit.magnet;
+    this.gegner = (this.rennen.gegner || []).map((G, i) => ({ ...G, ...GEGNER[i], s: 90 - i * 110, bahn: [0, 2, 1][i], z: [0, 2, 1][i], u: null, phase: i * 2, takt: Math.random() * 6, stolpern: 0, boost: 0, o: this.add.graphics(), schatten: this.add.ellipse(0, 0, 100, 16, STIL.tinte, .22).setDepth(20), anteil: 0 }));
+    this.meinAnteil = 0; this.platz = this.gegner.length + 1; sichern();
+    this.zeigeStand(); KLANG.wiehern();
+    this.hinweis.setText(FINGER ? 'Pfeile links: Bahn wechseln' : 'Pfeile hoch und runter: Bahn wechseln');
+  }
+  wechsel(d) {
+    if (this.modus !== 'ritt') return;
+    this.druck(this.pfeile);
+    if (this.u !== null) { this.wunschBahn = d; return; }
+    this.bahn = Phaser.Math.Clamp(this.bahn + d, 0, 2);
+  }
+  druck(o) { this.tweens.add({ targets: o, scale: { from: .88, to: 1 }, duration: 140 }); }
+  springen() {
+    if (this.modus === 'titel') return this.oeffnen('Menue');
+    if (this.modus !== 'ritt') return;
+    this.druck(this.sprungKnopf);
+    if (this.u !== null) { this.wunschSprung = .13; return; }
+    this.u = 0; this.sprungArt = ''; this.wunschSprung = 0;
+    KLANG.absprung(); this.staub.explode(8, SICHT.x - 30, ort(0, this.z).y);
+    const L = this.pferd.sprung, h = this.hindernisse.find(h => !h.fertig && h.bahn === this.bahn && Math.abs(h.s - L / 2) < L / 2 + 60);
+    if (!h) return;
+    const fehler = h.s - L / 2;                    // >0 zu früh, <0 zu spät
+    const fenster = Math.max(WERTE.perfekt, this.tempo * WERTE.perfektZeit) * this.pferd.perfekt * this.weit;
+    this.sprungArt = Math.abs(fehler) <= fenster ? 'perfekt' : fehler > 0 ? 'früh' : 'spät';
+    if (this.sprungArt === 'perfekt') { this.ruf('Perfekt!', STIL.linie); KLANG.perfekt(); this.tweens.add({ targets: h.linie, alpha: 0, duration: 260 }); }
+  }
+
+  // ----- Ablauf -----
+  update(_, ms) {
+    let dt = Math.min(ms, 50) / 1000;
+    // schwaches Gerät: nach zwei zähen Sekunden mit weniger Pixeln weiter
+    this.zaeh = ms > 26 ? (this.zaeh || 0) + dt : Math.max(0, (this.zaeh || 0) - dt * 2);
+    if (this.zaeh > 2 && schaerfe > .5) { this.zaeh = 0; schaerfe -= .25; einpassen(); }
+    if (this.halt > 0) { this.halt -= dt; return; }
+    this.schritt(dt);
+  }
+  hoehe(u = this.u) { return u === null ? 0 : 4 * this.pferd.hoch * u * (1 - u); }
+
+  schritt(dt) {
+    this.zeit += dt;
+    this.stolpern = Math.max(0, this.stolpern - dt);
+    if (this.modus === 'ende') this.tempo = Math.max(0, this.tempo - 420 * dt);
+    this.schub = Math.max(0, this.schub - dt);
+    const v = this.tempo * (this.stolpern ? .62 : 1) * (this.gegner.length ? (this.schub ? 1.18 : 1) * (this.pferd.flink || 1) : 1), weg = v * dt;
+    this.strecke += weg;
+    this.z += Phaser.Math.Clamp(this.bahn - this.z, -WERTE.bahnTempo * dt, WERTE.bahnTempo * dt);
+
+    if (this.u !== null) {
+      this.u += weg / this.pferd.sprung;
+      if (this.u >= 1) {
+        this.u = null; KLANG.landung(); this.staub.explode(12, SICHT.x, ort(0, this.z).y);
+        if (this.wunschBahn) { this.wechsel(this.wunschBahn); this.wunschBahn = 0; }
+        if (this.wunschSprung > 0) this.springen();
+      }
+    } else if (this.modus !== 'ende' || this.tempo > 20) {
+      this.phase += weg / 34;
+      const takt = Math.floor(this.phase / (Math.PI / 2));
+      if (takt !== this.takt) { this.takt = takt; if (this.modus === 'ritt') KLANG.huf(takt); }
+    }
+    this.wunschSprung -= dt;
+
+    if (this.modus === 'ritt') { this.naechste -= weg; while (this.naechste < 1000 && !this.ziel) this.reihe(); }
+    if (this.gegner.length) this.wettlauf(weg, dt);
+    for (const h of this.hindernisse) this.pruefe(h, weg, dt);
+    this.hindernisse = this.hindernisse.filter(h => h.s > -420 || (h.hinten.destroy(), h.vorn.destroy(), h.linie.destroy(), false));
+    this.sammeln(weg);
+    this.bewegeWelt(weg, dt);
+    this.zeichne();
+  }
+
+  pruefe(h, weg, dt) {
+    h.s -= weg;
+    const p = ort(h.s, h.bahn);
+    if (h.umgerannt && !h.fertig && h.s <= 0) {        // ein Gegner hat die Stangen schon geworfen
+      if (this.modus === 'ritt' && h.bahn === Math.round(this.z) && this.u !== null) this.geschafft(h); else h.fertig = true;
+    }
+    for (const g of [h.hinten, h.vorn, h.linie]) g.setPosition(p.x, p.y);
+    if (h.t !== null && h.t < 1.2) { h.t += dt; maleHindernis(h.hinten, h.vorn, h.art, h.t, h.zufall); }
+    if (h.fertig || h.umgerannt) return;
+    if (this.sprungArt !== 'perfekt' || this.u === null) h.linie.setAlpha(.6 + .4 * Math.sin(this.zeit * 9));
+    if (this.modus !== 'ritt') return;
+    const H = HINDERNISSE[h.art], hier = h.bahn === Math.round(this.z), rand = H.weit;
+    if (hier && this.u === null && h.s < WERTE.huf + 8 + rand && h.s > -rand) return this.abwurf(h);
+    if (h.s > 0) return;
+    if (!hier) { h.fertig = true; return; }
+    const luft = d => this.hoehe(this.u + d / this.pferd.sprung);
+    const frei = this.u !== null && (rand ? this.u - rand / this.pferd.sprung > 0 && this.u + rand / this.pferd.sprung < 1 && Math.min(luft(-rand), luft(rand)) > 12 : luft(0) >= H.hoch + WERTE.hufRand);
+    frei ? this.geschafft(h) : this.abwurf(h);
+  }
+  geschafft(h) {
+    h.fertig = true;
+    const perfekt = this.sprungArt === 'perfekt';
+    if (perfekt) { this.serie++; this.bestSerie = Math.max(this.bestSerie, this.serie); } else { this.serie = Math.max(0, this.serie - 1); this.ruf('Gut', STIL.weiss, 32); }
+    if (perfekt) this.schub = 1.1;
+    if (perfekt && this.serie % 5 === 0) { KLANG.jubel(); this.ruf(`${this.serie} in Folge!`, STIL.linie, 46); this.jubelZeit = 1.6; }
+    this.punkte += perfekt ? WERTE.punktePerfekt * this.mal() : WERTE.punkteGut;
+    this.weiter();
+  }
+  abwurf(h) {
+    h.fertig = true; h.t = 0; h.linie.setVisible(false);
+    this.serie = 0; this.abwuerfe++; this.halt = .08; this.schub = 0;
+    const rennen = this.gegner.length > 0, verziehen = rennen && this.abwuerfe <= this.erlaubt();
+    this.stolpern = !rennen ? .5 : verziehen ? .15 : .9;
+    this.ruf(this.u === null && this.sprungArt !== 'früh' ? 'Abwurf!' : this.sprungArt === 'früh' ? 'Zu früh!' : 'Zu spät!', 0xff8a70);
+    this.sprungArt = '';
+    KLANG.stangen();
+    if (h.art === 'graben') { KLANG.platsch(); this.spritzer.explode(26, SICHT.x + 30, ort(30, h.bahn).y); }
+    if (!RUHIG) this.cameras.main.shake(140, .005);
+    this.weiter();
+    if (!rennen && this.abwuerfe >= this.erlaubt()) this.beenden();
+  }
+  weiter() {
+    this.tempo = Math.min(WERTE.tempoMax, this.tempo + WERTE.tempoPlus);
+    this.tweens.add({ targets: this.textPunkte, scale: { from: 1.25, to: 1 }, duration: 180 });
+    this.hinweis.setText(''); this.pfeile.setScale(1); this.sprungKnopf.setScale(1);
+    this.zeigeStand();
+  }
+  // ----- Konkurrenz -----
+  wettlauf(weg, dt) {
+    const L = 330, nah2 = (a, b) => Math.abs(a - b) < 135;
+    for (const g of this.gegner) {
+      g.takt += dt; g.stolpern = Math.max(0, g.stolpern - dt);
+      // Gummiband: wer weit voraus ist, wartet ein wenig, wer weit hinten liegt, holt auf
+      const eng = nah2(g.s, 0) && Math.abs(g.z - this.z) < .6;   // kein Platz zum Ausweichen: Abstand halten
+      const band = eng ? (g.s < 0 ? .84 : 1.14) : g.s > 420 ? .95 : g.s < -260 ? 1.05 : 1;
+      const v = (this.modus === 'ende' ? this.rennen.tempo * .8 : this.tempo * g.tempo * band * (1 + .03 * Math.sin(g.takt * .7))) * (g.stolpern ? .62 : 1);
+      g.s += v * dt - weg;
+      if (g.u !== null) { g.u += v * dt / L; if (g.u >= 1) g.u = null; } else g.phase += v * dt / 34;
+      for (const h of this.hindernisse) {
+        if (h.bahn !== Math.round(g.z) || h.umgerannt || h.t !== null) continue;
+        const d = h.s - g.s;
+        if (g.u === null && d > 0 && d <= L / 2 && !h['von' + g.name]) { h['von' + g.name] = true; if (Math.random() < g.patzer) g.patzt = h; else g.u = 0; }
+        if (g.patzt === h && d < 48) { g.patzt = null; h.umgerannt = true; h.t = 0; h.linie.setVisible(false); g.stolpern = .8; if (Math.abs(g.s) < 600) KLANG.stangen(); }
+      }
+      // Ausweichen, damit nie zwei Pferde ineinander laufen
+      const andere = this.gegner.filter(a => a !== g), voll = b => (b === this.bahn && nah2(g.s, 0)) || andere.some(a => a.bahn === b && nah2(a.s, g.s)) || this.hindernisse.some(h => h.bahn === b && h.t === null && h.s - g.s > -60 && h.s - g.s < L / 2 + 70);
+      if (g.u === null && !g.patzt && g.bahn === Math.round(g.z) && ((g.bahn === this.bahn && nah2(g.s, 0)) || andere.some(a => a.bahn === g.bahn && nah2(a.s, g.s)))) {
+        const frei = [g.bahn - 1, g.bahn + 1].filter(b => b >= 0 && b <= 2 && !voll(b)); if (frei.length) g.bahn = frei[Math.floor(Math.random() * frei.length)];
+      }
+      g.z += Phaser.Math.Clamp(g.bahn - g.z, -4 * dt, 4 * dt);
+      const sicht = g.s > -420 && g.s < 900; g.o.setVisible(sicht); g.schatten.setVisible(sicht);
+      if (!sicht) continue;
+      const u = g.u, h = u === null ? 0 : 420 * u * (1 - u), p = ort(g.s, g.z, h), b = ort(g.s, g.z);
+      malePferd(g.o, g.P, g.R, g.phase, u);
+      g.o.setPosition(p.x, p.y).setDepth(148 + g.z * 100).setRotation(-Math.atan(SICHT.steigung) - (u === null ? 0 : Math.atan(420 * (1 - 2 * u) / L) * .45) + (g.stolpern ? .06 * Math.sin(g.stolpern * 14) : 0));
+      g.schatten.setPosition(b.x, b.y).setRotation(-.12);
+    }
+    if (this.modus !== 'ritt') return;
+    const platz = 1 + this.gegner.filter(g => g.s > 0).length;
+    if (platz !== this.platz) { this.platz = platz; this.zeigeStand(); }
+    if (this.ziel && this.ziel.s <= 0) return this.beenden();
+    // Streckenanzeige
+    const N = this.rennen.reihen, ziel = this.ziel ? this.ziel.s : this.naechste + (N - this.reihen) * 700, ganz = 900 + N * 700;
+    const g = this.bahnBild.clear(), x = s => -150 + 300 * Phaser.Math.Clamp(1 - (ziel - s) / ganz, 0, 1);
+    g.fillStyle(STIL.tinte, .55); g.fillRoundedRect(-160, -7, 320, 14, 7);
+    g.fillStyle(STIL.weiss); g.fillRect(150, -10, 3, 20); g.fillStyle(STIL.gefahr); g.fillRect(153, -10, 12, 9);
+    for (const a of this.gegner) { g.fillStyle(a.R.jacke); g.fillCircle(x(a.s), 0, 6.5); }
+    this.meinAnteil += (x(0) - this.meinAnteil) * Math.min(1, dt * 3 + (this.meinAnteil ? 0 : 1));
+    g.fillStyle(STIL.weiss); g.fillCircle(this.meinAnteil, 0, 9.5); g.fillStyle(this.reiter.jacke); g.fillCircle(this.meinAnteil, 0, 7);
+  }
+
+  beenden() {
+    this.modus = 'ende'; KLANG.wiehern();
+    const pflege = pflegeVon(this.pferd.id);         // nach dem Ritt ist das Pferd hungrig und staubig
+    for (const p of PFLEGE) pflege[p.id] = Math.max(0, pflege[p.id] - p.verbrauch * (p.id === 'satt' && Stand.helfer.futter ? .5 : 1));
+    if (this.gegner.length) {
+      const platz = this.platz, preis = this.rennen.preis[platz - 1], vorher = Stand.plaetze[this.rennen.id];
+      Stand.muenzen += preis; Stand.plaetze[this.rennen.id] = Math.min(vorher || 9, platz); sichern();
+      this.ruf(platz === 1 ? 'Sieg!' : `Platz ${platz}`, STIL.linie, 54); if (platz === 1) { KLANG.jubel(); this.jubelZeit = 3; }
+      this.zeigeStand();
+      this.time.delayedCall(1700, () => { this.scene.launch('Ende', { platz, preis, verdient: this.verdient, serie: this.bestSerie, rennen: this.rennen.name }); this.scene.pause(); });
+      return;
+    }
+    sichern();
+    const alt = bestwert('horsejumpingforever'), best = bestwert('horsejumpingforever', this.punkte);
+    this.time.delayedCall(1500, () => { this.scene.launch('Ende', { punkte: this.punkte, best, neu: this.punkte > alt, verdient: this.verdient, serie: this.bestSerie }); this.scene.pause(); });
+  }
+
+  sammeln(weg) {
+    const hoch = this.hoehe(), spur = this.magnet ? 1.5 : .5, weit = this.magnet ? 90 : this.pferd.zug ? 55 : 36;
+    if (this.ziel) {
+      this.ziel.s -= weg; const p = ort(this.ziel.s, 0);
+      for (const t of this.ziel.teile) t.setPosition(p.x, p.y);
+      this.ziel.t.setPosition(p.x + this.ziel.tx, p.y + this.ziel.ty);
+    }
+    this.muenzTon = Math.max(0, this.muenzTon - weg / 260);
+    this.muenzen = this.muenzen.filter(m => {
+      m.s -= weg;
+      if (m.s < -340) { m.o.destroy(); return false; }
+      const p = ort(m.s, m.bahn, m.h);
+      m.o.setPosition(p.x, p.y).setScale(.42 * Math.abs(Math.cos(this.zeit * 3 + m.bahn)) + .06, .48);
+      if (this.modus !== 'ritt' || Math.abs(m.s - 12) > weit || Math.abs(m.bahn - this.z) > spur || (!this.magnet && Math.abs(m.h - hoch - 38) > (this.pferd.zug ? 75 : 46))) return true;
+      const wert = Math.round(WERTE.muenzwert * this.mal() * this.muenzFaktor);
+      Stand.muenzen += wert; this.verdient += wert; this.zeigeStand();
+      KLANG.muenze(this.muenzTon++);
+      m.o.setDepth(940).setScale(.48);
+      this.tweens.add({ targets: m.o, x: this.muenzBild.x, y: this.muenzBild.y, scale: .3, duration: 380, ease: 'Quad.In', onComplete: () => m.o.destroy() });
+      return false;
+    });
+  }
+
+  bewegeWelt(weg, dt) {
+    for (const d of this.streu) {
+      d.s -= weg;
+      if (d.s < -480) {
+        d.s += d.lauf;
+        this.kleide(d);
+      }
+      const p = ort(d.s, d.z); d.o.setPosition(p.x, p.y - d.hub * Math.abs(Math.sin(this.zeit * 5 + d.nr)) * (this.jubelZeit > 0 ? 10 : 2));
+    }
+    this.jubelZeit = Math.max(0, (this.jubelZeit || 0) - dt);
+    if (this.modus === 'ritt' && this.hinweis.text) (this.zeigeKnopf || this.pfeile).setScale(1 + .07 * Math.sin(this.zeit * 8));
+    for (const w of this.wolken) { w.x -= (weg * .03 + dt * 5) * w.getData('m'); if (w.x < -190) w.x += 1360; }
+    for (const b of this.berge) b.tilePositionX += weg * .1;
+    for (const b of this.huegel) b.tilePositionX += weg * .34;
+    if (this.modus === 'ritt' && this.reihen && !this.punkte && !this.abwuerfe) {
+      const h = this.hindernisse[0];
+      if (h && h.s < 640) { this.hinweis.setText(FINGER ? 'An der leuchtenden Linie: Sprungknopf' : 'An der leuchtenden Linie: Leertaste'); this.zeigeKnopf = this.sprungKnopf; this.pfeile.setScale(1); }
+    }
+  }
+  zeichne() {
+    const h = this.hoehe(), p = ort(0, this.z, h), b = ort(0, this.z), u = this.u;
+    const stolper = this.stolpern ? Math.sin((.5 - this.stolpern) * 12.5) * .13 : 0;
+    const winkel = -Math.atan(SICHT.steigung) - (u === null ? 0 : Math.atan(4 * this.pferd.hoch * (1 - 2 * u) / this.pferd.sprung) * .45) + stolper;
+    malePferd(this.pferdBild, this.pferd, this.reiter, this.phase, u, this.tempo < 20, this.schmuck);
+    this.pferdBild.setPosition(p.x, p.y).setRotation(winkel).setDepth(150 + this.z * 100);
+    this.schatten.setPosition(b.x, b.y).setScale(1 - h / 300, 1 - h / 300).setRotation(-.12);
+  }
+}

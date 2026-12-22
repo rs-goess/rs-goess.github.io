@@ -1,0 +1,578 @@
+// Knödel King. Regeln und Ablauf. Die Bilder zeichnet grafik.js, Klänge kommen aus werkzeug.js.
+// Gerechnet wird in Spielpunkten: 960 breit, 540 bis 720 hoch, je nach Form des Bildschirms.
+const STIL = { titel: 'Titel, sans-serif', schrift: 'Text, sans-serif', hell: '#fff8e6', dunkel: '#2b2a33' };
+// Alle Zeiten in Sekunden, Strecken in Spielpunkten. Die Preise stehen in KAUF und kommen vom Schülerbogen.
+const WERTE = {
+  tempo: 330, hacken: .5, schlagen: .35, griff: .35,
+  maschine: 2.4, kneten: .6, ofen: 14, ofenSuper: 7, ofenPlatz: 5, ofenMehr: 5,
+  chance: .2, bonusTaler: 5,
+  fliegeLeben: 3, fliegeTempo: 135, fliegeSitzt: 1.6, fliegePause: 9, fliegenMax: 5,
+  brummerAb: 5, brummerChance: .4, brummerLeben: 6, brummerTempo: 95, brummerBeute: 3
+};
+const SCHLAG = { hand: { kraft: 1, weite: 75 }, klatsche: { kraft: 3, weite: 105 }, laser: { kraft: 6, weite: 230, alle: true } };
+const KAUF = {
+  feuer:    { bild: 'flammensymbol', gruppe: 0, preis: 10,  name: 'Super Feuer', text: 'Ofen doppelt so schnell' },
+  mehr:     { bild: 'knoedel', gruppe: 0, preis: 20,  name: '5 mehr Knödel', text: '10 statt 5 im Ofen' },
+  teig:     { bild: 'teig', gruppe: 1, preis: 20,  name: 'Super Knödelteig', text: '5 Knödel auf einmal' },
+  zauber:   { bild: 'stern', gruppe: 1, preis: 50,  name: 'OP Verzauberung', text: '20 % Chance: 5 Taler' },
+  klatsche: { bild: 'klatsche', gruppe: 2, preis: 10,  name: 'Fliegenklatsche', text: 'schlägt 3-mal so fest' },
+  laser:    { bild: 'laser', gruppe: 2, preis: 100, name: 'Laserschwert', text: 'trifft alle, reicht weit' },
+  gold:     { bild: 'gold', gruppe: 3, preis: 10,  name: 'Goldhacke', text: '5 Weizen', menge: 5 },
+  dia:      { bild: 'dia', gruppe: 3, preis: 50,  name: 'Diahacke', text: '10 Weizen', menge: 10 },
+  sichel:   { bild: 'sichel', gruppe: 3, preis: 100, name: 'Sichel', text: '100 Weizen', menge: 100 }
+};
+const GRUPPEN = ['Ofen', 'Maschine', 'Waffen', 'Hacken'];
+const TREPPE = [[-90, -55], [-30, -23], [30, 9], [90, 41]];
+// Clips: ding ist das Requisit, art bewegt den Knödel: (Zeit, Knödel, Requisit)
+const CLIPS = [
+  { konto: '@teigtyp', titel: 'Knödel fällt Treppe\nrunter (Teil 47)', farbe: 0x8fc7a8, ding: 'treppe', dy: 10,
+    art(t, b) { const p = t * 1.6 % 5, i = Math.min(3, Math.floor(p)), u = Math.min(1, p - i), [x, y] = TREPPE[i], [nx, ny] = TREPPE[Math.min(3, i + 1)]; b.setPosition(x + (nx - x) * u, y - 31 + (ny - y) * u - 50 * Math.sin(u * Math.PI) * (i < 3)).gr(.7).setAngle(p * 90); } },
+  { konto: '@langeweile_ofen', titel: '10 Stunden Teig\nbeim Ruhen zusehen', farbe: 0xe9b7a0, ding: 'uhr', dy: -100,
+    art(t, b, d) { b.setPosition(0, 30).gr(1.3 + .06 * Math.sin(t * 1.3), 1.1 - .06 * Math.sin(t * 1.3)); d.setAngle(8 * Math.sin(t)); } },
+  { konto: '@rund_und_stolz', titel: 'Dieser Knödel dreht sich.\nWarte bis zum Ende!', farbe: 0xa9b8e0, ding: 'stern', dy: -120,
+    art(t, b, d) { b.setPosition(0, 0).gr(1.4).setAngle(t * 110); d.setAngle(-t * 40); } },
+  { konto: '@weizenwissen', titel: '3 Fakten über Weizen.\nNummer 2: Weizen.', farbe: 0xf0d27a, ding: 'halm', dy: 0,
+    art(t, b, d) { b.setPosition(-60, 40).gr(.9).setAngle(10 * Math.sin(t * 2)); d.setPosition(60, 0).setAngle(12 * Math.sin(t * 3)).gr(2); } },
+  { konto: '@kloss.gegen.wand', titel: 'Knödel gegen Wand.\nWer gewinnt?', farbe: 0xc8a6cf, ding: 'wand', dy: -20,
+    art(t, b, d) { const u = Math.abs(Math.sin(t * 2)); d.setX(110); b.setPosition(-90 + u * 145, 0).setAngle(u * 200).gr(u > .97 ? .7 : 1, u > .97 ? 1.15 : 1); d.setAngle(u > .97 ? 3 : 0); } },
+  { konto: '@fliegenfan', titel: 'Knödel trifft Fliege.\nFliege gewinnt.', farbe: 0xb7d3a0, ding: 'brummer', dy: -90,
+    art(t, b, d) { const h = Math.max(0, Math.sin(t * 1.2)) * 110; b.setPosition(0, 40 - h).gr(.9); d.setPosition(0, -48 - h + 6 * Math.sin(t * 20)); } },
+  { konto: '@faltanleitung', titel: 'So faltest du einen Knödel.\nSchritt 1: Geht nicht.', farbe: 0xe6c2c9, ding: null,
+    art(t, b) { const u = Math.max(0, Math.sin(t * 2.4)); b.setPosition(0, u * 34).gr(1.4 + u * .4, 1.4 - u * .7); } },
+  { konto: '@nur_noch_einer', titel: 'Nur noch ein Clip,\ndann höre ich auf', farbe: 0x9ccfd8, ding: 'minihandy', dy: -30,
+    art(t, b, d) { d.setAngle(5 * Math.sin(t * 2)).gr(1.25); b.setPosition(-1000, 0); } }
+];
+const ORT = { maschine: 100, ofen: 255, kasse: 400, feld: 600 };
+const BRETT = 'knoedelking-stand', BESTZEIT = 'knoedelking-bestzeit';
+const MASS = { hoehe: 540, boden: 400, tisch: 432 };
+function messen() {
+  const h = Math.round(Phaser.Math.Clamp(960 * innerHeight / Math.max(1, innerWidth), 540, 720));
+  MASS.hoehe = h; MASS.boden = Math.round(400 + (h - 540) * .6); MASS.tisch = MASS.boden + 32;
+}
+const speicher = {
+  lesen(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  schreiben(k, w) { try { localStorage.setItem(k, JSON.stringify(w)); } catch { /* ohne Speicher weiter */ } },
+  weg(k) { try { localStorage.removeItem(k); } catch { /* egal */ } }
+};
+const zeitText = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const istTouch = matchMedia('(pointer: coarse)').matches;
+const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const hochkant = () => istTouch && innerHeight > innerWidth;
+const schrift = (szene, x, y, t, groesse = 20, farbe = STIL.dunkel, mehr = {}) =>
+  szene.add.text(x, y, t, { fontFamily: STIL.schrift, fontSize: groesse, fontStyle: 'bold', color: farbe, align: 'center', resolution: K, ...mehr }).setOrigin(.5);
+const gross = (szene, x, y, t, groesse, farbe, mehr) => schrift(szene, x, y, t, groesse, farbe, { fontFamily: STIL.titel, fontStyle: 'normal', ...mehr });
+function knopf(szene, x, y, b, h, t, los, farbe = 'gold', groesse = 24) {
+  const r = bild(szene, schild(szene, b, h, farbe), 0, 0), c = szene.add.container(x, y, [r, gross(szene, 0, 0, t, groesse)]);
+  r.setInteractive({ useHandCursor: true }).on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => { szene.tweens.add({ targets: c, scale: { from: .92, to: 1 }, duration: 160 }); los(); });
+  c.flaeche = r; c.wort = c.list[1];
+  return c;
+}
+function kamera(szene) { szene.cameras.main.setOrigin(0, 0).setZoom(K).setBackgroundColor(FARBE.himmel); }
+function landschaft(szene) {
+  const b = MASS.boden, faden = (x, y) => szene.add.rectangle(x, 0, 1.5, y, 0x6d5a44).setOrigin(.5, 0);
+  const haengt = (n, x, y) => { const c = szene.add.container(x, 0, [szene.add.rectangle(0, 0, 1.5, y, 0x6d5a44).setOrigin(.5, 0), bild(szene, n, 0, y)]); return c; };
+  szene.sonne = haengt('sonne', 845, 60 + b * .26);
+  szene.wolken = [haengt('wolke', 330, b * .33), haengt('wolke', 590, b * .24)];
+  bild(szene, 'huegel1', 480, b + 14, 500, 150); bild(szene, 'huegel2', 480, b + 20, 500, 120);
+  bild(szene, 'boden', 480, b, 500, 0);
+}
+function pendeln(szene, t) { szene.sonne.rotation = Math.sin(t * .7) * .02; szene.wolken.forEach((w, i) => { w.rotation = Math.sin(t * .5 + i * 2) * .035; }); }
+// Vorhang: zu = false öffnet beim Start einer Szene, zu = true schließt und wechselt dann.
+function vorhang(szene, zu, danach) {
+  if (szene.vorhangLaeuft && zu) return;
+  szene.vorhangLaeuft = zu;
+  const [a, e] = zu ? [-505, 0] : [0, -505], y = MASS.hoehe - 760;
+  const l = bild(szene, 'vorhang', a, y, 0, 0).setDepth(900), r = bild(szene, 'vorhang', 960 - a, y, 500, 0).setDepth(900);
+  ton({ form: 'rauschen', dauer: .5, laut: .04 });
+  szene.tweens.add({ targets: l, x: e, duration: 520, ease: 'Sine.easeInOut' });
+  szene.tweens.add({ targets: r, x: 960 - e, duration: 520, ease: 'Sine.easeInOut', onComplete: () => { if (zu) danach(); else { l.destroy(); r.destroy(); } } });
+}
+
+// Bäcker als Hampelmann. Gelenke: armL/armR mit .unten, beinL/beinR mit .unten; blick(1 | -1) dreht ihn um.
+function baecker(szene, x, y) {
+  const c = szene.add.container(x, y);
+  const arm = px => { const u = szene.add.container(0, 29, [bild(szene, 'unterarm', 0, 0, 8, 4)]), a = szene.add.container(px, -111, [u, bild(szene, 'oberarm', 0, 0, 9, 7)]); a.unten = u; return a; };
+  const bein = px => { const u = szene.add.container(0, 24, [bild(szene, 'unterbein', 0, 0, 10, 5)]), a = szene.add.container(px, -56, [u, bild(szene, 'oberbein', 0, 0, 10, 6)]); a.unten = u; return a; };
+  c.beinL = bein(-11); c.beinR = bein(11); c.armL = arm(-31); c.armR = arm(31);
+  c.bauch = bild(szene, 'bauch', 0, -66, 23, 12); c.rumpf = bild(szene, 'rumpf', 0, -92); c.kopf = bild(szene, 'kopf', 0, -118, 23, 60);
+  c.werkzeug = bild(szene, 'anfang', 0, 26, 12, 6).setVisible(false); c.armR.unten.addAt(c.werkzeug, 0);
+  c.add([c.beinL, c.beinR, bild(szene, 'huefte', 0, -55), c.bauch, c.armL, c.armR, c.kopf, c.rumpf]);
+  c.blick = r => { c.setScale(r * Math.abs(c.scaleY), c.scaleY); c.rumpf.setFlipX(r < 0); };   // Aufschrift bleibt lesbar
+  c.nimm = w => {
+    c.werkzeug.setVisible(w !== 'hand');
+    if (w === 'hand') return;
+    const px = { klatsche: 19, laser: 13 }[w] ?? 12;
+    c.werkzeug.setTexture(w); c.werkzeug.setOrigin((px + RAND) * K / c.werkzeug.width, (6 + RAND) * K / c.werkzeug.height);
+  };
+  return c;
+}
+
+class Laden extends Phaser.Scene {
+  constructor() { super('Laden'); }
+  create() { maleAlles(this); this.scene.start('Titel'); }
+}
+
+class Titel extends Phaser.Scene {
+  constructor() { super('Titel'); }
+  create() {
+    const h = MASS.hoehe, o = (h - 540) / 2;
+    kamera(this); landschaft(this);
+    this.stand = speicher.lesen(BRETT);
+    this.buchstaben = [...'KnödelKing'].map((_, i) => {
+      const oben = i < 6, x = oben ? 80 + i * 92 : 172 + (i - 6) * 92, y = (oben ? 92 : 206) + o * .7;
+      const c = this.add.container(x, 0, [this.add.rectangle(0, 0, 1.5, y - 40, 0x6d5a44).setOrigin(.5, 0), bild(this, 'buchstabe' + i, 0, y)]);
+      this.tweens.add({ targets: c, y: { from: -h, to: 0 }, duration: 700, delay: 350 + i * 60, ease: 'Back.easeOut' });
+      return c;
+    });
+    [6, 7, 8, 9, 0, 1, 2, 3, 4, 5].forEach(i => this.children.bringToTop(this.buchstaben[i]));   // Fäden der unteren Zeile hinter die obere
+    this.figur = baecker(this, 770, MASS.boden + 70).setScale(1.95);
+    this.figur.nimm('sichel'); this.figur.blick(-1);
+    knopf(this, 310, 345 + o * 1.3, 340, 74, this.stand ? 'Weiterspielen' : 'Los geht’s', () => this.los(this.stand), 'gold', 30);
+    if (this.stand) knopf(this, 310, 425 + o * 1.3, 250, 54, 'Neu anfangen', () => this.los(null), 'hell', 20);
+    const best = speicher.lesen(BESTZEIT), hilfe = istTouch ? 'Tipp dahin, wo du arbeiten willst, und halt den Finger drauf.' : 'Klick dahin, wo du arbeiten willst, und halt gedrückt.\nOder: Pfeiltasten und Leertaste, L Laden, H Handy, M Ton, P Pause';
+    schrift(this, 310, h - 42, hilfe + (best ? `\nBestzeit: ${zeitText(best)}` : ''), 19);
+    if (document.fullscreenEnabled && istTouch) { const v = knopf(this, 868, 40, 160, 48, 'Vollbild', () => {}, 'hell', 18); v.flaeche.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.scale.toggleFullscreen()); }
+    this.input.keyboard?.once(Phaser.Input.Keyboard.Events.KEY_DOWN + 'SPACE', () => this.los(this.stand));
+    vorhang(this, false);
+  }
+  update(t) {
+    t /= 1000; pendeln(this, t);
+    const f = this.figur; f.armL.rotation = 2.5 + Math.sin(t * 5) * .25; f.armL.unten.rotation = .3; f.armR.rotation = -.25 + Math.sin(t * 1.5) * .06; f.kopf.rotation = Math.sin(t * 1.5) * .05;
+    this.buchstaben.forEach((b, i) => { b.rotation = Math.sin(t * .9 + i) * .012; });
+  }
+  los(stand) { if (this.vorhangLaeuft) return; if (!stand) speicher.weg(BRETT); ton({ von: 300, bis: 700 }); vorhang(this, true, () => this.scene.start('Spiel', { stand })); }
+}
+
+class Spiel extends Phaser.Scene {
+  constructor() { super('Spiel'); }
+  create({ stand }) {
+    this.s = { weizen: 0, inMaschine: 0, brei: 0, imOfen: 0, ofenRest: 0, tisch: 0, taler: 0, zeit: 0, geklaut: 0, hat: [], ...stand };
+    Object.assign(this, { maschinenZeit: 0, sperre: 0, naechsteFliege: 4, schwung: 0, art: '', laufPhase: 0, summen: 0, sichern: 0, stopp: 0, bauchZeit: 9, takt: 0, taktZeit: 0,
+      fliegen: [], ladenOffen: false, handyOffen: false, clip: 0, fertig: false, ruht: false, finger: {}, inHand: null, gemalt: -1, zeigtTaler: null });
+    kamera(this);
+    this.szenerie(); this.anzeigen(); this.baueLaden(); this.baueHandy(); this.steuerung();
+    this.zeigeAusbau(); this.zeichne();
+    vorhang(this, false);
+  }
+  hat(k) { return this.s.hat.includes(k); }
+  menge() { return Math.max(1, ...this.s.hat.map(k => KAUF[k].menge ?? 1)); }
+  hacke() { return ['sichel', 'dia', 'gold'].find(k => this.hat(k)) ?? 'anfang'; }
+  waffe() { return ['laser', 'klatsche'].find(k => this.hat(k)) ?? 'hand'; }
+  ofenPlatz() { return WERTE.ofenPlatz + (this.hat('mehr') ? WERTE.ofenMehr : 0); }
+  ofenDauer() { return this.hat('feuer') ? WERTE.ofenSuper : WERTE.ofen; }
+
+  szenerie() {
+    const b = MASS.boden, t = MASS.tisch;
+    landschaft(this);
+    this.trichter = bild(this, 'trichter', ORT.maschine, b - 148, 55, 45);
+    this.ruehrer = bild(this, 'ruehrer', ORT.maschine, b - 178, 30, 20);
+    bild(this, 'maschine', ORT.maschine, b - 74);
+    this.rad = bild(this, 'zahnrad', ORT.maschine, b - 71);
+    this.zauberstern = bild(this, 'stern', ORT.maschine - 52, b - 150);
+    bild(this, 'ofen', ORT.ofen, b + 1, 80, 176);
+    this.flammen = ['flamme1', 'flamme2', 'flamme3'].map((n, i) => { const f = bild(this, n, ORT.ofen, b - 46, 46, [84, 58, 30][i]).setVisible(false); return f; });
+    this.feuerschild = bild(this, 'flammensymbol', ORT.ofen - 44, b - 172); this.platzschild = bild(this, 'platz', ORT.ofen - 8, b - 137);
+    const schildchen = (x, y) => { const c = this.add.container(x, y, [bild(this, schild(this, 112, 26, 'hell'), 0, 0), schrift(this, 0, 0, '', 16)]); return c.list[1]; };
+    this.maschinenText = schildchen(ORT.maschine, b - 24); this.ofenText = schildchen(ORT.ofen, b - 20);
+    // Feld: drei Reihen Ähren
+    this.halme = [];
+    for (let r = 0; r < 3; r++) {
+      for (let i = 0; i < 18; i++) { const h = bild(this, 'halm', 602 + i * 20 + r * 6, b + 2 + r * 7, 9, 78); h.setDepth(10 + r); h.weg = 0; h.eigen = i * .7 + r; this.halme.push(h); }
+      if (r < 2) bild(this, 'acker', 776, b - 4 + r * 7, 186, 0).setDepth(10 + r);
+    }
+    bild(this, 'acker', 776, b + 14, 186, 0).setDepth(22);
+    this.figur = baecker(this, 520, b + 20).setDepth(20);
+    this.teig = bild(this, 'teig', ORT.maschine + 40, t + 2, 30, 42).setDepth(31).setVisible(false);
+    bild(this, 'tisch', 240, t, 210, 0).setDepth(30);
+    this.teig.setDepth(32);
+    bild(this, 'kasse', ORT.kasse + 8, t + 2, 36, 56).setDepth(32);
+    this.knoedel = [];
+    for (let zeile = 0, i = 0; zeile < 3; zeile++) for (i = 0; i < 13 - zeile; i++) this.knoedel.push(bild(this, 'knoedel', 54 + zeile * 12 + i * 24, t - 11 - zeile * 19).setDepth(31).setVisible(false));
+    this.mehrText = gross(this, 200, t - 82, '', 18).setDepth(33);
+    this.hinweis = this.add.container(0, 0, [this.hinweisBild = bild(this, schild(this, 220, 38, 'hell'), 0, 0), schrift(this, 0, 0, '', 20)]).setDepth(60);
+  }
+  zeigeAusbau() { this.ruehrer.setVisible(this.hat('teig')); this.zauberstern.setVisible(this.hat('zauber')); this.feuerschild.setVisible(this.hat('feuer')); this.platzschild.setVisible(this.hat('mehr')); }
+  anzeigen() {
+    const wert = (x, was, g) => { bild(this, was, x, 27).gr(g).setDepth(100); return gross(this, x + 22, 27, '', 22).setOrigin(0, .5).setDepth(101); };
+    bild(this, 'leiste', 480, 0, 490, 2).setDepth(99);
+    this.tTaler = wert(32, 'taler', 1.15); this.tWeizen = wert(150, 'halm', .55); this.tBrei = wert(256, 'teig', .6); this.tZeit = gross(this, 390, 27, '', 18).setDepth(101);
+    this.tonKnopf = knopf(this, 556, 28, 52, 46, '', () => this.stumm(), 'hell'); this.tonBild = bild(this, 'ton', 0, 0); this.tonKnopf.add(this.tonBild);
+    this.ladenKnopf = knopf(this, 680, 28, 158, 46, 'Laden', () => this.laden(), 'hell', 21);
+    this.ladenHell = bild(this, schild(this, 158, 46, 'gold'), 0, 0); this.ladenKnopf.addAt(this.ladenHell, 1);
+    this.handyKnopf = knopf(this, 860, 28, 158, 46, 'Handy', () => this.handy(), 'hell', 21);
+    for (const k of [this.tonKnopf, this.ladenKnopf, this.handyKnopf]) k.setDepth(170);
+    this.pauseText = gross(this, 480, 270, 'Pause', 80, STIL.hell, { stroke: STIL.dunkel, strokeThickness: 12 }).setDepth(300).setVisible(false);
+    this.stumm(Klang.aus);
+  }
+  stumm(aus = !Klang.aus) { Klang.aus = aus; this.tonBild.setAlpha(aus ? .25 : 1); }
+  steuerung() {
+    const E = Phaser.Input.Events;
+    this.tasten = this.input.keyboard?.addKeys('LEFT,RIGHT,UP,DOWN,A,D,SPACE,L,H,M,P,ESC');
+    if (this.input.manager.pointersTotal < 4) this.input.addPointer(2);
+    if (istTouch) {
+      const y = MASS.hoehe - 64;
+      this.taster = { links: [66, y], rechts: [186, y], aktion: [892, y] };
+      for (const [n, [x]] of Object.entries(this.taster)) { const k = this.taster[n].bild = bild(this, 'rundknopf', x, y).setDepth(90).setAlpha(.92); k.gr(.98); bild(this, n === 'aktion' ? 'hand' : 'pfeil', x, y).setFlipX(n === 'rechts').gr(1.15).setDepth(91); }
+    }
+    // Jeder Finger merkt sich, wo er angefangen hat: Knopf, Welt oder Oberfläche.
+    this.input.on(E.POINTER_DOWN, p => { this.finger[p.id] = this.zone(p.x / K, p.y / K); this.wisch = p.y; });
+    this.input.on(E.POINTER_UP, p => {
+      delete this.finger[p.id];
+      if (this.handyOffen && this.wisch != null && Math.abs(p.y - this.wisch) > 25 * K) this.wische(p.y < this.wisch ? 1 : -1);
+      this.wisch = null;
+    });
+    this.input.on(E.POINTER_UP_OUTSIDE, p => { delete this.finger[p.id]; });
+    this.input.on(E.POINTER_WHEEL, (p, o, dx, dy) => { if (this.handyOffen && this.time.now > (this.radRuhe ?? 0)) { this.radRuhe = this.time.now + 300; this.wische(dy > 0 ? 1 : -1); } });
+  }
+  zone(x, y) {
+    if (y < 62 || this.ladenOffen) return 'ui';
+    if (this.handyOffen) return x < 420 ? 'ui' : 'weg';
+    if (this.taster) for (const n in this.taster) if (Math.hypot(x - this.taster[n][0], y - this.taster[n][1]) < 64) return n === 'aktion' ? n : 'lauf';
+    return 'welt';
+  }
+  // Finger auf der Bühne: hinlaufen, dann dort arbeiten, solange er liegt.
+  zeigen(px, py) {
+    const f = this.figur.x, w = SCHLAG[this.waffe()].weite - 15, fliege = this.fliegen.find(o => Math.hypot(o.x - px, o.y - py) < 70);
+    const ziel = fliege ? (Math.abs(fliege.x - f) < w ? f : fliege.x) : px < 178 ? 132 : px < 335 ? ORT.ofen : px < 480 ? ORT.kasse : px < 585 ? px : Phaser.Math.Clamp(px, 612, 925);
+    const d = ziel - f;
+    return Math.abs(d) > 9 ? [Math.sign(d), false] : [0, true];
+  }
+
+  // ---------- Laden ----------
+  baueLaden() {
+    const h = MASS.hoehe, o = (h - 540) / 2, c = this.ladenBild = this.add.container(0, 0).setDepth(160).setVisible(false);
+    c.add(this.add.rectangle(480, h / 2, 960, h, 0xc9a77c, .97).setInteractive());
+    this.karten = {}; this.wahl = 'feuer';
+    GRUPPEN.forEach((g, i) => c.add(gross(this, 126 + i * 236, 100 + o * .6, g, 25)));
+    const reihe = [0, 0, 0, 0];
+    for (const [k, u] of Object.entries(KAUF)) {
+      const x = 126 + u.gruppe * 236, y = 180 + o * .8 + reihe[u.gruppe] * (118 + o * .16);
+      u.reihe = reihe[u.gruppe]++;
+      const farben = Object.fromEntries(['brei', 'gold', 'gruen'].map(f => [f, bild(this, schild(this, 222, 106, f), x, y)]));
+      const r = farben.brei.setInteractive({ useHandCursor: true }).on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => { this.wahl = k; this.kaufe(k); });
+      const symbol = bild(this, u.bild, x - 82, y).setAngle(u.bild.length > 6 && u.bild !== 'flammensymbol' || u.bild === 'laser' || u.bild === 'sichel' ? 20 : 0);
+      symbol.gr(Math.min(1.5, 40 / (symbol.width / K - 20), 78 / (symbol.height / K - 20)));
+      const preis = gross(this, x + 24, y + 33, '', 16), name = schrift(this, x + 24, y - 33, u.name, 20), wahl = this.add.rectangle(x, y, 230, 114).setStrokeStyle(5, 0x2b2a33);
+      c.add([...Object.values(farben), bild(this, schild(this, 46, 88, 'hell'), x - 82, y), symbol, name, schrift(this, x + 24, y - 1, u.text, 16.5, STIL.dunkel, { wordWrap: { width: 160 } }), preis, wahl]);
+      this.karten[k] = { farben, preis, wahl };
+    }
+    c.add(schrift(this, 480, h - 28, istTouch ? 'Karte antippen zum Kaufen' : 'Anklicken, oder Pfeile und Leertaste. L schließt.', 19));
+  }
+  laden(auf = !this.ladenOffen) {
+    if (this.fertig) return;
+    if (auf) this.handy(false);
+    this.ladenOffen = auf; this.ladenBild.setVisible(auf); this.ladenKnopf.wort.setText(auf ? 'Zurück' : 'Laden'); this.maleKarten();
+  }
+  maleKarten() {
+    for (const [k, { farben, preis, wahl }] of Object.entries(this.karten)) {
+      const da = this.hat(k), geht = this.s.taler >= KAUF[k].preis;
+      farben.gold.setVisible(!da && geht); farben.gruen.setVisible(da); wahl.setVisible(k === this.wahl && !istTouch);
+      preis.setText(da ? 'gekauft' : `${KAUF[k].preis} Taler`).setAlpha(da || geht ? 1 : .55);
+    }
+  }
+  waehle(dx, dy) {
+    const u = KAUF[this.wahl], g = Phaser.Math.Clamp(u.gruppe + dx, 0, 3), in_ = Object.keys(KAUF).filter(k => KAUF[k].gruppe === g);
+    this.wahl = in_[Phaser.Math.Clamp(u.reihe + dy, 0, in_.length - 1)];
+    this.maleKarten();
+  }
+  kaufe(k) {
+    if (this.hat(k) || this.s.taler < KAUF[k].preis) { ton({ von: 160, bis: 110, form: 'square', laut: .06 }); return false; }
+    this.s.taler -= KAUF[k].preis; this.s.hat.push(k);
+    [523, 659, 784].forEach((f, i) => this.time.delayedCall(i * 80, () => ton({ von: f, dauer: .2 })));
+    this.maleKarten(); this.zeigeAusbau(); this.speichern();
+    this.konfetti(480, 200, 14, 200);
+    if (this.s.hat.length === Object.keys(KAUF).length) this.ende();
+    return true;
+  }
+  ende() {
+    this.fertig = true;
+    speicher.weg(BRETT);
+    const alt = speicher.lesen(BESTZEIT), neu = !alt || this.s.zeit < alt;
+    if (neu) speicher.schreiben(BESTZEIT, this.s.zeit);
+    this.time.delayedCall(600, () => vorhang(this, true, () => this.scene.start('Ende', { zeit: this.s.zeit, geklaut: this.s.geklaut, neu })));
+  }
+  speichern() { if (!this.fertig) speicher.schreiben(BRETT, this.s); }
+
+  // ---------- Handy ----------
+  baueHandy() {
+    const h = MASS.hoehe; this.handyY = 66 + (h - 70) / 2; this.handyWeg = h + 270;
+    const c = this.handyBild = this.add.container(215, this.handyWeg).setDepth(150).setAngle(6);
+    this.clipGrund = bild(this, 'clipgrund', 0, -8); this.clipDing = bild(this, 'uhr', 0, 0); this.clipBall = bild(this, 'knoedelgesicht', 0, 0);
+    this.clipText = schrift(this, 0, 126, '', 23); this.clipKonto = schrift(this, 0, 178, '', 17);
+    c.add([bild(this, 'handy', 0, 0).setInteractive(), this.clipGrund, this.clipDing, this.clipBall, this.clipText, this.clipKonto, schrift(this, 0, -208, istTouch ? 'nach oben wischen' : 'wischen oder ↑ ↓', 16)]);
+    c.setScale(Math.min(1, (h - 74) / 500));
+    this.zeigeClip();
+  }
+  zeigeClip() {
+    const k = CLIPS[this.clip], d = this.clipDing;
+    this.clipGrund.setTint(k.farbe); this.clipText.setText(k.titel); this.clipKonto.setText(k.konto); this.clipZeit = 0;
+    d.setVisible(!!k.ding); if (k.ding) d.setTexture(k.ding).setPosition(0, k.dy).setAngle(0).gr(1);
+    d.setOrigin(.5); this.clipBall.setAngle(0).gr(1); k.art(0, this.clipBall, d);
+  }
+  wische(r) {
+    this.clip = (this.clip + r + CLIPS.length) % CLIPS.length; this.zeigeClip(); ton({ von: 500, bis: 800, dauer: .07, laut: .06 });
+    for (const o of [this.clipText, this.clipKonto]) { const y = o === this.clipText ? 126 : 178; this.tweens.add({ targets: o, y: { from: y + r * 40, to: y }, alpha: { from: 0, to: 1 }, duration: 180 }); }
+  }
+  handy(auf = !this.handyOffen) {
+    if (auf === this.handyOffen || this.fertig) return;
+    if (auf) this.laden(false);
+    this.handyOffen = auf; this.handyKnopf.wort.setText(auf ? 'Weg damit' : 'Handy');
+    this.tweens.add({ targets: this.handyBild, y: auf ? this.handyY : this.handyWeg, angle: auf ? 0 : 6, duration: 280, ease: auf ? 'Back.easeOut' : 'Quad.easeIn' });
+  }
+
+  // ---------- Regeln ----------
+  nahe() { return this.fliegen.filter(f => f.y > MASS.boden - 110 && Math.abs(f.x - this.figur.x) < SCHLAG[this.waffe()].weite); }
+  // Was die Aktion hier gerade tut: [Text, Funktion, Dauer]. Ohne Funktion ist es nur ein Hinweis.
+  moeglich() {
+    const s = this.s, x = this.figur.x;
+    if (this.nahe().length) return ['zuschlagen!', () => this.schlage(), WERTE.schlagen];
+    if (x >= ORT.feld - 20) return ['hacken', () => this.hackeWeizen(), WERTE.hacken];
+    if (x < 178) {
+      if (s.weizen) return ['Weizen einfüllen', () => { s.inMaschine += s.weizen; s.weizen = 0; this.griff(); ton({ form: 'rauschen', dauer: .25, laut: .08 }); }, WERTE.griff];
+      if (s.inMaschine) return ['kneten hilft', () => { this.maschinenZeit += WERTE.kneten; this.schwung = 1; this.art = 'kneten'; ton({ von: 150, bis: 90, dauer: .1 }); }, WERTE.griff];
+      return [s.brei ? 'Brei fertig, ab zum Ofen' : 'erst Weizen hacken'];
+    }
+    if (x < 335) {
+      if (s.imOfen) return ['backt noch'];
+      if (s.brei) return ['Brei in den Ofen', () => { const n = Math.min(s.brei, this.ofenPlatz()); s.brei -= n; s.imOfen = n; s.ofenRest = this.ofenDauer(); this.griff(); ton({ von: 120, bis: 260, dauer: .3 }); }, WERTE.griff];
+      return ['kein Brei da'];
+    }
+    if (x < 480) return s.tisch ? ['verkaufen', () => this.verkaufe(), WERTE.griff] : ['noch keine Knödel'];
+    return null;
+  }
+  griff() { this.schwung = 1; this.art = 'griff'; }
+  hackeWeizen() {
+    const n = this.menge(), f = this.figur.x;
+    this.s.weizen += n; this.schwung = 1; this.art = 'hacken';
+    const nah = this.halme.filter(h => !h.weg).sort((a, b) => Math.abs(a.x - f) - Math.abs(b.x - f)).slice(0, n);
+    nah.forEach((h, i) => { h.weg = 1 + Math.abs(h.x - f) / 700; h.seite = h.x < f ? -1 : 1; });
+    ton({ form: 'rauschen', dauer: .12, laut: .1 }); ton({ von: 240, bis: 120, dauer: .06, laut: .06 });
+    this.konfetti(f + 30 * Math.sign(this.figur.scaleX), MASS.boden - 20, 4, 60);
+    this.plus(f, MASS.boden - 190, `+${n}`);
+  }
+  verkaufe() {
+    let geld = 0, extra = 0;
+    for (let i = 0; i < this.s.tisch; i++) { const z = this.hat('zauber') && Math.random() < WERTE.chance; geld += z ? WERTE.bonusTaler : 1; extra += z ? 1 : 0; }
+    this.s.taler += geld; this.s.tisch = 0; this.griff();
+    for (let i = 0; i < Math.min(geld, 10); i++) {
+      const m = bild(this, 'taler', ORT.kasse + 8, MASS.tisch - 40).setDepth(120);
+      this.tweens.add({ targets: m, x: 32, y: 27, duration: 520, delay: i * 55, ease: 'Quad.easeIn', onComplete: () => { m.destroy(); ton({ von: 600 + i * 70, dauer: .12 }); } });
+    }
+    if (extra) for (let i = 0; i < Math.min(extra, 4); i++) { const z = bild(this, 'stern', ORT.kasse - 40 + i * 30, MASS.tisch - 40).setDepth(121); this.tweens.add({ targets: z, y: '-=110', angle: 200, alpha: 0, duration: 900, onComplete: () => z.destroy() }); }
+    this.plus(ORT.kasse, MASS.boden - 90, `+${geld} Taler`);
+    this.speichern();
+  }
+  schlage() {
+    const w = SCHLAG[this.waffe()], x = this.figur.x, ziele = this.nahe().sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x));
+    this.schwung = 1; this.art = 'schlagen'; this.stopp = .08;
+    this.figur.blick(ziele[0].x < x ? -1 : 1);
+    for (const f of w.alle ? ziele : ziele.slice(0, 1)) {
+      f.leben -= w.kraft; this.konfetti(f.x, f.y, 5, 70);
+      if (f.leben > 0) { f.y -= 45; f.x += f.x < x ? -30 : 30; f.sitzt = 0; continue; }
+      this.s.tisch += f.beute;
+      this.fliegen.splice(this.fliegen.indexOf(f), 1);
+      f.faden.destroy();   // Faden reißt, die Pappfliege klappt um
+      this.tweens.add({ targets: f, y: MASS.boden + 40, angle: 180, scaleY: .25, duration: 420, ease: 'Bounce.easeOut', onComplete: () => this.tweens.add({ targets: f, alpha: 0, duration: 400, onComplete: () => f.destroy() }) });
+    }
+    ton({ form: 'rauschen', dauer: .1, laut: .2 });
+    if (this.waffe() === 'laser') { ton({ von: 320, bis: 90, dauer: .28, form: 'sawtooth', laut: .06 }); ton({ von: 90, bis: 180, dauer: .3, form: 'square', laut: .03 }); } else ton({ von: 200, bis: 70, form: 'square', laut: .08 });
+    if (!ruhig) this.cameras.main.shake(70, .003);
+  }
+  neueFliege(gross = this.s.hat.length >= WERTE.brummerAb && Math.random() < WERTE.brummerChance) {
+    const m = gross ? 1.6 : 1, fl = [-1, 1].map(r => bild(this, 'fluegel', (4 + r * 5) * m, -10 * m, 9, 31).gr(m));
+    const koerper = bild(this, gross ? 'brummer' : 'fliege', 0, 0), ladung = Array.from({ length: gross ? WERTE.brummerBeute : 1 }, (_, i, n = gross ? 3 : 1) => bild(this, 'knoedel', (i - (n - 1) / 2) * 20, 26 * m).setVisible(false));
+    const f = this.add.container(Math.random() < .5 ? -50 : 560, 130, [fl[0], koerper, fl[1], ...ladung]).setDepth(40);
+    f.faden = this.add.rectangle(f.x, 0, 1.5, 10, 0x6d5a44).setOrigin(.5, 0).setDepth(39);
+    Object.assign(f, { leben: gross ? WERTE.brummerLeben : WERTE.fliegeLeben, tempo: gross ? WERTE.brummerTempo : WERTE.fliegeTempo, gross, sitzt: 0, beute: 0, ladung, fluegel: fl, ziel: Phaser.Math.Between(70, 340), takt: Math.random() * 6 });
+    this.fliegen.push(f);
+  }
+  bewegeFliegen(dt) {
+    const duft = this.s.tisch > 0 || this.s.imOfen > 0;   // Backduft lockt schon vorher an
+    if (duft) this.naechsteFliege -= dt;
+    if (this.naechsteFliege <= 0) {
+      if (this.fliegen.length < Math.min(WERTE.fliegenMax, 1 + Math.floor(this.s.hat.length / 3) + Math.floor(this.s.tisch / 10))) this.neueFliege();
+      this.naechsteFliege = Math.max(2.5, WERTE.fliegePause - this.s.tisch * .15) * (.8 + Math.random() * .4);
+    }
+    for (const f of [...this.fliegen]) {
+      f.takt += dt * 9;
+      const zx = f.beute || !duft ? f.ziel + 200 : f.ziel, zy = f.beute || !duft ? -60 : MASS.tisch - (f.gross ? 46 : 34);
+      const dx = zx - f.x, dy = zy - f.y, d = Math.hypot(dx, dy), v = f.tempo * dt;
+      if (d > v) { f.x += dx / d * v; f.y += dy / d * v + Math.sin(f.takt) * .8; f.setScale(dx > 0 ? -1 : 1, 1); }
+      else if (zy < 0) { this.s.geklaut += f.beute; this.fliegen.splice(this.fliegen.indexOf(f), 1); f.faden.destroy(); f.destroy(); continue; }
+      else if (this.s.tisch && (f.sitzt += dt) > WERTE.fliegeSitzt) { f.beute = Math.min(this.s.tisch, f.ladung.length); this.s.tisch -= f.beute; f.ladung.forEach((l, i) => l.setVisible(i < f.beute)); ton({ von: 400, bis: 180, dauer: .2, form: 'square', laut: .05 }); }
+      f.fluegel.forEach((g, i) => g.setAngle((i ? 1 : -1) * (15 + 30 * Math.abs(Math.sin(f.takt * 3)))));
+      f.faden.setPosition(f.x, 0).setSize(1.5, Math.max(1, f.y));
+    }
+    if (this.fliegen.length && (this.summen -= dt) <= 0) {
+      const nah = Math.max(...this.fliegen.map(f => f.y)) / MASS.tisch;
+      ton({ von: 170 + 30 * Math.random(), bis: 200, dauer: .28, form: 'sawtooth', laut: .015 + .05 * Math.max(0, nah) });
+      this.summen = .22;
+    }
+  }
+  schritt(dt, x, aktion) {
+    const s = this.s;
+    s.zeit += dt;
+    this.sperre -= dt;
+    if (x && this.sperre <= .1) this.figur.x = Phaser.Math.Clamp(this.figur.x + x * WERTE.tempo * dt, 50, 925);
+    const was = this.moeglich();
+    if (aktion && this.sperre <= 0 && was?.[1]) { was[1](); this.sperre = was[2]; }
+    if (s.inMaschine) {
+      this.maschinenZeit += dt;
+      if (this.maschinenZeit >= WERTE.maschine) {
+        this.maschinenZeit -= WERTE.maschine;
+        const n = Math.min(s.inMaschine, this.hat('teig') ? 5 : 1);
+        s.inMaschine -= n; s.brei += n; ton({ von: 220, bis: 160, dauer: .08, laut: .07 });
+      }
+    } else this.maschinenZeit = 0;
+    if (s.imOfen && (s.ofenRest -= dt) <= 0) {
+      s.tisch += s.imOfen; s.imOfen = 0;
+      ton({ von: 1200, dauer: .5 }); ton({ von: 1500, dauer: .6, laut: .08 });
+      this.plus(ORT.ofen, MASS.boden - 110, 'Fertig!');
+      this.konfetti(ORT.ofen, MASS.tisch - 20, 6, 80);
+    }
+    this.bewegeFliegen(dt);
+    if ((this.sichern += dt) > 5) { this.sichern = 0; this.speichern(); }
+  }
+  plus(x, y, t) {
+    const o = gross(this, x, y, t, 26, STIL.dunkel, { stroke: STIL.hell, strokeThickness: 7 }).setDepth(70);
+    this.tweens.add({ targets: o, y: y - 50, alpha: 0, duration: 1000, ease: 'Quad.easeIn', onComplete: () => o.destroy() });
+  }
+  konfetti(x, y, n, weite) {   // Pappfetzen
+    for (let i = 0; i < n; i++) { const p = bild(this, 'fetzen', x, y).setDepth(165); this.tweens.add({ targets: p, x: x + (Math.random() - .5) * 2 * weite, y: { value: y + 40 + Math.random() * 40, ease: 'Back.easeIn' }, angle: 400 * Math.random(), alpha: { from: 1, to: 0 }, duration: 500 + Math.random() * 300, onComplete: () => p.destroy() }); }
+  }
+  musik(dt) {   // leises Um-ta-ta, verstummt am Handy, damit man die Fliegen hört
+    if ((this.taktZeit -= dt) > 0) return;
+    this.taktZeit = .27;
+    const t = this.takt++ % 48, bass = [131, 98, 131, 98, 175, 131, 98, 131, 147, 98, 131, 98, 175, 98, 131, 131][Math.floor(t / 3)], lied = [0, 0, 0, 0, 0, 0, 523, 0, 659, 0, 784, 0, 698, 0, 659, 587, 0, 0, 0, 0, 0, 523, 0, 0, 587, 0, 698, 0, 659, 587, 523, 0, 0, 0, 0, 0, 698, 0, 659, 587, 0, 494, 523, 0, 0, 0, 0, 0][t];
+    if (this.handyOffen) return;
+    if (t % 3 === 0) ton({ von: bass, dauer: .24, laut: .05 }); else for (const m of [2.52, 3]) ton({ von: bass * m, dauer: .09, laut: .012 });
+    if (lied) ton({ von: lied, dauer: .3, laut: .018 });
+  }
+
+  update(zeit, ms) {
+    if (this.fertig || hochkant()) return;
+    const dt = Math.min(ms, 50) / 1000, T = this.tasten, JD = Phaser.Input.Keyboard.JustDown;
+    let x = 0, aktion = false;
+    if (T) {
+      if (JD(T.M)) this.stumm();
+      if (JD(T.P)) this.pauseText.setVisible(this.ruht = !this.ruht);
+      if (this.ruht) return;
+      if (JD(T.L)) this.laden();
+      if (JD(T.H)) this.handy();
+      if (JD(T.ESC)) { this.laden(false); this.handy(false); }
+      const l = JD(T.LEFT), r = JD(T.RIGHT), o = JD(T.UP), u = JD(T.DOWN), leer = JD(T.SPACE);
+      if (this.ladenOffen) { if (l || r || o || u) this.waehle(r - l, u - o); if (leer) this.kaufe(this.wahl); }
+      else {
+        if (this.handyOffen && (o || u)) this.wische(o ? 1 : -1);
+        x = (T.RIGHT.isDown || T.D.isDown) - (T.LEFT.isDown || T.A.isDown);
+        aktion = T.SPACE.isDown;
+      }
+    }
+    pendeln(this, zeit / 1000);
+    if (this.ladenOffen || this.fertig) return;      // im Laden steht die Zeit still
+    const an = {};
+    for (const p of this.input.manager.pointers) {
+      const z = p.isDown && this.finger[p.id];
+      if (!z || z === 'ui') continue;
+      if (z === 'weg') { this.handy(false); delete this.finger[p.id]; }
+      else if (z === 'aktion') { aktion = true; an.aktion = 1; }
+      else if (z === 'lauf') { const n = p.x / K < 126 ? 'links' : 'rechts'; an[n] = 1; x ||= n === 'links' ? -1 : 1; }
+      else if (!x && !this.handyOffen) { const [zx, za] = this.zeigen(p.x / K, p.y / K); x = zx; aktion ||= za; }
+    }
+    for (const n in this.taster) this.taster[n].bild.gr(an[n] ? .88 : .98);
+    if (this.handyOffen && (x || aktion)) this.handy(false);
+    if ((this.stopp -= dt) > 0) return;             // kurzer Zeitstopp beim Treffer
+    this.schritt(dt, x, aktion);
+    this.musik(dt);
+    this.bewege(dt, x, zeit / 1000);
+    this.zeichne();
+  }
+
+  // ---------- Bild ----------
+  bewege(dt, x, t) {
+    const f = this.figur, vorher = Math.sin(this.laufPhase);
+    if (x) { this.laufPhase += dt * 11; f.blick(x); this.bauchZeit = 0; if (vorher * Math.sin(this.laufPhase) < 0) ton({ von: 110, bis: 80, dauer: .05, laut: .035 }); }
+    else { this.laufPhase = 0; this.bauchZeit += dt; }
+    this.schwung = Math.max(0, this.schwung - dt * 3.2);
+    const p = Math.sin(this.laufPhase), a = this.schwung ? Math.sin((1 - this.schwung) * Math.PI) : 0, kneten = this.art === 'kneten' && this.schwung > 0;
+    f.y = MASS.boden + 20 - Math.abs(p) * 5;
+    f.beinL.rotation = p * .65; f.beinR.rotation = -p * .65; f.beinL.unten.rotation = x ? Math.max(0, .9 * Math.cos(this.laufPhase)) * .9 : 0; f.beinR.unten.rotation = x ? Math.max(0, -.9 * Math.cos(this.laufPhase)) * .9 : 0;
+    f.kopf.rotation = this.handyOffen ? .16 : Math.sin(t * 2) * .025 + p * .05;
+    const nach = x ? p * 2.5 : 4 * Math.exp(-this.bauchZeit * 4) * Math.sin(this.bauchZeit * 18); f.bauch.y = -66 + nach;
+    let [la, lu, ra, ru] = [-p * .7, x ? -.8 : -.08, p * .7, x ? -.8 : -.12];
+    if (this.handyOffen) [la, lu] = [-.7, -1.5];
+    if (kneten) [la, lu, ra, ru] = [-1 + a * .35, -.5 + a * .4, -1.2 + a * .35, -.4 + a * .4];
+    else if (this.schwung && this.art === 'griff') [ra, ru] = [-1.5 * a, -.3];
+    else if (this.schwung) [ra, ru] = [-2.7 + a * 2.1, -.5 + a * .5];
+    f.armL.rotation = la; f.armL.unten.rotation = lu; f.armR.rotation = ra; f.armR.unten.rotation = ru;
+    const w = this.nahe().length || this.art === 'schlagen' && this.schwung ? this.waffe() : f.x > 480 ? this.hacke() : 'hand';
+    if (w !== this.inHand) f.nimm(this.inHand = w);
+    this.teig.setVisible(this.s.inMaschine > 0 && this.s.tisch < 5).gr(kneten ? 1 + a * .35 : 1, kneten ? 1 - a * .5 : 1);
+    if (this.s.inMaschine) { this.rad.angle += dt * 220; this.trichter.x = ORT.maschine + Math.sin(t * 40) * .8; this.ruehrer.gr(Math.cos(t * 7), 1); }
+    this.zauberstern.setAngle(Math.sin(t * 2) * 15);
+    for (const h of this.halme) {
+      const w = h.weg = Math.max(0, h.weg - dt * 1.5);
+      h.rotation = Math.sin(t * 1.4 + h.eigen) * .04 + (w ? h.seite * 1.45 * Math.min(1, (1 - Math.abs(Math.min(1, w) * 2 - 1)) * 2) : 0);
+    }
+    if (this.s.imOfen) this.flammen.forEach((o, i) => o.gr(1 + .03 * Math.sin(t * 13 + i * 2), (this.hat('feuer') ? 1 : .72) * (.9 + .12 * Math.sin(t * (9 + i * 2) + i))));
+    if (this.handyOffen) CLIPS[this.clip].art(this.clipZeit += dt, this.clipBall, this.clipDing);
+  }
+  zeichne() {
+    const s = this.s;
+    this.tTaler.setText(s.taler); this.tWeizen.setText(s.weizen); this.tBrei.setText(s.brei); this.tZeit.setText(zeitText(s.zeit));
+    this.maschinenText.setText(s.inMaschine ? `noch ${s.inMaschine}` : s.brei ? `${s.brei} Brei fertig` : 'leer');
+    this.ofenText.setText(s.imOfen ? `${s.imOfen} Stück, ${Math.max(1, Math.ceil(s.ofenRest))} s` : `Platz für ${this.ofenPlatz()}`);
+    this.flammen.forEach(f => f.setVisible(s.imOfen > 0));
+    this.ladenHell.setVisible(this.ladenOffen || Object.keys(KAUF).some(k => !this.hat(k) && s.taler >= KAUF[k].preis));
+    if (this.gemalt !== s.tisch) { this.gemalt = s.tisch; this.knoedel.forEach((k, i) => k.setVisible(i < s.tisch)); this.mehrText.setText(s.tisch > this.knoedel.length ? `+ ${s.tisch - this.knoedel.length}` : ''); }
+    const was = this.moeglich();
+    this.hinweis.setVisible(!!was && !this.handyOffen);
+    if (was) { this.hinweis.list[1].setText(was[0]); this.hinweis.setAlpha(was[1] ? 1 : .7).setPosition(Phaser.Math.Clamp(this.figur.x, 122, 838), MASS.boden - 172); }
+  }
+}
+
+class Ende extends Phaser.Scene {
+  constructor() { super('Ende'); }
+  create({ zeit = 0, geklaut = 0, neu = false }) {
+    const h = MASS.hoehe, o = (h - 540) / 2, fuss = MASS.boden + 90;
+    this.daten = { zeit, geklaut, neu };
+    kamera(this); landschaft(this);
+    this.sonne.x = 66; this.wolken.forEach(w => w.setVisible(false));
+    const f = this.figur = baecker(this, 225, fuss).setScale(2.05);
+    for (let i = 0; i < 15; i++) bild(this, 'knoedel', 60 + i * 24, fuss + 2 + (i % 3) * 6).gr(1.3);
+    const krone = bild(this, 'krone', 225, -120, 55, 60);
+    this.tweens.add({ targets: krone, y: fuss - 2.05 * 163, duration: 900, delay: 600, ease: 'Bounce.easeOut' });
+    gross(this, 660, 130 + o, 'Du bist der\nKnödel King!', 54, STIL.dunkel, { stroke: STIL.hell, strokeThickness: 14 });
+    bild(this, schild(this, 400, 120, 'hell'), 660, 285 + o);
+    schrift(this, 660, 285 + o, `Zeit: ${zeitText(zeit)}${neu ? ', neue Bestzeit!' : `\nBestzeit: ${zeitText(speicher.lesen(BESTZEIT) ?? zeit)}`}\nVon Fliegen geklaut: ${geklaut} Knödel`, 25);
+    [392, 523, 659, 784, 1046].forEach((t, i) => this.time.delayedCall(700 + i * 130, () => ton({ von: t, dauer: .35 })));
+    const los = () => vorhang(this, true, () => this.scene.start('Titel'));
+    this.time.delayedCall(1300, () => {
+      knopf(this, 660, 410 + o, 290, 70, 'Noch einmal', los, 'gold', 26);
+      this.input.keyboard?.once(Phaser.Input.Keyboard.Events.KEY_DOWN + 'SPACE', los);
+    });
+    this.krone = krone; vorhang(this, false);
+  }
+  update(t) { t /= 1000; pendeln(this, t); const f = this.figur; f.armL.rotation = 2.6 + Math.sin(t * 6) * .15; f.armR.rotation = -2.6 - Math.sin(t * 6) * .15; f.bauch.y = -66 + Math.sin(t * 12) * 1.2; }
+}
+
+// Schriften zuerst laden, sonst malt der Browser die Schilder in einer Ersatzschrift.
+Promise.race([Promise.all(['20px Titel', 'bold 20px Text'].map(f => document.fonts.load(f, 'Knödel♥'))), new Promise(r => setTimeout(r, 3000))]).catch(() => {}).then(() => {
+  messen();
+  window.spiel = new Phaser.Game({
+    type: Phaser.AUTO, parent: 'spiel', width: 960 * K, height: MASS.hoehe * K, backgroundColor: '#8a5f38',
+    scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+    scene: [Laden, Titel, Spiel, Ende]
+  });
+  // Andere Bildschirmform (gedreht, Vollbild, geteilter Bildschirm): Bühne neu aufbauen, Spielstand bleibt.
+  let warten;
+  addEventListener('resize', () => { clearTimeout(warten); warten = setTimeout(() => {
+    const alt = MASS.hoehe;
+    if (hochkant()) return;
+    messen();
+    if (Math.abs(alt - MASS.hoehe) < 8) return;
+    spiel.scale.setGameSize(960 * K, MASS.hoehe * K);
+    for (const z of spiel.scene.getScenes(true)) { if (z.fertig) continue; z.scene.restart(z.s ? { stand: z.s } : z.daten); }
+  }, 250); });
+  addEventListener('touchend', () => Klang.ctx?.resume());   // iPad gibt den Ton erst beim Loslassen frei
+});
