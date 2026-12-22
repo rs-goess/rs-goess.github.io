@@ -12,7 +12,7 @@
 </head>
 <body>
 <div class="handy">
-  <div class="oben" id="oben" hidden><span class="bild" id="bild"></span><span class="wer" id="wer"></span><span class="pkt" id="pkt"></span></div>
+  <div class="oben" id="oben" hidden><span class="bild" id="bild"></span><span class="wer" id="wer"></span><span class="pkt" id="pkt"></span><button class="raus" id="raus" type="button">Verlassen</button></div>
   <main id="m" aria-live="polite"></main>
 </div>
 <script src="netz.js"></script>
@@ -20,26 +20,44 @@
 <script>
 (function () {
 var L = LQ, m = document.getElementById('m'), oben = document.getElementById('oben');
-var SPEICHER = 'live-quiz', ich = L.lies(SPEICHER), sig = '', stand = null, t0 = 0, uhr = 0, gesendet = null, takt = 0, bildNr = -1;
+var SPEICHER = 'live-quiz', LETZTER = 'live-quiz-letzter', ich = L.lies(SPEICHER), sig = '', stand = null, t0 = 0, uhr = 0, gesendet = null, takt = 0, bildNr = -1;
 var urlCode = (new URLSearchParams(location.search).get('c') || '').replace(/\D/g, '').slice(0, 4);
-if (ich && urlCode && ich.code !== urlCode) ich = null;
+if (ich && urlCode && ich.code !== urlCode) { L.merk(LETZTER, ich); L.merk(SPEICHER, null); ich = null; }
 
 function zeige(html, mitte) { m.className = mitte ? 'mitte' : ''; m.innerHTML = html; }
+
+/* Verlassen merkt sich den Platz im Spiel. Name und Punkte bleiben in der Datenbank, bis das Quiz beendet wird. */
+function verlassen() {
+  if (ich) L.merk(LETZTER, { code: ich.code, id: ich.id }); else urlCode = '';
+  ich = null; stand = null; gesendet = null; L.merk(SPEICHER, null); beitreten('');
+}
+document.getElementById('raus').onclick = verlassen;
+/* Läuft das alte Spiel noch, bietet das Menü den Rückweg an. */
+function rueckweg() {
+  var alt = L.lies(LETZTER); if (!alt) return;
+  L.rpc('quiz_stand', { p_code: alt.code, p_spieler: alt.id }).then(function (s) {
+    if (s.phase === 'weg' || s.phase === 'raus') { L.merk(LETZTER, null); return; }
+    var z = document.getElementById('zurueck'); if (ich || !z || s.phase === 'ende') return;
+    z.innerHTML = '<span class="bild">' + avatar(s.avatar) + '</span><p><b>' + L.esc(s.name) + '</b><br>' + L.zahl(s.punkte) + ' Punkte · Code ' + L.esc(alt.code) + '</p><button class="knopf" type="button">Zurück ins Spiel</button>';
+    z.hidden = false;
+    z.querySelector('button').onclick = function () { ich = alt; L.merk(SPEICHER, ich); L.merk(LETZTER, null); los(); };
+  }, function () { setTimeout(function () { if (!ich && document.getElementById('zurueck')) rueckweg(); }, 2000); });
+}
 
 function beitreten(meldung) {
   clearTimeout(takt); clearInterval(uhr); L.aktiv = false; sig = ''; oben.hidden = true;
   var av = L.lies('live-quiz-avatar'); if (!(av >= 0 && av < AVATARE.length) || av === null) av = Math.floor(Math.random() * AVATARE.length);
-  zeige('<h1>Live-Quiz</h1><form id="f"><label>Code von der Tafel<input class="code" id="c" inputmode="numeric" maxlength="4" autocomplete="off" required value="' + L.esc(urlCode) + '"></label>' +
+  zeige('<h1>Live-Quiz</h1><div class="kasten zurueck" id="zurueck" hidden></div><form id="f"><label>Code von der Tafel<input class="code" id="c" inputmode="numeric" maxlength="4" autocomplete="off" required value="' + L.esc(urlCode) + '"></label>' +
     '<label>Dein Spitzname<input id="n" maxlength="16" autocomplete="off" autocapitalize="words" required></label>' +
     '<fieldset><legend>Deine Figur</legend><div class="wahl-avatare">' + AVATARE.map(function (a, i) { return '<label><input type="radio" name="a" value="' + i + '"' + (i === av ? ' checked' : '') + '>' + a.svg() + '</label>'; }).join('') + '</div></fieldset>' +
     '<p class="meldung" id="e" role="alert">' + L.esc(meldung || '') + '</p><button class="knopf" id="b">Mitspielen</button></form>' +
-    '<p class="fuss">Nimm keinen echten Namen. Alle sehen deinen Spitznamen am Beamer. Er wird nach dem Quiz gelöscht. <a href="../datenschutz.html#live-quiz">Datenschutz</a> · <a href="leiten.html">Quiz leiten</a></p>');
+    '<p class="fuss">Nimm keinen echten Namen. Alle sehen deinen Spitznamen am Beamer. Er wird nach dem Quiz gelöscht. <a href="../datenschutz.html#live-quiz">Datenschutz</a> · <a href="leiten.html">Quiz leiten</a> · <a href="../">Startseite</a></p>');
   var c = document.getElementById('c'), n = document.getElementById('n'), b = document.getElementById('b');
-  (urlCode ? n : c).focus();
+  if (L.lies(LETZTER)) rueckweg(); else (urlCode ? n : c).focus();
   document.getElementById('f').onsubmit = function (ev) {
     ev.preventDefault(); b.disabled = true; av = +document.querySelector('input[name=a]:checked').value; L.merk('live-quiz-avatar', av);
     L.rpc('quiz_beitreten', { p_code: c.value.trim(), p_name: n.value, p_avatar: av }).then(function (r) {
-      ich = { code: c.value.trim(), id: r.id }; L.merk(SPEICHER, ich); los();
+      ich = { code: c.value.trim(), id: r.id }; L.merk(SPEICHER, ich); L.merk(LETZTER, null); los();
     }, function (e) { b.disabled = false; document.getElementById('e').textContent = L.fehler(e); });
   };
 }
@@ -51,7 +69,7 @@ function holen() {
   L.rpc('quiz_stand', { p_code: ich.code, p_spieler: ich.id }).then(function (s) {
     if (ich !== wer) return;
     if (s.phase === 'weg' || s.phase === 'raus') {
-      var alt = stand; ich = null; stand = null; L.merk(SPEICHER, null);
+      var alt = stand; ich = null; stand = null; gesendet = null; L.merk(SPEICHER, null); if (s.phase === 'weg') urlCode = '';
       if (s.phase === 'weg' && alt && alt.phase === 'ende') { L.aktiv = false; return; }   // Schlussbild stehen lassen
       if (s.phase === 'weg' && !alt) { beitreten(''); return; }
       beitreten(s.phase === 'raus' ? 'Du bist nicht mehr dabei. Wähle einen anderen Spitznamen.' : 'Das Quiz wurde beendet.'); return;
