@@ -1,5 +1,6 @@
 import { RAEDER, RAMPE, WELTEN, WETTER, ZUGLANG } from './modelle.js';
 import * as B from './buehne.js';
+import { STILE } from './stil.js';
 
 // ---------- Stellschrauben ----------
 const WERTE = {
@@ -66,7 +67,7 @@ const klemme = (w, a, b) => Math.min(b, Math.max(a, w));
 const zufall = liste => liste[Math.floor(Math.random() * liste.length)];
 
 // ---------- Spielstand auf diesem Gerät ----------
-const stand = { geld: 0, besitz: [0], wahl: 0, best: [0, 0, 0, 0], welt: 0, tuning: {}, auftraege: [], erledigt: 0, erfolge: [], kisten: 0, lack: 0, ente: true, daumen: matchMedia('(pointer: coarse)').matches };
+const stand = { geld: 0, besitz: [0], wahl: 0, best: [0, 0, 0, 0], welt: 0, tuning: {}, auftraege: [], erledigt: 0, erfolge: [], kisten: 0, stil: 'modell', lack: 0, ente: true, daumen: matchMedia('(pointer: coarse)').matches };
 try { Object.assign(stand, JSON.parse(localStorage.getItem('motorrad-spiel'))); } catch { /* neu anfangen */ }
 if (!Array.isArray(stand.best)) stand.best = [Number(stand.best) || 0, 0, 0, 0];   // Spielstand der ersten Fassung
 const best = () => stand.best[stand.welt], weltOffen = i => i === 0 || stand.best[i - 1] >= WELTEN[i].ab;
@@ -481,7 +482,8 @@ function ansehen(i) {
   if (hat(i)) { stand.wahl = i; sichern(); }
   listeMalen();
 }
-let reiter = 'rad';   // rad | tuning | strecke | auftrag
+const stilAnwenden = () => { B.stilSetzen(stand.stil); document.body.dataset.stil = stand.stil; };
+let reiter = 'rad';   // rad | tuning | strecke | auftrag | stil
 function reiterZeigen(r) { reiter = r; listeMalen(); }
 function losKnopf() {
   const r = RAEDER[schau];
@@ -499,6 +501,7 @@ function zeilen() {
     rechts: weltOffen(i) ? `Geld ×${String(w.faktor).replace('.', ',')}` : `ab ${w.ab} m: ${WELTEN[i - 1].name}`,
     tu: () => { stand.welt = i; sichern(); listeMalen(); }
   }));
+  if (reiter === 'stil') return STILE.map(x => ({ farbe: x.farbe, name: x.name, unter: x.text, rechts: '', an: stand.stil === x.id, tu: () => { stand.stil = x.id; stilAnwenden(); sichern(); listeMalen(); } }));
   if (reiter === 'auftrag') {
     const n = stand.erfolge.length, hatE = e => stand.erfolge.includes(e.id), nix = () => {};
     return [
@@ -588,7 +591,7 @@ function zeichnen(dt = 0) {
   document.body.classList.toggle('aus', Z.art === 'ausblick');
   if (Z.art !== 'menue') { anzeigen(); motorRegeln(); }
 }
-schmuecken();
+schmuecken(); stilAnwenden();
 menue('Motorrad-Spiel', 'Weiche Kisten, Ästen und Autos aus und sammle Kanister. Rampen lohnen sich: Weite Sprünge, saubere Landungen und Serien bringen viel Geld.');
 document.fonts.load('600 40px Schild').then(B.instrumentNeu, () => {});
 
@@ -600,4 +603,4 @@ B.maler.setAnimationLoop(() => {
   zeichnen(dt); tafelZeigen(dt);
   B.gueteMessen(roh);
 });
-window.motorrad = { Z, stand, maler: B.maler, guete: B.gueteStufe, tasten, start, schritt, zeichnen, wetterBei, tafelZeigen }; // zum Testen in der Konsole
+window.motorrad = { Z, stand, maler: B.maler, guete: B.gueteStufe, tasten, start, stilAnwenden, schritt, zeichnen, wetterBei, tafelZeigen }; // zum Testen in der Konsole

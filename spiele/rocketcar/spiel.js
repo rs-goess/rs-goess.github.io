@@ -27,11 +27,11 @@ class Spiel extends Phaser.Scene {
   create() {
     const { fz, anh, welt } = this.wahl = this.registry.get('wahl') ?? { fz: 0, anh: 0, welt: 0, lack: 0 };
     setzeWelt(welt);
-    Object.assign(this, { phase: 'anfahrt', s: SCHANZE.start, v: 0, tempo: 0, schaden: 0, still: 0, seitLandung: 0, schubRest: 0, schubFrei: true, gasVorher: true, teilchen: [], raeder: [], stuecke: [], weite: 0, landung: '', blick: null, zoom: .8, zeit: 0, gelenk: null, hupen: 0, warten: 0, kmh: 0, drehung: 0, landeX: 0, steckt: false });
+    Object.assign(this, { phase: 'anfahrt', s: SCHANZE.start, v: 0, tempo: 0, schaden: 0, still: 0, seitLandung: 0, schubRest: 0, schubFrei: true, gasVorher: true, teilchen: [], raeder: [], stuecke: [], weite: 0, landung: '', blick: null, zoom: .8, zeit: 0, tx: null, ty: null, gelenk: null, hupen: 0, warten: 0, kmh: 0, drehung: 0, landeX: 0, steckt: false, lupe: 0, bahn: [], bahnT: 0 });
     this.auto = baueWagen(FAHRZEUGE[fz], LACKE[this.wahl.lack ?? 0]);
     this.haenger = anh ? baueWagen(ANHAENGER[anh]) : null;
     this.wagen = [this.auto, this.haenger].filter(Boolean);
-    this.matter.world.setGravity(0, WELT.g);
+    this.matter.world.setGravity(0, WELT.g); this.matter.world.engine.timing.timeScale = 1;
     this.kulisse(welt);
     this.g = this.add.graphics().setDepth(0);
     this.gf = this.add.graphics().setDepth(5);
@@ -52,21 +52,21 @@ class Spiel extends Phaser.Scene {
   // ---------- Kulisse ----------
   kulisse(nr) {
     // Nur die Bilder der aktuellen Welt behalten, das spart Speicher auf dem Tablet
-    for (const n of this.textures.getTextureKeys()) if (n.startsWith('w-') && !n.startsWith(`w-${nr}-${H}-`)) this.textures.remove(n);
-    const k = n => `w-${nr}-${H}-${n}`, w = WELT;
+    for (const n of this.textures.getTextureKeys()) if (n.startsWith('w-') && !(n.startsWith(`w-${nr}-${H}-`) && n.endsWith(S.id))) this.textures.remove(n);
+    const k = n => `w-${nr}-${H}-${n}-${S.id}`, w = WELT;
     // Himmel und Ferne hängen an einer zweiten Kamera ohne Zoom
     const lage = [
-      this.add.image(0, 0, textur(this, k('himmel'), B, H, w.himmel)).setOrigin(0).setScale(1 / R),
-      this.add.tileSprite(0, -20, B * R, (H + 60) * R, textur(this, k('fern'), 1440, H + 60, w.fern)).setOrigin(0).setScale(1 / R),
-      this.add.image(0, 0, textur(this, k('beweger'), w.beweger.b, w.beweger.h, w.beweger.male)).setScale(1 / R),
-      this.add.tileSprite(0, -10, B * R, (H + 60) * R, textur(this, k('nah'), 1440, H + 60, w.nah)).setOrigin(0).setScale(1 / R)];
+      this.add.image(0, 0, textur(this, k('himmel'), B, H, malEbene(w.himmel, 1))).setOrigin(0).setScale(1 / R),
+      this.add.tileSprite(0, -20, B * R, (H + 60) * R, textur(this, k('fern'), 1440, H + 60, malEbene(w.fern, .75))).setOrigin(0).setScale(1 / R),
+      this.add.image(0, 0, textur(this, k('beweger'), w.beweger.b, w.beweger.h, malEbene(w.beweger.male, .3))).setScale(1 / R),
+      this.add.tileSprite(0, -10, B * R, (H + 60) * R, textur(this, k('nah'), 1440, H + 60, malEbene(w.nah, .4))).setOrigin(0).setScale(1 / R)];
     this.lage = lage;
     const hinten = this.add.layer(lage).setDepth(-10), haupt = this.cameras.main;
     this.kHinten = this.cameras.add(0, 0, B * R, H * R).setOrigin(0, 0).setZoom(R);
     this.cameras.cameras.reverse();                        // Kulisse zuerst zeichnen
     haupt.ignore(hinten); this.hinten = hinten;
     // Dinge am Boden, für jede Welt immer gleich verteilt
-    w.deko.forEach(([b, h, male], i) => textur(this, k('deko' + i), b, h, male, R * .9));
+    w.deko.forEach(([b, h, male], i) => textur(this, k('deko' + i), b, h, malEbene(male, .15), R * .9));
     this.deko = this.add.layer().setDepth(1);
     let x = SCHANZE.kante.x + 160;
     for (let i = 0; x < 30000; i++) {
@@ -85,16 +85,16 @@ class Spiel extends Phaser.Scene {
   }
   schilder() {
     const m = WERTE.pxProMeter, k = SCHANZE.kante;
-    const n = textur(this, `schild-${H}`, 104, 96, c => { strecke(c, [[52, 40], [52, 94]], 5); druck(c, kasten(4, 4, 92, 44), 'blau', { raster: .4 }); });
+    const n = textur(this, `schild-${H}-${S.id}`, 104, 96, c => { strecke(c, [[52, 40], [52, 94]], 5); druck(c, kasten(4, 4, 92, 44), 'blau', { raster: .4 }); });
     for (let w = 50; w <= 1500; w += w < 600 ? 50 : 100) {
       const x = k.x + w * m, y = boden(x) + 4;
       this.deko.add(this.add.image(x, y, n).setOrigin(.5, 1).setScale(1 / R));
-      this.deko.add(schrift(this, x - 2, y - 69, `${w} ${WELT.einheit}`, 30, '#F3EEDF'));
+      this.deko.add(schrift(this, x - 2, y - 69, `${w} ${WELT.einheit}`, 30, S.ui.schild));
     }
     const rekord = bestwert(schluessel('weite'));
     if (rekord) {
       const x = k.x + rekord * m;
-      const f = textur(this, `fahne-${H}`, 150, 170, c => { strecke(c, [[10, 6], [10, 168]], 6); druck(c, [[12, 10], [142, 22], [124, 44], [142, 70], [12, 64]], 'gelb', { raster: .4 }); c.fillStyle = css('stift'); c.font = '700 32px Quartett'; c.fillText('Rekord', 26, 49); });
+      const f = textur(this, `fahne-${H}-${S.id}`, 150, 170, c => { strecke(c, [[10, 6], [10, 168]], 6); druck(c, [[12, 10], [142, 22], [124, 44], [142, 70], [12, 64]], 'gelb', { raster: .4 }); c.fillStyle = S.ui.fahne; c.font = `700 32px ${S.schrift}`; c.fillText('Rekord', 26, 49); });
       this.deko.add(this.add.image(x, boden(x) + 4, f).setOrigin(.07, 1).setScale(1 / R));
     }
   }
@@ -105,9 +105,28 @@ class Spiel extends Phaser.Scene {
     linie.push({ x, y });
     const p = [];
     for (let i = 1; i <= n; i++) { const x2 = von + i * d, y2 = hoehe(x2), r2 = rand + 7 * Math.sin(x2 * .021); p.push([x, y, r, x2, y2, r2]); linie.push({ x: x2, y: y2 }); x = x2; y = y2; r = r2; }
-    g.fillStyle(tief); for (const [x, y, , x2, y2] of p) { const u = dick ? y + dick : 3200, u2 = dick ? y2 + dick : 3200; g.fillTriangle(x, y, x2, y2, x, u).fillTriangle(x2, y2, x2, u2, x, u); }
-    if (!dick) { g.fillStyle(farbe); for (const [x, y, r, x2, y2, r2] of p) g.fillTriangle(x, y, x2, y2, x, y + r).fillTriangle(x2, y2, x2, y2 + r2, x, y + r); }
-    g.lineStyle(4, STIL.stift).strokePoints(linie);
+    g.fillStyle(F(tief)); for (const [x, y, , x2, y2] of p) { const u = dick ? y + dick : 3200, u2 = dick ? y2 + dick : 3200; g.fillTriangle(x, y, x2, y2, x, u).fillTriangle(x2, y2, x2, u2, x, u); }
+    if (!dick && S.art !== 'blaupause') { g.fillStyle(F(farbe)); for (const [x, y, r, x2, y2, r2] of p) g.fillTriangle(x, y, x2, y2, x, y + r).fillTriangle(x2, y2, x2, y2 + r2, x, y + r); }
+    if (!dick && S.art === 'gemalt') {                       // Buntstift: lange schräge Striche
+      g.lineStyle(5, num(tief), .4); for (let k = Math.floor(von / 17); k * 17 < bis; k++) { const a = k * 17 + 8 * wuerfel(k), o = hoehe(Math.min(a, bis)) + 24, l = 200 + 260 * wuerfel(k + 9); g.lineBetween(a, o, a - l * .55, o + l); }
+      g.lineStyle(4, num(farbe), .6); for (let k = Math.floor(von / 11); k * 11 < bis; k++) { const a = k * 11, o = hoehe(a); g.lineBetween(a, o + 3, a - 12, o + 27); }
+    }
+    if (!dick && S.art === 'blaupause') { g.lineStyle(2, L('stift'), .7); for (let k = Math.ceil(von / 24); k * 24 < bis; k++) { const a = k * 24, o = hoehe(a); g.lineBetween(a, o, a - 20, o + 20); } }
+    if (!dick) this.belag(von, bis, hoehe, farbe, tief);
+    if (dick && S.art !== 'druck') kontur(g, linie.map(q => ({ x: q.x, y: q.y + dick })), false, 4, farbe, 1);
+    kontur(g, linie, false, S.art === 'neon' ? 5 : 4, farbe, 1);
+  }
+  // Gras, Steine, Risse: immer an derselben Stelle
+  belag(von, bis, hoehe, farbe, tief) {
+    const g = this.g, art = WELT.belag, abst = art === 'gras' ? 46 : art === 'flausch' ? 16 : 88;
+    for (let k = Math.ceil(von / abst); k * abst < bis; k++) {
+      const z = wuerfel(k + 3), x = k * abst + 30 * z, y = hoehe(x);
+      if (x > bis || art === 'gras' && z < .3) continue;
+      if (art === 'gras') { g.lineStyle(2.4, S.art === 'druck' ? STIL.stift : S.art === 'modern' ? F(tief) : L(farbe)); const h = 9 + 9 * z; g.lineBetween(x, y, x - 5, y - h * .8).lineBetween(x + 3, y, x + 4, y - h).lineBetween(x + 6, y, x + 13, y - h * .7); }
+      else if (art === 'flausch') { g.lineStyle(3, F(farbe)).lineBetween(x, y, x - 3 + 6 * z, y - 7); }
+      else if (art === 'riss') { g.lineStyle(2, S.art === 'neon' || S.art === 'blaupause' ? L(tief) : F(tief)).lineBetween(x, y + 6, x + 12, y + 13).lineBetween(x + 12, y + 13, x + 8 + 20 * z, y + 21); }
+      else { const r = 5 + 9 * z, o = y + 40 + 90 * wuerfel(k + 70); g.fillStyle(S.art === 'neon' || S.art === 'blaupause' ? L(tief) : misch(F(tief), 0x2E2F33, .22), S.art === 'neon' ? .5 : 1).fillEllipse(x, o, r * 2.4, r); if (z > .6) g.fillStyle(F(tief)).fillEllipse(x + 20, y, 20, 12).lineStyle(2, L(tief)).strokeEllipse(x + 20, y, 20, 12); }
+    }
   }
   maleBoden() {
     const g = this.g.clear(), w = WELT, k = SCHANZE.kante, halb = B / 2 / this.zoom + 40, l = this.blick.x - halb, r = this.blick.x + halb;
@@ -119,15 +138,15 @@ class Spiel extends Phaser.Scene {
         const farben = ['rot', 'blau', 'gelb', 'gruen', 'papier'];
         for (let i = Math.max(-12, Math.floor((l - 200) / 260)); i * 260 < bis - 60; i++) {
           const x = i * 260 + 20, o = Math.max(SCHANZE.hoehe(x), SCHANZE.hoehe(x + 120)) + 22; let y = boden(x + 60) + 2;
-          for (let j = 0; y > o; j++) { const h = Math.min(34 + 16 * wuerfel(i * 7 + j), y - o), e = 12 * wuerfel(i + j * 3); y -= h; g.fillStyle(STIL[farben[Math.floor(wuerfel(i * 3 + j * 5) * 5)]]).fillRect(x + e + 2, y + 2, 120, h).lineStyle(3, STIL.stift).strokeRect(x + e, y, 120, h); }
+          for (let j = 0; y > o; j++) { const h = Math.min(34 + 16 * wuerfel(i * 7 + j), y - o), e = 12 * wuerfel(i + j * 3); y -= h; const f = farben[Math.floor(wuerfel(i * 3 + j * 5) * 5)], v = S.art === 'druck' ? 2 : 0; g.fillStyle(F(f)).fillRect(x + e + v, y + v, 120, h); kontur(g, [{ x: x + e, y }, { x: x + e + 120, y }, { x: x + e + 120, y: y + h }, { x: x + e, y: y + h }], true, 3, f, 1); }
         }
         this.streifen(l, bis, SCHANZE.hoehe, 24, w.rampe, w.rampe);
-        g.lineBetween(k.x, k.y, k.x - 8, k.y + 24);
+        g.lineStyle(4, L(w.rampe)).lineBetween(k.x, k.y, k.x - 8, k.y + 24);
       } else {
         this.streifen(l, bis, SCHANZE.hoehe, 0, w.rampe, w.rampeTief);
-        if (r > k.x - 200) { g.lineStyle(4, STIL.stift).lineBetween(k.x, k.y, k.x, boden(k.x)); g.lineStyle(3, STIL.stift, .5); for (let y = k.y + 40; y < boden(k.x) - 20; y += 58) g.lineBetween(k.x - 14, y, k.x - 60 - 30 * wuerfel(y), y + 16); }
+        if (r > k.x - 200) { kontur(g, [{ x: k.x, y: k.y }, { x: k.x, y: boden(k.x) }], false, 4, w.rampe, 1); g.lineStyle(3, L(w.rampe), .5); for (let y = k.y + 40; y < boden(k.x) - 20; y += 58) g.lineBetween(k.x - 14, y, k.x - 60 - 30 * wuerfel(y), y + 16); }
       }
-      g.fillStyle(STIL.rot).fillRect(k.x - 5, k.y - 58, 5, 58).fillTriangle(k.x, k.y - 58, k.x + 40, k.y - 45, k.x, k.y - 32).lineStyle(3, STIL.stift).strokeTriangle(k.x, k.y - 58, k.x + 40, k.y - 45, k.x, k.y - 32);
+      g.fillStyle(P('rot')).fillRect(k.x - 5, k.y - 58, 5, 58).fillTriangle(k.x, k.y - 58, k.x + 40, k.y - 45, k.x, k.y - 32).lineStyle(3, L('rot')).strokeTriangle(k.x, k.y - 58, k.x + 40, k.y - 45, k.x, k.y - 32);
     }
   }
 
@@ -212,9 +231,10 @@ const v = M.Body.getVelocity(b);                      // ab hier rollt es auf ei
     if (f.schaden > 45 && f.raeder.length > 1 && !steckt) this.radAb(f);
     const stark = grenze(tempo / 25, .2, 1), farbe = STIL[f.farbe ?? 'papier'];
     for (let i = 0; i < 34 * stark; i++) this.teilchen.push({ x, y, vx: zufall(-420, 520), vy: zufall(-760, -80) * stark, r: zufall(4, 13), rest: zufall(.5, 1.3), f: Math.random() < .4 ? farbe : Math.random() < .4 ? STIL.stift : WELT.staub, schwer: 1 });
-    for (let i = 0; i < 12 * stark; i++) this.teilchen.push({ x: x + zufall(-40, 40), y, vx: zufall(-260, 260), vy: zufall(-120, -10), r: zufall(14, 34), rest: zufall(.3, .7), f: WELT.staub });
+    for (let i = 0; i < 12 * stark; i++) this.teilchen.push({ x: x + zufall(-40, 40), y, vx: zufall(-260, 260), vy: zufall(-120, -10), r: zufall(14, 34), rest: zufall(.3, .7), f: WELT.staub, wolke: 1 });
     ton({ form: 'rauschen', dauer: .5 * stark, laut: .4 * stark }); ton({ von: 120, bis: 35, dauer: .35, form: 'square', laut: .2 * stark }); ton({ von: 1900, bis: 700, dauer: .16, form: 'square', laut: .05 * stark });
     if (!RUHIG) this.cameras.main.shake(260 * stark, .014 * stark);
+    if (auto && erster && tempo > 11) { this.lupe = .75; this.matter.world.engine.timing.timeScale = .3; }   // Zeitlupe, damit man die Teile fliegen sieht
     if (tempo > 9 && auto) { this.matter.world.pause(); this.time.delayedCall(WERTE.zeitstopp, () => this.matter.world.resume()); }
   }
   radAb(f) {
@@ -225,7 +245,8 @@ const v = M.Body.getVelocity(b);                      // ab hier rollt es auf ei
   hupe() { if (++this.hupen === 6) this.hud.melde(Erfolge.melde('hupe')); ton({ von: 330, dauer: .28, form: 'square', laut: .1 }); ton({ von: 415, dauer: .28, form: 'square', laut: .1 }); }
 
   update(_, ms) {
-    const dt = Math.min(ms, 50) / 1000, T = this.tasten, f = this.auto, t = f.typ, h = this.hud;
+    if (this.lupe > 0) { this.lupe -= ms / 1000; if (this.lupe <= 0) this.matter.world.engine.timing.timeScale = 1; }
+    const dt = Math.min(ms, 50) / 1000 * (this.lupe > 0 ? .3 : 1), T = this.tasten, f = this.auto, t = f.typ, h = this.hud;
     this.zeit += dt; this.kmh = Math.max(this.kmh, this.tempo / WERTE.pxProMeter * 3.6);
     if (f.farbe === 'regen') regenbogen();
     const gas = !!(T?.SPACE.isDown || T?.UP.isDown || T?.W.isDown || h.gas), neu = gas && !this.gasVorher;
@@ -270,7 +291,7 @@ const v = M.Body.getVelocity(b);                      // ab hier rollt es auf ei
           q.x += q.v * dt; q.w += Phaser.Math.Angle.Wrap(Math.atan(steil) - q.w) * (1 - Math.exp(-9 * dt)); q.y += (boden(q.x) - q.tief + 1 + q.huepf - q.y) * (1 - Math.exp(-25 * dt));
           M.Body.setPosition(q.body, { x: q.x, y: q.y }); M.Body.setAngle(q.body, q.w);
           q.raeder.forEach(r => r.roll += q.v * dt / r.r);
-          if (tempo > 200 && Math.random() < .5) this.teilchen.push({ x: q.x - 40, y: boden(q.x - 40), vx: zufall(-60, 60), vy: zufall(-90, -20), r: zufall(8, 20), rest: .4, f: WELT.staub });
+          if (tempo > 200 && Math.random() < dt * 26) this.teilchen.push({ x: q.x - 40, y: boden(q.x - 40), vx: zufall(-60, 60), vy: zufall(-90, -20), r: zufall(8, 20), rest: .5, f: WELT.staub, wolke: 1 });
         }
       }
       this.weite = Math.max(0, (f.x - SCHANZE.kante.x) / WERTE.pxProMeter);
@@ -286,12 +307,32 @@ const v = M.Body.getVelocity(b);                      // ab hier rollt es auf ei
     }
     this.kamera(dt); this.maleBoden();
     const g = this.gf.clear();
-    for (const q of this.wagen) { const luft = this.phase === 'anfahrt' ? 0 : boden(q.x) - q.y, a = grenze(1 - luft / 900, 0, 1); if (a > 0 && this.phase !== 'anfahrt') g.fillStyle(STIL.stift, .28 * a).fillEllipse(q.x, boden(q.x) + 9, 150 * (.5 + .5 * a), 13); }
+    for (const q of this.wagen) { const luft = this.phase === 'anfahrt' ? 0 : boden(q.x) - q.y, a = grenze(1 - luft / 900, 0, 1); if (a > 0 && this.phase !== 'anfahrt') g.fillStyle(S.art === 'neon' ? knallig(num(q.farbe ?? 'papier')) : 0x1D2030, S.art === 'neon' ? .16 * a : .28 * a).fillEllipse(q.x, boden(q.x) + 9, 150 * (.5 + .5 * a), 13); }
     this.bewegeTeilchen(g, dt);
+    if (this.tempo > 1100 && this.phase !== 'boden' && S.art !== 'blaupause') {   // Fahrtwind
+      const v = this.phase === 'anfahrt' ? { x: Math.cos(f.w), y: Math.sin(f.w) } : (q => ({ x: q.x * 60 / this.tempo, y: q.y * 60 / this.tempo }))(M.Body.getVelocity(f.body)), t = Math.floor(this.zeit * 14);
+      g.lineStyle(3, S.art === 'neon' ? 0x7FE3F5 : WELT.name === 'Mond' && S.art !== 'gemalt' ? 0xF3EEDF : misch(S.ui.stift, 0xFFFFFF, .35), .5 * grenze((this.tempo - 1100) / 500, 0, 1));
+      for (let i = 0; i < 5; i++) { const q = (wuerfel(t + i * 9) - .5) * 150, z = -70 - 170 * wuerfel(t * 2 + i), l = 40 + 70 * wuerfel(t + i); g.lineBetween(f.x + v.x * z - v.y * q, f.y + v.y * z + v.x * q, f.x + v.x * (z - l) - v.y * q, f.y + v.y * (z - l) + v.x * q); }
+    }
+    if (S.art === 'blaupause') this.messung(g, dt);
     if (this.haenger) zeichne(g, this.haenger);
     zeichne(g, f);
     for (const q of this.stuecke) { q.x = q.k.position.x; q.y = q.k.position.y; q.w = q.k.angle; zeichne(g, q); }
     for (const { k, r } of this.raeder) zeichneRad(g, k.position.x, k.position.y, r, k.angle);
+  }
+  // Blaupause: Flugbahn und Geschwindigkeit in x- und y-Richtung wie im Physikheft
+  messung(g, dt) {
+    const f = this.auto, flug = this.phase === 'flug', m = 1 / this.zoom;
+    if (flug && (this.bahnT -= dt) <= 0) { this.bahnT = .1; this.bahn.push({ x: f.x, y: f.y }); }
+    g.fillStyle(0xFFB057); for (const p of this.bahn) g.fillCircle(p.x, p.y, 4 * m);
+    if (!this.tx) { this.tx = schrift(this, 0, 0, '', 24, '#FFB057').setDepth(9); this.ty = schrift(this, 0, 0, '', 24, '#FFB057').setDepth(9); this.kHinten.ignore([this.tx, this.ty]); }
+    this.tx.setVisible(flug); this.ty.setVisible(flug); if (!flug) return;
+    const v = M.Body.getVelocity(f.body), pfeil = (dx, dy) => {
+      const l = Math.hypot(dx, dy); if (l < 8 * m) return; const a = dx / l, b = dy / l, x = f.x + dx, y = f.y + dy;
+      g.lineStyle(4 * m, 0xFFB057).lineBetween(f.x, f.y, x - a * 10 * m, y - b * 10 * m).fillStyle(0xFFB057).fillTriangle(x, y, x - a * 16 * m - b * 8 * m, y - b * 16 * m + a * 8 * m, x - a * 16 * m + b * 8 * m, y - b * 16 * m - a * 8 * m);
+    }, px = v.x * 6 * m, py = v.y * 6 * m, z = w => Math.round(Math.abs(w) * 60 / WERTE.pxProMeter);
+    pfeil(px, 0); pfeil(0, py);
+    this.tx.setText(`vx = ${z(v.x)} ${WELT.einheit}/s`).setScale(m).setPosition(f.x + px + 70 * m, f.y - 16 * m); this.ty.setText(`vy = ${z(v.y)} ${WELT.einheit}/s`).setScale(m).setPosition(f.x - 74 * m, f.y + (v.y < 0 ? Math.min(py, -62 * m) : Math.max(py, 62 * m)));
   }
   flamme(stark) {
     const f = this.auto, r = dreh(-1, 0, f.w), v = this.phase === 'anfahrt' ? this.tempo : this.tempo * .8;
@@ -309,15 +350,17 @@ const v = M.Body.getVelocity(b);                      // ab hier rollt es auf ei
       t.x += t.vx * dt; t.y += t.vy * dt;
       if (t.schwer && t.y > boden(t.x)) { t.y = boden(t.x); t.vy *= -.35; t.vx *= .6; }
       const r = t.r * Math.min(1, t.rest * 4);
-      g.fillStyle(t.f, t.rauch ? Math.min(.7, t.rest) : 1);
+      if (t.wolke && (S.art === 'neon' || S.art === 'blaupause')) { g.lineStyle(2, L(t.f), Math.min(.6, t.rest * 1.6)).strokeCircle(t.x, t.y, r); continue; }
+      if (t.wolke) { g.fillStyle(P(t.f), Math.min(.6, t.rest * 1.4)).fillCircle(t.x, t.y, r); continue; }
+      g.fillStyle(P(t.f), t.rauch ? Math.min(.7, t.rest) : 1);
       t.schwer ? g.fillTriangle(t.x - r, t.y, t.x + r, t.y - r * .4, t.x + r * .2, t.y - r) : g.fillCircle(t.x, t.y, t.rauch ? t.r * (1.8 - t.rest * .6) : r);
     }
   }
   kamera(dt) {
     const c = this.cameras.main, f = this.auto, luft = this.phase !== 'anfahrt', unten = this.phase === 'boden' || this.phase === 'fertig', a = 1 - Math.exp(-5 * dt);
     const hoch = Math.max(0, boden(f.x) - f.y);
-    const zoom = luft ? grenze(H * .74 / (hoch + 240), .4, unten ? .92 : .95) : .85 - .25 * grenze(this.tempo / 1500, 0, 1);
-    this.zoom += (zoom - this.zoom) * a * .7;
+    const zoom = this.lupe > 0 ? 1.3 : luft ? grenze(H * .74 / (hoch + 240), .4, unten ? .92 : .95) : .85 - .25 * grenze(this.tempo / 1500, 0, 1);
+    this.zoom += (zoom - this.zoom) * (this.lupe > 0 ? .12 : a * .7);
     const zx = f.x + (unten ? 60 : 200 + this.tempo * .08);
     const zy = this.phase === 'fertig' ? f.y - H * .1 / this.zoom : luft ? Math.min(f.y + hoch * .5 - 20, f.y + H * .27 / this.zoom) : f.y + 40;
     if (!this.blick) { this.blick = { x: zx, y: zy }; this.zoom = zoom; }
@@ -342,7 +385,7 @@ const v = M.Body.getVelocity(b);                      // ab hier rollt es auf ei
     const klein = [...this.stuecke, ...this.raeder.map(({ k, r }) => ({ x: k.position.x, y: k.position.y, w: k.angle, teile: [], raeder: [{ x: 0, y: 0, r, roll: 0 }] }))];
     this.registry.set('teile', [...(this.registry.get('teile') ?? []), ...klein.map((q, i) => merke(q, 't' + i, false))].slice(-WERTE.teile));
     [400, 500, 600, 800].forEach((v, i) => (i < 3 || punkte > alt) && this.time.delayedCall(i * 90, () => ton({ von: v, dauer: .16 })));
-    const m = WERTE.pxProMeter, pinguin = WELT.name === 'Eis' && this.deko.list.some(d => d.texture?.key.endsWith('deko0') && Math.abs(d.x - f.x) < 75);
+    const m = WERTE.pxProMeter, pinguin = WELT.name === 'Eis' && this.deko.list.some(d => d.texture?.key.includes('-deko0-') && Math.abs(d.x - f.x) < 75);
     const neues = Erfolge.nachSprung({ weite, schaden, punkte, pinguin, schadenAuto: Math.round(f.schaden), welt: WELT.name, fahrzeug: f.typ.name, anhaenger: this.haenger?.typ.name, kmh: this.kmh, steckt: this.steckt,
       lage: oben > .5 ? 'raeder' : oben < -.5 ? 'dach' : Math.sin(f.w) > 0 ? 'nase' : 'heck', teile: this.stuecke.length + this.raeder.length, rutsch: (f.x - this.landeX) / m,
       saltos: Math.floor((this.drehung + .5) / (2 * Math.PI)), vorsprung: this.haenger ? (this.haenger.x - f.x) / m : 0 });

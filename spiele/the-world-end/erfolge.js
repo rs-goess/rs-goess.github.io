@@ -24,7 +24,7 @@ const HUETE = { muetze: 'Pudelmütze', zylinder: 'Zylinder', krone: 'Pappkrone',
 const EXTRAS = { konfetti: { name: 'Konfetti statt Blut', ab: 9 }, zhut: { name: 'Zombies feiern mit', ab: ERFOLGE.length } };
 
 const Stand = (() => {      // bleibt nur auf diesem Gerät
-  const leer = { da: {}, hut: null, konfetti: false, zhut: false, kraehen: 0 };
+  const leer = { da: {}, hut: null, konfetti: false, zhut: false, kraehen: 0, stil: 'linol' };
   try { return { ...leer, ...JSON.parse(localStorage.getItem('spiel-the-world-end-erfolge') || '{}') }; } catch { return leer; }
 })();
 const sichern = () => { try { localStorage.setItem('spiel-the-world-end-erfolge', JSON.stringify(Stand)); } catch { /* dann nur bis zum Schließen */ } };
@@ -63,7 +63,7 @@ function zeichen(s, x, y, bild, platz) {
 }
 function stempel(s, x, y, bild, an) {
   const r = gib(s, x, y, an ? 'stempelAn' : 'stempelAus'), b = zeichen(s, x, y, bild, 42);
-  if (!an) b.setTint(0x35403C).setTintMode(Phaser.TintModes.FILL).setAlpha(.7);
+  if (!an) b.setTint(STIL.zu).setTintMode(Phaser.TintModes.FILL).setAlpha(.7);
   return [r, b];
 }
 function erfolgBilder(s) {
@@ -92,7 +92,7 @@ function erfolgBilder(s) {
 }
 function schriftzugFrage(c) { c.lineWidth = 7; c.strokeStyle = '#8E9A8C'; c.lineJoin = 'miter'; c.beginPath(); c.moveTo(12, 14); c.lineTo(17, 7); c.lineTo(28, 7); c.lineTo(32, 14); c.lineTo(22, 24); c.lineTo(22, 31); c.stroke(); c.fillStyle = '#8E9A8C'; c.fillRect(18, 35, 8, 7); }
 const knopfText = (s, x, y, text, tun) => {
-  const b = gib(s, x, y, 'taste').setInteractive(), t = schreibe(s, x, y, text, 20, STIL.gelbText);
+  const b = gib(s, x, y, 'taste').setInteractive(), t = schreibe(s, x, y, text, 20, '#F2C230');
   b.on('pointerdown', () => { s.ein.gesperrt = true; }).on('pointerup', tun); return [b, t];
 };
 
@@ -100,8 +100,8 @@ const knopfText = (s, x, y, text, tun) => {
 class Wand extends Phaser.Scene {
   constructor() { super('Wand'); }
   create({ zurueck = 'Titel' } = {}) {
-    kamera(this); this.add.rectangle(480, 270, 960, 1200, 0x4A5752);
-    const g = this.add.graphics().fillStyle(0x3F4B46); for (let y = -200, i = 0; y < 760; y += 30, i++) { g.fillRect(0, y, 960, 2); for (let x = i % 2 * 38; x < 960; x += 76) g.fillRect(x, y, 2, 30); }
+    kamera(this); this.add.rectangle(480, 270, 960, 1200, STIL.wand);
+    const g = this.add.graphics().fillStyle(FZ(0x3F4B46)); for (let y = -200, i = 0; y < 760; y += 30, i++) { g.fillRect(0, y, 960, 2); for (let x = i % 2 * 38; x < 960; x += 76) g.fillRect(x, y, 2, 30); }
     schreibe(this, 250, 36, `Stempelwand: ${geschafft()} von ${ERFOLGE.length}`, 30, STIL.gelbText).setOrigin(0, .5);
     const zu = gib(this, 916, 38, 'kZurueck').setInteractive(); zu.on('pointerup', () => this.scene.start(zurueck));
     this.input.keyboard?.on('keydown', e => ['Escape', 'Backspace', 'Space'].includes(e.code) && this.scene.start(zurueck));
@@ -126,8 +126,8 @@ class Wand extends Phaser.Scene {
     this.rahmen = this.add.graphics();
     this.plaetze = [null, ...Object.keys(HUETE)].map((h, i) => {
       const x = 258 + i * 73, y = 440, da = !h || hatHut(h);
-      const feld = this.add.rectangle(x, y, 66, 66, 0x5C6A64).setStrokeStyle(2, STIL.tinte).setInteractive();
-      if (h) { const b = zeichen(this, x, y, h, h === 'nase' || h === 'brille' ? 34 : 48); if (!da) b.setTint(0x35403C).setTintMode(Phaser.TintModes.FILL); } else schreibe(this, x, y, 'ohne', 16);
+      const feld = this.add.rectangle(x, y, 66, 66, FZ(0x5C6A64)).setStrokeStyle(2, STIL.tinte).setInteractive();
+      if (h) { const b = zeichen(this, x, y, h, h === 'nase' || h === 'brille' ? 34 : 48); if (!da) b.setTint(STIL.zu).setTintMode(Phaser.TintModes.FILL); } else schreibe(this, x, y, 'ohne', 16);
       feld.on('pointerdown', () => {
         if (da) { Stand.hut = h; sichern(); this.zeigen(); ton({ von: 300, bis: 520, dauer: .08, laut: .1 }); }
         else { const e = ERFOLGE.find(q => q.hut === h); this.info.setColor(STIL.hell).setText(e.geheim ? `Diesen Hut gibt es für einen geheimen Stempel. ${e.tipp}` : `${HUETE[h]}: gibt es für „${e.name}“.`); }
@@ -135,7 +135,7 @@ class Wand extends Phaser.Scene {
       return { h, x, y };
     });
     this.schalter = Object.entries(EXTRAS).map(([k, x], i) => {
-      const X = 398 + i * 362, da = geschafft() >= x.ab, b = this.add.rectangle(X, 510, 345, 46, 0x5C6A64).setStrokeStyle(2, STIL.tinte).setInteractive(), t = schreibe(this, X, 510, '', 17);
+      const X = 398 + i * 362, da = geschafft() >= x.ab, b = this.add.rectangle(X, 510, 345, 46, FZ(0x5C6A64)).setStrokeStyle(2, STIL.tinte).setInteractive(), t = schreibe(this, X, 510, '', 17);
       b.on('pointerdown', () => { if (!da) return this.info.setColor(STIL.hell).setText(`${x.name}: gibt es ab ${x.ab} Stempeln.`); Stand[k] = !Stand[k]; sichern(); this.zeigen(); ton({ von: 300, bis: 520, dauer: .08, laut: .1 }); });
       return () => t.setText(da ? `${x.name}: ${Stand[k] ? 'an' : 'aus'}` : `Extra ab ${x.ab} Stempeln`).setColor(da && Stand[k] ? STIL.gelbText : STIL.hell);
     });

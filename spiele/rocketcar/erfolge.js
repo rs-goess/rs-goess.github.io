@@ -6,7 +6,7 @@ const ERFOLGE = [
   { id: 'nase', name: 'Nasenbohrer', text: 'Mit der Nase stecken bleiben', test: e => e.steckt },
   { id: 'sanft', name: 'Butterweich', text: 'Auf Rädern, unter 30 % Schaden', test: e => e.lage === 'raeder' && e.schaden < 30 },
   { id: 'total', name: 'Totalschaden', text: '90 % Schaden am Fahrzeug', test: e => e.schadenAuto >= 90 },
-  { id: 'doppelt', name: 'Doppelschrott', text: '130 % Schaden mit Anhänger', test: e => e.schaden >= 130 },
+  { id: 'doppelt', name: 'Doppelschrott', text: '120 % Schaden mit Anhänger', test: e => e.schaden >= 120 },
   { id: 'teile', name: 'Ersatzteillager', text: '7 Teile bei einem Crash verlieren', test: e => e.teile >= 7 },
   { id: 'weit', name: 'Überflieger', text: '300 Meter weit kommen', test: e => e.weite >= 300 },
   { id: 'mond', name: 'Raumfahrt', text: '600 Meter auf dem Mond', test: e => e.welt === 'Mond' && e.weite >= 600 },
@@ -63,25 +63,26 @@ const regenbogen = () => { STIL.regen = Phaser.Display.Color.HSVToRGB((performan
 class Album extends Phaser.Scene {
   constructor() { super('Album'); }
   create() {
-    this.cameras.main.setOrigin(0, 0).setZoom(R).setBackgroundColor(STIL.blau);
+    this.cameras.main.setOrigin(0, 0).setZoom(R).setBackgroundColor(S.art === 'neon' || S.art === 'blaupause' ? S.ui.grund : S.ui.blau);
+    const tief = S.art === 'neon' || S.art === 'blaupause' ? S.ui.tinte : S.ui.hell;
     const n = Erfolge.zahl, hat = Erfolge.stand.hat, g = this.add.graphics();
-    schrift(this, 24, 40, `Erfolge  ${n} von ${ERFOLGE.length}`, 46, '#F3EEDF').setOrigin(0, .5);
+    schrift(this, 24, 40, `Erfolge  ${n} von ${ERFOLGE.length}`, 46, tief).setOrigin(0, .5);
     knopf(this, 858, 40, 160, 56, 'Garage', 'gelb', () => this.scene.start('Garage'), 30);
     // Leiste: Belohnungen nach Anzahl
     const lx = 24, lb = 912, ly = 88;
-    g.fillStyle(STIL.papier).fillRect(lx, ly, lb, 16).fillStyle(STIL.gelb).fillRect(lx, ly, lb * n / ERFOLGE.length, 16).lineStyle(3, STIL.stift).strokeRect(lx, ly, lb, 16);
+    g.fillStyle(S.ui.papier).fillRect(lx, ly, lb, 16).fillStyle(S.ui.gelb).fillRect(lx, ly, lb * n / ERFOLGE.length, 16).lineStyle(3, S.ui.stift).strokeRect(lx, ly, lb, 16);
     for (const p of [...FAHRZEUGE.filter(f => f.ab), ...LACKE.filter(l => l.ab)]) {
       const x = lx + lb * p.ab / ERFOLGE.length, da = n >= p.ab;
-      g.fillStyle(da ? STIL.rot : STIL.papier).fillCircle(x, ly + 8, 14).lineStyle(3, STIL.stift).strokeCircle(x, ly + 8, 14);
-      schrift(this, x, ly + 8, p.ab, 17, da ? '#F3EEDF' : STIL.hell); schrift(this, x, ly + 34, p.name, 18, '#F3EEDF');
+      g.fillStyle(da ? S.ui.rot : S.ui.papier).fillCircle(x, ly + 8, 14).lineStyle(3, S.ui.stift).strokeCircle(x, ly + 8, 14);
+      schrift(this, x, ly + 8, p.ab, 17, da ? S.ui.hell : S.ui.tinte); schrift(this, x, ly + 34, p.name, 18, tief);
     }
     const y0 = 142, zh = (H - y0 - 12) / 7, b = 222;
     ERFOLGE.forEach((e, i) => {
       const x = 24 + (i % 4) * 230, y = y0 + Math.floor(i / 4) * zh, h = zh - 7, da = hat.includes(e.id), zu = e.geheim && !da;
-      g.fillStyle(da ? STIL.gelb : zu ? 0x2F4C8E : STIL.papier, da || zu ? 1 : .82).fillRect(x, y, b, h).lineStyle(da ? 3.5 : 2, STIL.stift).strokeRect(x, y, b, h);
-      const c = zu ? '#C9D3EC' : STIL.hell;
+      g.fillStyle(da ? S.ui.gelb : zu ? S.ui.geheim : S.ui.papier, da || zu ? 1 : .82).fillRect(x, y, b, h).lineStyle(da ? 3.5 : 2, S.ui.stift).strokeRect(x, y, b, h);
+      const c = zu ? (S.art === 'neon' || S.art === 'blaupause' ? S.ui.tinte : '#D5DEF3') : da ? S.ui.aufGelb : S.ui.tinte;
       schrift(this, x + 11, y + h * .32, zu ? '? ? ?' : e.name, 22, c).setOrigin(0, .5); schrift(this, x + 11, y + h * .73, zu ? 'Geheim. Probier Quatsch!' : e.text, 16, c).setOrigin(0, .5);
-      if (da) g.lineStyle(6, STIL.rot).beginPath().moveTo(x + b - 32, y + h * .3).lineTo(x + b - 24, y + h * .44).lineTo(x + b - 10, y + h * .14).strokePath();
+      if (da) g.lineStyle(6, S.ui.rot).beginPath().moveTo(x + b - 32, y + h * .3).lineTo(x + b - 24, y + h * .44).lineTo(x + b - 10, y + h * .14).strokePath();
     });
     this.input.keyboard?.on('keydown', e => ['Escape', 'Space', 'Enter', 'KeyE'].includes(e.code) && !e.repeat && this.scene.start('Garage'));
   }

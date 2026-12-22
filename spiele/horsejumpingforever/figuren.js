@@ -29,8 +29,12 @@ const form = (g, farbe, pts) => { g.fillStyle(farbe); g.fillPoints(rund(pts), tr
 const eck = (g, farbe, pts, a = 1) => { g.fillStyle(farbe, a); g.fillPoints(pts, true); };
 function glied(g, farbe, x1, y1, r1, x2, y2, r2, kappen = true) {
   const l = Math.hypot(x2 - x1, y2 - y1) || 1, nx = -(y2 - y1) / l, ny = (x2 - x1) / l;
-  eck(g, farbe, [{ x: x1 + nx * r1, y: y1 + ny * r1 }, { x: x2 + nx * r2, y: y2 + ny * r2 }, { x: x2 - nx * r2, y: y2 - ny * r2 }, { x: x1 - nx * r1, y: y1 - ny * r1 }]);
-  if (kappen) { g.fillCircle(x1, y1, r1); g.fillCircle(x2, y2, r2); }
+  g.gliedUmriss(farbe, d => {                      // d = Zugabe für den Umriss mancher Stile
+    const a = r1 + d, b = r2 + d;
+    if (!g.fertigeFarbe) g.fillStyle(farbe);
+    g.fillPoints([{ x: x1 + nx * a, y: y1 + ny * a }, { x: x2 + nx * b, y: y2 + ny * b }, { x: x2 - nx * b, y: y2 - ny * b }, { x: x1 - nx * a, y: y1 - ny * a }], true);
+    if (kappen) { g.fillCircle(x1, y1, a); g.fillCircle(x2, y2, b); }
+  });
 }
 const mix = (a, b, t) => a + (b - a) * t;
 const mixFarbe = (a, b, t) => [16, 8, 0].reduce((f, s) => f | Math.round(mix(a >> s & 255, b >> s & 255, t)) << s, 0);
@@ -234,6 +238,7 @@ function maleStange(g, a, b, art) {
 function maleHindernis(hinten, vorn, art, t, zufall) {
   const H = HINDERNISSE[art], R = .42;
   hinten.clear(); vorn.clear();
+  if (art !== 'graben') eck(hinten, STIL.tinte, [nah(3, -R), nah(H.hoch * .75, -R + .04), nah(H.hoch * .75, R + .1), nah(3, R + .04)], .16);   // Schlagschatten
   if (art === 'graben') {
     eck(hinten, 0x7a5a3a, [nah(-58, -.48), nah(58, -.48), nah(58, .48), nah(-58, .48)]);
     eck(hinten, STIL.wasser, [nah(-50, -.42), nah(50, -.42), nah(50, .42), nah(-50, .42)]);
@@ -275,8 +280,9 @@ function maleHindernis(hinten, vorn, art, t, zufall) {
 }
 
 function maleLinie(g, abstand) {
-  g.clear();
-  for (const [breite, alpha, farbe] of [[24, .28, STIL.linie], [14, .6, STIL.linie], [6, 1, 0xffffff]])
+  g.clear(); g.roh = true;                         // in jedem Stil gut zu sehen
+  const [aussen, innen] = ART.absprung || [STIL.linie, 0xffffff];
+  for (const [breite, alpha, farbe] of [[24, .28, aussen], [14, .6, aussen], [6, 1, innen]])
     for (let i = 0; i < 5; i++) {
       const a = nah(abstand, -.47 + i * .2), b = nah(abstand, -.47 + i * .2 + .13);
       g.lineStyle(breite, farbe, alpha); g.lineBetween(a.x, a.y, b.x, b.y);
@@ -295,9 +301,9 @@ const LAENDER = [
 // Einmal in doppelter Auflösung in Texturen gemalt
 function maleTexturen(szene) {
   if (szene.textures.exists('muenze')) return;
-  const bild = (name, w, h, f) => { const g = szene.make.graphics({}, false); g.scaleCanvas(2, 2); f(g); g.generateTexture(name, w * 2, h * 2); g.destroy(); };
+  const bild = (name, w, h, f) => { TEXTUREN.push(name); const g = szene.make.graphics({}, false); g.roh = name.startsWith('muenze'); g.scaleCanvas(2, 2); f(g); g.generateTexture(name, w * 2, h * 2); g.destroy(); };
   const T = Math.PI * 2, STAMM = 0x6b4527;
-  const kamm = (g, farbe, H, f) => { const p = [{ x: 0, y: H }]; for (let x = 0; x <= 960; x += 8) p.push({ x, y: f(x / 960 * T) }); p.push({ x: 960, y: H }); eck(g, farbe, p); };
+  const kamm = (g, farbe, H, f) => { const p = [{ x: 0, y: H }]; for (let x = 0; x <= 960; x += 8) p.push({ x, y: f(x / 960 * T) }); p.push({ x: 960, y: H }); umrissAus++; eck(g, farbe, p); umrissAus--; if (ART.strich) for (const [b, c, a] of ART.strich(farbe)) { g.roh = true; g.lineStyle(b, c, a); g.strokePoints(p.slice(1, -1)); g.roh = false; } };
   const fern = a => 62 - 26 * Math.sin(a + 1) - 22 * Math.sin(3 * a) - 7 * Math.sin(7 * a), mittel = a => 98 - 20 * Math.sin(2 * a) - 14 * Math.sin(5 * a + 2);
   const huegel = a => 52 - 20 * Math.sin(2 * a + 1) - 8 * Math.sin(3 * a);
 
@@ -331,7 +337,9 @@ function maleTexturen(szene) {
   }));
   bild('wolke', 150, 50, g => { g.fillStyle(STIL.weiss); g.fillEllipse(75, 36, 140, 24); g.fillEllipse(56, 26, 60, 38); g.fillEllipse(92, 28, 50, 28); });
 
+  const boden = (g, x, y, b) => { g.fillStyle(STIL.tinte, .16); g.fillEllipse(x, y, b, 9); };
   const laub = (name, dunkel, hell, licht) => bild(name, 110, 150, g => {
+    boden(g, 62, 145, 84);
     glied(g, STAMM, 55, 148, 7, 55, 80, 5); glied(g, STAMM, 55, 104, 3.5, 74, 84, 2.5);
     form(g, dunkel, [55, 6, 88, 22, 104, 56, 90, 94, 55, 106, 20, 94, 6, 58, 24, 22]);
     form(g, hell, [50, 10, 78, 22, 88, 48, 70, 70, 40, 76, 16, 62, 24, 26]);
@@ -339,6 +347,7 @@ function maleTexturen(szene) {
   });
   laub('laubbaum', 0x2f5d3a, 0x4c8a47, 0x68a557); laub('ahorn', 0x9c3b22, 0xc9552b, 0xe07a3a); laub('buche', 0xb06a1e, 0xdb9230, 0xf0b550);
   const tanne = (name, f, schnee) => bild(name, 80, 160, g => {
+    boden(g, 46, 155, 62);
     glied(g, STAMM, 40, 158, 5, 40, 130, 5);
     [[132, 38], [98, 30], [64, 22]].forEach(([y, b], i) => {
       eck(g, f[i], [{ x: 40, y: y - 60 }, { x: 40 + b, y: y + 6 }, { x: 40 - b, y: y + 6 }]);
@@ -347,6 +356,7 @@ function maleTexturen(szene) {
   });
   tanne('tanne', [0x24492f, 0x2f5d3a, 0x3c7148]); tanne('tanneSchnee', [0x3b6058, 0x46716a, 0x55827a], true);
   const birke = (name, f) => bild(name, 70, 150, g => {
+    boden(g, 40, 145, 46);
     glied(g, STIL.weiss, 35, 148, 4.5, 35, 40, 3);
     g.fillStyle(STIL.tinte); for (const y of [136, 122, 104]) g.fillRect(32, y, 5, 2);
     form(g, f, [35, 4, 56, 28, 60, 66, 48, 96, 24, 98, 10, 70, 14, 28]);
@@ -388,6 +398,13 @@ function maleTexturen(szene) {
       g.fillStyle(haar); g.fillCircle(x, y - 1.5, 7.6); g.fillStyle([0xf0c3a0, 0xb97a50, 0xf3cfae, 0xd9a27a][i]); g.fillCircle(x + 1, y + 1, 6.2);
       if (i % 2) { glied(g, jacke, x + 7, y + 14, 2.6, x + 13, y, 2.2); g.lineStyle(1.5, STIL.tinte); g.lineBetween(x + 13, y, x + 13, y - 17); eck(g, STIL.gefahr, [{ x: x + 13, y: y - 17 }, { x: x + 2, y: y - 13 }, { x: x + 13, y: y - 9 }]); }
     });
+  });
+  bild('ballon', 90, 130, g => {                   // Heißluftballon in Turnierfarben
+    g.lineStyle(1.8, 0x6b4527); g.lineBetween(31, 82, 37, 108); g.lineBetween(59, 82, 53, 108);
+    form(g, STIL.gefahr, [45, 4, 72, 14, 84, 40, 76, 66, 58, 86, 32, 86, 14, 66, 6, 40, 18, 14]);
+    form(g, STIL.weiss, [45, 4, 57, 16, 64, 42, 60, 66, 52, 86, 38, 86, 30, 66, 26, 42, 33, 16]);
+    form(g, STIL.muenze, [45, 4, 50, 18, 53, 42, 51, 66, 48, 86, 42, 86, 39, 66, 37, 42, 40, 18]);
+    eck(g, 0x8a5a34, [{ x: 36, y: 107 }, { x: 54, y: 107 }, { x: 52, y: 122 }, { x: 38, y: 122 }]);
   });
   bild('spur', 24, 8, g => { g.fillStyle(0xb98f52); g.fillEllipse(6, 4, 9, 5); g.fillEllipse(18, 4, 7, 4); });
   // je Bahn eine Farbe: hinten türkis, Mitte gold, vorn pink

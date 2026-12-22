@@ -1,6 +1,5 @@
 // Knödel King. Regeln und Ablauf. Die Bilder zeichnet grafik.js, Klänge kommen aus werkzeug.js.
 // Gerechnet wird in Spielpunkten: 960 breit, 540 bis 720 hoch, je nach Form des Bildschirms.
-const STIL = { titel: 'Titel, sans-serif', schrift: 'Text, sans-serif', hell: '#fff8e6', dunkel: '#2b2a33' };
 // Alle Zeiten in Sekunden, Strecken in Spielpunkten. Die Preise stehen in KAUF und kommen vom Schülerbogen.
 const WERTE = {
   tempo: 330, hacken: .5, schlagen: .35, griff: .35,
@@ -59,7 +58,8 @@ const istTouch = matchMedia('(pointer: coarse)').matches;
 const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const hochkant = () => istTouch && innerHeight > innerWidth;
 const schrift = (szene, x, y, t, groesse = 20, farbe = STIL.dunkel, mehr = {}) =>
-  szene.add.text(x, y, t, { fontFamily: STIL.schrift, fontSize: groesse, fontStyle: 'bold', color: farbe, align: 'center', resolution: K, ...mehr }).setOrigin(.5);
+  szene.add.text(x, y, t, { fontFamily: STIL.schrift, fontSize: groesse * STIL.groesser, fontStyle: 'bold', color: farbe, align: 'center', resolution: K, ...mehr }).setOrigin(.5);
+const zahl = f => parseInt(f.slice(1), 16);
 const gross = (szene, x, y, t, groesse, farbe, mehr) => schrift(szene, x, y, t, groesse, farbe, { fontFamily: STIL.titel, fontStyle: 'normal', ...mehr });
 function knopf(szene, x, y, b, h, t, los, farbe = 'gold', groesse = 24) {
   const r = bild(szene, schild(szene, b, h, farbe), 0, 0), c = szene.add.container(x, y, [r, gross(szene, 0, 0, t, groesse)]);
@@ -68,12 +68,21 @@ function knopf(szene, x, y, b, h, t, los, farbe = 'gold', groesse = 24) {
   return c;
 }
 function kamera(szene) { szene.cameras.main.setOrigin(0, 0).setZoom(K).setBackgroundColor(FARBE.himmel); }
-function landschaft(szene) {
-  const b = MASS.boden, faden = (x, y) => szene.add.rectangle(x, 0, 1.5, y, 0x6d5a44).setOrigin(.5, 0);
-  const haengt = (n, x, y) => { const c = szene.add.container(x, 0, [szene.add.rectangle(0, 0, 1.5, y, 0x6d5a44).setOrigin(.5, 0), bild(szene, n, 0, y)]); return c; };
+// Schloss auf dem Hügel: wächst mit jedem Kauf um ein Stück
+const SCHLOSS = [['mauer', 0, 0, 75, 44], ['tor', 0, 0, 15, 34], ['turm', -66, 0, 17, 84], ['turm', 66, 0, 17, 84], ['haupt', 0, -22, 27, 116], ['dach', -66, -76, 20, 30], ['dach', 66, -76, 20, 30], ['knoedel', 0, -130, 27, 48], ['fahne', 0, -172, 4, 42]];
+function schloss(szene, n) {
+  const c = szene.schloss = szene.add.container(500, MASS.boden - 70), reihe = [4, 2, 3, 0, 1, 5, 6, 7, 8];
+  c.stuecke = [];
+  for (const i of reihe) { const [k, x, y, px, py] = SCHLOSS[i], b = bild(szene, 'schloss-' + k, x, y, px, py).setVisible(i < n); c.stuecke[i] = b; c.add(b); }
+}
+function landschaft(szene, stuecke = 0) {
+  const b = MASS.boden;
+  bild(szene, 'himmelbild', 0, 0, 10, 10);
+  const haengt = (n, x, y) => { const c = szene.add.container(x, 0, [szene.add.rectangle(0, 0, 1.5, y, STIL.faden).setOrigin(.5, 0), bild(szene, n, 0, y)]); return c; };
   szene.sonne = haengt('sonne', 845, 60 + b * .26);
   szene.wolken = [haengt('wolke', 330, b * .33), haengt('wolke', 590, b * .24)];
-  bild(szene, 'huegel1', 480, b + 14, 500, 150); bild(szene, 'huegel2', 480, b + 20, 500, 120);
+  bild(szene, 'huegel1', 480, b + 14, 500, 150);
+  schloss(szene, stuecke); bild(szene, 'huegel2', 480, b + 20, 500, 120);
   bild(szene, 'boden', 480, b, 500, 0);
 }
 function pendeln(szene, t) { szene.sonne.rotation = Math.sin(t * .7) * .02; szene.wolken.forEach((w, i) => { w.rotation = Math.sin(t * .5 + i * 2) * .035; }); }
@@ -111,7 +120,12 @@ function baecker(szene, x, y) {
 
 class Laden extends Phaser.Scene {
   constructor() { super('Laden'); }
-  create() { maleAlles(this); maleOrden(this); this.scene.start('Titel'); }
+  create({ stil, weiter = 'Titel' }) {
+    const k = stil ?? speicher.lesen(STILBRETT);
+    if (!this.textures.exists('schein')) { const t = this.textures.createCanvas('schein', 160, 160), c = t.getContext(), g = c.createRadialGradient(80, 80, 6, 80, 80, 80); g.addColorStop(0, 'rgba(255,170,60,.55)'); g.addColorStop(1, 'rgba(255,120,30,0)'); c.fillStyle = g; c.fillRect(0, 0, 160, 160); t.refresh(); }
+    setzeStil(this, STILE[k] ? k : 'pappe'); maleVorschau(this);
+    this.scene.start(weiter);
+  }
 }
 
 class Titel extends Phaser.Scene {
@@ -122,7 +136,7 @@ class Titel extends Phaser.Scene {
     this.stand = speicher.lesen(BRETT);
     this.buchstaben = [...'KnödelKing'].map((_, i) => {
       const oben = i < 6, x = oben ? 80 + i * 92 : 172 + (i - 6) * 92, y = (oben ? 92 : 206) + o * .7;
-      const c = this.add.container(x, 0, [this.add.rectangle(0, 0, 1.5, y - 40, 0x6d5a44).setOrigin(.5, 0), bild(this, 'buchstabe' + i, 0, y)]);
+      const c = this.add.container(x, 0, [this.add.rectangle(0, 0, 1.5, y - 40, STIL.faden).setOrigin(.5, 0), bild(this, 'buchstabe' + i, 0, y)]);
       this.tweens.add({ targets: c, y: { from: -h, to: 0 }, duration: 700, delay: 350 + i * 60, ease: 'Back.easeOut' });
       return c;
     });
@@ -132,10 +146,11 @@ class Titel extends Phaser.Scene {
     knopf(this, 310, 345 + o * 1.3, 340, 74, this.stand ? 'Weiterspielen' : 'Los geht’s', () => this.los(this.stand), 'gold', 30);
     if (this.stand) knopf(this, 310, 425 + o * 1.3, 250, 54, 'Neu anfangen', () => this.los(null), 'hell', 20);
     this.ordenKnopf = knopf(this, 692, 40, 170, 48, `Orden ${Orden.zahl()}/${ORDENZAHL}`, () => { if (!this.vorhangLaeuft) this.scene.start('Orden'); }, 'gold', 18);
+    knopf(this, istTouch && document.fullscreenEnabled ? 692 : 868, istTouch && document.fullscreenEnabled ? 96 : 40, istTouch && document.fullscreenEnabled ? 170 : 160, 48, 'Stil', () => { if (!this.vorhangLaeuft) this.scene.start('Stil'); }, 'shirt', 18);
     this.bauchTipps = this.sonnenTipps = 0; this.wabbel = 9; this.ordenSchild = null;
     this.input.on(Phaser.Input.Events.POINTER_DOWN, p => this.tippe(p.x / K, p.y / K));
-    const best = speicher.lesen(BESTZEIT), hilfe = istTouch ? 'Tipp dahin, wo du arbeiten willst, und halt den Finger drauf.' : 'Klick dahin, wo du arbeiten willst, und halt gedrückt.\nOder: Pfeiltasten und Leertaste, L Laden, H Handy, M Ton, P Pause';
-    schrift(this, 310, h - 42, hilfe + (best ? `\nBestzeit: ${zeitText(best)}` : ''), 19);
+    const best = speicher.lesen(BESTZEIT), hilfe = istTouch ? 'Tipp dahin, wo du arbeiten willst, und halt den Finger drauf.' : 'Klick dahin, wo du arbeiten willst, und halt gedrückt.\nOder Pfeiltasten und Leertaste. L Laden, H Handy, M Ton';
+    schrift(this, 278, h - 42, hilfe + (best ? `\nBestzeit: ${zeitText(best)}` : ''), 19);
     if (document.fullscreenEnabled && istTouch) { const v = knopf(this, 868, 40, 160, 48, 'Vollbild', () => {}, 'hell', 18); v.flaeche.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.scale.toggleFullscreen()); }
     this.input.keyboard?.once(Phaser.Input.Keyboard.Events.KEY_DOWN + 'SPACE', () => this.los(this.stand));
     vorhang(this, false); Orden.zeige(this);
@@ -156,7 +171,7 @@ class Spiel extends Phaser.Scene {
   constructor() { super('Spiel'); }
   create({ stand }) {
     this.s = { weizen: 0, inMaschine: 0, brei: 0, imOfen: 0, ofenRest: 0, tisch: 0, taler: 0, zeit: 0, geklaut: 0, hat: [], ...stand };
-    Object.assign(this, { maschinenZeit: 0, sperre: 0, naechsteFliege: 4, schwung: 0, art: '', laufPhase: 0, summen: 0, sichern: 0, stopp: 0, bauchZeit: 9, takt: 0, taktZeit: 0,
+    Object.assign(this, { maschinenZeit: 0, sperre: 0, naechsteFliege: 4, schwung: 0, art: '', laufPhase: 0, summen: 0, sichern: 0, stopp: 0, bauchZeit: 9, takt: 0, taktZeit: 0, rauchZeit: 0, neuesStueck: null,
       faulenzt: 0, ordenSchild: null, fliegen: [], ladenOffen: false, handyOffen: false, clip: 0, fertig: false, ruht: false, finger: {}, inHand: null, gemalt: -1, zeigtTaler: null });
     kamera(this);
     this.szenerie(); this.anzeigen(); this.baueLaden(); this.baueHandy(); this.steuerung();
@@ -172,7 +187,7 @@ class Spiel extends Phaser.Scene {
 
   szenerie() {
     const b = MASS.boden, t = MASS.tisch;
-    landschaft(this);
+    landschaft(this, this.s.hat.length);
     this.trichter = bild(this, 'trichter', ORT.maschine, b - 148, 55, 45);
     this.ruehrer = bild(this, 'ruehrer', ORT.maschine, b - 178, 30, 20);
     bild(this, 'maschine', ORT.maschine, b - 74);
@@ -180,6 +195,7 @@ class Spiel extends Phaser.Scene {
     this.zauberstern = bild(this, 'stern', ORT.maschine - 52, b - 150);
     bild(this, 'ofen', ORT.ofen, b + 1, 80, 176);
     this.flammen = ['flamme1', 'flamme2', 'flamme3'].map((n, i) => { const f = bild(this, n, ORT.ofen, b - 46, 46, [84, 58, 30][i]).setVisible(false); return f; });
+    this.schein = this.add.image(ORT.ofen, b - 70, 'schein').setScale(1.5 / 1).setBlendMode(Phaser.BlendModes.ADD).setVisible(false).setDepth(5);
     this.feuerschild = bild(this, 'flammensymbol', ORT.ofen - 44, b - 172); this.platzschild = bild(this, 'platz', ORT.ofen - 8, b - 137);
     const schildchen = (x, y) => { const c = this.add.container(x, y, [bild(this, schild(this, 112, 26, 'hell'), 0, 0), schrift(this, 0, 0, '', 16)]); return c.list[1]; };
     this.maschinenText = schildchen(ORT.maschine, b - 24); this.ofenText = schildchen(ORT.ofen, b - 20);
@@ -199,6 +215,10 @@ class Spiel extends Phaser.Scene {
     for (let zeile = 0, i = 0; zeile < 3; zeile++) for (i = 0; i < 13 - zeile; i++) this.knoedel.push(bild(this, 'knoedel', 54 + zeile * 12 + i * 24, t - 11 - zeile * 19).setDepth(31).setVisible(false));
     this.mehrText = gross(this, 200, t - 82, '', 18).setDepth(33);
     this.hinweis = this.add.container(0, 0, [this.hinweisBild = bild(this, schild(this, 220, 38, 'hell'), 0, 0), schrift(this, 0, 0, '', 20)]).setDepth(60);
+  }
+  bauSchloss() {   // läuft erst, wenn der Laden zu ist, damit man es sieht
+    this.schloss.stuecke.slice(this.neuesStueck, this.s.hat.length).filter(b => !b.visible).forEach((b, i) => { const y = b.y; b.setVisible(true).setY(y - 90).setAlpha(0); this.tweens.add({ targets: b, y, alpha: 1, duration: 550, delay: 150 + i * 200, ease: 'Bounce.easeOut' }); });
+    this.neuesStueck = null; ton({ von: 90, bis: 60, dauer: .25, laut: .12 });
   }
   zeigeAusbau() { this.ruehrer.setVisible(this.hat('teig')); this.zauberstern.setVisible(this.hat('zauber')); this.feuerschild.setVisible(this.hat('feuer')); this.platzschild.setVisible(this.hat('mehr')); }
   anzeigen() {
@@ -250,7 +270,7 @@ class Spiel extends Phaser.Scene {
   // ---------- Laden ----------
   baueLaden() {
     const h = MASS.hoehe, o = (h - 540) / 2, c = this.ladenBild = this.add.container(0, 0).setDepth(160).setVisible(false);
-    c.add(this.add.rectangle(480, h / 2, 960, h, 0xc9a77c, .97).setInteractive());
+    c.add(this.add.rectangle(480, h / 2, 960, h, zahl(STIL.grund), .97).setInteractive());
     this.karten = {}; this.wahl = 'feuer';
     GRUPPEN.forEach((g, i) => c.add(gross(this, 126 + i * 236, 100 + o * .6, g, 25)));
     const reihe = [0, 0, 0, 0];
@@ -261,7 +281,7 @@ class Spiel extends Phaser.Scene {
       const r = farben.brei.setInteractive({ useHandCursor: true }).on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => { this.wahl = k; this.kaufe(k); });
       const symbol = bild(this, u.bild, x - 82, y).setAngle(u.bild.length > 6 && u.bild !== 'flammensymbol' || u.bild === 'laser' || u.bild === 'sichel' ? 20 : 0);
       symbol.gr(Math.min(1.5, 40 / (symbol.width / K - 20), 78 / (symbol.height / K - 20)));
-      const preis = gross(this, x + 24, y + 33, '', 16), name = schrift(this, x + 24, y - 33, u.name, 20), wahl = this.add.rectangle(x, y, 230, 114).setStrokeStyle(5, 0x2b2a33);
+      const preis = gross(this, x + 24, y + 33, '', 16), name = schrift(this, x + 24, y - 33, u.name, 20), wahl = this.add.rectangle(x, y, 230, 114).setStrokeStyle(5, STIL.rahmen);
       c.add([...Object.values(farben), bild(this, schild(this, 46, 88, 'hell'), x - 82, y), symbol, name, schrift(this, x + 24, y - 1, u.text, 16.5, STIL.dunkel, { wordWrap: { width: 160 } }), preis, wahl]);
       this.karten[k] = { farben, preis, wahl };
     }
@@ -288,7 +308,7 @@ class Spiel extends Phaser.Scene {
     if (this.hat(k) || this.s.taler < KAUF[k].preis) { ton({ von: 160, bis: 110, form: 'square', laut: .06 }); return false; }
     this.s.taler -= KAUF[k].preis; this.s.hat.push(k);
     [523, 659, 784].forEach((f, i) => this.time.delayedCall(i * 80, () => ton({ von: f, dauer: .2 })));
-    this.maleKarten(); this.zeigeAusbau(); this.speichern();
+    this.maleKarten(); this.zeigeAusbau(); this.speichern(); this.neuesStueck = this.s.hat.length - 1;
     this.konfetti(480, 200, 14, 200);
     if (this.s.hat.length === Object.keys(KAUF).length) this.ende();
     return true;
@@ -307,8 +327,8 @@ class Spiel extends Phaser.Scene {
     const h = MASS.hoehe; this.handyY = 66 + (h - 70) / 2; this.handyWeg = h + 270;
     const c = this.handyBild = this.add.container(215, this.handyWeg).setDepth(150).setAngle(6);
     this.clipGrund = bild(this, 'clipgrund', 0, -8); this.clipDing = bild(this, 'uhr', 0, 0); this.clipBall = bild(this, 'knoedelgesicht', 0, 0);
-    this.clipText = schrift(this, 0, 126, '', 23); this.clipKonto = schrift(this, 0, 178, '', 17);
-    c.add([bild(this, 'handy', 0, 0).setInteractive(), this.clipGrund, this.clipDing, this.clipBall, this.clipText, this.clipKonto, schrift(this, 0, -208, istTouch ? 'nach oben wischen' : 'wischen oder ↑ ↓', 16)]);
+    this.clipText = schrift(this, 0, 126, '', 23, '#2b2a33'); this.clipKonto = schrift(this, 0, 178, '', 17, '#2b2a33');
+    c.add([bild(this, 'handy', 0, 0).setInteractive(), this.clipGrund, this.clipDing, this.clipBall, this.clipText, this.clipKonto, schrift(this, 0, -208, istTouch ? 'nach oben wischen' : 'wischen, oder Pfeile hoch und runter', 16, '#2b2a33')]);
     c.setScale(Math.min(1, (h - 74) / 500));
     this.zeigeClip();
   }
@@ -394,7 +414,7 @@ class Spiel extends Phaser.Scene {
     const m = gross ? 1.6 : 1, fl = [-1, 1].map(r => bild(this, 'fluegel', (4 + r * 5) * m, -10 * m, 9, 31).gr(m));
     const koerper = bild(this, gross ? 'brummer' : 'fliege', 0, 0), ladung = Array.from({ length: gross ? WERTE.brummerBeute : 1 }, (_, i, n = gross ? 3 : 1) => bild(this, 'knoedel', (i - (n - 1) / 2) * 20, 26 * m).setVisible(false));
     const f = this.add.container(Math.random() < .5 ? -50 : 560, 130, [fl[0], koerper, fl[1], ...ladung]).setDepth(40);
-    f.faden = this.add.rectangle(f.x, 0, 1.5, 10, 0x6d5a44).setOrigin(.5, 0).setDepth(39);
+    f.faden = this.add.rectangle(f.x, 0, 1.5, 10, STIL.faden).setOrigin(.5, 0).setDepth(39);
     Object.assign(f, { leben: gross ? WERTE.brummerLeben : WERTE.fliegeLeben, tempo: gross ? WERTE.brummerTempo : WERTE.fliegeTempo, gross, sitzt: 0, beute: 0, ladung, fluegel: fl, ziel: Phaser.Math.Between(70, 340), takt: Math.random() * 6 });
     this.fliegen.push(f);
   }
@@ -452,6 +472,11 @@ class Spiel extends Phaser.Scene {
     const o = gross(this, x, y, t, 26, STIL.dunkel, { stroke: STIL.hell, strokeThickness: 7 }).setDepth(70);
     this.tweens.add({ targets: o, y: y - 50, alpha: 0, duration: 1000, ease: 'Quad.easeIn', onComplete: () => o.destroy() });
   }
+  puste(x, y, von, bis, hoch) {
+    const r = bild(this, 'rauch', x, y).setAlpha(.8).setDepth(hoch > 50 ? 6 : 19), a = { g: von }; r.gr(von);
+    this.tweens.add({ targets: a, g: bis, duration: hoch * 14 + 260, onUpdate: () => r.active && r.gr(a.g) });
+    this.tweens.add({ targets: r, y: y - hoch, x: x + (Math.random() - .3) * hoch * .5, alpha: 0, angle: 60, duration: hoch * 14 + 260, onComplete: () => r.destroy() });
+  }
   konfetti(x, y, n, weite) {   // Pappfetzen
     for (let i = 0; i < n; i++) { const p = bild(this, 'fetzen', x, y).setDepth(165); this.tweens.add({ targets: p, x: x + (Math.random() - .5) * 2 * weite, y: { value: y + 40 + Math.random() * 40, ease: 'Back.easeIn' }, angle: 400 * Math.random(), alpha: { from: 1, to: 0 }, duration: 500 + Math.random() * 300, onComplete: () => p.destroy() }); }
   }
@@ -497,6 +522,7 @@ class Spiel extends Phaser.Scene {
     for (const n in this.taster) this.taster[n].bild.gr(an[n] ? .88 : .98);
     if (this.handyOffen && (x || aktion)) this.handy(false);
     if ((this.stopp -= dt) > 0) return;             // kurzer Zeitstopp beim Treffer
+    if (this.neuesStueck != null) this.bauSchloss();
     this.schritt(dt, x, aktion);
     this.musik(dt);
     this.bewege(dt, x, zeit / 1000);
@@ -506,7 +532,7 @@ class Spiel extends Phaser.Scene {
   // ---------- Bild ----------
   bewege(dt, x, t) {
     const f = this.figur, vorher = Math.sin(this.laufPhase);
-    if (x) { this.laufPhase += dt * 11; f.blick(x); this.bauchZeit = 0; if (vorher * Math.sin(this.laufPhase) < 0) ton({ von: 110, bis: 80, dauer: .05, laut: .035 }); }
+    if (x) { this.laufPhase += dt * 11; f.blick(x); this.bauchZeit = 0; if (vorher * Math.sin(this.laufPhase) < 0) { ton({ von: 110, bis: 80, dauer: .05, laut: .035 }); this.puste(f.x - x * 12, MASS.boden + 14, .25, .45, 10); } }
     else { this.laufPhase = 0; this.bauchZeit += dt; }
     this.schwung = Math.max(0, this.schwung - dt * 3.2);
     const p = Math.sin(this.laufPhase), a = this.schwung ? Math.sin((1 - this.schwung) * Math.PI) : 0, kneten = this.art === 'kneten' && this.schwung > 0;
@@ -515,6 +541,7 @@ class Spiel extends Phaser.Scene {
     f.kopf.rotation = this.handyOffen ? .16 : Math.sin(t * 2) * .025 + p * .05;
     const nach = x ? p * 2.5 : 4 * Math.exp(-this.bauchZeit * 4) * Math.sin(this.bauchZeit * 18); f.bauch.y = -66 + nach;
     let [la, lu, ra, ru] = [-p * .7, x ? -.8 : -.08, p * .7, x ? -.8 : -.12];
+    if (this.inHand === 'sichel') [ra, ru] = [-1.05 + p * .15, -.75];   // zu groß, um sie hängen zu lassen
     if (this.handyOffen) [la, lu] = [-.7, -1.5];
     if (kneten) [la, lu, ra, ru] = [-1 + a * .35, -.5 + a * .4, -1.2 + a * .35, -.4 + a * .4];
     else if (this.schwung && this.art === 'griff') [ra, ru] = [-1.5 * a, -.3];
@@ -529,6 +556,8 @@ class Spiel extends Phaser.Scene {
       const w = h.weg = Math.max(0, h.weg - dt * 1.5);
       h.rotation = Math.sin(t * 1.4 + h.eigen) * .04 + (w ? h.seite * 1.45 * Math.min(1, (1 - Math.abs(Math.min(1, w) * 2 - 1)) * 2) : 0);
     }
+    this.schein.setVisible(this.s.imOfen > 0 && STIL.art !== 'gemalt').setAlpha(.75 + .2 * Math.sin(t * 11) * Math.sin(t * 7));
+    if (this.s.imOfen && (this.rauchZeit -= dt) < 0) { this.rauchZeit = this.hat('feuer') ? .35 : .6; this.puste(ORT.ofen + 37, MASS.boden - 178, .55, 1.15, 95); }
     if (this.s.imOfen) this.flammen.forEach((o, i) => o.gr(1 + .03 * Math.sin(t * 13 + i * 2), (this.hat('feuer') ? 1 : .72) * (.9 + .12 * Math.sin(t * (9 + i * 2) + i))));
     if (this.handyOffen) CLIPS[this.clip].art(this.clipZeit += dt, this.clipBall, this.clipDing);
   }
@@ -551,8 +580,8 @@ class Ende extends Phaser.Scene {
   create({ zeit = 0, geklaut = 0, neu = false }) {
     const h = MASS.hoehe, o = (h - 540) / 2, fuss = MASS.boden + 90;
     this.daten = { zeit, geklaut, neu }; this.ordenSchild = null;
-    kamera(this); landschaft(this);
-    this.sonne.x = 66; this.wolken.forEach(w => w.setVisible(false));
+    kamera(this); landschaft(this, 9);
+    this.schloss.setPosition(392, MASS.boden - 58).setScale(.72); this.sonne.x = 66; this.wolken.forEach(w => w.setVisible(false));
     const f = this.figur = baecker(this, 225, fuss).setScale(2.05); f.kleide(['hut']);   // Platz für die Krone
     for (let i = 0; i < 15; i++) bild(this, 'knoedel', 60 + i * 24, fuss + 2 + (i % 3) * 6).gr(1.3);
     const krone = bild(this, 'krone', 225, -120, 55, 60);

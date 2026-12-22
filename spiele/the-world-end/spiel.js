@@ -1,6 +1,6 @@
 // The world End. Grafik in grafik.js, Klang-Grundfunktionen in werkzeug.js.
 // Maßstab: 1 m = 90 Spielpixel. Der Mensch ist 1 m groß. Hauptgerät: Tablet im Querformat.
-const STIL = { schrift: '"Trebuchet MS", "Avenir Next", Roboto, Arial, sans-serif', hell: '#E6E8D0', gelbText: '#F2C230', dunkelText: '#1D2423', tinte: 0x1D2423, gelb: 0xF2C230, dunkel: 0x56635D };
+const STIL = { gelb: 0xF2C230, dunkel: 0x56635D };          // Schrift und Farben kommen aus stile.js
 const WERTE = {
   ziel: 100, start: 0, leben: 3, schutz: 1500,
   breite: 2400, boden: 470, rand: 250,
@@ -87,6 +87,7 @@ function leben(s) {          // Dinge, die sich auch ohne Spieler bewegen
   if (RUHIG) return;
   for (const [x, y] of [[250, 90], [820, 130]]) s.add.particles(x, y, 'rauch', { frequency: 900, lifespan: 7000, speedY: { min: -22, max: -14 }, speedX: { min: 10, max: 22 }, scale: { start: .3, end: 1.3 }, alpha: { start: .75, end: 0 }, rotate: { min: -30, max: 30 }, advance: 6000 }).setScrollFactor(.4, 1).setDepth(-1);
   for (const x of [456, 1216, 1996]) { const z = gib(s, x, B - 354, 'schild').setOrigin(.5, 0).setAngle(-7); s.tweens.add({ targets: z, angle: 8, duration: 1500 + x % 400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' }); }
+  s.add.particles(0, 0, 'flocke', { x: { min: -100, max: 960 }, y: -10, frequency: 330, lifespan: 11000, speedY: { min: 35, max: 70 }, speedX: { min: 5, max: 40 }, rotate: { start: 0, end: 300 }, scale: { min: .3, max: .8 }, alpha: { min: .35, max: .8 }, advance: 11000 }).setScrollFactor(0).setDepth(15);
   for (let i = 0; i < 3; i++) {
     const p = gib(s, -50, B - 20, 'papier').setDepth(7), los = () => { p.setPosition(-40, B - Phaser.Math.Between(10, 60)); s.tweens.add({ targets: p, x: W + 60, angle: 1400, duration: Phaser.Math.Between(11000, 17000), delay: Phaser.Math.Between(0, 6000), onComplete: los }); s.tweens.add({ targets: p, y: '-=70', duration: 1300, yoyo: true, repeat: 5, ease: 'Sine.easeInOut' }); };
     los();
@@ -97,7 +98,7 @@ function striche(g, x, y, zahl, k = 1) {
   g.clear();
   for (let i = 0; i < WERTE.ziel; i++) {
     const b = Math.floor(i / 5), bx = x + (b % 10) * 25 * k, by = y + Math.floor(b / 10) * 26 * k, n = i % 5, w = i * 7 % 5 / 2.5 - 1;
-    g.lineStyle((i < zahl ? 3 : 1.4) * k, i < zahl ? STIL.gelb : 0x7C8A80, i < zahl ? 1 : .55);
+    g.lineStyle((i < zahl ? 3 : 1.4) * k, i < zahl ? STIL.strich : FZ(0x7C8A80), i < zahl ? 1 : .55);
     n < 4 ? g.lineBetween(bx + n * 4.6 * k + w, by + w, bx + n * 4.6 * k, by + 18 * k) : g.lineBetween(bx - 3 * k, by + 14 * k + w, bx + 17 * k, by + 3 * k);
   }
 }
@@ -105,18 +106,19 @@ function striche(g, x, y, zahl, k = 1) {
 // ---------- Szenen ----------
 class Laden extends Phaser.Scene {
   constructor() { super('Laden'); }
-  create() { kamera(this); schreibe(this, 480, 250, 'Die Stadt wird gedruckt …', 26); this.time.delayedCall(60, () => { bilderBauen(this); erfolgBilder(this); this.scene.start('Titel'); }); }
+  create() { setzeStil(Stand.stil); kamera(this); schreibe(this, 480, 250, 'Die Stadt wird gezeichnet …', 26, '#E6E8D0'); const los = () => this.time.delayedCall(60, () => { bilderWegwerfen(this); bilderBauen(this); erfolgBilder(this); this.scene.start('Titel'); });
+    Art === STILE.stift ? Promise.race([document.fonts.load('20px "Patrick Hand"'), new Promise(r => setTimeout(r, 2500))]).then(los, los) : los(); }
 }
 
 class Titel extends Phaser.Scene {
   constructor() { super('Titel'); }
   create() {
     kamera(this); stadt(this); leben(this);
-    this.add.rectangle(480, 200, 960, 1200, STIL.tinte, .3);
+    this.add.rectangle(480, 200, 960, 1200, STIL.schleier, .3);
     this.figur = gib(this, 180, B + 9, 'menschVorn').setOrigin(.5, 1).setScale(3 / SCHARF.menschVorn);
     this.hut = this.add.image(0, 0, 'muetze'); hutVorn(this.hut, 180, B + 9, 3); this.kitzel = 0;
     this.add.zone(180, B - 125, 220, 280).setInteractive().on('pointerdown', () => { this.ein.gesperrt = true; this.kitzeln(); });
-    const m = this.add.graphics().lineStyle(5, 0xE6E8D0), o = B - 270, u = B + 5;
+    const m = this.add.graphics().lineStyle(5, parseInt(STIL.hell.slice(1), 16)), o = B - 270, u = B + 5;
     m.lineBetween(312, o, 311, u); m.lineBetween(300, o + 1, 324, o); m.lineBetween(299, u, 323, u + 1);
     gib(this, 364, (o + u) / 2, 'einMeter');
     gib(this, 655, 118, 'titel1');
@@ -124,7 +126,7 @@ class Titel extends Phaser.Scene {
     schreibe(this, 655, 224, 'Stirbst du, fängst du wieder bei 0 an.', 20);
     this.hilfe = schreibe(this, 655, 318, '', 20).setLineSpacing(8);
     this.los = schreibe(this, 655, 400, '', 32, STIL.gelbText);
-    [, this.wandText] = knopfText(this, 655, 500, `Stempelwand ${geschafft()}/${ERFOLGE.length}`, () => this.scene.start('Wand'));
+    [, this.wandText] = knopfText(this, 520, 496, `Stempelwand ${geschafft()}/${ERFOLGE.length}`, () => this.scene.start('Wand')); knopfText(this, 795, 496, 'Stil: ' + Art.name, () => this.scene.start('Stilwahl'));
     if (document.fullscreenEnabled) {
       this.voll = gib(this, 920, 0, 'kVoll').setInteractive().setScrollFactor(0);
       this.voll.on('pointerdown', () => { this.ein.gesperrt = true; }).on('pointerup', () => { try { this.scale.toggleFullscreen(); } catch { /* nicht erlaubt */ } });
@@ -178,6 +180,12 @@ class Spiel extends Phaser.Scene {
     const streu = (bild, scale, life, tint = 0xffffff) => this.add.particles(0, 0, bild, { emitting: false, tint, speed: { min: 60, max: 280 }, angle: { min: 195, max: 345 }, gravityY: 850, scale, rotate: { start: 0, end: 400 }, lifespan: { min: life * .6, max: life } }).setDepth(14);
     this.krumen = streu('scherbe', { start: .9, end: .25 }, 750); this.blut = Stand.konfetti ? streu('konfetti', { start: .8, end: .5 }, 900, [0xF2C230, 0x3F9FB0, 0xE4603F, 0x7DBB62, 0xE6E8D0]) : streu('tropfen', { start: .6, end: .3 }, 500);
 
+    const extra = (bild, depth, o) => this.add.particles(0, 0, bild, { emitting: false, ...o }).setDepth(depth);
+    this.huelsen = [-1, 1].map(r => extra('huelse', 12, { speedX: { min: -r * 130, max: -r * 50 }, speedY: { min: -260, max: -170 }, gravityY: 900, rotate: { start: 0, end: 700 }, scale: .5, lifespan: 480 }));
+    this.staub = extra('staub', 7, { speedX: { min: -60, max: 60 }, speedY: { min: -40, max: -8 }, scale: { start: .35, end: .8 }, alpha: { start: .7, end: 0 }, lifespan: 420 });
+    this.koepfe = Object.fromEntries(Object.keys(ARTEN).map(n => [n, extra('kopf_' + n, 13, { speedX: { min: -150, max: 150 }, speedY: { min: -430, max: -300 }, gravityY: 1000, rotate: { start: 0, end: 540 }, scale: .5, lifespan: 1000, bounds: { x: -200, y: -900, width: W + 400, height: B + 892 }, bounce: .45 })]));
+    this.schrittStaub = 0;
+
     this.physics.add.collider(m, this.fest);
     this.physics.add.collider(m, this.sperre);
     this.physics.add.collider(this.zombies, this.fest);
@@ -211,7 +219,7 @@ class Spiel extends Phaser.Scene {
     }));
     this.touchKnoepfe = { links: knopf('kLinks'), rechts: knopf('kRechts'), hoch: knopf('kSprung'), feuer: knopf('kFeuer') };
     this.kTon = knopf(Klang.aus ? 'kStumm' : 'kTon', .85); this.kPause = knopf('kPause', .85);
-    this.pauseBild = [fest(this.add.rectangle(480, 370, 960, 760, STIL.tinte, .6), 58), fest(schreibe(this, 480, 0, 'Pause', 58, STIL.gelbText), 59), fest(schreibe(this, 480, 0, 'Tippen zum Weiterspielen', 24), 59)];
+    this.pauseBild = [fest(this.add.rectangle(480, 370, 960, 760, STIL.schleier, .65), 58), fest(schreibe(this, 480, 0, 'Pause', 58, STIL.gelbText), 59), fest(schreibe(this, 480, 0, 'Tippen zum Weiterspielen', 24), 59)];
     this.pauseBild.forEach(o => o.setVisible(false));
     this.zaehlerZeigen(); this.wechseln(0, true);
   }
@@ -226,6 +234,8 @@ class Spiel extends Phaser.Scene {
     const t = String(this.zahl), b = [...t].map(z => (SCHNITT[z][0] + 3.3) * 4.4), summe = b.reduce((a, c) => a + c, 0); let x = 62 - summe / 2;
     this.ziffern.forEach((z, i) => { z.setVisible(i < t.length); if (i < t.length) { z.setTexture('z' + t[i]).setPosition(x + b[i] / 2, 45); x += b[i]; } });
     striche(this.strichBild, 118, 22, this.zahl);
+    const f = Phaser.Display.Color.Interpolate.ColorWithColor(new Phaser.Display.Color(255, 255, 255), new Phaser.Display.Color(255, 196, 140), 100, this.zahl);   // es wird Morgen
+    this.himmel.setTint(Phaser.Display.Color.GetColor(f.r, f.g, f.b));
   }
   wechseln(i, still) {
     if (this.vorbei) return;
@@ -263,7 +273,7 @@ class Spiel extends Phaser.Scene {
     if (t > this.wegBis) b.setVelocityX(Phaser.Math.Linear(b.velocity.x, x * WERTE.tempo, Math.min(1, dt / 55)));
     if (x) this.richtung = x;
     m.setFlipX(this.richtung < 0);
-    if (b.blocked.down) { this.amBoden = t; if (this.luft) { this.luft = false; ton({ von: 110, bis: 60, dauer: .07, laut: .07 }); } }
+    if (b.blocked.down) { this.amBoden = t; if (this.luft) { this.luft = false; this.staub.emitParticleAt(m.x, m.y + 44, 5); ton({ von: 110, bis: 60, dauer: .07, laut: .07 }); } }
     else if (t - this.amBoden > 120) this.luft = true;
     if (hoch && !this.warHoch) this.sprungWunsch = t;
     this.warHoch = hoch;
@@ -273,13 +283,14 @@ class Spiel extends Phaser.Scene {
     }
     if (!b.blocked.down) { m.stop(); m.setTexture(b.velocity.y < 60 ? 'springt' : 'faellt'); }
     else m.play(Math.abs(b.velocity.x) > 40 ? 'laufen' : 'stehen', true);
+    if (b.blocked.down && Math.abs(b.velocity.x) > 200 && t > this.schrittStaub) { this.schrittStaub = t + 190; this.staub.emitParticleAt(m.x - this.richtung * 8, m.y + 44, 1); }
     m.setAlpha(t < this.schutzBis ? (Math.floor(t / 90) % 2 ? .4 : .95) : 1); this.arm.setAlpha(m.alpha);
 
     // Nachladen läuft auch bei weggesteckten Waffen weiter
     this.magazine.forEach((g, i) => {
       const w = WAFFEN[i];
       if (g.laedtBis && t >= g.laedtBis) { g.voll = w.magazin; g.laedtBis = 0; if (i === this.waffe) ton({ von: 500, bis: 760, dauer: .06, form: 'square', laut: .05 }); }
-      this.felder[i].balken.setScale(g.laedtBis ? 1 - (g.laedtBis - t) / w.laden : g.voll / w.magazin, 1).setFillStyle(g.laedtBis ? 0x8E9A8C : STIL.gelb);
+      this.felder[i].balken.setScale(g.laedtBis ? 1 - (g.laedtBis - t) / w.laden : g.voll / w.magazin, 1).setFillStyle(g.laedtBis ? FZ(0x8E9A8C) : STIL.gelb);
     });
     if (feuer) this.schiessen(t);
 
@@ -342,7 +353,7 @@ class Spiel extends Phaser.Scene {
     const a = Phaser.Math.DegToRad(Phaser.Math.FloatBetween(-w.streuung, w.streuung));
     k.setVelocity(Math.cos(a) * 1000 * r, Math.sin(a) * 1000).setFlipX(r < 0).setRotation(a * r);
     k.body.setSize(26 / k.scaleX, 8 / k.scaleY);
-    this.rueck = this.waffe === 2 ? 11 : 4;
+    this.rueck = this.waffe === 2 ? 11 : 4; this.huelsen[r < 0 ? 0 : 1].emitParticleAt(this.mensch.x + r * 24, y - 4, 1);
     this.blitz.setOrigin(r < 0 ? 1 : 0, .5).setPosition(x, y).setFlipX(r < 0).setScale((this.waffe === 2 ? 1.4 : .9) / Q).setVisible(true);
     this.time.delayedCall(45, () => this.blitz.setVisible(false));
     if (this.waffe === 2 && !RUHIG) this.cameras.main.shake(70, .003);
@@ -400,7 +411,7 @@ class Spiel extends Phaser.Scene {
   besiegt(z) {
     const { x, y } = z;
     this.krumen.emitParticleAt(x, y, z.getData('name') === 'brocken' ? 26 : 15);
-    this.blut.emitParticleAt(x, y - 10, 5);
+    this.blut.emitParticleAt(x, y - 10, 5); this.koepfe[z.getData('name')].emitParticleAt(x, y - 34, 1);
     if (!Stand.konfetti && z.body.blocked.down && y > B - 60) {
       this.flecken.push(gib(this, x, B + 5, 'fleck').setAlpha(.85).setFlipX(x % 2 > 1).setDepth(4)); if (this.flecken.length > 25) this.flecken.shift().destroy();
     }
@@ -424,7 +435,7 @@ class Spiel extends Phaser.Scene {
     if (this.vorbei || this.uhr < this.schutzBis) return;
     const m = this.mensch, r = Math.sign(m.x - z.x) || 1;
     this.leben--; this.schutzBis = this.uhr + WERTE.schutz; this.wegBis = this.uhr + 180;
-    this.herzen[this.leben].setTint(0x3F4B46).setTintMode(Phaser.TintModes.FILL).setAlpha(.6);
+    this.herzen[this.leben].setTint(FZ(0x3F4B46)).setTintMode(Phaser.TintModes.FILL).setAlpha(.6);
     this.blut.emitParticleAt(m.x, m.y - 10, 8);
     m.setVelocity(r * 330, -230);
     if (!RUHIG) this.cameras.main.shake(140, .008);
@@ -438,7 +449,7 @@ class Spiel extends Phaser.Scene {
     if (!sieg) { if (!this.zahl) erfolg(this, 'null'); if (this.zahl >= WERTE.ziel - 10) erfolg(this, 'knapp'); }
     if (!sieg && Stand.hut) this.tweens.add({ targets: this.hut, y: '-=70', x: '+=' + 60 * -this.richtung, angle: 300, duration: 800, ease: 'Quad.easeOut' });
     if (!sieg) {             // auch der Mensch verliert seine Farben
-      this.mensch.setTint(0x59635E).setTintMode(Phaser.TintModes.FILL).setAlpha(1);
+      this.mensch.setTint(FZ(0x59635E)).setTintMode(Phaser.TintModes.FILL).setAlpha(1);
       if (!RUHIG) this.tweens.add({ targets: this.mensch, angle: -90 * this.richtung, y: this.mensch.y + 34, duration: 380, ease: 'Bounce.easeOut' });
     }
     this.time.delayedCall(sieg ? 600 : 1000, () => this.scene.start('Ende', { sieg, zahl: this.zahl, zeit: this.uhr, neue: this.neueErfolge }));
@@ -454,7 +465,7 @@ class Ende extends Phaser.Scene {
       kulisse(this, true); const farbe = stadt(this, 'b'); farbe.forEach(o => o.setAlpha(0)); this.tweens.add({ targets: farbe, alpha: 1, duration: 1800, delay: 500 });
       [0, 4, 7, 12, 7, 12, 16].forEach((n, i) => this.time.delayedCall(500 + i * 170, () => ton({ von: 262 * 2 ** (n / 12), dauer: .4, laut: .12 })));
       gib(this, 480, B + 9, 'menschVorn').setOrigin(.5, 1); hutVorn(this.add.image(0, 0, 'muetze').setDepth(2), 480, B + 9, 1);
-    } else this.add.rectangle(480, 200, 960, 1200, STIL.tinte, .45);
+    } else this.add.rectangle(480, 200, 960, 1200, STIL.schleier, .45);
     leben(this);
     gib(this, 480, 205, 'tafel').setDisplaySize(760, 350);
     gib(this, 480, 92, sieg ? 'geschafft' : 'tot');
@@ -474,10 +485,10 @@ class Ende extends Phaser.Scene {
 
 messen();
 window.spiel = new Phaser.Game({
-  type: Phaser.AUTO, parent: 'spiel', width: Math.round(960 * Flaeche.R), height: Math.round(Flaeche.H * Flaeche.R), backgroundColor: STIL.tinte,
+  type: Phaser.AUTO, parent: 'spiel', width: Math.round(960 * Flaeche.R), height: Math.round(Flaeche.H * Flaeche.R), backgroundColor: 0x1D2423,
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   input: { activePointers: 5 }, disableContextMenu: true,
   physics: { default: 'arcade' },
-  scene: [Laden, Titel, Spiel, Ende, Wand]
+  scene: [Laden, Titel, Spiel, Ende, Wand, Stilwahl]
 });
 let warten; addEventListener('resize', () => { clearTimeout(warten); warten = setTimeout(() => anpassen(window.spiel), 150); });

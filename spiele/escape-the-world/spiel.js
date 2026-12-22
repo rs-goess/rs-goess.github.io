@@ -3,9 +3,13 @@ const BODEN = [470, 265], LINKS = 45, RECHTS = 915, OBEN = 58;
 const HOCH = finger ? 640 : 540, MITTE = (HOCH - 540) / 2;       // Tablet: unten Platz für die Knöpfe
 const TASTE = finger ? 'Tippen' : 'Leertaste';
 
-function buehne(s, mittig = true, farbe = STIL.papier) { return s.cameras.main.setOrigin(0).setZoom(SCHARF).setScroll(0, mittig ? -MITTE : 0).setBackgroundColor(farbe); }
+function buehne(s, mittig = true, farbe = STIL.papier) {
+  if (stil.korn) s.add.tileSprite(480, 300, 960, 720, kornBild(s)).setDepth(50).setAlpha(stil.korn * 3);     // Papierkorn oder Kreidestaub
+  return s.cameras.main.setOrigin(0).setZoom(SCHARF).setScroll(0, mittig ? -MITTE : 0).setBackgroundColor(F(farbe)); }
 function text(s, x, y, t, groesse = 24, farbe = STIL.kuli, extra = {}) {
-  return s.add.text(x, y, t, { fontFamily: STIL.schrift, fontSize: groesse, color: css(farbe), padding: { x: 4, y: 4 }, ...extra }).setOrigin(.5).setResolution(SCHARF);
+  const w = s.add.text(x, y, t, { fontFamily: `${stil.schrift}, cursive`, fontSize: groesse * stil.gr, color: css(F(farbe)), padding: { x: 6, y: 5 }, ...extra }).setOrigin(.5).setResolution(SCHARF);
+  if (stil.zug === 'neon' && groesse > 26) w.setShadow(0, 0, css(F(farbe)), 9, false, true);
+  return w;
 }
 function knopf(s, x, y, b, h, tun) { return s.add.zone(x, y, b, h).setInteractive({ useHandCursor: true }).on(Phaser.Input.Events.POINTER_DOWN, tun); }
 function schild(s, x, y, t, tun, b = 240, h = 64, gr = 34) {
@@ -34,14 +38,15 @@ class Titel extends Phaser.Scene {
     const fort = () => { ton({ von: 300, bis: 700 }); this.scene.start('Spiel', { level: stand.level }); };
     if (weiter) { schild(this, 270, 372, `Weiter: Level ${stand.level + 1}`, fort, 260); schild(this, 550, 372, 'Neu anfangen', los, 240); } else schild(this, 410, 372, 'Los geht’s', los, 260);
     const heft = () => this.scene.start('Heft');
-    schild(this, stand.weit ? 250 : 410, 452, `Stickerheft ${habe().length}/${ERFOLGE.length}`, heft, 250, 56, 28);
+    schild(this, 830, 40, `Stil: ${stil.name}`, () => this.scene.start('Stile'), 230, 54, 27);
+    schild(this, stand.weit ? 215 : 410, 452, `Stickerheft ${habe().length}/${ERFOLGE.length}`, heft, 250, 56, 28);
     if (stand.weit) {                                                    // schon erreichte Level einzeln spielen
-      text(this, 440, 452, 'Level:', 26, STIL.blei);
-      for (let i = 0; i <= stand.weit; i++) schild(this, 504 + i * 58, 452, i + 1, () => { stand.level = i; stand.fertig = false; stand.lauf = { fehler: 0, ganz: i === 0 }; speichere(); fort(); }, 50, 56, 30);
+      text(this, 390, 452, 'Level:', 26, STIL.blei);
+      for (let i = 0; i <= stand.weit; i++) schild(this, 452 + i * 58, 452, i + 1, () => { stand.level = i; stand.fertig = false; stand.lauf = { fehler: 0, ganz: i === 0 }; speichere(); fort(); }, 50, 56, 30);
     }
-    text(this, 410, 515, finger ? 'Am schönsten im Querformat und mit Ton.' : 'Pfeiltasten: laufen und klettern     Leertaste: benutzen     P: Pause     H: Heft', 22, STIL.blei);
+    text(this, 410, 515, finger ? 'Am schönsten im Querformat und mit Ton.' : 'Pfeiltasten: laufen und klettern     Leertaste: benutzen     P: Pause     H: Heft     S: Stil', 22, STIL.blei);
     this.f = figurBild(this, 810, 436, 2.6); this.t = 0;
-    tasten(this, c => { if (ok(c)) weiter ? fort() : los(); if (c === 'KeyN') los(); if (c === 'KeyH') heft(); });
+    tasten(this, c => { if (ok(c)) weiter ? fort() : los(); if (c === 'KeyN') los(); if (c === 'KeyH') heft(); if (c === 'KeyS') this.scene.start('Stile'); });
   }
   update(_, d) { this.t += d / 1000; this.f.setze(810, 436, ruhig ? 'steht' : 'geht', this.t * 7, 1, this.t); }
 }
@@ -81,11 +86,11 @@ class Figur extends Phaser.Scene {
     if (++this.umgezogen === 30) erfolg('mode');
     if (n === 'Extra') { const e = ['', ...habe().map(x => x[0])]; stand.look.Extra = e[(e.indexOf(stand.look.Extra) + um + e.length) % e.length]; ton({ von: 500, bis: 620, dauer: .07 }); return this.neu(); }
     stand.look[n] = (stand.look[n] + um + l) % l; ton({ von: 500, bis: 620, dauer: .07 }); this.neu(); }
-  neu() { this.zeilen.forEach(z => { if (z.n === 'Extra') return z.wort.setFontSize(24).setText(`Extra\n${extraVon(stand.look.Extra) ?? (habe().length ? 'ohne' : 'noch keins')}`); const w = TEILE[z.n][stand.look[z.n]]; z.wort.setText(typeof w === 'string' ? `${z.n}\n${w}` : z.n); }); this.blatt.neu(); }
+  neu() { this.zeilen.forEach(z => { if (z.n === 'Extra') return z.wort.setFontSize(24 * stil.gr).setText(`Extra\n${extraVon(stand.look.Extra) ?? (habe().length ? 'ohne' : 'noch keins')}`); const w = TEILE[z.n][stand.look[z.n]]; z.wort.setText(typeof w === 'string' ? `${z.n}\n${w}` : z.n); }); this.blatt.neu(); }
   male(g) {
     g.lineStyle(2, STIL.blass).lineBetween(330, 458, 630, 458);
     zeichneFigur(g, 480, 455, stand.look, { m: 3 });
-    this.namen?.forEach((t, i) => { if (i === stand.look.person) g.fillStyle(STIL.marker).fillRect(t.x - t.width / 2 - 6, 70, t.width + 12, 30); });
+    this.namen?.forEach((t, i) => { if (i === stand.look.person) g.fillStyle(STIL.feld).fillRect(t.x - t.width / 2 - 6, 70, t.width + 12, 30); });
     this.zeilen.forEach((z, i) => {
       const r = z.rechts ? -1 : 1, w = TEILE[z.n][stand.look[z.n]], x0 = z.x + r * 72, x1 = z.n === 'Tasche' ? 552 : 480 - r * (z.n === 'Schuhe' ? 62 : z.n === 'Oberteil' || z.n === 'Hose' ? 44 : 58), a = Math.atan2(z.zy - z.y, x1 - x0);
       if (z.n === 'Extra') return g.lineStyle(i === this.reihe && !finger ? 4 : 1.5, STIL.kuli).strokeRoundedRect(z.x - 92, z.y - 36, 184, 74);
@@ -107,8 +112,10 @@ class Spiel extends Phaser.Scene {
     this.zeit = WERTE.zeit + P.geduld * W.geduld; this.hinweisNach = Math.max(5, WERTE.hinweisNach - P.nase * W.nase);
     this.figur = { x: 0, y: BODEN[0], stock: 0, blick: 1 };
     this.raum = RAEUME[level](this); this.figur.x = this.raum.start;
-    buehne(this, false).fadeIn(300, 244, 239, 226);
-    // Ebenen: Kulisse 0, Radiertes 1, Haus 2, Dinge 3, Figur 4, Zeiger 5, Dialog 10
+    buehne(this, false).fadeIn(300, ...kanal(F(STIL.papier)));
+    this.spaene = this.add.particles(0, 0, spanBild(this), { speed: { min: 90, max: 260 }, angle: { min: 200, max: 340 }, gravityY: 520, lifespan: 1100, rotate: { start: 0, end: 540 }, scale: { start: .5, end: .25 }, frame: [0, 1, 2, 3], emitting: false }).setDepth(6);
+    this.leben = (this.raum.leben ?? []).map(l => ({ ...l, blatt: blatt(this, l.x, l.y, l.b, l.h, l.malen, { ax: l.b / 2, ay: l.h / 2, fassungen: l.fassungen ?? 1 }) })); this.leben.forEach(l => l.blatt.bild.setOrigin(.5).setPosition(l.x, l.y).setDepth(.5));
+    // Ebenen: Kulisse 0, Bewegtes dahinter .5, Radiertes 1, Haus 2, Dinge 3, Figur 4, Zeiger 5, Dialog 10
     blatt(this, 0, 0, 960, 480, g => this.raum.kulisse(g));
     this.radiert = this.add.graphics().setDepth(1);
     this.krumen = this.add.particles(0, 0, blattPunkt(this), { speed: { min: 10, max: 45 }, angle: { min: 60, max: 120 }, lifespan: 700, scale: { start: .5, end: .2 }, frequency: ruhig ? -1 : 140 }).setDepth(1);
@@ -119,7 +126,7 @@ class Spiel extends Phaser.Scene {
     this.f = figurBild(this, 0, 0); this.f.bild.setDepth(4);
     this.g = this.add.graphics().setDepth(5);
     text(this, 118, 27, `Level ${level + 1} von 100`, 27); text(this, 290, 27, this.raum.titel, 24, STIL.blei);
-    this.kaestchen = blatt(this, 390, 4, 170, 46, g => this.geloest.forEach((an, i) => { const x = 20 + i * 40; if (an) g.fillStyle(STIL.marker).fillRect(x - 14, 9, 28, 28); g.lineStyle(2.5, STIL.blei).strokeRect(x - 13, 10, 26, 26); if (an) g.lineStyle(3.5, STIL.blei).lineBetween(x - 9, 23, x - 2, 32).lineBetween(x - 2, 32, x + 12, 12); }));
+    this.kaestchen = blatt(this, 390, 4, 170, 46, g => this.geloest.forEach((an, i) => { const x = 20 + i * 40; if (an) g.fillStyle(STIL.feld).fillRect(x - 14, 9, 28, 28); g.lineStyle(2.5, STIL.blei).strokeRect(x - 13, 10, 26, 26); if (an) g.lineStyle(3.5, STIL.blei).lineBetween(x - 9, 23, x - 2, 32).lineBetween(x - 2, 32, x + 12, 12); }));
     this.inhalt = text(this, 700, 27, 'Tasche: leer', 24, STIL.blei);
     blatt(this, 868, 2, 52, 52, g => g.lineStyle(3, STIL.kuli).strokeRoundedRect(4, 4, 42, 42).lineStyle(5, STIL.kuli).lineBetween(19, 15, 19, 35).lineBetween(31, 15, 31, 35));
     knopf(this, 893, 28, 72, 58, () => { if (!this.dialog && !this.fertig) this.zeig({ art: 'pause' }); });
@@ -136,7 +143,7 @@ class Spiel extends Phaser.Scene {
   baueKnoepfe() {
     const pfeil = a => g => { const c = Math.cos(a), s = Math.sin(a), q = (x, y) => [x * c - y * s, x * s + y * c]; g.lineStyle(3, STIL.kuli).fillStyle(0xfffdf6).fillCircle(0, 0, 49).strokeCircle(0, 0, 49).fillStyle(STIL.kuli).viel([q(24, 0), q(-14, -23), q(-14, 23)]); };
     this.pad = [['links', 78, Math.PI], ['rechts', 196, 0], ['hoch', 610, -Math.PI / 2], ['runter', 728, Math.PI / 2]].map(([n, x, a]) => { const b = blatt(this, x, 580, 106, 106, pfeil(a), { ax: 53, ay: 53 }); b.bild.setDepth(5); return { n, x, y: 580, bild: b.bild }; });
-    this.tat = blatt(this, 870, 580, 156, 106, g => g.lineStyle(3, STIL.kuli).fillStyle(STIL.marker).fillRoundedRect(-73, -49, 146, 98).strokeRoundedRect(-73, -49, 146, 98), { ax: 78, ay: 53 });
+    this.tat = blatt(this, 870, 580, 156, 106, g => g.lineStyle(3, STIL.kuli).fillStyle(STIL.feld).fillRoundedRect(-73, -49, 146, 98).strokeRoundedRect(-73, -49, 146, 98), { ax: 78, ay: 53 });
     this.tat.bild.setDepth(5); this.tatWort = text(this, 870, 580, 'Benutzen', 32).setDepth(6);
     knopf(this, 870, 580, 164, 112, () => { if (!this.dialog) this.benutzt = true; });
   }
@@ -157,7 +164,7 @@ class Spiel extends Phaser.Scene {
   gib(n) { this.tasche = this.tasche.filter(x => x !== n); this.taschenText(); }
   taschenText() { this.inhalt.setText('Tasche: ' + (this.tasche.join(', ') || 'leer')); if (!ruhig) this.tweens.add({ targets: this.inhalt, scale: { from: 1.25, to: 1 }, duration: 300, ease: 'Back.Out' }); }
   loese(nr) {
-    this.geloest[nr] = true; this.stille = 0; this.kaestchen.neu();
+    this.geloest[nr] = true; this.stille = 0; this.kaestchen.neu(); if (!ruhig) this.spaene.explode(22, this.figur.x, this.figur.y - 90);
     const n = this.geloest.filter(Boolean).length;
     [0, 110, 220].forEach((t, i) => this.time.delayedCall(t, () => ton({ von: (330 + n * 55) * [1, 1.25, 1.5][i], dauer: .22 })));
   }
@@ -175,7 +182,7 @@ class Spiel extends Phaser.Scene {
     stand.weit = Math.max(stand.weit, Math.min(this.level + 1, RAEUME.length - 1));
     ton({ form: 'rauschen', dauer: .3 }); [500, 630, 750, 1000].forEach((v, i) => this.time.delayedCall(120 + i * 90, () => ton({ von: v, dauer: .25 })));
     this.tweens.add({ targets: this.f.bild, alpha: 0, duration: 400 });
-    this.cameras.main.fadeOut(650, 244, 239, 226);
+    this.cameras.main.fadeOut(650, ...kanal(F(STIL.papier)));
     stand.level = Math.min(this.level + 1, RAEUME.length - 1); stand.fertig = this.level + 1 >= RAEUME.length; speichere();
     this.time.delayedCall(720, () => stand.fertig ? this.scene.start('Ende') : this.scene.start('Levelpunkt', { level: this.level }));
   }
@@ -187,7 +194,7 @@ class Spiel extends Phaser.Scene {
       knopf: (x, y, b, hh, tun) => dazu(knopf(this, x, y, b, hh, () => { if (this.dialog === d && this.uhr > this.sperre) { tun(); this.dialogNeu(); } }), 13),
       schild: (x, y, t, tun, b = 160) => { rahmen.push([x - b / 2, y - 29, b, 58]); h.knopf(x, y, b, 62, tun); h.text(x, y, t, 27); }
     };
-    dazu(this.add.rectangle(480, HOCH / 2, 960, HOCH, STIL.blei, .45).setInteractive(), 10);
+    dazu(this.add.rectangle(480, HOCH / 2, 960, HOCH, stil.schatten, .5).setInteractive(), 10);
     this.dialog = d; this.sperre = this.uhr + .15;
     d.blatt = { neu() {}, weg() {} };
     DIALOGE[d.art](this, d, h);
@@ -244,7 +251,7 @@ class Spiel extends Phaser.Scene {
     erfolg('radiert');
     Object.assign(this.figur, { x: this.raum.start, y: BODEN[0], stock: 0 });
     this.raum.neu(); this.zeitWeg = 0; this.stille = 0;
-    ton({ von: 400, bis: 80, dauer: .5 }); this.cameras.main.flash(500, 244, 239, 226);
+    ton({ von: 400, bis: 80, dauer: .5 }); this.cameras.main.flash(500, ...kanal(F(STIL.papier)));
     this.sag('Wegradiert! Der Raum wird neu gezeichnet. Gelöste Rätsel bleiben.'); this.meldungBis += 1;
   }
 
@@ -261,8 +268,9 @@ class Spiel extends Phaser.Scene {
     // Radiergummi: Zeile für Zeile von oben nach unten, ein Hauch der Zeichnung bleibt stehen
     const zeilen = 9, hoehe = (BODEN[0] - OBEN) / zeilen, p = Math.min(.9999, this.zeitWeg / this.zeit) * zeilen, n = Math.floor(p), t = p - n, breit = RECHTS - LINKS;
     const rx = n % 2 ? RECHTS - t * breit : LINKS + t * breit, ry = OBEN + n * hoehe;
-    this.radiert.clear().fillStyle(STIL.papier, .9).fillRect(LINKS, OBEN, breit, n * hoehe).fillRect(n % 2 ? rx : LINKS, ry, t * breit, hoehe);
+    this.radiert.clear().fillStyle(F(STIL.papier), stil.zug === 'pixel' ? 1 : .9).fillRect(LINKS, OBEN, breit, n * hoehe).fillRect(n % 2 ? rx : LINKS, ry, t * breit, hoehe);
     this.gummi.bild.setPosition(rx - 26, ry - 2 + (ruhig || this.dialog ? 0 : Math.sin(this.uhr * 16) * 4)); this.krumen.setPosition(rx, ry + 40);
+    if (!ruhig) for (const l of this.leben) l.tun(l.blatt.bild, this.uhr, l.blatt);
     this.krumen.emitting = !this.dialog && !ruhig;
     for (const d of r.dinge) {
       const z = zustand(d); if (z !== d.alt) { d.alt = z; d.blatt.neu(); }
@@ -272,28 +280,36 @@ class Spiel extends Phaser.Scene {
     for (const w of r.waende) { const b = w.blatt.bild, z = w.offen() ? .1 : 1; b.scaleY += (z / SCHARF - b.scaleY) * .25; }
     this.f.setze(f.x, f.y + (this.art === 'steht' && !ruhig ? Math.sin(this.uhr * 3) * .6 : 0), this.art === 'haengt' ? 'klettert' : this.art, this.gang, f.blick, this.uhr);
     const v = this.g.clear(), wipp = ruhig ? 0 : Math.sin(this.uhr * 6) * 4;
-    for (const w of r.waende) { const a = w.anteil(); if (a > 0) v.fillStyle(STIL.papier).fillRect(w.x - 42, w.y0 + 44, 84, 14).fillStyle(STIL.rot).fillRect(w.x - 40, w.y0 + 46, 80 * a, 10); }
-    if (this.nah && !this.dialog) v.fillStyle(STIL.kuli).fillTriangle(this.nah.x - 10, f.y - 126 + wipp, this.nah.x + 10, f.y - 126 + wipp, this.nah.x, f.y - 112 + wipp);
+    for (const w of r.waende) { const a = w.anteil(); if (a > 0) v.fillStyle(F(STIL.papier)).fillRect(w.x - 42, w.y0 + 44, 84, 14).fillStyle(F(STIL.rot)).fillRect(w.x - 40, w.y0 + 46, 80 * a, 10); }
+    if (this.nah && !this.dialog) v.fillStyle(F(STIL.kuli)).fillTriangle(this.nah.x - 10, f.y - 126 + wipp, this.nah.x + 10, f.y - 126 + wipp, this.nah.x, f.y - 112 + wipp);
     const ziel = this.stille > this.hinweisNach && !this.dialog && r.naechstes();
-    if (ziel && ziel !== this.nah) { const y = BODEN[ziel.stock] - 124 + wipp * 2; v.lineStyle(6, STIL.kuli).lineBetween(ziel.x, y - 38, ziel.x, y).lineBetween(ziel.x, y, ziel.x - 13, y - 14).lineBetween(ziel.x, y, ziel.x + 13, y - 14); }
+    if (ziel && ziel !== this.nah) { const y = BODEN[ziel.stock] - 124 + wipp * 2; v.lineStyle(6, F(STIL.kuli)).lineBetween(ziel.x, y - 38, ziel.x, y).lineBetween(ziel.x, y, ziel.x - 13, y - 14).lineBetween(ziel.x, y, ziel.x + 13, y - 14); }
     const redet = this.uhr < this.meldungBis, m = redet ? this.meldung : this.nah && !this.dialog ? (finger ? this.nah.frage() : `${TASTE}: ${this.nah.frage()}`) : '';
-    if (this.zeile.text !== m) this.zeile.setText(m).setColor(css(redet ? STIL.blei : STIL.kuli));
+    if (this.zeile.text !== m) this.zeile.setText(m).setColor(css(F(redet ? STIL.blei : STIL.kuli)));
   }
 }
-function blattPunkt(s) { if (!s.textures.exists('krume')) { const t = s.textures.createCanvas('krume', 14, 10); t.context.fillStyle = '#d98f88'; t.context.beginPath(); t.context.ellipse(7, 5, 6, 3.5, .4, 0, 7); t.context.fill(); t.refresh(); } return 'krume'; }
+function spanBild(s) {                                                  // vier bunte Späne in einem Bild
+  if (s.textures.exists('span')) s.textures.remove('span');
+  const t = s.textures.createCanvas('span', 80, 20); [STIL.marker, STIL.kuli, STIL.rot, 0x86a06c].forEach((f, i) => { t.context.fillStyle = css(F(f)); t.context.fillRect(i * 20 + 3, 5, 14, 9); t.add(i, 0, i * 20, 0, 20, 20); }); t.refresh(); return 'span';
+}
+function kornBild(s) {
+  if (!s.textures.exists('korn')) { const t = s.textures.createCanvas('korn', 256, 256), d = t.context.createImageData(256, 256); for (let i = 0; i < d.data.length; i += 4) { d.data[i] = d.data[i + 1] = d.data[i + 2] = Math.random() < .5 ? 255 : 40; d.data[i + 3] = Math.random() * 90; } t.context.putImageData(d, 0, 0); t.refresh(); }
+  return 'korn';
+}
+function blattPunkt(s) { if (s.textures.exists('krume')) s.textures.remove('krume'); { const t = s.textures.createCanvas('krume', 14, 10); t.context.fillStyle = css(F(0xd98f88)); t.context.beginPath(); t.context.ellipse(7, 5, 6, 3.5, .4, 0, 7); t.context.fill(); t.refresh(); } return 'krume'; }
 
 class Levelpunkt extends Phaser.Scene {
   constructor() { super('Levelpunkt'); }
   create({ level }) {
     Object.assign(this, { level, wahl: 0, fest: false, uhr: 0 });
-    buehne(this).fadeIn(300, 244, 239, 226);
+    buehne(this).fadeIn(300, ...kanal(F(STIL.papier)));
     this.blatt = blatt(this, 0, 0, 960, 540, g => FAEHIGKEITEN.forEach(([k], i) => {
       const y = 170 + i * 72, n = stand.punkte[k], da = i === this.wahl && (!finger || this.fest);
-      g.lineStyle(da ? 4.5 : 1.8, STIL.kuli).fillStyle(da && this.fest ? STIL.marker : 0xfffdf6).fillRoundedRect(265, y - 33, 610, 64).strokeRoundedRect(265, y - 33, 610, 64);
+      g.lineStyle(da ? 4.5 : 1.8, STIL.kuli).fillStyle(da && this.fest ? STIL.feld : 0xfffdf6).fillRoundedRect(265, y - 33, 610, 64).strokeRoundedRect(265, y - 33, 610, 64);
       for (let j = 0; j < 4; j++) { if (j < n) g.fillStyle(STIL.marker).fillRect(740 + j * 30, y - 12, 23, 23); g.lineStyle(2, STIL.blei).strokeRect(740 + j * 30, y - 12, 23, 23); }
     }));
     text(this, 480, 44, `Level ${level + 1} geschafft!`, 48); text(this, 480, 98, 'Du bekommst 1 Levelpunkt. Was willst du verbessern?', 27, STIL.blei);
-    FAEHIGKEITEN.forEach(([, n, was], i) => { const y = 170 + i * 72; text(this, 285, y - 13, n, 30).setOrigin(0, .5); text(this, 285, y + 15, was, 21, STIL.blei).setOrigin(0, .5); knopf(this, 570, y, 610, 68, () => { this.wahl = i; this.nimm(); }); });
+    FAEHIGKEITEN.forEach(([, n, was], i) => { const y = 170 + i * 72; text(this, 285, y - 13, n, 29).setOrigin(0, .5); text(this, 285, y + 15, was, 21, STIL.blei).setOrigin(0, .5); knopf(this, 570, y, 610, 68, () => { this.wahl = i; this.nimm(); }); });
     this.f = figurBild(this, 140, 440, 2.2);
     if (!finger) text(this, 480, 520, 'Pfeiltasten: wählen     Leertaste: nehmen', 22);
     tasten(this, c => { if (c === 'ArrowDown') this.wahl = (this.wahl + 1) % 5; if (c === 'ArrowUp') this.wahl = (this.wahl + 4) % 5; if (ok(c)) this.nimm(); else this.blatt.neu(); });
@@ -335,10 +351,10 @@ class Ende extends Phaser.Scene {
 for (const e of ['touchend', 'pointerup', 'keydown']) window.addEventListener(e, () => { try { (Klang.ctx ??= new AudioContext()).resume(); } catch { /* ohne Ton */ } });
 window.addEventListener('contextmenu', e => e.preventDefault());
 
-document.fonts.load('24px "Patrick Hand"').catch(() => {}).finally(() => {
+nimmStil(stand.stil).finally(() => {
   window.spiel = new Phaser.Game({
-    type: Phaser.AUTO, parent: 'spiel', width: 960 * SCHARF, height: HOCH * SCHARF, backgroundColor: css(STIL.papier),
+    type: Phaser.AUTO, parent: 'spiel', width: 960 * SCHARF, height: HOCH * SCHARF, backgroundColor: stil.tisch,
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH }, input: { activePointers: 4 },
-    scene: [Titel, Figur, Spiel, Levelpunkt, Ende, Heft, Meldung]
+    scene: [Titel, Figur, Spiel, Levelpunkt, Ende, Heft, Stile, Meldung]
   });
 });

@@ -29,7 +29,7 @@ const FINGER = matchMedia('(pointer: coarse)').matches;
 const STAND_KEY = 'spiel-horsejumpingforever-stand';
 const neuerStand = () => ({
   muenzen: 0, pferde: ['fuchs'], pferd: 'fuchs', reiter: ['rot'], reiterAn: 'rot', decken: ['eigen'], decke: 'eigen', schmuckHat: ['ohne'], schmuck: 'ohne',
-  helfer: {}, dabei: {}, pflege: {}, rennen: 'endlos', land: 'reise', plaetze: {}, ort: 'koppel', erfolge: {}, zaehler: {}
+  helfer: {}, dabei: {}, pflege: {}, rennen: 'endlos', land: 'reise', plaetze: {}, ort: 'koppel', erfolge: {}, zaehler: {}, stil: 'plakat', stileGeritten: []
 });
 const Stand = { ...neuerStand(), ton: true };
 try { Object.assign(Stand, JSON.parse(localStorage.getItem(STAND_KEY)) || {}); } catch { /* neuer Stand */ }
@@ -85,7 +85,7 @@ const kamera = sz => sz.cameras.main.setSize(sz.scale.width, sz.scale.height).se
 function knopf(sz, x, y, b, h, text, tun, farbe = STIL.weiss, gr = 20) {
   const k = sz.add.container(x, y);
   const r = sz.add.rectangle(0, 0, b, h, farbe).setStrokeStyle(3, STIL.tinte);
-  k.add([r, schrift(sz, 0, 0, text, gr, farbe === STIL.weiss || farbe === STIL.muenze ? STIL.tinte : STIL.weiss)]);
+  k.add([r, schrift(sz, 0, 0, text, gr, [STIL.weiss, STIL.muenze, STIL.himmel].includes(farbe) ? STIL.tinte : STIL.weiss)]);
   r.setInteractive({ useHandCursor: true }).on('pointerdown', () => { k.setScale(.94); tun(); }).on('pointerup', () => k.setScale(1)).on('pointerout', () => k.setScale(1));
   return k;
 }
@@ -114,7 +114,7 @@ class Spiel extends Phaser.Scene {
   constructor() { super('Spiel'); }
 
   create({ los = false } = {}) {
-    maleTexturen(this); kamera(this);
+    stilBereit(this); kamera(this);
     Object.assign(this, { land: 0, flocken: null, zeigeKnopf: null, zaeh: 0, jubelZeit: 0 });
     this.modus = 'titel';
     Object.assign(this, { bahn: 1, z: 1, u: null, phase: 0, takt: 0, tempo: WERTE.tempo, strecke: 0, punkte: 0, verdient: 0, serie: 0, abwuerfe: 0, reihen: 0, naechste: 0, muenzTon: 0, stolpern: 0, wunschBahn: 0, wunschSprung: 0, halt: 0, zeit: 0, bestSerie: 0 });
@@ -122,8 +122,8 @@ class Spiel extends Phaser.Scene {
     this.landschaft(); this.anzeigen(); this.steuerung();
     this.schatten = this.add.ellipse(0, 0, 100, 16, STIL.tinte, .22).setDepth(20);
     this.pferdBild = this.add.graphics();
-    this.staub = this.add.particles(0, 0, 'punkt', { emitting: false, speed: { min: 20, max: 90 }, angle: { min: 160, max: 260 }, lifespan: 450, scale: { start: .8, end: .1 }, alpha: { start: .8, end: 0 }, tint: STIL.sandHell }).setDepth(460);
-    this.spritzer = this.add.particles(0, 0, 'punkt', { emitting: false, speed: { min: 80, max: 230 }, angle: { min: 220, max: 320 }, gravityY: 500, lifespan: 600, scale: { start: .8, end: .3 }, tint: [STIL.wasser, 0xbfe3f2] }).setDepth(470);
+    this.staub = this.add.particles(0, 0, 'punkt', { emitting: false, speed: { min: 20, max: 90 }, angle: { min: 160, max: 260 }, lifespan: 450, scale: { start: .8, end: .1 }, alpha: { start: .8, end: 0 }, tint: F(STIL.sandHell) }).setDepth(460);
+    this.spritzer = this.add.particles(0, 0, 'punkt', { emitting: false, speed: { min: 80, max: 230 }, angle: { min: 220, max: 320 }, gravityY: 500, lifespan: 600, scale: { start: .8, end: .3 }, tint: [F(STIL.wasser), F(0xbfe3f2)] }).setDepth(470);
     this.rennen = RENNEN[0]; this.gegner = []; this.ziel = null; this.schub = 0; this.platz = 0; this.weit = 0; this.geschuetzt = 0;
     Object.assign(this, { spruenge: 0, grundlos: 0, wechselZahl: 0, laender: new Set(), farben: [0, 0, 0] });
     this.landWahl = Stand.land === 'reise' ? -1 : +Stand.land;
@@ -153,7 +153,13 @@ class Spiel extends Phaser.Scene {
 
   // ----- Welt -----
   landschaft() {
-    this.add.circle(700, 40, 34, 0xfff6d0).setDepth(0);
+    this.himmelBild = this.add.graphics().setDepth(-2);
+    const sonne = this.add.graphics({ x: 700, y: ART.sonne ? 96 : 40 }).setDepth(0), sr = ART.sonne || 34;
+    if (!ART.strich) for (const [m, a] of [[2.1, .13], [1.5, .2]]) { sonne.fillStyle(0xfff6d0, a); sonne.fillCircle(0, 0, sr * m); }
+    sonne.fillStyle(0xfff6d0); sonne.fillCircle(0, 0, sr);
+    this.ballons = [[260, 40, .9], [1150, 74, .6]].map(([x, y, m]) => this.add.image(x, y, 'ballon').setScale(m / 2).setDepth(1.5).setData({ m, y }));
+    this.voegel = this.add.graphics().setDepth(1.8); this.voegelX = 900;
+    this.wind = this.add.graphics().setDepth(455);
     this.wolken = [[120, 60, .9], [430, 38, .6], [820, 80, .75], [1080, 50, .5]].map(([x, y, m]) => this.add.image(x, y, 'wolke').setScale(m / 2).setDepth(1).setData('m', m));
     const fern = (bild, y, h, tiefe) => [0, 1].map(i => this.add.tileSprite(480, y, 2500, h, bild + '0').setScale(.5).setDepth(tiefe + i * .1).setAlpha(1 - i));
     this.berge = fern('berge', 140, 380, 2); this.huegel = fern('huegel', 195, 340, 3);
@@ -162,7 +168,7 @@ class Spiel extends Phaser.Scene {
     const streifen = (z1, z2, farbe) => eck(g, farbe, [ort(W[0], z1), ort(W[1], z1), ort(W[1], z2), ort(W[0], z2)]);
     this.faerben(0, 0, 1);
     [STIL.sand, STIL.sandHell, STIL.sand].forEach((f, z) => streifen(z - .5, z + .5, f));
-    g.lineStyle(3, 0xb98f52);
+    g.lineStyle(3, 0xb98f52); 
     for (const z of [-.5, 2.5]) { const a = ort(W[0], z), b = ort(W[1], z); g.lineBetween(a.x, a.y, b.x, b.y); }
     g.lineStyle(3, STIL.weiss);
     for (const z of [.5, 1.5]) { const a = ort(W[0], z), b = ort(W[1], z); g.lineBetween(a.x, a.y, b.x, b.y); }
@@ -171,7 +177,7 @@ class Spiel extends Phaser.Scene {
     for (const h of [14, 26]) { const a = ort(W[0], -.62, h), b = ort(W[1], -.62, h); zaun.lineBetween(a.x, a.y, b.x, b.y); }
     const setze = (bild, s, z, m, tiefe, lauf, art) => this.streu.push({ art, nr: this.streu.length, hub: bild === 'zuschauer' ? 1 : 0, o: this.add.image(0, 0, bild).setOrigin(.5, 1).setScale(m / 2).setDepth(tiefe), s, z, lauf });
     const L = 1400, r = (a, b) => a + Math.random() * (b - a);
-    for (let i = 0; i < 14; i++) this.streu.push({ o: this.add.rectangle(0, 0, 6, 32, STIL.weiss).setOrigin(.5, 1).setDepth(41), s: i * 100, z: -.62, lauf: L });
+    for (let i = 0; i < 14; i++) this.streu.push({ o: this.add.rectangle(0, 0, 6, 32, ART.strich ? ART.linie(STIL.weiss) : F(STIL.weiss)).setOrigin(.5, 1).setDepth(41), s: i * 100, z: -.62, lauf: L });
     const A = LAENDER[0], aus = (l, i) => l[i % l.length];
     for (let i = 0; i < 12; i++) { const z = r(-1.3, -.85); setze(aus(A.baum, i), i * 116 + r(-30, 30), z, r(.7, 1), 20 + z * 10, L, 'baum'); }
     for (let i = 0; i < 8; i++) setze(aus(A.busch, i), i * 175 + r(-30, 30), -.72, .75, 38, L, 'busch');
@@ -183,7 +189,9 @@ class Spiel extends Phaser.Scene {
   faerben(von, nach, t) {                          // Himmel und Wiesen von einer Landschaft zur nächsten
     const A = LAENDER[von], B = LAENDER[nach], W = [-520, 1000], g = this.wiese.clear();
     const streifen = (z1, z2, f) => eck(g, f, [ort(W[0], z1), ort(W[1], z1), ort(W[1], z2), ort(W[0], z2)]);
-    this.cameras.main.setBackgroundColor(mixFarbe(A.himmel, B.himmel, t));
+    const [oben, unten] = ART.himmel(mixFarbe(A.himmel, B.himmel, t)), h = this.himmelBild.clear();
+    this.cameras.main.setBackgroundColor(oben);
+    h.fillLinearGradient(0, -110, 0, 210, [oben, unten]); h.fillRect(-130, -110, 1220, 330);
     streifen(-1.35, -.5, mixFarbe(A.hinten, B.hinten, t)); streifen(2.5, 7, mixFarbe(A.vorn, B.vorn, t));
   }
   reiseNach(n) {
@@ -198,8 +206,8 @@ class Spiel extends Phaser.Scene {
   }
   streueFlocken() {
     this.flocken?.stop(); this.flocken = null;
-    const F = LAENDER[this.land].flocken;
-    if (F && !RUHIG) this.flocken = this.add.particles(0, 0, 'punkt', { x: { min: BILD.l, max: BILD.r + 250 }, y: BILD.o - 10, speedX: { min: -150, max: -70 }, speedY: { min: 60, max: 110 }, lifespan: 8000, frequency: 170, scale: { min: .2, max: .45 }, rotate: { min: 0, max: 360 }, tint: F }).setDepth(480);
+    const farben = LAENDER[this.land].flocken?.map(c => ART.id === 'neon' ? leuchte(c) : F(c));
+    if (farben && !RUHIG) this.flocken = this.add.particles(0, 0, 'punkt', { x: { min: BILD.l, max: BILD.r + 250 }, y: BILD.o - 10, speedX: { min: -150, max: -70 }, speedY: { min: 60, max: 110 }, lifespan: 8000, frequency: 170, scale: { min: .2, max: .45 }, rotate: { min: 0, max: 360 }, tint: farben }).setDepth(480);
   }
 
   setzeLand(n) {                                   // sofort, ohne Übergang
@@ -260,13 +268,14 @@ class Spiel extends Phaser.Scene {
     this.textSerie = schrift(this, 480, 72, '', 20, STIL.weiss, 'text', kontur).setDepth(oben);
     this.muenzBild = this.add.image(930, 32, 'muenze').setScale(.45).setDepth(oben);
     this.textMuenzen = schrift(this, 908, 32, '0', 28, STIL.weiss, 'text', kontur).setOrigin(1, .5).setDepth(oben);
-    this.leben = this.add.graphics().setDepth(oben);
-    this.bahnBild = this.add.graphics().setDepth(oben);
+    this.leben = this.add.graphics().setDepth(oben); this.leben.roh = true;
+    stilUeberzug(this, 890);
+    this.bahnBild = this.add.graphics().setDepth(oben); this.bahnBild.roh = true;
     this.hinweis = schrift(this, 480, 118, '', 26, STIL.weiss, 'text', kontur).setDepth(oben);
   }
   anordnen() {                                     // alles an die Ränder des Bildschirms rücken
     const { l, r, o, u } = BILD;
-    kamera(this);
+    kamera(this); this.pixelPasse?.();
     this.zahnrad.setPosition(l + 42, o + 40); this.stallBild.setPosition(l + 108, o + 40);
     this.pfeile.setPosition(l + 72, u - 104); this.sprungKnopf.setPosition(r - 92, u - 90);
     this.textPunkte.setPosition(480, o + 38); this.textSerie.setPosition(480, o + 76); this.hinweis.setPosition(480, o + 128); this.bahnBild.setPosition(480, o + 106);
@@ -296,10 +305,10 @@ class Spiel extends Phaser.Scene {
   }
   titelbild() {
     this.titel = this.add.container(0, 0).setDepth(950);
-    const a = schrift(this, 480, 150, 'HorseJumpingForever', 70, STIL.weiss, 'titel', { stroke: css(STIL.gefahr), strokeThickness: 12 }).setAngle(-6.8);
+    const a = schrift(this, 480, 150, 'HorseJumpingForever', 70, STIL.weiss, 'titel', { stroke: css(ART.rand), strokeThickness: 12 }).setAngle(-6.8);
     const best = bestwert('horsejumpingforever');
     this.titel.add(a);
-    this.knoepfe = [['Rennen', 'Menue', STIL.gefahr], ['Pferd pflegen', 'Pflege', STIL.huegel], ['Pferdeshop', 'Stall', STIL.muenze], ['Erfolge', 'Erfolge', STIL.weiss]].map(([t, wo, f], i) => knopf(this, 129 + i * 234, BILD.u - 62, 218, 68, t, () => this.oeffnen(wo), f, 26));
+    this.knoepfe = [['Rennen', 'Menue', STIL.gefahr], ['Pferd pflegen', 'Pflege', STIL.huegel], ['Pferdeshop', 'Stall', STIL.muenze], ['Erfolge', 'Erfolge', STIL.weiss], ['Stil', 'Stile', STIL.himmel]].map(([t, wo, f], i) => knopf(this, 108 + i * 186, BILD.u - 62, 176, 68, t, () => this.oeffnen(wo), f, 24));
     this.titel.add(this.knoepfe);
     this.pfeile.setVisible(false); this.sprungKnopf.setVisible(false);
     if (best) this.titel.add(schrift(this, 480, BILD.o + 40, `Bestwert ${zahl(best)}`, 20, STIL.weiss, 'text', kontur));
@@ -329,6 +338,8 @@ class Spiel extends Phaser.Scene {
   starten() {
     this.modus = 'ritt'; this.titel.destroy(); this.knoepfe = null; this.naechste = 900;
     this.pfeile.setVisible(true); this.sprungKnopf.setVisible(true);
+    if (!Stand.stileGeritten.includes(ART.id)) Stand.stileGeritten = [...Stand.stileGeritten, ART.id];
+    if (Stand.stileGeritten.length === STILE.length) erfolg('kunst');
     this.rennen = meinRennen(); this.tempo = this.rennen.tempo;
     if (this.landWahl > 0) this.setzeLand(this.landWahl);
     // Boni gelten für diesen einen Ritt: gute Pflege und eingepackte Helfer
@@ -369,6 +380,7 @@ class Spiel extends Phaser.Scene {
   // ----- Ablauf -----
   update(_, ms) {
     let dt = Math.min(ms, 50) / 1000;
+    stilTakt(this, dt);
     // schwaches Gerät: nach zwei zähen Sekunden mit weniger Pixeln weiter
     this.zaeh = ms > 26 ? (this.zaeh || 0) + dt : Math.max(0, (this.zaeh || 0) - dt * 2);
     if (this.zaeh > 2 && schaerfe > .5) { this.zaeh = 0; schaerfe -= .25; einpassen(); }
@@ -396,7 +408,7 @@ class Spiel extends Phaser.Scene {
     } else if (this.modus !== 'ende' || this.tempo > 20) {
       this.phase += weg / 34;
       const takt = Math.floor(this.phase / (Math.PI / 2));
-      if (takt !== this.takt) { this.takt = takt; if (this.modus === 'ritt') KLANG.huf(takt); }
+      if (takt !== this.takt) { this.takt = takt; if (this.modus === 'ritt') KLANG.huf(takt); if (takt % 2 === 0 && this.tempo > 100) this.staub.explode(2, SICHT.x - 34 + takt % 4 * 26, ort(0, this.z).y); }
     }
     this.wunschSprung -= dt;
 
@@ -562,6 +574,13 @@ class Spiel extends Phaser.Scene {
     this.jubelZeit = Math.max(0, (this.jubelZeit || 0) - dt);
     if (this.modus === 'ritt' && this.hinweis.text) (this.zeigeKnopf || this.pfeile).setScale(1 + .07 * Math.sin(this.zeit * 8));
     for (const w of this.wolken) { w.x -= (weg * .03 + dt * 5) * w.getData('m'); if (w.x < -190) w.x += 1360; }
+    for (const b of this.ballons) { b.x -= (weg * .05 + dt * 4) * b.getData('m'); b.y = b.getData('y') + 6 * Math.sin(this.zeit * .8 + b.getData('m') * 9); if (b.x < -190) b.x += 1500; }
+    this.voegelX -= weg * .04 + dt * 26; if (this.voegelX < -260) this.voegelX = 1500;
+    const vg = this.voegel.clear(); vg.lineStyle(2.4, STIL.tinte);
+    for (let i = 0; i < 5; i++) { const x = this.voegelX + Math.abs(i - 2) * 20 + i * 5, y = 26 + (i - 2) * 11 + 3 * Math.sin(this.zeit * 2 + i), f = 5 * Math.sin(this.zeit * 9 + i * 1.3); vg.lineBetween(x - 9, y - f, x, y); vg.lineBetween(x, y, x + 9, y - f); }
+    // Tempostreifen: Schub im Rennen oder sehr hohes Tempo
+    const wd = this.wind.clear(), stark = this.modus !== 'ritt' ? 0 : this.gegner.length && this.schub ? .75 : this.tempo > 520 ? .4 : 0;
+    if (stark) { const y0 = ort(0, this.z, this.hoehe()).y; for (let i = 0; i < 6; i++) { const q = (this.zeit * 2.6 + i * .37) % 1, x = SICHT.x - 60 - q * 190, l = 34 + i * 9; wd.lineStyle(2.5, STIL.weiss, stark * (1 - q)); wd.lineBetween(x, y0 - 14 - i * 17 + x * -.02, x - l, y0 - 14 - i * 17 + l * .12 - x * .02); } }
     for (const b of this.berge) b.tilePositionX += weg * .1;
     for (const b of this.huegel) b.tilePositionX += weg * .34;
     if (this.modus === 'ritt' && this.reihen && !this.punkte && !this.abwuerfe) {

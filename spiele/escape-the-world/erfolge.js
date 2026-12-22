@@ -11,12 +11,12 @@ const ERFOLGE = [
   ['still', 'Stillleben', 'Steh 40 Sekunden einfach nur da.', 'Sonnenbrille', 'Manchmal hilft nur Nichtstun.'],
   ['leiter', 'Sportunterricht', 'Klettere 12-mal in einem Level.', 'Stirnband', 'Hoch, runter, hoch, runter …'],
   ['mode', 'Modenschau', 'Zieh dich 30-mal um.', 'Propellermütze', 'Und was ziehst du morgen an?'],
-  ['code', '1234? Im Ernst?', 'Probier 1234 als Zahlencode.', '1234-Schild', 'Das schlechteste Passwort der Welt.'],
+  ['code', '1234? Im Ernst?', 'Probier 1234 als Zahlencode.', '1234-Schild', 'Das schlechteste Passwort.'],
   ['maulwurf', 'Maulwurf', 'Erst alle falschen Hügel graben.', 'Bauhelm', 'Wer braucht schon Schatzkarten?'],
   ['wand', 'Kopf durch die Wand', '6 Sekunden gegen ein Hindernis.', 'Clownsnase', 'Vielleicht gibt sie ja nach.'],
   ['tuer', 'Rüttel, rüttel', '7-mal an der Tür gerüttelt.', 'Fragezeichen', 'Und jetzt? Und jetzt? Und jetzt?'],
   ['steine', 'Viel hilft viel', 'Leg alle Steine auf die Waage.', 'Stein auf dem Kopf', 'Die Waage hält das schon aus.'],
-  ['pause', 'Große Pause', 'Mach eine Minute lang Pause.', 'Pausenbrot', 'Auch Bleistiftfiguren haben Hunger.'],
+  ['pause', 'Große Pause', 'Mach eine Minute lang Pause.', 'Pausenbrot', 'Auch Figuren haben Hunger.'],
   ['alle', 'Fleißbienchen', 'Sammle alle anderen Sticker.', 'Krone', null]
 ];
 const extraVon = k => ERFOLGE.find(e => e[0] === k)?.[3];
@@ -59,7 +59,7 @@ class Meldung extends Phaser.Scene {
     if (this.zeigt || !neueErfolge.length) return;
     this.zeigt = true;
     const k = neueErfolge.shift(), [, name, , lohn] = ERFOLGE.find(e => e[0] === k);
-    const b = blatt(this, 230, 0, 508, 100, g => { g.lineStyle(3, STIL.blei).fillStyle(0xffffff).viel([[6, 8], [498, 4], [502, 90], [8, 94]], false).fillStyle(STIL.marker).viel([[6, 8], [498, 4], [502, 90], [8, 94]]).fillStyle(0xfffdf6).kasten(16, 14, 70, 70); zeichneFigur(g, 51, 81, { ...stand.look, Extra: k }, { m: .55 }); });
+    const b = blatt(this, 230, 0, 508, 100, g => { g.lineStyle(3, STIL.blei).fillStyle(0xffffff).viel([[6, 8], [498, 4], [502, 90], [8, 94]], false).fillStyle(STIL.feld).viel([[6, 8], [498, 4], [502, 90], [8, 94]]).fillStyle(0xfffdf6).kasten(16, 14, 70, 70); zeichneFigur(g, 51, 81, { ...stand.look, Extra: k }, { m: .55 }); });
     const t = [text(this, 104, 32, `Neuer Sticker: ${name}`, 28), text(this, 104, 66, `Neu zum Anziehen: ${lohn}`, 23, STIL.blei)].map(x => x.setOrigin(0, .5));
     const alles = this.add.container(0, -120, [b.bild.setPosition(0, 0), ...t]).setX(230);
     [523, 659, 784, 1046].forEach((v, i) => this.time.delayedCall(i * 80, () => ton({ von: v, dauer: .2 })));
@@ -76,7 +76,7 @@ class Heft extends Phaser.Scene {
     const X = i => 18 + i % 3 * 310, Y = i => 72 + Math.floor(i / 3) * 77;
     blatt(this, 0, 0, 960, 540, g => ERFOLGE.forEach(([k], i) => {
       const x = X(i), y = Y(i), da = stand.erfolge[k];
-      g.lineStyle(da ? 2.5 : 1.5, da ? STIL.blei : STIL.blass).fillStyle(da ? STIL.marker : 0xf4efe2).kasten(x, y, 302, 70);
+      g.lineStyle(da ? 2.5 : 1.5, da ? STIL.blei : STIL.blass).fillStyle(da ? STIL.feld : 0xf4efe2).kasten(x, y, 302, 70);
       if (da) { g.fillStyle(0xfffdf6).kasten(x + 5, y + 5, 58, 60); zeichneFigur(g, x + 34, y + 63, { ...stand.look, Extra: k }, { m: .48 }); } else g.schrift('?', x + 34, y + 36, 42, STIL.blass);
     }));
     ERFOLGE.forEach(([k, name, was, lohn, tipp], i) => {
@@ -86,3 +86,38 @@ class Heft extends Phaser.Scene {
     tasten(this, c => { if (c === 'Escape' || ok(c)) this.scene.start('Titel'); });
   }
 }
+
+// Stilauswahl: jede Karte ist in ihrem eigenen Stil gezeichnet.
+class Stile extends Phaser.Scene {
+  constructor() { super('Stile'); }
+  create() {
+    buehne(this); this.wahl = Object.keys(STILE).indexOf(stand.stil); this.fest = false;
+    text(this, 400, 36, 'Wie soll das Spiel aussehen?', 38);
+    schild(this, 830, 36, finger ? 'Zurück' : 'Esc: Zurück', () => this.scene.start('Titel'), 190, 50, 27);
+    const jetzt = stil, ort = i => i < 3 ? [28 + i * 306, 76] : [181 + (i - 3) * 306, 304];
+    Object.entries(STILE).forEach(([k, st], i) => {
+      const [x, y] = ort(i); stil = st;
+      blatt(this, x, y, 292, 216, g => {
+        g.lineStyle(3, STIL.blei).fillStyle(STIL.papier).kasten(4, 4, 284, 208);
+        g.fillStyle(0xcfd9c4, .6).fillRect(8, 8, 276, 150).lineStyle(2, STIL.blass).lineBetween(8, 150, 284, 150);
+        g.fillStyle(0xc9dbe0, .8).kasten(20, 26, 52, 46).lineBetween(46, 26, 46, 72).lineBetween(20, 49, 72, 49);
+        for (const [d, dx] of [[{ art: 'schlosstuer', offen: () => false, frage: () => 1 }, 240], [{ art: 'kiste', fest: () => false, frage: () => 1 }, 180]]) verschoben(g, dx, 158, () => maleDing(g, d));
+        verschoben(g, 40, 158, () => maleDing(g, { art: 'versteck', name: 'Kommode', b: 56, h: 44, frage: () => 1 }));
+        zeichneFigur(g, 116, 158, stand.look, { m: 1.15, blick: 1 });
+        g.lineStyle(3, STIL.blei).lineBetween(6, 159, 286, 159).schrift(st.name, 146, 178, 29, STIL.kuli).schrift(st.satz, 146, 200, 17, STIL.blei);
+      });
+    });
+    stil = jetzt;
+    this.rahmen = this.add.graphics();
+    Object.keys(STILE).forEach((k, i) => { const [x, y] = ort(i); knopf(this, x + 146, y + 108, 292, 216, () => { this.wahl = i; this.nimm(); }); });
+    tasten(this, c => { if (c === 'ArrowRight' || c === 'ArrowDown') this.wahl = (this.wahl + 1) % 5; if (c === 'ArrowLeft' || c === 'ArrowUp') this.wahl = (this.wahl + 4) % 5; if (ok(c)) this.nimm(); if (c === 'Escape') this.scene.start('Titel'); this.zeige(); });
+    this.zeige = () => { const [x, y] = ort(this.wahl); this.rahmen.clear().lineStyle(6, F(STIL.rot)).strokeRect(x - 2, y - 2, 298, 220); };
+    this.zeige();
+  }
+  async nimm() {
+    if (this.fest) return; this.fest = true; this.zeige(); ton({ von: 400, bis: 900 });
+    stand.stil = Object.keys(STILE)[this.wahl]; speichere();
+    await nimmStil(stand.stil); this.scene.start('Titel');
+  }
+}
+function verschoben(g, x, y, tun) { g.c.save(); g.c.translate(x, y); tun(); g.c.restore(); }

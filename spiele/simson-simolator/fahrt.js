@@ -71,7 +71,7 @@ class Moped {
     this.s = strecke;
     this.art = art; this.tuning = tuning; this.boost = 0;
     this.einstellen(tuning);
-    Object.assign(this, { x: 0, vx: 0, vy: 0, a: 0, w: 0, druck: [0, 0], auf: [true, true], boden: false, dreh: 0 });
+    Object.assign(this, { x: 0, vx: 0, vy: 0, a: 0, w: 0, druck: [0, 0], auf: [true, true], N: [0, 0], T: [0, 0], boden: false, dreh: 0 });
     this.y = strecke.hoehe(0) - WERTE.radY - WERTE.radius + 4;
   }
   einstellen(t) {
@@ -91,7 +91,7 @@ class Moped {
       const p = this.punkt(i ? W.radX : -W.radX, W.radY);
       const st = this.s.steigung(p.x), n = Math.hypot(1, st), nx = st / n, ny = -1 / n, tx = 1 / n, ty = st / n;
       const tief = (p.y + W.radius - this.s.hoehe(p.x)) / n;
-      this.druck[i] = klemme(tief, 0, W.federweg); this.auf[i] = tief > 0;
+      this.druck[i] = klemme(tief, 0, W.federweg); this.auf[i] = tief > 0; this.N[i] = this.T[i] = 0;
       if (tief <= 0) continue;
       this.boden = true;
       const rx = p.x - this.x, ry = p.y - this.y;
@@ -104,6 +104,7 @@ class Moped {
       if (gas && !i) T += this.kraft * Math.max(0, 1 - vt / this.vmax);
       if (bremse) T -= vt > 8 ? 380 : vt > -110 ? 150 : 0;  // im Stand langsam rückwärts
       T = klemme(T, -this.haft * N, this.haft * N);
+      this.N[i] = N; this.T[i] = T;
       const Fx = nx * N + tx * T, Fy = ny * N + ty * T;
       fx += Fx; fy += Fy;
       m += rx * ny * N - ry * nx * N + (rx * ty - ry * tx) * T * .45;

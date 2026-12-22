@@ -31,16 +31,53 @@ function zentriere(f) {
 }
 const inWelt = (f, p) => { const v = dreh(p.x, p.y, f.w); return { x: f.x + v.x, y: f.y + v.y }; };
 
+// Schräge Buntstiftstriche in einem Vieleck (p in Weltpunkten)
+function schraffur(g, p, abstand) {
+  const k = q => q.x + q.y * .7, werte = p.map(k), a = Math.min(...werte), b = Math.max(...werte);
+  for (let w = a + abstand * .6; w < b; w += abstand) {
+    const t = [];
+    for (let i = 0; i < p.length; i++) { const q = p[i], r = p[(i + 1) % p.length], u = werte[i] - w, v = werte[(i + 1) % p.length] - w; if (u * v < 0) { const s = u / (u - v); t.push({ x: q.x + (r.x - q.x) * s, y: q.y + (r.y - q.y) * s }); } }
+    t.sort((c, d) => c.y - d.y); for (let i = 0; i + 1 < t.length; i += 2) g.lineBetween(t[i].x, t[i].y, t[i + 1].x, t[i + 1].y);
+  }
+}
+const takt = () => Math.floor(performance.now() / 170);      // gemalte Linien zittern wie im Daumenkino
+function kontur(g, p, zu, breite, farbe, m) {                // eine Linie im aktiven Stil
+  const l = L(farbe);
+  if (S.art === 'neon') { g.lineStyle(breite * 4.2 * m, l, .13).strokePoints(p, zu, zu).lineStyle(breite * 2.2 * m, l, .28).strokePoints(p, zu, zu).lineStyle(breite * .75 * m, misch(l, 0xFFFFFF, .25)).strokePoints(p, zu, zu); return; }
+  if (S.art === 'gemalt') {
+    const t = takt();
+    for (const s of [0, 500]) g.lineStyle(breite * .55 * m, l, .9).strokePoints(p.map((q, i) => ({ x: q.x + (wuerfel(i + t * 3 + s) - .5) * 2.2 * m, y: q.y + (wuerfel(i * 2 + t * 5 + s) - .5) * 2.2 * m })), zu, zu);
+    return;
+  }
+  g.lineStyle(breite * m * (S.art === 'blaupause' ? .6 : S.art === 'modern' ? .5 : 1), l, S.art === 'modern' ? .7 : 1).strokePoints(p, zu, zu);
+}
 function zeichneRad(g, x, y, r, w, m = 1) {
-  g.fillStyle(STIL.stift).fillCircle(x, y, r * m); g.fillStyle(STIL.papier).fillCircle(x + m, y + m, r * m * .56);
-  const s = dreh(r * m * .5, 0, w); g.lineStyle(2 * m, STIL.stift).lineBetween(x - s.x, y - s.y, x + s.x, y + s.y).lineBetween(x - s.y, y + s.x, x + s.y, y - s.x);
+  r *= m;
+  if (S.art === 'neon' || S.art === 'blaupause') { g.fillStyle(F('stift')).fillCircle(x, y, r); kontur(g, kreis(x, y, r, 16).map(([x, y]) => ({ x, y })), true, 3, S.art === 'neon' ? 'rosa' : 'stift', m); g.lineStyle(1.6 * m, L('papier')).strokeCircle(x, y, r * .5); }
+  else {
+    g.fillStyle(S.art === 'gemalt' ? 0x5B5C63 : F('stift')).fillCircle(x, y, r);
+    if (S.art === 'modern') g.lineStyle(2 * m, 0x56608A).strokeCircle(x, y, r * .8);
+    g.fillStyle(S.art === 'gemalt' ? 0xFFFFFF : S.art === 'modern' ? 0xD5DBE8 : STIL.papier).fillCircle(x + (S.art === 'druck' ? m : 0), y + (S.art === 'druck' ? m : 0), r * .56);
+  }
+  const s = dreh(r * .5, 0, w); g.lineStyle(2 * m, L('stift')).lineBetween(x - s.x, y - s.y, x + s.x, y + s.y).lineBetween(x - s.y, y + s.x, x + s.y, y - s.x);
 }
 function zeichne(g, f, m = 1) {
   const welt = p => { const v = dreh(p.x * m, p.y * m, f.w); return { x: f.x + v.x, y: f.y + v.y }; };
   for (const t of f.teile) {
-    const p = t.p.map(welt);
-    if (!t.offen) g.fillStyle(STIL[t.f]).fillPoints(p.map(q => ({ x: q.x + VERSATZ.x * m * .8, y: q.y + VERSATZ.y * m * .8 })), true);
-    g.lineStyle((t.offen ? 2 : 3) * m, STIL.stift).strokePoints(p, !t.offen, !t.offen);
+    const p = t.p.map(welt), farbe = num(t.f ?? 'stift');
+    if (!t.offen) {
+      const d = S.art === 'druck' ? m * .8 : 0;
+      g.fillStyle(S.fl(farbe)).fillPoints(d ? p.map(q => ({ x: q.x + VERSATZ.x * d, y: q.y + VERSATZ.y * d })) : p, true);
+      if (S.art === 'gemalt') { g.lineStyle(2.6 * m, farbe, .5); schraffur(g, p, 6.5 * m); }
+      if (S.art === 'modern') {                              // unten Schatten, oben eine Lichtkante
+        const y = t.p.map(q => q.y), o = Math.min(...y), h = Math.max(...y) - o;
+        if (h > 14) {
+          g.fillStyle(0x1D2440, .16).fillPoints(t.p.map(q => welt({ x: q.x, y: Math.max(q.y, o + h * .58) })), true);
+          g.lineStyle(2.4 * m, 0xFFFFFF, .5); t.p.forEach((q, i) => { const r = t.p[(i + 1) % t.p.length]; if (r.x > q.x && q.y < o + h * .4 && Math.abs(r.y - q.y) < r.x - q.x) { const a = welt({ x: q.x, y: q.y + 3 }), b = welt({ x: r.x, y: r.y + 3 }); g.lineBetween(a.x, a.y, b.x, b.y); } });
+        }
+      }
+    }
+    kontur(g, p, !t.offen, t.offen ? 2 : 3, farbe, m);
   }
   for (const r of f.raeder) { const p = welt(r); zeichneRad(g, p.x, p.y, r.r, f.w + r.roll, m); }
 }

@@ -4,10 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>Knödel King</title>
-<meta name="description" content="Knödel King, ein Browserspiel auf Deutsch, für Tablets im Querformat, auch am Computer. Man hackt Weizen, macht in der Maschine Brei daraus, backt Knödel im Ofen, verkauft sie für Knödeltaler und kauft neun Upgrades. Riesenfliegen klauen Knödel, während man am Handy hängt. Aufbauspiel in 2D von der Seite, alles sieht aus wie ein Papptheater mit Hampelmann. 15 Orden, davon 7 geheime, schalten Hüte, Brillen und anderes zum Anziehen frei.">
+<meta name="description" content="Knödel King, ein Browserspiel auf Deutsch, für Tablets im Querformat, auch am Computer. Man hackt Weizen, macht in der Maschine Brei daraus, backt Knödel im Ofen, verkauft sie für Knödeltaler und kauft neun Upgrades. Riesenfliegen klauen Knödel, während man am Handy hängt. Aufbauspiel in 2D von der Seite, es sieht aus wie ein Papptheater mit Hampelmann. 15 Orden, davon 7 geheime, schalten Hüte, Brillen und anderes zum Anziehen frei. Fünf Stile zum Umschalten: Papptheater, Buntstift, Modern, Neon und Pixel.">
 <style>
 @font-face{font-family:Titel;src:url(titel.woff2)}
 @font-face{font-family:Text;font-weight:700;src:url(text.woff2)}
+@font-face{font-family:Hand;font-weight:100 900;src:url(s-hand.woff2)}
+@font-face{font-family:Modern;font-weight:100 900;src:url(s-modern.woff2)}
+@font-face{font-family:Neon;font-weight:100 900;src:url(s-neon.woff2)}
+@font-face{font-family:Pixel;font-weight:100 900;src:url(s-pixel.woff2)}
 html,body{margin:0;height:100%;background:#8a5f38;overflow:hidden;overscroll-behavior:none}
 #spiel{height:100%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #drehen{display:none;position:fixed;inset:0;background:#7cc4e8;color:#2b2a33;font:28px/1.3 Titel,sans-serif;place-items:center;text-align:center;padding:24px}
@@ -19,6 +23,7 @@ html,body{margin:0;height:100%;background:#8a5f38;overflow:hidden;overscroll-beh
 <div id="drehen">Bitte dreh das Gerät quer.</div>
 <script src="phaser.min.js"></script>
 <script src="werkzeug.js"></script>
+<script src="stile.js"></script>
 <script src="grafik.js"></script>
 <script src="spiel.js"></script>
 <script src="orden.js"></script>

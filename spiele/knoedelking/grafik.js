@@ -1,22 +1,19 @@
 // Papptheater: jedes Teil wird einmal als bemalte, ausgeschnittene Pappe in eine Textur gezeichnet.
-const FARBE = {
-  himmel: '#dce9ea', shirt: '#7cc4e8', gold: '#edb93c', knoedel: '#9a5b2e', tinte: '#2b2a33',
-  feuer: '#d9482b', pappe: '#c9a77c', kante: '#efdcb6', haut: '#f0c49c', brei: '#f3e3b8',
-  grau: '#a3b4b6', ziegel: '#bd8256', holz: '#b07a48', dia: '#3f93d2', gruen: '#9dba7f', hell: '#fff8e6', laser: '#46c56f'
-};
 const K = window.SCHAERFE ?? Math.min(2, Math.max(1, Math.ceil(innerWidth * devicePixelRatio / 960)));   // Schärfe: Bildpunkte je Spielpunkt
 const RAND = 10;
 let zufall = 7;
 const z01 = () => (zufall = zufall * 16807 % 2147483647) / 2147483647;   // immer gleicher Zufall, damit Teile gleich aussehen
-const wackel = n => (z01() - .5) * 2 * n;
+const wackel = n => { const z = z01(); return STILE[STIL.art].glatt ? 0 : (z - .5) * 2 * n; };
 
 // Umrisse: leicht krumm, wie mit der Schere
 const eck = (x, y, b, h, r = 1.2) => [[x, y], [x + b * .5, y], [x + b, y], [x + b, y + h * .5], [x + b, y + h], [x + b * .5, y + h], [x, y + h], [x, y + h * .5]].map(([a, c]) => [a + wackel(r), c + wackel(r)]);
-const oval = (x, y, rx, ry = rx, n = 16) => Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2, r = 1 + wackel(.025); return [x + Math.cos(a) * rx * r, y + Math.sin(a) * ry * r]; });
+const oval = (x, y, rx, ry = rx, n = 16) => Object.assign(Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2, r = 1 + wackel(.025); return [x + Math.cos(a) * rx * r, y + Math.sin(a) * ry * r]; }), { rund: true });
 const zacken = (x, y, r1, r2, n) => Array.from({ length: n * 2 }, (_, i) => { const a = i / n * Math.PI - Math.PI / 2, r = i % 2 ? r1 : r2; return [x + Math.cos(a) * r, y + Math.sin(a) * r]; });
 function weg(c, p) { c.beginPath(); p.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); }
 
 function pappe(c, p, farbe, { rand = 2.5, schatten = 1, striche = .07 } = {}) {
+  const stil = STILE[STIL.art];
+  if (stil.male) return stil.male(c, p, farbe, { rand, schatten });
   c.save();
   c.lineJoin = 'round';
   if (schatten) { c.shadowColor = 'rgba(50,32,14,.38)'; c.shadowOffsetX = 2 * K * schatten; c.shadowOffsetY = 3 * K * schatten; c.shadowBlur = 3 * K; }
@@ -39,16 +36,34 @@ function klammer(c, x, y, r = 3.4) {   // Musterklammer als Gelenk
   c.fillStyle = '#f2cf6b'; c.beginPath(); c.arc(x, y, r * .85, 0, 7); c.fill();
   c.strokeStyle = '#8a641a'; c.lineWidth = .9; c.beginPath(); c.moveTo(x - r * .5, y); c.lineTo(x + r * .5, y); c.stroke();
 }
-function linie(c, p, farbe = FARBE.tinte, dicke = 2) { c.strokeStyle = farbe; c.lineWidth = dicke; c.lineCap = c.lineJoin = 'round'; c.beginPath(); p.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke(); }
-function wort(c, t, x, y, g, farbe = FARBE.tinte, art = 'Titel') { c.font = `${art === 'Text' ? 'bold ' : ''}${g}px ${art}, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = farbe; c.fillText(t, x, y); }
+const tint = f => STILE[STIL.art].schriftfarbe?.(f) ?? f;
+function linie(c, p, farbe = FARBE.tinte, dicke = 2) { c.strokeStyle = tint(farbe); c.lineWidth = STIL.art === 'pixel' && dicke > 1.6 ? Math.max(PIXEL, dicke) : dicke; c.lineCap = c.lineJoin = 'round'; c.beginPath(); p.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke(); }
+function wort(c, t, x, y, g, farbe = FARBE.tinte) {
+  const los = c => { c.font = `${g * STIL.groesser}px ${STIL.titel}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = tint(farbe); if (STILE[STIL.art].nacht) { c.shadowColor = tint(farbe); c.shadowBlur = 4 * K; } c.fillText(t, x, y); c.shadowBlur = 0; };
+  c.spaeter ? c.spaeter.push(los) : los(c);   // im Pixel-Stil kommt Schrift erst nach dem Vergrößern, sonst ist sie unlesbar
+}
 function herz(c, x, y, r) { c.fillStyle = FARBE.feuer; c.beginPath(); c.moveTo(x, y + r); c.bezierCurveTo(x - r * 2, y - r * .3, x - r * .9, y - r * 1.5, x, y - r * .5); c.bezierCurveTo(x + r * .9, y - r * 1.5, x + r * 2, y - r * .3, x, y + r); c.fill(); }
 
-// Textur b × h anlegen. In male() gelten Spielpunkte, (0,0) ist die linke obere Ecke des Teils.
+// Ein Teil auf eine Leinwand malen. In male() gelten Spielpunkte, (0,0) ist die linke obere Ecke des Teils.
+function leinwand(b, h, male) {
+  const cv = document.createElement('canvas'), c = cv.getContext('2d');
+  cv.width = Math.ceil((b + RAND * 2) * K); cv.height = Math.ceil((h + RAND * 2) * K);
+  const richte = (c, k) => { c.scale(k, k); c.translate(RAND, RAND); };
+  if (!STILE[STIL.art].pixel) { richte(c, K); male(c); return cv; }
+  const klein = document.createElement('canvas'), d = klein.getContext('2d', { willReadFrequently: true });
+  klein.width = Math.ceil((b + RAND * 2) / PIXEL); klein.height = Math.ceil((h + RAND * 2) / PIXEL);
+  richte(d, 1 / PIXEL); d.spaeter = []; male(d);
+  const p = d.getImageData(0, 0, klein.width, klein.height), a = p.data;
+  for (let i = 3; i < a.length; i += 4) a[i] = a[i] > 110 ? 255 : 0;
+  d.putImageData(p, 0, 0);
+  c.imageSmoothingEnabled = false; c.drawImage(klein, 0, 0, klein.width * PIXEL * K, klein.height * PIXEL * K);
+  richte(c, K); d.spaeter.forEach(f => f(c));
+  return cv;
+}
 function teil(szene, name, b, h, male) {
   if (szene.textures.exists(name)) return;
-  const t = szene.textures.createCanvas(name, Math.ceil((b + RAND * 2) * K), Math.ceil((h + RAND * 2) * K)), c = t.getContext();
-  c.scale(K, K); c.translate(RAND, RAND);
-  male(c); t.refresh();
+  TEILE[name] = [b, h, male];
+  szene.textures.addCanvas(name, leinwand(b, h, male));
 }
 // Bild hinstellen. (px, py) ist der Drehpunkt in Spielpunkten des Teils, ohne Angabe die Mitte. gr(x, y) ändert die Größe.
 function bild(szene, name, x, y, px, py) {
@@ -92,6 +107,16 @@ function maleAlles(s) {
   T('klatsche', 38, 92, c => { stiel(c, 19, 56); pappe(c, [[4, 54], [19, 50], [34, 54], [37, 74], [30, 90], [8, 90], [1, 74]], F.feuer); for (let i = 8; i < 36; i += 7) { linie(c, [[i, 56], [i, 87]], F.kante, 1.3); linie(c, [[4, 49 + i], [34, 49 + i]], F.kante, 1.3); } });
   T('laser', 26, 128, c => { pappe(c, eck(8, 28, 10, 100, .6), F.laser, { rand: 2 }); linie(c, [[13, 34], [13, 122]], '#d8f7dc', 3); pappe(c, eck(6, 0, 14, 28), F.tinte); pappe(c, eck(1, 24, 24, 8), F.grau); });
   // --- Bühne
+  T('himmelbild', 980, 760, c => STILE[STIL.art].himmel(c, 980, 760));
+  T('rauch', 34, 30, c => pappe(c, oval(17, 15, 15, 13, 10), '#eef1f1', { rand: 1.5, schatten: .3 }));
+  // Knödelschloss: neun Stücke, für jeden Kauf eines
+  T('schloss-mauer', 150, 44, c => { pappe(c, [[0, 8], [12, 8], [12, 0], [26, 0], [26, 8], [44, 8], [44, 0], [58, 0], [58, 8], [92, 8], [92, 0], [106, 0], [106, 8], [124, 8], [124, 0], [138, 0], [138, 8], [150, 8], [150, 44], [0, 44]], F.brei, { schatten: .5 }); for (const x of [22, 48, 104, 128]) { c.fillStyle = F.knoedel; c.fillRect(x - 3, 20, 7, 12); } });
+  T('schloss-tor', 30, 34, c => { pappe(c, [[0, 34], [0, 14], [5, 4], [15, 0], [25, 4], [30, 14], [30, 34]], F.holz, { schatten: .4 }); linie(c, [[15, 3], [15, 33]], F.knoedel, 2); });
+  T('schloss-turm', 34, 84, c => { pappe(c, eck(4, 10, 26, 74), F.brei, { schatten: .5 }); pappe(c, [[0, 12], [0, 2], [8, 2], [8, 6], [13, 6], [13, 2], [21, 2], [21, 6], [26, 6], [26, 2], [34, 2], [34, 12]], F.brei, { rand: 2, schatten: .4 }); c.fillStyle = F.knoedel; c.fillRect(14, 30, 7, 13); });
+  T('schloss-haupt', 54, 116, c => { pappe(c, eck(4, 12, 46, 104), F.brei, { schatten: .5 }); pappe(c, [[0, 14], [0, 2], [10, 2], [10, 7], [21, 7], [21, 2], [33, 2], [33, 7], [44, 7], [44, 2], [54, 2], [54, 14]], F.brei, { rand: 2, schatten: .4 }); c.fillStyle = F.knoedel; for (const [x, y] of [[14, 34], [33, 34], [23, 60]]) c.fillRect(x, y, 8, 15); });
+  T('schloss-dach', 40, 30, c => pappe(c, [[0, 30], [20, 0], [40, 30]], F.shirt, { schatten: .4 }));
+  T('schloss-knoedel', 54, 50, c => { pappe(c, oval(27, 25, 25, 23), F.knoedel, { schatten: .5 }); linie(c, [[14, 15], [25, 8]], '#c98d5b', 4); });
+  T('schloss-fahne', 40, 44, c => { linie(c, [[4, 44], [4, 2]], F.tinte, 2.5); pappe(c, [[5, 2], [38, 8], [28, 14], [38, 22], [5, 22]], F.feuer, { rand: 1.5, schatten: .4 }); });
   T('sonne', 120, 120, c => { pappe(c, zacken(60, 60, 44, 59, 14), F.gold, { rand: 3 }); pappe(c, oval(60, 60, 36), '#f6cf62', { rand: 1.5, schatten: .5 }); });
   T('wolke', 150, 54, c => pappe(c, [...oval(40, 34, 38, 18, 12).slice(1, 8), ...oval(66, 24, 32, 23, 14).slice(7, 14), ...oval(112, 32, 36, 20, 14).slice(9), ...oval(112, 32, 36, 20, 14).slice(0, 4)], '#fbfdfb', { rand: 2 }));
   T('huegel1', 1000, 150, c => pappe(c, [[0, 160], [0, 70], [90, 40], [200, 22], [310, 48], [420, 84], [540, 52], [670, 20], [800, 34], [900, 62], [1000, 48], [1000, 160]], '#c3d6b4', { rand: 3 }));
@@ -137,7 +162,7 @@ function maleAlles(s) {
     pappe(c, eck(0, 0, 420, 15), '#dba56b', { rand: 3 });
     pappe(c, eck(232, 26, 160, 28), F.hell, { rand: 1.5, schatten: .5 }); wort(c, 'Fertige Knödel', 312, 41, 14);
   });
-  T('kasse', 72, 56, c => { pappe(c, eck(8, 0, 56, 22), F.hell); wort(c, 'Kasse', 36, 12, 13); pappe(c, eck(0, 20, 72, 36), F.gold, { rand: 3 }); for (let i = 0; i < 8; i++) { c.fillStyle = F.tinte; c.fillRect(12 + i % 4 * 13, 28 + (i > 3 ? 12 : 0), 8, 7); } });
+  T('kasse', 72, 56, c => { pappe(c, eck(8, 0, 56, 22), F.hell); wort(c, 'Kasse', 36, 12, 13); pappe(c, eck(0, 20, 72, 36), F.gold, { rand: 3 }); for (let i = 0; i < 8; i++) { c.fillStyle = tint(F.tinte); c.fillRect(12 + i % 4 * 13, 28 + (i > 3 ? 12 : 0), 8, 7); } });
   T('halm', 18, 78, c => { linie(c, [[9, 78], [9, 24]], '#c08f34', 3); for (let i = 0; i < 4; i++) for (const r of [-1, 1]) pappe(c, oval(9 + r * 4, 10 + i * 8, 4, 6.5, 8), F.gold, { rand: .8, schatten: .3 }); pappe(c, oval(9, 4, 3.4, 6, 8), F.gold, { rand: .8, schatten: .3 }); });
   T('acker', 372, 34, c => { pappe(c, [[0, 6], ...Array.from({ length: 19 }, (_, i) => [i * 20.6, i % 2 ? 0 : 7]), [372, 34], [0, 34]], '#8a6238', { rand: 3 }); });
   // --- Fliegen am Faden
@@ -156,9 +181,9 @@ function maleAlles(s) {
   T('taler', 32, 32, c => { pappe(c, oval(16, 16, 15), F.gold, { rand: 1.5, schatten: .5 }); c.strokeStyle = '#a87a1f'; c.lineWidth = 1.5; c.beginPath(); c.arc(16, 16, 11.5, 0, 7); c.stroke(); wort(c, '$', 16, 17, 15, '#6d4a10'); });
   T('krone', 110, 74, c => { pappe(c, [[8, 72], [0, 16], [28, 42], [55, 0], [82, 42], [110, 16], [102, 72]], F.gold, { rand: 3.5 }); for (const [x, y] of [[24, 60], [55, 58], [86, 60]]) pappe(c, oval(x, y, 7, 7, 10), F.knoedel, { rand: 1, schatten: .4 }); });
   T('fetzen', 12, 9, c => pappe(c, [[0, 2], [6, 0], [12, 4], [8, 9], [2, 8]], F.kante, { rand: 0 }));
-  for (const [n, p] of [['pfeil', [[40, 4], [40, 46], [6, 25]]], ['hand', [[8, 50], [4, 26], [10, 22], [13, 30], [13, 6], [20, 5], [22, 24], [24, 1], [31, 1], [31, 24], [35, 5], [41, 7], [39, 28], [45, 18], [50, 22], [42, 42], [38, 50]]]]) T(n, 50, 50, c => pappe(c, p, n === 'hand' ? F.haut : F.tinte, { rand: 2, schatten: .4 }));
+  for (const [n, p] of [['pfeil', [[40, 4], [40, 46], [6, 25]]], ['hand', [[8, 50], [4, 26], [10, 22], [13, 30], [13, 6], [20, 5], [22, 24], [24, 1], [31, 1], [31, 24], [35, 5], [41, 7], [39, 28], [45, 18], [50, 22], [42, 42], [38, 50]]]]) T(n, 50, 50, c => { pappe(c, p, n === 'hand' ? F.haut : F.tinte, { rand: 2, schatten: .4 }); if (n === 'hand') for (const l of [[[13, 28], [14, 36]], [[22, 22], [22, 33]], [[31, 22], [30, 33]], [[39, 27], [36, 35]]]) linie(c, l, '#a8683a', 1.7); });
   T('rundknopf', 112, 112, c => pappe(c, oval(56, 56, 54, 54, 22), F.hell, { rand: 4 }));
-  T('ton', 30, 26, c => { c.fillStyle = F.tinte; weg(c, [[0, 8], [7, 8], [15, 1], [15, 25], [7, 18], [0, 18]]); c.fill(); for (const r of [5, 10]) { c.strokeStyle = F.tinte; c.lineWidth = 2.5; c.beginPath(); c.arc(16, 13, r, -.9, .9); c.stroke(); } });
+  T('ton', 30, 26, c => { c.fillStyle = tint(F.tinte); weg(c, [[0, 8], [7, 8], [15, 1], [15, 25], [7, 18], [0, 18]]); c.fill(); for (const r of [5, 10]) { c.strokeStyle = tint(F.tinte); c.lineWidth = STIL.art === 'pixel' ? 3 : 2.5; c.beginPath(); c.arc(16, 13, r, -.9, .9); c.stroke(); } });
   // --- Handy
   T('handy', 340, 500, c => { pappe(c, eck(0, 0, 340, 500, 2), F.tinte, { rand: 4, striche: .15 }); pappe(c, oval(170, 484, 9), '#55525f', { rand: 0, schatten: 0 }); });
   T('clipgrund', 304, 436, c => { c.fillStyle = '#fff'; c.fillRect(0, 0, 304, 436); });

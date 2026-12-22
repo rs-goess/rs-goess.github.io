@@ -14,6 +14,7 @@ const ERFOLGE = {
   voll: { name: 'Schrauber', text: 'Tune ein Moped komplett', geld: 100, wann: () => Object.values(Stand.mopeds).some(t => summe(t) >= 9) },
   meister: { name: 'Landesmeister', text: 'Gewinne auf allen drei Strecken', geld: 200, wann: () => Object.values(Stand.siege).every(n => n > 0) },
   sammler: { name: 'Volle Garage', text: 'Besitz alle drei Mopeds', geld: 200, wann: () => Object.keys(MOPEDS).every(k => Stand.mopeds[k]) },
+  stile: { name: 'Modenschau', text: 'Fahr je ein Rennen in allen 5 Stilen', geld: 100, wann: () => Object.keys(STILE).every(k => Stand.stile[k]) },
   gold: { name: 'Goldlack', text: 'Schaff alle anderen offenen Erfolge', ding: 'gold', wann: () => Object.entries(ERFOLGE).every(([k, e]) => e.geheim || k === 'gold' || Stand.erfolge[k]) },
   // Geheime
   falsch: { geheim: 1, name: 'Falsche Richtung', text: 'Bis ans Ende der Welt zurückgefahren', tipp: 'Wo geht es eigentlich nach links hin?', ding: 'zwerg', wann: r => r?.werte.rueckwaerts },

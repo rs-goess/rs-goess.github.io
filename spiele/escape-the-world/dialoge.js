@@ -129,9 +129,9 @@ const DIALOGE = {
       if (d.ende) return; const l = d.weg.at(-1);
       if (l === i) return; if (l !== undefined && !frei(l, i)) return;
       d.weg.push(i); ton({ form: 'rauschen', dauer: .1, laut: .08 }); ton({ von: 380 + d.weg.length * 45, dauer: .07 }); s.dialogNeu();
-      if (d.weg.length === 9) { d.ende = true; if (!s.abgesetzt) erfolg('zug'); s.time.delayedCall(700, h.fertig); } else if (P.every((_, j) => j === i || !frei(i, j))) { s.abgesetzt = true; hinweis.setText('Sackgasse. Fang noch mal an.').setColor(css(STIL.rot)); }
+      if (d.weg.length === 9) { d.ende = true; if (!s.abgesetzt) erfolg('zug'); s.time.delayedCall(700, h.fertig); } else if (P.every((_, j) => j === i || !frei(i, j))) { s.abgesetzt = true; hinweis.setText('Sackgasse. Fang noch mal an.').setColor(css(F(STIL.rot))); }
     };
-    const neu = () => { if (d.ende) return; if (d.weg.length > 1) s.abgesetzt = true; d.weg = []; hinweis.setText(satz).setColor(css(STIL.blei)); s.dialogNeu(); };
+    const neu = () => { if (d.ende) return; if (d.weg.length > 1) s.abgesetzt = true; d.weg = []; hinweis.setText(satz).setColor(css(F(STIL.blei))); s.dialogNeu(); };
     const satz = 'Zeichne das Haus in einem Zug, keine Linie doppelt.', hinweis = h.text(480, 82, satz, 27, STIL.blei);
     d.ziehen = (x, y) => { d.finger = [x, y]; const i = P.findIndex(p => Math.hypot(p[0] - x, p[1] - y) < 34); if (i >= 0) zu(i); };
     h.schild(385, 432, 'Neu anfangen', neu, 200); h.schild(620, 432, zurueck, h.zu);

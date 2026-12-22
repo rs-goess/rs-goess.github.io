@@ -1,4 +1,4 @@
-// Alle Bilder des Spiels im Linoldruck-Look, einmal beim Start gezeichnet. Maße in Spielpixeln (1 m = 90).
+// Alle Bilder des Spiels in einem der Stile aus stile.js, einmal beim Start gezeichnet. Maße in Spielpixeln (1 m = 90).
 // Q = Schärfe der Figuren, QB = Schärfe der Kulisse.
 const Q = 2, QB = 1.5;
 let wuerfel = new Phaser.Math.RandomDataGenerator(['lino']);
@@ -6,7 +6,7 @@ const rnd = (a, b) => wuerfel.realInRange(a, b);
 
 // ---------- Werkzeug: Schneiden und Drucken ----------
 function rauh(p, a = .8, schritt = 9) {                       // Kante in kurze, ungenaue Schnitte teilen
-  const aus = [];
+  const aus = []; a *= Art.zittern;
   p.forEach(([x, y], i) => {
     const [u, v] = p[(i + 1) % p.length], n = Math.max(1, Math.round(Math.hypot(u - x, v - y) / schritt));
     for (let k = 0; k < n; k++) aus.push([x + (u - x) * k / n + rnd(-a, a), y + (v - y) * k / n + rnd(-a, a)]);
@@ -17,10 +17,12 @@ const pfad = (c, p) => { c.beginPath(); p.forEach(([x, y], i) => i ? c.lineTo(x,
 const oval = (x, y, rx, ry, n = 16) => Array.from({ length: n }, (_, i) => [x + Math.cos(i / n * 6.283) * rx, y + Math.sin(i / n * 6.283) * ry]);
 const kasten = (x, y, b, h) => [[x, y], [x + b, y], [x + b, y + h], [x, y + h]];
 function kerbe(c, x, y, u, v, d) {                            // ein Schnitt mit dem Hohleisen: in der Mitte breit, spitz an den Enden
+  if (Art.kerbe) return Art.kerbe(c, x, y, u, v, d);
   const l = Math.hypot(u - x, v - y) || 1, nx = -(v - y) / l * d, ny = (u - x) / l * d, mx = x + (u - x) * .4, my = y + (v - y) * .4;
   c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(mx + nx, my + ny, u, v); c.quadraticCurveTo(mx - nx, my - ny, x, y); c.fill();
 }
-function flaeche(c, p, farbe, { rand = 2.2, a = .7, licht, von = 'rechts', dichte = 5, tiefe = .5, dicke = 1.2, schraeg = 2, roh } = {}) {
+function flaeche(c, p, farbe, o = {}) { return Art.flaeche ? Art.flaeche(c, p, F(farbe), o.licht ? { ...o, licht: F(o.licht) } : o) : druck(c, p, farbe, o); }
+function druck(c, p, farbe, { rand = 2.2, a = .7, licht, von = 'rechts', dichte = 5, tiefe = .5, dicke = 1.2, schraeg = 2, roh } = {}) {
   const r = roh ? p : rauh(p, a);
   pfad(c, r);
   if (rand) { c.lineJoin = 'round'; c.lineWidth = rand * 2; c.strokeStyle = TINTE; c.stroke(); }
@@ -39,10 +41,13 @@ const TINTE = css(0x1D2423);
 const SCHARF = {};
 const gib = (s, x, y, name) => s.add.image(x, y, name).setScale(1 / SCHARF[name]);   // Bild in Spielgröße
 function bild(s, name, b, h, malen, q = Q) {
+  if (nurDiese && !nurDiese.has(name)) return;
   SCHARF[name] = q;
   if (s.textures.exists(name)) return;
   const t = s.textures.createCanvas(name, Math.ceil(b * q), Math.ceil(h * q)), c = t.getContext();
-  c.scale(q, q); malen(c); t.refresh();
+  stiftAnsetzen(c, q); c.save(); c.scale(q, q); malen(c); c.restore();
+  if (Art.pixel) verpixeln(t.canvas ?? c.canvas, q, name === 'menschVorn' ? 1 : q === 6 ? 1.5 : Art.pixel);
+  t.refresh();
 }
 
 // ---------- Geschnittene Schrift: Züge auf einem Raster, 10 hoch ----------
@@ -69,17 +74,18 @@ function schrift(s, name, text, k, farbe = '#F2C230') {        // liefert die Br
   bild(s, name, breite, 13 * k, c => {
     let x = 1.9 * k; c.lineJoin = 'miter'; c.miterLimit = 3; c.lineCap = 'butt';
     for (const dick of [3.1, 2]) {
-      x = 1.9 * k; wuerfel.sow([name]); c.lineWidth = dick * k; c.strokeStyle = dick > 3 ? TINTE : farbe;
+      x = 1.9 * k; wuerfel.sow([name]); c.lineWidth = dick * k; c.strokeStyle = dick > 3 ? TINTE : farbe; if (Art === STILE.neon) { c.shadowColor = farbe; c.shadowBlur = dick > 3 ? 0 : 14; }
       for (const z of text) {
-        const [b, ...zuege] = SCHNITT[z], kipp = rnd(-.25, .25);
+        const [b, ...zuege] = SCHNITT[z], kipp = rnd(-.25, .25) * Art.zittern;
         for (const g of zuege) {
           c.beginPath();
-          g.forEach(([u, v], i) => { const X = x + (u + rnd(-.16, .16)) * k, Y = (v + 1.4 + kipp + rnd(-.16, .16)) * k; i ? c.lineTo(X, Y) : c.moveTo(X, Y); });
+          g.forEach(([u, v], i) => { const X = x + (u + rnd(-.16, .16) * Art.zittern) * k, Y = (v + 1.4 + kipp + rnd(-.16, .16) * Art.zittern) * k; i ? c.lineTo(X, Y) : c.moveTo(X, Y); });
           c.stroke();
         }
         x += (b + 3.3) * k;
       }
     }
+    c.shadowBlur = 0; if (!Art.zittern) return;
     c.globalCompositeOperation = 'source-atop'; c.fillStyle = TINTE;      // fehlende Farbe im Druck
     for (let i = 0; i < breite * k / 16; i++) { const X = rnd(0, breite), Y = rnd(0, 13 * k); kerbe(c, X, Y, X + rnd(3, 9), Y + rnd(-1, 1), rnd(.3, .8)); }
   });
@@ -156,7 +162,7 @@ function waffen(s) {         // Lauf nach rechts, Schulter bei (14, 12). Arm und
 }
 
 function zombies(s, arten) { // runder Kopf, langer Hals, eine Schulter hoch, Körper spitz auf einem kleinen Fuß
-  const H = '#E6E8D0', S = '#A9B39C', T = TINTE;
+  const [H, S] = Art.zombie, T = TINTE;
   for (const [name, a] of Object.entries(arten)) {
     [[1, 1], [1.12, .9], [.92, 1.07]].forEach(([sx, sy], i) => bild(s, name + i, 110, 110, c => {
       wuerfel.sow([name]); c.translate(55, 100); c.scale(sx, sy); const k = a.breit, X = (x, y) => [x * k, y - 100], K = { a: .5, rand: 2.2 };
@@ -179,8 +185,12 @@ function zombies(s, arten) { // runder Kopf, langer Hals, eine Schulter hoch, K�
 }
 
 function kleinteile(s) {
+  bild(s, 'huelse', 9, 5, c => flaeche(c, kasten(1, 1, 6, 2.6), '#F2C230', { rand: .8, a: .2 }));
+  bild(s, 'staub', 22, 18, c => { c.fillStyle = '#7C8A80'; pfad(c, rauh(oval(11, 9, 8, 6, 9), 1.2)); c.fill(); });
+  bild(s, 'flocke', 8, 8, c => { c.fillStyle = '#C9CDB8'; pfad(c, rauh(oval(4, 4, 2.6, 1.8, 6), .5)); c.fill(); });
+  for (const n of Object.keys(ARTEN)) bild(s, 'kopf_' + n, 34, 34, c => { const [H, S] = Art.zombie, k = n === 'brocken' ? 12.5 : 10.5; flaeche(c, oval(17, 17, k, k * .95), H, { a: .5, rand: 2, licht: S, von: 'links', dichte: 3.6, tiefe: .4, dicke: 1 }); c.lineWidth = 1.8; c.strokeStyle = TINTE; for (const x of [18.5, 25]) { c.beginPath(); c.moveTo(x - 2, 13); c.lineTo(x + 2, 17); c.moveTo(x + 2, 13); c.lineTo(x - 2, 17); c.stroke(); } c.fillStyle = TINTE; pfad(c, oval(21, 23, 3, 1.8, 8)); c.fill(); });
   bild(s, 'schuss', 22, 6, c => { c.fillStyle = '#F2C230'; kerbe(c, 22, 3, 0, 3, 4); }, 2);
-  bild(s, 'scherbe', 10, 10, c => { flaeche(c, [[1, 3], [6, 1], [9, 6], [3, 9]], '#E6E8D0', { rand: .8, a: .3 }); });
+  bild(s, 'scherbe', 10, 10, c => { flaeche(c, [[1, 3], [6, 1], [9, 6], [3, 9]], Art.zombie[0], { rand: .8, a: .3 }); });
   bild(s, 'tropfen', 8, 8, c => { c.fillStyle = '#8E1F22'; pfad(c, rauh(oval(4, 4, 3.4, 3), .4, 3)); c.fill(); });
   bild(s, 'fleck', 50, 10, c => { c.fillStyle = '#8E1F22'; pfad(c, rauh(oval(24, 5, 19, 3), 1)); c.fill(); kerbe(c, 36, 5, 50, 4, 1.5); });
   bild(s, 'blitz', 34, 26, c => { flaeche(c, [[0, 13], [10, 9], [9, 1], [17, 8], [33, 12], [18, 17], [11, 25], [10, 17]], '#F2C230', { rand: 1.6, a: .3 }); pfad(c, [[4, 13], [12, 11], [20, 12.5], [12, 15]]); c.fillStyle = '#FFF6D0'; c.fill(); });
@@ -248,7 +258,7 @@ function stadtTeil(c, P, B, W) {      // ganze Häuserreihe, wird je Teilbild ve
       if (i % 3) { c.fillStyle = P.l; for (let q = 0; q < 5; q++) { const X = lx + z.frac() * lb * .8; kerbe(c, X, B - 60, X + 30, B - 120, 2); } }
       else for (let q = 0; q < 5; q++) flaeche(c, kasten(lx - 4, B - 136 + q * 20 + z.between(-2, 2), lb + 8, 13), f, { rand: 1.4, a: .9, licht: P.l, dichte: 4, dicke: .6 });
       const zahl = Math.ceil(lb / 22); for (let q = 0; q < zahl; q++) flaeche(c, [[lx + q * lb / zahl, B - 168], [lx + (q + 1) * lb / zahl, B - 168], [lx + (q + 1) * lb / zahl + 3, B - 134], [lx + q * lb / zahl + 1, B - 134 + (z.frac() > .75 && !bunt ? 14 : 0)]], q % 2 ? P.l : f, { rand: 1.2, a: .6 });
-      if (lb > 100) { const w = schilder[nr++ % 4]; if (w === 'KINO') KINO.add(Math.round(lx + lb / 2)); c.font = '900 25px "Trebuchet MS",Arial,sans-serif'; c.textAlign = 'center'; c.fillStyle = P.l; c.fillText(w, lx + lb / 2, B - 177); }
+      if (lb > 100) { const w = schilder[nr++ % 4]; if (w === 'KINO' && !nurDiese) KINO.add(Math.round(lx + lb / 2)); c.font = '900 25px "Trebuchet MS",Arial,sans-serif'; c.textAlign = 'center'; c.fillStyle = P.l; c.fillText(w, lx + lb / 2, B - 177); }
     }
     x = e + z.pick([0, 0, 44]);
   }
@@ -257,11 +267,12 @@ function stadtTeil(c, P, B, W) {      // ganze Häuserreihe, wird je Teilbild ve
 function kulisse(s, bunt) {
   const P = bunt ? BUNT : GRAU, n = bunt ? 'b' : 'g', B = WERTE.boden, W = WERTE.breite;
   bild(s, 'himmel' + n, 960, 760, c => {
-    wuerfel.sow(['himmel']); c.fillStyle = P.himmel; c.fillRect(0, 0, 960, 760);
+    wuerfel.sow(['himmel']); if (Art.himmel) return Art.himmel(c, bunt);
+    c.fillStyle = P.himmel; c.fillRect(0, 0, 960, 760);
     c.fillStyle = P.himmelL; for (let y = 6; y < 760; y += 9) for (let x = rnd(-60, 0); x < 960; x += rnd(90, 260)) if (rnd(0, 1) > .25) kerbe(c, x, y + rnd(-2, 2), x + rnd(50, 170), y + rnd(-2, 2), rnd(1, 2.2));
     flaeche(c, oval(610, 220, 82, 82, 34), P.sonne, { rand: 0, a: 1.5 }); c.fillStyle = P.himmel; for (let y = 176; y < 302; y += 15) kerbe(c, 520, y, 705, y + rnd(-3, 3), (y - 160) / 45);
     c.fillStyle = P.sonne; for (let i = 0; i < 40; i++) { const w = i / 40 * 6.283, r = 96 + i % 2 * 9; kerbe(c, 610 + Math.cos(w) * r, 220 + Math.sin(w) * r, 610 + Math.cos(w) * (r + rnd(20, 60)), 220 + Math.sin(w) * (r + rnd(20, 60)), 2); }
-  }, 1);
+  }, Art.pixel ? 1.5 : 1);
   for (let t = 0; t < 2; t++) bild(s, 'fern' + n + t, 800, 560, c => {
     wuerfel.sow(['fern']); c.translate(-t * 800, 90); const z = wuerfel;
     for (let x = -20; x < 1620;) {
@@ -275,10 +286,12 @@ function kulisse(s, bunt) {
   for (let t = 0; t < (bunt ? 2 : 3); t++) {
     bild(s, 'stadt' + n + t, 800, 680, c => { c.translate(-t * 800, 200); stadtTeil(c, P, B, W); }, QB);
     bild(s, 'strasse' + t, 800, 290, c => {
-      wuerfel.sow(['strasse' + t]); c.fillStyle = TINTE; c.fillRect(0, 8, 800, 290); pfad(c, rauh(kasten(-20, 4, 840, 20), 1.6)); c.fill();
+      wuerfel.sow(['strasse' + t]); if (Art === STILE.linol) { c.fillStyle = TINTE; c.fillRect(0, 8, 800, 290); pfad(c, rauh(kasten(-20, 4, 840, 20), 1.6)); c.fill(); } else flaeche(c, kasten(-20, 5, 840, 310), TINTE, { rand: 2, a: 1.2 });
       c.fillStyle = '#56635D'; for (let x = 0; x < 800; x += 62) kerbe(c, x + 3, 11, x + 58, 11 + rnd(-1, 1), 2.2);
       c.fillStyle = '#35403C'; for (let i = 0; i < 120; i++) { const x = rnd(0, 780), y = rnd(24, 285); kerbe(c, x, y, x + rnd(20, 90), y + rnd(-2, 2), rnd(.6, 1.6)); }
       for (let x = 20; x < 800; x += 160) flaeche(c, kasten(x, 44, 84, 8), '#56635D', { rand: 0, a: 1.4 });
+      for (const [x, y, r] of [[230 + t * 90, 96, 46], [610 - t * 60, 130, 62]]) { flaeche(c, oval(x, y, r, r * .2, 22), '#46554F', { rand: 0, a: 1.4 }); c.fillStyle = '#7E8C82'; for (let q = 0; q < 4; q++) kerbe(c, x - r * .6 + q * 9, y - 4 + q * 3, x + r * .4 + q * 6, y - 4 + q * 3, .9); }
+      flaeche(c, oval(430 + t * 40, 82, 26, 7, 18), '#46554F', { rand: 0, a: .4 }); c.fillStyle = TINTE; for (let q = -2; q < 3; q++) kerbe(c, 430 + t * 40 + q * 9, 78, 430 + t * 40 + q * 9, 87, 1.6);
       c.fillStyle = '#56635D'; for (let i = 0; i < 5; i++) { const x = rnd(0, 800); for (let q = -2; q < 3; q++) kerbe(c, x + q * 2, 9, x + q * 5, rnd(-4, 2) + 2, 1.2); }
     }, QB);
   }
@@ -317,7 +330,7 @@ function bilderBauen(s) {
   if (s.textures.exists('menschVorn')) return;
   menschVorn(s); menschSeite(s); waffen(s); zombies(s, ARTEN); kleinteile(s); knoepfe(s); kulisse(s, false); requisiten(s);
   for (let i = 0; i < 10; i++) schrift(s, 'z' + i, String(i), 4.4);
-  schrift(s, 'titel1', 'The world End', 5.7); schrift(s, 'einMeter', '1 m', 3, '#E6E8D0'); schrift(s, 'tot', 'Der Mensch ist tot.', 4.2); schrift(s, 'geschafft', 'Geschafft!', 6);
+  schrift(s, 'titel1', 'The world End', 5.7); schrift(s, 'einMeter', '1 m', 3, STIL.hell); schrift(s, 'tot', 'Der Mensch ist tot.', 4.2); schrift(s, 'geschafft', 'Geschafft!', 6);
   s.anims.create({ key: 'laufen', frames: Array.from({ length: 8 }, (_, i) => ({ key: 'lauf' + i })), frameRate: 17, repeat: -1 });
   s.anims.create({ key: 'stehen', frames: [{ key: 'steht0' }, { key: 'steht1' }], frameRate: 2, repeat: -1 });
 }

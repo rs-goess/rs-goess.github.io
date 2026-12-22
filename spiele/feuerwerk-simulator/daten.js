@@ -124,14 +124,19 @@ const komma = (n, s = 1) => n.toFixed(s).replace('.', ',');
 
 const kamera = sz => sz.cameras.main.setSize(sz.scale.width, sz.scale.height).setZoom(BILD.f).centerOn(480, 270);
 const schrift = (sz, x, y, t, gr, farbe = STIL.kreide, extra = {}) =>
-  sz.add.text(x, y, t, { fontFamily: STIL.schrift, fontSize: gr, color: css(farbe), padding: { x: 4, y: 3 }, align: 'center', ...extra }).setOrigin(.5).setResolution(BILD.f);
+  sz.add.text(x, y, t, { fontFamily: STIL.schrift, fontSize: gr * STIL.mass, color: css(farbe), padding: { x: 4, y: 3 }, align: 'center', ...extra }).setOrigin(.5).setResolution(BILD.f);
 
 function knopf(sz, x, y, b, h, text, tun, gr = 24) {
   const k = sz.add.container(x, y);
   k.flaeche = sz.add.rectangle(0, 0, b, h, STIL.knopf);
   const rand = `knopf-${b}-${h}`;                  // gekratzter Rand, ein Bild je Größe
-  leinwand(sz, rand, b + 8, h + 8, 2, (c, z) => { c.strokeStyle = css(STIL.kreide); c.lineWidth = 2; for (const d of [3, 5]) { strich(c, 1, d, b + 7, d, z, 2); strich(c, 1, h + 8 - d, b + 7, h + 8 - d, z, 2); strich(c, d, 1, d, h + 7, z, 2); strich(c, b + 8 - d, 1, b + 8 - d, h + 7, z, 2); } });
-  k.rand = sz.add.image(0, 0, rand).setScale(.5);
+  leinwand(sz, rand, b + 8, h + 8, 2, (c, z) => {
+    c.strokeStyle = css(STIL.kreide); c.lineWidth = 2;
+    if (STIL.id === 'neon') { c.strokeStyle = c.shadowColor = '#25d9ff'; c.shadowBlur = 8; c.lineWidth = 2.4; c.strokeRect(5, 5, b - 2, h - 2); return c.strokeRect(5, 5, b - 2, h - 2); }
+    if (STIL.id === 'pixel') { c.fillStyle = css(STIL.papier); c.fillRect(4, 4, b, 4); c.fillRect(4, h, b, 4); c.fillRect(4, 4, 4, h); c.fillRect(b, 4, 4, h); c.fillStyle = css(STIL.kreide); c.fillRect(8, 0, b - 8, 4); c.fillRect(8, h + 4, b - 8, 4); c.fillRect(0, 8, 4, h - 8); return c.fillRect(b + 4, 8, 4, h - 8); }
+    if (STIL.id === 'gemalt') { c.lineWidth = 4; c.globalAlpha = .9; strich(c, 3, 4, b + 5, 4, z, 3); strich(c, b + 4, 3, b + 4, h + 5, z, 3); strich(c, b + 5, h + 4, 3, h + 4, z, 3); return strich(c, 4, h + 5, 4, 3, z, 3); }
+    for (const d of [3, 5]) { strich(c, 1, d, b + 7, d, z, 2); strich(c, 1, h + 8 - d, b + 7, h + 8 - d, z, 2); strich(c, d, 1, d, h + 7, z, 2); strich(c, b + 8 - d, 1, b + 8 - d, h + 7, z, 2); } });
+  k.rand = sz.add.image(0, 0, tx(rand)).setScale(.5);
   k.text = schrift(sz, 0, 0, text, gr);
   k.add([k.flaeche, k.rand, k.text]);
   k.waehlen = an => { k.flaeche.setFillStyle(an ? STIL.wahl : STIL.knopf); k.text.setColor(css(an ? STIL.papier : STIL.kreide)); return k; };

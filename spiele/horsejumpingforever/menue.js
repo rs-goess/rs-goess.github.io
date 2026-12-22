@@ -185,6 +185,38 @@ class Stall extends Tafel {
   update(_, ms) { for (const b of this.bilder) { b.t += ms / 1000 * 1.6; b.malen(b.t); } }
 }
 
+// ---------- Zeichenstil wählen ----------
+class Stile extends Tafel {
+  constructor() { super('Stile'); }
+  create() {
+    this.bretter('Stil');
+    const { o, u } = BILD, h = (u - o - 104) / 2, b = 299;
+    STILE.forEach((S, i) => {
+      const x = i < 3 ? 20 + i * 311 : 175 + (i - 3) * 311, y = o + 80 + Math.floor(i / 3) * (h + 12), an = Stand.stil === S.id, bh = h - 66;
+      const g = this.add.graphics(); g.fillStyle(STIL.sandHell); g.fillRect(x, y, b, h);
+      this.vorschau(S, x + 6, y + 6, b - 12, bh);
+      schrift(this, x + b / 2, y + bh + 24, S.name, 25, STIL.gefahr, 'titel');
+      schrift(this, x + b / 2, y + bh + 49, S.text, 15, STIL.tinte);
+      this.add.rectangle(x + b / 2, y + h / 2, b, h).setStrokeStyle(an ? 8 : 4, an ? STIL.muenze : STIL.tinte).setInteractive({ useHandCursor: true }).on('pointerdown', () => { Stand.stil = S.id; sichern(); KLANG.perfekt(); this.zumTitel(); });
+    });
+    this.tasten(['ESC', 'SPACE'], () => this.zurueck());
+  }
+  vorschau(S, x, y, b, h) {                        // kleines Bild, wirklich im jeweiligen Stil gemalt
+    const vorher = ART; ART = S;
+    const mal = (px, py, f, m = 1) => { const g = this.add.graphics({ x: px, y: py }).setScale(m); g.stil = true; f(g); if (S.pixel && this.renderer.type === Phaser.WEBGL) { g.enableFilters(); g.filters.internal.addPixelate(Math.max(0, S.pixel * BILD.f - 2)); } return g; };
+    const [oben, unten] = S.himmel(LAENDER[0].himmel), k = h / 150;
+    const flaeche = (f, q, p) => { const g = this.add.graphics(); g.fillStyle(f); g.fillRect(x, y + h * q, b, h * p); };
+    const himmel = this.add.graphics(); himmel.fillLinearGradient(0, y, 0, y + h * .5, [oben, unten]); himmel.fillRect(x, y, b, h * .5);
+    mal(0, 0, g => { g.fillStyle(0xfff6d0); g.fillCircle(x + b * .8, y + h * .24, S.sonne ? 26 * k : 13 * k); });
+    flaeche(F(LAENDER[0].hinten), .46, .16); flaeche(F(STIL.sandHell), .6, .3); flaeche(F(LAENDER[0].vorn), .88, .12);
+    mal(x + b * .16, y + h * .6, g => { glied(g, 0x6b4527, 0, 0, 4, 0, -30, 3); form(g, STIL.wald, [0, -84, 26, -62, 24, -32, 0, -24, -24, -32, -26, -62]); }, k);
+    mal(x + b * .4, y + h * .84, g => { malePferd(g, meinPferd(), meinReiter(), .6, .5, false, meinSchmuck()); }, k * .82).setRotation(-.06).y -= 22 * k;
+    mal(x + b * .8, y + h * .8, g => { const p = this.make.graphics({}, false); maleHindernis(g, p, 'stangen', null, [0, 0, 0]); p.destroy(); }, k * .62);
+    if (S.id === 'buntstift') { const g = this.add.graphics(); g.lineStyle(1, 0x7fa9c9, .35); for (let q = 0; q < b; q += 16) g.lineBetween(x + q, y, x + q, y + h); for (let q = 0; q < h; q += 16) g.lineBetween(x, y + q, x + b, y + q); }
+    ART = vorher;
+  }
+}
+
 // ---------- Ergebnis ----------
 class Ende extends Tafel {
   constructor() { super('Ende'); }

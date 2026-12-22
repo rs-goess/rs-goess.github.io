@@ -39,7 +39,7 @@ const Orden = {
     if (szene.ordenSchild || !this.schlange.length) return;
     const o = this.schlange[0], b = bild(szene, o.bild, -158, 0), [x, y] = szene.ordenOrt ?? [480, 122];
     b.gr(Math.min(1.3, 56 / (b.width / K - 20), 56 / (b.height / K - 20)));
-    const c = szene.ordenSchild = szene.add.container(x, -80, [szene.add.rectangle(-150, -30, 1.5, 700, 0x6d5a44).setOrigin(.5, 1), szene.add.rectangle(150, -30, 1.5, 700, 0x6d5a44).setOrigin(.5, 1),
+    const c = szene.ordenSchild = szene.add.container(x, -80, [szene.add.rectangle(-150, -30, 1.5, 700, STIL.faden).setOrigin(.5, 1), szene.add.rectangle(150, -30, 1.5, 700, STIL.faden).setOrigin(.5, 1),
       bild(szene, schild(szene, 410, 82, 'gold'), 0, 0), bild(szene, schild(szene, 70, 66, 'hell'), -158, 0), b, gross(szene, 38, -14, o.titel, 20), schrift(szene, 38, 17, o.text, 18)]).setDepth(850);
     [523, 659, 784, 1046].forEach((f, i) => szene.time.delayedCall(i * 90, () => ton({ von: f, dauer: .25, laut: .1 })));
     szene.tweens.add({ targets: c, y, duration: 450, ease: 'Back.easeOut', onComplete: () => szene.tweens.add({ targets: c, y: -80, delay: 2600, duration: 300, ease: 'Quad.easeIn', onComplete: () => { this.schlange.shift(); c.destroy(); szene.ordenSchild = null; this.zeige(szene); } }) });
@@ -64,7 +64,7 @@ function maleOrden(s) {
   T('a-stern', 26, 26, c => { pappe(c, zacken(13, 13, 6, 12, 6), F.gold, { rand: 1.5, schatten: .5 }); klammer(c, 13, 13, 2.5); });
   T('a-box', 28, 30, c => { pappe(c, [[4, 10], [3, 2], [13, 0], [25, 4], [27, 17], [20, 28], [6, 28], [1, 18]], F.feuer); pappe(c, eck(5, 0, 17, 6), '#fff', { rand: .5, schatten: 0 }); });
   T('a-nabel', 14, 14, c => { pappe(c, zacken(7, 7, 4, 7, 6), F.gold, { rand: .8, schatten: .4 }); });
-  T('fragezeichen', 40, 44, c => wort(c, '?', 20, 23, 42, 'rgba(43,42,51,.5)'));
+  T('fragezeichen', 40, 44, c => wort(c, '?', 20, 23, 42, FARBE.grau));
 }
 
 // Zieht an, was gerade ausgewählt ist. ohne nennt Plätze, die frei bleiben sollen.
@@ -87,7 +87,7 @@ class OrdenSzene extends Phaser.Scene {
   constructor() { super('Orden'); }
   create() {
     const h = MASS.hoehe, o = (h - 540) / 2;
-    kamera(this); this.cameras.main.setBackgroundColor(FARBE.pappe);
+    kamera(this); this.cameras.main.setBackgroundColor(STIL.grund);
     bild(this, 'leiste', 480, 0, 490, 2);
     gross(this, 370, 27, `Orden: ${Orden.zahl()} von ${ORDENZAHL}`, 26);
     knopf(this, 868, 28, 160, 48, 'Zurück', () => this.weg(), 'gold', 21);
@@ -98,12 +98,12 @@ class OrdenSzene extends Phaser.Scene {
       const x = 80 + i % 5 * (b + 7), y = 84 + hoch / 2 + Math.floor(i / 5) * (hoch + 8), da = Orden.hat(k), zu = u.geheim && !da;
       const karte = bild(this, schild(this, b, Math.round(hoch), da ? 'gruen' : 'brei'), x, y).setAlpha(da ? 1 : .75);
       const sym = bild(this, zu ? 'fragezeichen' : u.bild, x, y - hoch * .27), gr = Math.min(1.2, 58 / (sym.width / K - 20), hoch * .36 / (sym.height / K - 20));
-      sym.gr(gr); if (!da && !zu) sym.setTint(0x4a4038).setTintMode(Phaser.TintModes.FILL).setAlpha(.45);
+      sym.gr(gr); if (!da && !zu) sym.setTint(STIL.schatten).setTintMode(Phaser.TintModes.FILL).setAlpha(.45);
       schrift(this, x, y + hoch * .05, zu ? 'Geheim' : u.name, 16.5, STIL.dunkel, { wordWrap: { width: b - 8 } }).setOrigin(.5, .5);
       const stand = u.zaehler && !da && !zu ? ` (${Orden.stand.z[k] ?? 0})` : '';
       schrift(this, x, y + hoch * .31, zu ? 'Finde es heraus' : u.text + stand, 14.5, STIL.dunkel, { wordWrap: { width: b - 12 } });
       if (!da) return;
-      const rahmen = this.add.rectangle(x, y, b + 4, hoch + 4).setStrokeStyle(4, 0x2b2a33);
+      const rahmen = this.add.rectangle(x, y, b + 4, hoch + 4).setStrokeStyle(4, STIL.rahmen);
       this.karten[k] = rahmen;
       karte.setInteractive({ useHandCursor: true }).on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => this.trage(k, u.platz));
     });
