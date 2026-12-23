@@ -19,7 +19,7 @@ function knopf(s, x, y, b, h, t, los, { an = true, gr = 23, bild: bd, zahl: mark
     if (marke) c.add([s.add.circle(b / 2 - 18, -h / 2 + 15, 14, STIL.pink), text(s, b / 2 - 18, -h / 2 + 16, marke, marke > 99 ? 12 : 15, '#fff', 800)]);
   } else if (bd) {
     const zwei = unter?.includes('\n'), i = zeig(s, 0, -h * (zwei ? .19 : .16), bd), g = Math.min((b - 34) / i.displayWidth, h * (zwei ? .42 : .5) / i.displayHeight);
-    c.add([i.setScale(i.scale * g).setAlpha(an ? 1 : .45), text(s, 0, h * (zwei ? .15 : .21), t, 17, STIL.dunkel, 800), text(s, 0, h * (zwei ? .32 : .345), unter ?? '', 15, STIL.dunkel)]);
+    c.add([i.setScale(i.scale * g).setAlpha(an ? 1 : .45), text(s, 0, h * (zwei ? .15 : .21), t, 17, STIL.dunkel, 800), text(s, 0, h * (zwei ? .32 : .345), unter ?? '', 17, STIL.dunkel)]);
     for (let n = 0; n < (st ?? 0); n++) { const q = zeig(s, -b / 2 + 22 + n * 15, -h / 2 + 22, symbol(s, 'rang')); c.add(q.setScale(q.scale * .5)); }
     if (marke) c.add([s.add.circle(b / 2 - 20, -h / 2 + 20, 17, STIL.pink), text(s, b / 2 - 20, -h / 2 + 21, marke, marke > 99 ? 14 : 18, '#fff', 800)]);
   } else c.add(text(s, 0, 1, t, gr, an ? STIL.blau : STIL.dunkel, 800).setAlpha(an ? 1 : .7));
@@ -322,9 +322,10 @@ class Titel extends Basis {
     [['katze', 562], ['hase', 915], ['hund', 492]].forEach(([k, x], i) => { const g = gestalt(this, x, 512 + i * 8, tierbild(this, k)); g.setScale(1.25 * (x > 700 ? -1 : 1), 1.25); this.tweens.add({ targets: g, scaleY: 1.3, yoyo: true, repeat: -1, duration: 700 + i * 130, ease: 'Sine.easeInOut' }); });
     const t = zeig(this, 302, 158, titelbild(this)); t.setScale(t.scale * .92);
     if (!RUHIG) this.tweens.add({ targets: t, angle: { from: -1.2, to: .8 }, yoyo: true, repeat: -1, duration: 2600, ease: 'Sine.easeInOut' });
-    const alt = geladen(), p = [{ t: 'Neues Spiel', los: () => this.wechsel('Avatar', { neu: true }) }];
-    if (alt) p.unshift({ t: 'Weiterspielen', los: () => { S = alt; imSpiel = true; zuletzt = Object.keys(S.hat).filter(k => habe(k)).slice(-5); this.wechsel('Garten'); } });
-    const kn = p.map((o, i) => knopf(this, 290, 340 + i * 84, 320, 76, o.t, () => { ton({ von: 300, bis: 700 }); o.los(); }, { gr: 28 }));
+    const alt = geladen(), neu = () => this.wechsel('Avatar', { neu: true });
+    const p = [{ t: 'Neues Spiel', los: () => alt ? fenster(this, 'Neues Spiel anfangen?', [{ text: 'Doch weiterspielen', los: () => p[0].los() }, { text: 'Neues Spiel', los: neu }], 'Dein altes Spiel kannst du unter Spielstand zurückholen.') : neu() }, { t: 'Spielstand', los: () => Spielstand.oeffnen() }];
+    if (alt) p.unshift({ t: `Weiterspielen, Level ${alt.level}`, los: () => { S = alt; imSpiel = true; zuletzt = Object.keys(S.hat).filter(k => habe(k)).slice(-5); this.wechsel('Garten'); } });
+    const kn = p.map((o, i) => knopf(this, 290, 330 + i * 78, 340, 72, o.t, () => { ton({ von: 300, bis: 700 }); o.los(); }, { gr: 27 }));
     // Stil wählen: jede Kachel zeigt denselben Kuchen in ihrem Stil
     const stile = Object.entries(STILE).map(([k, o], i) => {
       const x = B / 2 + (i - 2) * 178, c = knopf(this, x, 584, 170, 90, '', () => this.stilWechseln(k));
@@ -361,7 +362,7 @@ class Avatar extends Basis {
         c.add(zeig(this, 0, 0, bd)); c.k = k; c.i = i; kn.push(c);
       }
     });
-    kn.push(knopf(this, 727, 576, 400, 70, neu ? 'Los geht’s' : 'Fertig', () => { if (neu) S = LEER(); S.look = this.look; imSpiel = true; this.wechsel('Garten'); }, { gr: 28 }));
+    kn.push(knopf(this, 727, 576, 400, 70, neu ? 'Los geht’s' : 'Fertig', () => { if (neu) { Spielstand.aufheben(); S = LEER(); } S.look = this.look; imSpiel = true; this.wechsel('Garten'); }, { gr: 28 }));
     this.kn = kn; this.wahl = new Wahl(kn);
     this.haken = {}; this.neuMalen();
   }
@@ -626,7 +627,7 @@ class Kueche extends Basis {
     this.phase = 'wahl'; this.ansage.setText('');
     fenster(this, 'Was möchtest du backen?', [...S.samen.map(a => {
       const n = maxBleche(a), f = Object.entries(REZEPT[a].braucht).find(([k, m]) => habe(k) < m);
-      return { bild: warenbild(this, a), text: REZEPT[a].name, zahl: ware(a) || '', an: n > 0, sterne: sterne(a), unter: n > 0 ? (bleche() > 1 ? `${n} ${n === 1 ? 'Blech' : 'Bleche'}` : 'Backen') : `Es fehlt: ${f[1] - habe(f[0])} ${f[1] - habe(f[0]) === 1 ? FRUCHT[f[0]].name : FRUCHT[f[0]].viele}`, los: () => this.zutaten(a, n) };
+      return { bild: warenbild(this, a), text: REZEPT[a].name, zahl: ware(a) || '', an: n > 0, sterne: sterne(a), unter: n > 0 ? (bleche() > 1 ? `${n} ${n === 1 ? 'Blech' : 'Bleche'}` : 'Backen') : `Noch ${f[1] - habe(f[0])} ${f[1] - habe(f[0]) === 1 ? FRUCHT[f[0]].name : FRUCHT[f[0]].viele}`, los: () => this.zutaten(a, n) };
     }), { text: 'Küche verbessern', los: () => this.verbessern(), neben: true }, { text: 'Raus in den Garten', los: () => this.wechsel('Garten', { von: 'Kueche' }), neben: true }]);
   }
   verbessern() {
@@ -941,18 +942,18 @@ class Album extends Basis {
       Object.entries(ABZEICHEN).forEach(([k, a], i) => { const x = 144 + (i % 4) * 224, y = 238 + Math.floor(i / 4) * 236, n = abzStufe(k), z = a.ziele[Math.min(n, 4)], w = S.zahl[k] || 0; zeig(this, x, y, platte(this, 214, 222, 'hell')); const b = zeig(this, x, y - 52, symbol(this, a.bild)); b.setScale(b.scale * 1.9); if (!n) b.setAlpha(.5); text(this, x, y + 8, a.name, 21, STIL.dunkel, 800); reihe(x, y + 36, n); balken(x, y + 62, 160, w / z); text(this, x, y + 84, n > 4 ? `${zahl(w)} ${a.wort}` : `${zahl(w)} von ${zahl(z)} ${a.wort}`, 15).setScale(Math.min(1, 186 / text(this, -900, 0, `${zahl(w)} von ${zahl(z)} ${a.wort}`, 15).width)); });
     } else if (tab === 'rezepte') {
       satz('Viel gebacken gibt Sterne. Jeder Stern bringt 20 % mehr Taler.');
-      Object.keys(REZEPT).forEach((a, i) => { const x = 104 + (i % 6) * 150, y = 238 + Math.floor(i / 6) * 236, da = S.samen.includes(a), n = sterne(a), w = S.stueck[a] || 0, z = WERTE.sterne[Math.min(n, 4)]; zeig(this, x, y, platte(this, 144, 222, da ? 'hell' : 'aus')); const b = zeig(this, x, y - 52, warenbild(this, a)); b.setScale(b.scale * 1.35); if (!da) schatten(b); const t = text(this, x, y + 8, da ? REZEPT[a].name : '???', 17, STIL.dunkel, 800); if (t.width > 106) t.setScale(106 / t.width); if (!da) return; reihe(x, y + 34, n); balken(x, y + 58, 112, w / z); text(this, x, y + 80, `${zahl(w)} Stück, ${zahl(preis(a))} T`, 14); });
+      Object.keys(REZEPT).forEach((a, i) => { const x = 104 + (i % 6) * 150, y = 238 + Math.floor(i / 6) * 236, da = S.samen.includes(a), n = sterne(a), w = S.stueck[a] || 0, z = WERTE.sterne[Math.min(n, 4)]; zeig(this, x, y, platte(this, 144, 222, da ? 'hell' : 'aus')); const b = zeig(this, x, y - 52, warenbild(this, a)); b.setScale(b.scale * 1.35); if (!da) schatten(b); const t = text(this, x, y + 8, da ? REZEPT[a].name : '???', 17, STIL.dunkel, 800); if (t.width > 106) t.setScale(106 / t.width); if (!da) return; reihe(x, y + 34, n); balken(x, y + 58, 112, w / z); text(this, x, y + 80, `${zahl(w)} Stück, ${zahl(preis(a))} T`, 17); });
     } else if (tab === 'geheim') {
       satz(`${S.geheim.length} von 12 gefunden. Tippe auf einen Erfolg, um ihn als Hut zu tragen.`);
       Object.entries(GEHEIM).forEach(([k, g], i) => {
         const x = 104 + (i % 6) * 150, y = 238 + Math.floor(i / 6) * 236, da = S.geheim.includes(k), an = S.look.hut === g.bild;
         const c = zeig(this, x, y, platte(this, 144, 222, an ? 'wahl' : da ? 'hell' : 'aus')), b = zeig(this, x, y - 46, symbol(this, g.bild)); b.setScale(b.scale * 1.8); if (!da) schatten(b);
-        const passt = (o, w) => o.setScale(Math.min(1, w / o.width)); passt(text(this, x, y + 18, da ? g.name : '???', 18, STIL.dunkel, 800), 120); text(this, x, y + 58, da ? g.text : g.tipp, 14).setWordWrapWidth(112);
+        const passt = (o, w) => o.setScale(Math.min(1, w / o.width)); passt(text(this, x, y + 18, da ? g.name : '???', 18, STIL.dunkel, 800), 120); text(this, x, y + 58, da ? g.text : g.tipp, 16).setWordWrapWidth(112);
         if (da) c.setInteractive({ useHandCursor: true }).on(E.GAMEOBJECT_POINTER_DOWN, () => { S.look = { ...S.look, hut: an ? undefined : g.bild }; sichern(); ton({ von: 500, bis: 900 }); this.scene.restart({ tab }); });
       });
     } else {
       satz('Das hast du alles gesammelt.');
-      Object.keys(FRUCHT).forEach((k, i) => { const x = 104 + (i % 6) * 150, y = 206 + Math.floor(i / 6) * 156, n = habe(k); zeig(this, x, y, platte(this, 144, 148, n ? 'hell' : 'aus')); const b = zeig(this, x, y - 26, symbol(this, k)); b.setScale(b.scale * 1.35).setAlpha(n ? 1 : .35); text(this, x, y + 26, n ? FRUCHT[k].viele : '', 14); text(this, x, y + 48, zahl(n), 22, STIL.dunkel, 800); });
+      Object.keys(FRUCHT).forEach((k, i) => { const x = 104 + (i % 6) * 150, y = 206 + Math.floor(i / 6) * 156, n = habe(k); zeig(this, x, y, platte(this, 144, 148, n ? 'hell' : 'aus')); const b = zeig(this, x, y - 26, symbol(this, k)); b.setScale(b.scale * 1.35).setAlpha(n ? 1 : .35); text(this, x, y + 26, n ? FRUCHT[k].viele : '', 17); text(this, x, y + 48, zahl(n), 22, STIL.dunkel, 800); });
     }
   }
   update(z, ms) { const t = this.lies(); if (!this.takt(t, ms)) this.wahl.tasten(t); }
