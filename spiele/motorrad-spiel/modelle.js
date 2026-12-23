@@ -1,5 +1,5 @@
 // Alle Modelle entstehen hier aus einfachen Formen, Farbe steckt in den Eckpunkten.
-import * as THREE from './three.module.js';
+import * as THREE from './three.module.js?v=1755fdaf';
 
 export const STIL = {
   himmel: 0xcfe0dc, gras: 0x8d9f5c, baum: 0x5f7f3a, stamm: 0x5a4433, holz: 0xc79a5b, holzhell: 0xddb878,
