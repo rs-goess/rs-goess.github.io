@@ -1,5 +1,5 @@
 // Fünf Zeichenstile. Dieselbe Welt, andere Farbe, Linie und Schattierung. Umgeschaltet wird über gemeinsame Uniforms.
-import * as T from './three.module.js';
+import * as T from './three.module.js?v=272bb4f5';
 export const U = { uModus: { value: 0 }, uSonne: { value: 2.7 }, uZeit: { value: 0 }, uRand: { value: .0036 }, uTinte: { value: new T.Color('#1F2A37') }, uKaro: { value: 26 }, uDunkel: { value: 0 }, uHimmel: { value: new T.Color() } };
 
 // himmel: Horizont und Dunst, oben: Himmel ganz oben, abend: beides im Endkampf

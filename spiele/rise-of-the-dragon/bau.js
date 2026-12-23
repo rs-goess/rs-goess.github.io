@@ -1,7 +1,7 @@
 // Alles, was man sieht: Tintenmaterial, Drache, Inseln, Mensch aus der Unterwelt.
 // Feste Teile werden zu einer Form verschmolzen, damit Tablets wenig zeichnen müssen.
-import * as T from './three.module.js';
-import { U, KOPF, FARBTON, RASTER } from './stile.js';
+import * as T from './three.module.js?v=272bb4f5';
+import { U, KOPF, FARBTON, RASTER } from './stile.js?v=272bb4f5';
 
 export const FARBE = {
   himmel: '#DDE7DC', tinte: '#1F2A37', gras: '#7E9A4B', grasDunkel: '#5F7A38', fels: '#B98A5E', erde: '#7A5638', holz: '#C79A62',
