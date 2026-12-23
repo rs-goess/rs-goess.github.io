@@ -65,8 +65,6 @@ function fenster(s, titel, punkte, satz, davor = null) {   // davor: ein offenes
   s.dialog = new Wahl(kn, Math.max(0, punkteIn.findIndex(p => p.an !== false)));
 }
 
-// Vollbild erlaubt der Browser erst, wenn der Finger wieder oben ist
-const beimLoslassen = f => { let da = false; const los = async () => { if (da) return; da = true; try { await f(); } catch { /* nicht erlaubt, dann ohne */ } }; for (const n of ['pointerup', 'touchend', 'keyup']) window.addEventListener(n, los, { once: true, capture: true }); };
 function meldung(s, x, y, t, farbe = STIL.dunkel) {
   const m = text(s, x, y, t, 26, farbe, 800).setDepth(850).setStroke(STIL.weiss, 7);
   s.tweens.add({ targets: m, y: y - 54, duration: 1700, ease: 'Quad.easeOut' });
@@ -101,7 +99,7 @@ function geheim(s, k, n = 1) {
   const G = GEHEIM[k]; S.gz[k] = (S.gz[k] || 0) + n; if (S.gz[k] < G.n) return;
   const geld = 50 * S.level; S.geheim.push(k); verdiene(geld); sichern(); s.urkunde(`Geheimer Erfolg: ${G.name}`, `${G.text}. +${talerText(geld)} und ein neuer Hut im Album`, G.bild);
 }
-const erfahre = n => { S.xp += n; }, fund = () => 1 + Math.floor(S.level / 3);   // wer ein höheres Level hat, findet mehr auf einmal
+const erfahre = n => { S.xp += n * (1 + .1 * dorfStufe('schloss')); }, fund = () => 1 + Math.floor(S.level / 3) + dorfStufe('bruecke');   // wer ein höheres Level hat, findet mehr auf einmal
 // Verbesserungen kaufen, in der Küche und im Laden
 function werkstatt(s, wo, titel, danach, zurueck) {
   fenster(s, titel, [...Object.entries(VERB).filter(([, v]) => v.wo === wo).map(([k, v]) => {
@@ -150,17 +148,17 @@ class Basis extends Phaser.Scene {
       alt = neu; teile.forEach(o => o.destroy()); teile = [];
       let x = 14; const inhalt = [];
       for (const [k, n] of da) { const i = zeig(this, x + 16, 38, k === 'ware' ? warenbild(this, 'erdbeere') : symbol(this, k)); i.setScale(i.scale * (k === 'ware' ? .58 : .84)); const t = text(this, x + 37, 39, n, 21, STIL.dunkel, 800).setOrigin(0, .5); inhalt.push(fix(i), fix(t)); if (k === 'rang') { const b = 46, xb = x + 44 + t.width; inhalt.push(fix(this.add.rectangle(xb, 39, b, 12, 0xf1dcd6).setOrigin(0, .5).setStrokeStyle(2, STIL.keks)), fix(this.add.rectangle(xb + 1, 39, (b - 2) * Math.min(1, S.xp / xpZiel(S.level)), 9, STIL.gold).setOrigin(0, .5))); x += b + 8; } x += 50 + t.width; }
-      const eng = Math.min(1, 824 / x); if (eng < 1) { inhalt.forEach(o => { o.x *= eng; o.setScale(o.scale * eng); }); x *= eng; }   // volle Vorräte passen neben den Tonknopf
+      const eng = Math.min(1, (this.scene.key === 'Garten' ? 676 : 824) / x); if (eng < 1) { inhalt.forEach(o => { o.x *= eng; o.setScale(o.scale * eng); }); x *= eng; }   // volle Vorräte passen neben den Tonknopf
       teile = [fix(zeig(this, (x + 8) / 2 + 2, 38, platte(this, Math.ceil((x + 8) / 20) * 20, 54, 'hell'))).setDepth(799), ...inhalt];
     };
   }
   // Menü mitten im Spiel. Ein offenes Fenster bleibt darunter liegen.
   menue() {
     if (this.pausiert || this.still || this.imMenue) return;
-    const davor = this.dialog, los = f => () => { this.imMenue = false; f?.(); }, voll = () => document.fullscreenElement || document.webkitFullscreenElement, seite = document.documentElement, gross = seite.requestFullscreen ?? seite.webkitRequestFullscreen;
+    const davor = this.dialog, los = f => () => { this.imMenue = false; f?.(); };
     this.imMenue = true; sichern();
     fenster(this, 'Menü', [{ text: 'Weiterspielen', los: los() }, { text: 'Spielstand sichern oder laden', los: los(() => { sichern(); Spielstand.oeffnen(); }) },
-      ...(gross && (document.fullscreenEnabled || document.webkitFullscreenEnabled) ? [{ text: voll() ? 'Vollbild beenden' : 'Vollbild', los: los(() => beimLoslassen(() => voll() ? (document.exitFullscreen ?? document.webkitExitFullscreen).call(document) : gross.call(seite, { navigationUI: 'hide' }))) }] : []),
+      ...(window.Vollbild?.kann ? [{ text: Vollbild.text, los: los(() => Vollbild.schalten()) }] : []),
       { text: Klang.aus ? 'Ton einschalten' : 'Ton ausschalten', los: los(() => { Klang.aus = !Klang.aus; geheim(this, 'disko'); this.menue(); }) },
       { text: 'Zum Startbild', los: los(() => this.wechsel('Titel')) }], 'Dein Spiel speichert sich von selbst.', davor);
   }
@@ -176,7 +174,7 @@ class Basis extends Phaser.Scene {
     if (!imSpiel) return;
     const n = stufe('gehilfe'), jetzt = Date.now();
     if (n) {
-      S.markt = Math.max(S.markt || jetzt, jetzt - WERTE.offline); let geld = 0, stk = 0;
+      S.markt = Math.max(S.markt || jetzt, jetzt - offline()); let geld = 0, stk = 0;
       while (jetzt - S.markt >= gehilfeTakt(n)) {
         const a = Object.keys(REZEPT).reverse().find(k => ware(k) > 6); if (!a) { S.markt = jetzt; break; }
         S.markt += gehilfeTakt(n); S.ware[a]--; geld += preis(a); stk++;
@@ -197,7 +195,7 @@ class Basis extends Phaser.Scene {
   // Die Melkmaschine geht reihum und melkt volle Kühe, auch wenn du woanders bist
   melkmaschine(jetzt) {
     const n = stufe('melker'); if (!n || !S.kuehe.length) return;
-    S.melkt = Math.max(S.melkt || jetzt, jetzt - WERTE.offline); let summe = 0;
+    S.melkt = Math.max(S.melkt || jetzt, jetzt - offline()); let summe = 0;
     while (jetzt - S.melkt >= melkTakt(n)) {
       S.melkt += melkTakt(n); const i = S.kuehe.findIndex((k, i) => i !== this.gemolken?.i && (k.rest || S.melkt - k.seit >= milchZeit())); if (i < 0) continue;
       const m = S.kuehe[i].rest || sahneMenge(); S.kuehe[i] = { seit: S.melkt }; plus('sahne', m); zaehle('melk', m); summe += m;
@@ -208,7 +206,7 @@ class Basis extends Phaser.Scene {
   // Der Backautomat backt überall weiter. Er nimmt nur, was doppelt da ist, damit für dich immer etwas bleibt.
   automat(jetzt) {
     const n = stufe('automat'); if (!n) return;
-    S.auto = Math.max(S.auto || jetzt, jetzt - WERTE.offline); let stk = 0;
+    S.auto = Math.max(S.auto || jetzt, jetzt - offline()); let stk = 0;
     while (jetzt - S.auto >= autoTakt(n)) {
       const a = S.samen.filter(a => S.gebacken[a] && Object.entries(REZEPT[a].braucht).every(([k, m]) => habe(k) >= m * 2)).sort((p, q) => REZEPT[q].preis - REZEPT[p].preis)[0]; if (!a) { S.auto = jetzt; break; }
       S.auto += autoTakt(n); Object.entries(REZEPT[a].braucht).forEach(([k, m]) => { S.hat[k] -= m; }); const m = 3 + stufe('verzierer'); S.ware[a] = ware(a) + m; S.stueck[a] = (S.stueck[a] || 0) + m; stk += m;
@@ -415,6 +413,8 @@ class Garten extends Laufwelt {
     });
     this.begleiter.forEach(k => this.ort({ get x() { return k.x; }, get y() { return k.y; }, mitte: 24, nachrang: 1, hoch: 72, text: () => !k.spielt && WARE[k.art].name, los: () => this.tierTun(k) }));
     this.weide();
+    if (neuerTag()) this.time.delayedCall(900, () => { if (!this.karte) this.urkunde('Ein neuer Tag, ein neuer Stempel!', 'Schau auf dein Blatt „Heute“', 'stempel'); });
+    if (S.tag.auf.length) { this.heute = knopf(this, B - 272, 108, 192, 62, 'Heute', () => { if (!this.dialog && !this.pausiert) this.wechsel('Heute'); }, { gr: 22 }).setDepth(790).setScrollFactor(0, 0, true); const i = zeig(this, -58, 0, symbol(this, 'kalender')); this.heute.list[1].x = 12; this.punkt = this.add.circle(80, -22, 11, STIL.pink).setStrokeStyle(2.5, 0xffffff); this.heute.add([i, this.punkt]); } else this.heute = null;
     this.saatKnopf();
     knopf(this, B - 196, 40, 124, 64, 'Album', () => { if (!this.dialog && !this.pausiert) this.wechsel('Album'); }).setDepth(790).setScrollFactor(0, 0, true);
     if (stufe('helfer')) { this.helfer = gestalt(this, 700, 350, helferbild(this)); this.helfer.t = 0; } else this.helfer = null;
@@ -439,7 +439,7 @@ class Garten extends Laufwelt {
     const frei = super.update(zeit, ms);
     if (frei) { this.pfluecken(ms, zeit); this.melken(ms); } else this.ring.clear();
     this.kuehe.forEach((k, i) => { const v = i < S.kuehe.length && !!kuhVoll(S.kuehe[i]); k.kanne.setVisible(v); if (v) k.kanne.y = k.y - 92 + Math.sin(zeit / 260 + i) * 4; if (k.war !== v) { if (v && k.war !== undefined) k.mimik.fuehle('froh', 1300); k.war = v; } });
-    S.hier = Date.now(); if (this.rotor) this.rotor.angle += ms * .05;
+    this.punkt?.setVisible(neuesHeute()); S.hier = Date.now(); if (this.rotor) this.rotor.angle += ms * .05;
     if (frei && this.T?.E && Phaser.Input.Keyboard.JustDown(this.T.E)) this.saatWahl();
     if (jahreszeit() !== this.jz) {
       this.jz = jahreszeit(); this.cameras.main.flash(500, 255, 247, 250);
@@ -540,7 +540,7 @@ class Garten extends Laufwelt {
   }
   // Was der Lebkuchenmann geschafft hat, während du weg warst
   aufholen() {
-    const n = stufe('helfer'), jetzt = Date.now(), weg = Math.min(jetzt - (S.hier || jetzt), WERTE.offline); if (!n || weg < 3000) return;
+    const n = stufe('helfer'), jetzt = Date.now(), weg = Math.min(jetzt - (S.hier || jetzt), offline()); if (!n || weg < 3000) return;
     let kraft = Math.floor(weg / (helferTakt(n) + 700)), summe = 0;
     S.beete.forEach((b, i) => {
       if (!b || !kraft || i >= S.felder || !beetReif(b)) return;
@@ -615,7 +615,7 @@ class Garten extends Laufwelt {
     fenster(this, 'Wohin möchtest du?', [...Object.entries(ORT).map(([k, o]) => {
       const frei = !o.noetig || besitzt(o.noetig);
       return { bild: symbol(this, o.sammeln), text: o.name, unter: frei ? `${o.samen.filter(a => S.samen.includes(a)).length} von 2 Samen` : `${WARE[o.noetig].name} ${o.noetig === 'stiefel' ? 'fehlen' : 'fehlt'}`, an: frei, los: () => this.wechsel('Land', { ort: k }) };
-    }), { text: 'Zurück' }]);
+    }), { bild: symbol(this, 'rang'), text: 'Zuckerdorf', unter: dorfOffen() ? (baustelle() ? 'Hier wird gebaut' : 'Hilf beim Aufbau') : `ab Level ${TAGE.ab}`, an: dorfOffen(), los: () => this.wechsel('Dorf') }, { text: 'Zurück' }]);
   }
   tierTun(k) {
     const n = WARE[k.art].name, herz = (t, m = 1) => { S.herz[k.art] = Math.min(10, (S.herz[k.art] || 0) + m); zaehle('liebe'); erfahre(1); sichern(); k.mimik.fuehle('froh', 1800); this.ich.mimik.fuehle('froh', 1800); ton({ von: 500, bis: 760, form: 'sine', dauer: .3 }); fliege(this, symbol(this, 'herz'), k.x, k.y - 30, k.x, k.y - 90, null, .8); meldung(this, k.x, k.y - 80, S.herz[k.art] === WERTE.freund ? 'Beste Freunde! Hilft jetzt beim Suchen' : t, STIL.rotT); };
@@ -1122,7 +1122,7 @@ const starten = () => {
   window.spiel = new Phaser.Game({
     type: Phaser.AUTO, parent: 'spiel', width: B * 2, height: H * 2, backgroundColor: '#fce4ec', disableContextMenu: true,
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH }, fps: { smoothStep: true },
-    scene: [Titel, Avatar, Garten, Kueche, Laden, Markt, Land, Album]
+    scene: [Titel, Avatar, Garten, Kueche, Laden, Markt, Land, Album, Dorf, Heute]
   });
 };
 // erst starten, wenn alle Skripte da sind

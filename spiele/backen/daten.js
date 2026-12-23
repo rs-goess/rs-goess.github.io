@@ -95,7 +95,7 @@ const VERB = {
 const stufe = k => S.up[k] || 0, verbPreis = k => Math.round(VERB[k].preis * VERB[k].mal ** stufe(k));
 const ruehrKraft = n => 1.5 ** n, ruehrZeit = n => 9000 * .74 ** (n - 3), autoTakt = n => 22000 * .75 ** (n - 1), melkTakt = n => 12000 * .72 ** (n - 1);
 const helferTakt = n => 2600 * .8 ** (n - 1), gehilfeTakt = n => 9000 * .75 ** (n - 1);
-const pflueckZeit = () => WERTE.pfluecken * .84 ** stufe('korb'), ertrag = () => WERTE.ertrag + stufe('saatgut'), wachszeit = a => FRUCHT[a].zeit * .92 ** stufe('duenger');
+const pflueckZeit = () => WERTE.pfluecken * .84 ** stufe('korb'), ertrag = () => WERTE.ertrag + stufe('saatgut'), wachszeit = a => FRUCHT[a].zeit * .92 ** stufe('duenger') * (1 - .04 * dorfStufe('muehle'));
 const ofenZeit = () => WERTE.ofen * .85 ** stufe('ofen'), goldZone = () => [WERTE.gold[0] - .012 * stufe('ofen'), WERTE.gold[1] + .012 * stufe('ofen')], bleche = () => 1 + stufe('blech');
 
 // Abzeichen: jede erreichte Stufe bringt 2 % mehr Taler.
@@ -133,7 +133,7 @@ const LOOK = {   // figur 0 Mädchen, 1 Junge; ältere Spielstände ohne figur b
 // ---------- Spielstand ----------
 const LEER = () => ({
   look: { frisur: 1, haar: 0, haut: 0, kleidung: 0 }, taler: 0, hat: {}, ware: {}, samen: ['erdbeere'], saat: 'erdbeere',
-  beete: Array(12).fill(null), felder: 3, up: {}, zahl: {}, stueck: {}, xp: 0, level: 1, auftraege: [], geheim: [], gz: {}, abz: 0, hier: 0, markt: 0, auto: 0, melkt: 0, kuehe: [], haus: 0, sachen: [], herz: {}, gebacken: {}, verkauft: 0, zeit: 0, fest: false
+  beete: Array(12).fill(null), felder: 3, up: {}, zahl: {}, stueck: {}, xp: 0, level: 1, auftraege: [], geheim: [], gz: {}, abz: 0, hier: 0, markt: 0, auto: 0, melkt: 0, kuehe: [], tag: { am: '', auf: [], rezept: null, besuch: [] }, stempel: 0, gold: [], dorf: {}, dorfDa: false, freund: {}, baum: 0, haus: 0, sachen: [], herz: {}, gebacken: {}, verkauft: 0, zeit: 0, fest: false
 });
 let S = LEER();
 const SPEICHER = 'backen-1';
@@ -170,9 +170,9 @@ const komplett = () => S.haus >= 4 && Object.keys(REZEPT).every(a => S.gebacken[
 const maxBleche = a => Math.min(bleche(), ...Object.entries(REZEPT[a].braucht).map(([k, n]) => Math.floor(habe(k) / n)));
 const abzStufe = k => ABZEICHEN[k].ziele.filter(z => (S.zahl[k] || 0) >= z).length, abzSumme = () => Object.keys(ABZEICHEN).reduce((n, k) => n + abzStufe(k), 0);
 const dekos = () => S.sachen.filter(k => WARE[k].art === 'deko');
-const bonus = () => (1 + .1 * stufe('stand')) * (1 + .02 * abzSumme() + .02 * S.geheim.length) * (1 + .03 * dekos().length);
+const bonus = () => (1 + .1 * stufe('stand')) * (1 + .02 * abzSumme() + .02 * S.geheim.length) * (1 + .03 * dekos().length) * (1 + .03 * dorfStufe('cafe')) * (1 + .02 * lichter());
 const sterne = a => WERTE.sterne.filter(z => (S.stueck[a] || 0) >= z).length;
-const preis = a => Math.round(REZEPT[a].preis * (1 + WERTE.proStern * sterne(a)) * bonus());
+const preis = a => Math.round(REZEPT[a].preis * (1 + WERTE.proStern * sterne(a)) * bonus() * (goldStueck(a) ? 1.5 : 1) * (S.tag.rezept === a && S.tag.am === heute() ? 2 : 1));
 const verdiene = n => { S.taler += n; zaehle('reich', n); };
 const xpZiel = n => Math.round(30 * n ** 1.7);
 const orte = () => Object.keys(ORT).filter(k => !ORT[k].noetig || besitzt(ORT[k].noetig));
@@ -187,7 +187,7 @@ function neuerAuftrag() {
   for (let i = 0; i < arten; i++) { const a = da[Math.floor(Math.random() ** .7 * da.length)] ?? 'erdbeere'; posten[a] = (posten[a] || 0) + 2 + Math.floor(Math.random() * (2 + S.level / 3) * (1 + stufe('blech') * .4)); }
   return posten;
 }
-const auftragLohn = p => Math.round(Object.entries(p).reduce((n, [a, m]) => n + m * preis(a), 0) * 1.8);
+const auftragLohn = p => Math.round(Object.entries(p).reduce((n, [a, m]) => n + m * preis(a), 0) * 1.8 * (1 + .1 * dorfStufe('bahnhof')));
 const auftragDa = p => Object.entries(p).every(([a, n]) => ware(a) >= n);
 
 function naechstesZiel() {
@@ -211,6 +211,7 @@ function naechstesZiel() {
   if (S.haus < 3) return `Bau den rechten Turm ${T(WERTE.haus[3])}`;
   if (!besitzt('boot')) return `Kauf ein Boot für den Schokosee ${T(WARE.boot.preis)}`;
   if (fehlt('see')) return 'Such am Schokosee nach neuen Samen';
+  if (dorfOffen() && !S.dorfDa) return dorfZiel();
   if (!stufe('helfer')) return `Stell im Laden den Lebkuchenmann ein, er erntet für dich ${T(VERB.helfer.preis)}`;
   if (!stufe('ruehrer')) return `Kauf in der Küche ein Rührgerät ${T(VERB.ruehrer.preis)}`;
   if (S.haus < 4) return `Überzieh dein Haus mit Glitzerguss ${T(WERTE.haus[4])}`;
@@ -218,11 +219,13 @@ function naechstesZiel() {
   if (fehlt('strand')) return 'Such am Karamellstrand nach neuen Samen';
   if (!besitzt('ballon')) return `Kauf einen Ballon für die Wolkenwiese ${T(WARE.ballon.preis)}`;
   if (fehlt('wolken')) return 'Such auf der Wolkenwiese nach neuen Samen';
+  if (dorfOffen() && !S.dorfDa) return dorfZiel();
   const r = Object.keys(REZEPT).find(a => !S.gebacken[a]);
   if (r) return `Back zum ersten Mal: ${REZEPT[r].name}`;
   if (tiere().length < 3) return 'Hol dir alle drei Haustiere';
   const s = Object.keys(REZEPT).find(a => sterne(a) < 5);
   for (const k of ['ruehrer', 'melker', 'waechter', 'verzierer', 'automat']) if (!stufe(k)) return `Neu ${{ kueche: 'in der Küche', weide: 'auf der Weide', helfer: 'im Laden bei den Helfern' }[VERB[k].wo]}: ${VERB[k].name} ${T(VERB[k].preis)}`;
   if (dekos().length < 8) return 'Schmück deinen Garten mit Deko aus dem Laden';
+  const d = dorfZiel(); if (d) return d;
   return s ? `Sammle alle Sterne: ${REZEPT[s].name} hat ${sterne(s)} von 5` : 'Alles geschafft! Du bist Backmeister';
 }

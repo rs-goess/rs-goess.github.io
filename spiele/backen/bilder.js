@@ -144,7 +144,7 @@ const WAREBILD = {
   kakao(c) { for (const [x, y] of [[20, 34], [44, 34], [32, 20]]) { keks(c, Eck(x - 13, y - 9, 26, 19, 4), '#6B3A1E', 1.6); if (LAGE > 1) spritz(c, Weg(`M${x - 9} ${y - 3}L${x - 3} ${y + 5}L${x + 2} ${y - 4}L${x + 8} ${y + 4}`), 2, '#F9B4CD'); if (LAGE > 2) mini(c, 'nuss', x, y - 5, .25); } },
   kokos(c) { for (const [x, y] of [[18, 38], [46, 38], [32, 18]]) { keks(c, Weg(`M${x - 13} ${y + 10}Q${x - 13} ${y - 13} ${x} ${y - 13}Q${x + 13} ${y - 13} ${x + 13} ${y + 10}Z`), LAGE < 2 ? '#E8C08C' : '#FFFDF8', 1.600); if (LAGE > 1) spritz(c, Weg(`M${x - 8} ${y}l4 -3M${x} ${y - 6}l4 3M${x + 3} ${y + 3}l4 -3M${x - 5} ${y + 6}l4 1`), 1.500, '#EAD9C6'); if (LAGE > 2) keks(c, Weg(`M${x - 13} ${y + 10}V${y + 5}q6 4 13 0t13 0V${y + 10}Z`), '#6B3A1E', .8); } }
 };
-const warenbild = (s, k, lage = 3) => bild(s, `wa_${k}_${lage}`, 64, 60, c => { LAGE = lage; WAREBILD[k](c); LAGE = 3; }, 5);
+const warenbild = (s, k, lage = 3) => bild(s, `wa_${k}_${lage}`, 64, 60, c => { LAGE = lage; if (goldStueck(k)) { keks(c, Kreis(32, 53, 30, 6), '#F2B035', 1.2); strich(c, Weg('M10 52Q32 58 54 52'), '#FFE9A8', 1.6); } WAREBILD[k](c); if (goldStueck(k)) for (const [x, y, g] of [[8, 14, .36], [56, 10, .3], [57, 40, .28]]) mini(c, 'rang', x, y, g); LAGE = 3; }, 5);
 // Glasurfarben zum Aussuchen, die erste ist die vom Rezept
 const GLASUR = [null, '#F58DB3', '#9DBBF0', '#A9DDB5', '#7B4323'];
 const glasurbild = (s, i) => bild(s, 'glasur_' + i, 40, 40, c => { keks(c, Weg('M6 18Q8 35 20 35Q32 35 34 18Z'), '#FFF7FA', 1.8); if (i) keks(c, Kreis(20, 17, 14, 6), GLASUR[i], 1.4); else { keks(c, Kreis(20, 17, 14, 6), '#FFF3E0', 1.4); mini(c, 'herz', 20, 17, .32); } });
@@ -308,6 +308,7 @@ const landbild = (s, ort, W, jz = 0) => bild(s, `land_${ort}_${jz}`, W, H, c => 
   }
   streusel(c, W, ort === 'see' ? 310 : 268, 590, W / 11, ort === 'garten' ? [['#fff', '#F6AFC9', '#A5CFA9'], ['#fff', '#E8437F', '#F2B035'], ['#E98A35', '#D7263D', '#F2B035'], ['#fff', '#D9C9E8', '#C9D4F2']][jz] : ['#fff', '#F6AFC9', '#E9C3A0'], 71);
   if (ort === 'garten') { pfad(c, 'M150 290H1290', 26); pfad(c, 'M160 262V290', 40); pfad(c, 'M405 262V290', 40); pfad(c, 'M760 256V290', 40); }
+  else if (ort === 'dorf') { pfad(c, `M-20 420Q${W * .25} 396 ${W * .5} 420T${W + 20} 412`, 42); for (const k of Object.values(DORF)) pfad(c, `M${k.x} 300V404`, 26); }
   else pfad(c, `M-20 450Q${W * .25} 400 ${W * .5} 455T${W + 20} 440`);
 }, 1.5);
 const wolkenbild = s => bild(s, 'wolke', 130, 70, c => { flausch(c, 65, 38, 54, 21, 13, '#FFFFFF', 1.5); flausch(c, 50, 28, 22, 16, 9, '#FFFFFF', 0); flausch(c, 82, 30, 19, 13, 8, '#FFFFFF', 0); spritz(c, Weg('M34 42Q46 34 56 44M68 38Q80 32 88 44'), 2.5, '#F9D9E5'); });
