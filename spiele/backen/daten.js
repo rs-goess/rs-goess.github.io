@@ -125,7 +125,9 @@ const LEER = () => ({
 });
 let S = LEER();
 const SPEICHER = 'backen-1';
-const sichern = () => { try { localStorage.setItem(SPEICHER, JSON.stringify(S)); } catch { /* ohne Speichern weiterspielen */ } };
+// Gespeichert wird nur in einem laufenden Spiel. Auf dem Startbild ist S noch leer und würde den echten Stand überschreiben.
+let imSpiel = false;
+const sichern = () => { if (!imSpiel) return; try { localStorage.setItem(SPEICHER, JSON.stringify(S)); } catch { /* ohne Speichern weiterspielen */ } };
 function geladen() {
   try {
     const neu = JSON.parse(localStorage.getItem(SPEICHER)); if (!neu) return null;

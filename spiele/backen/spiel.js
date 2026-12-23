@@ -193,6 +193,7 @@ class Basis extends Phaser.Scene {
   }
   // Markthilfe verkauft überall weiter, sechs Stück je Sorte bleiben für Aufträge da
   arbeiten() {
+    if (!imSpiel) return;
     const n = stufe('gehilfe'), jetzt = Date.now();
     if (n) {
       S.markt = Math.max(S.markt || jetzt, jetzt - WERTE.offline); let geld = 0, stk = 0;
@@ -315,14 +316,14 @@ class Titel extends Basis {
   constructor() { super('Titel'); }
   create() {
     if (this.registry.get('stilNeu')) { this.registry.set('stilNeu', false); vergissBilder(this); }
-    this.aufbau({ leiste: false });
+    this.aufbau({ leiste: false }); imSpiel = false;
     zeig(this, 800, H / 2, landbild(this, 'garten', 1600, 1));
     const h = zeig(this, 752, 490, hausbild(this, 4, 1), true); h.setScale(h.scale * 1.15);
     [['katze', 562], ['hase', 915], ['hund', 492]].forEach(([k, x], i) => { const g = gestalt(this, x, 512 + i * 8, tierbild(this, k)); g.setScale(1.25 * (x > 700 ? -1 : 1), 1.25); this.tweens.add({ targets: g, scaleY: 1.3, yoyo: true, repeat: -1, duration: 700 + i * 130, ease: 'Sine.easeInOut' }); });
     const t = zeig(this, 302, 158, titelbild(this)); t.setScale(t.scale * .92);
     if (!RUHIG) this.tweens.add({ targets: t, angle: { from: -1.2, to: .8 }, yoyo: true, repeat: -1, duration: 2600, ease: 'Sine.easeInOut' });
     const alt = geladen(), p = [{ t: 'Neues Spiel', los: () => this.wechsel('Avatar', { neu: true }) }];
-    if (alt) p.unshift({ t: 'Weiterspielen', los: () => { S = alt; zuletzt = Object.keys(S.hat).filter(k => habe(k)).slice(-5); this.wechsel('Garten'); } });
+    if (alt) p.unshift({ t: 'Weiterspielen', los: () => { S = alt; imSpiel = true; zuletzt = Object.keys(S.hat).filter(k => habe(k)).slice(-5); this.wechsel('Garten'); } });
     const kn = p.map((o, i) => knopf(this, 290, 340 + i * 84, 320, 76, o.t, () => { ton({ von: 300, bis: 700 }); o.los(); }, { gr: 28 }));
     // Stil wählen: jede Kachel zeigt denselben Kuchen in ihrem Stil
     const stile = Object.entries(STILE).map(([k, o], i) => {
@@ -360,7 +361,7 @@ class Avatar extends Basis {
         c.add(zeig(this, 0, 0, bd)); c.k = k; c.i = i; kn.push(c);
       }
     });
-    kn.push(knopf(this, 727, 576, 400, 70, neu ? 'Los geht’s' : 'Fertig', () => { if (neu) S = LEER(); S.look = this.look; this.wechsel('Garten'); }, { gr: 28 }));
+    kn.push(knopf(this, 727, 576, 400, 70, neu ? 'Los geht’s' : 'Fertig', () => { if (neu) S = LEER(); S.look = this.look; imSpiel = true; this.wechsel('Garten'); }, { gr: 28 }));
     this.kn = kn; this.wahl = new Wahl(kn);
     this.haken = {}; this.neuMalen();
   }
@@ -959,7 +960,8 @@ class Album extends Basis {
 
 // iPad: Klang darf erst nach dem Loslassen des Fingers starten
 window.addEventListener('touchend', () => Klang.ctx?.resume(), { passive: true });
-window.addEventListener('pagehide', () => S.haus && sichern());
+window.addEventListener('pagehide', sichern);
+document.addEventListener('visibilitychange', () => document.hidden && sichern());   // am Handy oft das letzte Zeichen vor dem Schließen
 const starten = () => {
   window.spiel = new Phaser.Game({
     type: Phaser.AUTO, parent: 'spiel', width: B * 2, height: H * 2, backgroundColor: '#fce4ec', disableContextMenu: true,
