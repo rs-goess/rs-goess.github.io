@@ -201,7 +201,7 @@ class Basis extends Phaser.Scene {
     this.still = true; sichern(); ton({ von: 300, bis: 480, dauer: .15, laut: .08 });
     this.cameras.main.fadeOut(180, 252, 228, 236);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => { this.children.removeAll(true); raeumeAuf(this); });
-    this.time.delayedCall(190, () => this.scene.start(ziel, daten));
+    this.time.delayedCall(190, () => this.scene.start(ziel, daten ?? {}));   // ohne Angaben gäbe Phaser der Szene die vom letzten Mal
   }
   // Markthilfe verkauft überall weiter, sechs Stück je Sorte bleiben für Aufträge da
   arbeiten() {
@@ -358,6 +358,7 @@ class Titel extends Basis {
 class Avatar extends Basis {
   constructor() { super('Avatar'); }
   create({ neu } = {}) {
+    neu = neu && !imSpiel;   // mitten im Spiel nur umziehen, nie neu anfangen
     this.aufbau({ leiste: false });
     this.neu = neu; this.look = { ...(neu ? LEER() : S).look };
     zeig(this, B / 2, H / 2, landbild(this, 'wald', 1500));
