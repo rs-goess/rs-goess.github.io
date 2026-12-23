@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="de" data-klasse="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Feedback zu den Spielen</title>
+<link rel="stylesheet" href="../assets/app.css">
+<style>
+:root{--k:#7A2E8E}
+@media (prefers-color-scheme:dark){:root{--k:#D79BE8}}
+.reihe{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.reihe button,.eintrag button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--linie);background:var(--flaeche);color:var(--text);font-size:15px;cursor:pointer}
+.reihe button[aria-pressed=true]{border-color:var(--k);color:var(--k);font-weight:700}
+.reihe select{min-height:44px;max-width:100%;padding:0 12px;border-radius:12px;border:1px solid var(--linie);background:var(--flaeche);color:var(--text);font:inherit;font-size:15px}
+#liste{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.eintrag{padding:14px 16px;border:1px solid var(--linie);border-radius:16px;background:var(--flaeche)}
+.eintrag header{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:14.5px;color:var(--text2)}
+.eintrag header b{color:var(--text)}
+.eintrag .st{color:var(--gold)}
+.eintrag p{margin:6px 0 10px;overflow-wrap:anywhere}
+.eintrag .warn{margin:0 0 10px;padding:6px 10px;border-radius:10px;background:var(--gold-bg);color:var(--gold);font-size:14.5px}
+.eintrag .reihe{margin:0}
+.eintrag .ja{background:var(--ok-bg);border-color:var(--ok);color:var(--ok);font-weight:600}
+.eintrag .weg{color:#B23A48}
+@media (prefers-color-scheme:dark){.eintrag .weg{color:#FF9AA5}}
+</style>
+</head>
+<body class="ohne-tabs">
+<div class="seite">
+<a class="zurueck" href="./"><span>Unsere Spiele</span></a>
+<header class="kopf"><h1>Feedback zu den Spielen</h1><p id="status" role="status">Lädt …</p></header>
+<div class="reihe" id="filter" hidden></div>
+<ul id="liste"></ul>
+</div>
+<script src="feedback.js"></script>
+<script>
+(function () {
+  var F = window.Feedback, ORT = 'spiele-feedback-leitung', schluessel = decodeURIComponent(location.hash.slice(1));
+  /* Der Schlüssel kommt einmal über den Link und bleibt dann in diesem Browser. Aus der Adresszeile verschwindet er. */
+  try { if (schluessel) localStorage.setItem(ORT, schluessel); else schluessel = localStorage.getItem(ORT) || ''; } catch (e) {}
+  if (location.hash) history.replaceState(null, '', location.pathname);
+  var $ = function (i) { return document.getElementById(i); }, alle = [], tab = 'neu', nur = '';
+  var TABS = { neu: 'Neu', frei: 'Veröffentlicht', privat: 'Nur für mich', sterne: 'Nur Sterne' };
+  function art(e) { return e.text ? e.status : 'sterne'; }
+  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
+  function name(k) { return F.SPIELE[k] ? F.SPIELE[k].name : k; }
+  function knopf(text, cls, tun) { var b = el('button', cls, text); b.type = 'button'; b.onclick = function () { tun(b); }; return b; }
+  function setzen(e, status, b) {
+    b.disabled = true;
+    F.rpc('feedback_setzen', { p_schluessel: schluessel, p_id: e.id, p_status: status }).then(function () {
+      if (status === 'weg') alle = alle.filter(function (x) { return x !== e; }); else e.status = status;
+      zeichnen();
+    }, function () { b.disabled = false; $('status').textContent = 'Das hat nicht geklappt. Probier es nochmal.'; });
+  }
+  function zeichnen() {
+    var gefiltert = alle.filter(function (e) { return !nur || e.spiel === nur; }), summe = gefiltert.reduce(function (s, e) { return s + e.sterne; }, 0);
+    $('status').textContent = gefiltert.length ? gefiltert.length + (gefiltert.length === 1 ? ' Bewertung' : ' Bewertungen') + ', im Schnitt ' + (summe / gefiltert.length).toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' Sterne' : 'Noch keine Bewertungen.';
+    var f = $('filter'); f.hidden = false; f.textContent = '';
+    Object.keys(TABS).forEach(function (t) {
+      var b = knopf(TABS[t] + ' (' + gefiltert.filter(function (e) { return art(e) === t; }).length + ')', '', function () { tab = t; zeichnen(); }); b.setAttribute('aria-pressed', tab === t); f.appendChild(b);
+    });
+    var w = el('select'); w.setAttribute('aria-label', 'Spiel'); w.add(new Option('Alle Spiele', ''));
+    Object.keys(F.SPIELE).forEach(function (k) { w.add(new Option(name(k), k)); }); w.value = nur; w.onchange = function () { nur = w.value; zeichnen(); }; f.appendChild(w);
+    var l = $('liste'); l.textContent = '';
+    gefiltert.filter(function (e) { return art(e) === tab; }).forEach(function (e) {
+      var li = el('li', 'eintrag'), h = el('header'), st = el('span', 'st', '★'.repeat(e.sterne) + '☆'.repeat(5 - e.sterne)); st.setAttribute('aria-label', e.sterne + ' von 5 Sternen'); st.setAttribute('role', 'img');
+      h.append(el('b', null, name(e.spiel)), st, el('span', null, new Date(e.erstellt).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' })));
+      li.appendChild(h); if (e.text) li.appendChild(el('p', null, e.text));
+      if (e.hinweis) li.appendChild(el('div', 'warn', 'Bitte genau ansehen: ' + e.hinweis.replace('pruefen: ', '')));
+      var r = el('div', 'reihe');
+      if (e.text && e.status !== 'frei') r.appendChild(knopf('Veröffentlichen', 'ja', function (b) { setzen(e, 'frei', b); }));
+      if (e.text && e.status !== 'privat') r.appendChild(knopf('Nur für mich', '', function (b) { setzen(e, 'privat', b); }));
+      r.appendChild(knopf('Löschen', 'weg', function (b) { if (b.dataset.sicher) setzen(e, 'weg', b); else { b.dataset.sicher = 1; b.textContent = 'Wirklich löschen?'; } }));
+      li.appendChild(r); l.appendChild(li);
+    });
+    if (!l.children.length) l.appendChild(el('li', 'eintrag', 'Hier ist gerade nichts.'));
+  }
+  function laden() {
+    if (!schluessel) { $('status').textContent = 'Diese Seite ist nur für Herrn Gößmann. Öffne sie einmal über den Link mit dem Schlüssel.'; return; }
+    F.rpc('feedback_liste', { p_schluessel: schluessel }).then(function (x) { alle = x; zeichnen(); }, function (e) {
+      if (/Schlüssel/.test(e.message)) { try { localStorage.removeItem(ORT); } catch (x) {} $('status').textContent = 'Der Schlüssel im Link stimmt nicht.'; }
+      else $('status').textContent = 'Keine Verbindung. Lade die Seite gleich nochmal.';
+    });
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) laden(); });
+  laden();
+})();
+</script>
+</body>
+</html>
