@@ -1,7 +1,7 @@
 // Alles, was man sieht: Straße, Lenker, Rückspiegel, Garage.
-import * as THREE from './three.module.js?v=c86dfd12';
-import * as M from './modelle.js?v=c86dfd12';
-import { ausgeben, stil, stilWaehlen, stilGroesse } from './stil.js?v=c86dfd12';
+import * as THREE from './three.module.js?v=4c1a82dd';
+import * as M from './modelle.js?v=4c1a82dd';
+import { ausgeben, stil, stilWaehlen, stilGroesse } from './stil.js?v=4c1a82dd';
 const { STIL, RAEDER, WELTEN, WETTER } = M;
 export const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const klemme = (w, a, b) => Math.min(b, Math.max(a, w));
@@ -111,23 +111,28 @@ function weltBauen(nr) {
   weltNr = nr;
   for (const r of rand) for (const m of r.netze) { szene.remove(m); m.geometry.dispose(); m.dispose(); }
   const w = WELTEN[nr];
-  rand = M.randstuecke(nr).map(({ form, licht, zahl, lage, farbe: ton, g, dreh, paar, versatz = 0, breit }) => {
+  rand = M.randstuecke(nr).map(({ form, licht, zahl, lage, farbe: ton, farben, g, dreh, paar, versatz = 0, breit }) => {
     const netze = [viele(form, matt, zahl)];
     if (licht) netze.push(viele(licht, leucht, zahl));
     const plaetze = Array.from({ length: zahl }, (_, i) => {
       const seite = i % 2 ? 1 : -1;
-      if (ton) netze[0].setColorAt(i, farbe.set(ton).offsetHSL((Math.random() - .5) * .05, 0, (Math.random() - .5) * .07));
+      if (ton || farben) netze[0].setColorAt(i, farbe.set(ton ?? farben[i % farben.length]).offsetHSL((Math.random() - .5) * .05, 0, (Math.random() - .5) * .07));
       return { x: lage(seite, i), s: versatz + (paar ? (i >> 1) * paar : (i + Math.random() * .8) * RUNDE / zahl), g: g ? g() : .75 + Math.random() * .7, d: dreh ? dreh(seite) : Math.random() * 6 };
     });
     return { netze, plaetze, breit };
   });
   const neu = M.flaechen.boden(w.boden); neu.repeat.copy(gras.repeat); gras.image = neu.image; gras.dispose(); gras.needsUpdate = true;
-  wand.material.map.dispose(); wand.material.map = M.flaechen.himmel(w.luft);
+  wand.material.map.dispose(); wand.material.map = M.flaechen.himmel(w.luft, w.sterne);
   belag.color.set(w.strasse);
   sonneStellen();
   scheinwerfer.intensity = w.abend ? 48 : 0; kegel.visible = !!w.abend;
-  wolken.visible = !w.abend;
+  wolken.visible = !w.abend && !w.sterne; meer.visible = !!w.meer; erde.visible = !!w.sterne;
 }
+// Küste: Wasser links neben dem Strand. Mond: die Erde als bemalte Kugel am Faden
+const meer = new THREE.Mesh(new THREE.PlaneGeometry(23, RUNDE, 1, 60).rotateX(-Math.PI / 2), biegen(new THREE.MeshPhongMaterial({ color: 0x3f9fb8, specular: 0x99c8d0, shininess: 60 })));
+meer.position.set(-24.6, .03, HINTEN - RUNDE / 2); meer.frustumCulled = false; meer.receiveShadow = true; szene.add(meer);
+const gischt = viele(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), biegen(new THREE.MeshBasicMaterial({ color: 0xf2fbfa, transparent: true, opacity: .75, depthWrite: false })), 60);
+const erde = new THREE.Mesh(M.erde(), new THREE.MeshLambertMaterial({ vertexColors: true, fog: false })); erde.position.set(-62, 66, -190); erde.scale.setScalar(17); szene.add(erde);
 const scheinwerfer = new THREE.SpotLight(0xfff0c8, 0, 75, .42, .7, 1); scheinwerfer.position.set(0, -.5, -1.7); scheinwerfer.target.position.set(0, -2.2, -22); kamera.add(scheinwerfer, scheinwerfer.target);
 // Lichtflecken unter den Laternen
 const kegel = viele(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), biegen(new THREE.MeshBasicMaterial({ map: M.flaechen.schein(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })), 20);
@@ -136,7 +141,7 @@ const kegel = viele(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), biegen(
 const TROPFEN = 260;
 const nieder = viele(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ transparent: true, opacity: .62, depthWrite: false }), TROPFEN);
 const tropfen = Array.from({ length: TROPFEN }, () => ({ x: (Math.random() - .5) * 26, y: Math.random() * 10, z: 2 - Math.random() * 34, w: Math.random() * 6 }));
-const FALL = { regen: [.02, .6, .02, 19, 0xdfe9ec], schnee: [.07, .07, .07, 2.6, 0xffffff], sand: [.035, .03, .3, .8, 0xc99a58] };
+const FALL = { flusen: [.07, .05, .2, .5, 0xb9b0a4], staub: [.04, .04, .04, .3, 0xb9b9c0], meteor: [.06, 1.1, .06, 15, 0xffa845], regen: [.02, .6, .02, 19, 0xdfe9ec], schnee: [.07, .07, .07, 2.6, 0xffffff], sand: [.035, .03, .3, .8, 0xc99a58] };
 const wt = { weit: 1, menge: 0, nass: 0, wind: 0 }, ton1 = new THREE.Color(), ton2 = new THREE.Color();
 let fallArt = 'regen';
 function wetterZeichnen(Z, dt) {
@@ -146,7 +151,7 @@ function wetterZeichnen(Z, dt) {
   for (const n of ['weit', 'menge', 'nass', 'wind']) wt[n] += (ziel[n] - wt[n]) * k;
   // Dunst und Rückwand rücken mit der Sichtweite zusammen
   const truebe = 1 - wt.weit;
-  ton1.set(w.himmel); if (fallArt !== 'sand') ton1.lerp(ton2.set(w.abend ? 0x4d5762 : 0xb4bec0), Math.min(.8, truebe * 1.6));
+  ton1.set(w.himmel); if (fallArt !== 'sand' && !w.sterne) ton1.lerp(ton2.set(w.abend ? 0x4d5762 : 0xb4bec0), Math.min(.8, truebe * 1.6));
   szene.fog.color.copy(ton1); szene.fog.near = 95 * wt.weit * wt.weit; szene.fog.far = 215 * wt.weit;
   wand.material.color.set(0xffffff).lerp(ton1, Math.min(.85, truebe * 1.4));
   huegel.forEach((m, i) => m.color.set(w.huegel[i]).lerp(ton1, Math.min(1, truebe * 2)));
@@ -158,7 +163,7 @@ function wetterZeichnen(Z, dt) {
     const p = tropfen[i];
     p.y -= tempo * dt; p.x += (drift + (fallArt === 'schnee' ? Math.sin(zeit * 1.5 + p.w) : 0)) * dt; p.z += (Z.art === 'fahrt' ? Z.v : 0) * dt * .8;
     if (p.y < 0) p.y += 10; if (p.z > 1) p.z -= 34; if (p.x > 13) p.x -= 26; if (p.x < -13) p.x += 26;
-    hilf.rotation.set(fallArt === 'regen' ? -Math.min(1.1, Z.v * .03) : 0, 0, -drift * .06); hilf.position.set(p.x + Z.x, fallArt === 'sand' ? p.y * .5 : p.y, p.z); hilf.scale.set(b, h, t); hilf.updateMatrix(); nieder.setMatrixAt(i, hilf.matrix);
+    hilf.rotation.set(['regen', 'meteor'].includes(fallArt) ? -Math.min(1.1, Z.v * .03) : 0, 0, -drift * .06); hilf.position.set(p.x + Z.x, ['sand', 'staub', 'flusen'].includes(fallArt) ? p.y * .5 : p.y, p.z); hilf.scale.set(b, h, t); hilf.updateMatrix(); nieder.setMatrixAt(i, hilf.matrix);
   }
   hilf.rotation.set(0, 0, 0); nieder.instanceMatrix.needsUpdate = true;
 }
@@ -188,7 +193,7 @@ export function torMalen(best) {
 }
 
 const FORM = M.dinge(), uhrwerk = M.schluessel();
-export const MASSE = Object.fromEntries(Object.entries(FORM).map(([k, { form, blank, ...rest }]) => [k, rest]));
+export const MASSE = Object.fromEntries(Object.entries({ ...FORM, ...M.ARTEN }).map(([k, { form, blank, bau, ...rest }]) => [k, rest]));
 // Bahnübergang: Teile werden einmal gebaut und wiederverwendet
 const bahnForm = [], signalRot = biegen(new THREE.MeshBasicMaterial({ color: 0x4a1512 }));
 let schrankenForm, zugForm;
@@ -212,12 +217,12 @@ function bahnZeichnen(d) {
 }
 export function dingBauen(art, umgedreht) {
   if (art === 'bahn') return bahnBauen();
-  const m = new THREE.Mesh(FORM[art].form, FORM[art].blank ? blank : matt);
-  m.frustumCulled = false; m.castShadow = !['pfuetze', 'eis', 'wehe'].includes(art); m.receiveShadow = true;
+  const a = FORM[art] ??= { ...M.ARTEN[art], form: M.ARTEN[art].bau() }, m = new THREE.Mesh(a.form, a.blank ? blank : matt);
+  m.frustumCulled = false; m.castShadow = a.typ !== 'fleck'; m.receiveShadow = true;
   if (umgedreht) m.rotation.y = Math.PI;
   if (art === 'karte') m.scale.setScalar(1.25);
-  if (art.startsWith('auto')) {
-    const k = new THREE.Mesh(uhrwerk, blank); k.position.set(0, 1.05, -1.8); k.frustumCulled = false;
+  if (a.typ === 'auto' && !a.ohne) {
+    const k = new THREE.Mesh(uhrwerk, blank); k.position.set(0, 1.05, -a.lang); k.frustumCulled = false;
     m.add(k); m.userData.schluessel = k;
   }
   szene.add(m);
@@ -255,6 +260,7 @@ function bemustern(m, name, orte, nurLack) {
         }
         if (uMuster == 3 && length(fract(uv / .075) - .5) < .27) diffuseColor.rgb = uZwei;
         if (uMuster == 4) { vec2 k = fract(uv / .05); if (min(k.x, k.y) < .11) diffuseColor.rgb = vec3(.27, .4, .63); }
+        if (uMuster == 5) diffuseColor.rgb = pow(.55 + .45 * cos(6.283 * (uv.x * 1.1 + uv.y * .7 + vec3(0., .67, .33))), vec3(1.6));
       }`);
   };
   m.customProgramCacheKey = () => name;
@@ -262,13 +268,13 @@ function bemustern(m, name, orte, nurLack) {
 }
 function musterSetzen(i) {
   const m = schmuck.optik(i).muster;
-  muster.uMuster.value = schmuck.lack === 2 ? 4 : schmuck.lack ? 0 : m?.nr ?? 0;
+  muster.uMuster.value = schmuck.lack > 1 ? schmuck.lack + 2 : schmuck.lack ? 0 : m?.nr ?? 0;
   muster.uLack.value.set(lackFarbe(i)); muster.uZwei.value.set(m?.farbe ?? 0xffffff);
 }
 bemustern(lack, 'haube', { quer: 'vOrt.x * .6', flamme: '.3 - vOrt.y * 1.3', zacke: 'vOrt.x * .8', uv: 'vOrt.xy' }, false);
 const ente = new THREE.Mesh(M.ente(), new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 60, specular: 0x666666 }));
 ente.scale.setScalar(.085); lenker.add(ente);
-const hauben = RAEDER.map((_, i) => {
+const hauben = RAEDER.map(({ bau: i }) => {
   const g = new THREE.Group(), [b, h, sp] = [[.31, .2, .75], [.33, .24, .6], [.37, .25, .7], [.36, .29, .3]][i];
   const zier = new THREE.Mesh(haube(b + .012, h + .012, sp, .02), i === 0 ? chrom : i === 1 ? chrom : messing); zier.position.z = -.03;
   g.add(new THREE.Mesh(haube(b, h, sp, .05), lack), zier);
@@ -480,11 +486,14 @@ export function zeichnen(Z, dt, wahl, best, ort, welt) {
   lenker.scale.setScalar(klein);
   lenker.position.set(0, -.606 * (1 - klein) + Z.stoss * -.05 + (ruhig || Z.luft ? 0 : Math.sin(S * 2.1) * .0015), 1.05 * (klein - Math.tan(Math.PI / 6) / Math.tan(blick * Math.PI / 360)));
   hauben.forEach((h, i) => { h.visible = i === wahl; }); lack.color.setHex(lackFarbe(wahl));
-  ente.visible = schmuck.ente; ente.position.set(0, [-.245, -.205, -.195, -.155][wahl] + Z.stoss * .05, -1.1); ente.rotation.set(Z.luft && !ruhig ? -.3 : 0, ruhig ? 0 : -neigung * 2.5, ruhig ? 0 : Math.sin(zeit * 7) * .05);
+  ente.visible = schmuck.ente; ente.position.set(0, [-.245, -.205, -.195, -.155][rad.bau] + Z.stoss * .05, -1.1); ente.rotation.set(Z.luft && !ruhig ? -.3 : 0, ruhig ? 0 : -neigung * 2.5, ruhig ? 0 : Math.sin(zeit * 7) * .05);
   instrumentMalen(Z, rad);
 
   // Landschaft vorbeiziehen
   strasse.offset.y = S / 16 % 1; gras.offset.y = S / 12 % 1;
+  gischt.visible = meer.visible;
+  if (meer.visible) { for (let i = 0; i < 60; i++) { const z = wieder(i * 4.5 - S), q = ruhig ? 0 : Math.sin(zeit * .9 + i * .7); hin(gischt, i, i % 3 ? -13.2 + q * .35 : -17 - i * 7 % 15, .045, z, i % 3 ? .55 + q * .15 : .16, 1, i % 3 ? 4.7 : 2.4); } gischt.instanceMatrix.needsUpdate = true; }
+  if (erde.visible && !ruhig) erde.rotation.y = zeit * .02;
   let n = 0;
   const gleise = Z.dinge.filter(d => d.art === 'bahn').map(d => S - d.s);
   for (const { netze, plaetze, breit } of rand) {
@@ -502,12 +511,12 @@ export function zeichnen(Z, dt, wahl, best, ort, welt) {
   for (let i = 0; i < 8; i++) hin(wolken, i, (i * 53 % 130) - 65, 24 + i * 7 % 15, -20 - ((i * 25 - S * .12) % 200 + 200) % 200, .8 + i % 3 * .35);
   wolken.instanceMatrix.needsUpdate = true;
   for (const d of Z.dinge) {
-    d.g.position.set(d.x, d.hoehe ?? (d.art === 'kanister' && !ruhig ? .12 + Math.sin(zeit * 4) * .08 : 0), S - ort(d));
-    if (d.art === 'kanister' || d.art === 'karte') d.g.rotation.y = zeit * 1.8;
+    d.g.position.set(d.x, d.hoehe ?? ((d.art === 'kanister' || d.typ === 'extra') && !ruhig ? .12 + Math.sin(zeit * 4) * .08 : 0), S - ort(d));
+    if (d.art === 'kanister' || d.art === 'karte' || d.typ === 'extra') d.g.rotation.y = zeit * 1.8;
     if (d.art === 'bahn') bahnZeichnen(d);
     if (d.g.userData.schluessel) d.g.userData.schluessel.rotation.z = -zeit * 5;
-    const auto = d.art.startsWith('auto'), lang = d.art === 'rampe';
-    if (n < DUNKEL && !d.flach) hin(dunkel, n++, d.x + .15, .02, d.g.position.z - (lang ? 2.7 : 0), (d.halb || 1.3) * 1.35, 1, auto ? 2.5 : lang ? 3 : .95);
+    const auto = d.typ === 'auto', lang = d.art === 'rampe';
+    if (n < DUNKEL && !d.flach) hin(dunkel, n++, d.x + .15, .02, d.g.position.z - (lang ? 2.7 : 0), (d.halb || 1.3) * 1.35, 1, auto ? d.lang + .7 : lang ? 3 : .95);
   }
   if (sicht && n < DUNKEL) hin(dunkel, n++, Z.x, .025, -1, .55, 1, 1.25);
   while (n < DUNKEL) hin(dunkel, n++, 0, -99, 0, 0);

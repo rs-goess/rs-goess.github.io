@@ -44,12 +44,12 @@ button:disabled{opacity:.55;cursor:default}
 #level span{position:relative;z-index:1}
 #level i{position:absolute;inset:0 auto 0 0;background:var(--messing)}
 /* Dunkles Feld hinter allem, was man beim Fahren lesen soll */
-#auftraege,#knapp,#meldung{background:rgb(43 42 40/.78);background:color-mix(in srgb,var(--kontur) 80%,transparent);color:#fff;border-radius:8px}
+#auftraege,#knapp,#extras,#meldung{background:rgb(43 42 40/.78);background:color-mix(in srgb,var(--kontur) 80%,transparent);color:#fff;border-radius:8px}
 #auftraege{display:grid;gap:4px;justify-items:start;padding:7px 14px;font-size:20px;line-height:1.15;font-variant-numeric:tabular-nums}
 #auftraege .fertig{color:#ffcf4d}
 /* Meldungen stehen am rechten Rand, damit die Fahrbahn frei bleibt. Nur Warnungen kommen oben in die Mitte. */
 #neues{position:fixed;z-index:5;right:16px;top:140px;display:grid;gap:8px;justify-items:end;text-align:right;max-width:min(320px,36vw);pointer-events:none}
-#knapp{padding:6px 14px;font-size:26px;line-height:1.15;color:#ffcf4d;pointer-events:none}
+#knapp,#extras{padding:6px 14px;font-size:26px;line-height:1.15;color:#ffcf4d;pointer-events:none}
 #knapp.hopp{animation:hopp .3s}
 #liste.auftrag{height:261px;grid-auto-rows:max-content;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;gap:5px;padding-right:4px}
 #liste.auftrag button{grid-template-columns:minmax(0,1fr) auto;min-height:48px;padding:4px 10px;gap:0 10px;touch-action:pan-y;white-space:normal;line-height:1.1}
@@ -57,6 +57,8 @@ button:disabled{opacity:.55;cursor:default}
 #liste.stil button{min-height:48px;gap:0 12px;padding:3px 12px}#liste.stil small{grid-column:2/4;white-space:normal;line-height:1.05}#liste.stil{gap:4px}#liste.stil i{border-radius:4px}
 #liste.strecke button{min-height:46px;padding:3px 12px}#liste.strecke small{grid-column:2/4;white-space:normal;line-height:1.1}#liste.strecke{gap:5px}
 #liste.optik{grid-template-columns:1fr 1fr;gap:5px}#liste.optik .breit{grid-column:1/-1;grid-template-columns:1fr auto;min-height:40px}#liste.optik button{min-height:50px;padding:2px 10px;gap:0 10px;white-space:normal;line-height:1.1}#liste.optik small{grid-column:2/4;font-size:16px}#liste.optik i{border-radius:5px}
+#liste.strecke{grid-template-columns:repeat(2,minmax(0,1fr))}#liste.strecke .breit{grid-column:1/-1}#liste.strecke button{min-height:44px;white-space:normal;line-height:1.1;padding:3px 8px;gap:0 7px;grid-template-columns:18px minmax(0,1fr) auto}#liste.strecke i{width:18px;height:20px}#liste.strecke u{display:none}#liste.strecke button:not(.breit) small{font-size:15px;white-space:nowrap}
+#liste.rad{gap:5px}#liste.rad button{min-height:47px;padding:3px 12px}
 #liste.bilanz{gap:0;align-content:start}
 #liste.bilanz div{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:baseline;padding:4px 4px;border-bottom:2px solid rgb(127 125 120/.4);line-height:1.15}
 #liste.bilanz div{grid-template-columns:auto 1fr auto}#liste.bilanz small{grid-column:2;grid-row:1}#liste.bilanz em{grid-column:3;font-size:20px;font-variant-numeric:tabular-nums}#liste.bilanz u{display:none}
@@ -135,14 +137,14 @@ p{margin:8px 0 14px;line-height:1.3}
 #pause div{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(420px,92vw);background:var(--papier);border:4px solid var(--dunkel);border-radius:6px;padding:20px 22px}
 #weiter{min-height:68px;font-size:28px;background:var(--gruen);color:var(--papier)}
 @media(min-height:521px) and (max-height:820px) and (orientation:landscape){#menue{padding-top:10px;padding-bottom:10px}#tafel{padding:12px 20px}#text{margin:4px 0 8px;line-height:1.2}#zahlen{margin-bottom:8px}#liste{margin-bottom:8px}#los{min-height:58px}}
-@media(max-width:480px){#liste.stil small{display:none}}
+@media(max-width:480px){#liste.stil small{display:none}#liste.strecke button:not(.breit) small{font-size:14px}}
 @media(orientation:portrait){#menue{align-items:flex-end;padding:12px}#tafel{width:100%;max-width:640px;margin:0 auto;max-height:72%}h1{font-size:38px}}
 @media(max-height:520px) and (orientation:landscape){
   #menue{padding:8px}#tafel{width:56vw;padding:10px 14px}h1{font-size:28px}p{margin:2px 0 6px;font-size:16px;line-height:1.15}
   #zahlen{margin-bottom:6px}#zahlen div{display:flex;gap:8px;align-items:baseline;font-size:16px}#zahlen b{font-size:20px;order:2}
   #liste{grid-template-columns:1fr 1fr;gap:5px;margin-bottom:6px;min-height:0}#liste.tuning button{min-height:36px;grid-template-columns:1fr auto}#text{display:none}#reiter{margin-bottom:5px}#reiter button{min-height:36px;font-size:15px}#liste button{min-height:44px;font-size:16px;gap:1px 7px;padding:3px 7px;grid-template-columns:18px 1fr auto}#liste i{width:18px;height:18px}#liste em{font-size:14px}
   #los{min-height:46px;font-size:22px}.klein{margin-top:5px}.klein button{min-height:40px;font-size:15px}
-  #pfeile:not(.weit){scale:.75;transform-origin:100% 100%}.behaelter,.karte{height:66px;min-width:56px}.behaelter{width:56px}.behaelter b,.karte b{font-size:19px;bottom:4px}#neues{top:8px;right:144px;gap:4px;max-width:min(290px,37vw)}#meldung,#knapp{padding:3px 10px;font-size:18px}#meldung::first-line{font-size:23px}#meldung.warnung{position:static;translate:none;font-size:19px}#neues:has(#erfolg:not([hidden])) :is(#knapp,#meldung:not(.warnung)),#meldung.warnung:not([hidden])~#erfolg,#knapp:has(~.warnung:not([hidden])){display:none}#auftraege{font-size:15px;gap:1px;padding:4px 9px}#liste.auftrag{grid-template-columns:1fr;height:118px}#liste.strecke .breit,#liste.bilanz .summe{grid-column:1/-1}#liste.bilanz{gap:0 18px}#liste.bilanz div{padding:3px 2px;font-size:16px}#liste.bilanz small{font-size:14px}#liste.bilanz em{font-size:16px}#liste.bilanz .summe,#liste.bilanz .summe em{font-size:20px}#liste.optik{grid-template-columns:repeat(4,1fr)}#liste.optik button{min-height:40px;padding:2px 6px}#liste.optik .breit{min-height:32px}#liste.optik small{font-size:13px}#liste.stil small{display:none}#liste.stil button{min-height:36px}#liste.stil i{grid-row:auto}#liste.auftrag button{grid-template-columns:1fr auto;min-height:34px}#liste small{font-size:14px}h2{font-size:17px}#erfolg b{font-size:17px}#erfolg span{font-size:14px}#reiter button{padding:2px}
+  #pfeile:not(.weit){scale:.75;transform-origin:100% 100%}.behaelter,.karte{height:66px;min-width:56px}.behaelter{width:56px}.behaelter b,.karte b{font-size:19px;bottom:4px}#neues{top:8px;right:144px;gap:4px;max-width:min(290px,37vw)}#meldung,#knapp,#extras{padding:3px 10px;font-size:18px}#meldung::first-line{font-size:23px}#meldung.warnung{position:static;translate:none;font-size:19px}#neues:has(#erfolg:not([hidden])) :is(#knapp,#meldung:not(.warnung)),#meldung.warnung:not([hidden])~#erfolg,#knapp:has(~.warnung:not([hidden])){display:none}#auftraege{font-size:15px;gap:1px;padding:4px 9px}#liste.auftrag{grid-template-columns:1fr;height:118px}#liste.strecke .breit,#liste.bilanz .summe{grid-column:1/-1}#liste.strecke{grid-template-columns:repeat(4,minmax(0,1fr))}#liste.strecke .breit small,#liste.strecke button:not(.breit) i{display:none}#liste.strecke button{min-height:42px;font-size:15px}#liste.strecke .breit{min-height:30px}#liste.strecke button:not(.breit){grid-template-columns:1fr}#liste.strecke button:not(.breit) small{grid-column:1;font-size:12px}#liste.strecke button:not(.breit){padding:3px 5px}#liste.rad button{min-height:38px}#liste.bilanz{gap:0 18px}#liste.bilanz div{padding:3px 2px;font-size:16px}#liste.bilanz small{font-size:14px}#liste.bilanz em{font-size:16px}#liste.bilanz .summe,#liste.bilanz .summe em{font-size:20px}#liste.optik{grid-template-columns:repeat(4,1fr)}#liste.optik button{min-height:40px;padding:2px 6px}#liste.optik .breit{min-height:32px}#liste.optik small{font-size:13px}#liste.stil small{display:none}#liste.stil button{min-height:36px}#liste.stil i{grid-row:auto}#liste.auftrag button{grid-template-columns:1fr auto;min-height:34px}#liste small{font-size:14px}h2{font-size:17px}#erfolg b{font-size:17px}#erfolg span{font-size:14px}#reiter button{padding:2px}
 }
 @media(max-width:480px){.weit .pfeil{width:72px;height:72px}.weit #rechtsab{left:100px}.weit #runter{right:100px}#best{font-size:17px;padding:4px 8px}#auftraege{font-size:15px;margin-top:14px;padding:4px 9px;max-width:44vw}#level{min-width:112px}#neues{right:10px;max-width:42vw}#neues:has(#erfolg:not([hidden])) :is(#knapp,#meldung:not(.warnung)){display:none}#meldung,#knapp{padding:3px 10px;font-size:17px}#meldung::first-line{font-size:21px}#meldung.warnung{top:235px;font-size:22px}#rechts{gap:8px}#oben{gap:6px}.klein{flex-wrap:wrap}}
 @media(max-width:480px) and (orientation:portrait){#pfeile.weit .pfeil{bottom:135px}#pfeile.weit{height:400px}#pfeile:not(.weit){bottom:125px}#tafel{padding:12px 16px}h1{font-size:30px}#text{font-size:17px;line-height:1.15;margin:4px 0 8px}#zahlen{margin-bottom:8px}#zahlen div{display:flex;gap:8px;align-items:baseline;font-size:16px}#zahlen b{font-size:20px;order:2}#liste{gap:5px;margin-bottom:8px;min-height:0}#liste.strecke em{font-size:14px}#tafel:not([data-r=rad]) #text{display:none}#reiter button{min-height:42px;font-size:16px}#liste button{min-height:46px;padding:3px 10px}#los{min-height:54px;font-size:24px}.klein{margin-top:6px}.klein button{min-height:44px;font-size:16px}}
@@ -169,6 +171,7 @@ p{margin:8px 0 14px;line-height:1.3}
   <div class="pfeil" id="rechtsab"><svg viewBox="0 0 40 40"><path d="M20 3 36 20H27V37H13V20H4Z"/></svg></div>
 </div>
 <div id="neues">
+<div id="extras" hidden></div>
 <div id="knapp" hidden></div>
 <div id="meldung" hidden></div>
 <div id="erfolg" role="status" hidden><svg viewBox="0 0 40 40"><path d="M10 2h8l4 12h-6zM30 2h-8l-4 12h6z"/><circle cx="20" cy="25" r="12"/><path class="stern" d="m20 17 2.4 5.2 5.6.6-4.2 3.8 1.2 5.6-5-2.9-5 2.9 1.2-5.6-4.2-3.8 5.6-.6z"/></svg><b></b><span></span></div>
@@ -190,11 +193,11 @@ p{margin:8px 0 14px;line-height:1.3}
   <button id="pausestand">Spielstand</button>
   <button id="pausevoll">Vollbild</button>
 </div></div>
-<script src="kein-zoom.js?v=c86dfd12"></script>
-<script src="werkzeug.js?v=c86dfd12"></script>
+<script src="kein-zoom.js?v=4c1a82dd"></script>
+<script src="werkzeug.js?v=4c1a82dd"></script>
 <script src="../feedback.js"></script>
-<script src="spielstand.js?v=c86dfd12"></script>
-<script type="module" src="spiel.js?v=c86dfd12"></script>
-<script src="handy.js?v=c86dfd12" data-papier="#f3eee2" data-tinte="#2b2a28" data-knopf="#2f5d46" data-knopftext="#f3eee2" data-schrift="Schild"></script>
+<script src="spielstand.js?v=4c1a82dd"></script>
+<script type="module" src="spiel.js?v=4c1a82dd"></script>
+<script src="handy.js?v=4c1a82dd" data-papier="#f3eee2" data-tinte="#2b2a28" data-knopf="#2f5d46" data-knopftext="#f3eee2" data-schrift="Schild"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
-import { RAEDER, RAMPE, WELTEN, WETTER, OPTIK } from './modelle.js?v=c86dfd12';
-import * as B from './buehne.js?v=c86dfd12';
-import { STILE } from './stil.js?v=c86dfd12';
+import { RAEDER, RAMPE, WELTEN, WETTER, OPTIK } from './modelle.js?v=4c1a82dd';
+import * as B from './buehne.js?v=4c1a82dd';
+import { STILE } from './stil.js?v=4c1a82dd';
 
 // ---------- Stellschrauben ----------
 const WERTE = {
@@ -13,6 +13,7 @@ const WERTE = {
   level: 700, geldJeLevel: .25,            // m je Level, mehr Geld je Level
   sprungJeMeter: .25, sprungHindernis: 4, sauber: 1.5, serieMax: 4, karte: 2,
   knappAbstand: .8, knappGeld: 3, knappMax: 5, knappZeit: 8,   // m, Geld, höchster Faktor, Sekunden bis die Serie verfällt
+  extraErste: 350, extraAlle: 550, magnet: 10, doppelt: 12, spurkarte: 1,   // m, m, Sekunden, Sekunden, Geld je Karte auf der Straße
   bahnErste: 1550, bahnAlle: 1100, bahnGeld: 10, bahnHusch: 25
 };
 // Aufträge: drei Schwierigkeiten, Prämie dazu passend. hoechst: es zählt der beste Wert statt der Summe
@@ -26,7 +27,10 @@ const AUFTRAEGE = {
   kanister: { werte: [2, 4, 6], text: n => `${n} Kanister sammeln` },
   strecke: { werte: [800, 1600, 2800], text: n => `${n} m weit fahren` },
   glatt: { werte: [200, 450, 800], text: n => `${n} m bei Nässe oder Glätte` },
-  bahn: { werte: [1, 2, 3], text: n => n > 1 ? `${n} Bahnübergänge schaffen` : 'Einen Bahnübergang schaffen' }
+  bahn: { werte: [1, 2, 3], text: n => n > 1 ? `${n} Bahnübergänge schaffen` : 'Einen Bahnübergang schaffen' },
+  extra: { werte: [2, 4, 7], text: n => `${n} Extras im goldenen Ring` },
+  ueber: { werte: [2, 5, 9], text: n => `${n} Hindernisse überspringen` },
+  spur: { werte: [8, 20, 40], text: n => `${n} Geldkarten auf der Straße` }
 };
 const PRAEMIE = [40, 100, 220];
 // Erfolge gibt es einmal. geheim: erst sichtbar, wenn man ihn hat
@@ -40,9 +44,13 @@ const ERFOLGE = [
   { id: 'flieger', name: 'Weitflieger', text: 'Ein Sprung über 60 m', geld: 120 },
   { id: 'vollgas', name: 'Tacho am Anschlag', text: '239 km/h erreichen', geld: 150 },
   { id: 'lang', name: 'Sitzfleisch', text: '5000 m in einer Fahrt', geld: 200 },
-  { id: 'reise', name: 'Weltreise', text: 'Auf jeder Strecke 1000 m schaffen', geld: 200 },
+  { id: 'reise', name: 'Weltreise', text: 'Auf vier Strecken 1000 m schaffen', geld: 200 },
+  { id: 'reisebuero', name: 'Reisebüro', text: 'Auf allen acht Strecken 1000 m schaffen', geld: 500 },
+  { id: 'mond', name: 'Großer Sprung', text: 'Auf dem Mond über 120 m weit springen', geld: 250 },
+  { id: 'sammelwut', name: 'Sammelwut', text: 'Sechs Extras in einer Fahrt', geld: 120 },
   { id: 'schrauber', name: 'Schrauber', text: 'Ein Motorrad komplett tunen', geld: 200 },
-  { id: 'sammler', name: 'Volle Garage', text: 'Alle vier Motorräder besitzen', geld: 300 },
+  { id: 'sammler', name: 'Volle Garage', text: 'Vier Motorräder besitzen', geld: 300 },
+  { id: 'fuhrpark', name: 'Fuhrpark', text: 'Alle sechs Motorräder besitzen', geld: 600 },
   { id: 'gold', name: 'Goldtag', text: 'Gold auf der Tagesstrecke holen', geld: 250 },
   { id: 'paradies', name: 'Paradiesvogel', text: 'In allen acht Fächern unter „Optik“ etwas anderes als ab Werk', geld: 150 },
   { id: 'frueh', geheim: true, name: 'Das ging schnell', text: 'Unfall auf den ersten 150 Metern', geld: 15 },
@@ -53,15 +61,19 @@ const ERFOLGE = [
   { id: 'sonntag', geheim: true, name: 'Sonntagsfahrer', text: '1200 m weit, ohne einmal Gas zu geben', geld: 80 },
   { id: 'reserve', geheim: true, name: 'Nur noch Dämpfe', text: 'Kanister erwischt bei höchstens 3 % Diesel', geld: 100 },
   { id: 'geist', geheim: true, name: 'Falsche Seite', text: '400 m am Stück im Gegenverkehr überlebt', geld: 120 },
+  { id: 'dickkopf', geheim: true, name: 'Dickkopf', text: 'Drei Hindernisse in einer Fahrt mit dem Goldhelm weggerammt', geld: 120 },
+  { id: 'vanille', geheim: true, name: 'Einmal Vanille, bitte', text: 'In den Eiswagen gefahren', geld: 50 },
+  { id: 'teddy', geheim: true, name: 'Teddy war stärker', text: 'Von einem Kuscheltier gestoppt worden', geld: 50 },
+  { id: 'ufo', geheim: true, name: 'Unheimliche Begegnung', text: 'Mit einem Ufo zusammengestoßen', geld: 60 },
   { id: 'luft', geheim: true, name: 'Leer, aber hoch', text: 'Mitten im Sprung ging der Diesel aus', geld: 150 }
 ];
-const SCHMUCK = [{ ab: 5, name: 'Gummiente am Lenker' }, { ab: 10, name: 'Goldlack', lack: 1 }, { ab: 18, name: 'Karopapier-Lack', lack: 2 }];
+const SCHMUCK = [{ ab: 5, name: 'Gummiente am Lenker' }, { ab: 10, name: 'Goldlack', lack: 1 }, { ab: 18, name: 'Karopapier-Lack', lack: 2 }, { ab: 25, name: 'Regenbogen-Lack', lack: 3 }];
 // Tuning: je Motorrad drei Stufen. Preis = Grundpreis des Motorrads × Stufe
 const TUNING = [
   { id: 'motor', name: 'Beschleunigung' }, { id: 'bremse', name: 'Bremsen' }, { id: 'reifen', name: 'Bodenhaftung' },
   { id: 'tank', name: 'Größerer Tank' }, { id: 'feder', name: 'Sprungkraft' }
 ];
-const TUNINGPREIS = [40, 90, 170, 320], STUFENPREIS = [1, 2, 3.5];
+const TUNINGPREIS = [40, 90, 170, 320, 240, 520], STUFENPREIS = [1, 2, 3.5];
 const teil = (id, i) => i === undefined && istTag ? 0 : stand.tuning[i ?? stand.wahl]?.[id] ?? 0;
 const fahrrad = () => istTag ? LEIHRAD : stand.wahl;
 // Tagesstrecke: jeden Tag eine andere, für alle Spieler gleich, immer mit demselben Leihmotorrad ohne Tuning
@@ -76,16 +88,18 @@ const zufall = liste => liste[Math.floor(wuerfel() * liste.length)];
 const folge = a => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
 // ---------- Spielstand auf diesem Gerät ----------
-const stand = { geld: 0, besitz: [0], wahl: 0, best: [0, 0, 0, 0], welt: 0, tag: { nr: 0, best: 0, medaille: 0 }, bahnKennt: false, tuning: {}, auftraege: [], erledigt: 0, erfolge: [], kisten: 0, stil: 'modell', lack: 0, sicht: 0, optik: {}, optikHat: [], ente: true, daumen: matchMedia('(pointer: coarse)').matches };
+const stand = { geld: 0, besitz: [0], wahl: 0, best: [], welt: 0, tag: { nr: 0, best: 0, medaille: 0 }, bahnKennt: false, tuning: {}, auftraege: [], erledigt: 0, erfolge: [], kisten: 0, stil: 'modell', lack: 0, sicht: 0, optik: {}, optikHat: [], ente: true, daumen: matchMedia('(pointer: coarse)').matches };
 try { Object.assign(stand, JSON.parse(localStorage.getItem('motorrad-spiel'))); } catch { /* neu anfangen */ }
-if (!Array.isArray(stand.best)) stand.best = [Number(stand.best) || 0, 0, 0, 0];   // Spielstand der ersten Fassung
-const welt = () => istTag ? tagNr % WELTEN.length : stand.welt, faktor = () => istTag ? TAGFAKTOR : WELTEN[stand.welt].faktor;
+if (!Array.isArray(stand.best)) stand.best = [Number(stand.best) || 0];   // Spielstand der ersten Fassung
+stand.best = WELTEN.map((_, i) => stand.best[i] || 0);   // neue Strecken kommen hinten dazu
+const ACHTAB = 20811;   // ab dem 24.12.2026 kommen auch die vier neuen Strecken als Tagesstrecke dran
+const tagWelt = () => tagNr % (tagNr < ACHTAB ? 4 : WELTEN.length), welt = () => istTag ? tagWelt() : stand.welt, fall = () => WERTE.schwerkraft * (WELTEN[welt()].fall ?? 1), faktor = () => istTag ? TAGFAKTOR : WELTEN[stand.welt].faktor;
 function tagPruefen() {
   const d = new Date(); tagNr = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5;
   if (stand.tag.nr !== tagNr) stand.tag = { nr: tagNr, best: 0, medaille: 0 };
 }
 tagPruefen();
-const best = () => istTag ? stand.tag.best : stand.best[stand.welt], weltOffen = i => i === 0 || stand.best[i - 1] >= WELTEN[i].ab;
+const best = () => istTag ? stand.tag.best : stand.best[stand.welt], weltOffen = i => i === 0 || stand.best[WELTEN[i].nach] >= WELTEN[i].ab;
 const sichern = () => { try { localStorage.setItem('motorrad-spiel', JSON.stringify(stand)); } catch { /* ohne Speichern */ } };
 addEventListener('pagehide', sichern); document.addEventListener('visibilitychange', () => document.hidden && sichern());   // am Handy kommt oft nur das zweite
 Spielstand.einrichten({ spiel: 'motorrad-spiel', titel: 'Motorrad-Spiel', schluessel: ['motorrad-spiel'],
@@ -122,7 +136,8 @@ auftraegeFuellen();
 // fahrt: Anteil am eigenen Tempo. Positiv kommt entgegen, negativ fährt voraus. Autos treffen immer genau
 // an ihrer Stelle s auf den Spieler, deshalb bleibt die geplante Lücke frei.
 function setzen(art, x, s, fahrt = 0, mehr = {}) {
-  if (art === 'auto' && wuerfel() < .5) art = 'auto2';
+  const w = WELTEN[welt()], auswahl = { auto: w.autos, kiste: w.fest, ast: w.quer }[art];
+  if (auswahl) art = zufall(auswahl);   // jede Strecke hat ihre eigenen
   const g = B.dingBauen(art, fahrt < 0);
   Z.dinge.push({ art, x, s, fahrt, g, ...B.MASSE[art], ...mehr });
 }
@@ -138,23 +153,25 @@ function reiheSetzen(s) {
   const amGleis = Math.abs(s - Z.bahnBei) < 130;   // hier weder Autos noch Rampen
   const wetter = WETTER[wetterBei(s)];
   // steigt bis Level 6 (in schweren Welten früher), danach langsam weiter
-  const schwer = Math.min(1.35, (s + welt() * 350) / 3500), tempo = istTag ? grund(s) / 3.6 * 1.2 : Math.max(Z.v, grund(s) / 3.6);
+  const schwer = Math.min(1.35, (s + WELTEN[welt()].hart * 350) / 3500), tempo = istTag ? grund(s) / 3.6 * 1.2 : Math.max(Z.v, grund(s) / 3.6);
   const gegen = s > WERTE.gegenverkehrAb, fest = gegen ? [1, 2] : [0, 1, 2];
   let weiter = Math.max(26, tempo * (2.1 - .75 * schwer) * (1 + (1 - wetter.haft) * .25));
+  const flug = 1 / (WELTEN[welt()].fall ?? 1);   // auf dem Mond fliegt man länger
+  const vorGleis = 130 * flug + (RAEDER[fahrrad()].top / 3.6) ** 2 / WERTE.bremse * .7;   // nach der Landung muss der Bremsweg noch reichen
   let frei;
-  if (s > 120 && !(amGleis && s < Z.bahnBei) && wuerfel() < .24) {
+  if (s > 120 && !(s < Z.bahnBei && Z.bahnBei - s < vorGleis) && wuerfel() < .24) {
     const spur = zufall(fest), dahinter = RAMPE.lang + Math.max(8, tempo * .45);
     setzen('rampe', SPUR[spur], s, 0, { nr: ++Z.rampen });
     // Geldkarten entlang der Flugbahn
-    for (const t of [.25, .5, .75]) setzen('karte', SPUR[spur], s + RAMPE.lang + tempo * t, 0, { hoehe: RAMPE.hoch + 1.1 + WERTE.absprung * t - 4.9 * t * t });
+    for (const a of flug > 1 ? [.25, .5, .75, 1, 1.25] : [.25, .5, .75]) { const t = a * (flug > 1 ? 1.35 : 1); setzen('karte', SPUR[spur], s + RAMPE.lang + tempo * t, 0, { hoehe: RAMPE.hoch + 1.1 + WERTE.absprung * t - fall() / 2 * t * t }); }
     setzen('kiste', SPUR[spur], s + dahinter);
     frei = zufall([0, 1, 2].filter(i => i !== spur));
     const dritte = 3 - spur - frei;
     if (fest.includes(dritte) && wuerfel() < .3 + schwer * .4) { setzen('kiste', SPUR[dritte], s + dahinter); Z.belegt[dritte] = s + dahinter; }
     Z.belegt[spur] = s + dahinter;
     // Landefläche frei halten, auch wenn bis dahin noch beschleunigt wird
-    const schnell = istTag ? RAEDER[LEIHRAD].top / 3.6 : Math.max(tempo, Math.min(RAEDER[fahrrad()].top / 3.6, Math.sqrt(Z.v ** 2 + 9 * (s - Z.s))));
-    weiter = Math.max(dahinter + tempo, RAMPE.lang + schnell * 1.45) + weiter * .8;
+    const schnell = istTag ? RAEDER[LEIHRAD].top / 3.6 : Math.max(tempo, Math.min(RAEDER[fahrrad()].top / 3.6, Math.sqrt(Z.v ** 2 + 2 * WERTE.gas * (1 + .22 * teil('motor')) * (s - Z.s))));
+    weiter = Math.max(dahinter + tempo, RAMPE.lang + schnell * 1.45 * flug) + weiter * .8;
   } else {
     frei = zufall([0, 1, 2].filter(i => Math.abs(i - Z.frei) < 2));
     let zu = [0, 1, 2].filter(i => i !== frei);
@@ -171,7 +188,10 @@ function reiheSetzen(s) {
   if (s - Z.kanisterBei > tempo * WERTE.kanisterAlle) {
     setzen('kanister', SPUR[frei], s + weiter * .5);
     Z.kanisterBei = s;
-  }
+  } else if (s > Z.extraBei) {
+    setzen(zufall(['helm', 'magnet', 'doppelt']), SPUR[frei], s + weiter * .5);
+    Z.extraBei = s + WERTE.extraAlle * (.8 + wuerfel() * .4);
+  } else if (s > 150 && wuerfel() < .35) for (let i = 0; i < 4; i++) setzen('karte', SPUR[frei], s + weiter * .5 + (i - 1.5) * 4, 0, { hoehe: .9, amBoden: true });
   // Rutschige Stelle zwischen zwei Reihen
   if (wetter.fleck && !amGleis && wuerfel() < .3 + schwer * .25) setzen(wetter.fleck, zufall(SPUR), s + weiter * .6, 0, { flach: true });
   Z.naechste = s + weiter;
@@ -187,7 +207,7 @@ function start() {
   leeren(); tagPruefen(); wuerfel = Math.random; auftraegeFuellen();
   const bahnFolge = istTag ? folge(tagNr * 31 + 7) : Math.random;
   if (istTag) wuerfel = folge(tagNr);
-  Object.assign(Z, { art: 'fahrt', s: 0, x: 0, y: 0, v: WERTE.grundtempo / 3.6, vy: 0, vx: 0, luft: false, aufRampe: false, tank: 100, verdient: 0, zeit: 0, stoss: 0, rampen: 0, serie: 0, letzteRampe: 0, spruenge: 0, wetter: wetterBei(0), haft: 1, rutscht: false, boe: 0, uhr: 0, rufe: [], knapp: 0, knappUhr: 0, bahn: null, bahnBei: WERTE.bahnErste, zaehl: {}, geschafft: 0, gasGegeben: false, links: 0, steht: 0, sturz: false, hinweis: 0, ruf: '', einnahme: {}, weitester: 0, besterKnapp: 0, medaille: istTag ? stand.tag.medaille : 0, bahnFolge, schildGesagt: false, naechste: 80, frei: 1, belegt: [-99, -99, -99], kanisterBei: 0 });
+  Object.assign(Z, { art: 'fahrt', s: 0, x: 0, y: 0, v: WERTE.grundtempo / 3.6, vy: 0, vx: 0, luft: false, aufRampe: false, tank: 100, verdient: 0, zeit: 0, stoss: 0, rampen: 0, serie: 0, letzteRampe: 0, spruenge: 0, wetter: wetterBei(0), haft: 1, rutscht: false, boe: 0, uhr: 0, rufe: [], knapp: 0, knappUhr: 0, bahn: null, bahnBei: WERTE.bahnErste, zaehl: {}, geschafft: 0, gasGegeben: false, links: 0, steht: 0, sturz: false, hinweis: 0, ruf: '', einnahme: {}, weitester: 0, besterKnapp: 0, medaille: istTag ? stand.tag.medaille : 0, bahnFolge, schildGesagt: false, naechste: 80, frei: 1, belegt: [-99, -99, -99], kanisterBei: 0, extraBei: WERTE.extraErste, helm: false, magnet: 0, doppelt: 0 });
   sichern(); auftraegeZeigen();
   $('menue').hidden = true; document.body.classList.add('faehrt'); B.torMalen(best());
   document.activeElement?.blur();
@@ -227,7 +247,8 @@ function schritt(dt) {
   if (Math.abs(Z.x) >= RAND) Z.vx = 0;
   const weg = Z.v * dt, vorher = Z.s;
   Z.s += weg;
-  const level = levelBei(Z.s), rate = (1 + WERTE.geldJeLevel * (level - 1)) * faktor();
+  const level = levelBei(Z.s), rate = (1 + WERTE.geldJeLevel * (level - 1)) * faktor() * (Z.doppelt > 0 ? 2 : 1);
+  Z.doppelt = Math.max(0, Z.doppelt - dt); Z.magnet = Math.max(0, Z.magnet - dt);
   if (level > levelBei(vorher)) {
     Z.wetter = wetterBei(Z.s);
     rufen(`Level ${level}\n${WETTER[Z.wetter].name}`); ton({ von: 520, bis: 780, dauer: .18 });
@@ -254,9 +275,9 @@ function schritt(dt) {
     if (d.art === 'rampe' ? d.s + RAMPE.lang < Z.s : ort(d) < Z.s) {
       d.gezaehlt = true;
       if (d.art === 'rampe' && !Z.luft && !Z.aufRampe) Z.serie = 0;   // Rampe ausgelassen
-      if (Z.luft && d.hoch < 5 && d.art !== 'kanister' && d.art !== 'rampe' && Math.abs(d.x - Z.x) < d.halb + .4) Z.ueber++;
-      if (d.art.startsWith('auto')) zaehlen('autos');
-      if (!Z.luft && ['kiste', 'ast', 'auto', 'auto2'].includes(d.art) && Math.abs(d.x - Z.x) - d.halb - .25 < WERTE.knappAbstand) {
+      if (Z.luft && d.hoch < 5 && WAND.has(d.typ) && Math.abs(d.x - Z.x) < d.halb + .4) Z.ueber++;
+      if (d.typ === 'auto') zaehlen('autos');
+      if (!Z.luft && WAND.has(d.typ) && Math.abs(d.x - Z.x) - d.halb - .25 < WERTE.knappAbstand) {
         Z.knapp = Math.min(WERTE.knappMax, Z.knapp + 1); Z.knappUhr = WERTE.knappZeit;
         const g = Math.round(WERTE.knappGeld * Z.knapp * rate);
         verdienen('knapp', g); zaehlen('knapp'); Z.besterKnapp = Math.max(Z.besterKnapp, Z.knapp);
@@ -271,19 +292,31 @@ function schritt(dt) {
     if (p > 0 && p <= 1) boden = p * RAMPE.hoch;
   }
   if (Z.luft) {
-    Z.vy -= WERTE.schwerkraft * dt; Z.y += Z.vy * dt;
+    Z.vy -= fall() * dt; Z.y += Z.vy * dt;
     if (Z.y <= boden) { Z.y = boden; Z.luft = false; landen(rate); Z.stoss = klemme(-Z.vy / 6, 0, 1); ton({ von: 90, bis: 45, dauer: .2, form: 'sine', laut: .4 }); B.streuen(8, Z.x, .1, -1, [0xb9b2a4, 0x8d9f5c], 3); }
   } else if (boden) { Z.y = boden; Z.aufRampe = boden > RAMPE.hoch * .4; }
   else if (Z.aufRampe) { Z.aufRampe = false; Z.luft = true; Z.vy = WERTE.absprung + .35 * teil('feder'); Z.ab = Z.s; Z.ueber = 0; }
   else Z.y = 0;
 
+  // Magnet: zieht Karten, Kanister und Extras von vorn heran
+  if (Z.magnet > 0) for (const d of Z.dinge) if ((d.art === 'karte' || d.art === 'kanister' || d.typ === 'extra') && d.s - Z.s < 26 && d.s > Z.s - 2) {
+    const k = Math.min(1, dt * 7); d.x += (Z.x - d.x) * k; if (d.hoehe) d.hoehe += (Z.y + .9 - d.hoehe) * k;
+  }
   // Berührungen
   for (const d of Z.dinge) {
     if (d.art === 'rampe' || d.weg || d.flach || Math.abs(ort(d) - Z.s - 1) > d.lang + .5 || Math.abs(d.x - Z.x) > d.halb + .25 || Z.y > d.hoch - .1 || (d.hoehe && Math.abs(d.hoehe - Z.y - .9) > 1.5)) continue;
     if (d.art === 'karte') {
-      d.weg = true; const g = Math.round(WERTE.karte * rate);
-      verdienen('sprung', g); zaehlen('karten'); ton({ von: 700 + (Z.karten = (Z.karten || 0) % 3 + 1) * 140, dauer: .12 });
+      d.weg = true; const g = Math.max(1, Math.round((d.amBoden ? WERTE.spurkarte : WERTE.karte) * rate));
+      verdienen(d.amBoden ? 'spur' : 'sprung', g); zaehlen(d.amBoden ? 'spur' : 'karten'); ton({ von: 700 + (Z.karten = (Z.karten || 0) % 3 + 1) * 140, dauer: .12 });
       B.streuen(6, d.x, d.hoehe, -4, [0xe3b23c, 0xf3eee2], 3);
+      continue;
+    }
+    if (d.typ === 'extra') {
+      d.weg = true; zaehlen('extra'); if (Z.zaehl.extra >= 6) erfolg('sammelwut');
+      if (d.art === 'helm') Z.helm = true; else Z[d.art] = WERTE[d.art];
+      rufen({ helm: 'Goldhelm\nhält einen Zusammenstoß aus', magnet: 'Magnet\nzieht Geld und Diesel an', doppelt: 'Doppeltes Geld' }[d.art]);
+      [523, 784, 1047].forEach((f, i) => setTimeout(() => ton({ von: f, dauer: .14 }), i * 70));
+      B.streuen(16, d.x, 1, -1.5, [0xe3b23c, 0xf3eee2], 5);
       continue;
     }
     if (d.art === 'kanister') {
@@ -294,9 +327,17 @@ function schritt(dt) {
       B.streuen(12, d.x, 1, -1.5, [0xe3b23c, 0xf3eee2], 4);
       $('tank').classList.remove('hopp'); void $('tank').offsetWidth; $('tank').classList.add('hopp');
     } else {
-      if (Z.s < 150) erfolg('frueh');
+      const farben = SPLITTER[d.art] ?? [0xc8372d, 0xb8bcb8, 0x9fb9bb];
       if (d.art === 'kiste' && ++stand.kisten >= 10) erfolg('holz');
-      unfall('Unfall', Z.x > d.x ? 1 : -1, -4, { kiste: [0xddb878, 0xc79a5b, 0xc8372d], ast: [0x6b5138, 0xa58a3f] }[d.art] ?? [0xc8372d, 0xb8bcb8, 0x9fb9bb]);
+      if (Z.helm) {   // Der Goldhelm räumt ein Hindernis aus dem Weg
+        d.weg = true; Z.helm = false; Z.v *= .75; Z.knapp = 0; Z.stoss = 1; zaehlen('helm'); if (Z.zaehl.helm >= 3) erfolg('dickkopf');
+        rufen('Rums!\nDer Goldhelm hat gehalten'); B.streuen(40, d.x, .7, -3, farben, 8);
+        ton({ form: 'rauschen', dauer: .35, laut: .3 }); ton({ von: 240, bis: 90, dauer: .25, form: 'square', laut: .12 });
+        continue;
+      }
+      if (Z.s < 150) erfolg('frueh');
+      if (KRACH[d.art]) erfolg(KRACH[d.art]);
+      unfall('Unfall', Z.x > d.x ? 1 : -1, -4, farben);
       return;
     }
   }
@@ -307,6 +348,9 @@ function schritt(dt) {
   });
   if (leer && Z.v < .3) { Z.art = 'ausblick'; Z.sturz = false; Z.grund = 'Diesel leer'; Z.zeit = 0; motorAus(); }
 }
+const WAND = new Set(['fest', 'quer', 'auto']);   // damit stößt man zusammen
+const KRACH = { eis: 'vanille', teddy: 'teddy', ufo: 'ufo' };
+const SPLITTER = { kiste: [0xddb878, 0xc79a5b, 0xc8372d], ast: [0x6b5138, 0xa58a3f], heu: [0xd8b65a, 0xc4a048], fels: [0xb88a5e, 0xa87a50], schneeball: [0xf7fafa, 0xdfe9ec], goetze: [0x8b8d7c, 0x5f8a3a], klotz: [0xc8372d, 0x3f7fb8, 0xe3b23c, 0x5fa05a], teddy: [0xa87443, 0xdcb98a, 0xfdfaf0], mondstein: [0x8f8f92, 0x7c7c80], eis: [0xf4b6c8, 0xfdf3d8, 0x8a5a3a], ufo: [0x9fe0c0, 0x8fa3ad, 0xffe08a], kanu: [0xa8683a, 0xddb878] };
 const verdienen = (art, geld) => { Z.verdient += geld; Z.einnahme[art] = (Z.einnahme[art] ?? 0) + geld; };
 const rufen = t => { Z.rufe.push(t); if (Z.rufe.length > 3) Z.rufe.shift(); };
 function unfall(grund, seite, z, farben) {
@@ -351,7 +395,11 @@ function erfolgePruefen(dt, e) {
   if (z.weit > 60) erfolg('flieger');
   if (kmh >= 239) erfolg('vollgas');
   if (Z.s >= 5000) erfolg('lang');
-  if (!istTag && Z.s >= 1000 && WELTEN.every((_, i) => i === stand.welt || stand.best[i] >= 1000)) erfolg('reise');
+  if (!istTag && Z.s >= 1000) {
+    const weit = WELTEN.filter((_, i) => i === stand.welt || stand.best[i] >= 1000).length;
+    if (weit >= 4) erfolg('reise');
+    if (weit === WELTEN.length) erfolg('reisebuero');
+  }
   if (e.y > .35) Z.gasGegeben = true;
   if (Z.s >= 1200 && !Z.gasGegeben) erfolg('sonntag');
   if (Z.luft && Z.tank <= 0) erfolg('luft');
@@ -417,6 +465,8 @@ function landen(rate) {
   const geld = Math.round((weite * WERTE.sprungJeMeter * (1 + .1 * teil('feder')) + Z.ueber * WERTE.sprungHindernis) * (sauber ? WERTE.sauber : 1) * (1 + (Z.serie - 1) * .33) * rate);
   verdienen('sprung', geld); Z.weitester = Math.max(Z.weitester, weite);
   erfolg('abheber'); quak();
+  if (WELTEN[welt()].sterne && weite > 120) erfolg('mond');
+  if (Z.ueber) zaehlen('ueber', Z.ueber);
   zaehlen('weit', weite, true); zaehlen('serie', Z.serie, true); if (sauber) zaehlen('sauber');
   rufen(`${Math.round(weite)} m${sauber ? ', sauber!' : ' weit'}\n+${geld} Geld` + (Z.serie > 1 ? `, ${Z.serie}. in Folge` : ''));
   [0, 1, 2].slice(0, Z.serie).forEach(i => setTimeout(() => ton({ von: 620 + i * 160, dauer: .13 }), i * 70));
@@ -436,6 +486,7 @@ function ende() {
     { name: 'Strecke', wert: `${m} m`, geld: rest },
     { name: 'Sprünge', wert: Z.spruenge ? `${Z.spruenge}, weitester ${Math.round(Z.weitester)} m` : 'keine', geld: E.sprung },
     { name: 'Knapp vorbei', wert: z.knapp ? `${z.knapp}-mal, bis ×${Z.besterKnapp}` : 'nie', geld: E.knapp },
+    E.spur && { name: 'Geldkarten', wert: `${z.spur} auf der Straße`, geld: E.spur },
     z.bahn && { name: 'Bahnübergänge', wert: z.bahn, geld: E.bahn },
     Z.geschafft && { name: 'Aufträge', wert: Z.geschafft, geld: E.auftrag },
     E.erfolg && { name: 'Erfolge', wert: '', geld: E.erfolg },
@@ -458,7 +509,7 @@ addEventListener('keydown', e => {
   if ((e.code === 'Space' || e.code === 'Enter') && !knopf) {
     if (Z.art === 'menue') { e.preventDefault(); losKnopf(); } else ueberspringen();
   }
-  if (Z.art === 'menue' && (e.code === 'ArrowDown' || e.code === 'ArrowUp')) { e.preventDefault(); reiterZeigen('rad'); ansehen((schau + (e.code === 'ArrowDown' ? 1 : 3)) % 4); }
+  if (Z.art === 'menue' && (e.code === 'ArrowDown' || e.code === 'ArrowUp')) { e.preventDefault(); reiterZeigen('rad'); const n = REIHE.length; ansehen(REIHE[(REIHE.indexOf(schau) + (e.code === 'ArrowDown' ? 1 : n - 1)) % n]); }
 });
 addEventListener('keyup', e => tasten.delete(TASTE[e.code]));
 function pause(an = Z.art === 'fahrt') {
@@ -557,22 +608,23 @@ function losKnopf() {
   const r = RAEDER[schau];
   if (istTag || hat(schau)) return start();
   if (stand.geld < r.preis) return;
-  stand.geld -= r.preis; stand.besitz.push(schau); if (stand.besitz.length === RAEDER.length) erfolg('sammler');
+  stand.geld -= r.preis; stand.besitz.push(schau); if (stand.besitz.length >= 4) erfolg('sammler'); if (stand.besitz.length === RAEDER.length) erfolg('fuhrpark');
   [392, 523, 659, 784].forEach((f, i) => setTimeout(() => ton({ von: f, dauer: .25 }), i * 90));
   ansehen(schau);
 }
+const REIHE = RAEDER.map((_, i) => i).sort((a, b) => RAEDER[a].preis - RAEDER[b].preis);   // in der Garage nach Preis
 const farbfeld = (o, w) => w.farbe !== undefined ? hex(w.farbe) : o.id === 'lack' ? hex(RAEDER[schau].farbe) : 'transparent';
 const hex = f => '#' + f.toString(16).padStart(6, '0');
 function zeilen() {
-  if (reiter === 'rad') return RAEDER.map((r, i) => ({ farbe: hex(r.farbe), name: r.name, rechts: `${r.top} km/h` + (hat(i) ? '' : `, ${r.preis} Geld`), balken: r.top / 2.4, an: i === schau && !istTag, tu: () => ansehen(i) }));
+  if (reiter === 'rad') return REIHE.map(i => [RAEDER[i], i]).map(([r, i]) => ({ farbe: hex(r.farbe), name: r.name, rechts: `${r.top} km/h` + (hat(i) ? '' : `, ${r.preis} Geld`), balken: r.top / 2.8, an: i === schau && !istTag, tu: () => ansehen(i) }));
   if (reiter === 'bilanz') return bilanz.map(b => ({ fest: true, name: b.name, unter: String(b.wert), rechts: b.geld === '' ? '' : `${b.geld ?? 0} Geld`, summe: b.summe }));
   if (reiter === 'strecke') return [{
-    farbe: '#d9a72e', name: 'Tagesstrecke', breit: true, an: istTag, rechts: stand.tag.medaille ? MEDAILLEN[stand.tag.medaille - 1].name : `heute ${WELTEN[tagNr % WELTEN.length].name}`,
+    farbe: '#d9a72e', name: 'Tagesstrecke', breit: true, an: istTag, rechts: stand.tag.medaille ? MEDAILLEN[stand.tag.medaille - 1].name : `heute ${WELTEN[tagWelt()].name}`,
     unter: `Heute für alle gleich, mit Leihmotorrad. ${MEDAILLEN.map(x => `${x.name} ${x.ab}`).join(', ')} m`,
     tu: () => { istTag = true; schau = LEIHRAD; listeMalen(); }
   }, ...WELTEN.map((w, i) => ({
-    farbe: w.boden[0], name: w.name, balken: weltOffen(i) ? null : stand.best[i - 1] / w.ab * 100, an: i === stand.welt && !istTag, aus: !weltOffen(i),
-    rechts: weltOffen(i) ? `Geld ×${String(w.faktor).replace('.', ',')}` : `ab ${w.ab} m: ${WELTEN[i - 1].name}`,
+    farbe: w.boden[0], name: w.name, balken: weltOffen(i) ? null : stand.best[w.nach] / w.ab * 100, an: i === stand.welt && !istTag, aus: !weltOffen(i),
+    rechts: '', unter: weltOffen(i) ? `Geld ×${String(w.faktor).replace('.', ',')}` : `${w.ab} m ${WELTEN[w.nach].name}`,
     tu: () => { stand.welt = i; if (istTag) { istTag = false; schau = stand.wahl; } sichern(); listeMalen(); }
   }))];
   if (reiter === 'optik' && !optikFach) return [
@@ -676,6 +728,8 @@ function anzeigen(dt) {
   setze($('tank').querySelector('b'), t + '%');
   $('tank').querySelector('i').style.height = t + '%';
   $('tank').classList.toggle('knapp', t <= 20);
+  const x = [Z.helm && 'Goldhelm', Z.magnet > 0 && `Magnet ${Math.ceil(Z.magnet)}`, Z.doppelt > 0 && `Doppelt ${Math.ceil(Z.doppelt)}`].filter(Boolean).join(', ');
+  $('extras').hidden = !x; setze($('extras'), x);
   $('knapp').hidden = !(Z.knapp && Z.knappUhr > WERTE.knappZeit - 1.6);
   stand.auftraege.forEach((a, i) => {
     const el = $('auftraege').children[i], ziel = auftragZiel(a), n = Math.min(ziel, Math.floor(Z.zaehl[a.id] ?? 0));
