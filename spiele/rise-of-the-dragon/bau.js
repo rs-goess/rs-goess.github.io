@@ -156,7 +156,8 @@ export function baueDrache() {
   for (const n in huete) { const h = huete[n] = huete[n].fertig(); h.position.set(0, .4, .1); h.rotation.x = .12; h.visible = false; kopf.add(h); }
   const PALETTE = { // drache, dunkel, haut hell, haut, haut dunkel, bauch, bauch dunkel
     '': [FARBE.drache, FARBE.dracheDunkel, '#5DAE9A', FARBE.haut, '#469383', FARBE.bauch, '#94BDA6'], pflaume: ['#74507F', '#553A60', '#B58ABB', '#A87CB0', '#9A6DA3', '#E3CBDD', '#CFB2CB'],
-    blau: ['#3A6EA5', '#2A5380', '#8DB8DD', '#7FACD4', '#6F9DC7', '#D3E3EE', '#BCD2E2'], zebra: ['#F6F3E6', '#1F2A37', '#D9D5C6', '#CFCBBB', '#3A4552', '#FFFFFF', '#D9D5C6'], gold: ['#E0A526', '#A87512', '#F7DB85', '#F2CE66', '#E3B848', '#FFF1C4', '#F2DD9C']
+    blau: ['#3A6EA5', '#2A5380', '#8DB8DD', '#7FACD4', '#6F9DC7', '#D3E3EE', '#BCD2E2'], zebra: ['#F6F3E6', '#1F2A37', '#D9D5C6', '#CFCBBB', '#3A4552', '#FFFFFF', '#D9D5C6'], gold: ['#E0A526', '#A87512', '#F7DB85', '#F2CE66', '#E3B848', '#FFF1C4', '#F2DD9C'],
+    nacht: ['#2B2F55', '#191C38', '#7C74C4', '#6E66B5', '#5D56A0', '#C9C4EE', '#A9A3DA'], eis: ['#9FD3E3', '#6FAEC6', '#E3F6FA', '#D2EEF5', '#BBE1EC', '#FFFFFF', '#E3F2F6'], lava: ['#C8442B', '#5B2420', '#F6A13A', '#EE8F2E', '#DB7A22', '#F9D27A', '#EFB95A']
   }, hex = (a, i) => fc.fromArray(a, i).getHexString();
   const gefaerbt = []; d.traverse(m => { const c = m.geometry?.attributes.color; if (c && !Object.values(huete).includes(m)) gefaerbt.push([c, c.array.slice()]); });
   const alt = PALETTE[''].map(f => new T.Color(f).getHexString());
@@ -373,7 +374,7 @@ export function baueSpur(n = 22) {
 }
 export function voegel(n) {
   const g = new T.BufferGeometry(), a = new Float32Array(n * 12), A = new T.BufferAttribute(a, 3); g.setAttribute('position', A);
-  const m = new T.LineSegments(g, linienStoff('rand')); m.frustumCulled = false; m.nah = p => { for (let i = 0; i < n; i++) if (Math.hypot(a[i * 12 + 3] - p.x, a[i * 12 + 4] - p.y, a[i * 12 + 5] - p.z) < 5) return true; return false; };
+  const m = new T.LineSegments(g, linienStoff('rand')); m.frustumCulled = false; m.nah = (p, r = 5) => { for (let i = 0; i < n; i++) if (Math.hypot(a[i * 12 + 3] - p.x, a[i * 12 + 4] - p.y, a[i * 12 + 5] - p.z) < r) return true; return false; };
   m.fliege = t => { for (let i = 0; i < n; i++) { const w = t * .09 + i * .16 + (i > 3 ? 2.4 : 0), R = 58 + (i % 4) * 5, x = -15 + Math.cos(w) * R, z = -65 + Math.sin(w) * R, y = 26 + (i % 3) * 2 + Math.sin(t + i) * 1.5, f = Math.sin(t * 6 + i * 1.3) * .7 + .25, c = Math.cos(w), s = Math.sin(w); a.set([x + c * 1.3, y + f, z + s * 1.3, x, y, z, x, y, z, x - c * 1.3, y + f, z - s * 1.3], i * 12); } A.needsUpdate = true; };
   return m;
 }
