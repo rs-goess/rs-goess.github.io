@@ -335,6 +335,44 @@ function garageZeichnen(dt, wahl, welt) {
   ausgeben(garage, auge, zeit, .78);
 }
 
+// ---------- Ansicht von hinten: ganzes Motorrad mit Fahrer ----------
+const hinten = new THREE.Group(), maschine = new THREE.Mesh(raeder[0].geometry, blank), mensch = new THREE.Mesh(raeder[0].geometry, blank), figuren = [];
+const ruecklicht = new THREE.Mesh(new THREE.BoxGeometry(.16, .08, .04), biegen(new THREE.MeshBasicMaterial({ color: 0x7a1c16 })));
+const ente3 = new THREE.Mesh(ente.geometry, ente.material); ente3.scale.setScalar(.15);   // fährt auf dem Gepäckplatz mit
+for (const m of [maschine, mensch, ruecklicht, ente3]) { m.frustumCulled = false; m.castShadow = m !== ruecklicht; hinten.add(m); }
+hinten.position.z = -1; hinten.rotation.order = 'YXZ'; szene.add(hinten);
+let sicht = 0, folgeX = 0, folgeY = 0, nick = 0;   // sicht 0: vom Fahrersitz, 1: von hinten
+export function sichtSetzen(n) {
+  sicht = n ? 1 : 0;
+  (sicht ? kamera : lenker).add(instrument);
+  instrument.scale.setScalar(1); instrument.position.set(0, -.455, -1);
+  scheinwerfer.position.set(0, sicht ? -.55 : -.5, sicht ? -6 : -1.7); scheinwerfer.target.position.y = sicht ? 1.4 : -2.2;
+}
+function hintenZeichnen(Z, dt, wahl, kipp, blick) {
+  hinten.visible = sicht === 1;
+  if (!sicht) return;
+  maschine.geometry = radForm(wahl, schmuck.lack);
+  const f = figuren[wahl] ??= M.fahrer(wahl), seite = Z.seite || 1, schraeg = ruhig ? 0 : klemme(-Z.vx * .06 + neigung * .5, -.55, .55);
+  mensch.geometry = f.form;
+  maschine.rotation.y = mensch.rotation.y = Math.PI / 2;
+  const steil = Z.luft ? klemme(Z.vy * .05, -.2, .3) : Z.y > .02 && Z.art !== 'ausblick' ? Math.atan(M.RAMPE.hoch / M.RAMPE.lang) : 0;
+  nick += ((ruhig ? 0 : steil) - nick) * Math.min(1, dt * 12);
+  hinten.position.x = Z.x; hinten.position.y = Z.y - Z.stoss * .05;
+  hinten.rotation.set(nick * (1 - kipp), ruhig ? 0 : klemme(-Z.vx * .035, -.25, .25), 0);
+  maschine.rotation.z = 0; maschine.position.set(0, kipp * .14, 0);
+  // Schräglage um die Aufstandslinie. Beim Unfall fällt nur die Maschine um, der Fahrer landet daneben auf dem Hosenboden.
+  maschine.rotation.x = 0; maschine.quaternion.setFromAxisAngle(LAENGS, schraeg * (1 - kipp) - seite * kipp * 1.45).multiply(QUER);
+  mensch.quaternion.setFromAxisAngle(LAENGS, schraeg * 1.12 * (1 - kipp)).multiply(QUER);
+  mensch.position.set(seite * kipp * 1.6, Math.sin(kipp * Math.PI) * .7 - kipp * (f.sitz - .2), kipp * .3);
+  const w = [.56, .7, .74, .72][wahl], heck = ente3.position.set(0, [.88, .93, 1.02, 1.12][wahl], w).applyAxisAngle(LAENGS, schraeg);
+  ente3.visible = schmuck.ente && !kipp; ente3.rotation.set(0, 0, schraeg); heck.y += Z.stoss * .06;
+  ruecklicht.visible = !kipp; ruecklicht.position.set(0, .68, w + .24).applyAxisAngle(LAENGS, schraeg); ruecklicht.rotation.z = schraeg;
+  ruecklicht.material.color.setHex(Z.bremst ? 0xff3b28 : 0x7a1c16);
+  const gross = innerHeight < 520 ? .88 : .62;
+  instrument.scale.setScalar(gross); instrument.position.y = -Math.tan(blick * Math.PI / 360) + .106 * gross + .02;
+}
+const LAENGS = new THREE.Vector3(0, 0, 1), QUER = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2);
+
 // ---------- Tempo spürbar machen: Windstreifen am Rand und leichtes Rütteln ----------
 const STREIFEN = 26;
 const wind = viele(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .4, depthWrite: false }), STREIFEN);
@@ -371,13 +409,21 @@ export function zeichnen(Z, dt, wahl, best, ort, welt) {
   const handy = innerHeight < 520 && kamera.aspect > 1.4, sitz = handy ? .3 : 0;
   kamera.position.set(Z.x * (1 - hoch) + Math.sin(zeit * 47) * ruettel, 1.45 + sitz + Math.sin(zeit * 61) * ruettel + Z.y - kipp * .8 * (1 - hoch) - Z.stoss * .2 + hoch * 30, hoch * 27);
   kamera.rotation.set(-.06 - sitz * .1 + (Z.luft && !ruhig ? klemme(Z.vy * .012, -.06, .06) : 0) - hoch * .62, 0, neigung * (1 - hoch) - (Z.seite || 1) * kipp * .85 * (1 - hoch));
-  lenker.visible = hoch < .04;
-  liegend.forEach((m, i) => { m.visible = hoch > .04 && i === wahl; });
+  if (sicht) {   // Kamera hängt etwas träge hinter dem Motorrad
+    const k = Math.min(1, dt * 7);
+    if (S < 1) { folgeX = Z.x; folgeY = 0; }
+    folgeX += (Z.x * .86 - folgeX) * k; folgeY += (Z.y * .75 - folgeY) * k;
+    kamera.position.set(folgeX * (1 - hoch) + Math.sin(zeit * 47) * ruettel, 2.75 + folgeY + Math.sin(zeit * 61) * ruettel - Z.stoss * .1 + hoch * 28, 3.9 + hoch * 23);
+    kamera.rotation.set(-.2 - hoch * .48, 0, neigung * .35 * (1 - hoch));
+  }
+  lenker.visible = !sicht && hoch < .04; instrument.visible = hoch < .04 && !(sicht && aus);
+  liegend.forEach((m, i) => { m.visible = !sicht && hoch > .04 && i === wahl; });
   liegend[wahl].geometry = radForm(wahl, schmuck.lack);
   liegend[wahl].position.set(Z.x, Z.sturz ? .15 : 0, 0); liegend[wahl].rotation.set(Z.sturz ? -1.45 : 0, Math.PI / 2 + (Z.sturz ? .5 : 0), 0); 
   lenker.rotation.z = neigung * .8;
-  const blick = 60 + (ruhig ? 0 : klemme(Z.v * 3.6 / 240, 0, 1) * 24) * (1 - hoch), klein = Math.min(1, kamera.aspect / 1.25) * (handy ? .78 : 1);
+  const blick = 60 + (ruhig ? 0 : klemme(Z.v * 3.6 / 240, 0, 1) * (sicht ? 18 : 24)) * (1 - hoch), klein = Math.min(1, kamera.aspect / 1.25) * (handy ? .78 : 1);
   if (Math.abs(kamera.fov - blick) > .05) { kamera.fov = blick; kamera.updateProjectionMatrix(); }
+  hintenZeichnen(Z, dt, wahl, aus && Z.sturz ? (ruhig ? 1 : kipp) : 0, blick);
   lenker.scale.setScalar(klein);
   lenker.position.set(0, -.606 * (1 - klein) + Z.stoss * -.05 + (ruhig || Z.luft ? 0 : Math.sin(S * 2.1) * .0015), 1.05 * (klein - Math.tan(Math.PI / 6) / Math.tan(blick * Math.PI / 360)));
   hauben.forEach((h, i) => { h.visible = i === wahl; }); lack.color.setHex(schmuck.lack === 2 ? 0xffffff : M.LACKE[schmuck.lack] ?? rad.farbe);
@@ -411,6 +457,7 @@ export function zeichnen(Z, dt, wahl, best, ort, welt) {
     const auto = d.art.startsWith('auto'), lang = d.art === 'rampe';
     if (n < DUNKEL && !d.flach) hin(dunkel, n++, d.x + .15, .02, d.g.position.z - (lang ? 2.7 : 0), (d.halb || 1.3) * 1.35, 1, auto ? 2.5 : lang ? 3 : .95);
   }
+  if (sicht && n < DUNKEL) hin(dunkel, n++, Z.x, .025, -1, .55, 1, 1.25);
   while (n < DUNKEL) hin(dunkel, n++, 0, -99, 0, 0);
   dunkel.instanceMatrix.needsUpdate = true;
   tor.visible = best > 100 && best - S < 210 && best - S > -50; tor.position.z = S - best;

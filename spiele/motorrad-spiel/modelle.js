@@ -251,6 +251,26 @@ export function motorrad(nr, lack = 0) {
   return b.fertig();
 }
 
+// Fahrer als Modellfigur, in denselben Maßen wie das Motorrad: schaut nach +x
+export function fahrer(nr) {
+  const kopf = RAEDER[nr], b = new Bau(), JACKE = 0x7a4a2b, HOSE = 0x3f5878, D = STIL.dunkel, P = STIL.papier;
+  const [lx, ly] = [[.36, .86], [.42, .98], [.44, 1], [.42, .94]][nr];                                   // Lenkkopf wie in motorrad()
+  const [hx, hy] = [[-.32, .94], [-.34, .97], [-.34, 1.01], [-.33, 1.03]][nr], [sx, sy] = [[-.14, 1.4], [-.14, 1.44], [-.08, 1.45], [.02, 1.4]][nr];
+  const neig = Math.atan2(sx - hx, sy - hy), rund = new THREE.CapsuleGeometry(1, 1, 4, 12);
+  b.dazu(rund, JACKE, [(hx + sx) / 2, (hy + sy) / 2, 0], [.145, .165, .19], [0, 0, -neig]).dazu(kugel, HOSE, [hx, hy - .02, 0], [.17, .12, .19]);
+  b.dazu(walze, P, [hx + (sx - hx) * .62, hy + (sy - hy) * .62, 0], [.15, .07, .197], [0, 0, -neig]);   // heller Streifen, von hinten gut zu sehen
+  for (const s of [-1, 1]) {
+    const knie = [hx + .42, hy - .16, s * .22], fuss = [hx + .2, .3, s * .21], elle = [sx + .1, sy - .27, s * .32], hand = [lx - .17, ly + .14, s * .37];
+    b.stab([hx, hy - .02, s * .1], knie, .085, HOSE, .07).dazu(kugel, HOSE, knie, [.072, .072, .072]).stab(knie, fuss, .068, HOSE, .05);
+    b.dazu(kasten, D, [fuss[0] + .05, fuss[1] - .04, fuss[2]], [.25, .1, .1]);
+    b.dazu(kugel, JACKE, [sx, sy - .03, s * .17], [.085, .085, .085]).stab([sx, sy - .03, s * .17], elle, .066, JACKE, .055).dazu(kugel, JACKE, elle, [.056, .056, .056]).stab(elle, hand, .054, JACKE, .042).dazu(kugel, D, hand, [.055, .05, .06]);
+  }
+  const k = [sx + .07, sy + .25];
+  b.stab([sx, sy, 0], [k[0], k[1], 0], .06, D).dazu(kugel, P, [k[0], k[1], 0], [.165, .165, .15]).dazu(kugel, D, [k[0] + .045, k[1] - .005, 0], [.135, .08, .128]);
+  b.dazu(new THREE.TorusGeometry(1, .16, 6, 22), kopf.farbe === 0x2b2a28 ? STIL.gold : kopf.farbe, [k[0], k[1], 0], [.158, .158, .2]);
+  return { form: b.fertig(), sitz: hy };
+}
+
 // ---------- Welten und Wetter ----------
 // haft: Bodenhaftung 0 bis 1 · weit: Sichtweite 0 bis 1 · wind: seitlicher Schub in m/s
 export const WETTER = {

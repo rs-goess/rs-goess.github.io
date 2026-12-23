@@ -75,7 +75,7 @@ const zufall = liste => liste[Math.floor(wuerfel() * liste.length)];
 const folge = a => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
 // ---------- Spielstand auf diesem Gerät ----------
-const stand = { geld: 0, besitz: [0], wahl: 0, best: [0, 0, 0, 0], welt: 0, tag: { nr: 0, best: 0, medaille: 0 }, bahnKennt: false, tuning: {}, auftraege: [], erledigt: 0, erfolge: [], kisten: 0, stil: 'modell', lack: 0, ente: true, daumen: matchMedia('(pointer: coarse)').matches };
+const stand = { geld: 0, besitz: [0], wahl: 0, best: [0, 0, 0, 0], welt: 0, tag: { nr: 0, best: 0, medaille: 0 }, bahnKennt: false, tuning: {}, auftraege: [], erledigt: 0, erfolge: [], kisten: 0, stil: 'modell', lack: 0, sicht: 0, ente: true, daumen: matchMedia('(pointer: coarse)').matches };
 try { Object.assign(stand, JSON.parse(localStorage.getItem('motorrad-spiel'))); } catch { /* neu anfangen */ }
 if (!Array.isArray(stand.best)) stand.best = [Number(stand.best) || 0, 0, 0, 0];   // Spielstand der ersten Fassung
 const welt = () => istTag ? tagNr % WELTEN.length : stand.welt, faktor = () => istTag ? TAGFAKTOR : WELTEN[stand.welt].faktor;
@@ -186,7 +186,7 @@ function schritt(dt) {
   if (Z.hinweis <= 0 && Z.rufe.length) { Z.ruf = Z.rufe.shift(); Z.hinweis = Z.ruf.startsWith('Bahn') ? 2.8 : 1.9; }
   const rad = RAEDER[fahrrad()], e = eingabe3d(), g = grund(Z.s) / 3.6, leer = Z.tank <= 0;
   const gas = e.y > .35 && !leer, bremst = e.y < -.35;
-  Z.uhr += dt;
+  Z.uhr += dt; Z.bremst = bremst;
   // Haftung: Wetter, rutschige Stellen, Reifen
   const wt = WETTER[Z.wetter], nass = Z.dinge.find(d => d.flach && !Z.luft && Math.abs(d.s - Z.s - 1) < d.lang && Math.abs(d.x - Z.x) < d.halb + .15);
   if (nass && !Z.rutscht) { ton({ form: 'rauschen', dauer: .3, laut: .12 }); B.streuen(14, Z.x, .1, -1.6, [0xdfe9ec, 0xb9ccd4], 4); }
@@ -438,6 +438,7 @@ addEventListener('keydown', e => {
   if (TASTE[e.code] && Z.art !== 'menue') { tasten.add(TASTE[e.code]); e.preventDefault(); }
   if (e.repeat) return;
   if (e.code === 'KeyM') tonSchalten();
+  if (e.code === 'KeyC' && Z.art !== 'menue') sichtWechseln();
   if (e.code === 'KeyP' || e.code === 'Escape') pause();
   if ((e.code === 'Space' || e.code === 'Enter') && !knopf) {
     if (Z.art === 'menue') { e.preventDefault(); losKnopf(); } else ueberspringen();
@@ -612,6 +613,8 @@ function menue(titel, text, seite = 'rad') {
 for (const k of $('reiter').children) k.onclick = () => reiterZeigen(k.dataset.r);
 $('los').onclick = losKnopf;
 $('umschalten').onclick = () => { stand.daumen = !stand.daumen; sichern(); listeMalen(); };
+const sichtWechseln = () => { stand.sicht = stand.sicht ? 0 : 1; B.sichtSetzen(stand.sicht); sichern(); };
+$('sicht').onclick = e => { sichtWechseln(); e.currentTarget.blur(); };
 $('standknopf').onclick = () => Spielstand.oeffnen();
 $('halt').onclick = () => { $('pausevoll').hidden = !window.Vollbild?.kann; $('pausevoll').textContent = window.Vollbild?.text; pause(true); };
 $('pausestand').onclick = () => Spielstand.oeffnen();
@@ -654,7 +657,7 @@ function zeichnen(dt = 0) {
   document.body.classList.toggle('aus', Z.art === 'ausblick');
   if (Z.art !== 'menue') { anzeigen(dt); motorRegeln(); }
 }
-schmuecken(); stilAnwenden();
+schmuecken(); stilAnwenden(); B.sichtSetzen(stand.sicht);
 menue('Motorrad-Spiel', 'Weiche Kisten, Ästen und Autos aus und sammle Kanister. Rampen lohnen sich: Weite Sprünge, saubere Landungen und Serien bringen viel Geld.');
 document.fonts.load('600 40px Schild').then(B.instrumentNeu, () => {});
 
@@ -666,4 +669,4 @@ B.maler.setAnimationLoop(() => {
   zeichnen(dt); tafelZeigen(dt);
   B.gueteMessen(roh);
 });
-window.motorrad = { Z, stand, maler: B.maler, guete: B.gueteStufe, tasten, start, tag: an => { istTag = an; }, stilAnwenden, schritt, zeichnen, wetterBei, tafelZeigen }; // zum Testen in der Konsole
+window.motorrad = { Z, stand, maler: B.maler, guete: B.gueteStufe, tasten, start, sicht: n => B.sichtSetzen(stand.sicht = n), tag: an => { istTag = an; }, stilAnwenden, schritt, zeichnen, wetterBei, tafelZeigen }; // zum Testen in der Konsole
