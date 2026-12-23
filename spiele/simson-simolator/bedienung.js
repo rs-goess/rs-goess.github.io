@@ -96,6 +96,7 @@ const stempel = [];
 function erfolgZeigen(e) {
   if (e) stempel.push(e);
   if (!$('erfolg').hidden || !stempel.length) return;
+  if (/m!$/.test($('mitte').textContent)) { setTimeout(erfolgZeigen, 400); return; }      // Meilenstein nicht verdecken
   const s = stempel.shift(), b = $('erfolg');
   b.innerHTML = `<small>${s.geheim ? 'Geheimer Erfolg' : 'Erfolg'}</small>${s.name}<small>Belohnung: ${s.lohn}</small>`; b.hidden = false;
   [660, 880, 1320].forEach((t, i) => setTimeout(() => ton({ von: t, dauer: .16 }), i * 90));
@@ -104,7 +105,7 @@ function erfolgZeigen(e) {
 const knopfText = (preis, extra = '') => `<button class="${Stand.geld >= preis ? 'kauf' : 'zu'}" ${extra}>${preis} €</button>`;
 const SEITEN = {
   start: () => '<div class="frage">Wie soll dein Spiel aussehen?<button data-t="spielstand">Spielstand</button></div><div class="stile">' + Object.entries(STILE).map(([k, s]) => `<button class="${ART === s ? 'an' : ''}" data-t="stil" data-w="${k}"><img alt="" src="${vorschau(k)}"${s.pixel ? ' style="image-rendering:pixelated"' : ''}><span><b>${s.name}</b><small>${s.text}</small></span></button>`).join('') + '</div>',
-  strecke: () => `<div class="zeile tour"><div><b>${ENDLOS.name}</b><small>So weit du kommst. Achte auf den Tank!<br>${Stand.rekord ? `Dein Rekord: ${Stand.rekord} m` : 'Noch kein Rekord'}</small></div><span></span><button class="${Stand.strecke === 'endlos' ? 'an' : ''}" data-t="strecke" data-w="endlos">${Stand.strecke === 'endlos' ? 'Ausgewählt' : 'Auswählen'}</button></div>` + Object.entries(STRECKEN).map(([k, s]) => `<div class="zeile"><div><b>${s.name}</b><small>${s.text}<br>${Stand.siege[k] ? `${Stand.siege[k]} mal gewonnen` : 'Noch nicht gewonnen'}, Sieg bringt ${Math.round(s.geld * (100 + Math.min(10, Stand.siege[k]) * 10) / 5) * 5} €</small></div><span></span>${
+  strecke: () => `<div class="zeile tour"><div><b>${ENDLOS.name}</b><small><i>So weit du kommst. Achte auf den Tank!<br></i>${Stand.rekord ? `Dein Rekord: ${Stand.rekord} m` : 'Noch kein Rekord'}</small></div><span></span><button class="${Stand.strecke === 'endlos' ? 'an' : ''}" data-t="strecke" data-w="endlos">${Stand.strecke === 'endlos' ? 'Ausgewählt' : 'Auswählen'}</button></div>` + Object.entries(STRECKEN).map(([k, s]) => `<div class="zeile"><div><b>${s.name}</b><small><i>${s.text}<br></i>${Stand.siege[k] ? `${Stand.siege[k]} mal gewonnen` : 'Noch nicht gewonnen'}, Sieg bringt ${Math.round(s.geld * (100 + Math.min(10, Stand.siege[k]) * 10) / 5) * 5} €</small></div><span></span>${
     Stand.level < s.ab ? `<button class="zu" data-t="zu">Ab Level ${s.ab}</button>` : `<button class="${Stand.strecke === k ? 'an' : ''}" data-t="strecke" data-w="${k}">${Stand.strecke === k ? 'Ausgewählt' : 'Auswählen'}</button>`}</div>`).join(''),
   tuning: () => `<div>Tuning für: ${MOPEDS[Stand.moped].name}</div>` + Object.entries(TEILE).map(([k, t]) => {
     const n = Stand.mopeds[Stand.moped][k], p = tuningPreis(k);

@@ -8,13 +8,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="The world End">
 <link rel="apple-touch-icon" href="symbol.png">
-<meta name="description" content="2D-Actionspiel in Seitenansicht: Ein nur 1 m großer Mensch in blauem T-Shirt und roter Hose besiegt in einer verlassenen grauen Stadt 100 Zombies mit drei comichaften Waffen. Nach drei Treffern beginnt der Zähler wieder bei null. 18 Erfolge als Stempel, teils versteckt, schenken Hüte und Extras. Browserspiel mit fünf Grafikstilen (Linoldruck, Buntstift, Pixel, Neon, Modern) für Tablet und Computer, Zombie-Shooter.">
+<meta name="description" content="2D-Actionspiel in Seitenansicht: Ein nur 1 m großer Mensch in blauem T-Shirt und roter Hose besiegt in einer verlassenen grauen Stadt in sechs Wellen 100 Zombies mit drei comichaften Waffen, danach einen 3 m großen Endgegner. Nach drei Treffern beginnt der Zähler wieder bei null. Dazu Endlosmodus mit Bestenliste und eine zweite Arena in der U-Bahn. 24 Erfolge als Stempel, teils versteckt, schenken Hüte und Extras. Browserspiel mit fünf Grafikstilen (Linoldruck, Buntstift, Pixel, Neon, Modern) für Tablet und Computer, Zombie-Shooter.">
 <style>
 html{touch-action:none}
+@font-face{font-family:Linolschnitt;src:url(linolschnitt.woff2) format("woff2");font-weight:100 900}
 @font-face{font-family:"Patrick Hand";src:url(patrick-hand.woff2) format("woff2")}
 html,body{margin:0;height:100%;background:#1D2423;overflow:hidden}
 html,body{position:fixed;inset:0;overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-#drehen{display:none;position:fixed;inset:0;background:#1D2423;color:#E6E8D0;font:18px/1.5 "Trebuchet MS",Arial,sans-serif;text-align:center;padding:38vh 24px 0}
+#drehen{display:none;position:fixed;inset:0;background:#1D2423;color:#E6E8D0;font:18px/1.5 Linolschnitt,"Trebuchet MS",Arial,sans-serif;text-align:center;padding:38vh 24px 0}
 #drehen b{display:block;font-size:28px;color:#F2C230}
 @media (orientation:portrait) and (pointer:coarse){html:not(.hochkant) #drehen{display:block}}
 #spiel{height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -31,8 +32,11 @@ html,body{position:fixed;inset:0;overscroll-behavior:none;-webkit-touch-callout:
 <script src="spielmenue.js"></script>
 <script src="stile.js"></script>
 <script src="grafik.js"></script>
+<script src="zombies.js"></script>
+<script src="arena.js"></script>
 <script src="erfolge.js"></script>
+<script src="gegner.js"></script>
 <script src="spiel.js"></script>
-<script src="handy.js" data-papier="#1D2423" data-tinte="#e9e4cf" data-knopf="#F2C230" data-knopftext="#1D2423" data-schrift="Arial"></script>
+<script src="handy.js" data-papier="#1D2423" data-tinte="#e9e4cf" data-knopf="#F2C230" data-knopftext="#1D2423" data-schrift="Linolschnitt"></script>
 </body>
 </html>

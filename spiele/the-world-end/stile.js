@@ -6,7 +6,7 @@ const mische = (a, b, t) => { const x = hexRgb(a), y = hexRgb(b); return rgbHex(
 const hell = h => { const [r, g, b] = hexRgb(h); return (r * .3 + g * .59 + b * .11) / 255; };
 const grau = h => { const a = hexRgb(h), m = Math.max(...a); return !m || (m - Math.min(...a)) / m < .235; };
 const verlauf = (stops, l) => { for (let i = 1; i < stops.length; i++) if (l <= stops[i][0]) { const [a, x] = stops[i - 1], [b, y] = stops[i]; return mische(x, y, (l - a) / (b - a)); } return stops.at(-1)[1]; };
-const SCHRIFT = '"Trebuchet MS", "Avenir Next", Roboto, Arial, sans-serif';
+const SCHRIFT = 'Linolschnitt, "Trebuchet MS", "Avenir Next", Roboto, Arial, sans-serif';
 const grenzen = p => { const x = p.map(q => q[0]), y = p.map(q => q[1]); return [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)]; };
 
 const STILE = {
@@ -17,7 +17,7 @@ const STILE = {
   stift: {
     name: 'Buntstift', zittern: 1.1, zombie: ['#BFE08F', '#6FA84F'],
     rampe: [[0, '#3A3E47'], [.14, '#444954'], [.2, '#737D8A'], [.26, '#9BA8B5'], [.33, '#C3CFD8'], [.42, '#CDD8DF'], [.55, '#DCE4E9'], [.7, '#EBF0F2'], [.9, '#FFFFFF'], [1, '#FFFFFF']],
-    text: { schrift: '"Patrick Hand", "Chalkboard SE", "Comic Sans MS", sans-serif', hell: '#2C3038', gelbText: '#B5481A', dunkelText: '#2C3038', schleier: 0xFBFAF4, strich: 0xB5481A },
+    text: { schrift: '"Patrick Hand", "Chalkboard SE", "Comic Sans MS", sans-serif', hell: '#2C3038', gelbText: '#B5481A', dunkelText: '#2C3038', schleier: 0xFBFAF4, saum: '#FBFAF4', strich: 0xB5481A },
     flaeche(c, p, f, { rand = 2.2, a = .7, licht, dichte = 5 } = {}) {
       const r = rauh(p, a), [x0, y0, x1, y1] = grenzen(p), gross = Math.max(x1 - x0, y1 - y0) > 130, d = gross ? 4.6 : 2.5, dunkel = hell(f) < .36;
       pfad(c, r); c.fillStyle = fest(mische(f, '#FFFFFF', dunkel ? .3 : .58)); c.fill();
@@ -41,7 +41,7 @@ const STILE = {
     name: 'Pixel', zittern: 0, pixel: 2, zombie: ['#B9E07E', '#7DB356'],
     rampe: [[0, '#14162B'], [.14, '#1B1E38'], [.22, '#2A3052'], [.3, '#38446B'], [.38, '#4A5C86'], [.46, '#6379A1'], [.56, '#8299BC'], [.7, '#AFC3D8'], [.9, '#F2F5EC'], [1, '#FFFFFF']],
     palette: ['#14162B', '#1B1E38', '#2A3052', '#38446B', '#4A5C86', '#6379A1', '#8299BC', '#AFC3D8', '#F2F5EC', '#B9E07E', '#7DB356', '#2459B8', '#5C8AD8', '#D2382B', '#EE7766', '#A32A20', '#7A4A25', '#A8733F', '#D9A77E', '#EFC9A6', '#F2C230', '#FFE38A', '#8E1F22', '#F08A4B', '#F7C27B', '#5D8A4E', '#3F7F8C', '#B9573F', '#F7E3A0', '#6B3A2A'],
-    text: { schrift: '"Courier New", "Menlo", monospace', hell: '#F2F5EC', gelbText: '#F2C230', dunkelText: '#1B1E38', schleier: 0x14162B },
+    text: { schrift: SCHRIFT, hell: '#F2F5EC', gelbText: '#F2C230', dunkelText: '#1B1E38', schleier: 0x14162B },
     flaeche(c, p, f, { rand = 2.2, licht, von = 'rechts' } = {}) {
       pfad(c, p); if (rand) { c.lineJoin = 'miter'; c.lineWidth = Math.max(3, rand * 1.8); c.strokeStyle = fest('#14162B'); c.stroke(); } c.fillStyle = fest(f); c.fill();
       if (licht) { const [x0, y0, x1, y1] = grenzen(p), b = Math.min((x1 - x0) * .3, 14); c.save(); c.clip(); c.fillStyle = fest(licht); c.fillRect(von === 'rechts' ? x1 - b : x0, y0, b, y1 - y0); c.restore(); }
@@ -73,7 +73,7 @@ const STILE = {
   modern: {
     name: 'Modern', zittern: 0, zombie: ['#D6E6BC', '#93B27C'],
     rampe: [[0, '#0F2430'], [.14, '#173340'], [.24, '#214653'], [.32, '#2B5866'], [.4, '#3B6E7B'], [.5, '#5B8E95'], [.62, '#93B5AE'], [.75, '#D3D3B8'], [.9, '#FBF1DC'], [1, '#FFFFFF']],
-    text: { schrift: '"Avenir Next", "Segoe UI", Roboto, Arial, sans-serif', hell: '#FBF1DC', gelbText: '#FFCB4D', dunkelText: '#173340', schleier: 0x0F2430 },
+    text: { schrift: SCHRIFT, hell: '#FBF1DC', gelbText: '#FFCB4D', dunkelText: '#173340', schleier: 0x0F2430 },
     flaeche(c, p, f, { rand = 2.2 } = {}) {
       const [x0, y0, x1, y1] = grenzen(p), g = c.createLinearGradient(x0, y0, x0 + (x1 - x0 > 700 ? 0 : (x1 - x0) * .7) + 1, y1); g.addColorStop(0, mische(f, '#FFF4DC', .2)); g.addColorStop(.5, f); g.addColorStop(1, mische(f, '#0F2430', .3));
       pfad(c, p); c.fillStyle = g; c.fill(); if (rand) { c.lineJoin = 'round'; c.lineWidth = c.kulisse ? 1 : 2; c.strokeStyle = g; c.stroke(); } return p;
@@ -118,7 +118,7 @@ function verpixeln(cv, q, px) {
 }
 
 function setzeStil(id) {
-  nimmStil(STILE[id] ?? STILE.linol); Object.assign(STIL, { strich: STIL.gelb, zu: FZ(0x35403C), wand: FZ(0x4A5752) }, Art.text, { tinte: FZ(0x1D2423) });
+  nimmStil(STILE[id] ?? STILE.linol); Object.assign(STIL, { strich: STIL.gelb, zu: FZ(0x35403C), wand: FZ(0x4A5752), saum: F(TINTE) }, Art.text, { tinte: FZ(0x1D2423) });
   document.documentElement.style.background = document.body.style.background = F(TINTE);
 }
 function neuDrucken(szene, id) {                              // alle Bilder verwerfen und im neuen Stil zeichnen
@@ -138,11 +138,11 @@ function vorschau(s, id) {
   const name = 'vorschau_' + id; if (s.textures.exists(name)) return;
   const vorher = Art, topf = {}, falsch = { textures: { exists: () => false, createCanvas(n, b, h) { const k = document.createElement('canvas'); k.width = b; k.height = h; topf[n] = k; return { getContext: () => k.getContext('2d'), refresh() {}, canvas: k }; } } };
   nimmStil(STILE[id]); nurDiese = new Set(['himmelg', 'stadtg0', 'strasse0', 'lauf1', 'arm_langrohr', 'wanker0', 'huepfer2']);
-  const scharf = { ...SCHARF }; menschSeite(falsch); waffen(falsch); zombies(falsch, ARTEN); kulisse(falsch, false);
+  const scharf = { ...SCHARF }; menschSeite(falsch); waffen(falsch); zombies(falsch); kulisse(falsch, false);
   nurDiese = null; nimmStil(vorher); Object.assign(SCHARF, scharf);
   const t = s.textures.createCanvas(name, 340, 480), c = t.getContext(), z = (n, x, y, b, h) => c.drawImage(topf[n], x, y, b, h);
   c.scale(2, 2); z('himmelg', -500, -70, 960, 760); z('stadtg0', -330, -235, 640, 544); z('strasse0', -200, 180, 800, 290);
-  z('lauf1', 14, 93, 80, 100); z('arm_langrohr', 42, 116, 96, 48); z('wanker0', 74, 84, 110, 110); t.refresh();
+  z('lauf1', 14, 93, 80, 100); z('arm_langrohr', 42, 116, 96, 48); z('wanker0', 66, 70, 130, 124); t.refresh();
 }
 class Stilwahl extends Phaser.Scene {
   constructor() { super('Stilwahl'); }
@@ -155,9 +155,9 @@ class Stilwahl extends Phaser.Scene {
       const x = 104 + i * 188, y = 235, an = STILE[id] === Art, warte = schreibe(this, x, y, '…', 40);
       this.add.rectangle(x, y, 178, 248, an ? STIL.gelb : FZ(0x1D2423));
       this.time.delayedCall(40 + i * 60, () => { vorschau(this, id); warte.destroy(); this.add.image(x, y, 'vorschau_' + id).setScale(.5); });
-      schreibe(this, x, 384, st.name, 21, an ? STIL.gelbText : STIL.hell); if (an) schreibe(this, x, 410, 'gerade an', 15);
+      schreibe(this, x, 384, st.name, 21, an ? STIL.gelbText : STIL.hell); if (an) schreibe(this, x, 410, 'gerade an', 18);
       this.add.zone(x, 260, 180, 330).setInteractive().on('pointerup', () => { ton({ von: 160, bis: 90, dauer: .07, laut: .12 }); an ? this.scene.start('Titel') : neuDrucken(this, id); });
     });
-    schreibe(this, 480, 462, 'Das Spiel bleibt gleich, nur die Zeichnungen ändern sich.', 18);
+    schreibe(this, 480, 462, 'Das Spiel bleibt gleich, nur die Zeichnungen ändern sich.', 20);
   }
 }
