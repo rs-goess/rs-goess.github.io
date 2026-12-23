@@ -2,10 +2,15 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Knödel King</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Knödel King">
+<link rel="apple-touch-icon" href="symbol.png">
 <meta name="description" content="Knödel King, ein Browserspiel auf Deutsch, für Tablets im Querformat, auch am Computer. Man hackt Weizen, macht in der Maschine Brei daraus, backt Knödel im Ofen, verkauft sie für Knödeltaler und kauft neun Upgrades. Riesenfliegen klauen Knödel, während man am Handy hängt. Aufbauspiel in 2D von der Seite, es sieht aus wie ein Papptheater mit Hampelmann. 15 Orden, davon 7 geheime, schalten Hüte, Brillen und anderes zum Anziehen frei. Fünf Stile zum Umschalten: Papptheater, Buntstift, Modern, Neon und Pixel.">
 <style>
+html{touch-action:none}
 @font-face{font-family:Titel;src:url(titel.woff2)}
 @font-face{font-family:Text;font-weight:700;src:url(text.woff2)}
 @font-face{font-family:Hand;font-weight:100 900;src:url(s-hand.woff2)}
@@ -19,8 +24,9 @@ html,body{margin:0;height:100%;background:#8a5f38;overflow:hidden;overscroll-beh
 </style>
 </head>
 <body>
-<div id="spiel"></div>
+<div id="spiel" data-spielfeld></div>
 <div id="drehen">Bitte dreh das Gerät quer.</div>
+<script src="kein-zoom.js"></script>
 <script src="phaser.min.js"></script>
 <script src="werkzeug.js"></script>
 <script src="../feedback.js"></script>
@@ -29,5 +35,6 @@ html,body{margin:0;height:100%;background:#8a5f38;overflow:hidden;overscroll-beh
 <script src="spiel.js"></script>
 <script src="orden.js"></script>
 <script src="start.js"></script>
+<script src="handy.js" data-papier="#fbf3df" data-tinte="#2b2a33" data-knopf="#f0b429" data-knopftext="#2b2a33" data-schrift="Text"></script>
 </body>
 </html>

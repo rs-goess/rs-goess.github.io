@@ -4,8 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Crash your Rocketcar</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Crash your Rocketcar">
+<link rel="apple-touch-icon" href="symbol.png">
 <meta name="description" content="Browserspiel fürs Tablet: Fahrzeug, Anhänger und Welt wählen, Gas geben, über eine große Schanze springen, in der Luft drehen und beim Aufprall kaputtgehen. Weite und Schaden geben Punkte, 26 Erfolge schalten Lackierungen und Geheimfahrzeuge frei. Seitenansicht in fünf Zeichenstilen: gedrucktes Autoquartett, Buntstift, modern, Neon, Blaupause. Touch und Tastatur.">
 <style>
+html{touch-action:none}
 @font-face{font-family:Quartett;src:url(schrift.woff2) format('woff2');font-weight:700}
 @font-face{font-family:Gemalt;src:url(schrift-gemalt.woff2) format('woff2');font-weight:700}
 html,body{margin:0;height:100%;background:#2E2F33;overflow:hidden;overscroll-behavior:none}
@@ -15,8 +20,9 @@ html,body{margin:0;height:100%;background:#2E2F33;overflow:hidden;overscroll-beh
 </style>
 </head>
 <body>
-<div id="spiel"></div>
+<div id="spiel" data-spielfeld></div>
 <div id="quer">Dreh das Tablet quer,<br>die Schanze ist zu lang.</div>
+<script src="kein-zoom.js"></script>
 <script src="phaser.min.js"></script>
 <script src="werkzeug.js"></script>
 <script src="../feedback.js"></script>
@@ -30,5 +36,6 @@ html,body{margin:0;height:100%;background:#2E2F33;overflow:hidden;overscroll-beh
 <script src="spiel.js"></script>
 <script src="anzeige.js"></script>
 <script src="start.js"></script>
+<script src="handy.js" data-papier="#F0B429" data-tinte="#2E2F33" data-knopf="#C93A28" data-knopftext="#ffffff" data-schrift="Quartett"></script>
 </body>
 </html>

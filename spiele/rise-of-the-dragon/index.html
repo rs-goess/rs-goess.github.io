@@ -2,12 +2,17 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Rise of the Dragon</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rise of the Dragon">
+<link rel="apple-touch-icon" href="symbol.png">
 <meta name="description" content="3D-Browserspiel für Tablets mit fünf wählbaren Zeichenstilen (Tinte, Karoheft, Pixel, Modern, Neon): Man reitet auf einem Drachen zwischen vier schwebenden Inseln, erledigt auf jeder eine Aufgabe (Möhren füttern, Ringe, Fackeln), macht ihn stärker und besiegt den Menschen aus der Unterwelt. Steuerung mit Touch oder Tastatur.">
 <link rel="stylesheet" href="schrift.css">
 <link rel="stylesheet" href="schrift-stile.css">
 <style>
+html{touch-action:none}
 :root{color-scheme:light;--tinte:#1F2A37;--hell:#F6F3E6;--rot:#D2452D;--gelb:#F2B632;--l:max(20px,env(safe-area-inset-left));--r:max(20px,env(safe-area-inset-right));--o:max(14px,env(safe-area-inset-top));--u:max(20px,env(safe-area-inset-bottom))}
 body[data-stil=heft]{--tinte:#3F4650;--hell:#FFFEFA}
 body[data-stil=pixel]{--tinte:#1B2233;--hell:#F4F1DC;--gelb:#FFC83D;font-family:Pixel,monospace}
@@ -94,7 +99,7 @@ button:active,button.an{background:var(--gelb)}
 <div class="ui schrift" id="gelernt"></div>
 <div class="ui schrift" id="hinweis" role="status"></div>
 <div class="ui" id="stick"><b></b></div>
-<div id="knoepfe"><button id="schub" hidden>Schub</button><button id="aktion">Abheben</button></div>
+<div id="knoepfe"><button id="schub" data-spielknopf hidden>Schub</button><button id="aktion" data-spielknopf>Abheben</button></div>
 <div id="tafel"><h1 id="titel">Rise of the Dragon</h1><div><div id="text" class="schrift"></div><div id="wahl"></div><div id="stile" role="group" aria-label="Zeichenstil"></div></div></div>
 <div id="leiste">
 <button id="voll" aria-label="Vollbild" hidden><svg viewBox="0 0 28 28"><path d="M4 10V4H10M18 4H24V10M24 18V24H18M10 24H4V18"/></svg></button>
@@ -103,8 +108,10 @@ button:active,button.an{background:var(--gelb)}
 </div>
 <div class="ui" id="erfolg" role="status" hidden><svg class="stern" viewBox="-27 -27 54 54"><path d="M0-24L7-8L24-7L11 5L15 22L0 13L-15 22L-11 5L-24-7L-7-8Z" fill="#F2B632" stroke="#1F2A37" stroke-width="3" stroke-linejoin="round"/></svg><div></div></div>
 <section id="album" aria-labelledby="albumtitel" hidden><div id="albumkopf"><h2 id="albumtitel"></h2><button id="albumzu">Zurück</button></div><ul id="liste"></ul><h2>Kleiderkiste</h2><div id="schrank"></div></section>
+<script src="kein-zoom.js"></script>
 <script src="werkzeug.js"></script>
 <script src="../feedback.js"></script>
 <script type="module" src="spiel.js"></script>
+<script src="handy.js" data-papier="#F6F3E6" data-tinte="#1F2A37" data-knopf="#F2B632" data-knopftext="#1F2A37" data-schrift="Hand"></script>
 </body>
 </html>

@@ -4,8 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>HorseJumpingForever</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="HorseJumpingForever">
+<link rel="apple-touch-icon" href="symbol.png">
 <meta name="description" content="Springreiten auf drei Bahnen, ein Endlos-Reitspiel im Querformat. Man wechselt mit Pfeilen die Bahn, springt an der leuchtenden Absprunglinie, sammelt Münzen, tritt in Rennen gegen andere Pferde an, pflegt sein Pferd auf der Koppel und kauft Pferde, Reiter, Decken und Schmuck. Gezeichnete Wiesenlandschaft im Plakatstil.">
 <style>
+html{touch-action:none}
 @font-face{font-family:Titel;src:url(titel.woff2)}
 @font-face{font-family:Text;src:url(text.woff2)}
 html,body{margin:0;height:100%;background:#2f5d3a;overflow:hidden;overscroll-behavior:none}
@@ -15,8 +20,9 @@ html,body{margin:0;height:100%;background:#2f5d3a;overflow:hidden;overscroll-beh
 </style>
 </head>
 <body>
-<div id="spiel"></div>
+<div id="spiel" data-spielfeld></div>
 <div id="drehen">Dreh das Tablet quer, dann ist das Bild groß.</div>
+<script src="kein-zoom.js"></script>
 <script src="phaser.min.js"></script>
 <script src="werkzeug.js"></script>
 <script src="../feedback.js"></script>
@@ -27,5 +33,6 @@ html,body{margin:0;height:100%;background:#2f5d3a;overflow:hidden;overscroll-beh
 <script src="pflege.js"></script>
 <script src="erfolge.js"></script>
 <script src="start.js"></script>
+<script src="handy.js" data-papier="#fffaf0" data-tinte="#25382c" data-knopf="#c8372d" data-knopftext="#fffaf0" data-schrift="Text"></script>
 </body>
 </html>

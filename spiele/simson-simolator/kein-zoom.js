@@ -3,7 +3,8 @@
 // an die ganze Spielfläche data-spielfeld (normale Knöpfe darin bleiben anklickbar).
 // Safari auf dem iPhone übergeht user-scalable=no und zum Teil touch-action. Sicher wirkt dort nur, die Berührung selbst abzufangen.
 (() => {
-  const ohnePassiv = { passive: false, capture: true };
+  // Nicht mit capture: Phaser übergeht Berührungen, die schon vor ihm abgefangen wurden. So kommt erst das Spiel dran, dann der Zoom-Schutz.
+  const ohnePassiv = { passive: false };
   const textfeld = t => t.closest?.('input, textarea, select');
   const spielflaeche = t => t.closest?.('[data-spielknopf], canvas') || t.closest?.('[data-spielfeld]') && !t.closest('button, a, label, input, [role=button]');
   const gezoomt = () => (window.visualViewport?.scale ?? 1) > 1.02;   // schon gezoomt: Herauszoomen erlauben
