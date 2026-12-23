@@ -46,6 +46,11 @@
 <div class="rahmen"><table><thead><tr><th scope="col" id="spalte">Spiel</th><th scope="col">Aufrufe</th><th scope="col">Spielzeit</th><th scope="col">pro Aufruf</th></tr></thead><tbody id="zeilen"></tbody><tfoot id="summe"></tfoot></table></div>
 <p class="klein">Gezählt wird seit dem Abend des 23. Dezember 2026. Ein Aufruf zählt nach 10 Sekunden, Neuladen ist kein neuer Aufruf. Zeit läuft nur, solange das Spiel zu sehen ist und bedient wird. Geräte, auf denen du diese Seite mit Schlüssel geöffnet hast, zählen nicht mit.</p>
 </section>
+<section class="nutzung" id="archiv" hidden>
+<h2>Bis 23. Dezember, alte Zählung</h2>
+<div class="rahmen"><table><thead><tr><th scope="col">Spiel</th><th scope="col">Aufrufe</th><th scope="col">Spielzeit</th><th scope="col">pro Aufruf</th></tr></thead><tbody id="archivZeilen"></tbody><tfoot id="archivSumme"></tfoot></table></div>
+<p class="klein">Vom 23. Dezember, etwa 15 Uhr bis abends. Hier zählen Tests, deine eigenen Aufrufe und jedes Neuladen mit, der Schnitt pro Aufruf ist deshalb zu niedrig. Auf „Unsere Spiele“ sind alte und neue Zählung zusammengerechnet.</p>
+</section>
 <h2 id="fb-h" hidden>Sterne und Kommentare</h2>
 <div class="reihe" id="filter" hidden></div>
 <ul id="liste"></ul>
@@ -96,12 +101,18 @@
   /* Aufrufe und Spielzeit: je Spiel für einen Zeitraum oder je Tag für alle Spiele zusammen */
   var tage = [], raum = 'alles', RAEUME = { heute: 'Heute', woche: 'Letzte 7 Tage', alles: 'Insgesamt', tag: 'Nach Tagen' };
   function datum(zurueck) { var d = new Date(); d.setDate(d.getDate() - zurueck); return d.toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' }); }
+  function zeile(titel, w) { var tr = el('tr'), th = el('th', null, titel); th.scope = 'row'; tr.append(th, el('td', null, w[0].toLocaleString('de-DE')), el('td', null, w[1] ? F.dauer(w[1]) : '–'), el('td', null, w[0] ? F.dauer(w[1] / w[0]) : '–')); return tr; }
+  function archiv(alt) {
+    if (!alt.length) return;
+    $('archivZeilen').replaceChildren.apply($('archivZeilen'), alt.map(function (e) { return zeile(name(e.spiel), [e.aufrufe, e.sekunden]); }));
+    $('archivSumme').replaceChildren(zeile('Zusammen', alt.reduce(function (w, e) { return [w[0] + e.aufrufe, w[1] + e.sekunden]; }, [0, 0])));
+    $('archiv').hidden = false;
+  }
   function nutzung() {
     var z = $('zeitraum'), ab = raum === 'heute' ? datum(0) : raum === 'woche' ? datum(6) : '', gruppen = {}, ges = [0, 0]; z.textContent = '';
     Object.keys(RAEUME).forEach(function (r) { var b = knopf(RAEUME[r], '', function () { raum = r; nutzung(); }); b.setAttribute('aria-pressed', raum === r); z.appendChild(b); });
     if (raum !== 'tag') Object.keys(F.SPIELE).forEach(function (k) { gruppen[k] = [0, 0]; });
     tage.forEach(function (t) { if (t.tag < ab) return; var g = raum === 'tag' ? t.tag : t.spiel, w = gruppen[g] || (gruppen[g] = [0, 0]); w[0] += t.aufrufe; w[1] += t.sekunden; ges[0] += t.aufrufe; ges[1] += t.sekunden; });
-    function zeile(titel, w) { var tr = el('tr'), th = el('th', null, titel); th.scope = 'row'; tr.append(th, el('td', null, w[0].toLocaleString('de-DE')), el('td', null, w[1] ? F.dauer(w[1]) : '–'), el('td', null, w[0] ? F.dauer(w[1] / w[0]) : '–')); return tr; }
     $('spalte').textContent = raum === 'tag' ? 'Tag' : 'Spiel';
     $('zeilen').replaceChildren.apply($('zeilen'), Object.keys(gruppen).sort(function (a, b) { return raum === 'tag' ? (a < b ? 1 : -1) : gruppen[b][1] - gruppen[a][1]; })
       .map(function (g) { return zeile(raum === 'tag' ? new Date(g + 'T12:00').toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }) : name(g), gruppen[g]); }));
@@ -112,6 +123,7 @@
     F.rpc('feedback_liste', { p_schluessel: schluessel }).then(function (x) {
       alle = x; zeichnen();
       F.rpc('nutzung_tage', { p_schluessel: schluessel }).then(function (t) { tage = t; nutzung(); }, function () {});
+      F.rpc('nutzung_archiv', { p_schluessel: schluessel }).then(archiv, function () {});
     }, function (e) {
       if (/Schlüssel/.test(e.message)) { try { localStorage.removeItem(ORT); } catch (x) {} $('status').textContent = 'Der Schlüssel im Link stimmt nicht.'; }
       else $('status').textContent = 'Keine Verbindung. Lade die Seite gleich nochmal.';
