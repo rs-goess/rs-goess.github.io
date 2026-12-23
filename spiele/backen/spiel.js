@@ -55,12 +55,13 @@ function fenster(s, titel, punkte, satz, davor = null) {   // davor: ein offenes
   const teile = [s.add.rectangle(B / 2, H / 2, B, H, STIL.schleier, .35).setDepth(900).setInteractive(), zeig(s, B / 2, H / 2, platte(s, b, Math.round(h), 'rosa')).setDepth(901),
     text(s, B / 2, oben + 48, titel, 31, STIL.dunkel, 800).setDepth(902)];
   if (sz) teile.push(sz.setY(oben + 71 + hs / 2));
-  const ab = s.time.now + 250, y0 = oben + 80 + hs;
+  const ruhe = s.ruhe ?? 250, bis = s.time.now + ruhe * 3; let ab = s.time.now + ruhe; const y0 = oben + 80 + hs;   // so lange zählt kein Tipp
   const zu = () => { teile.forEach(t => t.destroy()); s.dialog = davor; };
-  const los = p => () => { if (s.time.now < ab) return; ton({ von: 420, bis: 620 }); zu(); p.los?.(); };
+  const los = p => () => { if (s.time.now < ab) { ab = Math.min(bis, Math.max(ab, s.time.now + ruhe * .67)); return; } ton({ von: 420, bis: 620 }); zu(); p.los?.(); };
   const kn = [...K.map((p, i) => { const r = Math.floor(i / spalten), n = Math.min(spalten, K.length - r * spalten); return knopf(s, B / 2 + (i % spalten - (n - 1) / 2) * (kb + 10), y0 + kh / 2 + r * (kh + 10), kb, kh, p.text, los(p), p); }),
     ...L.map((p, i) => neben ? knopf(s, B / 2 + (i ? 1 : -1) * Math.min(b * .24, 200), y0 + reihen * (kh + 10) + 34, Math.min(b * .45, 380), 62, p.text, los(p), p) : knopf(s, B / 2, y0 + reihen * (kh + 10) + 34 + i * 72, 480, 62, p.text, los(p), p))];
   kn.forEach(k => k.setDepth(910)); teile.push(...kn); teile.forEach(t => { t.setScrollFactor(0, 0, true); if (davor) t.depth += 40; });
+  if (ruhe > 250) s.tweens.add({ targets: kn, alpha: { from: .45, to: 1 }, duration: ruhe, ease: 'Quad.easeIn' });
   const punkteIn = [...K, ...L];
   s.dialog = new Wahl(kn, Math.max(0, punkteIn.findIndex(p => p.an !== false)));
 }
@@ -663,7 +664,7 @@ class Kueche extends Basis {
   constructor() { super('Kueche'); }
   create() {
     zeig(this, B / 2, H / 2, kuechenbild(this));
-    this.phase = 'wahl'; this.winkel = null; this.dreh = 0; this.deko = []; this.waren = [];
+    this.phase = 'wahl'; this.winkel = null; this.dreh = 0; this.deko = []; this.zurueck = this.ruhe = null; this.waren = [];
     this.ofenbild = zeig(this, 725, 242, ofenbild(this, this.ofenArt())).setDepth(5);
     this.glut = this.add.image(725, 330, weich(this, 'glut', 'rgba(255,165,70,')).setScale(1.9, 1.3).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0).setDepth(9);
     this.klappe = zeig(this, 725, 392, klappenbild(this, this.ofenArt()), true).setDepth(10);
@@ -730,13 +731,20 @@ class Kueche extends Basis {
         if (k === 'mehl') { this.dampf(300, 318, 12, 1.1); ton({ form: 'rauschen', dauer: .2, laut: .07 }); }
         else { this.spritzer(300, 318, k === 'ei' ? 0xf6cf45 : this.farbe(), 7, 80); ton({ von: 300 + i * 35, bis: 190 + i * 35, form: 'sine', dauer: .09 }); }
         if (k === 'ei') for (const r of [-1, 1]) { const h = zeig(this, 300, 300, symbol(this, 'ei')).setDepth(31).setCrop(r < 0 ? 0 : 60, 0, 60, 120); this.tweens.add({ targets: h, angle: r * 200, duration: 520 }); wurf(this, h, 300 + r * 120, 420, 90, 520, () => h.destroy()); }
-        if (++da === reihe.length) { this.phase = 'ruehren'; this.ansage.setText(stufe('ruehrer') >= 3 ? 'Dein Rührgerät rührt, hilf mit!' : 'Rühr mit dem Finger im Kreis'); }
+        if (++da === reihe.length) { this.phase = 'ruehren'; this.zurueck = knopf(this, 300, 549, 200, 62, 'Abbrechen', () => this.abbrechen()); this.ansage.setText(stufe('ruehrer') >= 3 ? 'Dein Rührgerät rührt, hilf mit!' : 'Rühr mit dem Finger im Kreis'); }
       };
       if (k === 'mehl') { const tu = zeig(this, 300, 150, symbol(this, 'tuete')).setOrigin(.5, 1).setDepth(33); tu.setScale(tu.scale * 1.7); this.tweens.add({ targets: tu, y: 142, angle: 5, yoyo: true, repeat: 2, duration: 90, onComplete: () => this.tweens.add({ targets: tu, y: 40, alpha: 0, duration: 260, onComplete: () => tu.destroy() }) }); const st = this.add.rectangle(300, 130, 34, 10, 0xffffff).setOrigin(.5, 0).setDepth(11); this.tweens.add({ targets: st, height: { from: 10, to: 180 }, duration: 260, onComplete: () => { fertig(); this.tweens.add({ targets: st, scaleX: 0, duration: 160, onComplete: () => st.destroy() }); } }); return; }
       const o = zeig(this, 330 + (i % 5) * 44, 190, symbol(this, k)).setDepth(33); this.tweens.add({ targets: o, angle: Phaser.Math.Between(-260, 260), duration: 460 });
       wurf(this, o, 262 + (i * 37) % 80, 318, 80, 460, () => { o.destroy(); fertig(); });
     }));
   }
+  // Solange der Teig in der Schüssel ist, gibt es alle Zutaten zurück
+  abbrechen() {
+    if (this.phase !== 'ruehren') return;
+    Object.entries(REZEPT[this.art].braucht).forEach(([k, z]) => plus(k, z * this.n)); sichern();
+    this.ohneAbbruch(); this.winkel = null; this.fort = this.dreh = 0; this.stange.clear(); this.strudel.setVisible(false); this.druecken(this.topf); this.ruhe = 500; this.waehlen(); this.ruhe = null;
+  }
+  ohneAbbruch() { this.zurueck?.destroy(); this.zurueck = null; }
   farbe() { return { erdbeere: 0xf2a0b4, kuerbis: 0xf0a860, himbeere: 0xe98aae, zitrone: 0xf8e08a, heidelbeere: 0xa9afe0, kirsche: 0xd9788c, kakao: 0x8a5a3a, kokos: 0xf6ead8, ananas: 0xf8d878, traube: 0xc79ade, sternfrucht: 0x9d86dc }[this.art]; }
   misch(a, b, t) { const C = Phaser.Display.Color, f = C.Interpolate.ColorWithColor(C.ValueToColor(a), C.ValueToColor(b), 100, Phaser.Math.Clamp(t * 100, 0, 100)); return C.GetColor(f.r, f.g, f.b); }
   ruehren(n, allein) {
@@ -751,7 +759,7 @@ class Kueche extends Basis {
     }
     this.strudel.setTint(this.misch(0xfffaf0, this.farbe(), this.fort)).setRotation(this.dreh * .8).setAlpha(1);
     if (this.fort < 1) return;
-    this.phase = 'giessen'; this.winkel = null; this.stange.clear(); this.ansage.setText('Und jetzt in die Form');
+    this.ohneAbbruch(); this.phase = 'giessen'; this.winkel = null; this.stange.clear(); this.ansage.setText('Und jetzt in die Form');
     ton({ von: 500, bis: 900, dauer: .2 }); funkeln(this, 300, 316, 12); this.giessen();
   }
   // Schüssel kippt, Teig fließt in die Backform
@@ -824,7 +832,7 @@ class Kueche extends Basis {
     const farben = [0xe8437f, 0xffffff, 0xf2b035, 0x3b47a6, 0x8dbf95];
     if (!RUHIG) for (let i = 0; i < 20 + note * 14; i++) { const r = neu(this.add.rectangle(300 + Phaser.Math.Between(-130, 130), 150 - Math.random() * 80, 4, 12, farben[i % 5]).setDepth(36).setAngle(Math.random() * 180)); this.tweens.add({ targets: r, angle: r.angle + 400, y: 420 + Math.random() * 10, duration: 600 + Math.random() * 500, ease: 'Quad.easeIn', onComplete: () => r.scene && this.tweens.add({ targets: r, alpha: 0, duration: 400 }) }); }
     funkeln(this, 300, 330, 12 + note * 8); [523, 659, 784, 1047].slice(0, 2 + note).forEach((f, i) => this.zeiten.push(this.time.delayedCall(i * 90, () => ton({ von: f, dauer: .3, form: 'triangle' }))));
-    const z = neu(text(this, 300, extra ? 178 : 214, `${erst ? 'Neu gebacken!\n' : ''}${n + extra} Stück ${REZEPT[a].name}`, 30, note === 2 ? STIL.rotT : STIL.dunkel, 800).setStroke(STIL.weiss, 9).setDepth(41)); this.tweens.add({ targets: z, scale: { from: 0, to: 1 }, duration: 320, ease: 'Back.easeOut' });
+    const z = neu(text(this, 300, 180, `${erst ? 'Neu gebacken!\n' : ''}${n + extra} Stück ${REZEPT[a].name}`, 30, note === 2 ? STIL.rotT : STIL.dunkel, 800).setStroke(STIL.weiss, 9).setDepth(41)); const zg = Math.min(1, 440 / z.width), schild = neu(zeig(this, 300, 180, platte(this, Math.round(z.width * zg) + 44, Math.round(z.height * zg) + 22, 'hell')).setDepth(40.5)), sg = schild.scale; this.tweens.add({ targets: schild, scale: { from: 0, to: sg }, duration: 320, ease: 'Back.easeOut' }); this.tweens.add({ targets: z, scale: { from: 0, to: zg }, duration: 320, ease: 'Back.easeOut' });
     if (neuerStern) { this.ansage.setText(`Neuer Stern! ${REZEPT[a].name} ist jetzt mehr wert`); for (let i = 0; i < sterne(a); i++) { const q = neu(zeig(this, 300 + (i - (sterne(a) - 1) / 2) * 46, extra ? 506 : 456, symbol(this, 'rang')).setDepth(42)); this.tweens.add({ targets: q, scale: { from: 0, to: q.scale * 1.2 }, delay: 200 + i * 120, duration: 300, ease: 'Back.easeOut' }); } }
   }
 
@@ -924,7 +932,7 @@ class Kueche extends Basis {
   ende() {
     if (this.phase !== 'verzieren') return;
     this.zeiten.forEach(z => z.remove()); this.deko.forEach(o => { this.tweens.killTweensOf(o); o.destroy(); }); this.deko = [];
-    this.topf.setVisible(true); this.druecken(this.topf); this.dreh = 0; this.waehlen();
+    this.topf.setVisible(true); this.druecken(this.topf); this.dreh = 0; this.ruhe = 900; this.waehlen(); this.ruhe = null;   // wer noch weitertippt, startet nichts
   }
   update(zeit, ms) {
     const t = this.lies(), g = this.stange;
