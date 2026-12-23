@@ -51,11 +51,11 @@ class Wahl {
 function fenster(s, titel, punkte, satz, davor = null) {   // davor: ein offenes Fenster, das danach wieder dran ist
   const K = punkte.filter(p => p.bild), L = punkte.filter(p => !p.bild), spalten = Math.max(1, K.length > 10 ? 6 : K.length > 8 ? 5 : K.length > 6 ? 4 : K.length > 5 ? 3 : K.length), reihen = Math.ceil(K.length / spalten);
   const neben = L.filter(p => p.neben).length === 2, zeilen = L.length - (neben ? 1 : 0);   // zwei Knöpfe dürfen nebeneinander stehen
-  const kb = spalten > 5 ? 143 : 164, kh = 162, b = Math.max(560, K.length ? spalten * (kb + 10) + (spalten > 5 ? 34 : 60) : 0), h = 92 + (satz ? 34 : 0) + reihen * (kh + 10) + zeilen * 72 + 14, oben = H / 2 - h / 2;
+  const kb = spalten > 5 ? 143 : 164, kh = 162, b = Math.max(560, K.length ? spalten * (kb + 10) + (spalten > 5 ? 34 : 60) : 0), sz = satz ? text(s, B / 2, 0, satz, 20).setWordWrapWidth(b - 56).setDepth(902) : null, hs = sz ? Math.max(34, sz.height + 8) : 0, h = 92 + hs + reihen * (kh + 10) + zeilen * 72 + 14, oben = H / 2 - h / 2;
   const teile = [s.add.rectangle(B / 2, H / 2, B, H, STIL.schleier, .35).setDepth(900).setInteractive(), zeig(s, B / 2, H / 2, platte(s, b, Math.round(h), 'rosa')).setDepth(901),
     text(s, B / 2, oben + 48, titel, 31, STIL.dunkel, 800).setDepth(902)];
-  if (satz) teile.push(text(s, B / 2, oben + 88, satz, 20).setDepth(902));
-  const ab = s.time.now + 250, y0 = oben + 80 + (satz ? 34 : 0);
+  if (sz) teile.push(sz.setY(oben + 71 + hs / 2));
+  const ab = s.time.now + 250, y0 = oben + 80 + hs;
   const zu = () => { teile.forEach(t => t.destroy()); s.dialog = davor; };
   const los = p => () => { if (s.time.now < ab) return; ton({ von: 420, bis: 620 }); zu(); p.los?.(); };
   const kn = [...K.map((p, i) => { const r = Math.floor(i / spalten), n = Math.min(spalten, K.length - r * spalten); return knopf(s, B / 2 + (i % spalten - (n - 1) / 2) * (kb + 10), y0 + kh / 2 + r * (kh + 10), kb, kh, p.text, los(p), p); }),
@@ -105,7 +105,7 @@ function werkstatt(s, wo, titel, danach, zurueck) {
   fenster(s, titel, [...Object.entries(VERB).filter(([, v]) => v.wo === wo).map(([k, v]) => {
     const n = stufe(k), voll = n >= v.max, p = verbPreis(k);
     return { bild: symbol(s, k), text: v.name, zahl: n || '', unter: voll ? `${v.sagt(n)}\nFertig ausgebaut` : `${v.sagt(n + 1)}\n${talerText(p)}`, an: !voll && S.taler >= p, los: () => {
-      S.taler -= p; S.up[k] = n + 1; if (k === 'gehilfe' && !n) S.markt = Date.now(); if (k === 'automat' && !n) S.auto = Date.now(); erfahre(5); sichern(); ton({ von: 400, bis: 1200, dauer: .3 }); danach?.(k); werkstatt(s, wo, titel, danach, zurueck); funkeln(s, s.cameras.main.scrollX + B / 2, 120, 16); s.hinweisZeile(`${v.name}: ${v.sagt(n + 1)}`);
+      S.taler -= p; S.up[k] = n + 1; if (k === 'gehilfe' && !n) S.markt = uhr(); if (k === 'automat' && !n) S.auto = uhr(); erfahre(5); sichern(); ton({ von: 400, bis: 1200, dauer: .3 }); danach?.(k); werkstatt(s, wo, titel, danach, zurueck); funkeln(s, s.cameras.main.scrollX + B / 2, 120, 16); s.hinweisZeile(`${v.name}: ${v.sagt(n + 1)}`);
     } };
   }), { text: 'Zurück', los: zurueck }], `Du hast ${talerText(S.taler)}`);
 }
@@ -157,7 +157,7 @@ class Basis extends Phaser.Scene {
     if (this.pausiert || this.still || this.imMenue) return;
     const davor = this.dialog, los = f => () => { this.imMenue = false; f?.(); };
     this.imMenue = true; sichern();
-    fenster(this, 'Menü', [{ text: 'Weiterspielen', los: los() }, { text: 'Spielstand sichern oder laden', los: los(() => { sichern(); Spielstand.oeffnen(); }) },
+    fenster(this, 'Menü', [{ text: 'Weiterspielen', los: los() }, Netz.an ? { text: `Raum ${Netz.codeText(Netz.raum)}`, los: los(() => raumFenster(this, davor)) } : { text: 'Spielstand sichern oder laden', los: los(() => { sichern(); Spielstand.oeffnen(); }) },
       ...(window.Vollbild?.kann ? [{ text: Vollbild.text, los: los(() => Vollbild.schalten()) }] : []),
       { text: Klang.aus ? 'Ton einschalten' : 'Ton ausschalten', los: los(() => { Klang.aus = !Klang.aus; geheim(this, 'disko'); this.menue(); }) },
       { text: 'Zum Startbild', los: los(() => this.wechsel('Titel')) }], 'Dein Spiel speichert sich von selbst.', davor);
@@ -172,8 +172,8 @@ class Basis extends Phaser.Scene {
   // Markthilfe verkauft überall weiter, sechs Stück je Sorte bleiben für Aufträge da
   arbeiten() {
     if (!imSpiel) return;
-    const n = stufe('gehilfe'), jetzt = Date.now();
-    if (n) {
+    const n = stufe('gehilfe'), jetzt = uhr(), leitet = Netz.leitet();   // zu mehreren arbeiten die Helfer nur auf einem Gerät
+    if (n && leitet) {
       S.markt = Math.max(S.markt || jetzt, jetzt - offline()); let geld = 0, stk = 0;
       while (jetzt - S.markt >= gehilfeTakt(n)) {
         const a = Object.keys(REZEPT).reverse().find(k => ware(k) > 6); if (!a) { S.markt = jetzt; break; }
@@ -181,10 +181,10 @@ class Basis extends Phaser.Scene {
       }
       if (stk) { verdiene(geld); S.verkauft += stk; zaehle('verkauf', stk); erfahre(stk); if (stk > 8) this.time.delayedCall(700, () => this.hinweisZeile(`Deine Markthilfe hat ${stk} Stück für ${talerText(geld)} verkauft`)); else if (this.scene.key === 'Garten') meldung(this, 160, 130, `+${talerText(geld)}`); }
     }
-    this.melkmaschine(jetzt); this.automat(jetzt);
-    if (S.xp >= xpZiel(S.level) && !this.dialog && !this.jubel && this.phase !== 'ofen') this.levelAuf();
+    if (leitet) { this.melkmaschine(jetzt); this.automat(jetzt); }
+    if (leitet && S.xp >= xpZiel(S.level) && !this.dialog && !this.jubel && this.phase !== 'ofen') this.levelAuf();
     const summe = abzSumme();
-    if (summe > (S.abz || 0)) {
+    if (leitet && summe > (S.abz || 0)) {
       const alt = this.abzAlt ?? {}, k = Object.keys(ABZEICHEN).find(x => abzStufe(x) > (alt[x] ?? 0)) ?? 'ernte', geld = 20 * (summe - S.abz) * abzStufe(k) ** 2; S.abz = summe; verdiene(geld);
       this.urkunde(`Abzeichen: ${ABZEICHEN[k].name}, Stufe ${abzStufe(k)}`, `2 % mehr Taler für immer und ${talerText(geld)} Belohnung`, ABZEICHEN[k].bild);
     }
@@ -266,7 +266,9 @@ class Laufwelt extends Basis {
     });
     const los = p => { if (this.finger === p) this.finger = null; };
     this.input.on(E.POINTER_UP, los); this.input.on(E.POINTER_UP_OUTSIDE, los);
-    this.kamera(1);
+    this.kamera(1); this.andere = new Map();
+    if (Netz.an) knopf(this, 74, 108, 128, 62, 'Rufen', () => { if (!this.dialog && !this.pausiert) zurufe(this); }, { gr: 22 }).setDepth(790).setScrollFactor(0, 0, true);
+    if (Netz.an && this.registry.get('raumNeu')) { this.registry.set('raumNeu', false); this.time.delayedCall(700, () => fenster(this, `Euer Raumcode: ${Netz.codeText(Netz.raum)}`, [{ text: 'Los geht’s' }], 'Die anderen tippen im Startbild auf „Zusammen spielen“ und geben den Code ein. Du findest ihn immer im Menü.')); }
   }
   ort(o) { this.orte.push(o); return o; }
   kamera(f) { const c = this.cameras.main, z = Phaser.Math.Clamp(this.ich.x - B / 2, 0, this.breite - B); c.scrollX += (z - c.scrollX) * f; }
@@ -275,7 +277,7 @@ class Laufwelt extends Basis {
       .sort((a, b) => (a.o.nachrang ?? 0) - (b.o.nachrang ?? 0) || a.d - b.d)[0]?.o;
   }
   update(zeit, ms) {
-    const t = this.lies(), G = this.rand, ich = this.ich;
+    const t = this.lies(), G = this.rand, ich = this.ich; mitspieler(this, zeit, ms);
     this.wolken.forEach((w, i) => { w.x += ms * (.004 + i * .002); if (w.x > this.breite) w.x = -80; });
     if (this.takt(t, ms)) { this.hinweis.setVisible(false); this.finger = null; return false; }
     let { x, y } = t, tun = null;
@@ -320,16 +322,16 @@ class Titel extends Basis {
   constructor() { super('Titel'); }
   create() {
     if (this.registry.get('stilNeu')) { this.registry.set('stilNeu', false); vergissBilder(this); }
-    this.aufbau({ leiste: false }); imSpiel = false;
+    Netz.ende(); this.aufbau({ leiste: false }); imSpiel = false;
     zeig(this, 800, H / 2, landbild(this, 'garten', 1600, 1));
     const h = zeig(this, 752, 490, hausbild(this, 4, 1), true); h.setScale(h.scale * 1.15);
     [['katze', 562], ['hase', 915], ['hund', 492]].forEach(([k, x], i) => { const g = gestalt(this, x, 512 + i * 8, tierbild(this, k)); g.setScale(1.25 * (x > 700 ? -1 : 1), 1.25); this.tweens.add({ targets: g, scaleY: 1.3, yoyo: true, repeat: -1, duration: 700 + i * 130, ease: 'Sine.easeInOut' }); });
     const t = zeig(this, 302, 158, titelbild(this)); t.setScale(t.scale * .92);
     if (!RUHIG) this.tweens.add({ targets: t, angle: { from: -1.2, to: .8 }, yoyo: true, repeat: -1, duration: 2600, ease: 'Sine.easeInOut' });
     const alt = geladen(), neu = () => this.wechsel('Avatar', { neu: true });
-    const p = [{ t: 'Neues Spiel', los: () => alt ? fenster(this, 'Neues Spiel anfangen?', [{ text: 'Doch weiterspielen', los: () => p[0].los() }, { text: 'Neues Spiel', los: neu }], 'Dein altes Spiel kannst du unter Spielstand zurückholen.') : neu() }, { t: 'Spielstand', los: () => Spielstand.oeffnen() }];
+    const p = [{ t: 'Neues Spiel', los: () => alt ? fenster(this, 'Neues Spiel anfangen?', [{ text: 'Doch weiterspielen', los: () => p[0].los() }, { text: 'Neues Spiel', los: neu }], 'Dein altes Spiel kannst du unter Spielstand zurückholen.') : neu() }, { t: 'Zusammen spielen', los: () => this.wechsel('Zusammen') }, { t: 'Spielstand', los: () => Spielstand.oeffnen() }];
     if (alt) p.unshift({ t: `Weiterspielen, Level ${alt.level}`, los: () => { S = alt; imSpiel = true; zuletzt = Object.keys(S.hat).filter(k => habe(k)).slice(-5); this.wechsel('Garten'); } });
-    const kn = p.map((o, i) => knopf(this, 290, 330 + i * 78, 340, 72, o.t, () => { ton({ von: 300, bis: 700 }); o.los(); }, { gr: 27 }));
+    const kn = p.map((o, i) => knopf(this, 290, (p.length > 3 ? 316 : 330) + i * (p.length > 3 ? 63 : 74), 340, p.length > 3 ? 60 : 70, o.t, () => { ton({ von: 300, bis: 700 }); o.los(); }, { gr: 27 }));
     // Stil wählen: jede Kachel zeigt denselben Kuchen in ihrem Stil
     const stile = Object.entries(STILE).map(([k, o], i) => {
       const x = B / 2 + (i - 2) * 178, c = knopf(this, x, 584, 170, 90, '', () => this.stilWechseln(k));
@@ -439,7 +441,11 @@ class Garten extends Laufwelt {
     const frei = super.update(zeit, ms);
     if (frei) { this.pfluecken(ms, zeit); this.melken(ms); } else this.ring.clear();
     this.kuehe.forEach((k, i) => { const v = i < S.kuehe.length && !!kuhVoll(S.kuehe[i]); k.kanne.setVisible(v); if (v) k.kanne.y = k.y - 92 + Math.sin(zeit / 260 + i) * 4; if (k.war !== v) { if (v && k.war !== undefined) k.mimik.fuehle('froh', 1300); k.war = v; } });
-    this.punkt?.setVisible(neuesHeute()); S.hier = Date.now(); if (this.rotor) this.rotor.angle += ms * .05;
+    // Was Mitspieler gebaut oder gekauft haben
+    if (this.hausWar !== S.haus) { this.malHaus(true); if (!this.kuehe.length && S.haus) this.weide(); }
+    while (S.haus && this.kuehe.length && this.kuehe.length < S.kuehe.length) this.kuhHin(this.kuehe.length, true);
+    if (stufe('helfer') && !this.helfer) { this.helfer = gestalt(this, 700, 350, helferbild(this)); this.helfer.t = 0; }
+    this.punkt?.setVisible(neuesHeute()); S.hier = uhr(); if (this.rotor) this.rotor.angle += ms * .05;
     if (frei && this.T?.E && Phaser.Input.Keyboard.JustDown(this.T.E)) this.saatWahl();
     if (jahreszeit() !== this.jz) {
       this.jz = jahreszeit(); this.cameras.main.flash(500, 255, 247, 250);
@@ -464,7 +470,7 @@ class Garten extends Laufwelt {
   kuhHin(i, neu) {
     const x = 96 + (i % 4) * 84 + (i > 3 ? 34 : 0), y = 462 + (i > 3 ? 84 : 0), k = gestalt(this, x, y, tierbild(this, 'kuh' + i % 4));
     k.scaleX = i % 3 === 1 ? -1 : 1; k.setDepth(y); k.kanne = zeig(this, x, y - 92, symbol(this, 'sahne')).setDepth(y + 60).setVisible(false); this.kuehe[i] = k;
-    this.ort({ x, y, kuh: i, davor: 16, hoch: 118, mitte: 34, text: () => kuhVoll(S.kuehe[i]) ? (this.gemolken?.i === i ? 'Tippen hilft mit' : `${KUHNAME[i]} melken`) : `${KUHNAME[i]}: noch ${Math.max(1, Math.ceil((milchZeit() - Date.now() + S.kuehe[i].seit) / 1000))} s`, los: () => this.melkTun(i) });
+    this.ort({ x, y, kuh: i, davor: 16, hoch: 118, mitte: 34, text: () => kuhVoll(S.kuehe[i]) ? (this.gemolken?.i === i ? 'Tippen hilft mit' : `${KUHNAME[i]} melken`) : `${KUHNAME[i]}: noch ${Math.max(1, Math.ceil((milchZeit() - uhr() + S.kuehe[i].seit) / 1000))} s`, los: () => this.melkTun(i) });
     if (neu) { k.y = y - 260; this.tweens.add({ targets: k, y, duration: 620, ease: 'Bounce.easeOut', onComplete: () => { funkeln(this, x, y - 30, 16); k.mimik.fuehle('froh', 2600); this.muh(); } }); }
   }
   muh() { ton({ von: 170, bis: 235, dauer: .28, form: 'sawtooth', laut: .05 }); this.time.delayedCall(240, () => ton({ von: 235, bis: 140, dauer: .5, form: 'sawtooth', laut: .05 })); }
@@ -479,7 +485,7 @@ class Garten extends Laufwelt {
     if (e.t >= melkZeit()) {
       e.t -= melkZeit(); q.rest = (q.rest || sahneMenge()) - 1; plus('sahne'); zaehle('melk'); erfahre(.5); fliege(this, symbol(this, 'sahne'), k.x, k.y - 16, this.ich.x, this.ich.y - 50); ton({ form: 'rauschen', dauer: .12, laut: .09 }); ton({ von: 700, bis: 1000, dauer: .08, form: 'sine', laut: .08 }); meldung(this, k.x + 74, k.y - 74, '+1', STIL.blau);
       if (q.rest <= 0) {
-        q.rest = 0; q.seit = Date.now(); this.gemolken = null; sichern(); k.mimik.fuehle('froh', 1600); this.ich.mimik.fuehle('froh', 700); this.muh(); fliege(this, symbol(this, 'herz'), k.x, k.y - 60, k.x, k.y - 110, null, .8);
+        q.rest = 0; q.seit = uhr(); this.gemolken = null; sichern(); k.mimik.fuehle('froh', 1600); this.ich.mimik.fuehle('froh', 700); this.muh(); fliege(this, symbol(this, 'herz'), k.x, k.y - 60, k.x, k.y - 110, null, .8);
         if (stufe('eimer') >= 3) { const o = this.orte.filter(o => o.kuh !== undefined && kuhVoll(S.kuehe[o.kuh])).sort((a, b) => Math.hypot(a.x - k.x, a.y - k.y) - Math.hypot(b.x - k.x, b.y - k.y))[0]; if (o) this.weg = { ort: o }; }
         return;
       }
@@ -490,7 +496,7 @@ class Garten extends Laufwelt {
     const n = S.kuehe.length, p = WERTE.kuh[n], zu = () => this.herde();
     fenster(this, `Deine Herde: ${n} ${n === 1 ? 'Kuh' : 'Kühe'}`, [
       { bild: tierbild(this, 'kuh' + n % 4), text: p ? KUHNAME[n] : 'Volle Weide', zahl: n, unter: p ? `Noch eine Kuh\n${talerText(p)}` : '8 Kühe, mehr\npassen nicht', an: !!p && S.taler >= p, los: () => { S.taler -= p; S.kuehe.push({ seit: 0 }); erfahre(10); sichern(); this.kuhHin(n, true); } },
-      ...Object.entries(VERB).filter(([, v]) => v.wo === 'weide').map(([k, v]) => { const m = stufe(k), voll = m >= v.max, q = verbPreis(k); return { bild: symbol(this, k), text: v.name, zahl: m || '', unter: voll ? `${v.sagt(m)}\nFertig ausgebaut` : `${v.sagt(m + 1)}\n${talerText(q)}`, an: !voll && S.taler >= q, los: () => { S.taler -= q; S.up[k] = m + 1; if (k === 'melker' && !m) S.melkt = Date.now(); erfahre(5); sichern(); ton({ von: 400, bis: 1200, dauer: .3 }); zu(); funkeln(this, this.cameras.main.scrollX + B / 2, 120, 16); this.hinweisZeile(`${v.name}: ${v.sagt(m + 1)}`); } }; }),
+      ...Object.entries(VERB).filter(([, v]) => v.wo === 'weide').map(([k, v]) => { const m = stufe(k), voll = m >= v.max, q = verbPreis(k); return { bild: symbol(this, k), text: v.name, zahl: m || '', unter: voll ? `${v.sagt(m)}\nFertig ausgebaut` : `${v.sagt(m + 1)}\n${talerText(q)}`, an: !voll && S.taler >= q, los: () => { S.taler -= q; S.up[k] = m + 1; if (k === 'melker' && !m) S.melkt = uhr(); erfahre(5); sichern(); ton({ von: 400, bis: 1200, dauer: .3 }); zu(); funkeln(this, this.cameras.main.scrollX + B / 2, 120, 16); this.hinweisZeile(`${v.name}: ${v.sagt(m + 1)}`); } }; }),
       { text: 'Zurück' }], `Du hast ${talerText(S.taler)}`);
   }
   // Angetippte Beete kommen der Reihe nach dran
@@ -520,7 +526,7 @@ class Garten extends Laufwelt {
     ton({ form: 'rauschen', dauer: .05, laut: .07 }); ton({ von: 480 + (this.serie = (this.serie ?? 0) % 8 + 1) * 50, bis: 950, laut: .1 }); meldung(this, b.bx, b.by - 92, `+${n}`);
     if (f.rest > 0) return;
     const neu = wer === this.ich ? stufe('saemann') && S.saat : stufe('helfer') > 1 && a;
-    S.beete[i] = neu ? { art: neu, seit: Date.now() } : null; funkeln(this, b.bx, b.by - 16); sichern();
+    S.beete[i] = neu ? { art: neu, seit: uhr() } : null; funkeln(this, b.bx, b.by - 16); sichern();
     if (wer !== this.ich) return;
     this.ernte = null; this.ich.mimik.fuehle('froh', 900);
     if (stufe('korb') >= 3 && !this.reihe.length) { const o = this.orte.filter(o => o.beet < S.felder && this.stufe(o.beet) === 3 && o.beet !== this.helfer?.ziel).sort((p, q) => Math.hypot(p.x - b.bx, p.y - b.by) - Math.hypot(q.x - b.bx, q.y - b.by))[0]; if (o) this.reihe.push(o); }
@@ -528,19 +534,20 @@ class Garten extends Laufwelt {
   // Der Lebkuchenmann sucht sich reife Beete
   helfen(ms, zeit, g) {
     const h = this.helfer; if (!h) return;
-    const n = stufe('helfer'), belegt = this.ernte?.i ?? this.weg?.ort?.beet;
+    const n = stufe('helfer'), wart = !amSpielen().some(l => l.ort === 'Garten' && l.id < Netz.ich), belegt = this.ernte?.i ?? this.weg?.ort?.beet;
     if (h.ziel === undefined || this.stufe(h.ziel) !== 3 || h.ziel === belegt) { h.t = 0; h.ziel = this.beete.map((b, i) => ({ i, d: Math.hypot(b.bx - h.x, b.by - h.y) })).filter(o => o.i < S.felder && o.i !== belegt && this.stufe(o.i) === 3).sort((a, b) => a.d - b.d)[0]?.i; }
     let geht = false;
     if (h.ziel !== undefined) {
       const b = this.beete[h.ziel], dx = b.bx + 34 - h.x, dy = b.by + 26 - h.y, d = Math.hypot(dx, dy), v = (170 + n * 25) * Math.min(ms, 50) / 1000;
       if (d > v) { h.x += dx / d * v; h.y += dy / d * v; h.scaleX = Math.sign(dx) || 1; geht = true; }
+      else if (!wart) h.t = Math.min(h.t + ms, helferTakt(n) * .9);      // auf dem anderen Gerät erntet er wirklich
       else { h.t += ms; this.kreis(g, b.bx, b.by - 74, h.t / helferTakt(n)); b.pflanze.setAngle(Math.sin(zeit / 45) * 2.4); if (h.t >= helferTakt(n)) { h.t = 0; this.pflueck(h.ziel, S.beete[h.ziel].rest ?? ertrag(), h); h.ziel = undefined; } }
     }
     this.geh(h, geht || h.t > 0, zeit); h.setDepth(h.y);
   }
   // Was der Lebkuchenmann geschafft hat, während du weg warst
   aufholen() {
-    const n = stufe('helfer'), jetzt = Date.now(), weg = Math.min(jetzt - (S.hier || jetzt), offline()); if (!n || weg < 3000) return;
+    const n = stufe('helfer'), jetzt = uhr(), weg = Math.min(jetzt - (S.hier || jetzt), offline()); if (!n || weg < 3000) return;
     let kraft = Math.floor(weg / (helferTakt(n) + 700)), summe = 0;
     S.beete.forEach((b, i) => {
       if (!b || !kraft || i >= S.felder || !beetReif(b)) return;
@@ -559,7 +566,7 @@ class Garten extends Laufwelt {
       } };
     }), { text: 'Andere Aufträge', neben: true, los: () => { S.auftraege = []; geheim(this, 'waehler'); this.tafel(); } }, { text: 'Zurück', neben: true }], 'Aufträge bringen fast doppelt so viel wie der Markt.');
   }
-  stufe(i) { const b = S.beete[i]; return b ? Math.min(3, 1 + Math.floor((Date.now() - b.seit) / beetZeit(b) * 2)) : 0; }
+  stufe(i) { const b = S.beete[i]; return b ? Math.min(3, 1 + Math.floor((uhr() - b.seit) / beetZeit(b) * 2)) : 0; }
   malBeet(b, i, st) {
     b.boden.setTexture(beetbild(this, i < S.felder ? 'offen' : 'plan')); b.preis.setText(i === S.felder ? `Neues Feld\n${WERTE.felder[i]} Taler` : '');
     b.pflanze.setVisible(st > 0); if (!st) return;
@@ -570,14 +577,14 @@ class Garten extends Laufwelt {
   }
   beetText(i) {
     if (i > S.felder) return ''; if (i === S.felder) return `Feld freischalten: ${talerText(WERTE.felder[i])}`;
-    const s = this.stufe(i); return s === 0 ? `${FRUCHT[S.saat].name} säen` : s === 3 ? (this.ernte?.i === i ? 'Tippen hilft mit' : 'Ernten') : `Noch ${Math.max(1, Math.ceil((beetZeit(S.beete[i]) - Date.now() + S.beete[i].seit) / 1000))} s`;
+    const s = this.stufe(i); return s === 0 ? `${FRUCHT[S.saat].name} säen` : s === 3 ? (this.ernte?.i === i ? 'Tippen hilft mit' : 'Ernten') : `Noch ${Math.max(1, Math.ceil((beetZeit(S.beete[i]) - uhr() + S.beete[i].seit) / 1000))} s`;
   }
   beetTun(i) {
     const b = this.beete[i], st = this.stufe(i);
     if (i === S.felder) {
       if (!this.zahle(WERTE.felder[i], b.bx, b.by - 60)) return;
       S.felder++; this.ich.mimik.fuehle('froh'); funkeln(this, b.bx, b.by, 14); ton({ von: 300, bis: 900, dauer: .3 }); meldung(this, b.bx, b.by - 50, 'Neues Feld!');
-    } else if (st === 0) { S.beete[i] = { art: S.saat, seit: Date.now() }; if (!S.verkauft && (S.zahl.saat || 0) < WERTE.flinkeBeete) S.beete[i].flink = true; zaehle('saat'); ton({ von: 300, bis: 160, form: 'sine' }); }
+    } else if (st === 0) { S.beete[i] = { art: S.saat, seit: uhr() }; if (!S.verkauft && (S.zahl.saat || 0) < WERTE.flinkeBeete) S.beete[i].flink = true; zaehle('saat'); ton({ von: 300, bis: 160, form: 'sine' }); }
     else if (st === 3) {
       if (this.ernte?.i === i) this.ernte.t += pflueckZeit() * .4; else this.ernte = { i, t: 0 };
       return;
@@ -590,6 +597,7 @@ class Garten extends Laufwelt {
   }
 
   malHaus(neu) {
+    this.hausWar = S.haus;
     this.haus.removeAll(true); const h = zeig(this, 0, 14, hausbild(this, S.haus, this.jz), true).setOrigin(.5, 1); this.haus.add(h);
     if (!neu) return;
     this.ich.mimik.fuehle('staunen', 500); this.time.delayedCall(520, () => this.ich.mimik.fuehle('froh', 2200));
@@ -1122,7 +1130,7 @@ const starten = () => {
   window.spiel = new Phaser.Game({
     type: Phaser.AUTO, parent: 'spiel', width: B * 2, height: H * 2, backgroundColor: '#fce4ec', disableContextMenu: true,
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH }, fps: { smoothStep: true },
-    scene: [Titel, Avatar, Garten, Kueche, Laden, Markt, Land, Album, Dorf, Heute]
+    scene: [Titel, Avatar, Garten, Kueche, Laden, Markt, Land, Album, Dorf, Heute, Zusammen]
   });
 };
 // erst starten, wenn alle Skripte da sind

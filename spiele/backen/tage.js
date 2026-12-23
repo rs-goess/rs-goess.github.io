@@ -68,7 +68,7 @@ const LEUTE = {
     'Er steckte die ganze Zeit in Oma Zimts Dutt! Sie hat gelacht, bis ihr die Tränen kamen. Behaltet ihn, habe ich gesagt. Ein Dorf, das wieder backt, braucht keinen Schatz.'] }
 };
 
-const heute = () => { const d = new Date(Date.now()); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+const heute = () => { const d = new Date(uhr()); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 const goldStueck = a => S.gold.includes(a);
 const bauStand = k => S.dorf[k] ??= { n: 0, gab: {}, bis: 0 };
 const dorfStufe = k => S.dorf[k]?.n ?? 0, dorfOffen = () => S.level >= TAGE.ab;
@@ -78,7 +78,7 @@ const geschafft = q => (S.zahl[q.art] || 0) - q.start;
 const tagesLohn = () => Math.round(25 * S.level ** 1.4);
 // Neuer Tag: drei neue Aufgaben, ein Rezept, das doppelt bringt, ein Stempel fürs Vorbeischauen
 function neuerTag() {
-  if (!S.verkauft || S.tag.am === heute()) return false;
+  if (!S.verkauft || S.tag.am === heute() || !Netz.leitet()) return false;
   for (const q of S.tag.auf) if (!q.fertig && geschafft(q) >= q.ziel) aufgabeLohn(q);
   const topf = Object.keys(AUFGABE).filter(k => AUFGABE[k].geht?.() ?? true), auf = [];
   while (auf.length < 3) { const art = topf.splice(Math.floor(Math.random() * topf.length), 1)[0]; auf.push({ art, ziel: AUFGABE[art].ziel(), start: S.zahl[art] || 0, fertig: false }); }
@@ -94,13 +94,13 @@ function stempeln() {
 function aufgabeLohn(q) { q.fertig = true; verdiene(tagesLohn()); erfahre(10 + S.level * 2); stempeln(); }
 const neuesHeute = () => S.tag.auf.some(q => !q.fertig && geschafft(q) >= q.ziel);
 
-const baumReif = () => S.baum ? Math.max(0, Math.min(TAGE.baumMax, Math.floor((Date.now() - S.baum) / TAGE.baum))) : 0;
+const baumReif = () => S.baum ? Math.max(0, Math.min(TAGE.baumMax, Math.floor((uhr() - S.baum) / TAGE.baum))) : 0;
 const goldPreis = a => 4 + 2 * Object.keys(REZEPT).indexOf(a);
 const bauKosten = (k, n = dorfStufe(k)) => ({ waren: Object.fromEntries(DORF[k].waren.map(a => [a, TAGE.stueck[n]])), taler: DORF[k].kasse * TAGE.kasse[n] });
 const bauFehlt = k => { const g = bauStand(k).gab; return Object.entries(bauKosten(k).waren).map(([a, n]) => [a, n - (g[a] || 0)]).filter(([, n]) => n > 0); };
 const baustelle = () => Object.keys(DORF).find(k => S.dorf[k]?.bis);
 function bauFertig() {
-  const k = baustelle(); if (!k || Date.now() < S.dorf[k].bis) return null;
+  const k = baustelle(); if (!k || uhr() < S.dorf[k].bis) return null;
   S.dorf[k] = { n: S.dorf[k].n + 1, gab: {}, bis: 0 }; erfahre(20 * S.dorf[k].n * S.level); sichern(); return k;
 }
 const dauerText = ms => { const m = Math.max(1, Math.ceil(ms / 60e3)); return m < 60 ? `${m} min` : m % 60 && m < 600 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${Math.round(m / 60)} h`; };
