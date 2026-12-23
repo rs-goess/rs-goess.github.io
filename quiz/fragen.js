@@ -67,6 +67,52 @@ window.QUIZZE = {
         a: ['Kugel', 'Kegelstumpf', 'Zylinder', 'Quadratische Pyramide'], r: 3, info: 'Eine Pyramide hat Ecken und Kanten außen herum. Beim Drehen entsteht immer ein Kreis.' }
     ]
   },
+  'm5-groessen': {
+    klasse: 'Mathe 5a', titel: 'Größen-Check', text: 'Längen und Massen', an: false,
+    fragen: [
+      { art: 'wahl', zeit: 20, f: 'Wie schwer ist eine Tafel Schokolade?',
+        a: ['1 g', '100 g', '1 kg', '10 kg'], r: 1, info: '100 g ist ein gutes Vergleichsmaß: Zehn Tafeln wiegen 1 kg.' },
+      { art: 'wahl', zeit: 30, f: 'Wandle um: 3 kg 40 g',
+        a: ['340 g', '3400 g', '3040 g', '30 040 g'], r: 2, info: '3 kg = 3000 g, dazu 40 g: 3040 g' },
+      { art: 'wahl', zeit: 30, f: 'Wandle um: 2 m 5 cm',
+        a: ['2,05 m', '2,5 m', '25 cm', '2,005 m'], r: 0, info: '1 m = 100 cm, also sind 5 cm = 0,05 m.' },
+      { art: 'schaetzen', zeit: 45, f: 'Ein Auto wiegt 1,4 t. Wie viel kg sind das?',
+        wert: 1400, einheit: 'kg', spanne: 1300, info: '1 t = 1000 kg, also 1,4 t = 1400 kg.' },
+      { art: 'wahl', zeit: 45, f: 'Berechne: 1,2 km − 350 m',
+        a: ['850 km', '1165 m', '870 m', '850 m'], r: 3, info: 'Erst gleiche Einheit: 1200 m − 350 m = 850 m' },
+      { art: 'wahl', zeit: 30, f: 'Welche Masse ist am größten?',
+        a: ['4500 g', '0,5 kg', '4,05 kg', '4 kg 5 g'], r: 0, info: 'In g: 4500 g, 500 g, 4050 g und 4005 g' },
+      { art: 'schaetzen', zeit: 60, f: 'Ein Heft wiegt 150 g. Wie viel g wiegen 24 Hefte?',
+        wert: 3600, einheit: 'g', spanne: 2000, info: '24 · 150 g = 3600 g = 3,6 kg' },
+      { art: 'wahl', zeit: 45, f: 'Ein Brett ist 2 m lang. Wie viele Stücke mit 25 cm bekommst du?',
+        a: ['4', '50', '8', '12'], r: 2, info: '200 cm : 25 cm = 8' }
+    ]
+  },
+  'm5-ganze-zahlen': {
+    klasse: 'Mathe 5a', titel: 'Plus und Minus', text: 'Ganze Zahlen: ordnen, addieren, subtrahieren', an: false,
+    fragen: [
+      { art: 'wahl', zeit: 20, f: 'Wo ist es am kältesten?',
+        a: ['−3 °C', '0 °C', '−12 °C', '7 °C'], r: 2, info: '−12 liegt auf der Zahlengeraden am weitesten links.' },
+      { art: 'wahl', zeit: 25, f: 'Welche Reihe ist richtig geordnet?',
+        a: ['−1 < −5 < 2', '−5 < −1 < 2', '2 < −1 < −5', '−1 < 2 < −5'], r: 1, info: 'Von links nach rechts auf der Zahlengeraden: −5, −1, 2' },
+      { art: 'wahl', zeit: 20, f: 'Wie groß ist der Betrag von −17?',
+        a: ['17', '−17', '0', '71'], r: 0, info: 'Der Betrag ist der Abstand zur 0 und nie negativ.' },
+      { art: 'wahl', zeit: 30, f: 'Berechne: (−8) + (+5)',
+        a: ['−13', '3', '13', '−3'], r: 3, info: 'Mehr kalte als warme Kugeln, also minus: 8 − 5 = 3, Ergebnis −3' },
+      { art: 'wahl', zeit: 30, f: 'Berechne: (−6) + (−7)',
+        a: ['1', '−13', '13', '−1'], r: 1, info: 'Gleiche Vorzeichen: Beträge addieren, Vorzeichen behalten.' },
+      { art: 'wahl', zeit: 30, f: 'Was ist dasselbe wie (−4) − (−9)?',
+        a: ['(−4) + (−9)', '(+4) + (+9)', '(−4) + (+9)', '(+4) − (+9)'], r: 2, info: 'Statt zu subtrahieren, addierst du die Gegenzahl: (−4) + (+9) = 5' },
+      { art: 'wahl', zeit: 30, f: 'Schreibe ohne Klammern: (−3) − (+10)',
+        a: ['−3 − 10', '−3 + 10', '3 − 10', '3 + 10'], r: 0, info: 'Verschiedene Zeichen werden zu minus.' },
+      { art: 'wahl', zeit: 30, f: 'Berechne: 12 − 30',
+        a: ['18', '−18', '−42', '−22'], r: 1, info: '30 ist 18 größer als 12, also −18.' },
+      { art: 'wahl', zeit: 45, f: 'Berechne: −25 + 40 − 7',
+        a: ['22', '−72', '8', '−8'], r: 2, info: 'Von links nach rechts: −25 + 40 = 15 und 15 − 7 = 8' },
+      { art: 'wahl', zeit: 45, f: 'Tim rechnet −5 − 4 = 9. Was ist sein Fehler?',
+        a: ['Es stimmt, minus und minus ist plus.', 'Das Ergebnis ist −1.', 'Das Ergebnis ist 1.', 'Die Zeichen stehen nicht direkt nebeneinander.'], r: 3, info: '−5 − 4 = −9: Es sind −5 °C und es wird 4 Grad kälter.' }
+    ]
+  },
   'p9-waerme': {
     klasse: 'Physik 9b', titel: 'Weihnachtsquiz Wärmelehre', text: 'Mischen, Schmelzen, Sieden', titelbild: 'schneemann-nacht',
     fragen: [

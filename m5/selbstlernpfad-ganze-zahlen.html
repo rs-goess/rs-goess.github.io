@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F4F4F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1013" media="(prefers-color-scheme: dark)">
+<title>Selbstlernpfad Ganze Zahlen – Mathe 5a</title>
+<link href="../assets/schriften/schriften.css" rel="stylesheet">
+<link rel="stylesheet" href="../assets/portal.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%233B77A8'/%3E%3Crect x='27' y='8' width='10' height='36' rx='5' fill='%23fff'/%3E%3Ccircle cx='32' cy='46' r='10' fill='%23D7263D'/%3E%3Crect x='29.5' y='24' width='5' height='22' fill='%23D7263D'/%3E%3C/svg%3E">
+<style>
+:root{--rot:#D7263D;--rot-hell:#FBE4E6;--eis:#1E6EDC;--eis-hell:#E2EEFC;--gold:#E8B530}
+@media (prefers-color-scheme:dark){:root{--rot:#FF6B7A;--rot-hell:#3A1C20;--eis:#6AA8FF;--eis-hell:#1A2638}}
+[hidden]{display:none!important}
+.karte{background:var(--karte);border:1px solid var(--linie);border-radius:22px;padding:16px;box-shadow:var(--schatten);margin-bottom:14px}
+.story{display:flex;gap:10px;align-items:center}
+.story img{width:58px;height:auto;flex:0 0 auto}
+.story p{margin:0;font-size:16.5px;line-height:1.45}
+.level{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:14px}
+.lv{font:inherit;text-align:left;border:2px solid var(--linie);background:var(--bg);color:var(--text);border-radius:18px;padding:12px;cursor:pointer;min-height:96px;
+  display:flex;flex-direction:column;gap:2px;-webkit-tap-highlight-color:transparent}
+.lv b{font-size:16.5px}.lv small{color:var(--text2);font-size:13.5px;line-height:1.3}
+.lv .st{margin-top:auto;font-size:18px;letter-spacing:2px;color:var(--gold)}
+.lv.fertig{border-color:var(--gruen);background:var(--gruen-hell)}
+.lv:active{transform:scale(.98)}
+.leiste{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--text2);margin-bottom:6px;flex-wrap:wrap}
+.leiste b{color:var(--text)}.leiste .rechts{margin-left:auto;color:var(--gold);letter-spacing:2px;font-size:16px}
+.frage{font-size:19px;font-weight:700;line-height:1.45;margin:6px 0 12px}
+.frage .n{color:var(--eis)}.frage .m{color:var(--rot)}
+.antworten{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.antworten button{font:inherit;font-size:22px;font-weight:800;border:2px solid var(--linie);background:var(--bg);color:var(--text);
+  border-radius:16px;padding:10px;min-height:58px;cursor:pointer;-webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums}
+.antworten button.ok{border-color:var(--gruen);background:var(--gruen-hell)}
+.antworten button.falsch{border-color:var(--rot);background:var(--rot-hell)}
+.antworten button:disabled{cursor:default}
+.zg{margin-top:12px;overflow-x:auto}.zg svg{width:100%;min-width:300px;height:auto}
+.zg text{font-family:inherit;font-size:13px;fill:var(--text)}
+.knoepfe{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.knopf{font:inherit;font-size:16px;font-weight:800;border:0;border-radius:999px;padding:12px 20px;min-height:48px;cursor:pointer;background:var(--blau);color:#fff}
+.knopf.leise{background:var(--karte);color:var(--text);border:2px solid var(--linie)}
+.tipp,.erkl{border-radius:16px;padding:12px 14px;margin-top:12px;font-size:16px;line-height:1.45}
+.tipp{background:#FFFBEA;border:2px dashed var(--gold);color:#5C4300}
+@media (prefers-color-scheme:dark){.tipp{background:#2A2614;color:#F2CF63}}
+.erkl{background:var(--blau-hell);color:var(--text)}
+.erkl.gut{background:var(--gruen-hell)}.erkl.schlecht{background:var(--rot-hell)}
+.erkl b{display:block;margin-bottom:2px}
+.mitte{text-align:center}.gross{font-size:40px;letter-spacing:4px;color:var(--gold);margin:6px 0}
+.z{white-space:nowrap;font-variant-numeric:tabular-nums}
+.tipp .zg text{font-size:15px;fill:currentColor}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chips button{font:inherit;font-size:22px;font-weight:800;border:2px solid var(--linie);background:var(--bg);color:var(--text);border-radius:16px;min-width:74px;min-height:58px;cursor:pointer;font-variant-numeric:tabular-nums}
+.chips button:disabled{opacity:.3;cursor:default}
+.reihe{min-height:44px;margin:14px 0 0;font-size:23px;font-weight:800;color:var(--gruen-text);font-variant-numeric:tabular-nums}
+.eingabe{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.eingabe input{font:inherit;font-size:26px;font-weight:800;width:130px;min-height:58px;border:2px solid var(--linie);border-radius:16px;background:var(--bg);color:var(--text);text-align:center}
+.eingabe button{font:inherit;font-size:24px;font-weight:800;min-width:58px;min-height:58px;border:2px solid var(--linie);border-radius:16px;background:var(--bg);color:var(--text);cursor:pointer}
+.antworten.lang{grid-template-columns:1fr}.antworten.lang button{font-size:17px;text-align:left;font-weight:700}
+.sagt{border:2px solid var(--linie);border-radius:18px;padding:12px 14px;font-size:20px;font-weight:700;margin-bottom:12px}
+.sagt small{display:block;font-weight:600;color:var(--text2);font-size:14px}
+.heft{border-radius:16px;border:2px dashed var(--blau);padding:12px 14px;font-size:17px;line-height:1.5;text-align:left;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="seite">
+<a class="zurueck" href="spiele.html"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4l-6 6 6 6"/></svg>Spiele</a>
+<header class="kopf">
+  <div class="ober">Mathe 5a · 5. Ganze Zahlen</div>
+  <h1>Selbstlernpfad</h1>
+  <p>Vier Stationen, in deinem Tempo. Leg Heft und Stift bereit.</p>
+</header>
+<section id="start">
+  <div class="karte">
+    <div class="story"><img src="bilder/wetterfeen/pia.webp" alt=""><p>Bearbeite die Stationen der Reihe nach. Falsch? Lies den Tipp und probiere es noch einmal. Je Station gibt es bis zu <b>3 Sterne</b>.</p></div>
+    <div class="level" id="liste"></div>
+    <p id="alles" class="erkl gut" hidden><b>Alle Stationen geschafft!</b>Zeig deiner Lehrkraft die Sterne und die vier Aufgaben im Heft. Danach geht es im <a href="thermometer-labor.html">Thermometer-Labor</a> weiter.</p>
+  </div>
+</section>
+<section id="spiel" hidden>
+  <div class="karte">
+    <div class="leiste"><b id="sName"></b><span id="sFort"></span></div>
+    <div id="aufgabe">
+      <div class="frage" id="frage"></div>
+      <div id="feld"></div>
+      <div class="tipp" id="tipp" hidden></div>
+      <div class="erkl" id="erkl" hidden aria-live="polite"></div>
+      <div class="knoepfe"><button class="knopf leise" id="btnTipp" type="button">💡 Tipp</button><button class="knopf" id="btnWeiter" type="button" hidden>Weiter</button></div>
+    </div>
+    <div id="ende" class="mitte" hidden></div>
+  </div>
+  <div class="knoepfe" style="justify-content:center"><button class="knopf leise" id="btnUebersicht" type="button">Zur Übersicht</button></div>
+</section>
+</div>
+<script>
+/* Selbstlernpfad Ganze Zahlen (Mathe 5a, 5.2 und 5.3): vier Stationen mit Zufallsaufgaben, Tipp nach falscher Antwort,
+   gewertet wird der erste Versuch. Sterne in localStorage, keine Bestenliste. ?station=1 bis 4 öffnet direkt. */
+function lsGet(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}}
+function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+var $=function(s){return document.querySelector(s);};
+function zufall(a,b){return a+Math.floor(Math.random()*(b-a+1));}
+function mischen(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function z(v){return v<0?'−'+(-v):String(v);}
+function zp(v){return v>0?'+'+v:z(v);}
+function sp(t){return '<span class="z">'+t+'</span>';}
+function verschiedene(n,a,b){var s=[];while(s.length<n){var v=zufall(a,b);if(s.indexOf(v)<0)s.push(v);}return s;}
+
+/* Zahlengerade mit markierten Zahlen und optionalem Pfeil von → bis */
+function gerade(marken,von,bis){
+  var alle=marken.concat(von===undefined?[]:[von,bis],[0]),a=Math.min.apply(0,alle)-1,b=Math.max.apply(0,alle)+1,w=400,x=function(v){return 24+(v-a)*(w-58)/(b-a);};
+  var schritt=b-a>45?10:b-a>22?5:b-a>11?2:1,s='<svg viewBox="0 0 '+w+' 88" role="img" aria-label="Zahlengerade"><g stroke="currentColor" stroke-width="2" fill="none"><path d="M8 50H'+(w-10)+'M'+(w-20)+' 44l10 6-10 6"/>';
+  for(var v=a;v<=b;v++) if(b-a<=45||v%5===0) s+='<path d="M'+x(v)+' '+(v%schritt?46:43)+'V'+(v%schritt?54:57)+'"/>';
+  s+='</g>';
+  for(v=a;v<=b;v++) if(v%schritt===0) s+='<text x="'+x(v)+'" y="76" text-anchor="middle">'+z(v)+'</text>';
+  marken.forEach(function(m){s+='<circle cx="'+x(m)+'" cy="50" r="6" fill="var(--rot)"/>';});
+  if(von!==undefined){var r=bis>von?1:-1,f=r>0?'var(--rot)':'var(--eis)';s+='<circle cx="'+x(von)+'" cy="50" r="6" fill="'+f+'"/><path d="M'+x(von)+' 26H'+x(bis)+'m'+(-9*r)+' -6l'+(9*r)+' 6l'+(-9*r)+' 6" fill="none" stroke="'+f+'" stroke-width="3"/>';}
+  return '<div class="zg">'+s+'</svg></div>';
+}
+
+/* ---------- Aufgaben ---------- */
+function ordnen(n,g){var l=verschiedene(n,-g,g);if(l.filter(function(v){return v<0;}).length<2)return ordnen(n,g);
+  var s=l.slice().sort(function(a,b){return a-b;});
+  return {art:'ordnen',f:'Tippe die Zahlen der Reihe nach an. Beginne mit der <b>kleinsten</b>.',zahlen:l,loesung:s,tipp:'Je weiter links auf der Zahlengeraden, desto kleiner. Welche Zahl ist am kältesten?'+gerade(l),info:sp(s.map(z).join(' &lt; '))};}
+function vergleich(a,b){return {art:'wahl',f:'Welches Zeichen passt? '+sp(z(a)+' ▢ '+z(b)),a:['&lt;','&gt;'],r:a<b?0:1,tipp:'Denke an das Thermometer: Wo ist es kälter?'+gerade([a,b]),info:sp(z(a)+(a<b?' &lt; ':' &gt; ')+z(b))+'. Die kleinere Zahl liegt weiter links.'};}
+function gegenzahl(v){return {art:'zahl',f:'Gib die <b>Gegenzahl</b> von '+sp(zp(v))+' an.',loesung:-v,tipp:'Die Gegenzahl liegt auf der anderen Seite der 0, gleich weit weg.'+gerade([v]),info:'Die Gegenzahl von '+sp(zp(v))+' ist '+sp(zp(-v))+'.'};}
+function betrag(v){return {art:'zahl',f:'Gib den <b>Betrag</b> von '+sp(zp(v))+' an.',loesung:Math.abs(v),tipp:'Der Betrag ist der Abstand zur 0. Ein Abstand ist nie negativ.'+gerade([v]),info:'Von '+sp(zp(v))+' bis zur 0 sind es '+sp(Math.abs(v)+' Schritte')+'.'};}
+function beides(v){return {art:'wahl',f:'Welche zwei Zahlen haben den Betrag '+sp(v)+'?',a:mischenMit([sp(z(-v))+' und '+sp(v),sp('0')+' und '+sp(v),sp(z(-v))+' und '+sp('0'),sp(z(-v-1))+' und '+sp(v+1)],0),tipp:'Geh von der 0 aus '+v+' Schritte nach rechts und '+v+' Schritte nach links.',info:'Zahl und Gegenzahl haben denselben Betrag.'};}
+function mischenMit(a,r){var i=mischen(a.map(function(_,k){return k;}));var l=i.map(function(k){return a[k];});l.r=i.indexOf(r);return l;}
+var ORTE=['In Mellrichstadt','Auf dem Kreuzberg','In München','Auf der Zugspitze','In Berlin'];
+function wetter(start,d){var o=ORTE[zufall(0,4)];return {art:'zahl',einheit:'°C',f:o+' sind es '+sp(z(start)+' °C')+'. Es wird um '+sp(Math.abs(d)+' Grad')+(d>0?' wärmer':' kälter')+'. Wie viel Grad sind es dann?',loesung:start+d,
+  tipp:(d>0?'Wärmer: Geh auf der Zahlengeraden nach rechts.':'Kälter: Geh auf der Zahlengeraden nach links.')+' Über die 0 gehst du am besten in zwei Schritten.'+gerade([],start,start+d),info:'Von '+sp(z(start)+' °C')+' '+Math.abs(d)+' Grad '+(d>0?'nach oben':'nach unten')+': '+sp(z(start+d)+' °C')};}
+function unterschied(a,b){return {art:'zahl',einheit:'Grad',f:'Nachts waren es '+sp(z(a)+' °C')+', mittags '+sp(z(b)+' °C')+'. Um wie viel Grad ist es <b>wärmer</b> geworden?',loesung:b-a,tipp:'Zähle erst bis zur 0, dann weiter.'+gerade([],a,b),info:'Bis zur 0 sind es '+(-a)+' Grad, dann noch '+b+' Grad: zusammen '+(b-a)+' Grad'};}
+var FEHLER=[
+ {w:'Tim',s:'−8 ist größer als −3, weil 8 größer als 3 ist.',ok:false,g:['−8 liegt weiter links, also ist −8 kleiner.','−8 und −3 sind gleich groß.','Negative Zahlen kann man nicht vergleichen.'],t:'Wo ist es kälter: bei −8 °C oder bei −3 °C?'},
+ {w:'Paul',s:'Der Betrag von −6 ist −6.',ok:false,g:['Der Betrag ist der Abstand zur 0, also 6.','Der Betrag von −6 ist 0.','Negative Zahlen haben keinen Betrag.'],t:'Kann ein Abstand negativ sein?'},
+ {w:'Tim',s:'Die Gegenzahl von −4 ist 4.',ok:true,i:'−4 und 4 sind gleich weit von der 0 entfernt.',t:'Zähle die Schritte von der 0 aus.'},
+ {w:'Paul',s:'Es sind −2 °C. Es wird 5 Grad kälter. Dann sind es 3 °C.',ok:false,g:['Kälter heißt nach links: Es sind −7 °C.','Es bleibt bei −2 °C.','Es sind −3 °C.'],t:'Kann es wärmer werden, wenn es kälter wird?'},
+ {w:'Tim',s:'0 ist kleiner als jede negative Zahl.',ok:false,g:['Die 0 liegt rechts von allen negativen Zahlen.','Die 0 ist selbst negativ.','Die 0 liegt nicht auf der Zahlengeraden.'],t:'Wo liegt die 0 und wo liegt −1?'},
+ {w:'Paul',s:'Zwischen −3 und 2 liegen vier ganze Zahlen.',ok:true,i:'Es sind −2, −1, 0 und 1.',t:'Schreibe alle Zahlen dazwischen auf. Vergiss die 0 nicht.'},
+ {w:'Tim',s:'Von −5 °C auf 5 °C ist es gar nicht wärmer geworden.',ok:false,g:['Bis zur 0 sind es 5 Grad, dann noch 5: zusammen 10 Grad wärmer.','Es ist 5 Grad wärmer geworden.','Es ist 10 Grad kälter geworden.'],t:'Geh auf dem Thermometer von −5 bis 5 und zähle.'},
+ {w:'Paul',s:'Von zwei negativen Zahlen ist die mit dem größeren Betrag kleiner.',ok:true,i:'Zum Beispiel: −9 hat den größeren Betrag als −2 und liegt weiter links.',t:'Prüfe mit einem Beispiel: −9 und −2.'}];
+function fehler(x){return {art:'fehler',x:x,f:'Hat '+x.w+' recht?',tipp:x.t,info:x.ok?x.i:x.g[0]};}
+function neg(a,b){return -zufall(a,b);}
+
+var STATIONEN=[
+ {n:'Ordnen',t:'Welche Zahl ist kleiner?',mach:function(){var v=verschiedene(2,-19,-1),w=neg(2,30);return [vergleich(v[0],v[1]),vergleich(w,zufall(1,-w-1)),ordnen(4,9),ordnen(5,15),vergleich(0,neg(1,12)),ordnen(6,40)];},
+  h:'Schreibe fünf ganze Zahlen auf, mindestens drei negative. Ordne sie mit &lt; von klein nach groß.'},
+ {n:'Gegenzahl und Betrag',t:'Gleich weit weg von der 0',mach:function(){return [gegenzahl(zufall(2,15)),gegenzahl(neg(2,15)),betrag(neg(3,20)),betrag(zufall(3,20)),beides(zufall(3,12)),betrag(neg(25,60))];},
+  h:'Zeichne eine Zahlengerade von −6 bis 6. Markiere eine Zahl und ihre Gegenzahl. Schreibe dazu, wie groß der Betrag ist.'},
+ {n:'Temperaturen ändern sich',t:'Wärmer oder kälter?',mach:function(){var a=neg(6,12),b=zufall(2,7),c=neg(2,8);return [wetter(neg(2,6),neg(3,6)),wetter(a,zufall(2,5)),wetter(b,-(b+zufall(2,6))),wetter(c,-c+zufall(2,7)),unterschied(neg(2,9),zufall(2,9)),wetter(neg(11,15),zufall(16,20))];},
+  h:'Erfinde eine Wettergeschichte: Starttemperatur unter 0 °C, zwei Änderungen, Temperatur am Ende. Schreibe die Lösung dazu.'},
+ {n:'Finde den Fehler',t:'Haben Tim und Paul recht?',mach:function(){var r=mischen(FEHLER.filter(function(x){return x.ok;})).slice(0,2),f=mischen(FEHLER.filter(function(x){return !x.ok;})).slice(0,4);return mischen(r.concat(f)).map(fehler);},
+  h:'Suche dir einen Fehler von Tim oder Paul aus. Erkläre ihn in einem Satz: „Der Fehler ist, dass …“'}];
+
+/* ---------- Ablauf ---------- */
+var S=null,nr=0,liste=[],auf=null,erst=0,versuch=0;
+function sterne(i){return +lsGet('m5-slp-gz-'+i)||0;}
+function stern(n){return '★★★'.slice(0,n)+'☆☆☆'.slice(0,3-n);}
+function uebersicht(){
+  $('#spiel').hidden=true;$('#start').hidden=false;$('#liste').innerHTML='';
+  STATIONEN.forEach(function(s,i){var b=document.createElement('button');b.type='button';b.className='lv'+(sterne(i)?' fertig':'');
+    b.innerHTML='<b>'+(i+1)+'. '+s.n+'</b><small>'+s.t+'</small><span class="st" aria-label="'+sterne(i)+' von 3 Sternen">'+stern(sterne(i))+'</span>';b.onclick=function(){starte(i);};$('#liste').appendChild(b);});
+  $('#alles').hidden=!STATIONEN.every(function(_,i){return sterne(i);});
+}
+function starte(i){S=i;nr=0;erst=0;liste=STATIONEN[i].mach();$('#start').hidden=true;$('#spiel').hidden=false;$('#ende').hidden=true;$('#aufgabe').hidden=false;$('#sName').textContent='Station '+(i+1)+': '+STATIONEN[i].n;zeige();}
+function zeige(){
+  auf=liste[nr];versuch=0;$('#sFort').textContent='Aufgabe '+(nr+1)+' von '+liste.length;$('#frage').innerHTML=auf.f;$('#tipp').hidden=$('#erkl').hidden=$('#btnWeiter').hidden=true;$('#btnTipp').hidden=false;
+  var f=$('#feld');f.innerHTML='';({ordnen:mOrdnen,wahl:mWahl,zahl:mZahl,fehler:mFehler})[auf.art](f);window.scrollTo(0,0);
+}
+function tipp(){$('#tipp').hidden=false;$('#tipp').innerHTML='💡 '+auf.tipp;}
+function erkl(t,gut){var e=$('#erkl');e.hidden=false;e.className='erkl '+(gut?'gut':'schlecht');e.innerHTML=t;}
+function falsch(t){versuch++;erkl('<b>Noch nicht.</b>'+(t||'Lies den Tipp und probiere es noch einmal.'),false);tipp();}
+function richtig(){if(!versuch)erst++;erkl('<b>'+(versuch?'Jetzt stimmt es!':'Richtig!')+'</b>'+auf.info,true);$('#tipp').hidden=$('#btnTipp').hidden=true;var w=$('#btnWeiter');w.hidden=false;w.focus();}
+function knopf(text,klick){var b=document.createElement('button');b.type='button';b.innerHTML=text;b.onclick=function(){klick(b);};return b;}
+function mOrdnen(f){var d=document.createElement('div'),r=document.createElement('div'),dran=0;d.className='chips';r.className='reihe';
+  auf.zahlen.forEach(function(v){d.appendChild(knopf(z(v),function(b){if(v===auf.loesung[dran]){b.disabled=true;dran++;r.innerHTML=auf.loesung.slice(0,dran).map(function(q){return sp(z(q));}).join(' &lt; ');$('#erkl').hidden=true;if(dran===auf.loesung.length)richtig();}
+    else falsch('Es gibt noch eine kleinere Zahl als '+sp(z(v))+'.');}));});f.appendChild(d);f.appendChild(r);}
+function antworten(f,a,r,lang,gut){var d=document.createElement('div');d.className='antworten'+(lang?' lang':'');
+  a.forEach(function(t,i){d.appendChild(knopf(t,function(b){if(i===r){b.className='ok';d.querySelectorAll('button').forEach(function(x){x.disabled=true;});gut();}else{b.className='falsch';b.disabled=true;falsch();}}));});f.appendChild(d);}
+function mWahl(f){antworten(f,auf.a,auf.r===undefined?auf.a.r:auf.r,auf.a.length>2,richtig);}
+function mZahl(f){var d=document.createElement('form');d.className='eingabe';d.innerHTML='<button type="button" aria-label="Vorzeichen wechseln">+/−</button><input inputmode="numeric" autocomplete="off" aria-label="Dein Ergebnis"><b>'+(auf.einheit||'')+'</b><button type="submit" class="knopf" style="font-size:17px;background:var(--blau);color:#fff;border:0">Prüfen</button>';
+  var e=d.querySelector('input');d.firstChild.onclick=function(){var t=e.value.trim();e.value=/^[-−]/.test(t)?t.slice(1):'−'+t.replace(/^\+/,'');e.focus();};
+  d.onsubmit=function(ev){ev.preventDefault();var t=e.value.replace(/\s/g,'').replace('−','-');if(!/^[+-]?\d+$/.test(t)){erkl('Gib eine ganze Zahl ein. Das Minus bekommst du mit +/−.',false);return;}
+    if(+t===auf.loesung){e.disabled=true;d.querySelectorAll('button').forEach(function(b){b.disabled=true;});richtig();}else falsch(+t===-auf.loesung?'Der Zahlenwert passt. Prüfe das Vorzeichen.':'');};f.appendChild(d);}
+function mFehler(f){var x=auf.x,s=document.createElement('div');s.className='sagt';s.innerHTML='<small>'+x.w+' sagt:</small>'+x.s;f.appendChild(s);
+  antworten(f,['Ja, stimmt','Nein, Fehler'],x.ok?0:1,false,function(){if(x.ok){richtig();return;}
+    $('#erkl').hidden=$('#tipp').hidden=true;var p=document.createElement('div');p.className='frage';p.style.marginTop='16px';p.textContent='Richtig, da steckt ein Fehler. Wie heißt es richtig?';f.appendChild(p);var m=mischenMit(x.g,0);antworten(f,m,m.r,true,richtig);});}
+$('#btnTipp').onclick=tipp;
+$('#btnWeiter').onclick=function(){nr++;if(nr<liste.length){zeige();return;}
+  var n=erst>=5?3:erst>=3?2:1;if(n>sterne(S))lsSet('m5-slp-gz-'+S,n);$('#aufgabe').hidden=true;var e=$('#ende');e.hidden=false;
+  e.innerHTML='<div class="gross">'+stern(n)+'</div><p>'+erst+' von '+liste.length+' beim ersten Versuch richtig</p><div class="heft"><b>Ins Heft:</b> '+STATIONEN[S].h+'</div>';
+  var k=document.createElement('div');k.className='knoepfe';k.style.justifyContent='center';var i=S;
+  if(i<3){var w=knopf('Weiter zu Station '+(i+2),function(){starte(i+1);});w.className='knopf';k.appendChild(w);}
+  var o=knopf('Noch einmal üben',function(){starte(i);});o.className='knopf leise';k.appendChild(o);e.appendChild(k);window.scrollTo(0,0);};
+$('#btnUebersicht').onclick=uebersicht;
+uebersicht();
+var q=+new URLSearchParams(location.search).get('station');if(q>=1&&q<=4)starte(q-1);
+</script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>
