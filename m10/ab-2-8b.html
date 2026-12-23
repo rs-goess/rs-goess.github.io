@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#3B77A8">
+<title>2.8b Flächen in Abhängigkeit von x – Lernpfad</title>
+<link href="../assets/schriften/schriften.css" rel="stylesheet">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<script src="../assets/katex/katex.min.js"></script>
+<link rel="stylesheet" href="../assets/ab-pfad.css">
+</head>
+<body>
+<script>
+/* Mathe 10c · 2.8b Flächen in Abhängigkeit von x – Lernpfad, erzeugt mit lernpfade_bauen.py aus inhalt.py */
+window.PFAD = {
+ "fach": "Mathe 10c",
+ "titel": "2.8b Flächen in Abhängigkeit von x",
+ "zurueck": "material.html",
+ "thema": "mathe",
+ "breite": 21,
+ "ueberschrift": "Flächen in Abhängigkeit von x: Lösung Zeile für Zeile",
+ "karten": [
+  {
+   "chip": "Start",
+   "start": true,
+   "titel": "2.8b AB: Flächen in Abhängigkeit von x",
+   "html": "<p>Mit <span class=\"mini\" style=\"background:var(--petrol2);color:#fff\">Nächster Schritt<\/span> erscheint die Lösung <b>Zeile für Zeile<\/b> in Blau.<\/p><ol class=\"start\"><li>Rechne zuerst <b>selbst<\/b>.<\/li><li>Hängst du fest? <span class=\"mini\" style=\"background:var(--gelb)\">Tipp<\/span> hilft beim nächsten Schritt.<\/li><li><span class=\"mini\" style=\"background:var(--orange);color:#fff\">Glühbirne<\/span> erklärt eine schwierige Stelle.<\/li><\/ol><div class=\"box\"><b>So geht es:<\/b> Punkt mit $x$ angeben, Flächenformel aufschreiben, Längen als Terme einsetzen, zusammenfassen, Scheitel mit dem TR bestimmen, Antwortsatz.<\/div><div class=\"box\"><b>Farben beim Einsetzen:<\/b> <b style=\"color:#E8590C\">orange<\/b> = $x$-Wert, <b style=\"color:#2B8A3E\">grün<\/b> = $y$-Wert.<\/div><div class=\"box\">📱 Am Handy: <b>quer halten<\/b> oder die <b>Lupe<\/b> nehmen.<\/div>"
+  },
+  {
+   "chip": "1 a, b",
+   "name": "Aufgabe 1 a) und b) – Das größte Dreieck",
+   "teile": [
+    {
+     "bild": "bilder/ab-2-8b/s1.webp",
+     "top": 0,
+     "y0": 2.69,
+     "y1": 19.09,
+     "zeilen": []
+    },
+    {
+     "loesung": {
+      "spalten": [
+       {
+        "x": 1.4,
+        "zeilen": [
+         {
+          "tl": "a)",
+          "z": "$x=\\textcolor{#E8590C}{1}$ in $p$ einsetzen: $y=-0{,}5\\cdot\\textcolor{#E8590C}{1}^2+2\\cdot\\textcolor{#E8590C}{1}+6=7{,}5$",
+          "cls": "satz",
+          "s": "a) y-Wert von P₁",
+          "tipp": "Setze $x=1$ in die Parabel ein.",
+          "p": 1
+         },
+         {
+          "z": "<span class=\"unter\">$P_1\\,(1\\,|\\,7{,}5)$<\/span>",
+          "s": "a) Punkt P₁",
+          "tipp": "Verbinde $O$, $Q$ und $P_1$."
+         },
+         {
+          "z": "$x=\\textcolor{#E8590C}{4}$ in $p$ einsetzen: $y=-0{,}5\\cdot\\textcolor{#E8590C}{4}^2+2\\cdot\\textcolor{#E8590C}{4}+6=6$",
+          "cls": "satz",
+          "s": "a) y-Wert von P₂",
+          "tipp": "Erst quadrieren, dann mal $-0{,}5$.",
+          "p": 1
+         },
+         {
+          "z": "<span class=\"unter\">$P_2\\,(4\\,|\\,6)$<\/span>",
+          "s": "a) Punkt P₂"
+         },
+         {
+          "tl": "b)",
+          "z": "$A(x)=\\dfrac{1}{2}\\cdot g\\cdot h$",
+          "s": "b) Formel",
+          "tipp": "Welche Seite liegt auf der $x$-Achse?",
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Grundseite",
+             "t": "$[OQ]$ liegt auf der $x$-Achse und ist immer 6 LE lang."
+            },
+            {
+             "k": "Höhe",
+             "t": "Die Höhe steht senkrecht auf der Grundseite. Sie reicht von der $x$-Achse bis $P_n$ und ist so lang wie der $y$-Wert von $P_n$."
+            }
+           ]
+          }
+         },
+         {
+          "z": "$g=|\\overline{OQ}|=6$ LE; $h=(-0{,}5x^2+2x+6)$ LE",
+          "cls": "satz",
+          "s": "b) Grundseite und Höhe",
+          "tipp": "Die Höhe ist der $y$-Wert von $P_n$.",
+          "p": 1
+         },
+         {
+          "z": "$A(x)=\\dfrac{1}{2}\\cdot6\\cdot(-0{,}5x^2+2x+6)\\ \\mathrm{FE}$",
+          "s": "b) Einsetzen",
+          "tipp": "Der Term kommt in eine Klammer."
+         },
+         {
+          "z": "<span class=\"unter\">$A(x)=(-1{,}5x^2+6x+18)\\ \\mathrm{FE}$<\/span>",
+          "s": "b) Ausmultiplizieren",
+          "tipp": "Jeden Summanden mal 3.",
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Formel zuerst",
+             "t": "Schreibe die Flächenformel hin."
+            },
+            {
+             "k": "Einsetzen",
+             "t": "Die feste Länge ist eine Zahl, die Strecke mit $x$ ist der Term von vorhin."
+            },
+            {
+             "k": "Ausmultiplizieren",
+             "t": "Jeden Summanden in der Klammer multiplizieren."
+            }
+           ]
+          }
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "chip": "1 c, d",
+   "name": "Aufgabe 1 c) und d) – Einsetzen und Maximum",
+   "check": {
+    "frage": "c) Ergebnis prüfen: Wie groß ist der Flächeninhalt für $x=-1$?",
+    "einh": "FE",
+    "ok": [
+     10.5
+    ],
+    "exakt": 10.5,
+    "bsp": "8,5",
+    "fehler": [
+     {
+      "w": 13.5,
+      "rel": 0.002,
+      "t": "$(-1)^2=1$, also $-1{,}5\\cdot1=-1{,}5$ und nicht $+1{,}5$."
+     },
+     {
+      "w": 22.5,
+      "rel": 0.002,
+      "t": "$6\\cdot(-1)=-6$, nicht $+6$."
+     }
+    ]
+   },
+   "teile": [
+    {
+     "bild": "bilder/ab-2-8b/s1.webp",
+     "top": 0,
+     "y0": 2.69,
+     "y1": 7.84,
+     "zeilen": []
+    },
+    {
+     "loesung": {
+      "spalten": [
+       {
+        "x": 1.4,
+        "zeilen": [
+         {
+          "tl": "c)",
+          "z": "$x=\\textcolor{#E8590C}{-1}$ in $A(x)$ einsetzen",
+          "cls": "satz",
+          "s": "c) Ansatz",
+          "tipp": "Negative Zahlen in Klammern.",
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Klammern setzen",
+             "t": "Negative Zahlen immer mit Klammer einsetzen.",
+             "f": "$(-4)^2=16$"
+            },
+            {
+             "k": "Minus mal minus",
+             "t": "Ist $c$ negativ, wird der hintere Teil positiv.",
+             "f": "$-4\\cdot1\\cdot(-12)=+48$"
+            }
+           ]
+          }
+         },
+         {
+          "z": "$A(-1)=[-1{,}5\\cdot(\\textcolor{#E8590C}{-1})^2+6\\cdot(\\textcolor{#E8590C}{-1})+18]\\ \\mathrm{FE}$",
+          "s": "c) Einsetzen",
+          "p": 1
+         },
+         {
+          "z": "<span class=\"unter\">$A(-1)=10{,}5\\ \\mathrm{FE}$<\/span>",
+          "s": "c) Ergebnis",
+          "tipp": "$-1{,}5-6+18$",
+          "p": 1
+         },
+         {
+          "tl": "d)",
+          "z": "$a=-1{,}5<0$: Maximum; TR: $S\\,(2\\,|\\,24)$",
+          "cls": "satz",
+          "s": "d) Scheitel",
+          "tipp": "TR mit $-1{,}5$; $6$; $18$",
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "TR-Menü",
+             "t": "Gleichung/Funktion, Polynom, Grad 2. Dann $a$, $b$ und $c$ eingeben."
+            },
+            {
+             "k": "Weiterdrücken",
+             "t": "Nach den Lösungen zeigt der TR den Scheitelpunkt."
+            },
+            {
+             "k": "Lesen",
+             "t": "Der $x$-Wert sagt, <b>wo<\/b> der größte oder kleinste Wert liegt. Der $y$-Wert ist der Wert selbst."
+            }
+           ]
+          }
+         },
+         {
+          "z": "<span class=\"unter\">$A_{max}=24\\ \\mathrm{FE}$<\/span> für $x=2$",
+          "s": "d) Antwort",
+          "tipp": "Der $y$-Wert ist der Flächeninhalt.",
+          "p": 1
+         },
+         {
+          "z": "$x=\\textcolor{#E8590C}{2}$ in $p$: $y=-0{,}5\\cdot\\textcolor{#E8590C}{2}^2+2\\cdot\\textcolor{#E8590C}{2}+6=8$; <span class=\"unter\">$P_0\\,(2\\,|\\,8)$<\/span>",
+          "s": "d) Punkt P₀",
+          "tipp": "$x=2$ in die Parabel $p$ einsetzen.",
+          "p": 1
+         },
+         {
+          "z": "Nahe $x=-2$ und $x=6$ werden die Dreiecke beliebig klein, darum gibt es keinen kleinsten Wert.",
+          "cls": "satz",
+          "s": "d) Begründung",
+          "tipp": "Was passiert mit der Höhe, wenn $P_n$ zur $x$-Achse wandert?",
+          "p": 1
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "chip": "2 a, b",
+   "name": "Aufgabe 2 a) und b) – Strecken",
+   "teile": [
+    {
+     "bild": "bilder/ab-2-8b/s2.webp",
+     "top": 0,
+     "y0": 0.94,
+     "y1": 17.84,
+     "zeilen": []
+    },
+    {
+     "loesung": {
+      "spalten": [
+       {
+        "x": 1.4,
+        "zeilen": [
+         {
+          "tl": "a)",
+          "z": "$x=\\textcolor{#E8590C}{2}$: $A_1\\,(2\\,|\\,4)$; $B_1\\,(2\\,|\\,0)$",
+          "cls": "satz",
+          "s": "a) A₁ und B₁",
+          "tipp": "$x=2$ in $p$ und in $g$ einsetzen.",
+          "p": 1
+         },
+         {
+          "z": "2 nach rechts, 1 nach oben: $D_1\\,(4\\,|\\,5)$; $C_1\\,(4\\,|\\,1)$",
+          "cls": "satz",
+          "s": "a) D₁ und C₁",
+          "tipp": "Beide Punkte gleich verschieben.",
+          "p": 1
+         },
+         {
+          "tl": "b)",
+          "z": "$|\\overline{A_nB_n}|(x)=[(0{,}25x^2-2x+7)-(0{,}5x-1)]\\ \\mathrm{LE}$",
+          "s": "b) Ansatz",
+          "tipp": "Oben minus unten: $A_n$ liegt über $B_n$.",
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Oben minus unten",
+             "t": "$y$-Wert des oberen Punktes minus $y$-Wert des unteren Punktes."
+            },
+            {
+             "k": "Klammer",
+             "t": "Der untere Term kommt in eine Klammer. Das Minus davor dreht alle Vorzeichen.",
+             "f": "$-(0{,}5x-1)=-0{,}5x+1$"
+            }
+           ]
+          }
+         },
+         {
+          "z": "$=(0{,}25x^2-2x+7-0{,}5x+1)\\ \\mathrm{LE}$",
+          "s": "b) Klammer auflösen",
+          "tipp": "Das Minus dreht beide Vorzeichen.",
+          "dx": 2.6
+         },
+         {
+          "z": "<span class=\"unter\">$=(0{,}25x^2-2{,}5x+8)\\ \\mathrm{LE}$<\/span>",
+          "s": "b) Zusammenfassen",
+          "tipp": "$-2x-0{,}5x=-2{,}5x$",
+          "p": 1,
+          "dx": 2.6
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "chip": "2 c, d",
+   "name": "Aufgabe 2 c) und d) – Kleinster Flächeninhalt",
+   "check": {
+    "frage": "d) Ergebnis prüfen: Wie groß ist der kleinste Flächeninhalt?",
+    "einh": "FE",
+    "ok": [
+     3.5
+    ],
+    "exakt": 3.5,
+    "bsp": "6,5",
+    "fehler": [
+     {
+      "w": 5,
+      "rel": 0.002,
+      "t": "5 ist der Wert für $x$. Gesucht ist der $y$-Wert des Scheitels."
+     },
+     {
+      "w": 1.75,
+      "rel": 0.002,
+      "t": "Das ist die kürzeste Strecke. Es fehlt noch mal 2."
+     }
+    ]
+   },
+   "teile": [
+    {
+     "bild": "bilder/ab-2-8b/s2.webp",
+     "top": 0,
+     "y0": 0.94,
+     "y1": 6.49,
+     "zeilen": []
+    },
+    {
+     "loesung": {
+      "spalten": [
+       {
+        "x": 1.4,
+        "zeilen": [
+         {
+          "tl": "c)",
+          "z": "$A=$ Grundseite mal Höhe; Grundseite $[A_nB_n]$, Höhe 2 LE",
+          "cls": "satz",
+          "s": "c) Formel",
+          "tipp": "$D_n$ liegt 2 LE rechts von $A_n$. Das ist der Abstand der senkrechten Seiten.",
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Formel zuerst",
+             "t": "Schreibe die Flächenformel hin."
+            },
+            {
+             "k": "Einsetzen",
+             "t": "Die feste Länge ist eine Zahl, die Strecke mit $x$ ist der Term von vorhin."
+            },
+            {
+             "k": "Ausmultiplizieren",
+             "t": "Jeden Summanden in der Klammer multiplizieren."
+            }
+           ]
+          }
+         },
+         {
+          "z": "$A(x)=(0{,}25x^2-2{,}5x+8)\\cdot2\\ \\mathrm{FE}$",
+          "s": "c) Einsetzen",
+          "tipp": "Term aus b) in Klammern.",
+          "p": 1
+         },
+         {
+          "z": "<span class=\"unter\">$A(x)=(0{,}5x^2-5x+16)\\ \\mathrm{FE}$<\/span>",
+          "s": "c) Ausmultiplizieren",
+          "tipp": "Jeden Summanden mal 2."
+         },
+         {
+          "tl": "d)",
+          "z": "$a=0{,}5>0$: Minimum; TR: $S\\,(5\\,|\\,3{,}5)$",
+          "cls": "satz",
+          "s": "d) Scheitel",
+          "tipp": "TR mit $0{,}5$; $-5$; $16$",
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "TR-Menü",
+             "t": "Gleichung/Funktion, Polynom, Grad 2. Dann $a$, $b$ und $c$ eingeben."
+            },
+            {
+             "k": "Weiterdrücken",
+             "t": "Nach den Lösungen zeigt der TR den Scheitelpunkt."
+            },
+            {
+             "k": "Lesen",
+             "t": "Der $x$-Wert sagt, <b>wo<\/b> der größte oder kleinste Wert liegt. Der $y$-Wert ist der Wert selbst."
+            }
+           ]
+          }
+         },
+         {
+          "z": "<span class=\"unter\">$A_{min}=3{,}5\\ \\mathrm{FE}$<\/span> für $x=5$",
+          "s": "d) Antwort",
+          "tipp": "Der $y$-Wert ist der Flächeninhalt.",
+          "p": 1
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "chip": "Füchse",
+   "name": "Für Füchse",
+   "teile": [
+    {
+     "bild": "bilder/ab-2-8b/s2.webp",
+     "top": 0,
+     "y0": 18.17,
+     "y1": 19.67,
+     "zeilen": []
+    },
+    {
+     "loesung": {
+      "spalten": [
+       {
+        "x": 1.4,
+        "zeilen": [
+         {
+          "z": "Kein Rechteck: $[A_nB_n]$ ist senkrecht, $[B_nC_n]$ steigt immer an.",
+          "cls": "satz",
+          "s": "Rechteck?",
+          "tipp": "Welchen Winkel müsste $[B_nC_n]$ mit $[A_nB_n]$ bilden?",
+          "p": 1
+         },
+         {
+          "z": "$x=\\textcolor{#E8590C}{0}$: $A(0)=16$ FE",
+          "cls": "satz",
+          "s": "16 FE",
+          "tipp": "Welches $x$ lässt die ersten beiden Summanden verschwinden?",
+          "p": 1
+         },
+         {
+          "z": "Auch $x=\\textcolor{#E8590C}{10}$ passt: $0{,}5\\cdot\\textcolor{#E8590C}{10}^2-5\\cdot\\textcolor{#E8590C}{10}+16=16$",
+          "cls": "satz",
+          "s": "Zweite Lösung",
+          "tipp": "Die Parabel zu $A(x)$ ist symmetrisch zu $x=5$."
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "chip": "Ende",
+   "start": true,
+   "titel": "Geschafft! 🎉",
+   "html": "<p>Verbessere dein Blatt mit einer anderen Farbe. Notiere dir, was du noch üben willst.<\/p><p><a href=\"parabel-navi.html\" style=\"color:#3B77A8;font-weight:bold\">Zum Parabel-Navi<\/a> · <a href=\"material.html\" style=\"color:#3B77A8;font-weight:bold\">Zum Material<\/a><\/p>"
+  }
+ ]
+};
+</script>
+<script src="../assets/ab-pfad.js"></script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>

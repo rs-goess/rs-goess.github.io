@@ -37,6 +37,36 @@ window.QUIZZE = {
         a: ['*x* < 5', '*x* > −1', ']−1; 5[', 'für alle *x*'], r: 2, info: 'Nur zwischen den Schnittpunkten ist die Strecke länger als 0.' }
     ]
   },
+  'm10-exit-loesungsformel': {
+    klasse: 'Mathe 10c', titel: 'Exit-Quiz: Lösungsformel', text: 'Fünf Fragen zum Stundenende', an: false,
+    fragen: [
+      { art: 'wahl', zeit: 25, f: 'Lies *a*, *b* und *c* ab: *x*² − 4*x* + 1 = 0',
+        a: ['*a* = 0; *b* = 4; *c* = 1', '*a* = 1; *b* = −4; *c* = 1', '*a* = 1; *b* = 4; *c* = 1', '*a* = 1; *b* = −4; *c* = 0'], r: 1, info: '*x*² bedeutet *a* = 1. Das Vorzeichen gehört zu *b*.' },
+      { art: 'schaetzen', zeit: 60, f: 'Berechne die Diskriminante von 2*x*² + 3*x* − 1 = 0.',
+        wert: 17, einheit: '', spanne: 20, info: 'D = 3² − 4 · 2 · (−1) = 9 + 8 = 17' },
+      { art: 'wahl', zeit: 40, f: 'Wie viele Lösungen hat *x*² + 6*x* + 9 = 0?',
+        a: ['keine', 'eine', 'zwei', 'drei'], r: 1, info: 'D = 36 − 36 = 0, also genau eine Lösung: *x* = −3.' },
+      { art: 'wahl', zeit: 30, f: 'Eine Parabel liegt komplett über der *x*-Achse. Was gilt für *y* = 0?',
+        a: ['D > 0', 'D = 0', 'D < 0', 'Das kann man nicht sagen.'], r: 2, info: 'Kein gemeinsamer Punkt mit der *x*-Achse heißt: keine Lösung, also D < 0.' },
+      { art: 'wahl', zeit: 60, f: 'Welche Lösungsmenge hat *x*² + *x* − 6 = 0?',
+        a: ['{−2; 3}', '{2; 3}', '{−6; 1}', '{−3; 2}'], r: 3, info: 'D = 1 + 24 = 25, also *x* = {−1 ± 5|2}: −3 und 2.' }
+    ]
+  },
+  'm10-exit-koerper': {
+    klasse: 'Mathe 10c', titel: 'Exit-Quiz: Körper im Kopf', text: 'Fünf Fragen zu Rotationskörpern', an: false,
+    fragen: [
+      { art: 'wahl', zeit: 25, f: 'Ein Rechteck dreht sich um eine seiner Seiten. Welcher Körper entsteht?',
+        a: ['Kegel', 'Quader', 'Zylinder', 'Kugel'], r: 2, info: 'Die Seite an der Achse wird zur Höhe, die andere zum Radius.' },
+      { art: 'wahl', zeit: 25, f: 'Welche Figur ist der Axialschnitt eines Kegels?',
+        a: ['Gleichschenkliges Dreieck', 'Kreis', 'Rechteck', 'Halbkreis'], r: 0, info: 'Die beiden Schenkel sind Mantellinien, die Grundseite ist der Durchmesser.' },
+      { art: 'schaetzen', zeit: 60, f: 'Ein Kegel hat *r* = 5 cm und *h* = 12 cm. Wie lang ist die Mantellinie?',
+        wert: 13, einheit: 'cm', spanne: 8, info: '*s*² = 5² + 12² = 169, also *s* = 13 cm.' },
+      { art: 'wahl', zeit: 30, f: 'Der Radius eines Zylinders wird verdoppelt, die Höhe bleibt gleich. Das Volumen wird …',
+        a: ['doppelt so groß', 'viermal so groß', 'achtmal so groß', 'halb so groß'], r: 1, info: 'Der Radius wird quadriert: (2*r*)² = 4*r*².' },
+      { art: 'wahl', zeit: 30, f: 'Welcher Körper ist kein Rotationskörper?',
+        a: ['Kugel', 'Kegelstumpf', 'Zylinder', 'Quadratische Pyramide'], r: 3, info: 'Eine Pyramide hat Ecken und Kanten außen herum. Beim Drehen entsteht immer ein Kreis.' }
+    ]
+  },
   'p9-waerme': {
     klasse: 'Physik 9b', titel: 'Weihnachtsquiz Wärmelehre', text: 'Mischen, Schmelzen, Sieden', titelbild: 'schneemann-nacht',
     fragen: [
