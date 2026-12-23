@@ -49,7 +49,7 @@ const Erfolge = {
     this.stand.hat.push(...neu.map(e => e.id)); this.sichern();
     const preis = [...FAHRZEUGE.filter(f => f.ab).map(f => ({ ab: f.ab, name: f.name })), ...LACKE.filter(l => l.ab).map(l => ({ ab: l.ab, name: `Lack ${l.name}` }))];
     return [...neu.map(e => ({ kopf: e.geheim ? 'Geheimer Erfolg!' : 'Erfolg!', name: e.name, text: e.text })),
-      ...preis.filter(p => p.ab > vorher && p.ab <= this.zahl && !Fortschritt.stand.frei.includes(p.name)).map(p => ({ kopf: 'Neu in der Garage', name: p.name, preis: 1 }))];
+      ...preis.filter(p => p.ab > vorher && p.ab <= this.zahl && !Fortschritt.stand.frei.includes(p.name.replace('Lack ', ''))).map(p => ({ kopf: 'Neu in der Garage', name: p.name, preis: 1 }))];
   },
   melde(id) { return this.gib(ERFOLGE.filter(e => e.id === id)); },
   nachSprung(e) {

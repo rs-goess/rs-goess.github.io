@@ -18,6 +18,6 @@ Promise.race([Promise.all(['40px Kratz', '40px Pinsel', '40px Neonroehre', '40px
     type: Phaser.AUTO, parent: 'spiel', width: Math.round(BILD.B * BILD.f), height: Math.round(BILD.H * BILD.f),
     backgroundColor: STIL.papier,
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-    scene: [Dorf, Werkstatt, Laden, Malbrett, Erfolge, Ende]
+    scene: [Dorf, Werkstatt, Laden, Malbrett, Erfolge, ShowBau, Applaus, Ende]
   });
 });

@@ -6,9 +6,10 @@ const WERTE = {
   huf: 42,                                      // so weit vor der Pferdemitte sind die Vorderhufe
   perfekt: 24, perfektZeit: .065,               // Fenster in Pixeln oder Sekunden, das größere gilt
   hufRand: 20,                                  // Luft, die über der Stange nötig ist
-  punkteGut: 10, punktePerfekt: 25, muenzwert: 10, serieMax: 5,
+  punkteGut: 10, punktePerfekt: 25, muenzwert: 10, serieMax: 5, muenzMax: 3,
   luft: 1.25, luftMin: .8,                      // Sekunden zwischen Landung und nächster Linie
   bahnTempo: 7,
+  neues: 50, daemmerung: 80, gewitter: 110,       // ab diesen Reihen wird der Forever-Ritt schwerer
   landWechsel: 12                               // nach so vielen Reihen kommt die nächste Landschaft
 };
 
@@ -20,7 +21,8 @@ function messen() {
   const w = innerWidth || 960, h = innerHeight || 540, a = Math.min(2.17, Math.max(1.25, w / h));
   const B = a > 16 / 9 ? 540 * a : 960, H = B / a;
   const f = Math.max(1, Math.min(2, Math.min(w / B, h / H) * (devicePixelRatio || 1)) * schaerfe);
-  Object.assign(BILD, { B, H, f, l: 480 - B / 2, r: 480 + B / 2, o: 270 - H / 2, u: 270 + H / 2 });
+  // k = CSS-Pixel je Einheit, daraus folgt die kleinste lesbare Schrift
+  Object.assign(BILD, { B, H, f, k: Math.min(w / B, h / H), l: 480 - B / 2, r: 480 + B / 2, o: 270 - H / 2, u: 270 + H / 2 });
 }
 messen();
 const FINGER = matchMedia('(pointer: coarse)').matches;
@@ -29,7 +31,8 @@ const FINGER = matchMedia('(pointer: coarse)').matches;
 const STAND_KEY = 'spiel-horsejumpingforever-stand';
 const neuerStand = () => ({
   muenzen: 0, pferde: ['fuchs'], pferd: 'fuchs', reiter: ['rot'], reiterAn: 'rot', decken: ['eigen'], decke: 'eigen', schmuckHat: ['ohne'], schmuck: 'ohne',
-  helfer: {}, dabei: {}, pflege: {}, rennen: 'endlos', land: 'reise', plaetze: {}, ort: 'koppel', erfolge: {}, zaehler: {}, stil: 'plakat', stileGeritten: []
+  helfer: {}, dabei: {}, pflege: {}, rennen: 'endlos', land: 'reise', plaetze: {}, ort: 'koppel', erfolge: {}, zaehler: {}, stil: 'plakat', stileGeritten: [],
+  auftraege: [], stufen: {}, tausch: true, auftragZahl: 0, cup: null, gelernt: {}
 });
 const Stand = { ...neuerStand(), ton: true };
 try { Object.assign(Stand, JSON.parse(localStorage.getItem(STAND_KEY)) || {}); } catch { /* neuer Stand */ }
@@ -47,10 +50,24 @@ const meinSchmuck = () => ({ decke: DECKEN.find(d => d.id === Stand.decke), schm
 // ---------- Rennen ----------
 // reihen = Hindernisse bis zum Ziel. gegner: tempo im Verhältnis zu dir, patzer = Anteil gerissener Hindernisse.
 const RENNEN = [
-  { id: 'endlos', name: 'Forever', text: 'Allein, so weit du kommst', text2: 'Drei Abwürfe, dann ist Schluss', tempo: 330 },
-  { id: 'wett', name: 'Wettrennen', text: '2 Gegner, 15 Hindernisse', text2: 'Sieg: 600 Münzen', tempo: 360, reihen: 15, preis: [600, 300, 100], gegner: [{ tempo: 1.0, patzer: .12 }, { tempo: 1.035, patzer: .12 }] },
-  { id: 'gross', name: 'Großer Preis', text: '3 Gegner, 25 Hindernisse', text2: 'Sieg: 2.000 Münzen', tempo: 420, reihen: 25, preis: [2000, 900, 400, 100], gegner: [{ tempo: 1.03, patzer: .1 }, { tempo: 1.055, patzer: .08 }, { tempo: 1.085, patzer: .06 }] }
+  { id: 'endlos', name: 'Forever', text: 'Allein, so weit du kommst', text2: 'Drei Abwürfe, Schluss', tempo: 330 },
+  { id: 'wett', name: 'Wettrennen', text: '2 Gegner, 15 Hindernisse', text2: 'Sieg: 1.800 Münzen', tempo: 360, reihen: 15, preis: [1800, 900, 300], gegner: [{ tempo: 1.03, patzer: .1 }, { tempo: 1.055, patzer: .1 }] },
+  { id: 'gross', name: 'Großer Preis', text: '3 Gegner, 25 Hindernisse', text2: 'Sieg: 6.000 Münzen', tempo: 420, reihen: 25, preis: [6000, 2700, 1200, 300], schwer: 8, gegner: [{ tempo: 1.06, patzer: .08 }, { tempo: 1.085, patzer: .06 }, { tempo: 1.105, patzer: .05 }] },
+  { id: 'meister', name: 'Meisterschaft', text: '3 Rennen am Stück', text2: 'Sieg: 15.000 Münzen', tempo: 400, reihen: 14, preis: [15000, 7000, 3000, 1000], schwer: 5, gegner: [{ tempo: 1.06, patzer: .08 }, { tempo: 1.085, patzer: .06 }, { tempo: 1.105, patzer: .05 }],
+    laeufe: [{ tempo: 400, reihen: 14, land: 0, bonus: -.03 }, { tempo: 430, reihen: 17, land: 1, bonus: -.012 }, { tempo: 460, reihen: 20, land: 3, bonus: 0 }] }
 ];
+// Meisterschaft: Punkte je Lauf. Stand.cup = { lauf, punkte: [du, Donner, Komet, Sturm] } bleibt gespeichert, bis alle drei Läufe geritten sind.
+const CUP_PUNKTE = [10, 7, 5, 3];
+const meisterFrei = () => Stand.plaetze.gross <= 3 || !!Stand.plaetze.meister || !!Stand.cup;
+function cupWerten(reihenfolge) {                 // reihenfolge = Nummern vom Ersten zum Letzten, 0 bist du
+  const c = Stand.cup ??= { lauf: 0, punkte: [0, 0, 0, 0] };
+  reihenfolge.forEach((nr, i) => { c.punkte[nr] += CUP_PUNKTE[i]; });
+  c.lauf++;
+  const fertig = c.lauf >= 3, platz = 1 + c.punkte.filter(p => p > c.punkte[0]).length, preis = fertig ? RENNEN.find(R => R.laeufe).preis[platz - 1] : 0;
+  if (fertig) { Stand.muenzen += preis; Stand.plaetze.meister = Math.min(Stand.plaetze.meister || 9, platz); Stand.cup = null; if (platz === 1) erfolg('meister'); }
+  sichern();
+  return { lauf: c.lauf, punkte: [...c.punkte], fertig, platz, preis };
+}
 const meinRennen = () => RENNEN.find(r => r.id === Stand.rennen) || RENNEN[0];
 
 // ---------- Pflege: jedes Pferd hat eigene Werte von 0 bis 1, ab GEPFLEGT gibt es den Bonus ----------
@@ -88,8 +105,10 @@ const KLANG = {
 };
 
 // ---------- Gemeinsames ----------
+// Schrift wird nie kleiner als 13 Pixel auf dem Bildschirm, auch nicht am Handy
 const schrift = (sz, x, y, t, gr, farbe = STIL.weiss, art = 'text', extra = {}) =>
-  sz.add.text(x, y, t, { fontFamily: STIL[art], fontSize: gr, color: css(farbe), padding: { x: 6, y: 4 }, ...extra }).setOrigin(.5).setResolution(BILD.f);
+  sz.add.text(x, y, t, { fontFamily: STIL[art], fontSize: Math.max(gr, 13 / BILD.k), color: css(farbe), padding: { x: 6, y: 4 }, ...extra }).setOrigin(.5).setResolution(BILD.f);
+const passt = (t, breite) => t.setScale(Math.min(1, breite / t.width));   // lange Texte schmaler machen
 const kontur = { stroke: css(STIL.tinte), strokeThickness: 5 };
 const kamera = sz => sz.cameras.main.setSize(sz.scale.width, sz.scale.height).setZoom(BILD.f).centerOn(480, 270);
 
@@ -126,7 +145,7 @@ class Spiel extends Phaser.Scene {
 
   create({ los = false } = {}) {
     stilBereit(this); kamera(this);
-    Object.assign(this, { land: 0, flocken: null, zeigeKnopf: null, zaeh: 0, jubelZeit: 0, steht: 0, siegt: false, sieger: null, gelandet: 0, arm: 0, atemZeit: 1 });
+    Object.assign(this, { land: 0, flocken: null, zeigeKnopf: null, zaeh: 0, jubelZeit: 0, steht: 0, siegt: false, sieger: null, gelandet: 0, arm: 0, atemZeit: 1, weite: 0, reihenS: [], perfekte: 0, sauber: {}, nacht: null, stufe: 0, cup: null });
     this.modus = 'titel';
     Object.assign(this, { bahn: 1, z: 1, u: null, phase: 0, takt: 0, tempo: WERTE.tempo, strecke: 0, punkte: 0, verdient: 0, serie: 0, abwuerfe: 0, reihen: 0, naechste: 0, muenzTon: 0, stolpern: 0, wunschBahn: 0, wunschSprung: 0, halt: 0, zeit: 0, bestSerie: 0 });
     this.hindernisse = []; this.muenzen = []; this.streu = [];
@@ -158,15 +177,17 @@ class Spiel extends Phaser.Scene {
 
   ausruesten() {
     this.pferd = meinPferd(); this.reiter = meinReiter(); this.schmuck = meinSchmuck();
-    for (const h of this.hindernisse) if (!h.fertig) maleLinie(h.linie, this.linieVor());
+    for (const h of this.hindernisse) if (!h.fertig) maleLinie(h.linie, this.linieVor(h.rollt));
     this.zeigeStand();
   }
-  linieVor() { return WERTE.huf - this.pferd.sprung / 2; }   // Lage der Linie relativ zum Hindernis
+  // Absprung so weit vor dem Hindernis, dass der höchste Punkt genau darüber liegt. Ein rollender Ballen kommt einem entgegen.
+  absprung(rollt = 0) { return this.pferd.sprung / 2 * (1 + rollt / this.tempo); }
+  linieVor(rollt) { return WERTE.huf - this.absprung(rollt); }   // Lage der Linie relativ zum Hindernis
 
   // ----- Welt -----
   landschaft() {
     this.himmelBild = this.add.graphics().setDepth(-2);
-    const sonne = this.add.graphics({ x: 700, y: ART.sonne ? 96 : 40 }).setDepth(0), sr = ART.sonne || 34;
+    const sonne = this.sonne = this.add.graphics({ x: 700, y: ART.sonne ? 96 : 40 }).setDepth(0), sr = ART.sonne || 34;
     if (!ART.strich) for (const [m, a] of [[2.1, .13], [1.5, .2]]) { sonne.fillStyle(0xfff6d0, a); sonne.fillCircle(0, 0, sr * m); }
     sonne.fillStyle(0xfff6d0); sonne.fillCircle(0, 0, sr);
     this.ballons = [[260, 40, .9], [1150, 74, .6]].map(([x, y, m]) => this.add.image(x, y, 'ballon').setScale(m / 2).setDepth(1.5).setData({ m, y }));
@@ -235,25 +256,58 @@ class Spiel extends Phaser.Scene {
   }
 
   reihe() {                                        // eine neue Hindernisreihe, davor Münzen
-    const n = ++this.reihen, v = this.tempo, L = this.pferd.sprung, s = this.naechste, wahl = Phaser.Utils.Array.Shuffle([0, 1, 2]);
+    const n = ++this.reihen, allein = !this.rennen.reihen, v = this.tempo, L = this.pferd.sprung, s = this.naechste, wahl = Phaser.Utils.Array.Shuffle([0, 1, 2]);
     if (this.landWahl < 0 && n % WERTE.landWechsel === 0) this.reiseNach((this.land + 1) % LAENDER.length);
+    if (allein) this.steigern(n);
     const arten = ['stangen', 'kreuz', 'graben', 'moehren', 'stroh', 'waesche', 'mauer', 'stifte'].slice(0, Math.min(8, 2 + Math.floor(n / 3)));
+    // Schweres: Doppelsprung, breiter Graben, rollender Strohballen
+    const schwer = n > (allein ? WERTE.neues : this.rennen.schwer || 999) && Math.random() < (allein ? .5 : .28) ? Phaser.Utils.Array.GetRandom(['doppel', 'breit', 'rolle']) : '';
     const zufall = Math.random();
     const viele = n < 5 ? 1 : n < 12 ? (zufall < .45 ? 2 : 1) : zufall < .3 ? 3 : zufall < .75 ? 2 : 1;
     const bahnen = n === 1 ? [1] : wahl.slice(0, viele);
-    for (const b of bahnen) this.hindernis(s, b, Phaser.Utils.Array.GetRandom(arten));
+    const weiter = schwer === 'doppel' ? L + v * .5 : 0; this.reihenS.push(s);
+    bahnen.forEach((b, i) => this.hindernis(s, b, !i && schwer && !weiter ? schwer : Phaser.Utils.Array.GetRandom(weiter && !i ? ['stangen', 'stifte', 'moehren'] : arten)));
+    if (weiter) this.hindernis(s + weiter, bahnen[0], 'kreuz');
     // Münzbogen über dem ersten Hindernis: liegt genau auf der Sprungparabel
-    for (let i = 1; i < 6; i++) { const u = i / 6; this.muenze(s + (u - .5) * L, bahnen[0], 36 + 4 * this.pferd.hoch * u * (1 - u)); }
-    const abstand = L + v * Math.max(WERTE.luftMin, WERTE.luft - n * .012) + Math.random() * 170;
-    const frei = abstand - L - 90, m = Math.min(7, Math.floor(frei / 46));
+    if (schwer !== 'rolle') for (let i = 1; i < 6; i++) { const u = i / 6; this.muenze(s + (u - .5) * L, bahnen[0], 36 + 4 * this.pferd.hoch * u * (1 - u)); }
+    const abstand = weiter + L + v * Math.max(allein ? Math.max(.62, WERTE.luftMin - Math.max(0, n - WERTE.neues) * .004) : WERTE.luftMin, WERTE.luft - n * .012) + Math.random() * 170;
+    const frei = abstand - weiter - L - 90, m = Math.min(7, Math.floor(frei / 46));
     let b = Phaser.Math.Between(0, 2); const kurve = Math.random() < .4 ? (b === 2 ? -1 : b === 0 ? 1 : Phaser.Math.RND.sign()) : 0;
-    for (let i = 0; i < m; i++) this.muenze(s + L / 2 + 60 + i * 46, b + (kurve && i > m / 2 ? kurve : 0), 22);
+    for (let i = 0; i < m; i++) this.muenze(s + weiter + L / 2 + 60 + i * 46, b + (kurve && i > m / 2 ? kurve : 0), 22);
     this.naechste = s + abstand;
     if (this.rennen.reihen && n >= this.rennen.reihen) this.baueZiel(this.naechste);
   }
+  steigern(n) {                                    // der lange Ritt bringt immer wieder etwas Neues
+    if (n === WERTE.neues + 1) { this.ruf('Jetzt wird es knifflig!', STIL.linie, 40); KLANG.jubel(); }
+    if (n === WERTE.daemmerung) { this.ruf('Es dämmert!', STIL.linie, 46); this.dunkle(); }
+    if (n === WERTE.gewitter) { this.ruf('Gewitter!', STIL.linie, 46); this.regne(); }
+  }
+  dunkle() {
+    erfolg('nacht');
+    const neon = ART.id === 'neon', g = this.nacht = this.add.graphics().setDepth(1.2).setAlpha(0);
+    g.roh = true; for (let i = 0; i < 46; i++) { g.fillStyle(0xfff6d0, .5 + i % 5 * .1); g.fillCircle(-150 + i * 211 % 1260, BILD.o + 6 + i * 97 % 150, 1 + i % 3 * .5); }
+    g.fillStyle(0xfff6d0); g.fillCircle(790, BILD.o + 92, 26); g.fillStyle(0xe6d9a8); for (const [x, y, q] of [[782, 86, 5], [798, 99, 4], [795, 81, 3]]) g.fillCircle(x, BILD.o + y, q);
+    this.tweens.add({ targets: this.sonne, y: this.sonne.y + 260, duration: 7000, ease: 'Sine.In' });
+    this.schleier = this.add.rectangle(480, 270, 2600, 1700, 0x141b45).setDepth(486).setAlpha(0);
+    this.tweens.add({ targets: g, alpha: 1, duration: 6000 }); this.tweens.add({ targets: this.schleier, alpha: neon ? .12 : .4, duration: 6000 });
+  }
+  regne() {
+    this.flocken?.stop(); this.regen = true;
+    if (!RUHIG) this.add.particles(0, 0, 'regen', { x: { min: BILD.l, max: BILD.r + 260 }, y: BILD.o - 20, speedX: -260, speedY: 820, lifespan: 1100, frequency: 14, alpha: .55, rotate: 17, scale: { min: .3, max: .5 } }).setDepth(487);
+    this.donnern();
+  }
+  donnern() {                                      // weiches Wetterleuchten in großen Abständen
+    this.time.delayedCall(6000 + Math.random() * 7000, () => {
+      if (this.modus !== 'ritt') return;
+      if (!RUHIG) this.tweens.add({ targets: this.schleier, alpha: .22, duration: 260, yoyo: true, hold: 60 });
+      for (let i = 0; i < 6; i++) this.time.delayedCall(500 + i * 120, () => ton({ von: 70 - i * 5, bis: 38, dauer: .35, form: 'sawtooth', laut: .07 - i * .009 }));
+      this.donnern();
+    });
+  }
   hindernis(s, bahn, art) {
     const h = { s, bahn, art, t: null, fertig: false, zufall: [Math.random(), Math.random(), Math.random()], hinten: this.add.graphics().setDepth(120 + bahn * 100), vorn: this.add.graphics().setDepth(180 + bahn * 100), linie: this.add.graphics().setDepth(15) };
-    maleHindernis(h.hinten, h.vorn, art, null, h.zufall); maleLinie(h.linie, this.linieVor());
+    h.rollt = art === 'rolle' ? 70 : 0; h.dreh = 0;
+    maleHindernis(h.hinten, h.vorn, art, null, h.zufall); maleLinie(h.linie, this.linieVor(h.rollt));
     this.hindernisse.push(h);
   }
   baueZiel(s) {
@@ -289,7 +343,7 @@ class Spiel extends Phaser.Scene {
     const { l, r, o, u } = BILD;
     kamera(this); this.pixelPasse?.();
     this.zahnrad.setPosition(l + 42, o + 40); this.stallBild.setPosition(l + 108, o + 40);
-    this.pfeile.setPosition(l + 72, u - 104); this.sprungKnopf.setPosition(r - 92, u - 90);
+    this.pfeile.setPosition(l + 72, u - 96); this.sprungKnopf.setPosition(r - 92, u - 90);
     this.textPunkte.setPosition(480, o + 38); this.textSerie.setPosition(480, o + 76); this.hinweis.setPosition(480, o + 128); this.bahnBild.setPosition(480, o + 106);
     this.knoepfe?.forEach(k => k.setY(u - 62));
     this.muenzBild.setPosition(r - 32, o + 32); this.textMuenzen.setPosition(r - 54, o + 32);
@@ -299,7 +353,7 @@ class Spiel extends Phaser.Scene {
   zeigeStand() {
     this.textPunkte.setText(this.modus === 'titel' ? '' : this.gegner.length ? `Platz ${this.platz}` : zahl(this.punkte));
     this.textMuenzen.setText(zahl(Stand.muenzen));
-    this.textSerie.setText(this.serie > 0 ? `Serie ${this.serie}, Münzen × ${this.mal()}` : '');
+    this.textSerie.setText(this.serie > 0 ? `Serie ${this.serie}, Münzen × ${this.malMuenzen()}` : '');
     const g = this.leben.clear(), n = this.erlaubt();
     if (this.modus !== 'titel' && n) for (let i = 0; i < n; i++) {     // jede heile Stange ist ein erlaubter Abwurf
       const x = 936 - i * 50, weg = i >= n - this.abwuerfe;
@@ -308,6 +362,7 @@ class Spiel extends Phaser.Scene {
   }
   // Fehler, die nicht zählen: Pferd, volle Futterkrippe, Hufeisen. Beim Forever kommen die drei Abwürfe dazu.
   erlaubt() { return (this.rennen.reihen ? 0 : 3) + this.pferd.abwuerfe - 3 + this.geschuetzt; }
+  malMuenzen() { return Math.min(this.pferd.muenzMax || WERTE.muenzMax, 1 + this.serie); }
   mal() { return Math.min(this.pferd.serieMax || WERTE.serieMax, 1 + this.serie); }
   ruf(text, farbe = STIL.weiss, gr = 42) {
     this.letzterRuf?.destroy();
@@ -352,17 +407,21 @@ class Spiel extends Phaser.Scene {
     this.pfeile.setVisible(true); this.sprungKnopf.setVisible(true);
     if (!Stand.stileGeritten.includes(ART.id)) Stand.stileGeritten = [...Stand.stileGeritten, ART.id];
     if (Stand.stileGeritten.length === STILE.length) erfolg('kunst');
-    this.rennen = meinRennen(); this.tempo = this.rennen.tempo;
-    if (this.landWahl > 0) this.setzeLand(this.landWahl);
+    const R = this.rennen = { ...meinRennen() };
+    if (R.laeufe) { Stand.cup ??= { lauf: 0, punkte: [0, 0, 0, 0] }; Object.assign(R, R.laeufe[Stand.cup.lauf]); }
+    this.tempo = R.tempo;
+    if (this.landWahl > 0) this.setzeLand(this.landWahl); else if (R.land) this.setzeLand(R.land);
+    auftraegeNeu();
     // Boni gelten für diesen einen Ritt: gute Pflege und eingepackte Helfer
     const mit = {};
     for (const h of HELFER) if (!h.fest && Stand.dabei[h.id] && Stand.helfer[h.id] > 0) { Stand.helfer[h.id]--; mit[h.id] = true; if (!Stand.helfer[h.id]) Stand.dabei[h.id] = false; }
     this.geschuetzt = (gepflegt('satt') ? 1 : 0) + (mit.hufeisen ? 1 : 0);
     this.muenzFaktor = (gepflegt('sauber') ? 1.25 : 1) * (mit.doppelt ? 2 : 1);
     this.weit = gepflegt('hufe') ? 1.3 : 1; this.magnet = !!mit.magnet;
-    this.gegner = (this.rennen.gegner || []).map((G, i) => ({ ...G, ...GEGNER[i], s: 90 - i * 110, bahn: [0, 2, 1][i], z: [0, 2, 1][i], u: null, phase: i * 2, takt: Math.random() * 6, stolpern: 0, boost: 0, o: this.add.graphics(), schatten: this.add.ellipse(0, 0, 100, 16, STIL.tinte, .22).setDepth(20), anteil: 0 }));
+    this.gegner = (this.rennen.gegner || []).map((G, i) => ({ ...G, ...GEGNER[i], tempo: G.tempo + (R.bonus || 0), s: 90 - i * 110, bahn: [0, 2, 1][i], z: [0, 2, 1][i], u: null, phase: i * 2, takt: Math.random() * 6, stolpern: 0, boost: 0, o: this.add.graphics(), schatten: this.add.ellipse(0, 0, 100, 16, STIL.tinte, .22).setDepth(20), anteil: 0 }));
     this.meinAnteil = 0; this.platz = this.gegner.length + 1; sichern();
     this.zeigeStand(); KLANG.wiehern();
+    if (R.laeufe) this.ruf(`Lauf ${Stand.cup.lauf + 1} von 3`, STIL.linie, 46);
     this.hinweis.setText(FINGER ? 'Pfeile links: Bahn wechseln' : 'Pfeile hoch und runter: Bahn wechseln');
   }
   wechsel(d) {
@@ -381,9 +440,9 @@ class Spiel extends Phaser.Scene {
     if (this.u !== null) { this.wunschSprung = .13; return; }
     this.spruenge++; this.u = 0; this.sprungArt = ''; this.wunschSprung = 0;
     KLANG.absprung(); this.staub.explode(8, SICHT.x - 30, ort(0, this.z).y);
-    const L = this.pferd.sprung, h = this.hindernisse.find(h => !h.fertig && h.bahn === this.bahn && Math.abs(h.s - L / 2) < L / 2 + 60);
+    const L = this.pferd.sprung, h = this.hindernisse.find(h => !h.fertig && h.bahn === this.bahn && Math.abs(h.s - this.absprung(h.rollt)) < L / 2 + 60);
     if (!h) { if (++this.grundlos >= 10) erfolg('huepf'); return; }
-    const fehler = h.s - L / 2;                    // >0 zu früh, <0 zu spät
+    const fehler = h.s - this.absprung(h.rollt);                    // >0 zu früh, <0 zu spät
     const fenster = Math.max(WERTE.perfekt, this.tempo * WERTE.perfektZeit) * this.pferd.perfekt * this.weit;
     this.sprungArt = Math.abs(fehler) <= fenster ? 'perfekt' : fehler > 0 ? 'früh' : 'spät';
     if (this.sprungArt === 'perfekt') { this.ruf('Perfekt!', STIL.linie); KLANG.perfekt(); this.tweens.add({ targets: h.linie, alpha: 0, duration: 260 }); }
@@ -424,7 +483,7 @@ class Spiel extends Phaser.Scene {
     }
     this.wunschSprung -= dt; this.gelandet = Math.max(0, this.gelandet - dt * 4.5); this.atmen(dt);
 
-    if (this.modus === 'ritt') { this.naechste -= weg; while (this.naechste < 1000 && !this.ziel) this.reihe(); }
+    if (this.modus === 'ritt') { this.naechste -= weg; this.reihenS = this.reihenS.map(s => s - weg); while (this.reihenS[0] < 0) { this.reihenS.shift(); this.weite++; } while (this.naechste < 1000 && !this.ziel) this.reihe(); }
     if (this.gegner.length) this.wettlauf(weg, dt);
     for (const h of this.hindernisse) this.pruefe(h, weg, dt);
     this.hindernisse = this.hindernisse.filter(h => h.s > -420 || (h.hinten.destroy(), h.vorn.destroy(), h.linie.destroy(), false));
@@ -435,6 +494,7 @@ class Spiel extends Phaser.Scene {
 
   pruefe(h, weg, dt) {
     h.s -= weg;
+    if (h.rollt && h.t === null && h.s < 700) { h.s -= h.rollt * dt; h.dreh -= h.rollt * dt / 24; if (h.s > -420) maleHindernis(h.hinten, h.vorn, h.art, null, h.zufall, h.dreh); }
     const p = ort(h.s, h.bahn);
     if (h.umgerannt && !h.fertig && h.s <= 0) {        // ein Gegner hat die Stangen schon geworfen
       if (this.modus === 'ritt' && h.bahn === Math.round(this.z) && this.u !== null) this.geschafft(h); else h.fertig = true;
@@ -455,8 +515,9 @@ class Spiel extends Phaser.Scene {
   geschafft(h) {
     h.fertig = true;
     const perfekt = this.sprungArt === 'perfekt';
-    if (perfekt) { this.serie++; this.bestSerie = Math.max(this.bestSerie, this.serie); } else { this.serie = Math.max(0, this.serie - 1); this.ruf('Gut', STIL.weiss, 32); }
-    if (perfekt) this.schub = 1.1;
+    if (perfekt) { this.serie++; this.bestSerie = Math.max(this.bestSerie, this.serie); } else { this.serie = Math.floor(this.serie / 2); this.ruf('Gut', STIL.weiss, 32); }
+    if (perfekt) { this.schub = 1.1; this.perfekte++; }
+    this.sauber[h.art] = (this.sauber[h.art] || 0) + 1;
     erfolg('erster'); if (this.serie >= 10) erfolg('serie10'); if (this.serie >= 25) erfolg('serie25');
     if (perfekt && this.serie % 5 === 0) { KLANG.jubel(); this.ruf(`${this.serie} in Folge!`, STIL.linie, 46); this.jubelZeit = 1.6; }
     this.punkte += perfekt ? WERTE.punktePerfekt * this.mal() : WERTE.punkteGut;
@@ -464,21 +525,23 @@ class Spiel extends Phaser.Scene {
     this.weiter();
   }
   abwurf(h) {
-    zaehle('abriss'); if (h.art === 'moehren') zaehle('moehren'); if (h.art === 'graben') zaehle('nass'); if (h.art === 'waesche') zaehle('waesche');
+    zaehle('abriss'); if (h.art === 'moehren') zaehle('moehren'); if (h.art === 'graben' || h.art === 'breit') zaehle('nass'); if (h.art === 'waesche') zaehle('waesche');
     h.fertig = true; h.t = 0; h.linie.setVisible(false);
     this.serie = 0; this.abwuerfe++; this.halt = .08; this.schub = 0;
     const rennen = this.gegner.length > 0, verziehen = rennen && this.abwuerfe <= this.erlaubt();
-    this.stolpern = !rennen ? .5 : verziehen ? .15 : .9;
+    this.stolpern = !rennen ? .5 : verziehen ? .35 : 1.4;
     this.ruf(this.u === null && this.sprungArt !== 'früh' ? 'Abwurf!' : this.sprungArt === 'früh' ? 'Zu früh!' : 'Zu spät!', 0xff8a70);
     this.sprungArt = '';
     KLANG.stangen();
-    if (h.art === 'graben') { KLANG.platsch(); this.spritzer.explode(26, SICHT.x + 30, ort(30, h.bahn).y); }
+    if (h.art === 'graben' || h.art === 'breit') { KLANG.platsch(); this.spritzer.explode(26, SICHT.x + 30, ort(30, h.bahn).y); }
     if (!RUHIG) this.cameras.main.shake(140, .005);
     this.weiter();
     if (!rennen && this.abwuerfe >= this.erlaubt()) this.beenden();
   }
   weiter() {
-    this.tempo = Math.min(WERTE.tempoMax, this.tempo + WERTE.tempoPlus);
+    // nach dem ersten Höchsttempo geht es im Forever langsam weiter bis 820
+    this.tempo = this.tempo < WERTE.tempoMax ? Math.min(WERTE.tempoMax, this.tempo + WERTE.tempoPlus) : this.rennen.reihen ? this.tempo : Math.min(820, this.tempo + 1.5);
+    auftraegePruefen(this);
     this.tweens.add({ targets: this.textPunkte, scale: { from: 1.25, to: 1 }, duration: 180 });
     this.hinweis.setText(''); this.pfeile.setScale(1); this.sprungKnopf.setScale(1);
     this.zeigeStand();
@@ -535,24 +598,27 @@ class Spiel extends Phaser.Scene {
     this.modus = 'ende'; KLANG.wiehern();
     if (this.gegner.length) {
       const p = pflegeVon(this.pferd.id), id = this.rennen.id;
-      if (this.platz === 1) { erfolg(id === 'gross' ? 'gross' : 'sieg'); if (p.sauber < .2 && p.hufe < .2) erfolg('muffel'); }
+      if (this.platz === 1) { if (id !== 'meister') erfolg(id === 'gross' ? 'gross' : 'sieg'); if (p.sauber < .2 && p.hufe < .2) erfolg('muffel'); }
       if (!this.abwuerfe && this.spruenge) erfolg('nullfehler'); if (!this.spruenge) erfolg('flach');
       if (id === 'gross' && this.platz === 4) erfolg('letzter');
     }
+    Stand.tausch = true;
     const pflege = pflegeVon(this.pferd.id);         // nach dem Ritt ist das Pferd hungrig und staubig
     for (const p of PFLEGE) pflege[p.id] = Math.max(0, pflege[p.id] - verbrauch(p.id));
     if (this.gegner.length) {
-      const platz = this.platz, preis = this.rennen.preis[platz - 1], vorher = Stand.plaetze[this.rennen.id];
-      Stand.muenzen += preis; Stand.plaetze[this.rennen.id] = Math.min(vorher || 9, platz); sichern();
+      const platz = this.platz; let preis = this.rennen.preis[platz - 1], cup = null;
+      auftraegePruefen(this, platz);
+      if (this.rennen.laeufe) { cup = cupWerten([0, 1, 2, 3].sort((a, b) => (b ? this.gegner[b - 1].s : 0) - (a ? this.gegner[a - 1].s : 0))); preis = cup.preis; }
+      else { Stand.muenzen += preis; Stand.plaetze[this.rennen.id] = Math.min(Stand.plaetze[this.rennen.id] || 9, platz); sichern(); }
       this.ruf(platz === 1 ? 'Sieg!' : `Platz ${platz}`, STIL.linie, 54); if (platz === 1) { KLANG.jubel(); this.jubelZeit = 5; this.siegt = true; }
       else this.sieger = this.gegner.reduce((a, b) => b.s > a.s ? b : a);
       this.zeigeStand();
-      this.time.delayedCall(this.siegt ? 3300 : 1900, () => { this.scene.launch('Ende', { platz, preis, verdient: this.verdient, serie: this.bestSerie, rennen: this.rennen.name }); this.scene.pause(); });
+      this.time.delayedCall(this.siegt ? 3300 : 1900, () => { this.scene.launch('Ende', { platz, preis, cup, verdient: this.verdient, serie: this.bestSerie, rennen: this.rennen.name }); this.scene.pause(); });
       return;
     }
-    sichern();
+    auftraegePruefen(this); sichern();
     const alt = bestwert('horsejumpingforever'), best = bestwert('horsejumpingforever', this.punkte);
-    this.time.delayedCall(2000, () => { this.scene.launch('Ende', { punkte: this.punkte, best, neu: this.punkte > alt, verdient: this.verdient, serie: this.bestSerie }); this.scene.pause(); });
+    this.time.delayedCall(2000, () => { this.scene.launch('Ende', { punkte: this.punkte, best, neu: this.punkte > alt, verdient: this.verdient, serie: this.bestSerie, weite: this.weite }); this.scene.pause(); });
   }
 
   sammeln(weg) {
@@ -569,7 +635,7 @@ class Spiel extends Phaser.Scene {
       const p = ort(m.s, m.bahn, m.h);
       m.o.setPosition(p.x, p.y).setScale(.42 * Math.abs(Math.cos(this.zeit * 3 + m.bahn)) + .06, .48);
       if (this.modus !== 'ritt' || Math.abs(m.s - 12) > weit || Math.abs(m.bahn - this.z) > spur || (!this.magnet && Math.abs(m.h - hoch - 38) > (this.pferd.zug ? 75 : 46))) return true;
-      const wert = Math.round(WERTE.muenzwert * this.mal() * this.muenzFaktor);
+      const wert = Math.round(WERTE.muenzwert * this.malMuenzen() * this.muenzFaktor);
       Stand.muenzen += wert; this.verdient += wert; this.zeigeStand();
       this.farben[m.bahn]++; if (Math.min(...this.farben) >= 20) erfolg('farben'); if (Stand.muenzen >= 10000) erfolg('sparen');
       KLANG.muenze(this.muenzTon++);

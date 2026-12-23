@@ -365,6 +365,16 @@ export function bahnuebergang(nr) {
   [80, 160, 240].forEach((z, i) => { b.dazu(kasten, P, [5.7, .95, z], [.42, 1.5, .08]); for (let k = 0; k <= i; k++) b.dazu(kasten, R, [5.7, .5 + k * .38, z + .02], [.44, .16, .08], [0, 0, .45]); });
   return b.fertig();
 }
+// Schild vor dem Bahnübergang: Dreieck mit Lok, darunter ein roter Schrägstrich je 100 m
+function bake(n) {
+  const b = new Bau().stab([0, 0, 0], [0, 2.9, 0], .05, STIL.blech).dazu(kasten, STIL.papier, [0, 1, .06], [.62, 1.5, .05]);
+  for (let i = 0; i < n; i++) b.dazu(kasten, STIL.gefahr, [0, 1.42 - i * .42, .09], [.66, .15, .03], [0, 0, .5]);
+  const dreieck = new THREE.CylinderGeometry(1, 1, .06, 3), hin = [PI / 2, PI, 0];
+  b.dazu(dreieck, STIL.gefahr, [0, 2.55, .05], [.86, 1, .86], hin).dazu(dreieck, STIL.papier, [0, 2.55, .09], [.6, 1, .6], hin);
+  b.dazu(kasten, STIL.dunkel, [-.05, 2.46, .13], [.42, .16, .03]).dazu(kasten, STIL.dunkel, [.1, 2.6, .13], [.14, .2, .03]).dazu(kasten, STIL.dunkel, [-.17, 2.6, .13], [.07, .16, .03]);
+  for (const x of [-.18, 0, .12]) b.dazu(walze, STIL.dunkel, [x, 2.35, .13], [.06, .03, .06], [PI / 2, 0, 0]);
+  return { form: b.fertig(), halb: .3, hoch: 3, lang: .1 };
+}
 export function schranke() {   // Drehpunkt links, zeigt nach +x
   const b = new Bau().dazu(kasten, STIL.dunkel, [-.5, 0, 0], [.7, .3, .24]);
   for (let i = 0; i < 9; i++) b.dazu(kasten, i % 2 ? STIL.papier : STIL.gefahr, [.3 + i * .6, 0, 0], [.6, .17, .1]);
@@ -407,7 +417,7 @@ function karte() {
   b.dazu(platte(rechteck(.36, .55, .12), .1, .03, false), STIL.gold);
   return { form: b.dazu(ei, STIL.dunkel, [-.2, .36, 0], [.09, .13, .12], [0, 0, -.5]).dazu(ei, STIL.papier, [.14, .38, 0], [.13, .07, .12]).dazu(kasten, STIL.papier, [0, -.2, 0], [.46, .16, .115]).fertig(), blank: true, halb: .8, lang: 1, hoch: 9 };
 }
-export const dinge = () => ({ kiste: kiste(), ast: ast(), auto: auto(false), auto2: auto(true), rampe: rampe(), kanister: kanister(), karte: karte(),
+export const dinge = () => ({ bake1: bake(1), bake2: bake(2), bake3: bake(3), kiste: kiste(), ast: ast(), auto: auto(false), auto2: auto(true), rampe: rampe(), kanister: kanister(), karte: karte(),
   pfuetze: fleck(0x7f98a3, 0x4a4b4c, .3), eis: fleck(0xcfe8f2, 0xeef6f9, .3), wehe: fleck(0xe3c48c, 0xcfab70, .3) });
 
 export function ente() {   // Gummiente mit Helm, schaut nach -z

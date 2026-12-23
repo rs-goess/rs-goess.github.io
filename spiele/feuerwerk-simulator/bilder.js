@@ -35,6 +35,12 @@ function bilderMalen(sz) {
     c.beginPath(); if (boese) c.arc(-3, 18, 8, 3.5, 5.9); else c.arc(-3, 5, 9, .4, 2.7); c.stroke();
   });
   leinwand(sz, 'rauch', 60, 60, 1.5, (c, z) => { if (STIL.id !== 'kratz') return fleck(c, 30, 30, 29, '#ffffff', .7, 0); c.strokeStyle = '#ffffff'; c.lineWidth = 1.6; for (let i = 0; i < 7; i++) { const a = z() * 6; c.beginPath(); c.arc(30 + z() * 16 - 8, 30 + z() * 16 - 8, 6 + z() * 10, a, a + 2.4); c.stroke(); } });
+  leinwand(sz, 'schein', 128, 128, 1, c => { const v = c.createRadialGradient(64, 64, 0, 64, 64, 64); [[0, .9], [.25, .45], [.6, .12], [1, 0]].forEach(([p, a]) => v.addColorStop(p, `rgba(255,255,255,${a})`)); c.fillStyle = v; c.fillRect(0, 0, 128, 128); });
+  leinwand(sz, 'fels', 130, 260, 1.5, (c, z) => {   // Felswand am rechten Rand, daher kommt das Echo
+    const p = [[8, 260], [6, 200], [12, 150], [4, 100], [10, 50], [30, 26], [52, 34], [80, 8], [130, 0], [130, 260]];
+    zug(c, p); c.fillStyle = css(STIL.berg); c.fill(); c.save(); c.clip(); c.strokeStyle = css(STIL.kreide); c.globalAlpha = .3; c.lineWidth = 1.6; for (let i = 0; i < 70; i++) { const x = z() * 130, y = z() * 260; strich(c, x, y, x + 8 + z() * 14, y + 16 + z() * 16, z, 3); } c.restore();
+    if (MALART[STIL.id].schein) { c.shadowColor = c.strokeStyle = '#25d9ff'; c.shadowBlur = 12; } else c.strokeStyle = css(STIL.kreide); c.lineWidth = 2.6; zug(c, p.slice(0, -1), false); c.stroke();
+  });
   teileMalen(sz);
 }
 
