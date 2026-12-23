@@ -9,6 +9,7 @@ const WERTE = {
   ofen: 6000, ofenSperre: 1500, gold: [.62, .78], gut: [.48, .9], stueck: [2, 3, 4],
   felder: [0, 0, 0, 10, 20, 40, 70, 120, 250, 500, 900, 1600],   // Preis je Feld, die ersten drei gehören dir
   hausErnte: 9, haus: [0, 0, 40, 120, 350],      // Stufe 1 kostet Ernte, danach Taler
+  flink: 4000, flinkeBeete: 6,                 // ganz am Anfang wachsen die ersten sechs Beete (zwei Runden) schneller
   pfluecken: 850, ertrag: 3,                   // Zeit je Frucht, Früchte je Feld
   sterne: [20, 80, 250, 800, 2500], proStern: .2,   // gebackene Stück bis zum nächsten Rezeptstern, Preisaufschlag je Stern
   offline: 4 * 3600e3,                         // so lange arbeiten die Helfer höchstens allein weiter
@@ -165,7 +166,8 @@ const verdiene = n => { S.taler += n; zaehle('reich', n); };
 const xpZiel = n => Math.round(30 * n ** 1.7);
 const orte = () => Object.keys(ORT).filter(k => !ORT[k].noetig || besitzt(ORT[k].noetig));
 const beetLage = i => i < 8 ? [535 + (i % 4) * 160, 410 + Math.floor(i / 4) * 108] : [1175 + (i % 2) * 160, 410 + Math.floor((i - 8) / 2) * 108];
-const beetReif = b => !!b && (b.reif || Date.now() - b.seit >= wachszeit(b.art));
+const beetZeit = b => b.flink ? Math.min(WERTE.flink, wachszeit(b.art)) : wachszeit(b.art);
+const beetReif = b => !!b && (b.reif || Date.now() - b.seit >= beetZeit(b));
 function neuerAuftrag() {
   const da = S.samen.filter(a => S.gebacken[a]), arten = Math.random() < .45 && da.length > 1 ? 2 : 1, posten = {};
   for (let i = 0; i < arten; i++) { const a = da[Math.floor(Math.random() ** .7 * da.length)] ?? 'erdbeere'; posten[a] = (posten[a] || 0) + 2 + Math.floor(Math.random() * (2 + S.level / 3) * (1 + stufe('blech') * .4)); }
