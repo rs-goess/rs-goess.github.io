@@ -71,9 +71,12 @@ const AUSSEHEN = {};
 const figurbild = (s, L, extra = '') => { const key = `fig_${L.figur ? 'j' : ''}${L.frisur}${L.haar}${L.haut}${L.kleidung}${L.hut ?? ''}${extra}`; AUSSEHEN[key] = { L: { ...L }, extra }; return key; };
 
 // ---------- Tiere, 88 × 84, Pfoten unten bei 78 ----------
-const FELL = { katze: ['#FFF4E6', '#F2AE68', '#FFFFFF'], hase: ['#F9D9E7', '#F3BFD5', '#FFFFFF'], hund: ['#EDBB84', '#B67444', '#FFF3E2'] };
+const FELL = { katze: ['#FFF4E6', '#F2AE68', '#FFFFFF'], hase: ['#F9D9E7', '#F3BFD5', '#FFFFFF'], hund: ['#EDBB84', '#B67444', '#FFF3E2'],
+  kuh0: ['#FFFDFA', '#F39BBB', '#FFD3DE'], kuh1: ['#FFF8EE', '#A8683C', '#FFD3DE'], kuh2: ['#FFFDFA', '#9AA3DE', '#FFD3DE'], kuh3: ['#F4C592', '#FFF8EE', '#FFD9DF'] };
+const istKuh = k => k.startsWith('kuh');
 const TIERTEIL = {
   schwanz(c, k, [f, d, h]) {
+    if (istKuh(k)) { const p = Weg('M17 52Q7 50 8 62'); strich(c, p, '#96592A', 6); strich(c, p, f, 3.400); flausch(c, 8, 66, 4.500, 5.500, 7, d, 1.2); }
     if (k === 'katze') { const p = Weg('M17 60Q2 56 5 40Q7 30 14 33'); strich(c, p, '#96592A', 14); strich(c, p, f, 10.5); const e = Weg('M5.500 40Q7 31 13 33.500'); strich(c, e, d, 10.500); }
     if (k === 'hase') flausch(c, 12, 58, 9, 9, 9, h, 1.4);
     if (k === 'hund') { flausch(c, 11, 46, 9, 10, 8, f, 1.5); flausch(c, 9, 41, 5, 5, 7, h, .6); }
@@ -81,6 +84,7 @@ const TIERTEIL = {
   beinA(c, k, [f, d, h]) { for (const x of [23, 43]) { keks(c, Eck(x - 5, 64, 10, 14, 5), k === 'katze' ? h : f, 1.3); strich(c, Weg(`M${x - 1} 75v2.500M${x + 2} 75v2.500`), 'rgba(90,45,25,.4)', 1); } },
   beinB(c, k, [f, d, h]) { for (const x of [32, 51]) { keks(c, Eck(x - 5, 65, 10, 13, 5), k === 'katze' ? h : f, 1.3); strich(c, Weg(`M${x - 1} 75v2.500M${x + 2} 75v2.500`), 'rgba(90,45,25,.4)', 1); } },
   leib(c, k, [f, d, h]) {
+    if (istKuh(k)) { keks(c, Weg('M25 68Q26 77 32 76Q38 77 39 68Z'), h, 1.2); for (const x of [29.500, 34.500]) keks(c, Eck(x - 1.300, 74, 2.600, 4, 1.300), '#F58DB3', .5); flausch(c, 33, 55, 22, 15.500, 16, f, 1.7, 0); flausch(c, 23, 49, 8, 6.500, 7, d, .3); flausch(c, 38, 58, 6.500, 5, 7, d, .3); flausch(c, 17, 61, 4, 4, 6, d, .3); return; }
     flausch(c, 34, 58, 20, 14, 14, f, 1.7); if (k === 'katze') { flausch(c, 24, 50, 8, 5, 7, d, .3); flausch(c, 37, 47, 6, 3.500, 6, d, .3); }
     flausch(c, 47, 60, 9, 9, 9, h, .3); strich(c, Weg('M26 63q3 3 6 0M20 57q3 3 6 0M33 56q3 3 6 0'), 'rgba(150,89,42,.28)', 1.300);
   },
@@ -89,6 +93,11 @@ const TIERTEIL = {
     for (const [x, w, l] of [[45, -.3, 14.5], [61, .36, 13.5]]) { c.save(); c.translate(x, 28); c.rotate(w); keks(c, Kreis(0, -l * .72, 6.500, l), f, 1.6); fuell(c, Kreis(0, -l * .68, 3.300, l * .7), '#F08DB4'); c.restore(); }
   },
   kopf(c, k, [f, d, h]) {
+    if (istKuh(k)) {
+      for (const v of [-1, 1]) { keks(c, Weg(`M${53 + v * 9} 20Q${53 + v * 9} 9 ${53 + v * 15} 9Q${53 + v * 17} 16 ${53 + v * 15} 22Z`), '#FFE9B8', 1.2); c.save(); c.translate(53 + v * 21, 27); c.rotate(v * .35); keks(c, Kreis(0, 0, 8, 4.800), v < 0 ? d : f, 1.3); fuell(c, Kreis(0, .5, 4.500, 2.300), '#F7A6C2'); c.restore(); }
+      flausch(c, 53, 34, 19, 17, 15, f, 1.7); flausch(c, 43.500, 30, 8, 8.500, 8, d, .2); flausch(c, 53, 17.500, 7, 5, 7, d === '#FFF8EE' ? d : f, .8);
+      keks(c, Kreis(53, 46, 14, 8.500), h, 1.4); strich(c, Weg('M37 55Q53 64 69 55'), '#3B47A6', 4); keks(c, Weg('M48.500 58H57.500L59.500 67H46.500Z'), '#F2B035', 1); fuell(c, Kreis(53, 67.500, 1.700), '#7A3B1E'); return;
+    }
     if (k === 'katze') for (const v of [-1, 1]) { const x = 53 + v * 12; keks(c, Weg(`M${x - 8} 28Q${x + v * 3} 2 ${x + v * 5} 7Q${x + 8 + v} 14 ${x + 8} 29Z`), v < 0 ? d : f, 1.6); fuell(c, Weg(`M${x - 3} 25Q${x + v * 3} 11 ${x + v * 3.500} 13Q${x + 4 + v} 18 ${x + 4} 25Z`), '#F7A6C2'); }
     flausch(c, 53, 36, 21, 18, 16, f, 1.7);
     if (k === 'katze') { flausch(c, 43, 24, 8, 5.500, 7, d, .3); strich(c, Weg('M53 20v6M57.500 21l-1 5M49 21l.500 5'), d, 2.200); }
@@ -110,6 +119,10 @@ function malTiergesicht(c, k, augen) {
     if (augen === 'zu') { strich(c, Weg(`M${x - 4} ${y}Q${x} ${y + 4} ${x + 4} ${y}`), '#4A1F14', 1.8); continue; }
     if (augen === 'froh') { strich(c, Weg(`M${x - 4} ${y + 2}Q${x} ${y - 4.500} ${x + 4} ${y + 2}`), '#4A1F14', 2); continue; }
     fuell(c, Kreis(x, y, 4.800, 5.700), '#3B1A12'); fuell(c, Kreis(x + blick * .8, y + 2.700, 3.200, 2.300), '#8A4B2C'); fuell(c, Kreis(x - 1.500 + blick * 1.300, y - 2, 2), '#FFFFFF'); fuell(c, Kreis(x + 1.700 + blick, y + 1.800, 1), '#FFFFFF');
+  }
+  if (istKuh(k)) {
+    for (const v of [-1, 1]) fuell(c, Kreis(53 + v * 5.500, 44, 1.600, 2.100), '#C85A7E');
+    if (froh) { fuell(c, Weg('M48 48Q53 49.500 58 48Q57 53.500 53 53.500Q49 53.500 48 48Z'), '#8C2338'); fuell(c, Kreis(53, 52, 2.500, 1.500), '#F0708C'); } else strich(c, Weg('M48.500 49Q53 52.500 57.500 49'), '#A33A4C', 1.500); return;
   }
   if (k === 'hund') fuell(c, Kreis(53, 42.500, 3.200, 2.300), '#4A1F14'); else fuell(c, Weg('M50.500 41.500Q53 40.300 55.500 41.500Q55 44 53 44.600Q51 44 50.500 41.500Z'), '#E8437F');
   fuell(c, Kreis(52.200, 41.900, .8, .5), 'rgba(255,255,255,.8)');
@@ -210,7 +223,7 @@ function mensch(s, c, key) {
 }
 
 function tier(s, c, k) {
-  const rig = s.add.container(0, 0), kopf = s.add.container(4, -36); rig.gr = .86;
+  const rig = s.add.container(0, 0), kopf = s.add.container(4, -36); rig.gr = istKuh(k) ? 1.15 : .86;
   const teil = (n, px, py, wo) => { const key = bild(s, `tier_t_${n}_${k}`, 88, 84, q => TIERTEIL[n](q, k, FELL[k]), 4), i = s.add.image(px - 44 - (wo === kopf ? 4 : 0), py - 84 + (wo === kopf ? 36 : 0), key).setScale(MASS[key]).setOrigin(px / 88, py / 84); wo.add(i); return i; };
   const q = { schwanz: teil('schwanz', 17, 60, rig), beinA: teil('beinA', 34, 68, rig), beinB: teil('beinB', 42, 68, rig), leib: teil('leib', 34, 74, rig) }; rig.add(kopf);
   q.ohrH = teil('ohrH', 53, 26, kopf); q.kopf = teil('kopf', 48, 48, kopf); q.gesicht = zeig(s, 0, 0, tiergesicht(s, k, 'auf')); q.gesicht.setPosition(-4, 36 - 42); kopf.add(q.gesicht); q.ohrV = teil('ohrV', 53, 24, kopf); c.add(rig);
@@ -221,8 +234,9 @@ function tier(s, c, k) {
     else if (z.tat === 'huepfen') { Object.assign(p, huepf(seit, 400, 16), { o: 12, w: 20 }); augen = 'froh'; }
     else if (z.tat === 'schief') { p.k = 17; p.o = -10; }
     else if (z.tat === 'schuetteln') { Object.assign(p, { k: Math.sin(t / 26) * 11, r: Math.sin(t / 30) * 4, o: Math.sin(t / 26) * 24, w: Math.sin(t / 26) * 20 }); augen = 'zu'; }
+    else if (z.tat === 'grasen') { Object.assign(p, { k: 24 + Math.sin(t / 130) * 5, ky: 11, w: Math.sin(t / 200) * 14 }); augen = 'zu'; }
     else if (z.tat === 'lecken') { Object.assign(p, { k: 14 + Math.sin(t / 110) * 6, ky: 5 }); augen = 'zu'; }
-    else if (t - z.ruhig > 14000 && !z.tat) { Object.assign(p, { ky: 9, k: 9, sy: .93 + Math.sin(t / 900) * .03, w: 0 }); augen = 'zu'; if (!RUHIG && t - (z.zzz ?? 0) > 1700) { z.zzz = t; traum(s, c); } }   // eingeschlafen
+    else if (t - z.ruhig > 14000 && !z.tat && !istKuh(k)) { Object.assign(p, { ky: 9, k: 9, sy: .93 + Math.sin(t / 900) * .03, w: 0 }); augen = 'zu'; if (!RUHIG && t - (z.zzz ?? 0) > 1700) { z.zzz = t; traum(s, c); } }   // eingeschlafen
     if (lidZu && ['auf', 'links', 'rechts'].includes(augen)) augen = 'zu';
     q.gesicht.setTexture(tiergesicht(s, k, augen)); return p;
   };
@@ -230,7 +244,7 @@ function tier(s, c, k) {
     q.schwanz.setAngle(i.w); q.beinA.x = -10 + i.a; q.beinB.x = -2 - i.a; q.beinA.y = -16 - Math.max(0, i.a) * .7; q.beinB.y = -16 - Math.max(0, -i.a) * .7; kopf.setPosition(4 + i.d * 1.5, -36 + i.ky).setAngle(i.k); q.gesicht.x = -4 + i.d * 2.6; q.gesicht.setVisible(!hinten);
     q.ohrH.setAngle(i.o); q.ohrV.scaleY = MASS[q.ohrV.texture.key] * (1 + i.o * .008); q.ohrV.setAngle(i.o * .3);
   };
-  return Object.assign(regie(s, c, rig, ['huepfen', 'schief', 'schief', 'schuetteln', 'lecken'], { huepfen: 800, schief: 1300, schuetteln: 700, lecken: 1500, tanzen: 4800 }, pose), { rig });
+  return Object.assign(regie(s, c, rig, istKuh(k) ? ['grasen', 'grasen', 'grasen', 'schief', 'schuetteln'] : ['huepfen', 'schief', 'schief', 'schuetteln', 'lecken'], { grasen: 3200, huepfen: 800, schief: 1300, schuetteln: 700, lecken: 1500, tanzen: 4800 }, pose), { rig });
 }
 function traum(s, c) {
   const g = c.parentContainer ?? c, z = s.add.text(g.x + 20 * Math.sign(g.scaleX), g.y - 52, 'z', { fontFamily: STIL.schrift, fontSize: 20, color: STIL.blau, fontStyle: '800' }).setResolution(2).setDepth(g.depth + 1);

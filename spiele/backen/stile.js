@@ -135,7 +135,7 @@ function schraffur(c, w, farbe) {   // Muster aus schrägen Strichen, einmal je 
 
 // ---------- Nachbearbeitung des fertigen Bilds ----------
 let korn = null;
-const WEICH = /^(weich_|strahlen)/, RUHIG_BILD = /^(ges_|lid_|platte_|weich_|strahlen|strudel|titel)/, KULISSE = /^(land_|marktplatz_|theke|kueche|ladenraum|haus_|bude_|beet_|blase|rede|wolke|versteck_|wegweiser_|tafel|ofen_|klappe_|schuessel|titel|flocke_)/;
+const WEICH = /^(weich_|strahlen)/, RUHIG_BILD = /^(ges_|lid_|platte_|weich_|strahlen|strudel|titel)/, KULISSE = /^(land_|marktplatz_|theke|kueche|ladenraum|haus_|bude_|beet_|weide|blase|rede|wolke|versteck_|wegweiser_|tafel|ofen_|klappe_|schuessel|titel|flocke_)/;
 const NACH = {
   gemalt(t, c, z, key) {
     const W = t.width, H = t.height;
