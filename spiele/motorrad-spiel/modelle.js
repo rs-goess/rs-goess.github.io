@@ -1,5 +1,5 @@
 // Alle Modelle entstehen hier aus einfachen Formen, Farbe steckt in den Eckpunkten.
-import * as THREE from './three.module.js?v=1755fdaf';
+import * as THREE from './three.module.js?v=c86dfd12';
 
 export const STIL = {
   himmel: 0xcfe0dc, gras: 0x8d9f5c, baum: 0x5f7f3a, stamm: 0x5a4433, holz: 0xc79a5b, holzhell: 0xddb878,
@@ -196,8 +196,29 @@ export const bogen = () => {   // Highscore-Tor aus Streichhölzern mit Wimpeln
 // ---------- Die vier Motorräder, Seitenansicht, vorn ist +x ----------
 // Lacke: 0 eigene Farbe, 1 Gold, 2 Karopapier (die Linien malt der Shader in buehne.js auf genau diese Farbe)
 export const LACKE = [null, 0xe0a92e, 0xf4f1e6];
-export function motorrad(nr, lack = 0) {
-  const b = new Bau(), F = LACKE[lack] ?? RAEDER[nr].farbe, D = STIL.dunkel, B = STIL.blech, G = STIL.gold;
+// Aussehen: einmal gekauft, auf jedem Motorrad verwendbar. Ändert nur das Bild, nie das Fahren.
+// ich: gilt für den Fahrer und damit auf allen Motorrädern
+export const OPTIK = [
+  { id: 'lack', name: 'Lack', werte: [
+    { id: '', name: 'Werkslack', preis: 0 }, { id: 'himmel', name: 'Himmelblau', preis: 60, farbe: 0x5fb0d6 }, { id: 'minze', name: 'Minze', preis: 60, farbe: 0x7fcfae }, { id: 'orange', name: 'Orange', preis: 80, farbe: 0xe8782a },
+    { id: 'rosa', name: 'Rosa', preis: 80, farbe: 0xee86ac }, { id: 'kirsche', name: 'Kirschrot', preis: 120, farbe: 0xb01f2e }, { id: 'lila', name: 'Lila', preis: 120, farbe: 0x7b4bab }] },
+  { id: 'muster', name: 'Muster', werte: [
+    { id: '', name: 'Ohne', preis: 0 }, { id: 'streifen', name: 'Rennstreifen', preis: 120, nr: 1, farbe: 0xfdfaf0 }, { id: 'flammen', name: 'Flammen', preis: 220, nr: 2, farbe: 0xffb321 }, { id: 'punkte', name: 'Punkte', preis: 160, nr: 3, farbe: 0xfdfaf0 }] },
+  { id: 'felge', name: 'Felgen', werte: [
+    { id: '', name: 'Ab Werk', preis: 0 }, { id: 'weiss', name: 'Weiß', preis: 80, farbe: 0xf6f4ee }, { id: 'rot', name: 'Rot', preis: 80, farbe: 0xc8372d }, { id: 'tuerkis', name: 'Türkis', preis: 80, farbe: 0x2fb5b0 }, { id: 'gold', name: 'Gold', preis: 180, farbe: 0xd9a72e }] },
+  { id: 'licht', name: 'Bodenlicht', werte: [
+    { id: '', name: 'Aus', preis: 0 }, { id: 'blau', name: 'Blau', preis: 250, farbe: 0x2f8cff }, { id: 'gruen', name: 'Grün', preis: 250, farbe: 0x35e06a }, { id: 'pink', name: 'Pink', preis: 250, farbe: 0xff3fa4 }] },
+  { id: 'auspuff', name: 'Auspuff', werte: [
+    { id: '', name: 'Normal', preis: 0 }, { id: 'feuer', name: 'Feuer', preis: 300, farbe: 0xe8782a, kruemel: [0xffcf4d, 0xe8782a, 0xffe9a8] }, { id: 'konfetti', name: 'Konfetti', preis: 400, farbe: 0xee86ac, kruemel: [0xee86ac, 0x5fb0d6, 0xffcf4d, 0x7fcfae, 0xfdfaf0] }] },
+  { id: 'helm', ich: true, name: 'Helm', werte: [
+    { id: '', name: 'Weiß', preis: 0, farbe: 0xf3eee2 }, { id: 'schwarz', name: 'Schwarz', preis: 50, farbe: 0x2b2a28 }, { id: 'gelb', name: 'Gelb', preis: 50, farbe: 0xf4c81e }, { id: 'blau', name: 'Blau', preis: 50, farbe: 0x2b4f86 }, { id: 'rosa', name: 'Rosa', preis: 50, farbe: 0xee86ac }] },
+  { id: 'aufsatz', ich: true, name: 'Aufsatz', werte: [
+    { id: '', name: 'Ohne', preis: 0 }, { id: 'hase', name: 'Hasenohren', preis: 150, farbe: 0xfdfaf0 }, { id: 'iro', name: 'Irokese', preis: 180, farbe: 0xd8327c }, { id: 'propeller', name: 'Propeller', preis: 220, farbe: 0x2fb5b0 }, { id: 'krone', name: 'Krone', preis: 600, farbe: 0xe0a92e }] },
+  { id: 'jacke', ich: true, name: 'Jacke', werte: [
+    { id: '', name: 'Leder', preis: 0, farbe: 0x7a4a2b }, { id: 'weste', name: 'Warnweste', preis: 60, farbe: 0xd9e63a }, { id: 'jeans', name: 'Jeans', preis: 60, farbe: 0x4d74a3 }, { id: 'rosa', name: 'Rosa', preis: 60, farbe: 0xee86ac }, { id: 'schwarz', name: 'Schwarz', preis: 90, farbe: 0x33312f }] }
+];
+export function motorrad(nr, { farbe, felge } = {}) {
+  const b = new Bau(), F = farbe ?? RAEDER[nr].farbe, W = felge ?? (nr === 3 ? STIL.gold : STIL.blech), D = STIL.dunkel, B = STIL.blech, G = STIL.gold;
   const m = [
     { r: .27, dick: .055, w: .56, kopf: [.36, .86], tank: [[-.12, .62], [.2, .66], [.3, .8], [.12, .87], [-.1, .8]], sitz: [[-.6, .74], [-.1, .76], [-.08, .83], [-.35, .86], [-.62, .83]] },
     { r: .33, dick: .065, w: .7, kopf: [.42, .98], tank: [[-.16, .74], [.3, .78], [.38, .94], [.18, 1.03], [-.12, .92]], sitz: [[-.72, .78], [-.14, .78], [-.12, .87], [-.45, .87], [-.74, .93]] },
@@ -207,9 +228,9 @@ export function motorrad(nr, lack = 0) {
   const { r, dick, w, kopf } = m;
   for (const x of [-w, w]) {
     b.dazu(new THREE.TorusGeometry(r - dick, dick, 10, 30), D, [x, r, 0]);
-    b.dazu(new THREE.TorusGeometry(r - dick * 2, .018, 6, 28), nr === 3 ? G : B, [x, r, 0], [1, 1, 2.2]);
+    b.dazu(new THREE.TorusGeometry(r - dick * 2, .018, 6, 28), W, [x, r, 0], [1, 1, felge ? 3.4 : 2.2]);
     const n = nr === 3 ? 5 : 9;
-    for (let i = 0; i < n; i++) { const a = i / n * 2 * PI; b.stab([x, r, 0], [x + Math.cos(a) * (r - dick * 1.8), r + Math.sin(a) * (r - dick * 1.8), 0], nr === 3 ? .025 : .007, nr === 3 ? G : B); }
+    for (let i = 0; i < n; i++) { const a = i / n * 2 * PI; b.stab([x, r, 0], [x + Math.cos(a) * (r - dick * 1.8), r + Math.sin(a) * (r - dick * 1.8), 0], nr === 3 ? .025 : felge ? .011 : .007, W); }
     b.dazu(walze, B, [x, r, 0], [.055, .16, .055], [PI / 2, 0, 0]);
     if (nr > 1) b.dazu(walze, B, [x, r, .075], [r * .45, .01, r * .45], [PI / 2, 0, 0]);
   }
@@ -252,8 +273,8 @@ export function motorrad(nr, lack = 0) {
 }
 
 // Fahrer als Modellfigur, in denselben Maßen wie das Motorrad: schaut nach +x
-export function fahrer(nr) {
-  const kopf = RAEDER[nr], b = new Bau(), JACKE = 0x7a4a2b, HOSE = 0x3f5878, D = STIL.dunkel, P = STIL.papier;
+export function fahrer(nr, { helm = STIL.papier, jacke = 0x7a4a2b, aufsatz = '' } = {}) {
+  const b = new Bau(), JACKE = jacke, HOSE = 0x3f5878, D = STIL.dunkel, P = STIL.papier;
   const [lx, ly] = [[.36, .86], [.42, .98], [.44, 1], [.42, .94]][nr];                                   // Lenkkopf wie in motorrad()
   const [hx, hy] = [[-.32, .94], [-.34, .97], [-.34, 1.01], [-.33, 1.03]][nr], [sx, sy] = [[-.14, 1.4], [-.14, 1.44], [-.08, 1.45], [.02, 1.4]][nr];
   const neig = Math.atan2(sx - hx, sy - hy), rund = new THREE.CapsuleGeometry(1, 1, 4, 12);
@@ -266,8 +287,13 @@ export function fahrer(nr) {
     b.dazu(kugel, JACKE, [sx, sy - .03, s * .17], [.085, .085, .085]).stab([sx, sy - .03, s * .17], elle, .066, JACKE, .055).dazu(kugel, JACKE, elle, [.056, .056, .056]).stab(elle, hand, .054, JACKE, .042).dazu(kugel, D, hand, [.055, .05, .06]);
   }
   const k = [sx + .07, sy + .25];
-  b.stab([sx, sy, 0], [k[0], k[1], 0], .06, D).dazu(kugel, P, [k[0], k[1], 0], [.165, .165, .15]).dazu(kugel, D, [k[0] + .045, k[1] - .005, 0], [.135, .08, .128]);
-  b.dazu(new THREE.TorusGeometry(1, .16, 6, 22), kopf.farbe === 0x2b2a28 ? STIL.gold : kopf.farbe, [k[0], k[1], 0], [.158, .158, .2]);
+  b.stab([sx, sy, 0], [k[0], k[1], 0], .06, D).dazu(kugel, helm, [k[0], k[1], 0], [.165, .165, .15]).dazu(kugel, D, [k[0] + .045, k[1] - .005, 0], [.135, .08, .128]);
+  if (!aufsatz) b.dazu(new THREE.TorusGeometry(1, .16, 6, 22), RAEDER[nr].farbe === helm || nr === 3 ? STIL.gold : RAEDER[nr].farbe, [k[0], k[1], 0], [.158, .158, .2]);
+  const oben = k[1] + .14;
+  if (aufsatz === 'hase') for (const s of [-1, 1]) b.dazu(kugel, 0xfdfaf0, [k[0] - .02, oben + .17, s * .08], [.035, .2, .055], [s * .18, 0, .15]).dazu(kugel, 0xee9ab4, [k[0] - .045, oben + .17, s * .083], [.02, .15, .034], [s * .18, 0, .15]);
+  if (aufsatz === 'iro') for (let i = 0; i < 7; i++) { const a = -.5 + i * .36; b.dazu(new THREE.ConeGeometry(.055, .2, 6), 0xd8327c, [k[0] - Math.sin(a) * .23, k[1] + Math.cos(a) * .23, 0], [1, 1, .55], [0, 0, a]); }
+  if (aufsatz === 'propeller') { b.stab([k[0], oben, 0], [k[0], oben + .13, 0], .014, STIL.gold).dazu(kugel, STIL.gold, [k[0], oben + .14, 0], [.03, .03, .03]); for (const s of [-1, 1]) b.dazu(kugel, s < 0 ? 0xe8782a : 0x2fb5b0, [k[0], oben + .13, s * .15], [.045, .012, .14], [0, 0, s * .4]); }
+  if (aufsatz === 'krone') { b.dazu(walze, STIL.gold, [k[0], oben + .035, 0], [.12, .09, .12]); for (let i = 0; i < 6; i++) { const a = i / 3 * PI, c = [k[0] + Math.cos(a) * .1, oben + .12, Math.sin(a) * .1]; b.dazu(new THREE.ConeGeometry(.045, .12, 5), STIL.gold, c).dazu(kugel, STIL.gefahr, [c[0], c[1] + .06, c[2]], [.02, .02, .02]); } }
   return { form: b.fertig(), sitz: hy };
 }
 
@@ -483,6 +509,10 @@ export const flaechen = {
     for (let i = 0; i < 260; i++) { c.fillStyle = `rgba(${Math.random() < .6 ? '255,255,255' : '120,170,178'},${w(.01, .06)})`; c.fillRect(w(-60, b), w(0, h), w(60, 260), w(3, 12)); }
   }),
   karo: () => malen(64, 64, c => { c.fillStyle = '#f4f1e6'; c.fillRect(0, 0, 64, 64); c.fillStyle = '#8fa9cf'; c.fillRect(0, 0, 64, 4); c.fillRect(0, 0, 4, 64); }, true),
+  weich: () => malen(64, 64, c => {
+    const g = c.createRadialGradient(32, 32, 1, 32, 32, 31); g.addColorStop(0, '#fff'); g.addColorStop(.45, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = g; c.fillRect(0, 0, 64, 64);
+  }),
   schein: () => malen(64, 64, c => {
     const g = c.createRadialGradient(32, 32, 2, 32, 32, 31); g.addColorStop(0, 'rgba(255,205,120,.5)'); g.addColorStop(1, 'rgba(255,205,120,0)');
     c.fillStyle = g; c.fillRect(0, 0, 64, 64);

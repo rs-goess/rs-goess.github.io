@@ -56,6 +56,7 @@ button:disabled{opacity:.55;cursor:default}
 #liste small{grid-column:1/3;font-size:17px}
 #liste.stil button{min-height:48px;gap:0 12px;padding:3px 12px}#liste.stil small{grid-column:2/4;white-space:normal;line-height:1.05}#liste.stil{gap:4px}#liste.stil i{border-radius:4px}
 #liste.strecke button{min-height:46px;padding:3px 12px}#liste.strecke small{grid-column:2/4;white-space:normal;line-height:1.1}#liste.strecke{gap:5px}
+#liste.optik{grid-template-columns:1fr 1fr;gap:5px}#liste.optik .breit{grid-column:1/-1;grid-template-columns:1fr auto;min-height:40px}#liste.optik button{min-height:50px;padding:2px 10px;gap:0 10px;white-space:normal;line-height:1.1}#liste.optik small{grid-column:2/4;font-size:16px}#liste.optik i{border-radius:5px}
 #liste.bilanz{gap:0;align-content:start}
 #liste.bilanz div{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:baseline;padding:4px 4px;border-bottom:2px solid rgb(127 125 120/.4);line-height:1.15}
 #liste.bilanz div{grid-template-columns:auto 1fr auto}#liste.bilanz small{grid-column:2;grid-row:1}#liste.bilanz em{grid-column:3;font-size:20px;font-variant-numeric:tabular-nums}#liste.bilanz u{display:none}
@@ -113,8 +114,8 @@ p{margin:8px 0 14px;line-height:1.3}
 #zahlen{display:flex;gap:8px;margin:8px 0 12px}
 #zahlen div{flex:1;border-top:3px solid var(--dunkel);padding-top:4px;font-size:18px}
 #zahlen b{display:block;font-size:30px;line-height:1.05;font-variant-numeric:tabular-nums}
-#reiter{display:flex;gap:6px;margin-bottom:8px}
-#reiter button{flex:1 1 auto;font-size:17px;padding:4px 2px;background:none}
+#reiter{display:flex;gap:4px;margin-bottom:8px}
+#reiter button{flex:1 1 auto;font-size:16px;padding:4px 0;background:none}
 #reiter button[aria-pressed=true]{background:var(--dunkel);color:var(--papier)}
 #liste{display:grid;gap:7px;margin-bottom:12px;align-content:start;min-height:261px}
 #liste.tuning{gap:5px}#liste.tuning button{grid-template-columns:1fr auto;min-height:48px;padding:3px 12px}#liste.tuning u{grid-column:1/3}
@@ -141,7 +142,7 @@ p{margin:8px 0 14px;line-height:1.3}
   #zahlen{margin-bottom:6px}#zahlen div{display:flex;gap:8px;align-items:baseline;font-size:16px}#zahlen b{font-size:20px;order:2}
   #liste{grid-template-columns:1fr 1fr;gap:5px;margin-bottom:6px;min-height:0}#liste.tuning button{min-height:36px;grid-template-columns:1fr auto}#text{display:none}#reiter{margin-bottom:5px}#reiter button{min-height:36px;font-size:15px}#liste button{min-height:44px;font-size:16px;gap:1px 7px;padding:3px 7px;grid-template-columns:18px 1fr auto}#liste i{width:18px;height:18px}#liste em{font-size:14px}
   #los{min-height:46px;font-size:22px}.klein{margin-top:5px}.klein button{min-height:40px;font-size:15px}
-  #pfeile:not(.weit){scale:.75;transform-origin:100% 100%}.behaelter,.karte{height:66px;min-width:56px}.behaelter{width:56px}.behaelter b,.karte b{font-size:19px;bottom:4px}#neues{top:8px;right:144px;gap:4px;max-width:min(290px,37vw)}#meldung,#knapp{padding:3px 10px;font-size:18px}#meldung::first-line{font-size:23px}#meldung.warnung{position:static;translate:none;font-size:19px}#neues:has(#erfolg:not([hidden])) :is(#knapp,#meldung:not(.warnung)),#meldung.warnung:not([hidden])~#erfolg,#knapp:has(~.warnung:not([hidden])){display:none}#auftraege{font-size:15px;gap:1px;padding:4px 9px}#liste.auftrag{grid-template-columns:1fr;height:118px}#liste.strecke .breit,#liste.bilanz .summe{grid-column:1/-1}#liste.bilanz{gap:0 18px}#liste.bilanz div{padding:3px 2px;font-size:16px}#liste.bilanz small{font-size:14px}#liste.bilanz em{font-size:16px}#liste.bilanz .summe,#liste.bilanz .summe em{font-size:20px}#liste.stil small{display:none}#liste.stil button{min-height:36px}#liste.stil i{grid-row:auto}#liste.auftrag button{grid-template-columns:1fr auto;min-height:34px}#liste small{font-size:14px}h2{font-size:17px}#erfolg b{font-size:17px}#erfolg span{font-size:14px}#reiter button{padding:2px}
+  #pfeile:not(.weit){scale:.75;transform-origin:100% 100%}.behaelter,.karte{height:66px;min-width:56px}.behaelter{width:56px}.behaelter b,.karte b{font-size:19px;bottom:4px}#neues{top:8px;right:144px;gap:4px;max-width:min(290px,37vw)}#meldung,#knapp{padding:3px 10px;font-size:18px}#meldung::first-line{font-size:23px}#meldung.warnung{position:static;translate:none;font-size:19px}#neues:has(#erfolg:not([hidden])) :is(#knapp,#meldung:not(.warnung)),#meldung.warnung:not([hidden])~#erfolg,#knapp:has(~.warnung:not([hidden])){display:none}#auftraege{font-size:15px;gap:1px;padding:4px 9px}#liste.auftrag{grid-template-columns:1fr;height:118px}#liste.strecke .breit,#liste.bilanz .summe{grid-column:1/-1}#liste.bilanz{gap:0 18px}#liste.bilanz div{padding:3px 2px;font-size:16px}#liste.bilanz small{font-size:14px}#liste.bilanz em{font-size:16px}#liste.bilanz .summe,#liste.bilanz .summe em{font-size:20px}#liste.optik{grid-template-columns:repeat(4,1fr)}#liste.optik button{min-height:40px;padding:2px 6px}#liste.optik .breit{min-height:32px}#liste.optik small{font-size:13px}#liste.stil small{display:none}#liste.stil button{min-height:36px}#liste.stil i{grid-row:auto}#liste.auftrag button{grid-template-columns:1fr auto;min-height:34px}#liste small{font-size:14px}h2{font-size:17px}#erfolg b{font-size:17px}#erfolg span{font-size:14px}#reiter button{padding:2px}
 }
 @media(max-width:480px){.weit .pfeil{width:72px;height:72px}.weit #rechtsab{left:100px}.weit #runter{right:100px}#best{font-size:17px;padding:4px 8px}#auftraege{font-size:15px;margin-top:14px;padding:4px 9px;max-width:44vw}#level{min-width:112px}#neues{right:10px;max-width:42vw}#neues:has(#erfolg:not([hidden])) :is(#knapp,#meldung:not(.warnung)){display:none}#meldung,#knapp{padding:3px 10px;font-size:17px}#meldung::first-line{font-size:21px}#meldung.warnung{top:235px;font-size:22px}#rechts{gap:8px}#oben{gap:6px}.klein{flex-wrap:wrap}}
 @media(max-width:480px) and (orientation:portrait){#pfeile.weit .pfeil{bottom:135px}#pfeile.weit{height:400px}#pfeile:not(.weit){bottom:125px}#tafel{padding:12px 16px}h1{font-size:30px}#text{font-size:17px;line-height:1.15;margin:4px 0 8px}#zahlen{margin-bottom:8px}#zahlen div{display:flex;gap:8px;align-items:baseline;font-size:16px}#zahlen b{font-size:20px;order:2}#liste{gap:5px;margin-bottom:8px;min-height:0}#liste.strecke em{font-size:14px}#tafel:not([data-r=rad]) #text{display:none}#reiter button{min-height:42px;font-size:16px}#liste button{min-height:46px;padding:3px 10px}#los{min-height:54px;font-size:24px}.klein{margin-top:6px}.klein button{min-height:44px;font-size:16px}}
@@ -176,7 +177,7 @@ p{margin:8px 0 14px;line-height:1.3}
   <h1 id="titel">Motorrad-Spiel</h1>
   <p id="text">Das Spiel lädt.</p>
   <div id="zahlen"><div><b id="rekord">0 m</b>Highscore</div><div><b id="konto">0</b>Geld</div></div>
-  <div id="reiter"><button data-r="rad">Motorräder</button><button data-r="tuning">Tuning</button><button data-r="strecke">Strecken</button><button data-r="auftrag">Ziele</button><button data-r="stil">Stil</button></div>
+  <div id="reiter"><button data-r="rad">Motorräder</button><button data-r="tuning">Tuning</button><button data-r="optik">Optik</button><button data-r="strecke">Strecken</button><button data-r="auftrag">Ziele</button><button data-r="stil">Stil</button></div>
   <div id="liste"></div>
   <button id="los" disabled>Lädt …</button>
   <div class="klein"><button id="umschalten">Pfeile</button><button class="ton">Ton aus</button><button id="standknopf">Spielstand</button><button id="voll" hidden>Vollbild</button></div>
@@ -189,11 +190,11 @@ p{margin:8px 0 14px;line-height:1.3}
   <button id="pausestand">Spielstand</button>
   <button id="pausevoll">Vollbild</button>
 </div></div>
-<script src="kein-zoom.js?v=1755fdaf"></script>
-<script src="werkzeug.js?v=1755fdaf"></script>
+<script src="kein-zoom.js?v=c86dfd12"></script>
+<script src="werkzeug.js?v=c86dfd12"></script>
 <script src="../feedback.js"></script>
-<script src="spielstand.js?v=1755fdaf"></script>
-<script type="module" src="spiel.js?v=1755fdaf"></script>
-<script src="handy.js?v=1755fdaf" data-papier="#f3eee2" data-tinte="#2b2a28" data-knopf="#2f5d46" data-knopftext="#f3eee2" data-schrift="Schild"></script>
+<script src="spielstand.js?v=c86dfd12"></script>
+<script type="module" src="spiel.js?v=c86dfd12"></script>
+<script src="handy.js?v=c86dfd12" data-papier="#f3eee2" data-tinte="#2b2a28" data-knopf="#2f5d46" data-knopftext="#f3eee2" data-schrift="Schild"></script>
 </body>
 </html>

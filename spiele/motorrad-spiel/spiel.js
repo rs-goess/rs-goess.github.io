@@ -1,6 +1,6 @@
-import { RAEDER, RAMPE, WELTEN, WETTER, ZUGLANG } from './modelle.js?v=1755fdaf';
-import * as B from './buehne.js?v=1755fdaf';
-import { STILE } from './stil.js?v=1755fdaf';
+import { RAEDER, RAMPE, WELTEN, WETTER, OPTIK } from './modelle.js?v=c86dfd12';
+import * as B from './buehne.js?v=c86dfd12';
+import { STILE } from './stil.js?v=c86dfd12';
 
 // ---------- Stellschrauben ----------
 const WERTE = {
@@ -44,6 +44,7 @@ const ERFOLGE = [
   { id: 'schrauber', name: 'Schrauber', text: 'Ein Motorrad komplett tunen', geld: 200 },
   { id: 'sammler', name: 'Volle Garage', text: 'Alle vier Motorräder besitzen', geld: 300 },
   { id: 'gold', name: 'Goldtag', text: 'Gold auf der Tagesstrecke holen', geld: 250 },
+  { id: 'paradies', name: 'Paradiesvogel', text: 'In allen acht Fächern unter „Optik“ etwas anderes als ab Werk', geld: 150 },
   { id: 'frueh', geheim: true, name: 'Das ging schnell', text: 'Unfall auf den ersten 150 Metern', geld: 15 },
   { id: 'schranke', geheim: true, name: 'Welche Schranke?', text: 'In den Bahnübergang gekracht', geld: 25 },
   { id: 'holz', geheim: true, name: 'Kleinholz', text: 'Zehn Kisten mit dem Gesicht geöffnet', geld: 60 },
@@ -75,7 +76,7 @@ const zufall = liste => liste[Math.floor(wuerfel() * liste.length)];
 const folge = a => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
 // ---------- Spielstand auf diesem Gerät ----------
-const stand = { geld: 0, besitz: [0], wahl: 0, best: [0, 0, 0, 0], welt: 0, tag: { nr: 0, best: 0, medaille: 0 }, bahnKennt: false, tuning: {}, auftraege: [], erledigt: 0, erfolge: [], kisten: 0, stil: 'modell', lack: 0, sicht: 0, ente: true, daumen: matchMedia('(pointer: coarse)').matches };
+const stand = { geld: 0, besitz: [0], wahl: 0, best: [0, 0, 0, 0], welt: 0, tag: { nr: 0, best: 0, medaille: 0 }, bahnKennt: false, tuning: {}, auftraege: [], erledigt: 0, erfolge: [], kisten: 0, stil: 'modell', lack: 0, sicht: 0, optik: {}, optikHat: [], ente: true, daumen: matchMedia('(pointer: coarse)').matches };
 try { Object.assign(stand, JSON.parse(localStorage.getItem('motorrad-spiel'))); } catch { /* neu anfangen */ }
 if (!Array.isArray(stand.best)) stand.best = [Number(stand.best) || 0, 0, 0, 0];   // Spielstand der ersten Fassung
 const welt = () => istTag ? tagNr % WELTEN.length : stand.welt, faktor = () => istTag ? TAGFAKTOR : WELTEN[stand.welt].faktor;
@@ -91,6 +92,20 @@ Spielstand.einrichten({ spiel: 'motorrad-spiel', titel: 'Motorrad-Spiel', schlue
   lohnt: d => { const s = JSON.parse(d['motorrad-spiel']); return s.geld > 0 || s.besitz.length > 1 || [].concat(s.best).some(w => w > 0); },
   kurz: d => { const s = JSON.parse(d['motorrad-spiel']); return `${s.geld} Geld, ${s.besitz.length} ${s.besitz.length === 1 ? 'Motorrad' : 'Motorräder'}`; }, vorher: () => sichern(),
   farben: () => { const w = getComputedStyle(document.documentElement), v = n => w.getPropertyValue('--' + n).trim(); return { flaeche: v('papier'), text: v('dunkel'), knopf: v('feld'), haupt: v('gruen'), hauptText: '#ffffff', rand: v('dunkel'), schrift: 'Schild, Arial, sans-serif' }; } });
+
+// ---------- Aussehen ----------
+// stand.optik: { 0…3: { lack, muster, … }, ich: { helm, … } } mit den Kennungen aus OPTIK, stand.optikHat: gekauft als „fach:kennung“
+let probe = null, optikFach = null;   // probe: angeschaut, noch nicht gekauft
+const fachOrt = (o, i) => o.ich ? 'ich' : i;
+const gewaehlt = (o, i) => probe && probe.o === o ? probe.w : o.werte.find(w => w.id === stand.optik[fachOrt(o, i)]?.[o.id]) ?? o.werte[0];
+const optikHat = (o, w) => !w.preis || stand.optikHat.includes(`${o.id}:${w.id}`);
+function optikNehmen(o, w, i) {
+  (stand.optik[fachOrt(o, i)] ??= {})[o.id] = w.id; probe = null;
+  if (o.id === 'lack' || (o.id === 'muster' && w.id)) { stand.lack = 0; schmuecken(); }   // der Lack aus den Erfolgen läge sonst darüber
+  if (OPTIK.every(f => gewaehlt(f, i).id)) erfolg('paradies');
+  sichern(); listeMalen();
+}
+B.schmuck.optik = i => Object.fromEntries(OPTIK.map(o => [o.id, gewaehlt(o, i)]));
 
 // Erledigte Aufträge durch neue ersetzen. Nach je vier erledigten werden sie schwerer.
 function auftraegeFuellen() {
@@ -186,7 +201,7 @@ function schritt(dt) {
   if (Z.hinweis <= 0 && Z.rufe.length) { Z.ruf = Z.rufe.shift(); Z.hinweis = Z.ruf.startsWith('Bahn') ? 2.8 : 1.9; }
   const rad = RAEDER[fahrrad()], e = eingabe3d(), g = grund(Z.s) / 3.6, leer = Z.tank <= 0;
   const gas = e.y > .35 && !leer, bremst = e.y < -.35;
-  Z.uhr += dt; Z.bremst = bremst;
+  Z.uhr += dt; Z.bremst = bremst; Z.gibtGas = gas;
   // Haftung: Wetter, rutschige Stellen, Reifen
   const wt = WETTER[Z.wetter], nass = Z.dinge.find(d => d.flach && !Z.luft && Math.abs(d.s - Z.s - 1) < d.lang && Math.abs(d.x - Z.x) < d.halb + .15);
   if (nass && !Z.rutscht) { ton({ form: 'rauschen', dauer: .3, laut: .12 }); B.streuen(14, Z.x, .1, -1.6, [0xdfe9ec, 0xb9ccd4], 4); }
@@ -528,9 +543,17 @@ function ansehen(i) {
   listeMalen();
 }
 const stilAnwenden = () => { B.stilSetzen(stand.stil); document.body.dataset.stil = stand.stil; };
-let reiter = 'rad';   // rad | tuning | strecke | auftrag | stil | bilanz (nur nach einer Fahrt)
-function reiterZeigen(r) { reiter = r; listeMalen(); }
+let reiter = 'rad';   // rad | tuning | optik | strecke | auftrag | stil | bilanz (nur nach einer Fahrt)
+function reiterZeigen(r) { reiter = r; probe = optikFach = null; listeMalen(); }
 function losKnopf() {
+  if (probe) {
+    const { o, w } = probe;
+    if (stand.geld < w.preis) return;
+    stand.geld -= w.preis; stand.optikHat.push(`${o.id}:${w.id}`);
+    [523, 659, 784].forEach((f, i) => setTimeout(() => ton({ von: f, dauer: .16 }), i * 80));
+    B.huepfen(); optikNehmen(o, w, schau);
+    return;
+  }
   const r = RAEDER[schau];
   if (istTag || hat(schau)) return start();
   if (stand.geld < r.preis) return;
@@ -538,6 +561,7 @@ function losKnopf() {
   [392, 523, 659, 784].forEach((f, i) => setTimeout(() => ton({ von: f, dauer: .25 }), i * 90));
   ansehen(schau);
 }
+const farbfeld = (o, w) => w.farbe !== undefined ? hex(w.farbe) : o.id === 'lack' ? hex(RAEDER[schau].farbe) : 'transparent';
 const hex = f => '#' + f.toString(16).padStart(6, '0');
 function zeilen() {
   if (reiter === 'rad') return RAEDER.map((r, i) => ({ farbe: hex(r.farbe), name: r.name, rechts: `${r.top} km/h` + (hat(i) ? '' : `, ${r.preis} Geld`), balken: r.top / 2.4, an: i === schau && !istTag, tu: () => ansehen(i) }));
@@ -551,6 +575,16 @@ function zeilen() {
     rechts: weltOffen(i) ? `Geld ×${String(w.faktor).replace('.', ',')}` : `ab ${w.ab} m: ${WELTEN[i - 1].name}`,
     tu: () => { stand.welt = i; if (istTag) { istTag = false; schau = stand.wahl; } sichern(); listeMalen(); }
   }))];
+  if (reiter === 'optik' && !optikFach) return [
+    { name: 'Ansicht beim Fahren', rechts: stand.sicht ? 'von hinten' : 'vom Fahrersitz', breit: true, tu: () => { sichtWechseln(); listeMalen(); } },
+    ...OPTIK.map(o => { const w = gewaehlt(o, schau); return { farbe: farbfeld(o, w), name: o.name, unter: o.id === 'lack' && stand.lack ? SCHMUCK.find(x => x.lack === stand.lack).name : w.name, rechts: '', tu: () => { optikFach = o; listeMalen(); $('liste').children[0].focus({ preventScroll: true }); } }; })
+  ];
+  if (reiter === 'optik') return [
+    { name: `Zurück`, rechts: `${optikFach.name}, ${optikFach.ich ? 'für den Fahrer' : 'für ' + RAEDER[schau].name}`, breit: true, tu: () => { probe = optikFach = null; listeMalen(); } },
+    ...optikFach.werte.map(w => { const o = optikFach; return { farbe: farbfeld(o, w), name: w.name, unter: optikHat(o, w) ? (w.preis ? 'gehört dir' : 'kostenlos') : `${w.preis} Geld`, rechts: '', an: gewaehlt(o, schau) === w, tu: () => {
+      if (optikHat(o, w)) optikNehmen(o, w, schau); else { probe = { o, w }; listeMalen(); }
+    } }; })
+  ];
   if (reiter === 'stil') return STILE.map(x => ({ farbe: x.farbe, name: x.name, unter: x.text, rechts: '', an: stand.stil === x.id, tu: () => { stand.stil = x.id; stilAnwenden(); sichern(); listeMalen(); } }));
   if (reiter === 'auftrag') {
     const n = stand.erfolge.length, hatE = e => stand.erfolge.includes(e.id), nix = () => {};
@@ -574,7 +608,7 @@ function zeilen() {
   });
 }
 function listeMalen() {
-  tagPruefen();
+  tagPruefen(); B.schmuck.figur = reiter === 'optik';
   $('konto').textContent = stand.geld; $('rekord').textContent = `${best()} m`;
   for (const k of $('reiter').children) k.ariaPressed = k.dataset.r === reiter;
   const fokus = [...$('liste').children].indexOf(document.activeElement);
@@ -599,14 +633,14 @@ function listeMalen() {
   $('liste').scrollTop = oben;
   if (fokus >= 0) $('liste').children[fokus]?.focus({ preventScroll: true });
   const r = RAEDER[schau], fehlt = r.preis - stand.geld;
-  $('los').textContent = istTag ? 'Tagesstrecke fahren' : hat(schau) ? 'Losfahren' : fehlt > 0 ? `Noch ${fehlt} Geld sparen` : `Kaufen für ${r.preis} Geld`;
-  $('los').disabled = !istTag && !hat(schau) && fehlt > 0;
+  $('los').textContent = probe ? (stand.geld < probe.w.preis ? `Noch ${probe.w.preis - stand.geld} Geld sparen` : `${probe.w.name} für ${probe.w.preis} Geld kaufen`) : istTag ? 'Tagesstrecke fahren' : hat(schau) ? 'Losfahren' : fehlt > 0 ? `Noch ${fehlt} Geld sparen` : `Kaufen für ${r.preis} Geld`;
+  $('los').disabled = probe ? stand.geld < probe.w.preis : !istTag && !hat(schau) && fehlt > 0;
   $('umschalten').textContent = stand.daumen ? 'Pfeile: links und rechts' : 'Pfeile: alle rechts';
   feld.classList.toggle('weit', stand.daumen);
 }
 function menue(titel, text, seite = 'rad') {
   $('titel').textContent = titel; $('text').textContent = text;
-  schau = fahrrad(); reiter = seite;
+  schau = fahrrad(); reiter = seite; probe = optikFach = null;
   $('menue').hidden = false; $('pause').hidden = true; document.body.classList.remove('faehrt');
   listeMalen();
 }
