@@ -5,8 +5,8 @@ const STIL = {
 };
 const WERTE = {
   tempo: 240, reichweite: 66, jahreszeit: 120000,
-  ruehren: 4, tasteRuehren: 1 / 14,            // Umdrehungen im Teig, Anteil je Tastendruck
-  ofen: 6000, ofenSperre: 1500, gold: [.62, .78], gut: [.48, .9], stueck: [2, 3, 4],
+  ruehren: 12, tasteRuehren: 1 / 36,            // Umdrehungen im Teig, Anteil je Tastendruck
+  ofen: 8000, ofenSperre: 1500, gold: [.62, .78], gut: [.48, .9], stueck: [2, 3, 4],
   felder: [0, 0, 0, 10, 20, 40, 70, 120, 250, 500, 900, 1600],   // Preis je Feld, die ersten drei gehören dir
   hausErnte: 9, haus: [0, 0, 40, 120, 350],      // Stufe 1 kostet Ernte, danach Taler
   flink: 4000, flinkeBeete: 6,                 // ganz am Anfang wachsen die ersten sechs Beete (zwei Runden) schneller
@@ -68,23 +68,28 @@ const WARE = {
 };
 // Verbesserungen: Preis steigt je Stufe um den Faktor mal. sagt(n) beschreibt die Wirkung auf Stufe n.
 const pz = f => Math.round(f * 100) + ' %';
+const sek = ms => `${(ms / 1000).toFixed(ms < 9950 ? 1 : 0).replace('.', ',')} s`;
 const VERB = {
   korb: { name: 'Erntekorb', wo: 'garten', max: 12, preis: 12, mal: 1.6, sagt: n => n === 3 ? 'erntet allein weiter' : `${(WERTE.pfluecken * .84 ** n / 1000).toFixed(2).replace('.', ',')} s je Frucht` },
   saatgut: { name: 'Saatgut', wo: 'garten', max: 12, preis: 25, mal: 1.75, sagt: n => `${WERTE.ertrag + n} Früchte je Feld` },
   duenger: { name: 'Zauberdünger', wo: 'garten', max: 10, preis: 20, mal: 1.7, sagt: n => `wächst ${pz(1 - .92 ** n)} schneller` },
-  schuhe: { name: 'Flinke Schuhe', wo: 'garten', max: 6, preis: 15, mal: 1.8, sagt: n => `${pz(n * .08)} schneller laufen` },
+  schuhe: { name: 'Flinke Schuhe', wo: 'garten', max: 6, preis: 15, mal: 1.8, sagt: n => `${pz(n * .12)} schneller laufen` },
   saemann: { name: 'Sämaschine', wo: 'garten', max: 1, preis: 60, mal: 1, sagt: () => 'sät nach der Ernte neu' },
   stand: { name: 'Marktstand', wo: 'garten', max: 30, preis: 35, mal: 1.7, sagt: n => `${pz(n * .1)} mehr Taler` },
   helfer: { name: 'Lebkuchenmann', wo: 'helfer', max: 8, preis: 150, mal: 2, sagt: n => n === 2 ? 'sät jetzt auch neu' : `erntet alle ${(helferTakt(n) / 1000).toFixed(1).replace('.', ',')} s` },
   gehilfe: { name: 'Markthilfe', wo: 'helfer', max: 8, preis: 200, mal: 2, sagt: n => `verkauft alle ${(gehilfeTakt(n) / 1000).toFixed(1).replace('.', ',')} s` },
-  ofen: { name: 'Ofen', wo: 'kueche', max: 10, preis: 30, mal: 1.75, sagt: n => `${pz(n * .07)} schneller, Ziel größer` },
+  automat: { name: 'Backautomat', wo: 'helfer', max: 8, preis: 450, mal: 2.1, sagt: n => `backt alle ${sek(autoTakt(n))} ein Blech` },
+  ofen: { name: 'Ofen', wo: 'kueche', max: 10, preis: 30, mal: 1.75, sagt: n => `backt in ${sek(WERTE.ofen * .85 ** n)}` },
   blech: { name: 'Backbleche', wo: 'kueche', max: 7, preis: 60, mal: 2.3, sagt: n => `${n + 1} Bleche auf einmal` },
-  ruehrer: { name: 'Rührgerät', wo: 'kueche', max: 5, preis: 20, mal: 2, sagt: n => n >= 4 ? 'rührt ganz allein' : `${pz(n * .5)} schneller rühren` }
+  ruehrer: { name: 'Rührgerät', wo: 'kueche', max: 10, preis: 15, mal: 1.75, sagt: n => n === 3 ? 'rührt ab jetzt allein' : n > 3 ? `rührt allein in ${sek(ruehrZeit(n))}` : `${ruehrKraft(n).toFixed(1).replace('.', ',')}-mal so schnell` },
+  waechter: { name: 'Ofenwächter', wo: 'kueche', max: 3, preis: 120, mal: 3.2, sagt: n => ['', 'nichts brennt mehr an', 'trifft immer goldbraun', '1 Stück mehr je Blech'][n] },
+  verzierer: { name: 'Verziermaschine', wo: 'kueche', max: 4, preis: 160, mal: 2.6, sagt: n => `${n} Stück extra je Blech` }
 };
 const stufe = k => S.up[k] || 0, verbPreis = k => Math.round(VERB[k].preis * VERB[k].mal ** stufe(k));
+const ruehrKraft = n => 1.5 ** n, ruehrZeit = n => 9000 * .74 ** (n - 3), autoTakt = n => 22000 * .75 ** (n - 1);
 const helferTakt = n => 2600 * .8 ** (n - 1), gehilfeTakt = n => 9000 * .75 ** (n - 1);
 const pflueckZeit = () => WERTE.pfluecken * .84 ** stufe('korb'), ertrag = () => WERTE.ertrag + stufe('saatgut'), wachszeit = a => FRUCHT[a].zeit * .92 ** stufe('duenger');
-const ofenZeit = () => WERTE.ofen * (1 - .07 * stufe('ofen')), goldZone = () => [WERTE.gold[0] - .012 * stufe('ofen'), WERTE.gold[1] + .012 * stufe('ofen')], bleche = () => 1 + stufe('blech');
+const ofenZeit = () => WERTE.ofen * .85 ** stufe('ofen'), goldZone = () => [WERTE.gold[0] - .012 * stufe('ofen'), WERTE.gold[1] + .012 * stufe('ofen')], bleche = () => 1 + stufe('blech');
 
 // Abzeichen: jede erreichte Stufe bringt 2 % mehr Taler.
 const ABZEICHEN = {
@@ -121,7 +126,7 @@ const LOOK = {   // figur 0 Mädchen, 1 Junge; ältere Spielstände ohne figur b
 // ---------- Spielstand ----------
 const LEER = () => ({
   look: { frisur: 1, haar: 0, haut: 0, kleidung: 0 }, taler: 0, hat: {}, ware: {}, samen: ['erdbeere'], saat: 'erdbeere',
-  beete: Array(12).fill(null), felder: 3, up: {}, zahl: {}, stueck: {}, xp: 0, level: 1, auftraege: [], geheim: [], gz: {}, abz: 0, hier: 0, markt: 0, haus: 0, sachen: [], herz: {}, gebacken: {}, verkauft: 0, zeit: 0, fest: false
+  beete: Array(12).fill(null), felder: 3, up: {}, zahl: {}, stueck: {}, xp: 0, level: 1, auftraege: [], geheim: [], gz: {}, abz: 0, hier: 0, markt: 0, auto: 0, haus: 0, sachen: [], herz: {}, gebacken: {}, verkauft: 0, zeit: 0, fest: false
 });
 let S = LEER();
 const SPEICHER = 'backen-1';
@@ -194,6 +199,7 @@ function naechstesZiel() {
   if (!besitzt('boot')) return `Kauf ein Boot für den Schokosee ${T(WARE.boot.preis)}`;
   if (fehlt('see')) return 'Such am Schokosee nach neuen Samen';
   if (!stufe('helfer')) return `Stell im Laden den Lebkuchenmann ein, er erntet für dich ${T(VERB.helfer.preis)}`;
+  if (!stufe('ruehrer')) return `Kauf in der Küche ein Rührgerät ${T(VERB.ruehrer.preis)}`;
   if (S.haus < 4) return `Überzieh dein Haus mit Glitzerguss ${T(WERTE.haus[4])}`;
   if (!besitzt('hut')) return `Kauf einen Sonnenhut für den Karamellstrand ${T(WARE.hut.preis)}`;
   if (fehlt('strand')) return 'Such am Karamellstrand nach neuen Samen';
@@ -203,6 +209,7 @@ function naechstesZiel() {
   if (r) return `Back zum ersten Mal: ${REZEPT[r].name}`;
   if (tiere().length < 3) return 'Hol dir alle drei Haustiere';
   const s = Object.keys(REZEPT).find(a => sterne(a) < 5);
+  for (const k of ['ruehrer', 'waechter', 'verzierer', 'automat']) if (!stufe(k)) return `Neu ${VERB[k].wo === 'kueche' ? 'in der Küche' : 'im Laden bei den Helfern'}: ${VERB[k].name} ${T(VERB[k].preis)}`;
   if (dekos().length < 8) return 'Schmück deinen Garten mit Deko aus dem Laden';
   return s ? `Sammle alle Sterne: ${REZEPT[s].name} hat ${sterne(s)} von 5` : 'Alles geschafft! Du bist Backmeister';
 }

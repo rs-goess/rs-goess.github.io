@@ -89,38 +89,6 @@ function fliege(s, key, x, y, zx, zy, danach, gr = 1) {
   s.tweens.add({ targets: o, x: zx, duration: 480, ease: 'Sine.easeInOut' });
   s.tweens.add({ targets: o, y: { value: Math.min(y, zy) - 60, duration: 240, ease: 'Quad.easeOut' }, onComplete: () => s.tweens.add({ targets: o, y: zy, duration: 240, ease: 'Quad.easeIn', onComplete: () => { o.destroy(); danach?.(); } }) });
 }
-// Gesicht oder Lider, die sich selbst bewegen: blinzeln, umherschauen, Laune zeigen, reden.
-function mimik(s, key) {
-  const tier = key.startsWith('tier_') ? key.slice(5) : null, tief = key.endsWith('bart') ? 2 : 0, junge = key.startsWith('fig_j');
-  const m = tier ? zeig(s, 0, 0, lidbild(s, tier), true).setVisible(false) : zeig(s, 0, -66, gesichtsbild(s, 'mitte', 'laecheln', tief, junge));
-  const z = { laune: null, bis: 0, zu: s.time.now + Phaser.Math.Between(600, 3000), blick: 'mitte', schau: 0, redet: 0, geht: false };
-  // Laune: 'froh', 'staunen' oder 'traurig' für eine kurze Zeit
-  m.fuehle = (laune, ms = 1300) => { z.laune = laune; z.bis = s.time.now + ms; return m; };
-  m.rede = ms => { z.redet = s.time.now + ms; };
-  m.geht = ja => { z.geht = ja; };
-  m.junge = junge;
-  const tick = () => {
-    if (!m.scene || s.pausiert) return;
-    const t = s.time.now;
-    if (t > z.bis) z.laune = null;
-    const lid = t - z.zu;
-    if (lid > 190) z.zu = t + (Math.random() < .18 ? 160 : Phaser.Math.Between(2200, 5200));   // ab und zu doppelt blinzeln
-    if (tier) { const froh = z.laune === 'froh', da = froh || lid > 0 && lid < 150; m.setVisible(da); if (da) m.setTexture(lidbild(s, tier, froh)); return; }
-    if (t > z.schau) { z.blick = Phaser.Utils.Array.GetRandom(['mitte', 'mitte', 'mitte', 'links', 'rechts']); z.schau = t + Phaser.Math.Between(900, 2600); }
-    const blick = z.geht ? 'rechts' : z.blick;
-    let augen = { froh: 'froh', staunen: 'gross', traurig: 'traurig' }[z.laune] ?? blick, mund = { froh: 'lachen', staunen: 'o', traurig: 'traurig' }[z.laune] ?? 'laecheln';
-    if (augen !== 'froh' && lid > 0) augen = z.laune !== 'traurig' && (lid < 45 || lid > 140) ? 'halb' : 'zu';
-    if (t < z.redet) mund = ['reden', 'laecheln', 'lachen', 'reden', 'o'][Math.floor(t / 110) % 5];
-    m.setTexture(gesichtsbild(s, augen, mund, tief, m.junge));
-    m.x += (({ links: -1.300, rechts: 1.300 }[blick] ?? 0) - m.x) * .12;   // Kopf dreht sich leicht mit
-  };
-  s.events.on(Phaser.Scenes.Events.UPDATE, tick);
-  m.once(Phaser.GameObjects.Events.DESTROY, () => s.events.off(Phaser.Scenes.Events.UPDATE, tick));
-  return m;
-}
-// Figur mit eigenem Gesicht: c.list[1] ist der Körper samt Gesicht, c.mimik steuert die Laune.
-function person(s, x, y, key) { const m = key === 'tier_helfer' ? Object.assign(s.add.container(0, 0), { fuehle() {}, geht() {}, rede() {} }) : mimik(s, key), c = s.add.container(x, y, [zeig(s, 0, 0, key, true), m]); c.mimik = m; return c; }
-function gestalt(s, x, y, key) { const k = person(s, 0, 3, key), c = s.add.container(x, y, [s.add.ellipse(0, -1, 44, 13, 0x7a1440, .2), k]); c.mimik = k.mimik; return c; }
 const talerText = n => `${zahl(n)} Taler`;
 // Im Bogen werfen
 function wurf(s, o, x, y, hoehe, ms, danach) {
@@ -139,7 +107,7 @@ function werkstatt(s, wo, titel, danach, zurueck) {
   fenster(s, titel, [...Object.entries(VERB).filter(([, v]) => v.wo === wo).map(([k, v]) => {
     const n = stufe(k), voll = n >= v.max, p = verbPreis(k);
     return { bild: symbol(s, k), text: v.name, zahl: n || '', unter: voll ? `${v.sagt(n)}\nFertig ausgebaut` : `${v.sagt(n + 1)}\n${talerText(p)}`, an: !voll && S.taler >= p, los: () => {
-      S.taler -= p; S.up[k] = n + 1; if (k === 'gehilfe' && !n) S.markt = Date.now(); erfahre(5); sichern(); ton({ von: 400, bis: 1200, dauer: .3 }); danach?.(k); werkstatt(s, wo, titel, danach, zurueck); funkeln(s, s.cameras.main.scrollX + B / 2, 120, 16);
+      S.taler -= p; S.up[k] = n + 1; if (k === 'gehilfe' && !n) S.markt = Date.now(); if (k === 'automat' && !n) S.auto = Date.now(); erfahre(5); sichern(); ton({ von: 400, bis: 1200, dauer: .3 }); danach?.(k); werkstatt(s, wo, titel, danach, zurueck); funkeln(s, s.cameras.main.scrollX + B / 2, 120, 16); s.hinweisZeile(`${v.name}: ${v.sagt(n + 1)}`);
     } };
   }), { text: 'Zurück', los: zurueck }], `Du hast ${talerText(S.taler)}`);
 }
@@ -215,6 +183,7 @@ class Basis extends Phaser.Scene {
       }
       if (stk) { verdiene(geld); S.verkauft += stk; zaehle('verkauf', stk); erfahre(stk); if (stk > 8) this.time.delayedCall(700, () => this.hinweisZeile(`Deine Markthilfe hat ${stk} Stück für ${talerText(geld)} verkauft`)); else if (this.scene.key === 'Garten') meldung(this, 160, 130, `+${talerText(geld)}`); }
     }
+    this.automat(jetzt);
     if (S.xp >= xpZiel(S.level) && !this.dialog && !this.jubel && this.phase !== 'ofen') this.levelAuf();
     const summe = abzSumme();
     if (summe > (S.abz || 0)) {
@@ -225,6 +194,17 @@ class Basis extends Phaser.Scene {
     if (this.warTaler > 0 && S.taler === 0 && S.verkauft) geheim(this, 'pleite'); this.warTaler = S.taler;
     if (jetzt - (this.gesichert ?? 0) > 4000) { this.gesichert = jetzt; sichern(); }
   }
+  // Der Backautomat backt überall weiter. Er nimmt nur, was doppelt da ist, damit für dich immer etwas bleibt.
+  automat(jetzt) {
+    const n = stufe('automat'); if (!n) return;
+    S.auto = Math.max(S.auto || jetzt, jetzt - WERTE.offline); let stk = 0;
+    while (jetzt - S.auto >= autoTakt(n)) {
+      const a = S.samen.filter(a => S.gebacken[a] && Object.entries(REZEPT[a].braucht).every(([k, m]) => habe(k) >= m * 2)).sort((p, q) => REZEPT[q].preis - REZEPT[p].preis)[0]; if (!a) { S.auto = jetzt; break; }
+      S.auto += autoTakt(n); Object.entries(REZEPT[a].braucht).forEach(([k, m]) => { S.hat[k] -= m; }); const m = 3 + stufe('verzierer'); S.ware[a] = ware(a) + m; S.stueck[a] = (S.stueck[a] || 0) + m; stk += m;
+    }
+    if (!stk) return;
+    zaehle('back', stk); erfahre(stk); if (stk > 20) this.time.delayedCall(1500, () => this.hinweisZeile(`Dein Backautomat hat ${zahl(stk)} Stück gebacken`)); else if (this.scene.key === 'Garten') meldung(this, 850, 200, `+${stk} gebacken`);
+  }
   urkunde(titel, satz, sym) {
     if (this.karte || !['wahl', undefined].includes(this.phase)) { this.time.delayedCall(1500, () => this.urkunde(titel, satz, sym)); return; }
     const k = this.karte = this.add.container(B / 2, -70, [zeig(this, 0, 0, platte(this, 640, 104, 'hell')), zeig(this, -266, 0, symbol(this, sym)).setScale(.5), text(this, 34, -17, titel, 25, STIL.rotT, 800), text(this, 34, 19, satz, 17)]);
@@ -232,7 +212,7 @@ class Basis extends Phaser.Scene {
     [659, 784, 988, 1319].forEach((f, i) => this.time.delayedCall(i * 80, () => ton({ von: f, dauer: .25 }))); this.tweens.add({ targets: k.list[1], angle: { from: -12, to: 12 }, yoyo: true, repeat: 6, duration: 180 });
     this.tweens.add({ targets: k, y: 112, duration: 420, ease: 'Back.easeOut' }); this.tweens.add({ targets: k, y: -80, delay: 3200, duration: 320, ease: 'Quad.easeIn', onComplete: () => { k.destroy(); this.karte = null; } });
   }
-  hinweisZeile(t) { const m = text(this, B / 2, H - 82, t, 24, STIL.blau, 800).setStroke(STIL.weiss, 9).setScrollFactor(0).setDepth(860); this.tweens.add({ targets: m, alpha: 0, delay: 3200, duration: 600, onComplete: () => m.destroy() }); }
+  hinweisZeile(t) { const m = text(this, B / 2, H - 82, t, 24, STIL.blau, 800).setStroke(STIL.weiss, 9).setScrollFactor(0).setDepth(960); this.tweens.add({ targets: m, alpha: 0, delay: 3200, duration: 600, onComplete: () => m.destroy() }); }
   levelAuf() {
     S.xp -= xpZiel(S.level); S.level++; const geld = Math.round(12 * S.level ** 1.5); verdiene(geld); sichern(); this.jubel = true;
     const y = 200, t = [this.add.image(B / 2, y, strahlenbild(this)).setTint(0xffd45e), zeig(this, B / 2, y - 10, symbol(this, 'rang')), text(this, B / 2, y - 6, S.level, 44, STIL.weiss, 800).setStroke(STIL.dunkel, 7), text(this, B / 2, y + 88, `Level ${S.level}! Geschenk: ${talerText(geld)}`, 32, STIL.dunkel, 800).setStroke(STIL.weiss, 9)];
@@ -268,6 +248,9 @@ class Laufwelt extends Basis {
       const ort = this.orte.filter(o => o.text()).map(o => ({ o, d: o.feld?.contains(x, y) ? 0 : Math.hypot(o.x - x, o.y - (o.mitte ?? 18) - y) })).filter(e => e.d < 66).sort((a, b) => (a.o.nachrang ?? 0) - (b.o.nachrang ?? 0) || a.d - b.d)[0]?.o;
       if (wo && !ort) {   // Haus und Laden gehen vor
         ton({ von: 700, bis: 900, form: 'sine' }); this.tweens.add({ targets: wo, scaleX: { from: MASS.wolke * 1.3, to: MASS.wolke }, scaleY: { from: MASS.wolke * .7, to: MASS.wolke }, x: wo.x + 40, duration: 420, ease: 'Back.easeOut' }); geheim(this, 'wolke'); return; }
+      // Antippen bringt die Figur zum Tanzen, die Tiere machen mit. Was man gerade tun kann, geht vor.
+      const ich = this.ich, getroffen = Math.abs(x - ich.x) < 30 && y > ich.y - 104 && y < ich.y + 6;
+      if (getroffen && !this.ernte && !this.laeuft && (!ort || ort.beet !== undefined && [1, 2].includes(this.stufe(ort.beet)))) { this.weg = null; tanzen(this, [ich, ...this.begleiter.filter(k => !k.spielt)]); return; }
       if (ort && this.anstellen?.(ort)) return;
       this.reihe = [];
       this.weg = ort ? { ort } : { x, y }; this.finger = ort ? null : p;
@@ -289,7 +272,7 @@ class Laufwelt extends Basis {
     let { x, y } = t, tun = null;
     if (x || y) this.weg = this.finger = null;
     if (this.finger?.isDown) { const p = this.finger.positionToCamera(this.cameras.main); this.weg = { x: p.x, y: p.y }; }
-    const schritt = WERTE.tempo * (1 + .08 * stufe('schuhe')) * Math.min(ms, 50) / 1000, w = this.weg;
+    const schritt = WERTE.tempo * (1 + .12 * stufe('schuhe')) * Math.min(ms, 50) / 1000, w = this.weg;
     if (w) {
       if (w.ort && !w.ort.text()) this.weg = null;
       const zx = Phaser.Math.Clamp(w.ort?.x ?? w.x, G.left, G.right), zy = Phaser.Math.Clamp(w.ort ? w.ort.y + (w.ort.davor ?? 0) : w.y, G.top, G.bottom);
@@ -320,7 +303,7 @@ class Laufwelt extends Basis {
     if (tun?.text()) tun.los(); else if (t.aktion && n) n.los();
     return true;
   }
-  geh(c, laeuft, zeit) { const b = c.list[1]; c.mimik.geht(laeuft); b.y = 3 - (laeuft ? Math.abs(Math.sin(zeit / 85)) * 7 : 0); b.setAngle(laeuft ? Math.sin(zeit / 85) * 4 : 0); c.scaleY = laeuft ? 1 : 1 + Math.sin(zeit / 420) * .014; }
+  geh(c, laeuft, zeit) { const b = c.list[1]; c.mimik.geht(laeuft); if (c.mimik.rig) return void b.setY(3); b.y = 3 - (laeuft ? Math.abs(Math.sin(zeit / 85)) * 7 : 0); b.setAngle(laeuft ? Math.sin(zeit / 85) * 4 : 0); c.scaleY = laeuft ? 1 : 1 + Math.sin(zeit / 420) * .014; }
 }
 
 // ---------- Titel ----------
@@ -364,7 +347,8 @@ class Avatar extends Basis {
     zeig(this, B / 2, H / 2, landbild(this, 'wald', 1500));
     text(this, B / 2, 52, 'So siehst du aus', 40, STIL.dunkel, 800);
     zeig(this, 190, 355, platte(this, 290, 550, 'rosa')); zeig(this, 652, 355, platte(this, 590, 550, 'rosa'));
-    this.puppe = person(this, 190, 530, figurbild(this, this.look, 'schuerze')).setScale(3.3);
+    this.puppe = person(this, 190, 545, figurbild(this, this.look, 'schuerze')).setScale(3.3);
+    this.add.zone(190, 370, 230, 360).setInteractive().on(E.GAMEOBJECT_POINTER_DOWN, () => { if (!this.dialog) tanzen(this, [this.puppe]); }); text(this, 190, 590, 'Tipp mich an!', 20, STIL.blau, 800);
     const kn = [];
     Object.entries({ figur: 'Figur', frisur: 'Frisur', haar: 'Haarfarbe', haut: 'Hautfarbe', kleidung: 'Kleidung' }).forEach(([k, name], r) => {
       const y = 128 + r * 88, n = k === 'figur' ? 2 : 4;
@@ -384,8 +368,7 @@ class Avatar extends Basis {
   }
   neuMalen() {
     for (const c of this.kn) if (c.k === 'frisur' || c.k === 'kleidung') c.bd.setTexture(this.auswahl(c.k, c.i));
-    this.puppe.mimik.junge = this.look.figur === 1;
-    const t = figurbild(this, this.look, 'schuerze'); this.puppe.list[0].setTexture(t); this.puppe.mimik.fuehle('froh', 1100);
+        this.puppe.mimik.anziehen(this.look, 'schuerze'); this.puppe.mimik.fuehle('froh', 1100);
     this.tweens.add({ targets: this.puppe, scaleY: { from: 3.05, to: 3.3 }, duration: 260, ease: 'Back.easeOut' });
     for (const c of this.kn) if (c.k && (this.look[c.k] ?? 0) === c.i) (this.haken[c.k] ??= zeig(this, 0, 0, symbol(this, 'herz')).setDepth(920)).setPosition(c.x + (c.k === 'figur' ? 82 : 34), c.y - 28);
   }
@@ -470,7 +453,7 @@ class Garten extends Laufwelt {
     if (e && (this.laeuft || this.weg || !S.beete[e.i])) this.ernte = null;
     else if (e) {
       e.t += ms; const b = this.beete[e.i], voll = ertrag();
-      this.ich.list[1].setAngle(Math.sin(zeit / 70) * 5); this.ich.list[1].y = 3 + Math.abs(Math.sin(zeit / 140)) * 4; b.pflanze.setAngle(Math.sin(zeit / 45) * 2.4);
+      this.ich.mimik.tu('pfluecken', 160); b.pflanze.setAngle(Math.sin(zeit / 45) * 2.4);
       if (e.t >= pflueckZeit()) { e.t -= pflueckZeit(); this.pflueck(e.i, 1, this.ich); }
       if (this.ernte && S.beete[e.i]) this.kreis(g, b.bx, b.by - 74, 1 - ((S.beete[e.i].rest ?? voll) - Math.min(1, e.t / pflueckZeit())) / voll);
     }
@@ -686,7 +669,7 @@ class Kueche extends Basis {
         if (k === 'mehl') { this.dampf(300, 318, 12, 1.1); ton({ form: 'rauschen', dauer: .2, laut: .07 }); }
         else { this.spritzer(300, 318, k === 'ei' ? 0xf6cf45 : this.farbe(), 7, 80); ton({ von: 300 + i * 35, bis: 190 + i * 35, form: 'sine', dauer: .09 }); }
         if (k === 'ei') for (const r of [-1, 1]) { const h = zeig(this, 300, 300, symbol(this, 'ei')).setDepth(31).setCrop(r < 0 ? 0 : 60, 0, 60, 120); this.tweens.add({ targets: h, angle: r * 200, duration: 520 }); wurf(this, h, 300 + r * 120, 420, 90, 520, () => h.destroy()); }
-        if (++da === reihe.length) { this.phase = 'ruehren'; this.ansage.setText(stufe('ruehrer') >= 4 ? 'Dein Rührgerät rührt für dich' : 'Rühr mit dem Finger im Kreis'); }
+        if (++da === reihe.length) { this.phase = 'ruehren'; this.ansage.setText(stufe('ruehrer') >= 3 ? 'Dein Rührgerät rührt, hilf mit!' : 'Rühr mit dem Finger im Kreis'); }
       };
       if (k === 'mehl') { const tu = zeig(this, 300, 150, symbol(this, 'tuete')).setOrigin(.5, 1).setDepth(33); tu.setScale(tu.scale * 1.7); this.tweens.add({ targets: tu, y: 142, angle: 5, yoyo: true, repeat: 2, duration: 90, onComplete: () => this.tweens.add({ targets: tu, y: 40, alpha: 0, duration: 260, onComplete: () => tu.destroy() }) }); const st = this.add.rectangle(300, 130, 34, 10, 0xffffff).setOrigin(.5, 0).setDepth(11); this.tweens.add({ targets: st, height: { from: 10, to: 180 }, duration: 260, onComplete: () => { fertig(); this.tweens.add({ targets: st, scaleX: 0, duration: 160, onComplete: () => st.destroy() }); } }); return; }
       const o = zeig(this, 330 + (i % 5) * 44, 190, symbol(this, k)).setDepth(33); this.tweens.add({ targets: o, angle: Phaser.Math.Between(-260, 260), duration: 460 });
@@ -695,9 +678,9 @@ class Kueche extends Basis {
   }
   farbe() { return { erdbeere: 0xf2a0b4, kuerbis: 0xf0a860, himbeere: 0xe98aae, zitrone: 0xf8e08a, heidelbeere: 0xa9afe0, kirsche: 0xd9788c, kakao: 0x8a5a3a, kokos: 0xf6ead8, ananas: 0xf8d878, traube: 0xc79ade, sternfrucht: 0x9d86dc }[this.art]; }
   misch(a, b, t) { const C = Phaser.Display.Color, f = C.Interpolate.ColorWithColor(C.ValueToColor(a), C.ValueToColor(b), 100, Phaser.Math.Clamp(t * 100, 0, 100)); return C.GetColor(f.r, f.g, f.b); }
-  ruehren(n) {
+  ruehren(n, allein) {
     if (this.phase !== 'ruehren') return;
-    n *= 1 + .5 * stufe('ruehrer');
+    if (!allein) n *= ruehrKraft(stufe('ruehrer'));
     const vor = Math.floor(this.fort * 16);
     this.fort = Math.min(1, this.fort + n); this.dreh += n * WERTE.ruehren * Math.PI * 2;
     if (Math.floor(this.fort * 16) > vor) {
@@ -738,7 +721,7 @@ class Kueche extends Basis {
   }
   heraus(zwang) {
     if (this.phase !== 'ofen' || !zwang && this.seit < Math.min(WERTE.ofenSperre, ofenZeit() * .3)) return;
-    const t = this.seit / ofenZeit(), in_ = ([a, b]) => t >= a && t <= b, note = in_(goldZone()) ? 2 : in_([WERTE.gut[0] - .012 * stufe('ofen'), WERTE.gut[1]]) ? 1 : 0, a = this.art, n = WERTE.stueck[note] * this.n, vor = sterne(a), erst = !S.gebacken[a];
+    const t = this.seit / ofenZeit(), in_ = ([a, b]) => t >= a && t <= b, note = in_(goldZone()) ? 2 : in_([WERTE.gut[0] - .012 * stufe('ofen'), WERTE.gut[1]]) ? 1 : 0, a = this.art, n = (WERTE.stueck[note] + (stufe('waechter') > 2 ? 1 : 0)) * this.n, vor = sterne(a), erst = !S.gebacken[a];
     S.ware[a] = ware(a) + n; S.gebacken[a] = (S.gebacken[a] || 0) + 1; S.stueck[a] = (S.stueck[a] || 0) + n; zaehle('back', n); if (note === 2) zaehle('perfekt'); erfahre(n * 2); sichern();
     this.phase = 'heraus'; this.stange.clear();
     this.ansage.setText([t < .6 ? 'Noch etwas weich, schmeckt trotzdem' : 'Etwas knusprig, schmeckt trotzdem', 'Gut gebacken!', 'Perfekt goldbraun!'][note]);
@@ -802,7 +785,7 @@ class Kueche extends Basis {
     W.bild = this.textures.createCanvas('glasur_live', 320, 300); W.guss = this.add.image(W.x, W.y, 'glasur_live').setOrigin(.5, 1).setScale(W.g).setDepth(23).setVisible(false); this.deko.push(W.guss);
     W.tuete = zeig(this, W.x, W.y - 200, symbol(this, 'tuete')).setOrigin(.5, 1).setDepth(37); W.tuete.setScale(W.tuete.scale * 1.5); this.deko.push(W.tuete);
     this.ansage.setText('Streich die Glasur auf'); this.schale(GLASUR.map((f, i) => [glasurbild(this, i), () => { W.farbe = f; this.maleGuss(); }]), 0);
-    this.knoepfe = [knopf(this, 510, 540, 130, 72, 'Weiter', () => this.weiter()), knopf(this, 790, 540, 240, 72, 'Schnell fertig', () => this.schnell())];
+    this.knoepfe = [knopf(this, 510, 540, 130, 72, 'Weiter', () => this.weiter()), knopf(this, 790, 540, 240, 72, stufe('verzierer') ? 'Maschine, bitte!' : 'Schnell fertig', () => this.schnell())];
   }
   // Ablage mit Farben, Belag oder Streuseln
   schale(dinge, i = 0) {
@@ -858,7 +841,7 @@ class Kueche extends Basis {
       this.phase = 'streuen'; W.alt = null; W.tuete.setTexture(symbol(this, 'streuer')).setPosition(W.x, W.y - 250).setAngle(180).setVisible(true).setOrigin(.5, .5); this.ansage.setText('Zum Schluss: Streusel darüber');
       this.schale([['bunt', 'streusel_bunt'], ['zucker', 'streusel_zucker'], ['stern', 'streusel_stern'], ['herz', 'herz']].map(([k, b]) => [symbol(this, b), () => { W.sorte = k; }]));
     } else if (this.phase === 'streuen') {
-      const [a, n, note, erst, stern] = W.daten, extra = this.n; this.phase = 'verzieren'; this.raeumeWerk(); W.tuete.setVisible(false); W.guss.setDepth(22.5);
+      const [a, n, note, erst, stern] = W.daten, extra = this.n * (1 + stufe('verzierer')); this.phase = 'verzieren'; this.raeumeWerk(); W.tuete.setVisible(false); W.guss.setDepth(22.5);
       S.ware[a] += extra; S.stueck[a] += extra; zaehle('back', extra); erfahre(extra * 2); sichern();
       this.applaus(W.o, a, n, note, erst, stern, extra); this.ansage.setText(stern ? this.ansage.text : `Selbst verziert: ${extra} Stück extra`);
       this.zeiten.push(this.time.delayedCall(stern || erst ? 4400 : 3200, () => this.ende()));
@@ -868,6 +851,7 @@ class Kueche extends Basis {
   // Wer es eilig hat, lässt die Küche verzieren
   schnell() {
     const W = this.werk; if (!W) return; const o = W.o; this.raeumeWerk(); this.deko.filter(x => x !== o).forEach(x => { this.tweens.killTweensOf(x); x.destroy(); }); this.deko = [o]; this.tweens.killTweensOf(o); this.ansage.setText('');
+    const m = this.n * stufe('verzierer'), a = W.daten[0]; if (m) { S.ware[a] += m; S.stueck[a] += m; W.daten[1] += m; zaehle('back', m); sichern(); }
     this.tweens.add({ targets: o, x: 300, y: 418, scale: W.g / 4.6 * 2.9, duration: 220 }); this.verzieren(o, ...W.daten);
   }
   // Mit der Leertaste geht alles Schritt für Schritt
@@ -888,7 +872,7 @@ class Kueche extends Basis {
     const leiste = (x, b, f) => { g.clear().fillStyle(STIL.rand).fillRoundedRect(x - 5, 465, b + 10, 38, 12).fillStyle(STIL.creme).fillRoundedRect(x, 470, b, 28, 8); f(); };
     if (this.phase === 'ruehren') {
       this.topf.setAngle(Math.sin(this.dreh) * 2.2);
-      if (stufe('ruehrer') >= 4) this.ruehren(ms / 5200);
+      if (stufe('ruehrer') >= 3) this.ruehren(ms / ruehrZeit(stufe('ruehrer')), true);
       if (t.hoch || t.runter || t.links || t.rechts || t.aktion) this.ruehren(WERTE.tasteRuehren);
       if (this.phase === 'ruehren') leiste(170, 260, () => this.fort > .06 && g.fillStyle(STIL.pink).fillRoundedRect(170, 470, 260 * this.fort, 28, 8));
     } else if (this.phase === 'ofen') {
@@ -901,7 +885,8 @@ class Kueche extends Basis {
       leiste(595, 260, () => { g.fillStyle(mitte && zeit % 260 < 130 ? 0xffd45e : STIL.gold).fillRect(595 + 260 * a, 470, 260 * (b - a), 28).fillStyle(STIL.blauZ).fillRoundedRect(591 + 260 * f, 460, 9, 48, 4); });
       if (f > a - .03 && Math.random() < ms / 70) glitzer(this, 725 + Phaser.Math.Between(-90, 90), 310 + Phaser.Math.Between(-60, 50), 0xffffff, .3);
       if (this.seit > Math.min(WERTE.ofenSperre, ofenZeit() * .3)) this.ansage.setText(mitte ? 'Jetzt!' : f < a ? 'Tippe, wenn der Zeiger im goldenen Bereich ist' : 'Schnell heraus damit!');
-      if (f >= 1) { geheim(this, 'kohle'); this.heraus(true); } else if (t.aktion) this.heraus();
+      const W = stufe('waechter'), soll = W > 1 ? (a + b) / 2 : b + .02;
+      if (W && f >= soll) this.heraus(true); else if (f >= 1) { geheim(this, 'kohle'); this.heraus(true); } else if (t.aktion) this.heraus();
     } else if (this.phase === 'verzieren' && t.aktion) this.ende(); else if (this.werk && t.aktion) this.tasteWerk();
     if (this.phase !== 'ofen') this.ofenbild.setAngle(0); if (this.phase !== 'ruehren' && this.phase !== 'giessen') this.topf.setAngle(0);
   }
@@ -912,7 +897,7 @@ class Laden extends Basis {
   constructor() { super('Laden'); }
   create() {
     zeig(this, B / 2, H / 2, ladenbild(this));
-    const v = figurbild(this, { figur: 1, frisur: 1, haar: 0, haut: 1, kleidung: 1 }, 'bart'); this.mann = person(this, 480, 440, v).setScale(2.6); this.mann.list[0].setCrop(0, 0, 288, 330);
+    const v = figurbild(this, { figur: 1, frisur: 1, haar: 0, haut: 1, kleidung: 1 }, 'bart'); this.mann = person(this, 480, 440, v).setScale(2.6); this.mann.mimik.ohneBeine();
     this.tweens.add({ targets: this.mann, scaleY: this.mann.scaleY * 1.015, yoyo: true, repeat: -1, duration: 1300, ease: 'Sine.easeInOut' });
     this.aufbau();
     this.add.zone(480, 300, 150, 190).setInteractive().on(E.GAMEOBJECT_POINTER_DOWN, () => { if (this.dialog) return; geheim(this, 'bart'); this.mann.mimik.fuehle('froh', 1200); this.sag(['Hihi, das kitzelt!', 'Finger weg vom\nSchnurrbart!', 'Der ist echt,\nwirklich!'][Math.floor(Math.random() * 3)]); });
@@ -921,7 +906,7 @@ class Laden extends Basis {
     this.sag('Willkommen! Schau dich\nin Ruhe um.');
     const g = (art, t, k, i) => knopf(this, 78 + i * 134, 502, 130, 150, t, () => this.regal(art, t), { bild: warensymbol(this, k), unter: '' });
     const w = (wo, t, k, i, satz) => knopf(this, 78 + i * 134, 502, 130, 150, t, () => werkstatt(this, wo, t, () => this.sag(satz), () => this.sag('Sonst noch etwas?')), { bild: symbol(this, k), unter: '' });
-    this.wahl = new Wahl([w('garten', 'Werkzeug', 'korb', 0, 'Gute Wahl! Das spart\ndir viel Zeit.'), w('helfer', 'Helfer', 'helfer', 1, 'Die beiden sind fleißig,\nversprochen!'), g('tier', 'Haustiere', 'katze', 2), g('spielzeug', 'Spielzeug', 'wolle', 3), g('pflege', 'Tierpflege', 'buerste', 4), g('reise', 'Reise', 'stiefel', 5), g('deko', 'Gartendeko', 'blumen', 6),
+    this.wahl = new Wahl([w('garten', 'Werkzeug', 'korb', 0, 'Gute Wahl! Das spart\ndir viel Zeit.'), w('helfer', 'Helfer', 'helfer', 1, 'Alle drei sind fleißig,\nversprochen!'), g('tier', 'Haustiere', 'katze', 2), g('spielzeug', 'Spielzeug', 'wolle', 3), g('pflege', 'Tierpflege', 'buerste', 4), g('reise', 'Reise', 'stiefel', 5), g('deko', 'Gartendeko', 'blumen', 6),
       knopf(this, 90, 110, 150, 66, 'Raus', () => this.wechsel('Garten', { von: 'Laden' }))]);
   }
   sag(t) { this.satz.setText(t); this.mann.mimik.rede(500 + t.length * 28); this.tweens.add({ targets: [this.satz], scale: { from: .9, to: 1 }, duration: 220, ease: 'Back.easeOut' }); [0, 1, 2].forEach(i => this.time.delayedCall(i * 90, () => ton({ von: 190 + i * 30, bis: 230, dauer: .07, form: 'sine', laut: .1 }))); }
@@ -965,7 +950,7 @@ class Markt extends Basis {
       const da = Object.keys(REZEPT).filter(ware), w = Phaser.Utils.Array.GetRandom(Math.random() < .85 ? da : S.samen), menge = Phaser.Math.Between(1, Math.min(3 + stufe('stand'), Math.max(1, ware(w))));
       const g = gestalt(this, B + 60, 468, figurbild(this, this.jemand())); g.setScale(1.7).setDepth(20);
       const k = this.kunde = { g, w, menge, da: false };
-      this.tweens.add({ targets: g.list[1], y: -7, yoyo: true, repeat: 3, duration: 105 });
+      g.scaleX = -1.7; g.mimik.geht(true);
       this.tweens.add({ targets: g, x: 480, duration: 850, ease: 'Sine.easeOut', onComplete: () => {
         const bl = zeig(this, 612, 268, kundenblase(this)).setDepth(24), i = zeig(this, menge > 1 ? 636 : 616, 260, warenbild(this, w)).setDepth(25);
         k.teile = [bl, i, ...(menge > 1 ? [text(this, 572, 262, `${menge}×`, 30, STIL.dunkel, 800).setDepth(25)] : [])]; k.da = true;
@@ -990,7 +975,7 @@ class Markt extends Basis {
     this.auslage();
   }
   update(z, ms) {
-    this.bummler.forEach((g, i) => { g.x += g.v * ms; g.scaleX = .8 * Math.sign(g.v); if (g.x < -50 || g.x > B + 50) g.v *= -1; g.list[1].y = 3 - Math.abs(Math.sin(z / 150 + i)) * 4; });
+    this.bummler.forEach((g, i) => { g.x += g.v * ms; g.scaleX = .8 * Math.sign(g.v); if (g.x < -50 || g.x > B + 50) g.v *= -1;  });
     const t = this.lies(); if (!this.takt(t, ms)) this.wahl.tasten(t);
   }
 }
@@ -1087,4 +1072,6 @@ const starten = () => {
     scene: [Titel, Avatar, Garten, Kueche, Laden, Markt, Land, Album]
   });
 };
-ladeSchrift().then(starten, starten);
+// erst starten, wenn alle Skripte da sind
+const bereit = () => document.readyState === 'complete' ? starten() : window.addEventListener('load', starten, { once: true });
+ladeSchrift().then(bereit, bereit);

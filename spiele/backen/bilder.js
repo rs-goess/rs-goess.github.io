@@ -104,6 +104,9 @@ const MAL = {
 Object.assign(MAL, {
   streuer(c) { keks(c, Weg('M12 14H28L31 36H9Z'), '#FFF7FA', 1.8); keks(c, Weg('M11 14Q12 4 20 4Q28 4 29 14Z'), '#E8437F', 1.6); for (const x of [16, 20, 24]) fuell(c, Kreis(x, 9, 1.2), '#FFF7FA'); mini(c, 'herz', 20, 26, .35); },
   streusel_bunt(c) { ['#E8437F', '#3B47A6', '#F2B035', '#8DBF95', '#D7263D', '#E98A35', '#8F98D8'].forEach((f, i) => { c.save(); c.translate([11, 28, 20, 9, 30, 18, 26][i], [11, 10, 20, 25, 23, 32, 33][i]); c.rotate(i * 1.3); keks0(c, Eck(-5.5, -2, 11, 4, 2), f); c.restore(); }); },
+  waechter(c) { keks(c, Kreis(20, 22, 14), '#FFF7FA', 1.8); for (const x of [9, 31]) keks(c, Kreis(x, 8, 4.5), '#F2B035', 1.2); strich(c, Weg('M20 22V13M20 22L26 25'), '#7A1440', 2.4); fuell(c, Kreis(20, 22, 2), '#E8437F'); strich(c, Weg('M10 35L7 39M30 35L33 39'), '#96592A', 3); },
+  verzierer(c) { keks(c, Eck(5, 5, 30, 9, 3), '#8F98D8', 1.6); strich(c, Weg('M20 14V18'), '#96592A', 5); keks(c, Weg('M13 17H27L21.500 27H18.500Z'), '#E8437F', 1.4); keks(c, Kreis(20, 34, 13, 4), '#FFF7FA', 1.2); spritz(c, Weg('M11 33q3 -4 6 0t6 0t6 0'), 2.2, '#F58DB3'); },
+  automat(c) { keks(c, Eck(5, 8, 30, 27, 5), '#F9B4CD', 1.8); keks(c, Eck(10, 19, 20, 11, 3), '#7A3B1E', 1.2); fuell(c, Kreis(20, 26, 6, 3), '#F2B035'); for (const [x, f] of [[12, '#D7263D'], [20, '#F2B035'], [28, '#5E9468']]) fuell(c, Kreis(x, 13.500, 2.2), f); strich(c, Weg('M20 8V3'), '#96592A', 2.4); keks(c, Kreis(20, 3, 2.2), '#D7263D', .6); },
   streusel_zucker(c) { for (const [x, y] of [[11, 12], [22, 9], [30, 17], [16, 22], [26, 27], [10, 30], [20, 34]]) keks(c, Kreis(x, y, 2.8), '#FFFFFF', .8); },
   streusel_stern(c) { for (const [x, y, g] of [[13, 13, .55], [28, 15, .45], [20, 28, .6]]) mini(c, 'rang', x, y, g); }
 });
@@ -147,74 +150,6 @@ const teigling = (s, form) => bild(s, 'form_' + form, 150, 60, c => {
 }, 3);
 
 // ---------- Figuren, 72 × 104, Füße unten ----------
-const jeans = L => L.kleidung === 1 ? '#7B4323' : '#3B4A8C';
-function malFigur(c, L, extra, ohneGesicht) {
-  const haut = LOOK.haut[L.haut], haar = LOOK.haar[L.haar], stoff = LOOK.kleidung[L.kleidung], junge = L.figur === 1, hose = L.kleidung % 2 === 1, frisur = junge ? -1 : L.frisur;   // Frisuren hinter dem Kopf gibt es nur beim Mädchen
-  if (frisur === 2) keks(c, Weg('M17 34Q15 8 36 8Q57 8 55 34L58 62Q36 70 14 62Z'), haar, 1.6);
-  if (frisur === 1) for (const x of [11, 61]) { keks(c, Kreis(x, 42, 6.5, 9), haar, 1.5); keks(c, Kreis(x, 55, 5, 7), haar, 1.5); fuell(c, Kreis(x, 49, 3), '#D7263D'); }
-  if (frisur === 3) keks(c, Kreis(36, 10.500, 7.500), haar, 1.6);
-  for (const x of [28, 44]) { keks(c, Eck(x - 4, 82, 8, 14, 3), hose ? stoff : junge ? jeans(L) : haut, 1.4); keks(c, Kreis(x, 98, 6.5, 3.5), '#7A1440', 1); }
-  for (const [a, b] of [[22, 12], [50, 60]]) { const p = Weg(`M${a} 62L${b} 75`); strich(c, p, '#96592A', 10); strich(c, p, haut, 7); }
-  if (hose) { keks(c, Weg('M36 52Q22 52 21 64L20 88H52L51 64Q50 52 36 52Z'), '#FFF7FA', 1.6); keks(c, Weg('M25 66H47L52 89H37L36 84L35 89H20Z'), stoff, 1.4); strich(c, Weg('M27 66V55M45 66V55'), stoff, 3.4); }
-  else if (junge) { keks(c, Weg('M21 76H51L52 89H37L36 84L35 89H20Z'), jeans(L), 1.4); keks(c, Weg('M36 52Q21 52 20 65L20 79Q36 83 52 79L52 65Q51 52 36 52Z'), stoff, 1.6); spritz(c, Weg('M21 68Q36 72 51 68'), 2.6); }
-  else { keks(c, Weg('M36 52Q25 52 23 62L15 86Q36 95 57 86L49 62Q47 52 36 52Z'), stoff, 1.6); spritz(c, Weg('M17 84Q22 88 26 85.500Q31 90 36 87Q41 90 46 85.500Q50 88 55 84'), 2.6); }
-  if (extra === 'schuerze') { keks(c, Weg('M28 60H44L49 84Q36 88 23 84Z'), '#FFF7FA', 1); mini(c, 'herz', 36, 73, .3); }
-  keks(c, Kreis(36, 34, 18, 17.5), haut, 1.8);
-  const vorn = [ 'M17 33Q14 12 36 12Q58 12 55 33Q50 22 40 22Q30 28 17 33Z', 'M17 34Q14 13 36 13Q58 13 55 34Q52 22 36 19Q20 22 17 34Z', 'M17 36Q14 12 36 12Q58 12 55 36Q54 24 32 21Q24 28 17 36Z', 'M17 32Q16 12 36 12Q56 12 55 32Q46 20 36 21Q26 20 17 32Z' ][L.frisur];
-  if (!junge) keks(c, Weg(vorn), haar, 1.2);
-  else if (L.frisur === 2) for (const [x, y] of [[19, 27], [21, 19], [28, 14], [36, 12], [44, 14], [51, 19], [53, 27], [29, 21], [37, 20], [45, 21]]) { keks(c, Kreis(x, y, 5.6), haar, 1); strich(c, Weg(`M${x - 2.5} ${y + 1}q2.5 -4 5 0`), 'rgba(255,255,255,.3)', 1.2); }
-  else if (L.frisur === 3) { for (const v of [-1, 1]) keks(c, Eck(36 + v * 17 - 2.5, 25, 5, 12, 2.5), haar, 1); keks(c, Weg('M18 27Q16 9 36 9Q56 9 54 27Q36 22 18 27Z'), stoff, 1.6); keks(c, Weg('M33 23Q50 20 62 27Q63 31 56 31Q46 26 33 28Z'), stoff, 1.4); fuell(c, Kreis(36, 9, 2.4), '#FFF7FA'); }
-  else keks(c, Weg(L.frisur ? 'M17 34Q13 12 34 11Q58 9 55 34Q53 26 48 22Q36 27 26 19Q21 25 17 34Z' : 'M17 33Q14 22 19 18L17 10L26 13L30 6L36 11L44 6L46 13L55 11L53 18Q58 24 55 33Q52 26 47 23L42 28L37 22L31 28L27 23Q20 26 17 33Z'), haar, 1.3);
-  if (L.hut) mini(c, L.hut, 36, 9, .85);
-  if (extra === 'muetze') { keks(c, Weg('M22 16Q12 2 26 1Q36 -6 46 1Q60 2 50 16Z'), '#FFF7FA', 1.5); keks(c, Eck(21, 13, 30, 6, 3), '#F9B4CD', 1); }
-  if (!ohneGesicht) malGesicht(c, 'mitte', 'laecheln', 0, junge);
-  if (extra === 'bart') keks(c, Weg('M36 42Q30 39 26 43.500Q31 47 36 44Q41 47 46 43.500Q42 39 36 42Z'), haar, .8);
-}
-const figurbild = (s, L, extra = '') => bild(s, `fig_${L.figur ? 'j' : ''}${L.frisur}${L.haar}${L.haut}${L.kleidung}${L.hut ?? ''}${extra}`, 72, 106, c => malFigur(c, L, extra, true), 4);
-
-// Gesicht als eigene Lage, damit es blinzeln, schauen und lachen kann. Ausschnitt 44 × 34, Mitte bei (36, 40).
-// augen: mitte, links, rechts, halb, zu, froh, gross, traurig   mund: laecheln, lachen, o, traurig, reden
-function malGesicht(c, augen, mund, tief = 0, junge = false) {
-  for (const v of [-1, 1]) {
-    const x = 36 + v * 7.500, y = 37;
-    const rot = c.createRadialGradient(36 + v * 11.500, 43.500, 0, 36 + v * 11.500, 43.500, 5); rot.addColorStop(0, 'rgba(240,90,130,.5)'); rot.addColorStop(1, 'rgba(240,90,130,0)');
-    fuell(c, Kreis(36 + v * 11.500, 43.500, 5, 4), rot);
-    const braue = augen === 'traurig' ? `M${x - 3} ${30 - v}Q${x} 29.400 ${x + 3} ${30 + v}` : `M${x - 3} ${30.500 + (v < 0 ? .6 : -.2)}Q${x} ${augen === 'gross' || augen === 'froh' ? 27.400 : 28.600} ${x + 3} ${30.500 + (v < 0 ? -.2 : .6)}`;
-    strich(c, Weg(braue), 'rgba(90,45,25,.65)', junge ? 1.900 : 1.200);
-    if (augen === 'zu') { strich(c, Weg(`M${x - 3.200} ${y + .5}Q${x} ${y + 3} ${x + 3.200} ${y + .5}`), '#5A2A1C', 1.500); continue; }
-    if (augen === 'froh') { strich(c, Weg(`M${x - 3.300} ${y + 1.200}Q${x} ${y - 3.600} ${x + 3.300} ${y + 1.200}`), '#5A2A1C', 1.700); continue; }
-    const g = augen === 'gross' ? 1.180 : 1, blick = { links: -1, rechts: 1 }[augen] ?? 0;
-    c.save();
-    if (augen === 'halb') { c.beginPath(); c.rect(x - 6, y - .2, 12, 8); c.clip(); }
-    fuell(c, Kreis(x, y, 3.500 * g, 4.300 * g), '#FFFDFB');
-    c.save(); c.clip(Kreis(x, y, 3.500 * g, 4.300 * g));
-    fuell(c, Kreis(x + blick * 1.100, y + .3, 2.900 * g, 3.700 * g), '#5A2A1C'); fuell(c, Kreis(x + blick * 1.100, y + 1.900, 2 * g, 1.700 * g), '#A5613A');
-    fuell(c, Kreis(x + blick * 1.100, y + .2, 1.500 * g, 1.900 * g), '#2B120C');
-    fuell(c, Kreis(x + blick * .8 - 1, y - 1.500, 1.200 * g), '#fff'); fuell(c, Kreis(x + blick * .8 + 1.100, y + 1.700, .6 * g), '#fff'); c.restore(); c.restore();
-    const o = augen === 'halb' ? y - .2 : y - 2.600 * g, b = augen === 'halb' ? 0 : 2.600;
-    strich(c, Weg(`M${x - 3.300 * g} ${o}Q${x} ${o - b} ${x + 3.300 * g} ${o}`), '#5A2A1C', 1.300); if (!junge) strich(c, Weg(`M${x + v * 3.200 * g} ${o}l${v * 1.200} -.900`), '#5A2A1C', 1.100);
-  }
-  strich(c, Weg('M35.300 41.200Q36 41.900 36.700 41.200'), 'rgba(150,70,45,.55)', 1);
-  const y = 44.500 + tief, lippe = '#A33A4C';
-  if (mund === 'laecheln') strich(c, Weg(`M32.600 ${y}Q36 ${y + 3.400} 39.400 ${y}`), lippe, 1.500);
-  if (mund === 'traurig') strich(c, Weg(`M33.400 ${y + 2}Q36 ${y - .4} 38.600 ${y + 2}`), lippe, 1.500);
-  if (mund === 'lachen' || mund === 'reden') { const h = mund === 'lachen' ? 7 : 4, p = Weg(`M32 ${y - .6}Q36 ${y + .4} 40 ${y - .6}Q39.500 ${y + h - 1} 36 ${y + h - 1}Q32.500 ${y + h - 1} 32 ${y - .6}Z`); fuell(c, p, '#8C2338'); c.save(); c.clip(p); fuell(c, Kreis(36, y + h, 3.200, 2.600), '#F48BA0'); c.restore(); strich(c, p, lippe, 1.100); }
-  if (mund === 'o') { fuell(c, Kreis(36, y + 1.500, 1.900, 2.400), '#8C2338'); strich(c, Kreis(36, y + 1.500, 1.900, 2.400), lippe, 1); }
-}
-const gesichtsbild = (s, augen, mund, tief = 0, junge = false) => bild(s, `ges_${augen}_${mund}_${tief}${junge ? 'j' : ''}`, 44, 34, c => { c.translate(-14, -23); malGesicht(c, augen, mund, tief, junge); }, 6);
-// Augenlider der Tiere, liegen nur beim Blinzeln und Freuen über den gemalten Augen
-const lidbild = (s, k, froh) => bild(s, `lid_${k}_${froh ? 1 : 0}`, 62, 54, c => {
-  const [x, y, f] = { katze: [40, 24, '#FFF7FA'], hase: [41, 25, '#F3CFE0'], hund: [40, 23, '#D79A62'] }[k];
-  for (const d of [-5, 5]) { fuell(c, Kreis(x + d, y, 2.700, 3.100), f); strich(c, Weg(froh ? `M${x + d - 2.300} ${y + 1}Q${x + d} ${y - 2.600} ${x + d + 2.300} ${y + 1}` : `M${x + d - 2.300} ${y}Q${x + d} ${y + 2} ${x + d + 2.300} ${y}`), '#4A1230', 1.300); }
-}, 4);
-
-const TIER = {
-  katze(c) { strich(c, Weg('M10 38Q-1 30 6 18'), '#96592A', 8); strich(c, Weg('M10 38Q-1 30 6 18'), '#FFF7FA', 5); keks(c, Kreis(24, 38, 16, 11), '#FFF7FA', 1.7); keks(c, Weg('M28 22L27 7L37 14H43L53 7L52 22Q53 35 40 35Q27 35 28 22Z'), '#FFF7FA', 1.7); fuell(c, Weg('M30 13L31 19L35 15ZM50 13L49 19L45 15Z'), '#F9B4CD'); keks(c, Weg('M16 29Q22 26 27 30Q22 36 16 33Z'), '#E9A15A', .4); gesicht(c, 40, 24); strich(c, Weg('M29 26L23 25M29 28L23 30M51 26L57 25M51 28L57 30'), '#96592A', 1); },
-  hase(c) { keks(c, Kreis(9, 38, 5), '#fff', 1.4); keks(c, Kreis(23, 37, 15, 12), '#F3CFE0', 1.7); for (const [x, w] of [[35, -.15], [44, .2]]) { c.save(); c.translate(x, 18); c.rotate(w); keks(c, Kreis(0, -9, 4, 11), '#F3CFE0', 1.6); fuell(c, Kreis(0, -9, 1.8, 7), '#E8437F'); c.restore(); } keks(c, Kreis(40, 26, 12, 10.500), '#F3CFE0', 1.7); gesicht(c, 41, 25); fuell(c, Eck(39.500, 31, 4, 4, 1), '#fff'); },
-  hund(c) { strich(c, Weg('M9 34Q3 26 7 20'), '#96592A', 8); strich(c, Weg('M9 34Q3 26 7 20'), '#D79A62', 5); keks(c, Kreis(24, 38, 16, 11), '#D79A62', 1.7); keks(c, Kreis(40, 24, 13, 12), '#D79A62', 1.7); keks(c, Kreis(41, 29, 7, 5), '#FFF1DE', .6); for (const x of [27, 53]) keks(c, Kreis(x, 24, 4.500, 10), '#8A5328', 1.5); gesicht(c, 40, 23); fuell(c, Kreis(41, 27, 2.6, 2), '#4A1230'); }
-};
-function gesicht(c, x, y) { for (const d of [-5, 5]) { fuell(c, Kreis(x + d, y, 1.9, 2.3), '#4A1230'); fuell(c, Kreis(x + d + .6, y - .8, .7), '#fff'); } fuell(c, Kreis(x, y + 4, 1.6, 1.2), '#E8437F'); strich(c, Weg(`M${x - 3} ${y + 6.500}Q${x} ${y + 9} ${x + 3} ${y + 6.500}`), '#7A1440', 1.2); }
-const tierbild = (s, k) => bild(s, 'tier_' + k, 62, 54, c => { for (const x of [15, 22, 31, 37]) keks(c, Eck(x - 2.500, 42, 5, 8, 2), { katze: '#FFF7FA', hase: '#F3CFE0', hund: '#D79A62' }[k], 1.2); TIER[k](c); }, 4);
 const warensymbol = (s, k) => WARE[k].art === 'tier' ? tierbild(s, k) : WARE[k].art === 'deko' ? dekobild(s, k) : symbol(s, k);
 
 // ---------- Gartendeko, 110 × 130, Füße unten ----------
@@ -318,11 +253,19 @@ function huegel(c, W, y, h, farbe, seed, stufe) {
   for (let x = -10; x < W + stufe; x += stufe) { const b = h * (.6 + z() * .6); d += `q${stufe / 2} ${-b} ${stufe} 0`; }
   const p = Weg(d + `V660H-10Z`); keks(c, p, farbe, 3); return p;
 }
+// Flauschige Form: eine Ellipse aus weichen Büscheln. rand 0: nur ein heller Bausch ohne Kante
+function flausch(c, x, y, rx, ry, n, farbe, rand = 1.4, dreh = .2) {
+  const p = a => [x + Math.cos(a) * rx, y + Math.sin(a) * ry], w = Math.PI * 2 / n; let d = 'M' + p(dreh).join(' ');
+  for (let i = 0; i < n; i++) { const a = dreh + (i + .5) * w, g = 1 + 1.5 / n + (i % 2) * .05; d += `Q${x + Math.cos(a) * rx * g * 1.1} ${y + Math.sin(a) * ry * g * 1.1} ${p(dreh + (i + 1) * w).join(' ')}`; }
+  const f = Weg(d + 'Z'); if (rand) keks(c, f, farbe, rand); else { c.save(); c.globalAlpha = .55; fuell(c, f, '#FFFFFF'); c.restore(); return f; }
+  if (stil !== 'pixel') { c.save(); c.clip(f); const l = c.createRadialGradient(x - rx * .35, y - ry * .5, 0, x - rx * .2, y - ry * .3, rx * 1.1); l.addColorStop(0, 'rgba(255,255,255,.5)'); l.addColorStop(1, 'rgba(255,255,255,0)'); if (stil !== 'neon') fuell(c, f, l); c.restore(); }
+  return f;
+}
 function baum(c, x, y, g, farbe) {
   c.save(); c.translate(x, y); c.scale(g, g);
   strich(c, Weg('M0 0V-44'), '#96592A', 13); strich(c, Weg('M0 0V-44'), '#DBA462', 8.500);
-  keks(c, Weg('M-34 -44Q-50 -66 -30 -80Q-28 -108 0 -108Q28 -108 30 -80Q50 -66 34 -44Q0 -30 -34 -44Z'), farbe, 3, [-40, -106, 80, 66]);
-  spritz(c, Weg('M-24 -84Q-12 -70 0 -84T24 -84M-34 -60Q-17 -46 0 -60T34 -60'), 4.500); c.restore();
+  flausch(c, 0, -72, 40, 36, 13, farbe, 3); flausch(c, -14, -86, 15, 12, 8, farbe, 0); 
+  spritz(c, Weg('M-22 -84Q-11 -72 0 -84T22 -84M-28 -60Q-14 -48 0 -60T28 -60'), 4); c.restore();
 }
 function streusel(c, W, y0, y1, n, farben, seed) { const z = wuerfel(seed); for (let i = 0; i < n; i++) { c.save(); c.translate(z() * W, y0 + z() * (y1 - y0)); c.rotate(z() * 6); fuell(c, Eck(-4, -1.200, 8, 2.400, 1.200), farben[i % farben.length]); c.restore(); } }
 function pfad(c, d, b = 34) { const p = Weg(d); strich(c, p, 'rgba(150,89,42,.35)', b + 5); strich(c, p, setzt('#EFC893', false), b); c.save(); c.setLineDash([2, 17]); strich(c, p, 'rgba(150,89,42,.4)', b * .5); c.restore(); }
@@ -333,6 +276,7 @@ const landbild = (s, ort, W, jz = 0) => bild(s, `land_${ort}_${jz}`, W, H, c => 
   if (ort === 'berge') for (let i = 0; i < 7; i++) { const x = 90 + i * 240, h = 120 + z() * 60; keks(c, Weg(`M${x - 150} 240Q${x - 70} ${230 - h * .5} ${x - 26} ${220 - h}Q${x - 6} ${196 - h} ${x + 16} ${204 - h}Q${x + 2} ${214 - h} ${x + 22} ${230 - h}Q${x + 76} ${230 - h * .5} ${x + 150} 240Z`), i % 2 ? '#FFFFFF' : '#FDF1F6', 3.500, [x - 100, 100, 200, 130]); spritz(c, Weg(`M${x - 70} ${214 - h * .3}Q${x} ${236 - h * .3} ${x + 66} ${210 - h * .3}M${x - 36} ${214 - h * .7}Q${x} ${230 - h * .7} ${x + 34} ${210 - h * .7}`), 5, '#F6D9E6'); }
   huegel(c, W, 205, 70, fern, 7, 260); huegel(c, W, 225, 46, nah, 23, 190);
   if (ort === 'garten') { const f = [['#F8A9C6', '#FBC3D7'], ['#8DBF95', '#A5CFA9'], ['#E98A35', '#D7603D'], ['#FFFFFF', '#F1F3FC']][jz]; for (const [x, g, i] of [[40, .9, 0], [292, .8, 1], [520, .74, 0], [1010, .8, 1], [1130, .95, 0], [1440, 1, 1], [1560, .85, 0]]) baum(c, x, 246, g, f[i]); }
+  if (ort === 'garten') { const f = [['#A5CFA9', '#FBC3D7'], ['#A5CFA9', '#8DBF95'], ['#E9B07A', '#DF9270'], ['#FFFFFF', '#E6EAF8']][jz]; for (let i = 0; i < 26; i++) { const x = 20 + i * 62 + z() * 26, r = 15 + z() * 11; flausch(c, x, 250, r * 1.2, r, 9, f[i % 2], 1.8, z()); if (i % 3 === 0 && jz < 2) for (const [a, b] of [[-7, -5], [6, -8], [1, 3]]) keks0(c, Kreis(x + a, 248 + b, 2.6), jz ? '#E8437F' : '#FFFFFF'); } }
   if (ort === 'wald') for (let i = 0; i < Math.ceil(W / 88); i++) baum(c, 30 + i * 88 + z() * 24, 236 + z() * 16, .9 + z() * .5, ['#F7A6C2', '#FFF7FA', '#EE79A3'][i % 3]);
   const kante = Weg(`M-10 250${Array.from({ length: Math.ceil(W / 40) + 1 }, () => 'q20 -9 40 0').join('')}V660H-10Z`); keks(c, kante, boden, 3);
   if (ort === 'strand') {
@@ -354,7 +298,7 @@ const landbild = (s, ort, W, jz = 0) => bild(s, `land_${ort}_${jz}`, W, H, c => 
   if (ort === 'garten') { pfad(c, 'M150 290H1290', 26); pfad(c, 'M160 262V290', 40); pfad(c, 'M405 262V290', 40); pfad(c, 'M760 256V290', 40); }
   else pfad(c, `M-20 450Q${W * .25} 400 ${W * .5} 455T${W + 20} 440`);
 }, 1.5);
-const wolkenbild = s => bild(s, 'wolke', 120, 54, c => { keks(c, Weg('M14 46Q0 40 12 30Q14 16 32 20Q44 2 62 14Q82 6 88 24Q112 24 106 42Q100 48 60 48Z'), '#FFFFFF', 1.500); spritz(c, Weg('M30 32Q42 24 52 34M62 26Q74 20 82 32'), 2.500, '#F9D9E5'); });
+const wolkenbild = s => bild(s, 'wolke', 130, 70, c => { flausch(c, 65, 38, 54, 21, 13, '#FFFFFF', 1.5); flausch(c, 50, 28, 22, 16, 9, '#FFFFFF', 0); flausch(c, 82, 30, 19, 13, 8, '#FFFFFF', 0); spritz(c, Weg('M34 42Q46 34 56 44M68 38Q80 32 88 44'), 2.5, '#F9D9E5'); });
 const flockenbild = (s, jz) => bild(s, 'flocke_' + jz, 16, 16, c => { if (jz === 0) keks0(c, Weg('M3 8Q8 1 13 8Q8 13 3 8Z'), '#F6AFC9'); if (jz === 1) fuell(c, Weg('M8 1Q9 7 15 8Q9 9 8 15Q7 9 1 8Q7 7 8 1Z'), '#fff'); if (jz === 2) blatt(c, 2, 8, 0, 12, '#E98A35'); if (jz === 3) keks0(c, Kreis(8, 8, 3.500), '#fff'); });
 
 // ---------- Räume ----------
