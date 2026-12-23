@@ -48,10 +48,12 @@ function bild(id) { var p = s.spieler.filter(function (p) { return p.id === id; 
 function auswahl(txt) {
   clearTimeout(takt); raum = null; s = null; sig = ''; L.aktiv = false; L.merk(SPEICHER, null);
   Buehne.halt(); document.getElementById('foto').hidden = true; document.body.classList.add('auswahl');
+  var runde = new URLSearchParams(location.search).get('runde');
+  if (!QUIZZE[runde]) runde = null;
   app.innerHTML = '<div class="start"><h1>Live-Quiz leiten</h1><p style="margin:0">Öffne diese Seite am Beamer. Die Klasse scannt den QR-Code und spielt am eigenen Gerät mit.</p><p class="meldung" role="alert">' + L.esc(txt || '') + '</p>' +
     Object.keys(QUIZZE).map(function (id) {
       var q = QUIZZE[id];
-      return '<section class="quizkarte" data-id="' + id + '">' + (q.titelbild ? '<img class="titelbild" alt="" src="bilder/' + q.titelbild + '.webp">' : '') + '<div class="innen"><label class="dabei"><input type="checkbox" class="ganz"' + (q.an === false ? '' : ' checked') + '><span><h2>' + L.esc(q.titel) + '</h2>' + L.esc(q.klasse + ' · ' + q.text) + '</span></label><p class="dauer"></p>' +
+      return '<section class="quizkarte" data-id="' + id + '">' + (q.titelbild ? '<img class="titelbild" alt="" src="bilder/' + q.titelbild + '.webp">' : '') + '<div class="innen"><label class="dabei"><input type="checkbox" class="ganz"' + ((runde ? id === runde : q.an !== false) ? ' checked' : '') + '><span><h2>' + L.esc(q.titel) + '</h2>' + L.esc(q.klasse + ' · ' + q.text) + '</span></label><p class="dauer"></p>' +
         '<details><summary>Fragen auswählen</summary>' + q.fragen.map(function (f, i) { return '<label><input type="checkbox" class="fr" checked value="' + id + '/' + i + '"><span>' + (f.art === 'schaetzen' ? '<b>Schätzfrage:</b> ' : '') + L.fmt(f.f) + '</span></label>'; }).join('') + '</details></div></section>';
     }).join('') + '<div class="oeffnen"><p id="summe"></p><button class="knopf" id="auf">Raum öffnen</button></div></div>';
   var knopf = document.getElementById('auf'), alle = [];

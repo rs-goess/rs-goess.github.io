@@ -6,6 +6,7 @@
                     log: true → Abstand zählt als Faktor (spanne 1 = zehnmal zu groß oder zu klein), für sehr große Bereiche
    bild = Hintergrundfoto (lage: 0 zeigt den oberen, 100 den unteren Bildrand) aus bilder/<name>.webp, Urheber und Lizenz dazu unten in FOTOS eintragen (Pflicht bei Creative Commons).
    zeit = Sekunden zum Antworten, info = Erklärung nach der Auflösung. {kJ|kg} ergibt einen Bruch, W_s einen Index. */
+/* an: false = Runde ist beim Öffnen nicht angekreuzt. leiten.html?runde=<name> kreuzt nur diese Runde an. */
 window.QUIZZE = {
   'p9-waerme': {
     klasse: 'Physik 9b', titel: 'Weihnachtsquiz Wärmelehre', text: 'Mischen, Schmelzen, Sieden', titelbild: 'schneemann-nacht',
@@ -52,6 +53,64 @@ window.QUIZZE = {
       { art: 'schaetzen', bild: 'dampf', zeit: 30, f: '1 Liter Wasser verdampft vollständig (bei 100 °C). Wie viele Liter Wasserdampf entstehen?',
         wert: 1600, einheit: 'l', spanne: 1.5, log: true,
         info: 'Etwa 1600 Liter! Im Gas sind die Teilchen viel weiter voneinander entfernt.' }
+    ]
+  },
+  'p9-leiter': {
+    klasse: 'Physik 9b', titel: 'Strom und Magnetfeld', text: 'Magnetfeld eines geraden Leiters', titelbild: 'kompass', an: false,
+    fragen: [
+      { art: 'wahl', bild: 'oersted', lage: 8, zeit: 20, f: 'Neben einem Draht steht ein Kompass. Was passiert, wenn Strom durch den Draht fließt?',
+        a: ['Die Nadel wird abgelenkt.', 'Die Nadel wird warm.', 'Der Draht zieht den Kompass an.', 'Nichts, Kupfer ist nicht magnetisch.'], r: 0,
+        info: 'Der Strom erzeugt ein Magnetfeld um den Draht. Das Magnetfeld lenkt die Nadel ab.' },
+      { art: 'wahl', bild: 'kompass', lage: 60, zeit: 20, f: 'Welche Form haben die Feldlinien um einen geraden Leiter?',
+        a: ['Strahlen vom Leiter weg', 'Linien von Plus nach Minus', 'geschlossene Kreise', 'eine Spirale'], r: 2,
+        info: 'Die Feldlinien sind geschlossene Kreise um den Leiter. Sie haben keinen Anfang und kein Ende.' },
+      { art: 'wahl', bild: 'kompass', lage: 60, zeit: 30, f: 'Die Nadel schlägt nach Osten aus. Du vertauschst die Anschlüsse UND hältst den Kompass auf die andere Seite des Leiters. Wohin zeigt sie jetzt?',
+        a: ['nach Westen', 'genau nach Süden', 'gar nicht mehr abgelenkt', 'wieder nach Osten'], r: 3,
+        info: 'Jede der beiden Änderungen kehrt die Richtung um. Zusammen heben sie sich auf.' },
+      { art: 'wahl', bild: 'strommast', lage: 60, zeit: 20, f: 'Linke-Hand-Regel: Was zeigt der Daumen an?',
+        a: ['die Richtung der Feldlinien', 'die Flussrichtung der Elektronen', 'den Nordpol der Erde', 'die Stromstärke'], r: 1,
+        info: 'Daumen: Flussrichtung der Elektronen. Gekrümmte Finger: Richtung der Feldlinien.' }
+    ]
+  },
+  'p9-finale': {
+    klasse: 'Physik 9b', titel: 'Finale 9b', text: 'Kälte, Motoren, Kraftwerke, Elektromagnete', titelbild: 'schrottkran', an: false,
+    fragen: [
+      { art: 'wahl', bild: 'laeufer', zeit: 20, f: 'Warum kühlt Schwitzen den Körper?',
+        a: ['Schweiß ist kälter als die Haut.', 'Beim Verdunsten nimmt Schweiß Wärme von der Haut auf.', 'Schweiß hält die Luft fern.', 'Beim Verdunsten gibt Schweiß Wärme an die Haut ab.'], r: 1,
+        info: 'Zum Verdunsten braucht das Wasser Energie. Es nimmt sie als Wärme von der Haut auf.' },
+      { art: 'wahl', bild: 'schneeschuhe', zeit: 20, f: 'Warum streut der Winterdienst Salz?',
+        a: ['Salz ist warm.', 'Salz saugt das Eis auf.', 'Salz senkt die Schmelztemperatur von Eis.', 'Salz erhöht die Schmelztemperatur von Eis.'], r: 2,
+        info: 'Salziges Eis schmilzt schon unter 0 °C. Deshalb wird die Straße auch bei leichtem Frost frei.' },
+      { art: 'schaetzen', bild: 'eiswuerfel', zeit: 25, f: 'Eis und Salz im richtigen Verhältnis: Wie viel Grad unter null erreicht die Mischung höchstens?',
+        wert: 21, einheit: 'Grad', spanne: 25,
+        info: 'Rund 21 °C unter null. So hat man früher ohne Strom Speiseeis gemacht.' },
+      { art: 'wahl', bild: 'achterbahn', zeit: 20, f: 'Viertaktmotor: Welcher Takt kommt direkt nach dem Verdichten?',
+        a: ['Ansaugen', 'Ausstoßen', 'Arbeiten', 'Abkühlen'], r: 2,
+        info: 'Ansaugen, Verdichten, Arbeiten, Ausstoßen. Nur im Arbeitstakt treibt das Gas den Kolben an.' },
+      { art: 'wahl', bild: 'zug', zeit: 20, f: 'Ein Dieselmotor hat keine Zündkerze. Warum zündet der Diesel trotzdem?',
+        a: ['Stark verdichtete Luft ist sehr heiß.', 'Diesel brennt schon bei 20 °C.', 'Die Batterie heizt den Tank.', 'Der Auspuff ist heiß.'], r: 0,
+        info: 'Beim Verdichten steigt die Temperatur der Luft auf mehrere hundert Grad. Der eingespritzte Diesel entzündet sich von selbst.' },
+      { art: 'wahl', bild: 'blitz', zeit: 40, f: 'Ein Motor bekommt 80 kJ Energie und gibt 28 kJ als mechanische Arbeit ab. Wie groß ist der Wirkungsgrad?',
+        a: ['28 %', '52 %', '35 %', '65 %'], r: 2,
+        info: '28 kJ geteilt durch 80 kJ ist 0,35, also 35 %. Die übrigen 52 kJ gehen als Wärme verloren.' },
+      { art: 'wahl', bild: 'dampf', zeit: 25, f: 'Kohlekraftwerk: In welcher Reihenfolge wird die Energie weitergegeben?',
+        a: ['Turbine, Kessel, Generator', 'Kessel, Generator, Turbine', 'Generator, Turbine, Kessel', 'Kessel, Turbine, Generator'], r: 3,
+        info: 'Im Kessel entsteht heißer Dampf, er treibt die Turbine an, die Turbine dreht den Generator.' },
+      { art: 'schaetzen', bild: 'strommast', lage: 60, zeit: 25, f: 'Wie viel Prozent der Energie aus der Kohle macht ein modernes Kohlekraftwerk zu elektrischer Energie?',
+        wert: 45, einheit: '%', spanne: 35,
+        info: 'Ungefähr 45 %. Mehr als die Hälfte geht als Abwärme verloren, außer man heizt damit Häuser.' },
+      { art: 'wahl', bild: 'kompass', lage: 60, zeit: 20, f: 'Ein Kompass steht unter einem Leiter. Du vertauschst die Anschlüsse. Was macht die Nadel?',
+        a: ['Sie bleibt, wie sie ist.', 'Sie wird in die andere Richtung abgelenkt.', 'Sie dreht sich immer weiter.', 'Sie zeigt wieder nach Norden.'], r: 1,
+        info: 'Die Elektronen fließen andersherum. Damit dreht sich auch die Richtung der Feldlinien um.' },
+      { art: 'wahl', bild: 'nagelmagnet', zeit: 20, f: 'Was macht einen Elektromagneten NICHT stärker?',
+        a: ['mehr Windungen', 'ein Eisenkern', 'größere Stromstärke', 'vertauschte Anschlüsse'], r: 3,
+        info: 'Vertauscht man die Anschlüsse, tauschen nur Nordpol und Südpol den Platz.' },
+      { art: 'wahl', bild: 'schrottkran', zeit: 20, f: 'Warum hängt am Schrottkran ein Elektromagnet und kein Dauermagnet?',
+        a: ['Man kann ihn abschalten.', 'Er zieht auch Aluminium an.', 'Er braucht keine Energie.', 'Er rostet nicht.'], r: 0,
+        info: 'Strom aus, Magnetfeld weg: Der Schrott fällt genau dort herunter, wo er hin soll.' },
+      { art: 'schaetzen', bild: 'nabenmotor', zeit: 30, f: 'Wie oft dreht sich der Elektromotor im Akkustaubsauger Dyson V11 höchstens pro Minute?',
+        wert: 125000, einheit: 'Umdrehungen', spanne: 1.5, log: true,
+        info: 'Bis zu 125 000 Umdrehungen pro Minute. Ein Benzinmotor im Auto schafft meist nur 6000 bis 7000.' }
     ]
   },
   'p9-grundwissen': {
@@ -177,6 +236,12 @@ window.QUIZZE = {
 
 /* Fotos: alle von Wikimedia Commons, verkleinert und in WebP umgewandelt; am Bildschirm beschnitten. a = Urheber, l = Lizenz, u = Quelle */
 window.FOTOS = {
+  'kompass': { a: 'unbekannt', l: 'gemeinfrei', u: 'https://commons.wikimedia.org/wiki/File:Military_Compass_of_J._Lindsay_Brough.jpg' },
+  'oersted': { a: 'unbekannt', l: 'gemeinfrei', u: 'https://commons.wikimedia.org/wiki/File:Oersted_discovers_electromagnetism.jpg' },
+  'strommast': { a: 'Σ64', l: 'CC BY 4.0', u: 'https://commons.wikimedia.org/wiki/File:Kashima_Power_Line_07.jpg' },
+  'nagelmagnet': { a: 'Gina Clifford', l: 'CC BY-SA 4.0', u: 'https://commons.wikimedia.org/wiki/File:Homemade_Electromagnet.jpg' },
+  'schrottkran': { a: 'Alfred T. Palmer', l: 'gemeinfrei', u: 'https://commons.wikimedia.org/wiki/File:Allegheny_Ludlum_Steel_Corp_Scrap_Piles.jpg' },
+  'nabenmotor': { a: 'Andrez1', l: 'CC BY-SA 4.0', u: 'https://commons.wikimedia.org/wiki/File:Wheel_hub_motor_of_an_electric_kick_scooter%2C_sidepanel_removed_%282022%29.jpg' },
   'mondmann': { a: 'NASA', l: 'gemeinfrei', u: 'https://commons.wikimedia.org/wiki/File:Buzz_salutes_the_U.S._Flag-crop.jpg' },
   'blitz': { a: 'Astrobond', l: 'CC BY-SA 4.0', u: 'https://commons.wikimedia.org/wiki/File:Kazakhstan%27s_thunderous_apocalypse.jpg' },
   'eisberg': { a: 'Christoph Strässler', l: 'CC BY-SA 2.0', u: 'https://commons.wikimedia.org/wiki/File:Iceberg_close_to_Tasiilaq%2C_East_Greenland_-_31535167617.jpg' },
