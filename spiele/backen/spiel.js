@@ -888,7 +888,7 @@ class Kueche extends Basis {
       if (!W.punkte.some(p => p.da)) return this.ansage.setText('Fahr mit dem Finger über das Gebäck');
       if (W.punkte.filter(p => p.da).length > W.punkte.length * .8) { W.maske.getContext('2d').fillRect(0, 0, 320, 300); this.maleGuss(); }
       this.phase = 'belegen'; W.tuete.setVisible(false); funkeln(this, W.x, W.y - 130, 14); ton({ von: 600, bis: 1000, dauer: .2 }); this.ansage.setText('Und jetzt belegen: Tippe auf das Gebäck');
-      const frucht = Object.keys(REZEPT[W.daten[0]].braucht); this.schale([...new Set([...frucht, 'erdbeere', 'heidelbeere', 'herz', 'rang'])].slice(0, 5).map(k => [symbol(this, k), () => { W.belagArt = k; }]));
+      const frucht = Object.keys(REZEPT[W.daten[0]].braucht); this.schale([...frucht.filter(k => k !== 'sahne'), 'herz', 'rang'].map(k => [symbol(this, k), () => { W.belagArt = k; }]));
     } else if (this.phase === 'belegen') {
       if (W.belag < 1) return this.ansage.setText('Leg noch etwas Leckeres darauf');
       this.phase = 'streuen'; W.alt = null; W.tuete.setTexture(symbol(this, 'streuer')).setPosition(W.x, W.y - 250).setAngle(180).setVisible(true).setOrigin(.5, .5); this.ansage.setText('Zum Schluss: Streusel darüber');
