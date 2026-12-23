@@ -2,6 +2,9 @@
 const $ = id => document.getElementById(id);
 // Bildmaß in Spieleinheiten: 540 bis 760 hoch, 960 bis 1240 breit, füllt damit Tablets in 4:3 bis Handys.
 const Bild = { b: 960, h: 540, k: 1, fein: 1 };
+// Auf Handys fragt handy.js selbst nach dem Querformat, dort bleibt der Hinweis #quer weg. Sonst lägen zwei übereinander.
+const handyFragt = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 500 && window.top === window;
+let hochErlaubt = false;
 function messen() {
   const B = innerWidth, H = innerHeight, v = B / H;
   Bild.b = v > 16 / 9 ? Math.min(1240, Math.round(540 * v)) : 960;
@@ -12,8 +15,11 @@ function messen() {
   Object.assign($('ui').style, { width: Bild.b + 'px', height: Bild.h + 'px', left: l + 'px', top: o + 'px', transform: `scale(${Bild.k})` });
   Object.assign($('spiel').style, { left: l + 'px', top: o + 'px' });
   $('ui').classList.toggle('flach', Bild.h < 600);
-  $('quer').hidden = !(H > B * 1.15 && matchMedia('(pointer: coarse)').matches);
+  if (B >= H) hochErlaubt = false;                         // beim nächsten Mal hochkant wieder fragen
+  $('quer').hidden = handyFragt || hochErlaubt || !(H > B * 1.15 && matchMedia('(pointer: coarse)').matches);
 }
+
+$('querweiter').onclick = () => { hochErlaubt = true; messen(); };
 
 // ---------- Eingabe im Rennen ----------
 const Griff = { gas: false, bremse: false, vor: false, zurueck: false };
