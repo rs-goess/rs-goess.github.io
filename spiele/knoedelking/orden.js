@@ -15,9 +15,14 @@ const ORDEN = {
   faul:     { name: 'Arbeitsverweigerung', text: '45 Sekunden nur rumgestanden', teil: 'Schlafmütze', bild: 'h-schlaf', platz: 'hut', geheim: true },
   stroh:    { name: 'Wohin damit?', text: '1000 Weizen im Arm', teil: 'Strohhut', bild: 'h-stroh', platz: 'hut', geheim: true },
   bauch:    { name: 'Nicht kitzeln!', text: 'Den Bauch 10-mal angetippt', teil: 'Goldener Nabel', bild: 'a-nabel', platz: 'nabel', geheim: true },
-  sonne:    { name: 'Sonnenstich', text: 'Die Sonne 7-mal angetippt', teil: 'Sonnenbrille', bild: 'b-sonne', platz: 'brille', geheim: true }
+  sonne:    { name: 'Sonnenstich', text: 'Die Sonne 7-mal angetippt', teil: 'Sonnenbrille', bild: 'b-sonne', platz: 'brille', geheim: true },
+  gaertner: { name: 'Grüner Daumen', text: '100 Früchte geerntet', teil: 'Blumenkranz', bild: 'h-kranz', platz: 'hut', zaehler: 100, neu: true },
+  kunden:   { name: 'Kundenliebling', text: '25 Kunden bedient', teil: 'Fliege zum Umbinden', bild: 'a-schleife', platz: 'brust', zaehler: 25, neu: true },
+  kaiser:   { name: 'Knödel Kaiser', text: 'Alle fünf Festmahle geschafft', teil: 'Kaisermantel', bild: 'umhang', platz: 'ruecken', neu: true },
+  stream:   { name: 'Stream beendet', text: '10 Streamfliegen verscheucht', teil: 'Kopfhörer', bild: 'h-kopfhoerer', platz: 'hut', zaehler: 10, geheim: true, neu: true },
+  stiefel:  { name: 'Größe 47', text: 'Alten Stiefel ausgegraben', teil: 'Stiefel als Hut', bild: 'h-stiefel', platz: 'hut', geheim: true, neu: true }
 };
-const ORDENZAHL = Object.keys(ORDEN).length, ORDENBRETT = 'knoedelking-orden';
+const ORDENZAHL = Object.keys(ORDEN).length, ERSTE = Object.keys(ORDEN).filter(k => !ORDEN[k].neu), ORDENBRETT = 'knoedelking-orden';
 const Orden = {
   stand: { da: {}, z: {}, an: {}, ...speicher.lesen(ORDENBRETT) },
   schlange: [],
@@ -30,7 +35,7 @@ const Orden = {
     s.da[k] = 1;
     s.an[o.platz] ??= k;                                   // sofort anziehen, wenn der Platz frei ist
     this.schlange.push({ titel: o.name, text: `Neu zum Anziehen: ${o.teil}`, bild: o.bild });
-    if (this.zahl() === ORDENZAHL) { s.an.shirt = 'gold'; this.schlange.push({ titel: 'Alle Orden!', text: 'Neu zum Anziehen: Goldenes Shirt', bild: 'rumpf-gold' }); }
+    if (!o.neu && ERSTE.every(k => this.hat(k))) { s.an.shirt = 'gold'; this.schlange.push({ titel: 'Alle 15 von Seite 1!', text: 'Neu zum Anziehen: Goldenes Shirt', bild: 'rumpf-gold' }); }
     this.sichern(); szene.figur?.kleide(); szene.ordenKnopf?.wort.setText(`Orden ${this.zahl()}/${ORDENZAHL}`); this.zeige(szene);
   },
   zaehle(szene, k, n = 1) { if (this.hat(k)) return; const z = this.stand.z; z[k] = (z[k] ?? 0) + n; if (z[k] >= ORDEN[k].zaehler) this.gib(szene, k); else this.sichern(); },
@@ -40,7 +45,7 @@ const Orden = {
     const o = this.schlange[0], b = bild(szene, o.bild, -158, 0), [x, y] = szene.ordenOrt ?? [480, 122];
     b.gr(Math.min(1.3, 56 / (b.width / K - 20), 56 / (b.height / K - 20)));
     const c = szene.ordenSchild = szene.add.container(x, -80, [szene.add.rectangle(-150, -30, 1.5, 700, STIL.faden).setOrigin(.5, 1), szene.add.rectangle(150, -30, 1.5, 700, STIL.faden).setOrigin(.5, 1),
-      bild(szene, schild(szene, 410, 82, 'gold'), 0, 0), bild(szene, schild(szene, 70, 66, 'hell'), -158, 0), b, gross(szene, 38, -14, o.titel, 20), schrift(szene, 38, 17, o.text, 18)]).setDepth(850);
+      bild(szene, schild(szene, 410, 82, 'gold'), 0, 0), bild(szene, schild(szene, 70, 66, 'hell'), -158, 0), b, gross(szene, 38, -14, o.titel, 20), schrift(szene, 38, 17, o.text, o.text.length > 36 ? 16 : 18)]).setDepth(850).setScrollFactor(0);
     [523, 659, 784, 1046].forEach((f, i) => szene.time.delayedCall(i * 90, () => ton({ von: f, dauer: .25, laut: .1 })));
     szene.tweens.add({ targets: c, y, duration: 450, ease: 'Back.easeOut', onComplete: () => szene.tweens.add({ targets: c, y: -80, delay: 2600, duration: 300, ease: 'Quad.easeIn', onComplete: () => { this.schlange.shift(); c.destroy(); szene.ordenSchild = null; this.zeige(szene); } }) });
   }
@@ -74,27 +79,30 @@ function kleide(szene, c, ohne = []) {
   const was = p => ohne.includes(p) ? null : ORDEN[an[p]]?.bild;
   if (was('brille')) dazu(c.kopf, bild(szene, was('brille'), 0, -24.5));
   const hut = was('hut');
-  if (hut) { const h = szene.textures.get(hut).getSourceImage(), b = h.width / K - 20, t = h.height / K - 20; dazu(c.kopf, bild(szene, hut, { 'h-stirnband': 4, 'h-schlaf': 9 }[hut] ?? 0, hut === 'h-stirnband' ? -37 : -44, b / 2, t)); }
+  if (hut) { const h = szene.textures.get(hut).getSourceImage(), b = h.width / K - 20, t = h.height / K - 20; dazu(c.kopf, bild(szene, hut, { 'h-stirnband': 4, 'h-schlaf': 9, 'h-stiefel': 4 }[hut] ?? 0, { 'h-stirnband': -37, 'h-kopfhoerer': -8, 'h-kranz': -38 }[hut] ?? -44, b / 2, t)); }
   if (was('nabel')) dazu(c.bauch, bild(szene, 'a-nabel', 0, 9));
   if (was('hand')) for (const a of [c.armL, c.armR]) dazu(a.unten, bild(szene, 'a-box', 0, 27));
-  if (was('ruecken')) for (const r of [-1, 1]) dazu(c, bild(szene, 'fluegel', r * 14, -92, 9, 31).gr(1.9).setAngle(r * 48), false);
+  if (was('ruecken') === 'umhang') dazu(c, bild(szene, 'umhang', 0, -116, 58, 4), false);
+  else if (was('ruecken')) for (const r of [-1, 1]) dazu(c, bild(szene, 'fluegel', r * 14, -92, 9, 31).gr(1.9).setAngle(r * 48), false);
   c.rumpf.setTexture({ schnell: 'rumpf-rot', gold: 'rumpf-gold' }[an.shirt] ?? 'rumpf');
   c.stern?.destroy(); c.stern = null;
-  if (was('brust')) { c.stern = bild(szene, 'a-stern', 18, -113).gr(.6); c.add(c.stern); }
+  if (was('brust') === 'a-schleife') { c.stern = bild(szene, 'a-schleife', 0, -120).gr(.8); c.add(c.stern); }
+  else if (was('brust')) { c.stern = bild(szene, 'a-stern', 18, -113).gr(.6); c.add(c.stern); }
 }
 
 class OrdenSzene extends Phaser.Scene {
   constructor() { super('Orden'); }
-  create() {
+  create({ seite = 0 }) {
     const h = MASS.hoehe, o = (h - 540) / 2;
     kamera(this); this.cameras.main.setBackgroundColor(STIL.grund);
     bild(this, 'leiste', 480, 0, 490, 2);
-    gross(this, 370, 27, `Orden: ${Orden.zahl()} von ${ORDENZAHL}`, 26);
+    gross(this, 300, 27, `Orden: ${Orden.zahl()} von ${ORDENZAHL}`, 26);
     knopf(this, 868, 28, 160, 48, 'Zurück', () => this.weg(), 'gold', 21);
     this.input.keyboard?.once(Phaser.Input.Keyboard.Events.KEY_DOWN + 'ESC', () => this.weg());
-    this.karten = {};
+    knopf(this, 690, 28, 170, 48, seite ? 'Seite 1' : 'Seite 2', () => { ton({ von: 420, bis: 640, dauer: .1 }); this.scene.start('Orden', { seite: seite ? 0 : 1 }); }, 'hell', 19);
+    this.daten = { seite }; this.karten = {};
     const b = 143, hoch = Math.min(170, (h - 92) / 3 - 8);
-    Object.entries(ORDEN).forEach(([k, u], i) => {
+    Object.entries(ORDEN).filter(([, u]) => !!u.neu === !!seite).forEach(([k, u], i) => {
       const x = 80 + i % 5 * (b + 7), y = 84 + hoch / 2 + Math.floor(i / 5) * (hoch + 8), da = Orden.hat(k), zu = u.geheim && !da;
       const karte = bild(this, schild(this, b, Math.round(hoch), da ? 'gruen' : 'brei'), x, y).setAlpha(da ? 1 : .75);
       const sym = bild(this, zu ? 'fragezeichen' : u.bild, x, y - hoch * .27), gr = Math.min(1.2, 58 / (sym.width / K - 20), hoch * .36 / (sym.height / K - 20));
@@ -109,7 +117,7 @@ class OrdenSzene extends Phaser.Scene {
     });
     this.figur = baecker(this, 856, h - 118).setScale(1.6);
     this.text = schrift(this, 856, h - 74, Orden.zahl() ? 'Tipp auf einen Orden,\num das Teil an- oder\nauszuziehen.' : 'Jeder Orden schaltet\netwas zum Anziehen frei.', 17);
-    if (Orden.zahl() === ORDENZAHL) knopf(this, 856, 90, 180, 44, 'Goldshirt', () => this.trage('gold', 'shirt'), 'hell', 17);
+    if (!seite && ERSTE.every(k => Orden.hat(k))) knopf(this, 856, 90, 180, 44, 'Goldshirt', () => this.trage('gold', 'shirt'), 'hell', 17);
     this.male(); this.bauch = 0;
   }
   trage(k, platz) {
