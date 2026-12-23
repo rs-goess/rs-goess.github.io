@@ -4,7 +4,7 @@ const E = Phaser.Input.Events;
 
 // ---------- Bausteine ----------
 const text = (s, x, y, t, gr = 22, farbe = STIL.dunkel, dick = 500) =>
-  s.add.text(x, y, t, { fontFamily: STIL.schrift, fontSize: gr, color: farbe, fontStyle: String(dick), align: 'center' }).setOrigin(.5).setResolution(2);
+  s.add.text(x, y, t, { fontFamily: STIL.schrift, fontSize: gr >= 30 ? gr : Math.min(30, gr * G), color: farbe, fontStyle: String(dick), align: 'center' }).setOrigin(.5).setResolution(2);
 
 // Was noch nicht gefunden ist, zeigt nur seinen Umriss
 const schatten = b => b.setTint(STIL.umriss).setTintMode(Phaser.TintModes.FILL).setAlpha(stil === 'neon' ? .3 : .16);
@@ -14,14 +14,17 @@ function knopf(s, x, y, b, h, t, los, { an = true, gr = 23, bild: bd, zahl: mark
   const c = s.add.container(x, y).setDepth(500), art = ja => platte(s, b, h, ja ? 'wahl' : an ? 'hell' : 'aus'), f = zeig(s, 0, 0, art(false));
   c.add(f);
   if (bd && quer) {
-    const i = zeig(s, -b / 2 + 40, 2, bd); i.setScale(i.scale * Math.min(46 / i.displayWidth, (h - 24) / i.displayHeight));
-    c.add([i, text(s, b / 2 - 45, 10, unter, 15, STIL.dunkel, 800)]); if (c.list[2].width > 60) c.list[2].setScale(60 / c.list[2].width);
+    const i = zeig(s, -b / 2 + 40, 2, bd); i.setScale(i.scale * Math.min(b * .33 / i.displayWidth, (h - 24) / i.displayHeight));
+    c.add([i, text(s, b / 2 - 45, 10, unter, 15, STIL.dunkel, 800)]); if (c.list[2].width > b * .42) c.list[2].setScale(b * .42 / c.list[2].width);
     if (marke) c.add([s.add.circle(b / 2 - 18, -h / 2 + 15, 14, STIL.pink), text(s, b / 2 - 18, -h / 2 + 16, marke, marke > 99 ? 12 : 15, '#fff', 800)]);
   } else if (bd) {
     const zwei = unter?.includes('\n'), i = zeig(s, 0, -h * (zwei ? .19 : .16), bd), g = Math.min((b - 34) / i.displayWidth, h * (zwei ? .42 : .5) / i.displayHeight);
     c.add([i.setScale(i.scale * g).setAlpha(an ? 1 : .45), text(s, 0, h * (zwei ? .15 : .21), t, 17, STIL.dunkel, 800), text(s, 0, h * (zwei ? .32 : .345), unter ?? '', 17, STIL.dunkel)]);
+    if (zwei && G > 1) {   // am Handy bricht die Beschreibung um, statt winzig zu werden
+      const [i, name, satz] = c.list.slice(1); i.y = -h * .25; name.y = h * .055; satz.setOrigin(.5, 0).setWordWrapWidth(b - 30).setLineSpacing(-3).y = name.y + 15; satz.setScale(Math.min(1, (h / 2 - 10 - satz.y) / satz.height));
+    }
     for (let n = 0; n < (st ?? 0); n++) { const q = zeig(s, -b / 2 + 22 + n * 15, -h / 2 + 22, symbol(s, 'rang')); c.add(q.setScale(q.scale * .5)); }
-    if (marke) c.add([s.add.circle(b / 2 - 20, -h / 2 + 20, 17, STIL.pink), text(s, b / 2 - 20, -h / 2 + 21, marke, marke > 99 ? 14 : 18, '#fff', 800)]);
+    if (marke) c.add([s.add.circle(b / 2 - 20, -h / 2 + 20, 17 * G, STIL.pink), text(s, b / 2 - 20, -h / 2 + 21, marke, marke > 99 ? 14 : 18, '#fff', 800)]);
   } else c.add(text(s, 0, 1, t, gr, an ? STIL.blau : STIL.dunkel, 800).setAlpha(an ? 1 : .7));
   c.list.forEach(o => o.type === 'Text' && o.width > b - 32 && o.setScale((b - 32) / o.width));
   c.setSize(b, h).setInteractive({ useHandCursor: an });
@@ -49,9 +52,9 @@ class Wahl {
 
 // Fenster: Punkte mit Bild werden Kacheln, ohne Bild breite Knöpfe darunter.
 function fenster(s, titel, punkte, satz, davor = null) {   // davor: ein offenes Fenster, das danach wieder dran ist
-  const K = punkte.filter(p => p.bild), L = punkte.filter(p => !p.bild), spalten = Math.max(1, K.length > 10 ? 6 : K.length > 8 ? 5 : K.length > 6 ? 4 : K.length > 5 ? 3 : K.length), reihen = Math.ceil(K.length / spalten);
+  const K = punkte.filter(p => p.bild), L = punkte.filter(p => !p.bild), spalten = Math.max(1, G > 1 ? Math.min(8, K.length > 7 ? Math.ceil(K.length / 2) : K.length) : K.length > 10 ? 6 : K.length > 8 ? 5 : K.length > 6 ? 4 : K.length > 5 ? 3 : K.length), reihen = Math.ceil(K.length / spalten);
   const neben = L.filter(p => p.neben).length === 2, zeilen = L.length - (neben ? 1 : 0);   // zwei Knöpfe dürfen nebeneinander stehen
-  const kb = spalten > 5 ? 143 : 164, kh = 162, b = Math.max(560, K.length ? spalten * (kb + 10) + (spalten > 5 ? 34 : 60) : 0), sz = satz ? text(s, B / 2, 0, satz, 20).setWordWrapWidth(b - 56).setDepth(902) : null, hs = sz ? Math.max(34, sz.height + 8) : 0, h = 92 + hs + reihen * (kh + 10) + zeilen * 72 + 14, oben = H / 2 - h / 2;
+  const kb = G > 1 ? Math.floor(Math.min(spalten < 6 ? 236 : 164 * G, (B - 70) / spalten - 10)) : spalten > 5 ? 143 : 164, zh = G > 1 ? 74 : 62, b = Math.max(560, K.length ? spalten * (kb + 10) + (spalten > 5 ? 34 : 60) : 0), sz = satz ? text(s, B / 2, 0, satz, 20).setWordWrapWidth(b - 56).setDepth(902) : null, hs = sz ? Math.max(34, sz.height + 8) : 0, kh = Math.floor(Math.min(162 * G, (H - 118 - hs - zeilen * (zh + 10)) / Math.max(1, reihen) - 10)), h = 92 + hs + reihen * (kh + 10) + zeilen * (zh + 10) + 14, oben = H / 2 - h / 2;
   const teile = [s.add.rectangle(B / 2, H / 2, B, H, STIL.schleier, .35).setDepth(900).setInteractive(), zeig(s, B / 2, H / 2, platte(s, b, Math.round(h), 'rosa')).setDepth(901),
     text(s, B / 2, oben + 48, titel, 31, STIL.dunkel, 800).setDepth(902)];
   if (sz) teile.push(sz.setY(oben + 71 + hs / 2));
@@ -59,7 +62,7 @@ function fenster(s, titel, punkte, satz, davor = null) {   // davor: ein offenes
   const zu = () => { teile.forEach(t => t.destroy()); s.dialog = davor; };
   const los = p => () => { if (s.time.now < ab) { ab = Math.min(bis, Math.max(ab, s.time.now + ruhe * .67)); return; } ton({ von: 420, bis: 620 }); zu(); p.los?.(); };
   const kn = [...K.map((p, i) => { const r = Math.floor(i / spalten), n = Math.min(spalten, K.length - r * spalten); return knopf(s, B / 2 + (i % spalten - (n - 1) / 2) * (kb + 10), y0 + kh / 2 + r * (kh + 10), kb, kh, p.text, los(p), p); }),
-    ...L.map((p, i) => neben ? knopf(s, B / 2 + (i ? 1 : -1) * Math.min(b * .24, 200), y0 + reihen * (kh + 10) + 34, Math.min(b * .45, 380), 62, p.text, los(p), p) : knopf(s, B / 2, y0 + reihen * (kh + 10) + 34 + i * 72, 480, 62, p.text, los(p), p))];
+    ...L.map((p, i) => neben ? knopf(s, B / 2 + (i ? 1 : -1) * Math.min(b * .24, 200), y0 + reihen * (kh + 10) + 3 + zh / 2, Math.min(b * .45, 380), zh, p.text, los(p), p) : knopf(s, B / 2, y0 + reihen * (kh + 10) + 3 + zh / 2 + i * (zh + 10), 480, zh, p.text, los(p), p))];
   kn.forEach(k => k.setDepth(910)); teile.push(...kn); teile.forEach(t => { t.setScrollFactor(0, 0, true); if (davor) t.depth += 40; });
   if (ruhe > 250) s.tweens.add({ targets: kn, alpha: { from: .45, to: 1 }, duration: ruhe, ease: 'Quad.easeIn' });
   const punkteIn = [...K, ...L];
@@ -116,7 +119,7 @@ class Basis extends Phaser.Scene {
   aufbau({ leiste = true } = {}) {
     this.dialog = null; this.imMenue = false; this.still = false; this.pausiert = null; this.jubel = false; this.karte = null;
     
-    this.cameras.main.setOrigin(0, 0).setZoom(2).setScroll(0, 0);
+    this.cameras.main.setOrigin(0, 0).setZoom(2).setScroll(-RX, 0);   // Räume stehen in der Mitte, Laufwelten stellen die Kamera selbst
     this.cameras.main.fadeIn(220, STIL.grund >> 16, STIL.grund >> 8 & 255, STIL.grund & 255);
     const T = this.T = this.input.keyboard?.addKeys('UP,DOWN,LEFT,RIGHT,W,A,S,D,SPACE,ENTER,E,M,P');
     this.ab = this.time.now + 350;
@@ -140,7 +143,7 @@ class Basis extends Phaser.Scene {
     const fix = o => o.setScrollFactor(0, 0, true).setDepth(800);
     fix(zeig(this, B / 2, H - 25, platte(this, B, 54, 'hell')));
     const ziel = fix(text(this, B / 2, H - 25, '', 22, STIL.dunkel, 800));
-    fix(knopf(this, B - 62, 40, 112, 60, 'Menü', () => this.menue(), { gr: 21 })).setDepth(905);   // auch über offenen Fenstern erreichbar
+    fix(knopf(this, B - 62 * G, 40 * G, Math.round(112 * G), Math.round(60 * G), 'Menü', () => this.menue(), { gr: 21 })).setDepth(905);   // auch über offenen Fenstern erreichbar
     let teile = [], alt = '';
     return () => {
       const z = naechstesZiel(); if (ziel.text !== z) { ziel.setText(z).setScale(1); if (ziel.width > B - 50) ziel.setScale((B - 50) / ziel.width); }
@@ -148,9 +151,9 @@ class Basis extends Phaser.Scene {
       if (neu === alt) return;
       alt = neu; teile.forEach(o => o.destroy()); teile = [];
       let x = 14; const inhalt = [];
-      for (const [k, n] of da) { const i = zeig(this, x + 16, 38, k === 'ware' ? warenbild(this, 'erdbeere') : symbol(this, k)); i.setScale(i.scale * (k === 'ware' ? .58 : .84)); const t = text(this, x + 37, 39, n, 21, STIL.dunkel, 800).setOrigin(0, .5); inhalt.push(fix(i), fix(t)); if (k === 'rang') { const b = 46, xb = x + 44 + t.width; inhalt.push(fix(this.add.rectangle(xb, 39, b, 12, 0xf1dcd6).setOrigin(0, .5).setStrokeStyle(2, STIL.keks)), fix(this.add.rectangle(xb + 1, 39, (b - 2) * Math.min(1, S.xp / xpZiel(S.level)), 9, STIL.gold).setOrigin(0, .5))); x += b + 8; } x += 50 + t.width; }
-      const eng = Math.min(1, (this.scene.key === 'Garten' ? 676 : 824) / x); if (eng < 1) { inhalt.forEach(o => { o.x *= eng; o.setScale(o.scale * eng); }); x *= eng; }   // volle Vorräte passen neben den Tonknopf
-      teile = [fix(zeig(this, (x + 8) / 2 + 2, 38, platte(this, Math.ceil((x + 8) / 20) * 20, 54, 'hell'))).setDepth(799), ...inhalt];
+      for (const [k, n] of da) { const i = zeig(this, x + 16, 38, k === 'ware' ? warenbild(this, 'erdbeere') : symbol(this, k)); i.setScale(i.scale * (k === 'ware' ? .58 : .84)); const t = text(this, x + 37, 39, n, 21 / G, STIL.dunkel, 800).setOrigin(0, .5); inhalt.push(fix(i), fix(t)); if (k === 'rang') { const b = 46, xb = x + 44 + t.width; inhalt.push(fix(this.add.rectangle(xb, 39, b, 12, 0xf1dcd6).setOrigin(0, .5).setStrokeStyle(2, STIL.keks)), fix(this.add.rectangle(xb + 1, 39, (b - 2) * Math.min(1, S.xp / xpZiel(S.level)), 9, STIL.gold).setOrigin(0, .5))); x += b + 8; } x += 50 + t.width; }
+      const eng = Math.min(G, (B - (this.scene.key === 'Garten' ? 284 : 136) * G) / x); if (eng !== 1) { inhalt.forEach(o => { o.x *= eng; o.y = 38 * G + (o.y - 38) * eng; o.setScale(o.scale * eng); }); x *= eng; }   // volle Vorräte passen neben den Tonknopf
+      teile = [fix(zeig(this, (x + 8) / 2 + 2, 38 * G, platte(this, Math.ceil((x + 8) / 20) * 20, Math.round(54 * G), 'hell'))).setDepth(799), ...inhalt];
     };
   }
   // Menü mitten im Spiel. Ein offenes Fenster bleibt darunter liegen.
@@ -217,12 +220,12 @@ class Basis extends Phaser.Scene {
   }
   urkunde(titel, satz, sym) {
     if (this.karte || !['wahl', undefined].includes(this.phase)) { this.time.delayedCall(1500, () => this.urkunde(titel, satz, sym)); return; }
-    const k = this.karte = this.add.container(B / 2, -70, [zeig(this, 0, 0, platte(this, 640, 104, 'hell')), zeig(this, -266, 0, symbol(this, sym)).setScale(.5), text(this, 34, -17, titel, 25, STIL.rotT, 800), text(this, 34, 19, satz, 17)]);
-    [k.list[2], k.list[3]].forEach(o => o.width > 500 && o.setScale(500 / o.width)); k.setDepth(960).setScrollFactor(0, 0, true);
+    const k = this.karte = this.add.container(B / 2, -90, [zeig(this, 0, 0, platte(this, Math.round(640 * G), Math.round(104 * G), 'hell')), zeig(this, -266 * G, 0, symbol(this, sym)).setScale(.5 * G), text(this, 34 * G, -17 * G, titel, 25, STIL.rotT, 800), text(this, 34 * G, 19 * G, satz, 17)]);
+    [k.list[2], k.list[3]].forEach(o => o.width > 500 * G && o.setScale(500 * G / o.width)); k.setDepth(960).setScrollFactor(0, 0, true);
     [659, 784, 988, 1319].forEach((f, i) => this.time.delayedCall(i * 80, () => ton({ von: f, dauer: .25 }))); this.tweens.add({ targets: k.list[1], angle: { from: -12, to: 12 }, yoyo: true, repeat: 6, duration: 180 });
-    this.tweens.add({ targets: k, y: 112, duration: 420, ease: 'Back.easeOut' }); this.tweens.add({ targets: k, y: -80, delay: 3200, duration: 320, ease: 'Quad.easeIn', onComplete: () => { k.destroy(); this.karte = null; } });
+    this.tweens.add({ targets: k, y: 112 * G, duration: 420, ease: 'Back.easeOut' }); this.tweens.add({ targets: k, y: -90, delay: 3200, duration: 320, ease: 'Quad.easeIn', onComplete: () => { k.destroy(); this.karte = null; } });
   }
-  hinweisZeile(t) { const m = text(this, B / 2, H - 82, t, 24, STIL.blau, 800).setStroke(STIL.weiss, 9).setScrollFactor(0).setDepth(960); this.tweens.add({ targets: m, alpha: 0, delay: 3200, duration: 600, onComplete: () => m.destroy() }); }
+  hinweisZeile(t) { const m = text(this, B / 2, H - 82, t, 24, STIL.blau, 800).setStroke(STIL.weiss, 9).setScrollFactor(0).setDepth(960); if (m.width > B - 30) m.setScale((B - 30) / m.width); this.tweens.add({ targets: m, alpha: 0, delay: 3200, duration: 600, onComplete: () => m.destroy() }); }
   levelAuf() {
     S.xp -= xpZiel(S.level); S.level++; const geld = Math.round(12 * S.level ** 1.5); verdiene(geld); sichern(); this.jubel = true;
     const y = 200, t = [this.add.image(B / 2, y, strahlenbild(this)).setTint(0xffd45e), zeig(this, B / 2, y - 10, symbol(this, 'rang')), text(this, B / 2, y - 6, S.level, 44, STIL.weiss, 800).setStroke(STIL.dunkel, 7), text(this, B / 2, y + 88, `Level ${S.level}! Geschenk: ${talerText(geld)}`, 32, STIL.dunkel, 800).setStroke(STIL.weiss, 9)];
@@ -268,7 +271,7 @@ class Laufwelt extends Basis {
     const los = p => { if (this.finger === p) this.finger = null; };
     this.input.on(E.POINTER_UP, los); this.input.on(E.POINTER_UP_OUTSIDE, los);
     this.kamera(1); this.andere = new Map();
-    if (Netz.an) knopf(this, 74, 108, 128, 62, 'Rufen', () => { if (!this.dialog && !this.pausiert) zurufe(this); }, { gr: 22 }).setDepth(790).setScrollFactor(0, 0, true);
+    if (Netz.an) knopf(this, 74 * G, 108 * G, Math.round(128 * G), Math.round(62 * G), 'Rufen', () => { if (!this.dialog && !this.pausiert) zurufe(this); }, { gr: 22 }).setDepth(790).setScrollFactor(0, 0, true);
     if (Netz.an && this.registry.get('raumNeu')) { this.registry.set('raumNeu', false); this.time.delayedCall(700, () => fenster(this, `Euer Raumcode: ${Netz.codeText(Netz.raum)}`, [{ text: 'Los geht’s' }], 'Die anderen tippen im Startbild auf „Zusammen spielen“ und geben den Code ein. Du findest ihn immer im Menü.')); }
   }
   ort(o) { this.orte.push(o); return o; }
@@ -324,19 +327,19 @@ class Titel extends Basis {
   create() {
     if (this.registry.get('stilNeu')) { this.registry.set('stilNeu', false); vergissBilder(this); }
     Netz.ende(); this.aufbau({ leiste: false }); imSpiel = false;
-    zeig(this, 800, H / 2, landbild(this, 'garten', 1600, 1));
-    const h = zeig(this, 752, 490, hausbild(this, 4, 1), true); h.setScale(h.scale * 1.15);
-    [['katze', 562], ['hase', 915], ['hund', 492]].forEach(([k, x], i) => { const g = gestalt(this, x, 512 + i * 8, tierbild(this, k)); g.setScale(1.25 * (x > 700 ? -1 : 1), 1.25); this.tweens.add({ targets: g, scaleY: 1.3, yoyo: true, repeat: -1, duration: 700 + i * 130, ease: 'Sine.easeInOut' }); });
-    const t = zeig(this, 302, 158, titelbild(this)); t.setScale(t.scale * .92);
+    zeig(this, 800 - RX, H / 2, landbild(this, 'garten', 1600, 1)); const breit = RX > 90, hx = breit ? 160 : 0;
+    const h = zeig(this, 752 + hx, 490, hausbild(this, 4, 1), true); h.setScale(h.scale * 1.15);
+    [['katze', 562], ['hase', 915], ['hund', 492]].forEach(([k, x], i) => { const g = gestalt(this, x + hx, 512 + i * 8, tierbild(this, k)); g.setScale(1.25 * (x > 700 ? -1 : 1), 1.25); this.tweens.add({ targets: g, scaleY: 1.3, yoyo: true, repeat: -1, duration: 700 + i * 130, ease: 'Sine.easeInOut' }); });
+    const t = zeig(this, breit ? 215 : 302, 158, titelbild(this)); t.setScale(t.scale * .92);
     if (!RUHIG) this.tweens.add({ targets: t, angle: { from: -1.2, to: .8 }, yoyo: true, repeat: -1, duration: 2600, ease: 'Sine.easeInOut' });
     const alt = geladen(), neu = () => this.wechsel('Avatar', { neu: true });
     const p = [{ t: 'Neues Spiel', los: () => alt ? fenster(this, 'Neues Spiel anfangen?', [{ text: 'Doch weiterspielen', los: () => p[0].los() }, { text: 'Neues Spiel', los: neu }], 'Dein altes Spiel kannst du unter Spielstand zurückholen.') : neu() }, { t: 'Zusammen spielen', los: () => this.wechsel('Zusammen') }, { t: 'Spielstand', los: () => Spielstand.oeffnen() }];
     if (alt) p.unshift({ t: `Weiterspielen, Level ${alt.level}`, los: () => { S = alt; imSpiel = true; zuletzt = Object.keys(S.hat).filter(k => habe(k)).slice(-5); this.wechsel('Garten'); } });
-    const kn = p.map((o, i) => knopf(this, 290, (p.length > 3 ? 316 : 330) + i * (p.length > 3 ? 63 : 74), 340, p.length > 3 ? 60 : 70, o.t, () => { ton({ von: 300, bis: 700 }); o.los(); }, { gr: 27 }));
+    const kn = p.map((o, i) => knopf(this, ...(breit ? [215 + (i % 2 * 2 - 1) * 173, 372 + Math.floor(i / 2) * 94, 336, 84] : [290, (p.length > 3 ? 316 : 330) + i * (p.length > 3 ? 63 : 74), 340, p.length > 3 ? 60 : 70]), o.t, () => { ton({ von: 300, bis: 700 }); o.los(); }, { gr: 27 }));
     // Stil wählen: jede Kachel zeigt denselben Kuchen in ihrem Stil
     const stile = Object.entries(STILE).map(([k, o], i) => {
-      const x = B / 2 + (i - 2) * 178, c = knopf(this, x, 584, 170, 90, '', () => this.stilWechseln(k));
-      const q = zeig(this, -50, 0, probebild(this, k)); q.setScale(q.scale * .9); c.add([q, text(this, 32, 1, o.name, 20, STIL.dunkel, 800)]); if (c.list[3].width > 86) c.list[3].setScale(86 / c.list[3].width);
+      const x = X(M + (i - 2) * 178), c = knopf(this, x, 584, W(170), 90, '', () => this.stilWechseln(k));
+      const q = zeig(this, -50, 0, probebild(this, k)); q.setScale(q.scale * .9); q.x = W(-50); c.add([q, text(this, W(32), 1, o.name, 20, STIL.dunkel, 800)]); if (c.list[3].width > W(90)) c.list[3].setScale(W(90) / c.list[3].width);
       const w = c.wahl; c.wahl = ja => w(ja || k === stil); return c;
     });
     this.wahl = new Wahl([...kn, ...stile]);
@@ -346,31 +349,31 @@ class Titel extends Basis {
     this.wechselt = true; ton({ von: 400, bis: 1000, dauer: .25 }); nimmStil(k); merkeStil();
     const neu = () => { this.wechselt = false; this.registry.set('stilNeu', true); this.scene.restart(); }; ladeSchrift().then(neu, neu);
   }
-  update(z, ms) { const t = this.lies(); if (this.takt(t, 0)) return; this.wahl.tasten(t); if (Math.random() < ms / 200) glitzer(this, 612 + Math.random() * 280, 250 + Math.random() * 250); }
+  update(z, ms) { const t = this.lies(); if (this.takt(t, 0)) return; this.wahl.tasten(t); if (Math.random() < ms / 200) glitzer(this, 612 + (RX > 90 ? 160 : 0) + Math.random() * 280, 250 + Math.random() * 250); }
 }
 
 // ---------- Avatar ----------
 class Avatar extends Basis {
   constructor() { super('Avatar'); }
-  create({ neu } = {}) {
+  create({ neu, look } = {}) {
     neu = neu && !imSpiel;   // mitten im Spiel nur umziehen, nie neu anfangen
     this.aufbau({ leiste: false });
-    this.neu = neu; this.look = { ...(neu ? LEER() : S).look };
-    zeig(this, B / 2, H / 2, landbild(this, 'wald', 1500));
-    text(this, B / 2, 52, 'So siehst du aus', 40, STIL.dunkel, 800);
-    zeig(this, 190, 355, platte(this, 290, 550, 'rosa')); zeig(this, 652, 355, platte(this, 590, 550, 'rosa'));
-    this.puppe = person(this, 190, 545, figurbild(this, this.look, 'schuerze')).setScale(3.3);
-    this.add.zone(190, 370, 230, 360).setInteractive().on(E.GAMEOBJECT_POINTER_DOWN, () => { if (!this.dialog) tanzen(this, [this.puppe]); }); text(this, 190, 590, 'Tipp mich an!', 20, STIL.blau, 800);
+    this.neu = neu; this.look = { ...(look ?? (neu ? LEER() : S).look) };
+    zeig(this, M, H / 2, landbild(this, 'wald', 1500));
+    text(this, M, 52, 'So siehst du aus', 40, STIL.dunkel, 800);
+    zeig(this, X(190), 355, platte(this, W(290), 550, 'rosa')); zeig(this, X(652), 355, platte(this, W(590), 550, 'rosa'));
+    this.puppe = person(this, X(190), 545, figurbild(this, this.look, 'schuerze')).setScale(3.3);
+    this.add.zone(X(190), 370, 230, 360).setInteractive().on(E.GAMEOBJECT_POINTER_DOWN, () => { if (!this.dialog) tanzen(this, [this.puppe]); }); text(this, X(190), 590, 'Tipp mich an!', 20, STIL.blau, 800);
     const kn = [];
     Object.entries({ figur: 'Figur', frisur: 'Frisur', haar: 'Haarfarbe', haut: 'Hautfarbe', kleidung: 'Kleidung' }).forEach(([k, name], r) => {
       const y = 128 + r * 88, n = k === 'figur' ? 2 : 4;
-      text(this, 456, y, name, 24, STIL.dunkel, 800);
+      text(this, X(456), y, name, 24, STIL.dunkel, 800);
       for (let i = 0; i < n; i++) {
-        const c = knopf(this, n === 2 ? 626 + i * 202 : 576 + i * 101, y, n === 2 ? 196 : 96, 84, '', () => { this.look[k] = i; ton({ von: 400 + i * 80, bis: 520 + i * 80 }); this.neuMalen(); });
-        c.bd = zeig(this, n === 2 ? -52 : 0, 0, this.auswahl(k, i)); c.bd.setScale(c.bd.scale * .88); c.add(c.bd); if (n === 2) c.add(text(this, 30, 1, ['Mädchen', 'Junge'][i], 21, STIL.dunkel, 800)); c.k = k; c.i = i; kn.push(c);
+        const c = knopf(this, X(n === 2 ? 626 + i * 202 : 576 + i * 101), y, W(n === 2 ? 196 : 96), 84, '', () => { this.look[k] = i; ton({ von: 400 + i * 80, bis: 520 + i * 80 }); this.neuMalen(); });
+        c.bd = zeig(this, n === 2 ? W(-52) : 0, 0, this.auswahl(k, i)); c.bd.setScale(c.bd.scale * .88); c.add(c.bd); if (n === 2) c.add(text(this, W(30), 1, ['Mädchen', 'Junge'][i], 21, STIL.dunkel, 800)); c.k = k; c.i = i; kn.push(c);
       }
     });
-    kn.push(knopf(this, 727, 576, 400, 70, neu ? 'Los geht’s' : 'Fertig', () => { if (neu) { Spielstand.aufheben(); S = LEER(); } S.look = this.look; imSpiel = true; this.wechsel('Garten'); }, { gr: 28 }));
+    kn.push(knopf(this, X(727), 576, W(400), 70, neu ? 'Los geht’s' : 'Fertig', () => { if (neu) { Spielstand.aufheben(); S = LEER(); } S.look = this.look; imSpiel = true; this.wechsel('Garten'); }, { gr: 28 }));
     this.kn = kn; this.wahl = new Wahl(kn);
     this.haken = {}; this.neuMalen();
   }
@@ -382,7 +385,7 @@ class Avatar extends Basis {
     for (const c of this.kn) if (c.k === 'frisur' || c.k === 'kleidung') c.bd.setTexture(this.auswahl(c.k, c.i));
         this.puppe.mimik.anziehen(this.look, 'schuerze'); this.puppe.mimik.fuehle('froh', 1100);
     this.tweens.add({ targets: this.puppe, scaleY: { from: 3.05, to: 3.3 }, duration: 260, ease: 'Back.easeOut' });
-    for (const c of this.kn) if (c.k && (this.look[c.k] ?? 0) === c.i) (this.haken[c.k] ??= zeig(this, 0, 0, symbol(this, 'herz')).setDepth(920)).setPosition(c.x + (c.k === 'figur' ? 82 : 34), c.y - 28);
+    for (const c of this.kn) if (c.k && (this.look[c.k] ?? 0) === c.i) (this.haken[c.k] ??= zeig(this, 0, 0, symbol(this, 'herz')).setDepth(920)).setPosition(c.x + W(c.k === 'figur' ? 82 : 34), c.y - 28);
   }
   update() { const t = this.lies(); if (!this.takt(t, 0)) this.wahl.tasten(t); }
 }
@@ -390,13 +393,13 @@ class Avatar extends Basis {
 // ---------- Garten ----------
 class Garten extends Laufwelt {
   constructor() { super('Garten'); }
-  create({ von } = {}) {
+  create({ von, wo } = {}) {
     const W = 1600, Eckig = Phaser.Geom.Rectangle; this.jz = jahreszeit();
     this.land = zeig(this, W / 2, H / 2, landbild(this, 'garten', W, this.jz)).setDepth(0);
     this.haus = this.add.container(760, 258).setDepth(258);
     zeig(this, 160, 272, budenbild(this, 'markt'), true).setDepth(259); zeig(this, 405, 272, budenbild(this, 'laden'), true).setDepth(259); zeig(this, 1300, 300, wegweiserbild(this), true).setDepth(259);
-    const [x, y] = { Kueche: [760, 300], Laden: [430, 300], Markt: [180, 300], Land: [1260, 330] }[von] ?? [760, 330];
-    this.start(x, y, W, new Eckig(40, 278, W - 80, 300));
+    const [x, y] = { Kueche: [760, 300], Laden: [430, 300], Markt: [180, 300], Land: [1260, 330] }[von] ?? [760, 330], [px, py] = wo ?? [x, y];
+    this.start(px, py, W, new Eckig(40, 278, W - 80, 300));
     this.malHaus();
     this.ort({ x: 760, y: 282, hoch: 150, feld: new Eckig(620, 40, 280, 225), text: () => this.hausText(), los: () => this.hausTun() });
     this.ort({ x: 405, y: 282, hoch: 100, feld: new Eckig(310, 100, 190, 175), text: () => 'In den Laden', los: () => this.wechsel('Laden') });
@@ -417,9 +420,9 @@ class Garten extends Laufwelt {
     this.begleiter.forEach(k => this.ort({ get x() { return k.x; }, get y() { return k.y; }, mitte: 24, nachrang: 1, hoch: 72, text: () => !k.spielt && WARE[k.art].name, los: () => this.tierTun(k) }));
     this.weide();
     if (neuerTag()) this.time.delayedCall(900, () => { if (!this.karte) this.urkunde('Ein neuer Tag, ein neuer Stempel!', 'Schau auf dein Blatt „Heute“', 'stempel'); });
-    if (S.tag.auf.length) { this.heute = knopf(this, B - 272, 108, 192, 62, 'Heute', () => { if (!this.dialog && !this.pausiert) this.wechsel('Heute'); }, { gr: 22 }).setDepth(790).setScrollFactor(0, 0, true); const i = zeig(this, -58, 0, symbol(this, 'kalender')); this.heute.list[1].x = 12; this.punkt = this.add.circle(80, -22, 11, STIL.pink).setStrokeStyle(2.5, 0xffffff); this.heute.add([i, this.punkt]); } else this.heute = null;
+    if (S.tag.auf.length) { this.heute = knopf(this, B - 272 * G, 108 * G, Math.round(192 * G), Math.round(62 * G), 'Heute', () => { if (!this.dialog && !this.pausiert) this.wechsel('Heute'); }, { gr: 22 }).setDepth(790).setScrollFactor(0, 0, true); const i = zeig(this, -58 * G, 0, symbol(this, 'kalender')); i.setScale(i.scale * G); this.heute.list[1].x = 12 * G; this.punkt = this.add.circle(80 * G, -22 * G, 11 * G, STIL.pink).setStrokeStyle(2.5, 0xffffff); this.heute.add([i, this.punkt]); } else this.heute = null;
     this.saatKnopf();
-    knopf(this, B - 196, 40, 124, 64, 'Album', () => { if (!this.dialog && !this.pausiert) this.wechsel('Album'); }).setDepth(790).setScrollFactor(0, 0, true);
+    knopf(this, B - 196 * G, 40 * G, Math.round(124 * G), Math.round(62 * G), 'Album', () => { if (!this.dialog && !this.pausiert) this.wechsel('Album'); }).setDepth(790).setScrollFactor(0, 0, true);
     if (stufe('helfer')) { this.helfer = gestalt(this, 700, 350, helferbild(this)); this.helfer.t = 0; } else this.helfer = null;
     this.aufholen();
     this.wetter();
@@ -432,7 +435,7 @@ class Garten extends Laufwelt {
   }
   saatKnopf() {
     this.saat?.destroy(); if (S.samen.length < 2) return;
-    this.saat = knopf(this, B - 84, 142, 150, 124, FRUCHT[S.saat].name, () => this.saatWahl(), { bild: symbol(this, S.saat), unter: 'Samen wechseln' }).setDepth(790).setScrollFactor(0, 0, true);
+    this.saat = knopf(this, B - 84 * G, 142 * G, Math.round(150 * G), Math.round(124 * G), FRUCHT[S.saat].name, () => this.saatWahl(), { bild: symbol(this, S.saat), unter: 'Samen wechseln' }).setDepth(790).setScrollFactor(0, 0, true);
   }
   saatWahl() {
     if (this.dialog || this.pausiert || S.samen.length < 2) return;
@@ -663,7 +666,7 @@ class Garten extends Laufwelt {
 class Kueche extends Basis {
   constructor() { super('Kueche'); }
   create() {
-    zeig(this, B / 2, H / 2, kuechenbild(this));
+    zeig(this, M, H / 2, kuechenbild(this));
     this.phase = 'wahl'; this.winkel = null; this.dreh = 0; this.deko = []; this.zurueck = this.ruhe = null; this.waren = [];
     this.ofenbild = zeig(this, 725, 242, ofenbild(this, this.ofenArt())).setDepth(5);
     this.glut = this.add.image(725, 330, weich(this, 'glut', 'rgba(255,165,70,')).setScale(1.9, 1.3).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0).setDepth(9);
@@ -965,18 +968,18 @@ class Kueche extends Basis {
 class Laden extends Basis {
   constructor() { super('Laden'); }
   create() {
-    zeig(this, B / 2, H / 2, ladenbild(this));
+    zeig(this, M, H / 2, ladenbild(this));
     const v = figurbild(this, { figur: 1, frisur: 1, haar: 0, haut: 1, kleidung: 1 }, 'bart'); this.mann = person(this, 480, 440, v).setScale(2.6); this.mann.mimik.ohneBeine();
     this.tweens.add({ targets: this.mann, scaleY: this.mann.scaleY * 1.015, yoyo: true, repeat: -1, duration: 1300, ease: 'Sine.easeInOut' });
     this.aufbau();
     this.add.zone(480, 300, 150, 190).setInteractive().on(E.GAMEOBJECT_POINTER_DOWN, () => { if (this.dialog) return; geheim(this, 'bart'); this.mann.mimik.fuehle('froh', 1200); this.sag(['Hihi, das kitzelt!', 'Finger weg vom\nSchnurrbart!', 'Der ist echt,\nwirklich!'][Math.floor(Math.random() * 3)]); });
-    this.blase = zeig(this, 700, 150, bild(this, 'rede', 330, 130, c => keks(c, Weg('M30 8H306Q322 8 322 24V88Q322 104 306 104H70L22 122L40 98Q22 98 22 84V24Q22 8 30 8Z'), '#FFFFFF', 3)));
-    this.satz = text(this, 704, 141, '', 22);
+    this.blase = zeig(this, 535 + 165 * G, 150, bild(this, 'rede', 330, 130, c => keks(c, Weg('M30 8H306Q322 8 322 24V88Q322 104 306 104H70L22 122L40 98Q22 98 22 84V24Q22 8 30 8Z'), '#FFFFFF', 3))); this.blase.scaleX *= G; this.blase.scaleY *= (1 + G) / 2;
+    this.satz = text(this, 537 + 167 * G, 141, '', 22);
     this.sag('Willkommen! Schau dich\nin Ruhe um.');
-    const g = (art, t, k, i) => knopf(this, 78 + i * 134, 502, 130, 150, t, () => this.regal(art, t), { bild: warensymbol(this, k), unter: '' });
-    const w = (wo, t, k, i, satz) => knopf(this, 78 + i * 134, 502, 130, 150, t, () => werkstatt(this, wo, t, () => this.sag(satz), () => this.sag('Sonst noch etwas?')), { bild: symbol(this, k), unter: '' });
+    const g = (art, t, k, i) => knopf(this, X(78 + i * 134), 502, W(130), 150, t, () => this.regal(art, t), { bild: warensymbol(this, k), unter: '' });
+    const w = (wo, t, k, i, satz) => knopf(this, X(78 + i * 134), 502, W(130), 150, t, () => werkstatt(this, wo, t, () => this.sag(satz), () => this.sag('Sonst noch etwas?')), { bild: symbol(this, k), unter: '' });
     this.wahl = new Wahl([w('garten', 'Werkzeug', 'korb', 0, 'Gute Wahl! Das spart\ndir viel Zeit.'), w('helfer', 'Helfer', 'helfer', 1, 'Alle drei sind fleißig,\nversprochen!'), g('tier', 'Haustiere', 'katze', 2), g('spielzeug', 'Spielzeug', 'wolle', 3), g('pflege', 'Tierpflege', 'buerste', 4), g('reise', 'Reise', 'stiefel', 5), g('deko', 'Gartendeko', 'blumen', 6),
-      knopf(this, 90, 110, 150, 66, 'Raus', () => this.wechsel('Garten', { von: 'Laden' }))]);
+      knopf(this, links(90), 110 * G, Math.round(150 * G), Math.round(66 * G), 'Raus', () => this.wechsel('Garten', { von: 'Laden' }))]);
   }
   sag(t) { this.satz.setText(t); this.mann.mimik.rede(500 + t.length * 28); this.tweens.add({ targets: [this.satz], scale: { from: .9, to: 1 }, duration: 220, ease: 'Back.easeOut' }); [0, 1, 2].forEach(i => this.time.delayedCall(i * 90, () => ton({ von: 190 + i * 30, bis: 230, dauer: .07, form: 'sine', laut: .1 }))); }
   regal(art, titel) {
@@ -1000,24 +1003,24 @@ class Laden extends Basis {
 class Markt extends Basis {
   constructor() { super('Markt'); }
   create() {
-    zeig(this, B / 2, H / 2, marktbild(this, jahreszeit())); zeig(this, B / 2, H - 80, thekenbild(this)).setDepth(30);
-    this.aufbau(); this.kunde = null; this.raus = knopf(this, 90, 110, 150, 66, 'Raus', () => this.wechsel('Garten', { von: 'Markt' }));
+    zeig(this, M, H / 2, marktbild(this, jahreszeit())); zeig(this, M, H - 80, thekenbild(this)).setDepth(30);
+    this.aufbau(); this.kunde = null; this.raus = knopf(this, links(90), 110 * G, Math.round(150 * G), Math.round(66 * G), 'Raus', () => this.wechsel('Garten', { von: 'Markt' }));
     this.bummler = [0, 1].map(i => { const g = gestalt(this, 200 + i * 500, 362, figurbild(this, this.jemand())); g.setScale(.8); g.mimik.geht(true); g.v = i ? -.03 : .024; return g; });
     this.auslage(); this.naechster(500);
   }
   jemand() { const z = () => Phaser.Math.Between(0, 3); return { figur: z() % 2, frisur: z(), haar: z(), haut: z(), kleidung: z() }; }
   auslage() {
     this.kacheln?.forEach(k => k.destroy()); this.leer?.destroy(); this.leer = null;
-    const da = Object.keys(REZEPT).filter(ware), viele = da.length > 6, b = 142, oben = Math.ceil(da.length / 2), i = this.wahl?.i ?? 0;
-    this.kacheln = da.map((a, n) => Object.assign(knopf(this, B / 2 + (viele ? n % oben - ((n < oben ? oben : da.length - oben) - 1) / 2 : n - (da.length - 1) / 2) * (b + 10), viele ? (n < oben ? 470 : 550) : 508, b, viele ? 76 : 146, REZEPT[a].name, () => this.gib(a), { bild: warenbild(this, a), zahl: ware(a), unter: talerText(preis(a)), sterne: sterne(a), quer: viele }).setDepth(60), { a }));
-    if (!da.length) this.leer = text(this, B / 2, 508, S.verkauft ? 'Dein Stand ist leer. Back etwas Neues!' : 'Dein Stand ist noch leer. Back zuerst etwas in deiner Küche.', 25, STIL.dunkel, 800);
+    const da = Object.keys(REZEPT).filter(ware), viele = da.length > (RX > 90 ? 7 : 6), b = Math.min(W(142), 196), oben = Math.ceil(da.length / 2), i = this.wahl?.i ?? 0;
+    this.kacheln = da.map((a, n) => Object.assign(knopf(this, M + (viele ? n % oben - ((n < oben ? oben : da.length - oben) - 1) / 2 : n - (da.length - 1) / 2) * (b + 10), viele ? (n < oben ? 470 : 550) : 508, b, viele ? 76 : 146, REZEPT[a].name, () => this.gib(a), { bild: warenbild(this, a), zahl: ware(a), unter: talerText(preis(a)), sterne: sterne(a), quer: viele }).setDepth(60), { a }));
+    if (!da.length) this.leer = text(this, M, 508, S.verkauft ? 'Dein Stand ist leer. Back etwas Neues!' : 'Dein Stand ist noch leer. Back zuerst etwas in deiner Küche.', 25, STIL.dunkel, 800);
     this.wahl = new Wahl([...this.kacheln, this.raus], Math.min(i, da.length ? da.length - 1 : 0));
   }
   naechster(warte = 350) {
     this.kunde = null; if (!waren()) return;
     this.time.delayedCall(warte, () => {
       const da = Object.keys(REZEPT).filter(ware), w = Phaser.Utils.Array.GetRandom(Math.random() < .85 ? da : S.samen), menge = Phaser.Math.Between(1, Math.min(3 + stufe('stand'), Math.max(1, ware(w))));
-      const g = gestalt(this, B + 60, 468, figurbild(this, this.jemand())); g.setScale(1.7).setDepth(20);
+      const g = gestalt(this, 1020 + RX, 468, figurbild(this, this.jemand())); g.setScale(1.7).setDepth(20);
       const k = this.kunde = { g, w, menge, da: false };
       g.scaleX = -1.7; g.mimik.geht(true);
       this.tweens.add({ targets: g, x: 480, duration: 850, ease: 'Sine.easeOut', onComplete: () => {
@@ -1035,16 +1038,16 @@ class Markt extends Basis {
     const von = this.kacheln.find(o => o.a === a)?.x ?? 480;
     fliege(this, warenbild(this, a), von, 480, k.g.x, 370, () => {
       meldung(this, 480, 250, `+${talerText(geld)}`); meldung(this, 480, 210, wunsch ? 'Genau das wollte ich!' : 'Nehm ich auch gern', wunsch ? STIL.rotT : STIL.blau);
-      for (let i = 0; i < 3; i++) this.time.delayedCall(i * 80, () => { ton({ von: 900 + i * 200, bis: 1000 + i * 200, dauer: .09 }); fliege(this, symbol(this, 'taler'), 480, 330, 34, 40); });
+      for (let i = 0; i < 3; i++) this.time.delayedCall(i * 80, () => { ton({ von: 900 + i * 200, bis: 1000 + i * 200, dauer: .09 }); fliege(this, symbol(this, 'taler'), 480, 330, 34 - RX, 40); });
       if (wunsch) funkeln(this, 480, 320, 12);
       this.tweens.add({ targets: k.g.list[1], y: -18, yoyo: true, repeat: 1, duration: 130 });
-      this.tweens.add({ targets: k.g, x: -80, delay: 420, duration: 800, ease: 'Sine.easeIn', onComplete: () => k.g.destroy() });
+      this.tweens.add({ targets: k.g, x: -80 - RX, delay: 420, duration: 800 + RX, ease: 'Sine.easeIn', onComplete: () => k.g.destroy() });
       this.naechster(750);
     });
     this.auslage();
   }
   update(z, ms) {
-    this.bummler.forEach((g, i) => { g.x += g.v * ms; g.scaleX = .8 * Math.sign(g.v); if (g.x < -50 || g.x > B + 50) g.v *= -1;  });
+    this.bummler.forEach((g, i) => { g.x += g.v * ms; g.scaleX = .8 * Math.sign(g.v); if (g.x < -50 - RX && g.v < 0 || g.x > 1010 + RX && g.v > 0) g.v *= -1;  });
     const t = this.lies(); if (!this.takt(t, ms)) this.wahl.tasten(t);
   }
 }
@@ -1056,11 +1059,11 @@ class Land extends Laufwelt {
     const W = 1500, O = this.O = ORT[ort]; this.name = ort;
     zeig(this, W / 2, H / 2, landbild(this, ort, W)).setDepth(0);
     this.start(110, 450, W, new Phaser.Geom.Rectangle(40, 312, W - 80, 266));
-    const t = text(this, B / 2, 112, O.name, 38, STIL.dunkel, 800).setStroke(STIL.weiss, 9).setScrollFactor(0).setDepth(790);
+    const t = text(this, B / 2, 112 * G, O.name, 38, STIL.dunkel, 800).setStroke(STIL.weiss, 9).setScrollFactor(0).setDepth(790);
     this.tweens.add({ targets: t, alpha: 0, delay: 2200, duration: 700, onComplete: () => t.destroy() });
     zeig(this, 62, 440, wegweiserbild(this, 'Garten'), true).setDepth(440);
     this.ort({ x: 62, y: 450, hoch: 150, mitte: 60, text: () => 'Zurück in den Garten', los: () => this.wechsel('Garten', { von: 'Land' }) });
-    this.heim = knopf(this, B - 84, 112, 150, 66, 'Heim', () => { if (!this.dialog && !this.pausiert) this.wechsel('Garten', { von: 'Land' }); }).setDepth(790).setScrollFactor(0, 0, true);
+    this.heim = knopf(this, B - 84 * G, 112 * G, Math.round(150 * G), Math.round(66 * G), 'Heim', () => { if (!this.dialog && !this.pausiert) this.wechsel('Garten', { von: 'Land' }); }).setDepth(790).setScrollFactor(0, 0, true);
     const fehlt = O.samen.find(a => !S.samen.includes(a)), stellen = [[330, 380], [510, 520], [720, 370], [930, 510], [1140, 390], [1370, 500]], treffer = Phaser.Math.Between(2, 5), sammel = Phaser.Utils.Array.Shuffle([0, 1, 2, 3, 4, 5].filter(i => i !== treffer)).slice(0, 3);
     this.stellen = stellen.map(([x, y], i) => {
       const o = { x, y, b: zeig(this, x, y + 4, versteckbild(this, O.versteck), true).setDepth(y), inhalt: fehlt && i === treffer ? fehlt : ort === 'wald' && (sammel.includes(i) || i === treffer) ? O.sammeln : null, leer: false };
@@ -1103,38 +1106,51 @@ class Land extends Laufwelt {
 class Album extends Basis {
   constructor() { super('Album'); }
   create({ tab = 'abzeichen' } = {}) {
-    zeig(this, B / 2, H / 2, landbild(this, 'wolken', 1500)); this.aufbau({ leiste: false }); zeig(this, B / 2, 350, platte(this, 940, 560, 'rosa'));
-    const kn = [['abzeichen', 'Abzeichen'], ['rezepte', 'Rezepte'], ['vorrat', 'Vorrat'], ['geheim', 'Geheim']].map(([k, t], i) => knopf(this, 92 + i * 158, 40, 152, 64, t, () => { if (k !== tab) this.scene.restart({ tab: k }); }));
-    kn.push(knopf(this, 724, 40, 136, 64, 'Start', () => { sichern(); this.wechsel('Titel'); }), knopf(this, 872, 40, 144, 64, 'Garten', () => this.wechsel('Garten', { von: 'Album' }))); this.wahl = new Wahl(kn, 5);
-    const satz = t => text(this, B / 2, 108, t, 22, STIL.dunkel, 800), balken = (x, y, b, f) => { this.add.rectangle(x, y, b, 14, STIL.leer).setStrokeStyle(2, STIL.keks); this.add.rectangle(x - b / 2 + 1, y, Math.max(0, (b - 2) * Math.min(1, f)), 11, STIL.pink).setOrigin(0, .5); };
-    const reihe = (x, y, n) => { for (let i = 0; i < 5; i++) { const q = zeig(this, x + (i - 2) * 24, y, symbol(this, 'rang')); q.setScale(q.scale * .62); if (i >= n) q.setTint(0xb0a0a8).setAlpha(.35); } };
+    zeig(this, M, H / 2, landbild(this, 'wolken', 1500)); this.aufbau({ leiste: false }); zeig(this, M, 350, platte(this, W(940), 560, 'rosa'));
+    const kn = [['abzeichen', 'Abzeichen'], ['rezepte', 'Rezepte'], ['vorrat', 'Vorrat'], ['geheim', 'Geheim']].map(([k, t], i) => knopf(this, X(92 + i * 158), 40, W(152), 68, t, () => { if (k !== tab) this.scene.restart({ tab: k }); }));
+    kn.push(knopf(this, X(724), 40, W(136), 68, 'Start', () => { sichern(); this.wechsel('Titel'); }), knopf(this, X(872), 40, W(144), 68, 'Garten', () => this.wechsel('Garten', { von: 'Album' }))); this.wahl = new Wahl(kn, 5);
+    const satz = t => text(this, M, 108, t, 22, STIL.dunkel, 800), balken = (x, y, b, f) => { this.add.rectangle(x, y, b, 14, STIL.leer).setStrokeStyle(2, STIL.keks); this.add.rectangle(x - b / 2 + 1, y, Math.max(0, (b - 2) * Math.min(1, f)), 11, STIL.pink).setOrigin(0, .5); };
+    const reihe = (x, y, n) => { for (let i = 0; i < 5; i++) { const q = zeig(this, x + (i - 2) * 24, y, symbol(this, 'rang')); q.setScale(q.scale * .62 * G); if (i >= n) q.setTint(0xb0a0a8).setAlpha(.35); } };
     if (tab === 'abzeichen') {
       satz(`Level ${S.level}. Alle Abzeichen zusammen bringen dir ${pz(.02 * abzSumme())} mehr Taler.`);
-      Object.entries(ABZEICHEN).forEach(([k, a], i) => { const x = 144 + (i % 4) * 224, y = 238 + Math.floor(i / 4) * 236, n = abzStufe(k), z = a.ziele[Math.min(n, 4)], w = S.zahl[k] || 0; zeig(this, x, y, platte(this, 214, 222, 'hell')); const b = zeig(this, x, y - 52, symbol(this, a.bild)); b.setScale(b.scale * 1.9); if (!n) b.setAlpha(.5); text(this, x, y + 8, a.name, 21, STIL.dunkel, 800); reihe(x, y + 36, n); balken(x, y + 62, 160, w / z); text(this, x, y + 84, n > 4 ? `${zahl(w)} ${a.wort}` : `${zahl(w)} von ${zahl(z)} ${a.wort}`, 15).setScale(Math.min(1, 186 / text(this, -900, 0, `${zahl(w)} von ${zahl(z)} ${a.wort}`, 15).width)); });
+      Object.entries(ABZEICHEN).forEach(([k, a], i) => { const x = X(144 + (i % 4) * 224), y = 238 + Math.floor(i / 4) * 236, n = abzStufe(k), z = a.ziele[Math.min(n, 4)], w = S.zahl[k] || 0; zeig(this, x, y, platte(this, W(214), 222, 'hell')); const b = zeig(this, x, y - 52, symbol(this, a.bild)); b.setScale(b.scale * 1.9); if (!n) b.setAlpha(.5); text(this, x, y + 8, a.name, 21, STIL.dunkel, 800); reihe(x, y + 36, n); balken(x, y + 62, 160, w / z); text(this, x, y + 84, n > 4 ? `${zahl(w)} ${a.wort}` : `${zahl(w)} von ${zahl(z)} ${a.wort}`, 15).setScale(Math.min(1, W(186) / text(this, -900, 0, `${zahl(w)} von ${zahl(z)} ${a.wort}`, 15).width)); });
     } else if (tab === 'rezepte') {
       satz('Viel gebacken gibt Sterne. Jeder Stern bringt 20 % mehr Taler.');
-      Object.keys(REZEPT).forEach((a, i) => { const x = 104 + (i % 6) * 150, y = 238 + Math.floor(i / 6) * 236, da = S.samen.includes(a), n = sterne(a), w = S.stueck[a] || 0, z = WERTE.sterne[Math.min(n, 4)]; zeig(this, x, y, platte(this, 144, 222, da ? 'hell' : 'aus')); const b = zeig(this, x, y - 52, warenbild(this, a)); b.setScale(b.scale * 1.35); if (!da) schatten(b); const t = text(this, x, y + 8, da ? REZEPT[a].name : '???', 17, STIL.dunkel, 800); if (t.width > 106) t.setScale(106 / t.width); if (!da) return; reihe(x, y + 34, n); balken(x, y + 58, 112, w / z); text(this, x, y + 80, `${zahl(w)} Stück, ${zahl(preis(a))} T`, 17); });
+      Object.keys(REZEPT).forEach((a, i) => { const x = X(104 + (i % 6) * 150), y = 238 + Math.floor(i / 6) * 236, da = S.samen.includes(a), n = sterne(a), w = S.stueck[a] || 0, z = WERTE.sterne[Math.min(n, 4)]; zeig(this, x, y, platte(this, W(144), 222, da ? 'hell' : 'aus')); const b = zeig(this, x, y - 52, warenbild(this, a)); b.setScale(b.scale * 1.35); if (!da) schatten(b); const t = text(this, x, y + 8, da ? REZEPT[a].name : '???', 17, STIL.dunkel, 800); if (t.width > W(106)) t.setScale(W(106) / t.width); if (!da) return; reihe(x, y + 34, n); balken(x, y + 58, 112, w / z); text(this, x, y + 80, `${zahl(w)} Stück, ${zahl(preis(a))} T`, 17); });
     } else if (tab === 'geheim') {
       satz(`${S.geheim.length} von 12 gefunden. Tippe auf einen Erfolg, um ihn als Hut zu tragen.`);
       Object.entries(GEHEIM).forEach(([k, g], i) => {
-        const x = 104 + (i % 6) * 150, y = 238 + Math.floor(i / 6) * 236, da = S.geheim.includes(k), an = S.look.hut === g.bild;
-        const c = zeig(this, x, y, platte(this, 144, 222, an ? 'wahl' : da ? 'hell' : 'aus')), b = zeig(this, x, y - 46, symbol(this, g.bild)); b.setScale(b.scale * 1.8); if (!da) schatten(b);
-        const passt = (o, w) => o.setScale(Math.min(1, w / o.width)); passt(text(this, x, y + 18, da ? g.name : '???', 18, STIL.dunkel, 800), 120); text(this, x, y + 58, da ? g.text : g.tipp, 16).setWordWrapWidth(112);
+        const x = X(104 + (i % 6) * 150), y = 238 + Math.floor(i / 6) * 236, da = S.geheim.includes(k), an = S.look.hut === g.bild;
+        const c = zeig(this, x, y, platte(this, W(144), 222, an ? 'wahl' : da ? 'hell' : 'aus')), b = zeig(this, x, y - 46 - 20 * (G - 1), symbol(this, g.bild)); b.setScale(b.scale * 1.8); if (!da) schatten(b);
+        const passt = (o, w) => o.setScale(Math.min(1, w / o.width)); passt(text(this, x, y + 18 - 30 * (G - 1), da ? g.name : '???', 18, STIL.dunkel, 800), W(120)); text(this, x, y + 58, da ? g.text : g.tipp, 16).setWordWrapWidth(W(112));
         if (da) c.setInteractive({ useHandCursor: true }).on(E.GAMEOBJECT_POINTER_DOWN, () => { S.look = { ...S.look, hut: an ? undefined : g.bild }; sichern(); ton({ von: 500, bis: 900 }); this.scene.restart({ tab }); });
       });
     } else {
       satz('Das hast du alles gesammelt.');
-      Object.keys(FRUCHT).forEach((k, i) => { const x = 104 + (i % 6) * 150, y = 206 + Math.floor(i / 6) * 156, n = habe(k); zeig(this, x, y, platte(this, 144, 148, n ? 'hell' : 'aus')); const b = zeig(this, x, y - 26, symbol(this, k)); b.setScale(b.scale * 1.35).setAlpha(n ? 1 : .35); text(this, x, y + 26, n ? FRUCHT[k].viele : '', 17); text(this, x, y + 48, zahl(n), 22, STIL.dunkel, 800); });
+      Object.keys(FRUCHT).forEach((k, i) => { const x = X(104 + (i % 6) * 150), y = 206 + Math.floor(i / 6) * 156, n = habe(k); zeig(this, x, y, platte(this, W(144), 148, n ? 'hell' : 'aus')); const b = zeig(this, x, y - 26, symbol(this, k)); b.setScale(b.scale * 1.35).setAlpha(n ? 1 : .35); b.y -= 14 * (G - 1); const vt = text(this, x, y + 27 - 9 * (G - 1), n ? FRUCHT[k].viele : '', 17); if (vt.width > W(118)) vt.setScale(W(118) / vt.width); text(this, x, y + 48 + 5 * (G - 1), zahl(n), 22, STIL.dunkel, 800); });
     }
   }
   update(z, ms) { const t = this.lies(); if (!this.takt(t, ms)) this.wahl.tasten(t); }
 }
+
+// Bildschirm gedreht, Vollbild an oder aus: Breite neu messen und die Szene neu aufbauen, sobald nichts mehr läuft
+const ruhtGerade = s => s && !s.still && !s.ernte && !s.imMenue && !s.pausiert && !s.karte && !s.sucht && !s.code && !s.gemolken && ['wahl', undefined].includes(s.phase) && (!s.dialog || s.phase === 'wahl');
+let passend = null;
+function anpassen() {
+  clearTimeout(passend); if (!window.spiel?.isRunning) return;
+  const s = spiel.scene.getScenes(true)[0]; if (!ruhtGerade(s) || document.querySelector('dialog[open]')) { passend = setTimeout(anpassen, 500); return; }
+  if (!messen()) return;
+  sichern(); spiel.scale.setGameSize(B * 2, H * 2);
+  s.scene.restart({ ...s.scene.settings.data, ...(s.scene.key === 'Garten' ? { wo: [s.ich.x, s.ich.y] } : s.scene.key === 'Avatar' ? { look: s.look } : {}) });
+}
+window.addEventListener('resize', () => { clearTimeout(passend); passend = setTimeout(anpassen, 350); });
 
 // iPad: Klang darf erst nach dem Loslassen des Fingers starten
 window.addEventListener('touchend', () => Klang.ctx?.resume(), { passive: true });
 window.addEventListener('pagehide', sichern);
 document.addEventListener('visibilitychange', () => document.hidden && sichern());   // am Handy oft das letzte Zeichen vor dem Schließen
 const starten = () => {
+  messen();
   window.spiel = new Phaser.Game({
     type: Phaser.AUTO, parent: 'spiel', width: B * 2, height: H * 2, backgroundColor: '#fce4ec', disableContextMenu: true,
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH }, fps: { smoothStep: true },
