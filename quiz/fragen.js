@@ -113,6 +113,48 @@ window.QUIZZE = {
         a: ['Es stimmt, minus und minus ist plus.', 'Das Ergebnis ist −1.', 'Das Ergebnis ist 1.', 'Die Zeichen stehen nicht direkt nebeneinander.'], r: 3, info: '−5 − 4 = −9: Es sind −5 °C und es wird 4 Grad kälter.' }
     ]
   },
+  'm6-rationale': {
+    klasse: 'Mathe 6c', titel: 'Exit-Quiz: Rationale Zahlen', text: 'Ordnen und Rechnen mit Minuszahlen', an: false,
+    fragen: [
+      { art: 'wahl', zeit: 20, f: 'Welche Zahl ist größer?',
+        a: ['−1,3', '−1,25', 'Beide sind gleich.'], r: 1, info: '−1,25 liegt auf der Zahlengeraden weiter rechts.' },
+      { art: 'wahl', zeit: 30, f: 'Berechne: −0,8 + 1,5',
+        a: ['−2,3', '−0,7', '2,3', '0,7'], r: 3, info: 'Von −0,8 aus gehst du 1,5 nach rechts, über die 0 hinweg.' },
+      { art: 'wahl', zeit: 30, f: 'Berechne: −0,3 · 0,4',
+        a: ['−0,12', '−1,2', '0,12', '0,1'], r: 0, info: 'Verschiedene Vorzeichen: Das Ergebnis ist negativ. Zwei Nachkommastellen.' },
+      { art: 'wahl', zeit: 35, f: 'Berechne: −2,4 : (−0,6)',
+        a: ['−4', '0,4', '4', '−0,4'], r: 2, info: 'Gleiche Vorzeichen: Das Ergebnis ist positiv. 24 : 6 = 4' },
+      { art: 'wahl', zeit: 35, f: 'Rechne geschickt: 4 · (−7,3) · 25',
+        a: ['−73', '−730', '730', '−7300'], r: 1, info: 'Erst 4 · 25 = 100, dann 100 · (−7,3) = −730.' },
+      { art: 'wahl', zeit: 20, f: 'Wie groß ist der Betrag von −3,75?',
+        a: ['−3,75', '0', '3,75', '4'], r: 2, info: 'Der Betrag ist der Abstand von der 0.' },
+      { art: 'wahl', zeit: 30, f: 'Berechne: −1,5 − 2,5',
+        a: ['−4', '1', '4', '−1'], r: 0, info: 'Von −1,5 aus gehst du noch 2,5 nach links.' },
+      { art: 'wahl', zeit: 30, f: 'Es hat −2 °C. In der Nacht wird es 5,5 °C kälter. Wie kalt ist es dann?',
+        a: ['3,5 °C', '−3,5 °C', '7,5 °C', '−7,5 °C'], r: 3, info: '−2 − 5,5 = −7,5' }
+    ]
+  },
+  'm6-symmetrie': {
+    klasse: 'Mathe 6c', titel: 'Exit-Quiz: Symmetrie', text: 'Spiegeln, Konstruieren, Dreiecke und Vierecke', an: false,
+    fragen: [
+      { art: 'wahl', zeit: 25, f: 'Wie viele Symmetrieachsen hat ein Rechteck, das kein Quadrat ist?',
+        a: ['keine', '2', '4', '1'], r: 1, info: 'Die Diagonalen sind keine Achsen. Falte ein Blatt Papier und probiere es aus.' },
+      { art: 'schaetzen', zeit: 30, f: 'A liegt 4 cm von der Spiegelachse entfernt. Wie weit sind A und A′ voneinander entfernt?',
+        wert: 8, einheit: 'cm', spanne: 4, info: 'A′ liegt genauso weit auf der anderen Seite: 4 cm + 4 cm = 8 cm.' },
+      { art: 'wahl', zeit: 25, f: 'Was ändert sich beim Spiegeln?',
+        a: ['die Seitenlängen', 'die Winkel', 'der Umlaufsinn', 'der Flächeninhalt'], r: 2, info: 'Längen und Winkel bleiben gleich. Nur der Umlaufsinn dreht sich um.' },
+      { art: 'wahl', zeit: 25, f: 'Wo liegen alle Punkte, die von A und B gleich weit entfernt sind?',
+        a: ['auf der Mittelsenkrechten', 'auf der Strecke [AB]', 'auf der Winkelhalbierenden', 'auf dem Lot durch A'], r: 0, info: 'Deshalb zeichnest du um A und B Bögen mit demselben Radius.' },
+      { art: 'wahl', zeit: 25, f: 'Wie heißt der kürzeste Weg von einem Punkt zu einer Geraden?',
+        a: ['Schenkel', 'Radius', 'Achse', 'Lot'], r: 3, info: 'Das Lot steht senkrecht auf der Geraden.' },
+      { art: 'schaetzen', zeit: 30, f: 'Ein Winkel ist 70° groß. Wie viel Grad hat jeder Teil nach dem Halbieren?',
+        wert: 35, einheit: 'Grad', spanne: 15, info: '70° : 2 = 35°' },
+      { art: 'wahl', zeit: 25, f: 'Welches Dreieck hat genau drei Symmetrieachsen?',
+        a: ['rechtwinkliges', 'gleichseitiges', 'unregelmäßiges', 'Das gibt es nicht.'], r: 1, info: 'Bei drei gleich langen Seiten geht durch jede Ecke eine Achse.' },
+      { art: 'wahl', zeit: 25, f: 'Welches Viereck hat genau vier Symmetrieachsen?',
+        a: ['Raute', 'Rechteck', 'Drachenviereck', 'Quadrat'], r: 3, info: 'Zwei Diagonalen und zwei Mittellinien.' }
+    ]
+  },
   'p9-waerme': {
     klasse: 'Physik 9b', titel: 'Weihnachtsquiz Wärmelehre', text: 'Mischen, Schmelzen, Sieden', titelbild: 'schneemann-nacht',
     fragen: [
