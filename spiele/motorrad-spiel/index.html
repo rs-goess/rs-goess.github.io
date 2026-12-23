@@ -3,9 +3,14 @@
 <head>
 <meta charset="utf-8">
 <title>Motorrad-Spiel</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Motorrad-Spiel">
+<link rel="apple-touch-icon" href="symbol.png">
 <meta name="description" content="3D-Motorradspiel aus Fahrersicht in einer Modellbau-Landschaft, gemacht für Tablets. Man lenkt auf einer Straße mit Bäumen um Kisten, Äste und Blechautos, springt für Bonusgeld über Rampen aus Linealen, sammelt Dieselkanister und kauft und tunt in der Garage Motorräder. 21 Erfolge, einige geheim, schalten Schmuck frei. Fünf Bildstile von Buntstift bis Neon. Vier Strecken, Level mit Regen, Sandsturm, Schnee und Glatteis. Endlosfahrt mit Highscore.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <style>
+html{touch-action:none}
 @font-face{font-family:Schild;src:url(schrift.woff2) format("woff2");font-weight:600;font-display:swap}
 :root{--papier:#f3eee2;--dunkel:#2b2a28;--rot:#c8372d;--messing:#e3b23c;--gruen:#2f5d46;--schrift:#f3eee2;--kontur:#2b2a28;--feld:#fffdf7}
 [data-stil=neon]{--papier:#15122e;--dunkel:#5ff0ea;--feld:#1e1a40;--messing:#c21d78;--gruen:#b3176c;--rot:#ff4a4a;--schrift:#d8fffd;--kontur:#1a1038}
@@ -139,7 +144,7 @@ p{margin:8px 0 14px;line-height:1.3}
   <div><div class="karte"><b id="geld"></b></div>Geld</div>
   <div id="tank"><div class="behaelter"><i></i><b></b></div>Diesel</div>
 </div>
-<div id="pfeile" class="fahrt">
+<div id="pfeile" class="fahrt" data-spielknopf>
   <div class="pfeil" id="hoch"><svg viewBox="0 0 40 40"><path d="M20 3 36 20H27V37H13V20H4Z"/></svg><span>Gas</span></div>
   <div class="pfeil" id="runter"><svg viewBox="0 0 40 40"><path d="M20 3 36 20H27V37H13V20H4Z"/></svg><span>Bremse</span></div>
   <div class="pfeil" id="links"><svg viewBox="0 0 40 40"><path d="M20 3 36 20H27V37H13V20H4Z"/></svg></div>
@@ -163,8 +168,10 @@ p{margin:8px 0 14px;line-height:1.3}
   <button class="ton">Ton aus</button>
   <button id="zurueck">Fahrt beenden</button>
 </div></div>
+<script src="kein-zoom.js"></script>
 <script src="werkzeug.js"></script>
 <script src="../feedback.js"></script>
 <script type="module" src="spiel.js"></script>
+<script src="handy.js" data-papier="#f3eee2" data-tinte="#2b2a28" data-knopf="#2f5d46" data-knopftext="#f3eee2" data-schrift="Schild"></script>
 </body>
 </html>

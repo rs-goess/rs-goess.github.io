@@ -2,10 +2,15 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Escape The World</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Escape The World">
+<link rel="apple-touch-icon" href="symbol.png">
 <meta name="description" content="Escape The World, ein 2D-Rätselspiel im Browser. Eine Bleistiftfigur läuft durch gezeichnete Räume, löst je Level vier Rätsel mit Schaltern, Codes und Logik und entkommt, bevor der Radiergummi alles wegradiert. Mit Figur zum Selbstgestalten und Levelpunkten für Fähigkeiten. Escape-Room-Spiel, fünf Level und 18 Sticker als Erfolge, fünf Grafikstile (gemalt, modern, Kreidetafel, Neon, Pixel), für Tablet und Computer.">
 <style>
+html{touch-action:none}
 @font-face{font-family:"Patrick Hand";src:url(patrick-hand.woff2) format("woff2")}
 @font-face{font-family:Dosis;src:url(dosis.woff2) format("woff2")}
 @font-face{font-family:"Tilt Neon";src:url(tilt-neon.woff2) format("woff2")}
@@ -17,8 +22,9 @@ html,body{margin:0;height:100%;background:#8d7b63;overflow:hidden}
 </style>
 </head>
 <body>
-<div id="spiel"></div>
+<div id="spiel" data-spielfeld></div>
 <div id="drehen">Dreh das Tablet bitte quer.</div>
+<script src="kein-zoom.js"></script>
 <script src="phaser.min.js"></script>
 <script src="werkzeug.js"></script>
 <script src="../feedback.js"></script>
@@ -33,5 +39,6 @@ const finger = matchMedia('(pointer: coarse)').matches, ruhig = matchMedia('(pre
 <script src="raeume.js"></script>
 <script src="dialoge.js"></script>
 <script src="spiel.js"></script>
+<script src="handy.js" data-papier="#f4efe2" data-tinte="#2b3f9e" data-knopf="#f2d98a" data-knopftext="#2b3f9e" data-schrift="Patrick Hand"></script>
 </body>
 </html>

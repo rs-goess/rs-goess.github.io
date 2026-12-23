@@ -376,6 +376,7 @@ function wegweiser() {
 }
 
 erfolgeStart(drache.kleide); eingabeStart({ pause: pausieren, ton: tonWechseln, wecken }); addEventListener('resize', groesse); titelbild(); stilSetzen(STILE[stilLesen()]);
+addEventListener('handy-pause', () => { if (!pause) pausieren(); });      // Karte aus handy.js liegt über dem Spiel
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (!pause) pausieren(); Klang.ctx?.suspend(); } else Klang.ctx?.resume(); });
 const uhr = new T.Timer(); uhr.connect(document);
 maler.setAnimationLoop(() => { uhr.update(); const roh = uhr.getDelta(), dt = klemm(roh, 0, .05); gueteMessen(roh); if (!pause) schritt(dt); else klangSchritt(dt, { tempo: 0, still: true }); maler.render(welt, kamera); });

@@ -487,7 +487,7 @@ messen();
 window.spiel = new Phaser.Game({
   type: Phaser.AUTO, parent: 'spiel', width: Math.round(960 * Flaeche.R), height: Math.round(Flaeche.H * Flaeche.R), backgroundColor: 0x1D2423,
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-  input: { activePointers: 5 }, disableContextMenu: true,
+  input: { activePointers: 5, touch: { target: 'spiel' } }, disableContextMenu: true,
   physics: { default: 'arcade' },
   scene: [Laden, Titel, Spiel, Ende, Wand, Stilwahl]
 });

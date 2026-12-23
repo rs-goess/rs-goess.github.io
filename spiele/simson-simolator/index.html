@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Simson Simolator (2.0)</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Simson Simolator (2.0)">
+<link rel="apple-touch-icon" href="symbol.png">
 <meta name="description" content="Browserspiel in Seitenansicht mit fünf wählbaren Stilen (gemalt, modern, Neon, Pixel, Blaupause) für Tablet und Computer: Mit einem alten Moped über Hügel und Schanzen rasen, in der Luft kippen, Boost zünden, Spezi sammeln und der Polizei entkommen oder das Tuning verstecken. In der Garage tunen, Mopeds kaufen und die Figur gestalten. Ähnlich wie Hill-Climb-Spiele. Die Blaupause zeigt die Kräfte am Moped.">
 <style>
 @font-face{font-family:"Patrick Hand";src:url(schrift/patrick-hand.woff2)}
@@ -72,7 +76,7 @@ nav{display:flex;gap:5px;padding:10px 10px 0}nav button{flex:1;padding:0 4px;min
 </style>
 </head>
 <body>
-<div id="spiel"></div>
+<div id="spiel" data-spielfeld></div>
 <div id="ui">
   <section id="garage" hidden>
     <header><h1>Simson Simolator (2.0)</h1><button id="vollbild" aria-label="Vollbild" hidden><svg viewBox="0 0 28 28"><path d="M3 10V3h7M18 3h7v7M25 18v7h-7M10 25H3v-7"/></svg></button><button id="stil">Stil</button><div class="stern"><span id="level"></span><i id="sterne"></i></div><div class="geld" id="geld"></div></header>
@@ -106,5 +110,6 @@ nav{display:flex;gap:5px;padding:10px 10px 0}nav button{flex:1;padding:0 4px;min
 <script src="erfolge.js"></script>
 <script src="bedienung.js"></script>
 <script src="spiel.js"></script>
+<script src="handy.js" data-papier="#EFE6D2" data-tinte="#33302E" data-knopf="#E8912B" data-knopftext="#33302E" data-schrift="Patrick Hand"></script>
 </body>
 </html>

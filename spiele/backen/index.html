@@ -2,10 +2,15 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Backen!</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Backen!">
+<link rel="apple-touch-icon" href="symbol.png">
 <meta name="description" content="Backen! ist ein gemütliches Browserspiel in Pink und Rosa, in dem alles wie ein verziertes Plätzchen aussieht: Obst säen und ernten, ein Haus mit zwei Türmen bauen, Kuchen backen, auf dem Markt verkaufen, an fünf Orten Samen suchen, Aufträge erfüllen, Ofen und Werkzeug verbessern, geheime Erfolge finden, zwischen fünf Stilen wählen und Haustiere versorgen. Für Tablet im Querformat, auch mit Tastatur.">
 <style>
+html{touch-action:none}
 @font-face{font-family:Grandstander;font-weight:500 800;src:url(grandstander.woff2) format("woff2")}
 @font-face{font-family:Patrick;size-adjust:112%;src:url(patrick.woff2) format("woff2")}
 @font-face{font-family:Quicksand;font-weight:500 800;src:url(quicksand.woff2) format("woff2")}
@@ -18,8 +23,9 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none}
 </style>
 </head>
 <body>
-<div id="spiel"></div>
+<div id="spiel" data-spielfeld></div>
 <p id="quer">Dreh dein Tablet quer, dann ist alles größer.</p>
+<script src="kein-zoom.js"></script>
 <script src="phaser.min.js"></script>
 <script src="werkzeug.js"></script>
 <script src="../feedback.js"></script>
@@ -28,5 +34,6 @@ html,body{overscroll-behavior:none;-webkit-touch-callout:none}
 <script src="stile.js"></script>
 <script src="bilder.js"></script>
 <script src="spiel.js"></script>
+<script src="handy.js" data-papier="#FFF7FA" data-tinte="#7A1440" data-knopf="#E8437F" data-knopftext="#ffffff" data-schrift="Grandstander"></script>
 </body>
 </html>

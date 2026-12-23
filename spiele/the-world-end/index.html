@@ -2,10 +2,15 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>The world End</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="The world End">
+<link rel="apple-touch-icon" href="symbol.png">
 <meta name="description" content="2D-Actionspiel in Seitenansicht: Ein nur 1 m großer Mensch in blauem T-Shirt und roter Hose besiegt in einer verlassenen grauen Stadt 100 Zombies mit drei comichaften Waffen. Nach drei Treffern beginnt der Zähler wieder bei null. 18 Erfolge als Stempel, teils versteckt, schenken Hüte und Extras. Browserspiel mit fünf Grafikstilen (Linoldruck, Buntstift, Pixel, Neon, Modern) für Tablet und Computer, Zombie-Shooter.">
 <style>
+html{touch-action:none}
 @font-face{font-family:"Patrick Hand";src:url(patrick-hand.woff2) format("woff2")}
 html,body{margin:0;height:100%;background:#1D2423;overflow:hidden}
 html,body{position:fixed;inset:0;overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
@@ -16,7 +21,8 @@ html,body{position:fixed;inset:0;overscroll-behavior:none;-webkit-touch-callout:
 </style>
 </head>
 <body>
-<div id="spiel"></div>
+<div id="spiel" data-spielfeld></div>
+<script src="kein-zoom.js"></script>
 <script src="phaser.min.js"></script>
 <script src="werkzeug.js"></script>
 <script src="../feedback.js"></script>
@@ -25,5 +31,6 @@ html,body{position:fixed;inset:0;overscroll-behavior:none;-webkit-touch-callout:
 <script src="grafik.js"></script>
 <script src="erfolge.js"></script>
 <script src="spiel.js"></script>
+<script src="handy.js" data-papier="#1D2423" data-tinte="#e9e4cf" data-knopf="#F2C230" data-knopftext="#1D2423" data-schrift="Arial"></script>
 </body>
 </html>

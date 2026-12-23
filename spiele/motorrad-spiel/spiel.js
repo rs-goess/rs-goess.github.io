@@ -411,6 +411,7 @@ const ueberspringen = () => { if (Z.art === 'ausblick' && Z.zeit > .5) ende(); }
 function tonSchalten() { Klang.aus = !Klang.aus; motorRegeln(); for (const k of document.querySelectorAll('.ton')) k.textContent = Klang.aus ? 'Ton an' : 'Ton aus'; }
 addEventListener('blur', () => { tasten.clear(); finger.clear(); pause(true); });
 document.addEventListener('visibilitychange', () => document.hidden && pause(true));
+addEventListener('handy-pause', () => pause(true));            // Karte aus handy.js liegt über dem Spiel
 $('bild').addEventListener('pointerdown', () => Z.art === 'menue' ? hupen() : ueberspringen());
 for (const n of ['contextmenu', 'gesturestart', 'dblclick']) addEventListener(n, e => e.preventDefault());
 const feld = $('pfeile');
