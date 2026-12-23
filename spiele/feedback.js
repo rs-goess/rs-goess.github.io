@@ -1,9 +1,10 @@
-/* Sterne und Verbesserungsvorschläge zu den Schülerspielen.
+/* Sterne und Verbesserungsvorschläge zu den Schülerspielen, dazu Aufrufe und Spielzeit.
    - In jedem Spiel (Zeile <script src="../feedback.js"></script> direkt nach werkzeug.js): Knopf „Bewerten“ im Startmenü,
      sobald auf diesem Gerät eine Minute gespielt wurde.
    - Auf spiele/index.html: Sterne unter jeder Karte, Kommentare und die Frage „Wie war …?“ nach dem Spielen.
    Datenbank: Supabase-Projekt der Bestenliste, nur über Funktionen feedback_* (kein direkter Tabellenzugriff).
    Der Sicherheitscheck läuft in der Datenbank. Kommentare erscheinen erst, wenn Herr Gößmann sie freigibt (feedback.html).
+   Gezählt werden nur Summen je Spiel und Tag (Funktionen nutzung_*), ohne Kennung und ohne etwas dafür im Browser abzulegen.
    Ist die Datenbank nicht erreichbar, bleibt alles unsichtbar. */
 (function () {
   'use strict';
@@ -27,9 +28,9 @@
   };
   var spiel = null; /* laufendes Phaser-Spiel */
 
-  function rpc(name, daten) {
+  function rpc(name, daten, beimSchliessen) {
     var ctl = new AbortController(), to = setTimeout(function () { ctl.abort(); }, 8000);
-    return fetch(URL_ + name, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(daten || {}), signal: ctl.signal })
+    return fetch(URL_ + name, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(daten || {}), signal: ctl.signal, keepalive: !!beimSchliessen })
       .then(function (r) {
         return r.text().then(function (t) {
           var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {}
@@ -39,7 +40,11 @@
       }, function () { throw new Error('offline'); })
       .finally(function () { clearTimeout(to); });
   }
-  window.Feedback = { rpc: rpc, SPIELE: SPIELE };
+  function dauer(sek) {
+    var min = Math.round(sek / 60); if (!min) return 'unter 1 Min.'; if (min < 60) return min + ' Min.';
+    return (min / 60).toLocaleString('de-DE', { maximumFractionDigits: min < 600 ? 1 : 0 }) + ' Std.';
+  }
+  window.Feedback = { rpc: rpc, SPIELE: SPIELE, dauer: dauer };
 
   function lies() { try { return JSON.parse(localStorage.getItem(ORT)) || {}; } catch (e) { return {}; } }
   function merk(k, neu) { var a = lies(); a[k] = Object.assign(a[k] || {}, neu); try { localStorage.setItem(ORT, JSON.stringify(a)); } catch (e) {} }
@@ -63,6 +68,7 @@
     '.fb-knopf i{font-style:normal;color:#ffd23f;font-size:19px}.fb-knopf.schmal{flex-direction:column;gap:2px;padding:8px 6px;border-radius:14px;font-size:12px}.fb-knopf[hidden]{display:none}' +
     '.fb-karte{display:flex;flex-direction:column}.fb-karte .kachel{flex:1}' +
     '.fb-zeile{display:flex;align-items:center;gap:6px;min-height:44px;width:100%;padding:0 16px;border:0;background:none;color:var(--fb-t2);font:500 14.5px/1.2 inherit;font-family:inherit;text-align:left;cursor:pointer}.fb-zeile i{font-style:normal;font-size:18px;color:var(--fb-s)}.fb-zeile b{color:var(--fb-t)}' +
+    '.fb-nutzung{margin:0;padding:8px 16px 0;color:var(--text2);font-size:14px;line-height:1.35}.fb-nutzung+.fb-zeile{min-height:40px}' +
     '.fb-frage{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:4px 0 0;padding:14px 16px;border:1px solid var(--fb-l);border-radius:18px;background:var(--fb-f);color:var(--fb-t)}.fb-frage p{flex:1 1 200px;margin:0;font-weight:600}.fb-frage button{min-height:44px;padding:0 16px;border:0;border-radius:999px;background:var(--fb-k);color:#fff;font-weight:600;cursor:pointer}.fb-frage button+button{background:none;color:var(--fb-t2);font-weight:500}';
   function css() { if (!document.getElementById('fb-css')) { var s = el('style', null, CSS); s.id = 'fb-css'; document.head.appendChild(s); } }
 
@@ -120,13 +126,26 @@
   var uebersicht = document.documentElement.dataset.seite === 'spiele';
   var teile = location.pathname.split('/').filter(function (t) { return t && t !== 'index.html'; }), hier = teile[teile.length - 1];
 
+  function karten(tun) {
+    css();
+    document.querySelectorAll('.spielkarten a.kachel').forEach(function (a) {
+      var k = a.getAttribute('href').split('/')[0], box = a.parentNode; if (!SPIELE[k]) return;
+      if (!box.classList.contains('fb-karte')) { box = el('div', 'fb-karte'); a.replaceWith(box); box.appendChild(a); }
+      tun(k, box, a);
+    });
+  }
+  function nutzungZeigen() {
+    rpc('nutzung_stand').then(function (stand) {
+      karten(function (k, box, a) {
+        var n = stand[k], alt = box.querySelector('.fb-nutzung'); if (alt) alt.remove();
+        if (n && n.aufrufe) a.after(el('p', 'fb-nutzung', n.aufrufe.toLocaleString('de-DE') + (n.aufrufe === 1 ? ' Aufruf' : ' Aufrufe') + (n.sekunden >= 60 ? ' · ' + dauer(n.sekunden) + ' Spielzeit' : '')));
+      });
+    }, function () {});
+  }
   function uebersichtZeigen() {
     rpc('feedback_stand').then(function (stand) {
-      css();
-      document.querySelectorAll('.spielkarten a.kachel').forEach(function (a) {
-        var k = a.getAttribute('href').split('/')[0], s = stand[k] || { anzahl: 0, kommentare: [] }; if (!SPIELE[k]) return;
-        var box = a.parentNode;
-        if (!box.classList.contains('fb-karte')) { box = el('div', 'fb-karte'); a.replaceWith(box); box.appendChild(a); }
+      karten(function (k, box) {
+        var s = stand[k] || { anzahl: 0, kommentare: [] };
         var alt = box.querySelector('.fb-zeile'), b = el('button', 'fb-zeile'), n = s.kommentare.length; b.type = 'button';
         b.appendChild(el('i', null, '★'));
         if (s.schnitt != null) b.append(el('b', null, Number(s.schnitt).toLocaleString('de-DE', { minimumFractionDigits: 1 })), el('span', null, '(' + s.anzahl + ')' + (n ? ' · ' + n + (n === 1 ? ' Kommentar' : ' Kommentare') : '') + ' · Bewerten'));
@@ -148,6 +167,26 @@
     ja.onclick = function () { dialog(k, stand[k], uebersichtZeigen); };
     nein.onclick = function () { merk(k, { gefragt: true }); f.remove(); };
     document.querySelector('.klassen h2').before(f);
+  }
+
+  /* ---------- Aufrufe und Spielzeit ----------
+     Ein Aufruf zählt nach 10 Sekunden. Zeit zählt nur, solange das Spiel zu sehen ist und in den letzten 2 Minuten bedient wurde.
+     Gemeldet wird sparsam: nach 10 Sekunden, dann alle 5 Minuten und beim Verlassen. Nur auf der echten Website. */
+  function zaehlen(k) {
+    if (location.hostname !== 'rs-goess.github.io') return;
+    var offenSek = 0, gezaehlt = false, zuletzt = Date.now();
+    ['pointerdown', 'pointermove', 'touchstart', 'keydown'].forEach(function (t) { window.addEventListener(t, function () { zuletzt = Date.now(); }, { capture: true, passive: true }); });
+    function melden(schluss) {
+      if (offenSek < 10) return;
+      var start = !gezaehlt, s = Math.min(offenSek, 330); gezaehlt = true; offenSek = 0;
+      rpc('nutzung_melden', { p_spiel: k, p_start: start, p_sekunden: s }, schluss).catch(function () {});
+    }
+    setInterval(function () {
+      if (document.hidden || Date.now() - zuletzt > 120000) return;
+      offenSek++; if (offenSek >= (gezaehlt ? 300 : 10)) melden(false);
+    }, 1000);
+    document.addEventListener('visibilitychange', function () { if (document.hidden) melden(true); });
+    window.addEventListener('pagehide', function () { melden(true); });
   }
 
   /* ---------- Im Spiel ---------- */
@@ -175,6 +214,6 @@
     setInterval(takt, 1000);
   }
 
-  if (uebersicht) window.addEventListener('pageshow', uebersichtZeigen);
-  else if (SPIELE[hier]) imSpiel(hier);
+  if (uebersicht) window.addEventListener('pageshow', function () { uebersichtZeigen(); nutzungZeigen(); });
+  else if (SPIELE[hier]) { imSpiel(hier); zaehlen(hier); }
 })();

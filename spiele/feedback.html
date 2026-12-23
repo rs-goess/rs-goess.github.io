@@ -25,12 +25,28 @@
 .eintrag .ja{background:var(--ok-bg);border-color:var(--ok);color:var(--ok);font-weight:600}
 .eintrag .weg{color:#B23A48}
 @media (prefers-color-scheme:dark){.eintrag .weg{color:#FF9AA5}}
+.nutzung{margin:0 0 26px}
+.nutzung h2,#fb-h{margin:0 0 10px;font-size:21px}
+.rahmen{overflow-x:auto;border:1px solid var(--linie);border-radius:16px;background:var(--flaeche)}
+.nutzung table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+.nutzung th,.nutzung td{padding:9px 14px;text-align:right;white-space:nowrap;border-top:1px solid var(--linie)}
+.nutzung thead th{border-top:0;color:var(--text2);font-weight:500}
+.nutzung th:first-child{text-align:left;font-weight:500}
+.nutzung tfoot th,.nutzung tfoot td{font-weight:700}
+.nutzung .klein{margin:8px 2px 0;font-size:13.5px;color:var(--text2)}
 </style>
 </head>
 <body class="ohne-tabs">
 <div class="seite">
 <a class="zurueck" href="./"><span>Unsere Spiele</span></a>
 <header class="kopf"><h1>Feedback zu den Spielen</h1><p id="status" role="status">Lädt …</p></header>
+<section class="nutzung" id="nutzung" hidden>
+<h2>Aufrufe und Spielzeit</h2>
+<div class="reihe" id="zeitraum"></div>
+<div class="rahmen"><table><thead><tr><th scope="col" id="spalte">Spiel</th><th scope="col">Aufrufe</th><th scope="col">Spielzeit</th><th scope="col">pro Aufruf</th></tr></thead><tbody id="zeilen"></tbody><tfoot id="summe"></tfoot></table></div>
+<p class="klein">Ein Aufruf zählt nach 10 Sekunden. Zeit läuft nur, solange das Spiel zu sehen ist und bedient wird. Deine eigenen Aufrufe zählen mit.</p>
+</section>
+<h2 id="fb-h" hidden>Sterne und Kommentare</h2>
 <div class="reihe" id="filter" hidden></div>
 <ul id="liste"></ul>
 </div>
@@ -77,9 +93,26 @@
     });
     if (!l.children.length) l.appendChild(el('li', 'eintrag', 'Hier ist gerade nichts.'));
   }
+  /* Aufrufe und Spielzeit: je Spiel für einen Zeitraum oder je Tag für alle Spiele zusammen */
+  var tage = [], raum = 'alles', RAEUME = { heute: 'Heute', woche: 'Letzte 7 Tage', alles: 'Insgesamt', tag: 'Nach Tagen' };
+  function datum(zurueck) { var d = new Date(); d.setDate(d.getDate() - zurueck); return d.toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' }); }
+  function nutzung() {
+    var z = $('zeitraum'), ab = raum === 'heute' ? datum(0) : raum === 'woche' ? datum(6) : '', gruppen = {}, ges = [0, 0]; z.textContent = '';
+    Object.keys(RAEUME).forEach(function (r) { var b = knopf(RAEUME[r], '', function () { raum = r; nutzung(); }); b.setAttribute('aria-pressed', raum === r); z.appendChild(b); });
+    if (raum !== 'tag') Object.keys(F.SPIELE).forEach(function (k) { gruppen[k] = [0, 0]; });
+    tage.forEach(function (t) { if (t.tag < ab) return; var g = raum === 'tag' ? t.tag : t.spiel, w = gruppen[g] || (gruppen[g] = [0, 0]); w[0] += t.aufrufe; w[1] += t.sekunden; ges[0] += t.aufrufe; ges[1] += t.sekunden; });
+    function zeile(titel, w) { var tr = el('tr'), th = el('th', null, titel); th.scope = 'row'; tr.append(th, el('td', null, w[0].toLocaleString('de-DE')), el('td', null, w[1] ? F.dauer(w[1]) : '–'), el('td', null, w[0] ? F.dauer(w[1] / w[0]) : '–')); return tr; }
+    $('spalte').textContent = raum === 'tag' ? 'Tag' : 'Spiel';
+    $('zeilen').replaceChildren.apply($('zeilen'), Object.keys(gruppen).sort(function (a, b) { return raum === 'tag' ? (a < b ? 1 : -1) : gruppen[b][1] - gruppen[a][1]; })
+      .map(function (g) { return zeile(raum === 'tag' ? new Date(g + 'T12:00').toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }) : name(g), gruppen[g]); }));
+    $('summe').replaceChildren(zeile('Zusammen', ges)); $('nutzung').hidden = $('fb-h').hidden = false;
+  }
   function laden() {
     if (!schluessel) { $('status').textContent = 'Diese Seite ist nur für Herrn Gößmann. Öffne sie einmal über den Link mit dem Schlüssel.'; return; }
-    F.rpc('feedback_liste', { p_schluessel: schluessel }).then(function (x) { alle = x; zeichnen(); }, function (e) {
+    F.rpc('feedback_liste', { p_schluessel: schluessel }).then(function (x) {
+      alle = x; zeichnen();
+      F.rpc('nutzung_tage', { p_schluessel: schluessel }).then(function (t) { tage = t; nutzung(); }, function () {});
+    }, function (e) {
       if (/Schlüssel/.test(e.message)) { try { localStorage.removeItem(ORT); } catch (x) {} $('status').textContent = 'Der Schlüssel im Link stimmt nicht.'; }
       else $('status').textContent = 'Keine Verbindung. Lade die Seite gleich nochmal.';
     });
