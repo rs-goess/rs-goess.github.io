@@ -104,6 +104,11 @@ const MAL = {
 Object.assign(MAL, {
   streuer(c) { keks(c, Weg('M12 14H28L31 36H9Z'), '#FFF7FA', 1.8); keks(c, Weg('M11 14Q12 4 20 4Q28 4 29 14Z'), '#E8437F', 1.6); for (const x of [16, 20, 24]) fuell(c, Kreis(x, 9, 1.2), '#FFF7FA'); mini(c, 'herz', 20, 26, .35); },
   streusel_bunt(c) { ['#E8437F', '#3B47A6', '#F2B035', '#8DBF95', '#D7263D', '#E98A35', '#8F98D8'].forEach((f, i) => { c.save(); c.translate([11, 28, 20, 9, 30, 18, 26][i], [11, 10, 20, 25, 23, 32, 33][i]); c.rotate(i * 1.3); keks0(c, Eck(-5.5, -2, 11, 4, 2), f); c.restore(); }); },
+  sahne(c) { keks(c, Weg('M9 22H31L28 36H12Z'), '#8F98D8', 1.6); keks(c, Weg('M8 22Q5 15 13 14Q12 7 20 5Q28 7 27 14Q35 15 32 22Q20 27 8 22Z'), '#FFFFFF', 1.4); spritz(c, Weg('M13 17Q20 21 27 16M16 11Q20 14 24 10'), 1.8, '#F6D9E6'); },
+  eimer(c) { strich(c, Weg('M8 14Q20 -4 32 14'), '#96592A', 3); keks(c, Weg('M7 14H33L29 35H11Z'), '#B9C1DE', 1.8); keks(c, Kreis(20, 14, 12.500, 3.800), '#FFFFFF', 1); strich(c, Weg('M10 25H30'), '#8F98D8', 2); },
+  futter(c) { for (const [x, y, w] of [[13, 24, -.4], [27, 24, .4], [20, 14, 0]]) { strich(c, Weg(`M20 36Q20 30 ${x} ${y}`), '#5E9468', 2.4); for (let i = 0; i < 3; i++) { c.save(); c.translate(x, y); c.rotate(w + i * 2.094); keks(c, Weg('M0 0Q-6 -4 -4 -8Q-1 -10 0 -7Q1 -10 4 -8Q6 -4 0 0Z'), '#8DBF95', .9); c.restore(); } } },
+  glocke(c) { strich(c, Weg('M10 9Q20 2 30 9'), '#3B47A6', 4); keks(c, Weg('M14 10H26L32 29H8Z'), '#F2B035', 1.8); keks(c, Kreis(20, 32, 3.400), '#7A3B1E', 1); mini(c, 'herz', 20, 21, .35); },
+  melker(c) { keks(c, Eck(5, 6, 30, 14, 4), '#8F98D8', 1.6); for (const [x, f] of [[12, '#E8437F'], [20, '#F2B035'], [28, '#8DBF95']]) fuell(c, Kreis(x, 13, 2.300), f); for (const x of [14, 26]) strich(c, Weg(`M${x} 20Q${x - 3} 25 ${x} 28`), '#96592A', 2.400); keks(c, Weg('M8 27H32L29 37H11Z'), '#FFFFFF', 1.5); },
   waechter(c) { keks(c, Kreis(20, 22, 14), '#FFF7FA', 1.8); for (const x of [9, 31]) keks(c, Kreis(x, 8, 4.5), '#F2B035', 1.2); strich(c, Weg('M20 22V13M20 22L26 25'), '#7A1440', 2.4); fuell(c, Kreis(20, 22, 2), '#E8437F'); strich(c, Weg('M10 35L7 39M30 35L33 39'), '#96592A', 3); },
   verzierer(c) { keks(c, Eck(5, 5, 30, 9, 3), '#8F98D8', 1.6); strich(c, Weg('M20 14V18'), '#96592A', 5); keks(c, Weg('M13 17H27L21.500 27H18.500Z'), '#E8437F', 1.4); keks(c, Kreis(20, 34, 13, 4), '#FFF7FA', 1.2); spritz(c, Weg('M11 33q3 -4 6 0t6 0t6 0'), 2.2, '#F58DB3'); },
   automat(c) { keks(c, Eck(5, 8, 30, 27, 5), '#F9B4CD', 1.8); keks(c, Eck(10, 19, 20, 11, 3), '#7A3B1E', 1.2); fuell(c, Kreis(20, 26, 6, 3), '#F2B035'); for (const [x, f] of [[12, '#D7263D'], [20, '#F2B035'], [28, '#5E9468']]) fuell(c, Kreis(x, 13.500, 2.2), f); strich(c, Weg('M20 8V3'), '#96592A', 2.4); keks(c, Kreis(20, 3, 2.2), '#D7263D', .6); },
@@ -169,6 +174,13 @@ const tafelbild = s => bild(s, 'tafel', 110, 130, c => { for (const x of [22, 88
 const helferbild = s => bild(s, 'tier_helfer', 62, 72, c => { c.translate(1, 4); c.scale(1.500, 1.700); c.translate(0, -2); MAL.helfer(c); }, 4);
 
 // ---------- Beete ----------
+// Weide links im Garten: Klee, Zaun, Schild und Tränke
+const weidebild = s => bild(s, 'weide', 440, 250, c => {
+  flausch(c, 220, 140, 196, 88, 34, '#BFE0C0', 2.4); const z = wuerfel(5);
+  for (let i = 0; i < 44; i++) { const x = 50 + z() * 340, y = 80 + z() * 130; if (((x - 220) / 185) ** 2 + ((y - 140) / 78) ** 2 > 1) continue; i % 4 ? strich(c, Weg(`M${x - 4} ${y - 5}L${x} ${y}L${x + 1} ${y - 7}M${x} ${y}L${x + 5} ${y - 4}`), '#8DBF95', 2) : keks0(c, Kreis(x, y, 3), ['#FFFFFF', '#F7A6C2', '#F2B035'][i % 3]); }
+  for (let i = 0; i < 9; i++) { const x = 40 + i * 45; if (i < 8) for (const y of [38, 52]) { strich(c, Weg(`M${x} ${y}h45`), '#96592A', 7); strich(c, Weg(`M${x} ${y}h45`), '#FFF1DE', 4); } keks(c, Eck(x - 4.500, 26, 9, 38, 4), '#FFF1DE', 1.6); }
+}, 2);
+const weideschild = s => bild(s, 'wegweiser_weide', 110, 96, c => { strich(c, Weg('M55 92V40'), '#96592A', 10); strich(c, Weg('M55 92V40'), '#DBA462', 6); keks(c, Eck(8, 10, 94, 38, 7), '#FFF7FA', 2.600); mini(c, 'glocke', 24, 29, .62); schild(c, 'Weide', 64, 30, 19); });
 const beetbild = (s, art) => bild(s, 'beet_' + art, 140, 66, c => {
   const p = Eck(9, 9, 122, 46, 20);
   if (art === 'plan') { c.setLineDash([7, 7]); strich(c, p, 'rgba(59,71,166,.45)', 2.4); return; }

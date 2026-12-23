@@ -183,7 +183,7 @@ class Basis extends Phaser.Scene {
       }
       if (stk) { verdiene(geld); S.verkauft += stk; zaehle('verkauf', stk); erfahre(stk); if (stk > 8) this.time.delayedCall(700, () => this.hinweisZeile(`Deine Markthilfe hat ${stk} Stück für ${talerText(geld)} verkauft`)); else if (this.scene.key === 'Garten') meldung(this, 160, 130, `+${talerText(geld)}`); }
     }
-    this.automat(jetzt);
+    this.melkmaschine(jetzt); this.automat(jetzt);
     if (S.xp >= xpZiel(S.level) && !this.dialog && !this.jubel && this.phase !== 'ofen') this.levelAuf();
     const summe = abzSumme();
     if (summe > (S.abz || 0)) {
@@ -193,6 +193,17 @@ class Basis extends Phaser.Scene {
     this.abzAlt = Object.fromEntries(Object.keys(ABZEICHEN).map(k => [k, abzStufe(k)]));
     if (this.warTaler > 0 && S.taler === 0 && S.verkauft) geheim(this, 'pleite'); this.warTaler = S.taler;
     if (jetzt - (this.gesichert ?? 0) > 4000) { this.gesichert = jetzt; sichern(); }
+  }
+  // Die Melkmaschine geht reihum und melkt volle Kühe, auch wenn du woanders bist
+  melkmaschine(jetzt) {
+    const n = stufe('melker'); if (!n || !S.kuehe.length) return;
+    S.melkt = Math.max(S.melkt || jetzt, jetzt - WERTE.offline); let summe = 0;
+    while (jetzt - S.melkt >= melkTakt(n)) {
+      S.melkt += melkTakt(n); const i = S.kuehe.findIndex((k, i) => i !== this.gemolken?.i && (k.rest || S.melkt - k.seit >= milchZeit())); if (i < 0) continue;
+      const m = S.kuehe[i].rest || sahneMenge(); S.kuehe[i] = { seit: S.melkt }; plus('sahne', m); zaehle('melk', m); summe += m;
+      if (jetzt - S.melkt < melkTakt(n) && this.kuehe?.[i]) { const k = this.kuehe[i]; meldung(this, k.x, k.y - 90, `+${m} Sahne`, STIL.blau); }
+    }
+    if (summe > 60) this.time.delayedCall(2300, () => this.hinweisZeile(`Deine Melkmaschine hat ${zahl(summe)} Sahne gemolken`));
   }
   // Der Backautomat backt überall weiter. Er nimmt nur, was doppelt da ist, damit für dich immer etwas bleibt.
   automat(jetzt) {
@@ -403,6 +414,7 @@ class Garten extends Laufwelt {
       return b;
     });
     this.begleiter.forEach(k => this.ort({ get x() { return k.x; }, get y() { return k.y; }, mitte: 24, nachrang: 1, hoch: 72, text: () => !k.spielt && WARE[k.art].name, los: () => this.tierTun(k) }));
+    this.weide();
     this.saatKnopf();
     knopf(this, B - 196, 40, 124, 64, 'Album', () => { if (!this.dialog && !this.pausiert) this.wechsel('Album'); }).setDepth(790).setScrollFactor(0, 0, true);
     if (stufe('helfer')) { this.helfer = gestalt(this, 700, 350, helferbild(this)); this.helfer.t = 0; } else this.helfer = null;
@@ -425,7 +437,8 @@ class Garten extends Laufwelt {
   }
   update(zeit, ms) {
     const frei = super.update(zeit, ms);
-    if (frei) this.pfluecken(ms, zeit); else this.ring.clear();
+    if (frei) { this.pfluecken(ms, zeit); this.melken(ms); } else this.ring.clear();
+    this.kuehe.forEach((k, i) => { const v = i < S.kuehe.length && !!kuhVoll(S.kuehe[i]); k.kanne.setVisible(v); if (v) k.kanne.y = k.y - 92 + Math.sin(zeit / 260 + i) * 4; if (k.war !== v) { if (v && k.war !== undefined) k.mimik.fuehle('froh', 1300); k.war = v; } });
     S.hier = Date.now(); if (this.rotor) this.rotor.angle += ms * .05;
     if (frei && this.T?.E && Phaser.Input.Keyboard.JustDown(this.T.E)) this.saatWahl();
     if (jahreszeit() !== this.jz) {
@@ -439,6 +452,46 @@ class Garten extends Laufwelt {
       if (st === 3) { b.pflanze.setAngle(Math.sin(zeit / 500 + i) * 1.2); if (Math.random() < ms / 420) glitzer(this, b.bx + Phaser.Math.Between(-52, 52), b.by - Phaser.Math.Between(4, 52)); }
     });
     if (S.haus > 3 && Math.random() < ms / 160) glitzer(this, 760 + Phaser.Utils.Array.GetRandom([-86, 86]) + Phaser.Math.Between(-36, 36), 256 - Phaser.Math.Between(5, 160), [0xffffff, 0xf2b035][Math.random() * 2 | 0]);
+  }
+  // ---------- Weide: Kühe geben Sahne für die Torten ----------
+  weide() {
+    this.kuehe = []; this.gemolken = null; if (!S.haus) return;
+    if (!S.kuehe.length) { S.kuehe.push({ seit: 0 }); sichern(); this.time.delayedCall(1200, () => this.hinweisZeile('Kuh Frieda ist auf deine Weide gezogen. Sie gibt Sahne für Torten.')); }
+    zeig(this, 236, 470, weidebild(this)).setDepth(240); zeig(this, 418, 412, weideschild(this), true).setDepth(412);
+    this.ort({ x: 418, y: 420, hoch: 108, mitte: 40, text: () => 'Herde und Melkgeräte', los: () => this.herde() });
+    S.kuehe.forEach((_, i) => this.kuhHin(i));
+  }
+  kuhHin(i, neu) {
+    const x = 96 + (i % 4) * 84 + (i > 3 ? 34 : 0), y = 462 + (i > 3 ? 84 : 0), k = gestalt(this, x, y, tierbild(this, 'kuh' + i % 4));
+    k.scaleX = i % 3 === 1 ? -1 : 1; k.setDepth(y); k.kanne = zeig(this, x, y - 92, symbol(this, 'sahne')).setDepth(y + 60).setVisible(false); this.kuehe[i] = k;
+    this.ort({ x, y, kuh: i, davor: 16, hoch: 118, mitte: 34, text: () => kuhVoll(S.kuehe[i]) ? (this.gemolken?.i === i ? 'Tippen hilft mit' : `${KUHNAME[i]} melken`) : `${KUHNAME[i]}: noch ${Math.max(1, Math.ceil((milchZeit() - Date.now() + S.kuehe[i].seit) / 1000))} s`, los: () => this.melkTun(i) });
+    if (neu) { k.y = y - 260; this.tweens.add({ targets: k, y, duration: 620, ease: 'Bounce.easeOut', onComplete: () => { funkeln(this, x, y - 30, 16); k.mimik.fuehle('froh', 2600); this.muh(); } }); }
+  }
+  muh() { ton({ von: 170, bis: 235, dauer: .28, form: 'sawtooth', laut: .05 }); this.time.delayedCall(240, () => ton({ von: 235, bis: 140, dauer: .5, form: 'sawtooth', laut: .05 })); }
+  melkTun(i) {
+    if (!kuhVoll(S.kuehe[i])) { this.kuehe[i].mimik.fuehle('froh', 900); this.muh(); meldung(this, this.kuehe[i].x, this.kuehe[i].y - 96, 'Muh! Gleich wieder', STIL.rotT); return; }
+    if (this.gemolken?.i === i) { this.gemolken.t += melkZeit() * .4; ton({ form: 'rauschen', dauer: .06, laut: .07 }); } else { this.gemolken = { i, t: 0 }; this.ernte = null; }
+  }
+  melken(ms) {
+    const e = this.gemolken; if (!e) return;
+    if (this.laeuft || this.weg || !kuhVoll(S.kuehe[e.i])) return void (this.gemolken = null);
+    const k = this.kuehe[e.i], q = S.kuehe[e.i]; e.t += ms; this.ich.mimik.tu('pfluecken', 160); k.mimik.tu('grasen', 200);
+    if (e.t >= melkZeit()) {
+      e.t -= melkZeit(); q.rest = (q.rest || sahneMenge()) - 1; plus('sahne'); zaehle('melk'); erfahre(.5); fliege(this, symbol(this, 'sahne'), k.x, k.y - 16, this.ich.x, this.ich.y - 50); ton({ form: 'rauschen', dauer: .12, laut: .09 }); ton({ von: 700, bis: 1000, dauer: .08, form: 'sine', laut: .08 }); meldung(this, k.x + 74, k.y - 74, '+1', STIL.blau);
+      if (q.rest <= 0) {
+        q.rest = 0; q.seit = Date.now(); this.gemolken = null; sichern(); k.mimik.fuehle('froh', 1600); this.ich.mimik.fuehle('froh', 700); this.muh(); fliege(this, symbol(this, 'herz'), k.x, k.y - 60, k.x, k.y - 110, null, .8);
+        if (stufe('eimer') >= 3) { const o = this.orte.filter(o => o.kuh !== undefined && kuhVoll(S.kuehe[o.kuh])).sort((a, b) => Math.hypot(a.x - k.x, a.y - k.y) - Math.hypot(b.x - k.x, b.y - k.y))[0]; if (o) this.weg = { ort: o }; }
+        return;
+      }
+    }
+    this.kreis(this.ring, k.x, k.y - 104, 1 - ((q.rest || sahneMenge()) - Math.min(1, e.t / melkZeit())) / sahneMenge());
+  }
+  herde() {
+    const n = S.kuehe.length, p = WERTE.kuh[n], zu = () => this.herde();
+    fenster(this, `Deine Herde: ${n} ${n === 1 ? 'Kuh' : 'Kühe'}`, [
+      { bild: tierbild(this, 'kuh' + n % 4), text: p ? KUHNAME[n] : 'Volle Weide', zahl: n, unter: p ? `Noch eine Kuh\n${talerText(p)}` : '8 Kühe, mehr\npassen nicht', an: !!p && S.taler >= p, los: () => { S.taler -= p; S.kuehe.push({ seit: 0 }); erfahre(10); sichern(); this.kuhHin(n, true); } },
+      ...Object.entries(VERB).filter(([, v]) => v.wo === 'weide').map(([k, v]) => { const m = stufe(k), voll = m >= v.max, q = verbPreis(k); return { bild: symbol(this, k), text: v.name, zahl: m || '', unter: voll ? `${v.sagt(m)}\nFertig ausgebaut` : `${v.sagt(m + 1)}\n${talerText(q)}`, an: !voll && S.taler >= q, los: () => { S.taler -= q; S.up[k] = m + 1; if (k === 'melker' && !m) S.melkt = Date.now(); erfahre(5); sichern(); ton({ von: 400, bis: 1200, dauer: .3 }); zu(); funkeln(this, this.cameras.main.scrollX + B / 2, 120, 16); this.hinweisZeile(`${v.name}: ${v.sagt(m + 1)}`); } }; }),
+      { text: 'Zurück' }], `Du hast ${talerText(S.taler)}`);
   }
   // Angetippte Beete kommen der Reihe nach dran
   anstellen(ort) {
@@ -550,7 +603,7 @@ class Garten extends Laufwelt {
   hausTun() {
     if (!S.haus) {
       if (habe('erdbeere') < WERTE.hausErnte) { this.ich.mimik.fuehle('traurig'); ton({ von: 220, bis: 180 }); return meldung(this, 760, 230, `Du hast ${habe('erdbeere')} von ${WERTE.hausErnte} Erdbeeren`); }
-      plus('erdbeere', -WERTE.hausErnte); S.haus = 1; sichern(); return this.malHaus(true);
+      plus('erdbeere', -WERTE.hausErnte); S.haus = 1; sichern(); this.malHaus(true); return this.time.delayedCall(1300, () => this.weide());
     }
     const n = S.haus + 1, preis = WERTE.haus[n];
     fenster(this, 'Dein Haus', [

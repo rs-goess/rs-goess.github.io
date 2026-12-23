@@ -10,6 +10,8 @@ const WERTE = {
   felder: [0, 0, 0, 10, 20, 40, 70, 120, 250, 500, 900, 1600],   // Preis je Feld, die ersten drei gehören dir
   hausErnte: 9, haus: [0, 0, 40, 120, 350],      // Stufe 1 kostet Ernte, danach Taler
   flink: 4000, flinkeBeete: 6,                 // ganz am Anfang wachsen die ersten sechs Beete (zwei Runden) schneller
+  melken: 950, sahne: 3, milch: 30000,         // Zeit je Kanne, Kannen je Kuh, so lange braucht eine Kuh, bis sie wieder voll ist
+  kuh: [0, 45, 110, 260, 600, 1400, 3200, 7000],   // Preis je Kuh, die erste bekommst du geschenkt
   pfluecken: 850, ertrag: 3,                   // Zeit je Frucht, Früchte je Feld
   sterne: [20, 80, 250, 800, 2500], proStern: .2,   // gebackene Stück bis zum nächsten Rezeptstern, Preisaufschlag je Stern
   offline: 4 * 3600e3,                         // so lange arbeiten die Helfer höchstens allein weiter
@@ -34,21 +36,22 @@ const FRUCHT = {
   kristall: { name: 'Zuckerkristall', viele: 'Zuckerkristalle' },
   vanille: { name: 'Vanilleschote', viele: 'Vanilleschoten' },
   muschel: { name: 'Karamellmuschel', viele: 'Karamellmuscheln' },
-  watte: { name: 'Zuckerwatte', viele: 'Zuckerwatten' }
+  watte: { name: 'Zuckerwatte', viele: 'Zuckerwatten' },
+  sahne: { name: 'Sahne', viele: 'Sahne' }
 };
 // Ein Rezept je Samen, so steht es auf dem Bogen.
 const REZEPT = {
   erdbeere: { name: 'Erdbeerkuchen', braucht: { erdbeere: 6 }, preis: 5, form: 'torte' },
   kuerbis: { name: 'Kürbismuffins', braucht: { kuerbis: 6 }, preis: 7, form: 'muffin' },
-  himbeere: { name: 'Himbeertorte', braucht: { himbeere: 7, nuss: 1 }, preis: 10, form: 'torte' },
+  himbeere: { name: 'Himbeertorte', braucht: { himbeere: 7, sahne: 2, nuss: 1 }, preis: 10, form: 'torte' },
   zitrone: { name: 'Zitronenkekse', braucht: { zitrone: 6, kristall: 2 }, preis: 13, form: 'keks' },
   heidelbeere: { name: 'Heidelbeertarte', braucht: { heidelbeere: 8, kristall: 1 }, preis: 17, form: 'torte' },
-  kirsche: { name: 'Kirschtorte', braucht: { kirsche: 8, vanille: 1 }, preis: 23, form: 'torte' },
+  kirsche: { name: 'Kirschtorte', braucht: { kirsche: 8, sahne: 3, vanille: 1 }, preis: 23, form: 'torte' },
   kakao: { name: 'Schokobrownies', braucht: { kakao: 8, nuss: 1, vanille: 1 }, preis: 30, form: 'keks' },
   kokos: { name: 'Kokosmakronen', braucht: { kokos: 8, muschel: 1 }, preis: 40, form: 'keks' },
-  ananas: { name: 'Ananastorte', braucht: { ananas: 9, muschel: 2 }, preis: 52, form: 'torte' },
+  ananas: { name: 'Ananastorte', braucht: { ananas: 9, sahne: 4, muschel: 2 }, preis: 52, form: 'torte' },
   traube: { name: 'Traubentarte', braucht: { traube: 9, watte: 1 }, preis: 68, form: 'torte' },
-  sternfrucht: { name: 'Sternentorte', braucht: { sternfrucht: 10, watte: 2, vanille: 1 }, preis: 90, form: 'torte' }
+  sternfrucht: { name: 'Sternentorte', braucht: { sternfrucht: 10, sahne: 5, watte: 2, vanille: 1 }, preis: 90, form: 'torte' }
 };
 const ORT = {
   wald: { name: 'Puderzuckerwald', samen: ['kuerbis', 'himbeere'], sammeln: 'nuss', versteck: 'busch', leer: 'Nur Puderzucker' },
@@ -76,6 +79,10 @@ const VERB = {
   schuhe: { name: 'Flinke Schuhe', wo: 'garten', max: 6, preis: 15, mal: 1.8, sagt: n => `${pz(n * .12)} schneller laufen` },
   saemann: { name: 'Sämaschine', wo: 'garten', max: 1, preis: 60, mal: 1, sagt: () => 'sät nach der Ernte neu' },
   stand: { name: 'Marktstand', wo: 'garten', max: 30, preis: 35, mal: 1.7, sagt: n => `${pz(n * .1)} mehr Taler` },
+  eimer: { name: 'Melkeimer', wo: 'weide', max: 10, preis: 18, mal: 1.65, sagt: n => n === 3 ? 'melkt allein weiter' : `${sek(WERTE.melken * .82 ** n)} je Kanne` },
+  futter: { name: 'Kleefutter', wo: 'weide', max: 10, preis: 30, mal: 1.75, sagt: n => `${WERTE.sahne + n} Sahne je Kuh` },
+  glocke: { name: 'Kuhglocke', wo: 'weide', max: 8, preis: 25, mal: 1.7, sagt: n => `nach ${sek(WERTE.milch * .86 ** n)} wieder voll` },
+  melker: { name: 'Melkmaschine', wo: 'weide', max: 8, preis: 180, mal: 2, sagt: n => `melkt alle ${sek(melkTakt(n))}` },
   helfer: { name: 'Lebkuchenmann', wo: 'helfer', max: 8, preis: 150, mal: 2, sagt: n => n === 2 ? 'sät jetzt auch neu' : `erntet alle ${(helferTakt(n) / 1000).toFixed(1).replace('.', ',')} s` },
   gehilfe: { name: 'Markthilfe', wo: 'helfer', max: 8, preis: 200, mal: 2, sagt: n => `verkauft alle ${(gehilfeTakt(n) / 1000).toFixed(1).replace('.', ',')} s` },
   automat: { name: 'Backautomat', wo: 'helfer', max: 8, preis: 450, mal: 2.1, sagt: n => `backt alle ${sek(autoTakt(n))} ein Blech` },
@@ -86,7 +93,7 @@ const VERB = {
   verzierer: { name: 'Verziermaschine', wo: 'kueche', max: 4, preis: 160, mal: 2.6, sagt: n => `${n} Stück extra je Blech` }
 };
 const stufe = k => S.up[k] || 0, verbPreis = k => Math.round(VERB[k].preis * VERB[k].mal ** stufe(k));
-const ruehrKraft = n => 1.5 ** n, ruehrZeit = n => 9000 * .74 ** (n - 3), autoTakt = n => 22000 * .75 ** (n - 1);
+const ruehrKraft = n => 1.5 ** n, ruehrZeit = n => 9000 * .74 ** (n - 3), autoTakt = n => 22000 * .75 ** (n - 1), melkTakt = n => 12000 * .72 ** (n - 1);
 const helferTakt = n => 2600 * .8 ** (n - 1), gehilfeTakt = n => 9000 * .75 ** (n - 1);
 const pflueckZeit = () => WERTE.pfluecken * .84 ** stufe('korb'), ertrag = () => WERTE.ertrag + stufe('saatgut'), wachszeit = a => FRUCHT[a].zeit * .92 ** stufe('duenger');
 const ofenZeit = () => WERTE.ofen * .85 ** stufe('ofen'), goldZone = () => [WERTE.gold[0] - .012 * stufe('ofen'), WERTE.gold[1] + .012 * stufe('ofen')], bleche = () => 1 + stufe('blech');
@@ -126,7 +133,7 @@ const LOOK = {   // figur 0 Mädchen, 1 Junge; ältere Spielstände ohne figur b
 // ---------- Spielstand ----------
 const LEER = () => ({
   look: { frisur: 1, haar: 0, haut: 0, kleidung: 0 }, taler: 0, hat: {}, ware: {}, samen: ['erdbeere'], saat: 'erdbeere',
-  beete: Array(12).fill(null), felder: 3, up: {}, zahl: {}, stueck: {}, xp: 0, level: 1, auftraege: [], geheim: [], gz: {}, abz: 0, hier: 0, markt: 0, auto: 0, haus: 0, sachen: [], herz: {}, gebacken: {}, verkauft: 0, zeit: 0, fest: false
+  beete: Array(12).fill(null), felder: 3, up: {}, zahl: {}, stueck: {}, xp: 0, level: 1, auftraege: [], geheim: [], gz: {}, abz: 0, hier: 0, markt: 0, auto: 0, melkt: 0, kuehe: [], haus: 0, sachen: [], herz: {}, gebacken: {}, verkauft: 0, zeit: 0, fest: false
 });
 let S = LEER();
 const SPEICHER = 'backen-1';
@@ -170,6 +177,9 @@ const verdiene = n => { S.taler += n; zaehle('reich', n); };
 const xpZiel = n => Math.round(30 * n ** 1.7);
 const orte = () => Object.keys(ORT).filter(k => !ORT[k].noetig || besitzt(ORT[k].noetig));
 const beetLage = i => i < 8 ? [535 + (i % 4) * 160, 410 + Math.floor(i / 4) * 108] : [1175 + (i % 2) * 160, 410 + Math.floor((i - 8) / 2) * 108];
+const KUHNAME = ['Frieda', 'Rosalie', 'Keks', 'Berta', 'Vanilla', 'Muffin', 'Zimti', 'Schnute'];
+const milchZeit = () => WERTE.milch * .86 ** stufe('glocke'), melkZeit = () => WERTE.melken * .82 ** stufe('eimer'), sahneMenge = () => WERTE.sahne + stufe('futter');
+const kuhVoll = k => k.rest || Date.now() - k.seit >= milchZeit();
 const beetZeit = b => b.flink ? Math.min(WERTE.flink, wachszeit(b.art)) : wachszeit(b.art);
 const beetReif = b => !!b && (b.reif || Date.now() - b.seit >= beetZeit(b));
 function neuerAuftrag() {
@@ -187,14 +197,17 @@ function naechstesZiel() {
   if (!S.verkauft) return 'Verkauf deinen Kuchen auf dem Markt, links im Garten';
   if (!stufe('korb')) return `Kauf im Laden einen Erntekorb, dann erntest du schneller ${T(VERB.korb.preis)}`;
   if (fehlt('wald')) return 'Such im Puderzuckerwald nach neuen Samen, für jeden gibt es ein Rezept';
+  if (S.haus && !S.zahl.melk) return 'Neu: Melk deine Kuh Frieda auf der Weide links im Garten';
   if (S.felder < 4) return `Schalte ein neues Feld frei ${T(WERTE.felder[3])}`;
   if (S.haus < 2) return `Bau den linken Turm ${T(WERTE.haus[2])}`;
   if (!S.zahl.auftrag) return 'Erfülle einen Auftrag an der Tafel neben dem Haus';
+  { const t = S.samen.find(a => !S.gebacken[a] && REZEPT[a].braucht.sahne); if (t && habe('sahne') < REZEPT[t].braucht.sahne) return `Melk Sahne für deine erste ${REZEPT[t].name}`; }
   if (!stufe('ofen')) return `Verbessere in der Küche deinen Ofen ${T(VERB.ofen.preis)}`;
   if (!besitzt('stiefel')) return `Kauf im Laden Wanderstiefel für die Sahneberge ${T(WARE.stiefel.preis)}`;
   if (fehlt('berge')) return 'Such in den Sahnebergen nach neuen Samen';
   if (!tiere().length) return 'Hol dir im Laden ein Haustier';
   if (!stufe('blech')) return `Kauf in der Küche ein zweites Backblech ${T(VERB.blech.preis)}`;
+  if (S.kuehe.length < 2) return `Kauf eine zweite Kuh, am Schild auf der Weide ${T(WERTE.kuh[1])}`;
   if (S.haus < 3) return `Bau den rechten Turm ${T(WERTE.haus[3])}`;
   if (!besitzt('boot')) return `Kauf ein Boot für den Schokosee ${T(WARE.boot.preis)}`;
   if (fehlt('see')) return 'Such am Schokosee nach neuen Samen';
@@ -209,7 +222,7 @@ function naechstesZiel() {
   if (r) return `Back zum ersten Mal: ${REZEPT[r].name}`;
   if (tiere().length < 3) return 'Hol dir alle drei Haustiere';
   const s = Object.keys(REZEPT).find(a => sterne(a) < 5);
-  for (const k of ['ruehrer', 'waechter', 'verzierer', 'automat']) if (!stufe(k)) return `Neu ${VERB[k].wo === 'kueche' ? 'in der Küche' : 'im Laden bei den Helfern'}: ${VERB[k].name} ${T(VERB[k].preis)}`;
+  for (const k of ['ruehrer', 'melker', 'waechter', 'verzierer', 'automat']) if (!stufe(k)) return `Neu ${{ kueche: 'in der Küche', weide: 'auf der Weide', helfer: 'im Laden bei den Helfern' }[VERB[k].wo]}: ${VERB[k].name} ${T(VERB[k].preis)}`;
   if (dekos().length < 8) return 'Schmück deinen Garten mit Deko aus dem Laden';
   return s ? `Sammle alle Sterne: ${REZEPT[s].name} hat ${sterne(s)} von 5` : 'Alles geschafft! Du bist Backmeister';
 }
