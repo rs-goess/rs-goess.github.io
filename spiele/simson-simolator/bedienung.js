@@ -123,7 +123,7 @@ function garageZeigen() {
   $('reiter').hidden = reiter === 'start'; $('los').textContent = reiter === 'start' ? 'Spielen' : 'Zum Rennen'; $('stil').hidden = reiter === 'start';
   $('reiter').innerHTML = Object.entries(REITER).map(([k, t]) => `<button class="${k === reiter ? 'an' : ''}" data-r="${k}">${t}</button>`).join('');
   $('inhalt').innerHTML = SEITEN[reiter]();
-  const n = $('name'); if (n) { n.value = Stand.figur.name; n.oninput = () => { Stand.figur.name = n.value.trim(); sichern(); }; n.onblur = () => setTimeout(anpassen, 300); n.onkeydown = e => e.key === 'Enter' && n.blur(); }
+  const n = $('name'); if (n) { n.value = Stand.figur.name; n.oninput = () => { Stand.figur.name = n.value.trim(); sichern(); }; n.onblur = () => setTimeout(anpassen, 300); n.onkeydown = e => { if (e.key === 'Enter') n.blur(); }; }   // geschweifte Klammern: gibt der Handler false zurück, sperrt der Browser die Taste
 }
 $('reiter').onclick = e => { const b = e.target.closest('button'); if (b) { reiter = b.dataset.r; ton({ von: 420, bis: 520, dauer: .06 }); garageZeigen(); } };
 $('inhalt').onclick = e => {
