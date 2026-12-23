@@ -1,7 +1,7 @@
 // Alles, was man sieht: Straße, Lenker, Rückspiegel, Garage.
-import * as THREE from './three.module.js';
-import * as M from './modelle.js';
-import { ausgeben, stil, stilWaehlen, stilGroesse } from './stil.js';
+import * as THREE from './three.module.js?v=1755fdaf';
+import * as M from './modelle.js?v=1755fdaf';
+import { ausgeben, stil, stilWaehlen, stilGroesse } from './stil.js?v=1755fdaf';
 const { STIL, RAEDER, WELTEN, WETTER } = M;
 export const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const klemme = (w, a, b) => Math.min(b, Math.max(a, w));

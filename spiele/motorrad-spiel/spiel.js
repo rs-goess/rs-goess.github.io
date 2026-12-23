@@ -1,6 +1,6 @@
-import { RAEDER, RAMPE, WELTEN, WETTER, ZUGLANG } from './modelle.js';
-import * as B from './buehne.js';
-import { STILE } from './stil.js';
+import { RAEDER, RAMPE, WELTEN, WETTER, ZUGLANG } from './modelle.js?v=1755fdaf';
+import * as B from './buehne.js?v=1755fdaf';
+import { STILE } from './stil.js?v=1755fdaf';
 
 // ---------- Stellschrauben ----------
 const WERTE = {
