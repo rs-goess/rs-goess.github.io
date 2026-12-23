@@ -86,9 +86,9 @@ class Garage extends Szene {
 }
 
 const ERGEBNIS = {
-  sieg: n => [`Gewonnen${n}!`, 'Du warst vor dem Gegner im Ziel.'], zweiter: n => [`Zweiter Platz${n}`, 'Der Gegner war schneller. Heb dir Boost für den Schluss auf.'],
+  sieg: n => [`Gewonnen${n}!`, 'Du warst vor dem Gegner im Ziel.'], zweiter: n => [`Zweiter Platz${n}`, 'Sterne gibt es nur für den Sieg. Saubere Landungen und Windschatten machen dich schneller.'],
   tank: n => [`Tank leer${n}!`, 'Hol die Kanister. Das Schild vor der Schanze zeigt dir das Tempo.'], schluss: n => [`Feierabend${n}!`, 'Schöne Tour.'],
-  ueberschlag: n => [`Überschlag${n}!`, 'Halte in der Luft mit Vor und Zurück das Gleichgewicht.'], leer: n => [`Puste weg${n}!`, 'Sammle mehr Paulaner Spezi für deine Ausdauer.'],
+  ueberschlag: n => [`Überschlag${n}!`, 'Halte in der Luft mit Vor und Zurück das Gleichgewicht.'], leer: n => [`Puste weg${n}!`, 'Nimm bergab das Gas weg, dann erholst du dich. Und sammle Spezi.'],
   polizei: n => [`Erwischt${n}!`, 'Dein Tuning war sichtbar. Versteck es vor der Kontrolle.']
 };
 const GEGNER = [['hemd', 4], ['hemd', 2], ['hemd', 3]];
@@ -99,11 +99,11 @@ class RennSzene extends Szene {
     // Die Endlostour nutzt das Bild vom Feldweg, mit wechselnder Tageszeit und Dingen aus allen Gegenden
     const endlos = Stand.strecke === 'endlos', s = endlos ? 'feld' : Stand.strecke, L = this.L = landVon(s);
     if (endlos) L.deko = ['ballen', 'baum', 'haus', 'scheuche', 'baum', 'zaun', 'mast'];
-    this.neuErfolg = []; this.pruefZeit = 0;
+    this.neuErfolg = []; this.pruefZeit = 0; this.wort = null; this.gebaut = -1;
     this.r = window.rennen = new Rennen({ siege: Stand.siege[s], tuning: Stand.mopeds[Stand.moped], moped: Stand.moped, strecke: Stand.strecke });
     this.alterRekord = Stand.rekord; this.rekordDa = !endlos || !Stand.rekord;
     this.vor = 2.4; this.vorbei = this.halt = false; this.serie = 0; this.takt = 0; this.kipp = 0; this.bilder = [0, 0]; this.nachlauf = 0;
-    dinge(this); landschaft(this, s);
+    dinge(this); landschaft(this, s); if (endlos) landschaft(this, 'bruch');
     const fest = (o, d) => o.setScrollFactor(0).setDepth(d);
     this.himmel = fest(setze(this, 'himmel-' + s), -100); this.himmel2 = L.himmel2 ? fest(setze(this, 'himmel2-' + s), -99).setAlpha(0) : null;
     this.gestirn = s === 'feld' ? fest(setze(this, 'sonne'), -95) : s === 'bruch' ? fest(setze(this, 'mond'), -95) : null;
@@ -128,6 +128,11 @@ class RennSzene extends Szene {
     this.pfeile = this.add.graphics().setDepth(8);
     if (!endlos) setze(this, 'ziel', zx - 60, S.hoehe(zx) + 4).setDepth(-5);
     else if (Stand.rekord) setze(this, 'rekord', Stand.rekord * WERTE.pxProMeter, S.hoehe(Stand.rekord * WERTE.pxProMeter) + 5).setDepth(-5);
+    if (this.r.sperre) {                                // Kontrolle voraus: Schild, Hütchen und Streife am Straßenrand
+      const q = this.r.sperre.x, wo = (k, x, t) => setze(this, k, x, S.hoehe(x) + 5).setDepth(t).setRotation(Math.atan(S.steigung(x)) * .6);
+      wo('schild-polizei', q - WERTE.kontrollSchild, -7); wo('huetchen', q - 230, 1); wo('huetchen', q - 150, 1); const p = wo('polizei-links', q + 30, -6); p.y -= 20;
+    }
+    this.nachtbild = endlos ? fest(setze(this, 'himmel-bruch'), -98).setAlpha(0) : null;
     this.sachen = []; this.dekoBis = 500; this.schanze = 0; this.nachbauen();
     const an = zeichenAn(), n = Stand.siege[s], gf = { ...NEUE_FIGUR, haut: n % 4, hose: 4, frisur: 1, [GEGNER[n % 3][0]]: GEGNER[n % 3][1] };
     this.schatten = [0, 1, 2].map(() => setze(this, 'schatten').setDepth(1));
@@ -140,7 +145,7 @@ class RennSzene extends Szene {
     loslassen(); $('garage').hidden = true; $('rennen').hidden = false; $('karte').hidden = true; $('griffe').hidden = false; $('mitte').textContent = '';
     $('rennen').classList.toggle('nacht', s === 'bruch'); $('rennen').classList.toggle('tour', endlos); $('g-tarn').hidden = endlos; $('g-sprung').hidden = !endlos; $('ausdauer').firstChild.data = endlos ? 'Tank' : 'Ausdauer'; $('g-tarn').className = 'griff'; $('tarntext').textContent = 'Tuning verstecken'; this.alt = {};
     if (endlos) this.meldung(Stand.rekord ? '' : 'Hol dir die Kanister, bevor der Tank leer ist.', 6);
-    else this.meldung(Stand.rennen ? '' : 'Gas halten. In der Luft mit Vor und Zurück ausbalancieren.', 6);
+    else this.meldung(Stand.rennen < 3 ? 'Leg das Moped in der Luft so, dass beide Räder zugleich aufsetzen.' : 'Extra-Sterne: ' + this.r.ziele.map(z => z.text).join(', '), 5);
     this.passen(); this.malen(0); this.blende();
   }
   // Flaschen und Kanister ins Bild setzen. Auf der Endlostour wächst alles mit, weit Zurückliegendes verschwindet.
@@ -157,18 +162,26 @@ class RennSzene extends Szene {
     }
     for (let q; (q = S.rampen[this.schanze]) && q.x <= r.gebaut; this.schanze++) {
       const key = q.tempo ? tempoSchild(this, Math.round(q.tempo * 3.6 / WERTE.pxProMeter / 5) * 5) : null, x = q.x - (q.tempo ? 560 : 430);
+      if (q.loch) neu('schild-loch', q.x - q.loch - 260, S.hoehe(q.x - q.loch - 260) + 6, -7);
+      if (this.schanze > 0 && S.wind(q.x - 640) > 0) { const x0 = S.rampen[this.schanze - 1].x + 380; neu('windsack', x0, S.hoehe(x0) + 6, -7); }
       neu(key ? 'tempo-' + Math.round(q.tempo * 3.6 / WERTE.pxProMeter / 5) * 5 : 'schild', x, S.hoehe(x) + 6, -7);
       if (this.schanze % 3 === 1) for (const x of [q.x + 200, q.x + 250]) { const z = setze(this, 'zuschauer' + this.schanze * 3 % 4, x, 0).setDepth(-8); this.leute.push(z.setScale(z.scale * .62).setData('y', S.hoehe(x) + 3)); }
     }
     const alt = r.weitester - 7000, weg = l => l.filter(o => o.active && (o.x > alt || (o.destroy(), false)));
     this.sachen = weg(da); this.deko = weg(this.deko); this.leute = weg(this.leute);
   }
+  // Kurzes Wort über dem Moped, zum Beispiel nach der Landung
+  schwebetext(text, farbe) {
+    this.wort ??= this.add.text(0, 0, '', { fontFamily: schriftIn(18, 1).replace(/^.*?px /, ''), fontSize: 34, color: '#FFFFFF', stroke: '#33302E', strokeThickness: 7, resolution: Bild.fein }).setOrigin(.5).setDepth(9);
+    this.tweens.killTweensOf(this.wort); const m = this.r.moped; this.wort.setText(text).setTint(farbe).setPosition(m.x + 20, m.y - 118).setAlpha(1).setScale(ruhig ? 1 : 1.35);
+    this.tweens.add({ targets: this.wort, scale: 1, duration: 120 }); this.tweens.add({ targets: this.wort, x: m.x + m.vx * .8 + 20, y: m.y - 165, duration: 800 }); this.tweens.add({ targets: this.wort, alpha: 0, delay: 550, duration: 250 });
+  }
   huepfen() { if (this.vor <= 0 && !this.halt && !this.vorbei) this.r.huepfen(); }
   // Eingesammeltes steigt auf und verblasst
   nehmen(liste) { for (const f of liste) if (!f.da && f.b) { const b = f.b; f.b = null; this.tweens.add({ targets: b, y: b.y - 50, alpha: 0, duration: 260, onComplete: () => b.destroy() }); } }
   passen() {
     this.kamera(); const { b, h } = Bild;
-    this.himmel.setDisplaySize(b, h); this.himmel2?.setDisplaySize(b, h);
+    this.himmel.setDisplaySize(b, h); this.himmel2?.setDisplaySize(b, h); this.nachtbild?.setDisplaySize(b, h);
     for (const t of [this.fern, this.mitte]) t.setSize(b, 300);
     this.korn.setSize(b, h);
   }
@@ -226,40 +239,48 @@ class RennSzene extends Szene {
     }
     if (x === 'kanister') { this.nehmen(this.r.kanister); this.meldung('Tank voll!'); [392, 523, 784].forEach((t, i) => this.time.delayedCall(i * 90, () => ton({ von: t, dauer: .16 }))); }
     if (x === 'huepfer') { ton({ von: 220, bis: 520, dauer: .14 }); this.streuen('staub', p.x, p.y, 3, { wild: 80 }); }
-    if (x === 'landung') { ton({ form: 'rauschen', dauer: .12, laut: .1 }); this.streuen('staub', p.x, p.y, 5, { wild: 120 }); this.kipp = .16; }
+    if (x === 'landung') {
+      const hart = klemme(m.stoss / 500, .3, 1); ton({ form: 'rauschen', dauer: .14, laut: .12 }); ton({ von: 110, bis: 50, dauer: .16, laut: .16 * hart });
+      for (const rx of [-44, 44]) { const q = m.punkt(rx, 36); this.streuen('staub', q.x, q.y, 3 + Math.round(hart * 5), { vx: m.vx * .25 + rx * 2, wild: 150, gross: .9 + hart * .7 }); }
+      this.kipp = .2; if (!ruhig) this.cameras.main.shake(90 + 90 * hart, .003 + .005 * hart);
+    }
+    if (x === 'sauber') { const n = this.r.serie; this.schwebetext(n > 1 ? `Sauber! x${n}` : 'Sauber!', 0xFFFFFF); ton({ von: 660 + n * 60, bis: 990 + n * 60, dauer: .14 }); }
+    if (x === 'schief') { this.schwebetext('Schief!', 0xFF9A8C); ton({ von: 200, bis: 90, dauer: .2, form: 'sawtooth', laut: .06 }); }
+    if (x === 'voraus') { this.meldung('Kontrolle in 200 m! Tuning verstecken oder 40 € zahlen', 5); $('g-tarn').classList.add('ruf'); ton({ von: 585, dauer: .2, form: 'square', laut: .03 }); }
+    if (x === 'meile') { const k = this.r.meile; $('mitte').textContent = k * 1000 + ' m!'; this.time.delayedCall(1500, () => { if (!this.vorbei) $('mitte').textContent = ''; }); [523, 659, 784, 1047].forEach((t, i) => this.time.delayedCall(i * 90, () => ton({ von: t, dauer: .2 }))); this.streuen('zettel', m.x, m.y - 90, 12, { vx: m.vx, vy: -140, wild: 320, zeit: 1.4, fall: 300 }); if (k === 3) this.time.delayedCall(1600, () => this.meldung('Ab jetzt: Schlaglöcher und Gegenwind', 4)); if (k === 5) this.time.delayedCall(1600, () => this.meldung('Es wird Nacht. Licht an!', 4)); }
     if (x === 'boost') { ton({ form: 'rauschen', dauer: .5, laut: .12 }); ton({ von: 120, bis: 420, dauer: .5, form: 'sawtooth', laut: .06 }); }
     if (x === 'salto') { ton({ von: 600, bis: 1400, dauer: .3 }); this.meldung(`Salto! +${WERTE.saltoGeld} € und ein Boost`); }
     if (x === 'polizei') { this.meldung('Polizei! Abhängen oder Tuning verstecken', 4); $('g-tarn').classList.add('ruf'); }
     if (x === 'kontrolle') { this.meldung('Fahrzeugkontrolle ...', 3); ton({ von: 500, bis: 350, dauer: .3 }); }
-    if (x === 'freigabe') this.meldung('Alles original. Gute Fahrt!', 3);
+    if (x === 'freigabe') this.meldung(this.r.sperre ? 'Durchgewunken. Decke wieder runter!' : 'Alles original. Gute Fahrt!', 3);
     if (x === 'abgehaengt') this.meldung('Polizei abgehängt!');
     if (['freigabe', 'abgehaengt', 'kontrolle'].includes(x)) $('g-tarn').classList.remove('ruf');
   }
   malen(dt) {
     const r = this.r, m = r.moped, cam = this.cameras.main, S = r.s, { b, h } = Bild, zeit = this.takt += dt, L = this.L;
     if (r.endlos && r.gebaut !== this.gebaut) { this.gebaut = r.gebaut; this.nachbauen(); }
-    const weit = r.endlos ? .5 - .5 * Math.cos(m.x / 11000) : klemme(m.x / r.art.laenge, 0, 1), abend = L.himmel2 ? klemme((weit - .15) / .7, 0, 1) : 0, nacht = r.art === STRECKEN.bruch;
+    const weit = r.endlos ? .5 - .5 * Math.cos(m.x / 11000) : klemme(m.x / r.art.laenge, 0, 1), abend = L.himmel2 ? klemme((weit - .15) / .7, 0, 1) : 0, dunkel = r.endlos ? klemme((r.meter - 4900) / 250, 0, 1) : 0, nacht = r.art === STRECKEN.bruch || dunkel > .5;
     // Kamera
-    const zx = m.x - b * .34 + m.vx * .1, zy = Math.min(m.y, S.hoehe(m.x) - 30) * .5 + m.y * .5 - h * (h < 620 ? .44 : .5);
+    const zx = m.x - b * .34 + m.vx * .1, zy = Math.min(m.y, S.hoehe(m.x) - 30) * .5 + m.y * .5 - h * (h < 620 ? .56 : .6);
     cam.setScroll(dt ? cam.scrollX + (zx - cam.scrollX) * (1 - Math.exp(-14 * dt)) : zx, dt ? cam.scrollY + (zy - cam.scrollY) * (1 - Math.exp(-6 * dt)) : zy);
     const sx = cam.scrollX, sy = cam.scrollY;
     // Himmel und Ferne
     const flach = ART === STILE.neon || ART === STILE.blaupause, daemmer = flach ? 0xFFFFFF : mische(0xFFFFFF, 0x8A6A78, abend);
     this.setz('n', ART.land ? flach || nacht || abend > .5 : nacht || abend > .5, v => $('rennen').classList.toggle('nacht', v));
-    this.himmel2?.setAlpha(abend);
+    this.himmel2?.setAlpha(abend); this.nachtbild?.setAlpha(dunkel); if (dunkel > .5 && this.gestirn.texture.key === 'sonne') { const u = this.textures.get('mond').ursprung; this.gestirn.setTexture('mond').setOrigin(u[0], u[1]).setScale(u[2]); }
     if (this.gestirn) nacht ? this.gestirn.setPosition(b * .8, h * .24) : this.gestirn.setPosition(b * .68, h * (.2 + weit * .42));
     this.wolken.forEach((w, i) => w.setPosition(((w.getData('x') - sx * .03 - zeit * (4 + i)) % (b + 260) + b + 260) % (b + 260) - 130, h * (.17 + i * .07)));
     this.voegel.forEach((v, i) => { v.setPosition((v.getData('x') + zeit * 26 + sx * .02) % (b + 200) - 100, h * .3 + Math.sin(zeit * .7 + i) * 9 + i * 13); v.scaleY = v.scaleX * (.55 + Math.abs(Math.sin(zeit * 5 + i)) * .6); });
     for (const w of [...this.wolken, ...this.voegel]) w.setTint(daemmer);
     const hub = klemme(-(sy + h * .5 - 380) * .1, -40, 40);
-    this.fern.setPosition(0, h * .5 - 90 + hub).setTint(daemmer).tilePositionX = sx * .12 / this.kachel; this.mitte.setPosition(0, h * .5 - 40 + hub * 1.6).setTint(daemmer).tilePositionX = sx * .28 / this.kachel;
+    this.fern.setPosition(0, h * .5 - 90 + hub).setTint(dunkel > .5 && !flach ? 0x4A5570 : daemmer).tilePositionX = sx * .12 / this.kachel; this.mitte.setPosition(0, h * .5 - 40 + hub * 1.6).setTint(dunkel > .5 && !flach ? 0x5A6480 : daemmer).tilePositionX = sx * .28 / this.kachel;
     const dekoTint = flach ? 0xFFFFFF : nacht ? 0x9BA3BA : mische(0xFFFFFF, 0xA98A8C, abend);
     for (const d of this.deko) { const da = d.x > sx - 200 && d.x < sx + b + 200; d.setVisible(da); if (da) d.setTint(dekoTint).setAlpha(flach ? .42 : 1); }
     for (const z of this.leute) { const da = z.x > sx - 80 && z.x < sx + b + 80; z.setVisible(da); if (da) { const nah = Math.abs(z.x - m.x) < 420 && !ruhig; z.setTint(dekoTint).setPosition(z.x, z.getData('y') - (nah ? Math.abs(Math.sin(zeit * 9 + z.x)) * 13 : 0)).setRotation(Math.sin(zeit * (nah ? 8 : 2) + z.x) * .05); } }
     this.schweben.forEach((o, i) => { const v = nacht ? 8 : 34; o.setPosition(((o.getData('x') - sx * .6 - zeit * v) % (b + 60) + b + 60) % (b + 60) - 30, h * (.16 + o.getData('y') * .4) + Math.sin(zeit * 1.3 + i * 2) * 22).setAlpha(nacht ? .3 + .7 * Math.abs(Math.sin(zeit * 1.1 + i)) : .85); if (!nacht) o.rotation = zeit * 1.4 + i; });
     this.kamin = (this.kamin ?? 0) - dt;
     if (this.kamin < 0) { this.kamin = .45; for (const d of this.deko) if (d.visible && d.texture.key === 'haus') this.streuen('kringel', d.x + 57 * d.scaleX / d.texture.ursprung[2], d.y - 212 * d.scaleX / d.texture.ursprung[2], 1, { vx: 14, vy: -30, wild: 10, zeit: 1.6, gross: .7 }); }
-    this.bodenMalen(sx, sy, abend);
+    this.bodenMalen(sx, sy, Math.max(abend, dunkel));
     // Moped und Fahrer
     const an = this.moped, kippt = r.status === 'faehrt' && !r.kontrolle && this.vor <= 0 ? (Griff.vor ? .2 : Griff.zurueck ? -.22 : 0) : 0;
     this.lehn = (this.lehn ?? 0) + (kippt - (this.lehn ?? 0)) * Math.min(1, dt * 12); this.kipp = Math.max(0, this.kipp - dt);
@@ -272,7 +293,7 @@ class RennSzene extends Szene {
     const fs = an.flamme.texture.ursprung[2]; an.flamme.setVisible(m.boost > 0).setScale(fs * (1 + Math.random() * .4), fs);
     // Gegner, Polizei
     const geg = r.gegner; if (this.vorbei) geg?.schritt(dt);
-    if (geg) this.gegner.setPosition(geg.x, geg.y - 38 + Math.sin(zeit * 50) * .4).setRotation(geg.a).raeder.forEach(q => { q.rotation = geg.x / 20; });
+    if (geg) this.gegner.setPosition(geg.x, geg.y - 38 + Math.sin(zeit * 50) * .4).setRotation(geg.a + (geg.wackelt > 0 ? Math.sin(geg.wackelt * 16) * .16 * geg.wackelt : 0)).raeder.forEach(q => { q.rotation = geg.x / 20; });
     for (const k of r.kanister) if (k.b && k.tempo) k.b.rotation = Math.sin(zeit * 1.6 + k.x) * .06;
     const p = r.polizei; this.polizei.setVisible(!!p);
     if (p) {
@@ -289,7 +310,11 @@ class RennSzene extends Szene {
       const c = Math.cos(w), s = Math.sin(w), q = (lx, ly) => ({ x: o.x + lx * c - ly * s, y: y + lx * s + ly * c });
       l.fillStyle(0xF7E7A8, hell).fillPoints([q(50, -36), q(330, -58), q(340, 60)], true).fillStyle(0xF7E7A8, hell * .8).fillPoints([q(50, -36), q(200, -46), q(206, 22)], true);
     }
-    if (m.boost > 0 && !ruhig) { l.lineStyle(2.5, flach ? this.L.strich : 0xFFFFFF, .5); for (let i = 0; i < 9; i++) { const x = sx + Math.random() * b, y = sy + h * (.12 + Math.random() * .45); l.lineBetween(x, y, x + 60 + Math.random() * 110, y); } }
+    // Fahrtwind: Linien beim Boost und bei hohem Tempo. Bei Gegenwind ziehen Böen durchs Bild, im Windschatten Striche hinter dem Gegner.
+    const eile = klemme((m.vx - 520) / 200, 0, 1), linien = m.boost > 0 ? 16 : Math.round(eile * 7), lf = flach ? this.L.strich : 0xFFFFFF;
+    if (r.wind > 0 || r.schatten) { l.lineStyle(2.5, lf, .55); for (let i = 0; i < 8; i++) { const x = r.wind > 0 ? sx + b - ((zeit * 620 + i * 173) % (b + 160)) : m.x + 60 + ((i * 61 - zeit * 500) % 200 + 200) % 200, y = r.wind > 0 ? sy + h * (.14 + (i * .37 % 1) * .4) : m.y - 60 + i * 11; l.lineBetween(x, y, x + (r.wind > 0 ? 90 : 34), y + (r.wind > 0 ? 6 : 0)); } }
+    this.setz('w', r.wind > .3, v => v && !this.vorbei && this.meldung('Gegenwind!', 2)); this.setz('ws', !!r.schatten, v => v && !this.vorbei && this.meldZeit <= 0 && this.meldung('Windschatten!', 1.4));
+    if (linien && !ruhig) { l.lineStyle(2.5, lf, m.boost > 0 ? .6 : .35); for (let i = 0; i < linien; i++) { const x = sx + Math.random() * b, y = sy + h * (.12 + Math.random() * .45); l.lineBetween(x, y, x + 60 + Math.random() * 110, y); } }
     if (ART.spur) {                                     // Neon: Lichtspur hinter dem Moped
       if (dt && this.vorbei !== 'sturz') { const q = m.punkt(-70, -8); this.spur.push(q); if (this.spur.length > 46) this.spur.shift(); }
       for (let i = 1; i < this.spur.length; i++) { const a = i / this.spur.length, p0 = this.spur[i - 1], p1 = this.spur[i]; l.lineStyle(9 * a, m.boost > 0 ? 0xFFB03C : 0xFF3CA0, a * .3).lineBetween(p0.x, p0.y, p1.x, p1.y).lineStyle(2.5, 0xFFFFFF, a * .8).lineBetween(p0.x, p0.y, p1.x, p1.y); }
@@ -357,6 +382,7 @@ class RennSzene extends Szene {
   anzeigen(p) {
     const r = this.r, m = r.moped, W = WERTE, weg = $('weg'), w = this.breite ??= weg.offsetWidth, ort = x => Math.round(klemme(x / r.art.laenge, 0, 1) * w);
     this.setz('a', Math.round(r.ausdauer), v => { $('ausdauer').lastChild.style.setProperty('--v', v + '%'); $('ausdauer').classList.toggle('leer', v < 25); });
+    this.setz('l', m.boden, v => $('griffe').classList.toggle('luft', !v));
     this.setz('t', Math.round(Math.abs(m.vx) * 3.6 / W.pxProMeter), v => { $('tempo').textContent = v + ' km/h'; });
     if (r.endlos) {
       const k = r.naechsterKanister, d = k ? Math.round((k.x - m.x) / W.pxProMeter) : 0;
@@ -377,7 +403,7 @@ class RennSzene extends Szene {
     r.warPleite = Stand.geld <= 0;
     const geld = Math.max(-Stand.geld, r.geld()); Stand.geld += geld; Stand.rennen++; Stand.stile[stilName()] = 1; if (sieg) Stand.siege[Stand.strecke]++;
     const rekord = r.endlos && r.meter > this.alterRekord; rekordMerken(r);
-    const neu = sterneGeben(r.endlos ? 1 + Math.min(2, Math.floor(r.meter / 800)) : sieg ? 3 : st === 'zweiter' ? 2 : 1); sichern(); this.erfolge(true);
+    const neu = sterneGeben(r.sterne()); sichern(); this.erfolge(true);
     if (sieg) { an.fahrer.setVisible(false); an.jubel.setVisible(true); [523, 659, 784, 1047].forEach((t, i) => this.time.delayedCall(i * 130, () => ton({ von: t, dauer: .25 }))); this.streuen('zettel', m.x, m.y - 120, 24, { vx: m.vx * .5, vy: -160, wild: 420, zeit: 1.8, fall: 300 }); }
     else ton({ von: 300, bis: 80, dauer: .5, form: 'sawtooth' });
     if (st === 'ueberschlag') {                            // Fahrer fliegt im Bogen ins Gras
@@ -395,7 +421,7 @@ class RennSzene extends Szene {
       if (mehr > 1) liste.splice(2, mehr, `und ${mehr} weitere, schau in der Garage`);
       stempel.length = 0; $('erfolg').hidden = true;
       const tour = r.endlos ? `<div class="plus" style="justify-content:center">${r.meter} m</div><p>${rekord ? this.alterRekord ? `Neuer Rekord! Bisher waren es ${this.alterRekord} m.` : 'Dein erster Rekord steht.' : `Dein Rekord: ${Stand.rekord} m`}</p>` : '';
-      karte(k.outerHTML + `<p>${u}</p>${tour}<div class="plus" style="justify-content:center">${geld < 0 ? '−' : geld ? '+' : ''}${Math.abs(geld)} €</div>${r.saltos ? `<p>${r.saltos} Salto${r.saltos > 1 ? 's' : ''} geschafft</p>` : ''}${liste.map(n => `<p class="neu">${n}</p>`).join('')}`,
+      karte(k.outerHTML + `<p>${u}</p>${tour}<div class="plus" style="justify-content:center">${geld < 0 ? '−' : geld ? '+' : ''}${Math.abs(geld)} €</div>${r.endlos ? `<p>${r.sterne() ? `${'★'.repeat(r.sterne())} für die Strecke` : 'Den ersten Stern gibt es bei 1000 m'}</p>` : `<p class="ziele">${[{ text: 'Sieg', ok: sieg }, ...r.ziele].map(z => `<span class="${sieg && z.ok ? 'ok' : ''}">${sieg && z.ok ? '★' : '☆'} ${z.text}</span>`).join('')}</p>`}${liste.map(n => `<p class="neu">${n}</p>`).join('')}`,
         [['Garage', 'los', zurGarage], ['Gleich nochmal', '', () => this.scene.restart()]]);
     });
   }

@@ -302,6 +302,7 @@ const DEKO = {
 function dinge(szene) {
   for (const k in DEKO) { const [b, h, f] = DEKO[k]; bild(szene, k, b, h, b / 2, h - 8, f, { Z: 2, rand: 2 }); }
   bild(szene, 'flasche', 34, 66, 17, 40, flasche, { rand: 2.5 });
+  warnschilder(szene);
   bild(szene, 'kanister', 48, 64, 24, 36, kanister, { rand: 2.5 });
   bild(szene, 'kanister-ballon', 60, 132, 30, 104, c => {     // hängt in der Luft
     strich(c, [[-8, -28], [-3, -46]], 1.3); strich(c, [[2, -28], [1, -46]], 1.3);
@@ -347,6 +348,14 @@ function tempoSchild(szene, kmh) {
     flaeche(c, kasten(-2.5, -58, 5, 62), '#CDBB9A', { eckig: true, rand: 1.3 }); flaeche(c, kasten(-34, -116, 68, 60), F.blau, { eckig: true, rand: 2 });
     c.fillStyle = ART === STILE.neon || ART === STILE.blaupause ? '#FFFFFF' : F.weiss; c.textAlign = 'center'; c.font = schriftIn(34, 1); c.fillText(kmh, 0, -80); c.font = schriftIn(15); c.fillText('km/h', 0, -63);
   }, { Z: 3, rand: 2 });
+}
+// Warnschilder: Kontrolle voraus, Schlagloch, Gegenwind
+function warnschilder(szene) {
+  const tafel = c => { flaeche(c, kasten(-2.5, -52, 5, 56), '#CDBB9A', { eckig: true, rand: 1.3 }); flaeche(c, [[0, -100], [30, -50], [-30, -50]], F.weiss, { eckig: true, rand: 2.4, randfarbe: F.rot }); };
+  bild(szene, 'schild-loch', 72, 112, 36, 106, c => { tafel(c); strich(c, [[-15, -58], [-7, -58], [-3, -63], [0, -58], [4, -63], [8, -58], [15, -58]], 3); }, { rand: 2 });
+  bild(szene, 'schild-polizei', 110, 128, 55, 122, c => { for (const x of [-34, 34]) flaeche(c, kasten(x - 2.5, -56, 5, 60), '#CDBB9A', { eckig: true, rand: 1.3 }); flaeche(c, kasten(-48, -108, 96, 54), F.licht, { eckig: true, rand: 2.4 }); c.fillStyle = '#FFFFFF'; c.textAlign = 'center'; c.font = schriftIn(19, 1); c.fillText('Kontrolle', 0, -84); c.font = schriftIn(18); c.fillText('200 m', 0, -64); }, { rand: 2 });
+  bild(szene, 'windsack', 110, 130, 20, 124, c => { flaeche(c, kasten(-3, -112, 6, 116), '#CDBB9A', { eckig: true, rand: 1.4 }); [[0, 20, 12], [20, 40, 10], [40, 60, 8]].forEach(([a, b, h], i) => flaeche(c, [[3 + a, -106 + i * 2 - h / 9], [3 + b, -104 + i * 2], [3 + b, -104 + i * 2 + h + 8], [3 + a, -106 + i * 2 + h + 12]], i % 2 ? F.weiss : F.orange, { eckig: true, rand: 1.5 })); }, { rand: 2 });
+  bild(szene, 'huetchen', 34, 44, 17, 40, c => { flaeche(c, [[-4, -36], [4, -36], [11, -2], [-11, -2]], F.orange, { eckig: true, rand: 1.6 }); flaeche(c, [[-7, -22], [7, -22], [9, -13], [-9, -13]], F.weiss, { eckig: true, rand: 1 }); flaeche(c, kasten(-14, -3, 28, 5), F.orange, { eckig: true, rand: 1.4 }); }, { rand: 1.6 });
 }
 function himmel(szene, key, farben, mehr) {
   return bild(szene, key, 640, 480, 0, 0, c => {

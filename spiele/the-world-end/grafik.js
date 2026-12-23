@@ -161,34 +161,10 @@ function waffen(s) {         // Lauf nach rechts, Schulter bei (14, 12). Arm und
   }
 }
 
-function zombies(s, arten) { // runder Kopf, langer Hals, eine Schulter hoch, Körper spitz auf einem kleinen Fuß
-  const [H, S] = Art.zombie, T = TINTE;
-  for (const [name, a] of Object.entries(arten)) {
-    [[1, 1], [1.12, .9], [.92, 1.07]].forEach(([sx, sy], i) => bild(s, name + i, 110, 110, c => {
-      wuerfel.sow([name]); c.translate(55, 100); c.scale(sx, sy); const k = a.breit, X = (x, y) => [x * k, y - 100], K = { a: .5, rand: 2.2 };
-      flaeche(c, oval(1.5, -4.5, 7.5 * Math.sqrt(k), 4.6), H, { ...K, licht: S, dichte: 3 });
-      flaeche(c, [[-5, 29], [5, 29], [8, 42], [-7, 42]].map(p => X(...p)), H, { ...K, licht: S, dichte: 4 });
-      flaeche(c, [[-16, 44], [-9, 39], [4, 39], [14, 32], [21, 34], [22, 50], [14, 68], [8, 94], [-3, 94], [-9, 70], [-15, 56]].map(p => X(...p)), H, { ...K, licht: S, dichte: 4.5, tiefe: .55, dicke: 1.5, schraeg: 5 });
-      c.fillStyle = T;                                         // Risse
-      kerbe(c, ...X(-6, 50), ...X(3, 56), 1); kerbe(c, ...X(3, 56), ...X(-2, 66), 1);
-      if (name === 'brocken') { kerbe(c, ...X(-12, 52), ...X(-4, 70), 1.4); kerbe(c, ...X(8, 42), ...X(4, 58), 1.4); }
-      const kr = name === 'brocken' ? 12.5 : 10.5; c.translate(1, -80);
-      flaeche(c, oval(0, 0, kr, kr * .95), H, { ...K, licht: S, von: 'links', dichte: 3.6, tiefe: .4, dicke: 1 });
-      c.fillStyle = T;
-      pfad(c, rauh(oval(2, -2, 2.6, 3.2, 8), .3)); c.fill(); pfad(c, rauh(oval(8, -2, 2, 2.8, 8), .3)); c.fill();
-      if (name === 'huepfer') { kerbe(c, 0, 4, 9, 3, 2.4); }
-      else if (name === 'brocken') { pfad(c, rauh(kasten(0, 5, 10, 3), .4)); c.fill(); kerbe(c, -2, -7, 5, -4, 1.4); kerbe(c, 11, -7, 6, -4, 1.4); }
-      else { pfad(c, rauh(oval(5, 5.5, 3, 2.4, 8), .3)); c.fill(); }
-      kerbe(c, -7, -7, -2, -4, .8);
-    }));
-  }
-}
-
 function kleinteile(s) {
   bild(s, 'huelse', 9, 5, c => flaeche(c, kasten(1, 1, 6, 2.6), '#F2C230', { rand: .8, a: .2 }));
   bild(s, 'staub', 22, 18, c => { c.fillStyle = '#7C8A80'; pfad(c, rauh(oval(11, 9, 8, 6, 9), 1.2)); c.fill(); });
   bild(s, 'flocke', 8, 8, c => { c.fillStyle = '#C9CDB8'; pfad(c, rauh(oval(4, 4, 2.6, 1.8, 6), .5)); c.fill(); });
-  for (const n of Object.keys(ARTEN)) bild(s, 'kopf_' + n, 34, 34, c => { const [H, S] = Art.zombie, k = n === 'brocken' ? 12.5 : 10.5; flaeche(c, oval(17, 17, k, k * .95), H, { a: .5, rand: 2, licht: S, von: 'links', dichte: 3.6, tiefe: .4, dicke: 1 }); c.lineWidth = 1.8; c.strokeStyle = TINTE; for (const x of [18.5, 25]) { c.beginPath(); c.moveTo(x - 2, 13); c.lineTo(x + 2, 17); c.moveTo(x + 2, 13); c.lineTo(x - 2, 17); c.stroke(); } c.fillStyle = TINTE; pfad(c, oval(21, 23, 3, 1.8, 8)); c.fill(); });
   bild(s, 'schuss', 22, 6, c => { c.fillStyle = '#F2C230'; kerbe(c, 22, 3, 0, 3, 4); }, 2);
   bild(s, 'scherbe', 10, 10, c => { flaeche(c, [[1, 3], [6, 1], [9, 6], [3, 9]], Art.zombie[0], { rand: .8, a: .3 }); });
   bild(s, 'tropfen', 8, 8, c => { c.fillStyle = '#8E1F22'; pfad(c, rauh(oval(4, 4, 3.4, 3), .4, 3)); c.fill(); });
@@ -258,7 +234,7 @@ function stadtTeil(c, P, B, W) {      // ganze Häuserreihe, wird je Teilbild ve
       if (i % 3) { c.fillStyle = P.l; for (let q = 0; q < 5; q++) { const X = lx + z.frac() * lb * .8; kerbe(c, X, B - 60, X + 30, B - 120, 2); } }
       else for (let q = 0; q < 5; q++) flaeche(c, kasten(lx - 4, B - 136 + q * 20 + z.between(-2, 2), lb + 8, 13), f, { rand: 1.4, a: .9, licht: P.l, dichte: 4, dicke: .6 });
       const zahl = Math.ceil(lb / 22); for (let q = 0; q < zahl; q++) flaeche(c, [[lx + q * lb / zahl, B - 168], [lx + (q + 1) * lb / zahl, B - 168], [lx + (q + 1) * lb / zahl + 3, B - 134], [lx + q * lb / zahl + 1, B - 134 + (z.frac() > .75 && !bunt ? 14 : 0)]], q % 2 ? P.l : f, { rand: 1.2, a: .6 });
-      if (lb > 100) { const w = schilder[nr++ % 4]; if (w === 'KINO' && !nurDiese) KINO.add(Math.round(lx + lb / 2)); c.font = '900 25px "Trebuchet MS",Arial,sans-serif'; c.textAlign = 'center'; c.fillStyle = P.l; c.fillText(w, lx + lb / 2, B - 177); }
+      if (lb > 100) { const w = schilder[nr++ % 4]; if (w === 'KINO' && !nurDiese) KINO.add(Math.round(lx + lb / 2)); c.font = '900 28px "Linolschnitt","Trebuchet MS",Arial,sans-serif'; c.textAlign = 'center'; c.fillStyle = P.l; c.fillText(w, lx + lb / 2, B - 177); }
     }
     x = e + z.pick([0, 0, 44]);
   }
@@ -328,7 +304,7 @@ function requisiten(s) {
 
 function bilderBauen(s) {
   if (s.textures.exists('menschVorn')) return;
-  menschVorn(s); menschSeite(s); waffen(s); zombies(s, ARTEN); kleinteile(s); knoepfe(s); kulisse(s, false); requisiten(s);
+  menschVorn(s); menschSeite(s); waffen(s); zombies(s); arenaBilder(s); kleinteile(s); knoepfe(s); kulisse(s, false); requisiten(s);
   for (let i = 0; i < 10; i++) schrift(s, 'z' + i, String(i), 4.4);
   schrift(s, 'titel1', 'The world End', 5.7); schrift(s, 'einMeter', '1 m', 3, STIL.hell); schrift(s, 'tot', 'Der Mensch ist tot.', 4.2); schrift(s, 'geschafft', 'Geschafft!', 6);
   s.anims.create({ key: 'laufen', frames: Array.from({ length: 8 }, (_, i) => ({ key: 'lauf' + i })), frameRate: 17, repeat: -1 });
