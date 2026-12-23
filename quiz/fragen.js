@@ -229,6 +229,26 @@ window.QUIZZE = {
         a: ['keiner', 'genau einer', 'genau zwei', 'alle vier'], r: 1,
         info: 'Die Zylinder zünden nacheinander, zum Beispiel in der Reihenfolge 1, 3, 4, 2.' }
     ]
+  },
+  'p9-kraftwerk': {
+    klasse: 'Physik 9b', titel: 'Kraftwerke', text: 'Turbine, Generator, Energie', titelbild: 'dampfturbine', an: false,
+    fragen: [
+      { art: 'wahl', bild: 'kohlekraftwerk', zeit: 25, f: 'In welcher Reihenfolge arbeitet ein Kohlekraftwerk?',
+        a: ['Kessel, Generator, Turbine', 'Turbine, Kessel, Generator', 'Kessel, Turbine, Generator', 'Generator, Turbine, Kessel'], r: 2,
+        info: 'Im Kessel entsteht Dampf. Er dreht die Turbine, und die Turbine treibt den Generator an.' },
+      { art: 'wahl', bild: 'pyramide', zeit: 20, f: 'Welches Bauteil fehlt unserem Wärmekarussell, damit es Strom liefert?',
+        a: ['Generator', 'Turbine', 'Kondensator', 'Zündkerze'], r: 0,
+        info: 'Die Spirale ist schon eine einfache Turbine. Erst ein Generator macht aus der Drehung elektrische Energie.' },
+      { art: 'wahl', bild: 'dampfturbine', zeit: 25, f: 'Welche Energie wandelt die Dampfturbine um?',
+        a: ['chemische Energie in innere Energie', 'Bewegungsenergie in elektrische Energie', 'elektrische Energie in Bewegungsenergie', 'innere Energie in Bewegungsenergie'], r: 3,
+        info: 'Der heiße Dampf hat innere Energie. Er dreht die Laufräder und gibt dabei Energie ab.' },
+      { art: 'schaetzen', bild: 'kohlekraftwerk', zeit: 30, f: 'Von 100 % Energie in der Kohle: Wie viel Prozent macht ein sehr gutes Kohlekraftwerk zu elektrischer Energie?',
+        wert: 45, einheit: '%', spanne: 40,
+        info: 'Höchstens etwa 45 %. Der größere Teil geht als Wärme an die Umgebung.' },
+      { art: 'wahl', bild: 'geothermie-krafla', zeit: 25, f: 'Welche beiden Kraftwerke nutzen regenerative Energieträger?',
+        a: ['Kohle und Erdgas', 'Biomasse und Geothermie', 'Erdgas und Biomasse', 'Kohle und Geothermie'], r: 1,
+        info: 'Holz wächst nach und Erdwärme ist fast unbegrenzt da. Kohle und Erdgas sind fossil.' }
+    ]
   }
 };
 
@@ -288,5 +308,9 @@ window.FOTOS = {
   'motorschnitt': { a: 'Victualler', l: 'CC BY-SA 3.0', u: 'https://commons.wikimedia.org/wiki/File:BMC_cutaway_engine_at_Birmingham_Museum_Collection_noBG_02.jpg' },
   'kurbelwelle': { a: 'Falk2', l: 'CC BY-SA 4.0', u: 'https://commons.wikimedia.org/wiki/File:J31_866_Kurbelwelle_mit_Kolben.jpg' },
   'zuendkerzen': { a: 'Wikimedia Commons', l: 'gemeinfrei', u: 'https://commons.wikimedia.org/wiki/File:Spark_plug.jpg' },
-  'motorraum': { a: 'Hip', l: 'CC BY-SA 4.0', u: 'https://commons.wikimedia.org/wiki/File:93SE_4-dr_Engine_Bay_30.jpg' }
+  'motorraum': { a: 'Hip', l: 'CC BY-SA 4.0', u: 'https://commons.wikimedia.org/wiki/File:93SE_4-dr_Engine_Bay_30.jpg' },
+  'dampfturbine': { a: 'Siemens Pressebild', l: 'CC BY-SA 3.0', u: 'https://commons.wikimedia.org/wiki/File:Dampfturbine_Laeufer01.jpg' },
+  'kohlekraftwerk': { a: 'Arnoldius', l: 'CC BY-SA 3.0', u: 'https://commons.wikimedia.org/wiki/File:Castrop-Rauxel_coal_power_plant_Knepper_2017.jpg' },
+  'geothermie-krafla': { a: 'Hansueli Krapf', l: 'CC BY-SA 3.0', u: 'https://commons.wikimedia.org/wiki/File:Krafla_geothermal_power_plant_21.05.2008_11-39-16.jpg' },
+  'pyramide': { a: 'ngocchat1014', l: 'CC BY 3.0', u: 'https://commons.wikimedia.org/wiki/File:Small_christmas_pyramid,_Siegen,_Germany_-_panoramio_(736).jpg' }
 };
