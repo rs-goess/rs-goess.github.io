@@ -72,6 +72,11 @@ try { Object.assign(stand, JSON.parse(localStorage.getItem('motorrad-spiel'))); 
 if (!Array.isArray(stand.best)) stand.best = [Number(stand.best) || 0, 0, 0, 0];   // Spielstand der ersten Fassung
 const best = () => stand.best[stand.welt], weltOffen = i => i === 0 || stand.best[i - 1] >= WELTEN[i].ab;
 const sichern = () => { try { localStorage.setItem('motorrad-spiel', JSON.stringify(stand)); } catch { /* ohne Speichern */ } };
+addEventListener('pagehide', sichern); document.addEventListener('visibilitychange', () => document.hidden && sichern());   // am Handy kommt oft nur das zweite
+Spielstand.einrichten({ spiel: 'motorrad-spiel', titel: 'Motorrad-Spiel', schluessel: ['motorrad-spiel'],
+  lohnt: d => { const s = JSON.parse(d['motorrad-spiel']); return s.geld > 0 || s.besitz.length > 1 || [].concat(s.best).some(w => w > 0); },
+  kurz: d => { const s = JSON.parse(d['motorrad-spiel']); return `${s.geld} Geld, ${s.besitz.length} ${s.besitz.length === 1 ? 'Motorrad' : 'Motorräder'}`; }, vorher: () => sichern(),
+  farben: () => { const w = getComputedStyle(document.documentElement), v = n => w.getPropertyValue('--' + n).trim(); return { flaeche: v('papier'), text: v('dunkel'), knopf: v('feld'), haupt: v('gruen'), hauptText: '#ffffff', rand: v('dunkel'), schrift: 'Schild, Arial, sans-serif' }; } });
 
 // Erledigte Aufträge durch neue ersetzen. Nach je vier erledigten werden sie schwerer.
 function auftraegeFuellen() {
@@ -560,7 +565,10 @@ function menue(titel, text) {
 for (const k of $('reiter').children) k.onclick = () => reiterZeigen(k.dataset.r);
 $('los').onclick = losKnopf;
 $('umschalten').onclick = () => { stand.daumen = !stand.daumen; sichern(); listeMalen(); };
-$('halt').onclick = () => pause(true);
+$('standknopf').onclick = () => Spielstand.oeffnen();
+$('halt').onclick = () => { $('pausevoll').hidden = !window.Vollbild?.kann; $('pausevoll').textContent = window.Vollbild?.text; pause(true); };
+$('pausestand').onclick = () => Spielstand.oeffnen();
+$('pausevoll').onclick = () => { pause(false); Vollbild.schalten(); };
 $('weiter').onclick = () => pause(false);
 $('zurueck').onclick = () => { Z.grund = 'Fahrt beendet'; ende(); };
 for (const k of document.querySelectorAll('.ton')) k.onclick = tonSchalten;

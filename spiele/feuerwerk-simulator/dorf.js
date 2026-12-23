@@ -376,8 +376,9 @@ class Dorf extends Phaser.Scene {
     this.bauKnopf = knopf(this, 0, 0, 168, 66, 'Dorf aufbauen', () => this.aufbauen(), 22).setDepth(D);
     this.tonKnopf = knopf(this, 0, 0, 84, 56, '', () => { Klang.aus = !Klang.aus; this.leiste(); }, 20).setDepth(D);
     this.erfolgKnopf = knopf(this, 0, 0, 92, 56, 'Erfolge', () => { this.ziel = null; sichern(); this.scene.pause(); this.scene.launch('Erfolge'); this.scene.bringToTop('Erfolge'); }, 20).setDepth(D);
+    this.standKnopf = knopf(this, 0, 0, 130, 56, 'Spielstand', () => Spielstand.oeffnen(), 20).setDepth(D).setVisible(!spiel);
     this.pauseKnopf = knopf(this, 0, 0, 84, 56, 'Pause', () => this.pause(!this.pausiert), 20).setDepth(D + 11);
-    this.pauseBild = this.add.container(480, 270, [this.add.rectangle(0, 0, 1300, 900, STIL.papier, .8), schrift(this, 0, -90, 'Pause', 64), knopf(this, 0, 10, 280, 70, 'Weiter', () => this.pause(false), 28), knopf(this, 0, 95, 280, 70, `Stil: ${STIL.name}`, () => { const l = Object.keys(STILE); this.stil(l[(l.indexOf(STIL.id) + 1) % l.length]); }, 26), this.neuKnopf = knopf(this, 0, 180, 280, 70, 'Neues Spiel', () => { if (!this.sicher) { this.sicher = true; return this.neuKnopf.text.setText('Wirklich alles löschen?'); } Stand = neuesSpiel(); sichern(); this.scene.restart({ los: true }); }, 24)]).setDepth(D + 10).setVisible(false);
+    this.pauseBild = this.add.container(480, 270, [this.add.rectangle(0, 0, 1300, 900, STIL.papier, .8), schrift(this, 0, -90, 'Pause', 64), knopf(this, 0, 10, 280, 70, 'Weiter', () => this.pause(false), 28), knopf(this, -150, 95, 280, 70, `Stil: ${STIL.name}`, () => { const l = Object.keys(STILE); this.stil(l[(l.indexOf(STIL.id) + 1) % l.length]); }, 26), knopf(this, 150, 95, 280, 70, 'Spielstand', () => Spielstand.oeffnen(), 26), ...(window.Vollbild?.kann ? [this.vollKnopf = knopf(this, 150, 180, 280, 70, Vollbild.text, () => { this.pause(false); Vollbild.schalten(); }, 26)] : []), this.neuKnopf = knopf(this, window.Vollbild?.kann ? -150 : 0, 180, 280, 70, 'Neues Spiel', () => { if (!this.sicher) { this.sicher = true; return this.neuKnopf.text.setText('Wirklich alles löschen?'); } Spielstand.aufheben(); Stand = neuesSpiel(); sichern(); this.scene.restart({ los: true }); }, 24)]).setDepth(D + 10).setVisible(false);
     for (const k of [...this.typKnoepfe, this.werkKnopf, this.bauKnopf, this.pauseKnopf]) k.setVisible(spiel);
     if (!spiel) {
       this.titel = this.add.container(480, 0, [schrift(this, -34, 150, 'Feuerwerk Simulator', 70, STIL.kreide, { stroke: css(STIL.papier), strokeThickness: 10 }),
@@ -398,6 +399,7 @@ class Dorf extends Phaser.Scene {
     this.pauseKnopf.setPosition(r - 56, o + 42); this.tonKnopf.setPosition(this.modus === 'spiel' ? r - 150 : r - 56, o + 42);
     this.talerText.setPosition(r - 14, o + 90);
     this.erfolgKnopf.setPosition(this.modus === 'spiel' ? r - 247 : r - 153, o + 42);
+    this.standKnopf.setPosition(r - 270, o + 42);
     this.auftragText.setPosition(l + 18, o + 12); this.hinweis.setPosition(l + 18, o + 12 + this.auftragText.height);
     this.warnung?.setPosition(480, u - 22); this.stilKnoepfe?.forEach((k, i) => k.setPosition(192 + i * 192, u - 74));
   }
@@ -427,7 +429,7 @@ class Dorf extends Phaser.Scene {
     } });
   }
   werkstatt() { this.ziel = null; this.scene.pause(); this.scene.launch('Werkstatt'); this.scene.bringToTop('Werkstatt'); }
-  pause(an) { this.pausiert = an; this.sicher = false; this.neuKnopf.text.setText('Neues Spiel'); sichern(); this.ziel = null; this.pauseBild.setVisible(an); this.pauseKnopf.setVisible(!an); an ? this.time.timeScale = 0 : this.time.timeScale = 1; }
+  pause(an) { this.pausiert = an; this.sicher = false; this.neuKnopf.text.setText('Neues Spiel'); this.vollKnopf?.text.setText(Vollbild.text); sichern(); this.ziel = null; this.pauseBild.setVisible(an); this.pauseKnopf.setVisible(!an); an ? this.time.timeScale = 0 : this.time.timeScale = 1; }
   taste(e) {
     if (e.code === 'KeyM') { Klang.aus = !Klang.aus; return this.leiste(); }
     if (this.modus !== 'spiel') return;

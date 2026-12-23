@@ -198,7 +198,7 @@ class Spiel extends Phaser.Scene {
     this.input.on(Phaser.Input.Events.POINTER_DOWN, p => this.getippt(p.x / Flaeche.R, p.y / Flaeche.R));
     this.input.keyboard?.on('keydown', e => {
       const i = ['1', '2', '3'].indexOf(e.key); if (i >= 0) this.wechseln(i);
-      if (e.code === 'KeyP') this.pausieren(!this.ruht); if (e.code === 'KeyM') this.tonSchalten();
+      if (e.code === 'KeyP') this.ruht ? this.pausieren(false) : this.menue(); if (e.code === 'KeyM') this.tonSchalten();
     });
     const weg = () => this.pausieren(true), E = Phaser.Core.Events;
     this.game.events.on(E.HIDDEN, weg); this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.game.events.off(E.HIDDEN, weg));
@@ -244,12 +244,16 @@ class Spiel extends Phaser.Scene {
     if (!still) ton({ von: 300, bis: 420, dauer: .05, form: 'square', laut: .05 });
   }
   getippt(x, y) {
-    if (y < 84 && x > 885) return this.pausieren(!this.ruht);
+    if (y < 84 && x > 885) return this.ruht ? this.pausieren(false) : this.menue();
     if (y < 84 && x > 815) return this.tonSchalten();
     if (this.ruht) return this.pausieren(false);
     if (y > Flaeche.H - 78 && x > 296 && x < 654) this.wechseln(Phaser.Math.Clamp(Math.floor((x - 296) / 119.4), 0, 2));
   }
   tonSchalten() { stumm(!Klang.aus); this.kTon.setTexture(Klang.aus ? 'kStumm' : 'kTon'); }
+  menue() {
+    if (this.vorbei) return; this.pausieren(true);
+    Spielmenue.oeffnen({ farben: FENSTER, ton: () => this.tonSchalten(), weiter: () => this.pausieren(false), mehr: [['Zum Startbild', () => this.scene.start('Titel')]] });
+  }
   pausieren(an) {
     if (this.vorbei || an === this.ruht) return;
     this.ruht = an; this.pauseBild.forEach(o => o.setVisible(an)); this.kPause.setTexture(an ? 'kWeiter' : 'kPause');
@@ -486,7 +490,7 @@ class Ende extends Phaser.Scene {
 messen();
 window.spiel = new Phaser.Game({
   type: Phaser.AUTO, parent: 'spiel', width: Math.round(960 * Flaeche.R), height: Math.round(Flaeche.H * Flaeche.R), backgroundColor: 0x1D2423,
-  scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+  scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH, fullscreenTarget: document.documentElement },
   input: { activePointers: 5, touch: { target: 'spiel' } }, disableContextMenu: true,
   physics: { default: 'arcade' },
   scene: [Laden, Titel, Spiel, Ende, Wand, Stilwahl]

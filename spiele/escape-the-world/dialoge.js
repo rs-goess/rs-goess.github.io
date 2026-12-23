@@ -12,12 +12,13 @@ const DIALOGE = {
   },
   pause(s, d, h) {
     d.wahl = 0;
-    const was = [['Weiterspielen', h.zu], ['', () => { Klang.aus = !Klang.aus; ton(); male(); }], ['Raum neu anfangen', () => s.scene.restart({ level: s.level })], ['Figur ändern', () => s.scene.start('Figur')]];
-    const texte = was.map(([t, tun], i) => { h.knopf(480, 160 + i * 74, 320, 62, tun); return h.text(480, 160 + i * 74, t, 30); });
+    const was = [['Weiterspielen', h.zu], ['', () => { Klang.aus = !Klang.aus; ton(); male(); }], ['Raum neu anfangen', () => s.scene.restart({ level: s.level })], ['Figur ändern', () => s.scene.start('Figur')], ['Spielstand', () => Spielstand.oeffnen()], ...(window.Vollbild?.kann ? [[Vollbild.text, () => { h.zu(); Vollbild.schalten(); }]] : [])];
+    const X = i => 354 + (i % 2) * 252, Y = i => 176 + Math.floor(i / 2) * 92;
+    const texte = was.map(([t, tun], i) => { h.knopf(X(i), Y(i), 240, 78, tun); return h.text(X(i), Y(i), t, 28); });
     const male = () => texte[1].setText(Klang.aus ? 'Ton einschalten' : 'Ton ausschalten');
     male(); h.text(480, 88, 'Pause', 40); let lang = 0; d.tick = dt => { if ((lang += dt) > 60) erfolg('pause'); };
-    d.zeichne = g => was.forEach((_, i) => { g.lineStyle(i === d.wahl && !finger ? 5 : 2.5, STIL.kuli).strokeRoundedRect(320, 129 + i * 74, 320, 62); });
-    d.taste = c => { if (c === 'ArrowDown') d.wahl = (d.wahl + 1) % 4; if (c === 'ArrowUp') d.wahl = (d.wahl + 3) % 4; if (c === 'Escape' || c === 'KeyP') h.zu(); else if (ok(c)) was[d.wahl][1](); };
+    d.zeichne = g => was.forEach((_, i) => { g.lineStyle(i === d.wahl && !finger ? 5 : 2.5, STIL.kuli).strokeRoundedRect(X(i) - 120, Y(i) - 39, 240, 78); });
+    d.taste = c => { if (c === 'ArrowDown') d.wahl = (d.wahl + 1) % was.length; if (c === 'ArrowUp') d.wahl = (d.wahl + was.length - 1) % was.length; if (c === 'Escape' || c === 'KeyP') h.zu(); else if (ok(c)) was[d.wahl][1](); };
   },
   schloss(s, d, h) {
     const X = i => 324 + i * 104; d.wahl = 0; d.wert = [0, 0, 0, 0];

@@ -34,6 +34,11 @@ const neuerStand = () => ({
 const Stand = { ...neuerStand(), ton: true };
 try { Object.assign(Stand, JSON.parse(localStorage.getItem(STAND_KEY)) || {}); } catch { /* neuer Stand */ }
 const sichern = () => { try { localStorage.setItem(STAND_KEY, JSON.stringify(Stand)); } catch { /* ohne Speichern weiter */ } };
+addEventListener('pagehide', sichern); document.addEventListener('visibilitychange', () => document.hidden && sichern());   // am Handy kommt oft nur das zweite
+Spielstand.einrichten({ spiel: 'horsejumpingforever', titel: 'HorseJumpingForever', schluessel: [STAND_KEY],
+  lohnt: d => { const s = JSON.parse(d[STAND_KEY]); return s.muenzen > 0 || s.pferde.length > 1 || Object.keys(s.erfolge ?? {}).length > 0; },
+  kurz: d => { const s = JSON.parse(d[STAND_KEY]), n = s.pferde.length; return `${s.muenzen.toLocaleString('de-DE')} Münzen, ${n} ${n === 1 ? 'Pferd' : 'Pferde'}`; }, vorher: () => sichern(),
+  farben: { flaeche: '#e8cfa0', text: '#25382c', knopf: '#fffaf0', haupt: '#4c7a4a', hauptText: '#ffffff', rand: '#25382c', schrift: 'Text, sans-serif' } });
 Klang.aus = !Stand.ton;
 const meinPferd = () => PFERDE.find(p => p.id === Stand.pferd) || PFERDE[0];
 const meinReiter = () => REITER.find(r => r.id === Stand.reiterAn) || REITER[0];

@@ -101,14 +101,19 @@ function tafel(titel, zeilen = [], wahl = []) {
   $('wahl').replaceChildren(...wahl.map(([t, f]) => { const b = Object.assign(document.createElement('button'), { textContent: t }); b.onclick = f; return b; })); Z.wahl = wahl[0]?.[1]; $('pauseknopf').hidden = true;
 }
 function losgehts(stufe, zeit) { neu(stufe, zeit); Z.modus = 'boden'; pause = false; loslassen(); tafel(''); $('pauseknopf').hidden = false; melodie([0, 7], 90); if (stufe === 3) Z.kampfBald = 2; $('bild').focus({ preventScroll: true }); }
+const ORTE = ['spiel-rise-of-the-dragon', 'spiel-rise-of-the-dragon-erfolge', 'spiel-rise-of-the-dragon-stil'];
+Spielstand.einrichten({ spiel: 'rise-of-the-dragon', titel: 'Rise of the Dragon', schluessel: ORTE,
+  lohnt: d => { const s = JSON.parse(d[ORTE[0]] ?? '{}'), e = JSON.parse(d[ORTE[1]] ?? '{}'); return s.stufe > 0 || s.beste > 0 || e.hat?.length > 0; },
+  kurz: d => { const s = JSON.parse(d[ORTE[0]] ?? '{}'), n = JSON.parse(d[ORTE[1]] ?? '{}').hat?.length ?? 0; return `${s.stufe > 0 ? `${s.stufe} von 4 Aufgaben, ` : ''}${n} ${n === 1 ? 'Erfolg' : 'Erfolge'}`; },
+  farben: () => { const w = getComputedStyle(document.body), v = n => w.getPropertyValue('--' + n).trim(); return { flaeche: v('hell'), text: v('tinte'), knopf: v('hell'), haupt: v('gelb'), hauptText: v('tinte'), rand: v('tinte'), schrift: w.fontFamily }; } });
 function titelbild() {
   const s = speicher.lesen(), gut = s.stufe > 0 && s.stufe < 4; neu(0); pause = false;
   tafel('Rise of the Dragon', ['Auf jeder Insel wartet eine Aufgabe, die deinen Drachen stärker macht. Am Ende kommt der Mensch aus der Unterwelt.', E.touch ? 'Links ziehen zum Lenken, rechts sind die Knöpfe.' : 'Pfeiltasten lenken. Leertaste ist Abheben, Aktion und Feuer, Umschalt ist Schub.'],
-    gut ? [['Weiterspielen', () => losgehts(s.stufe, s.zeit || 0)], ['Neu anfangen', () => losgehts(0, 0)]] : [['Losfliegen', () => losgehts(0, 0)]]);
+    [...(gut ? [['Weiterspielen', () => losgehts(s.stufe, s.zeit || 0)], ['Neu anfangen', () => { Spielstand.aufheben(); losgehts(0, 0); }]] : [['Losfliegen', () => losgehts(0, 0)]]), ['Spielstand', () => Spielstand.oeffnen()]]);
 }
 function pausieren() {
   if (Z.modus === 'tafel' || offen()) return; pause = !pause; loslassen();
-  if (pause) { hinweis(''); auftrag(''); tafel('Pause', [], [['Weiter', pausieren], ['Zum Anfang', titelbild]]); } else { tafel(''); $('pauseknopf').hidden = false; $('bild').focus({ preventScroll: true }); }
+  if (pause) { hinweis(''); auftrag(''); tafel('Pause', [], [['Weiter', pausieren], ['Zum Anfang', titelbild], ['Spielstand', () => Spielstand.oeffnen()]]); } else { tafel(''); $('pauseknopf').hidden = false; $('bild').focus({ preventScroll: true }); }
 }
 function tonWechseln() { Klang.aus = !Klang.aus; $('tonknopf').classList.toggle('aus', Klang.aus); }
 let hinweisText = null, zielText = null, knopfText = null;
