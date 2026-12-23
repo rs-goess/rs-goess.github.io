@@ -9,7 +9,7 @@ const Spielmenue = (() => {
     const titel = Object.assign(document.createElement('h2'), { textContent: 'Pause' });
     feld.replaceChildren(titel, knopf('Weiterspielen', () => feld.close(), true),
       knopf('Spielstand', () => { M.spielstand?.(); Spielstand.oeffnen(); }),
-      ...(window.Vollbild?.kann ? [knopf(Vollbild.text, () => { if (!document.fullscreenEnabled && !document.webkitFullscreenEnabled) feld.close(); Vollbild.schalten(); })] : []),
+      ...(window.Vollbild?.kann ? [knopf(Vollbild.text, () => { if (!Vollbild.echt) feld.close(); Vollbild.schalten(); })] : []),
       knopf(tonText(), b => { M.ton ? M.ton() : Klang.aus = !Klang.aus; b.textContent = tonText(); }),
       ...(M.mehr ?? []).map(([t, tun]) => knopf(t, () => { M.weiter = null; feld.close(); tun(); })));
   }

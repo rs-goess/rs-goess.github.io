@@ -18,7 +18,7 @@
     try { if (imVollbild()) { verzichten(); await (document.exitFullscreen ?? document.webkitExitFullscreen).call(document); } else await starten(); } catch { /* nicht erlaubt */ }
   };
   // Für Menüknöpfe: if (Vollbild.kann) knopf(Vollbild.text, Vollbild.schalten)
-  window.Vollbild = { schalten, get kann() { return !vomStartbildschirm && (kann || !!tippZeigen); }, get an() { return imVollbild(); }, get text() { return imVollbild() ? 'Vollbild beenden' : 'Vollbild'; } };
+  window.Vollbild = { schalten, get echt() { return kann; }, get kann() { return !vomStartbildschirm && (kann || !!tippZeigen); }, get an() { return imVollbild(); }, get text() { return imVollbild() ? 'Vollbild beenden' : 'Vollbild'; } };
 
   const handy = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 500;
   if (!handy || window.top !== window) return;                       // eingebettet (Vorschau) ist Vollbild meist gesperrt
