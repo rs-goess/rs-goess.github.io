@@ -32,19 +32,19 @@ const BESTELLUNGEN = [
   { ziel: 'Pizzeria', braucht: { 'pilz+tomate': 150 }, taler: 16000 },
   { ziel: 'U-Boot', braucht: { 'zwetschge+himbeer': 150, 'kaese+tomate': 150 }, taler: 30000 },
   { ziel: 'Ritterburg', braucht: { 'pilz+braten': 200, 'nougat+himbeer': 100 }, taler: 50000 },
-  { ziel: 'Mondstation', braucht: { 'marille+schoko': 200, 'kaese+braten': 200, 'nougat+schoko': 250 }, taler: 0 }
+  { ziel: 'Mondstation', braucht: { 'marille+schoko': 120, 'kaese+braten': 120, 'nougat+schoko': 120 }, taler: 0 }
 ];
 const STATION = { fuellung: 3010, sosse: 3225, kochen: 3450, schiff: 3700 };
 Object.assign(KAUF, {
   kaese:     { kapitel: 3, bild: 'kaese', gruppe: 0, preis: 2000, name: 'Käserei', text: 'macht Käse, herzhaft', braucht: 'fabrik' },
   pilz:      { kapitel: 3, bild: 'pilz', gruppe: 0, preis: 12000, name: 'Pilzkeller', text: 'züchtet Pilze, herzhaft', braucht: 'fabrik' },
-  nougat:    { kapitel: 3, bild: 'nougat', gruppe: 0, preis: 45000, name: 'Nougatbrunnen', text: 'sprudelt, süß', braucht: 'fabrik' },
+  nougat:    { kapitel: 3, bild: 'nougat', gruppe: 0, preis: 28000, name: 'Nougatbrunnen', text: 'sprudelt, süß', braucht: 'fabrik' },
   vanille:   { kapitel: 3, bild: 'sosse-vanille', gruppe: 1, preis: 1500, name: 'Vanillesoße', text: 'Wert mal 1,5', braucht: 'fabrik' },
   himbeer:   { kapitel: 3, bild: 'sosse-himbeer', gruppe: 1, preis: 9000, name: 'Himbeersoße', text: 'Wert mal 2', braucht: 'fabrik' },
-  schoko:    { kapitel: 3, bild: 'sosse-schoko', gruppe: 1, preis: 40000, name: 'Schokosoße', text: 'Wert mal 3', braucht: 'fabrik' },
+  schoko:    { kapitel: 3, bild: 'sosse-schoko', gruppe: 1, preis: 26000, name: 'Schokosoße', text: 'Wert mal 3', braucht: 'fabrik' },
   rahm:      { kapitel: 3, bild: 'sosse-rahm', gruppe: 2, preis: 1500, name: 'Rahmsoße', text: 'Wert mal 1,5', braucht: 'fabrik' },
   tomate:    { kapitel: 3, bild: 'sosse-tomate', gruppe: 2, preis: 9000, name: 'Tomatensoße', text: 'Wert mal 2', braucht: 'fabrik' },
-  braten:    { kapitel: 3, bild: 'sosse-braten', gruppe: 2, preis: 36000, name: 'Bratensoße', text: 'Wert mal 3', braucht: 'fabrik' },
+  braten:    { kapitel: 3, bild: 'sosse-braten', gruppe: 2, preis: 24000, name: 'Bratensoße', text: 'Wert mal 3', braucht: 'fabrik' },
   fabrik:    { kapitel: 3, bild: 'fabrikbild', gruppe: 3, preis: 1000, name: 'Knödelfabrik', text: 'kocht Gerichte mit Soße' },
   band:      { kapitel: 3, bild: 'zahnrad', gruppe: 3, preis: 12000, name: 'Turboband', text: '20 Gerichte auf einmal', braucht: 'fabrik' },
   kochbot:   { kapitel: 3, bild: 'roboter', gruppe: 3, preis: 20000, name: 'Kochroboter', text: 'kocht von selbst weiter', braucht: 'fabrik' },
@@ -53,12 +53,13 @@ Object.assign(KAUF, {
   drohne:    { kapitel: 4, bild: 'drohne', gruppe: 1, preis: 24000, name: 'Lieferdrohnen', text: 'verkaufen Gerichte, Bestelltes bleibt da', braucht: 'fabrik' },
   vulkan:    { kapitel: 4, bild: 'vulkan', gruppe: 2, preis: 30000, name: 'Vulkanofen', text: '100 Knödel, alles doppelt so schnell', braucht: 'grossofen' },
   sofa:      { kapitel: 4, bild: 'sofa', gruppe: 2, preis: 15000, name: 'Streamer-Sofa', text: 'Fliegen spenden, statt zu klauen' },
-  rohrpost:  { kapitel: 4, bild: 'rohrpost', gruppe: 3, preis: 5000, name: 'Rohrpost', text: 'wusch, sofort am anderen Ort' }
+  rohrpost:  { kapitel: 4, bild: 'rohrpost', gruppe: 3, preis: 3000, name: 'Rohrpost', text: 'wusch, sofort am anderen Ort' }
 });
+KAUF.statue = { kapitel: 4, legende: true, bild: 'statue', gruppe: 0, preis: 150000, name: 'Goldknödel', text: 'glänzt für immer im Schlosshof' };
 const kapitel3 = Object.keys(KAUF).filter(k => KAUF[k].kapitel === 3), kapitel4 = Object.keys(KAUF).filter(k => KAUF[k].kapitel === 4);
 // Ladenseiten: Waren, Überschriften, Name auf dem Knopf
 const SEITEN = [
-  [kapitel1, GRUPPEN, 'Küche und Waffen'], [kapitel2, GRUPPEN2, 'Garten, Markt und mehr'],
+  [[...kapitel1, 'karren'], GRUPPEN, 'Küche und Waffen'], [kapitel2, GRUPPEN2, 'Garten, Markt und mehr'],
   [kapitel3, ['Füllungen', 'Süß', 'Herzhaft', 'Fabrik'], 'Fabrik und Soßen'], [kapitel4, ['Garten', 'Markt', 'Küche', 'Wege'], 'Automaten']
 ];
 const gerichtName = key => { const [f, s] = key.split('+'); return GEHEIM[key] ?? `${FUELLUNG[f].name}knödel mit ${SOSSE[s].name}`; };
@@ -109,8 +110,8 @@ Object.assign(Spiel.prototype, {
   hatFuellung(f) { return FUELLUNG[f].braucht ? this.hat(f) : this.arten().includes(f); },
   zutat(f) { return MACHBAR.includes(f) ? this.s.zutaten[f] : this.s.obst[f]; },
   gerichtzahl() { return Object.values(this.s.gerichte).reduce((a, n) => a + n, 0); },
-  bestellt() { const b = BESTELLUNGEN[this.s.bestellung]?.braucht ?? {}, r = {}; for (const k in b) { const n = b[k] - (this.s.geladen[k] ?? 0); if (n > 0) r[k] = n; } return r; },
-  frei(k) { return Math.max(0, this.s.gerichte[k] - (this.bestellt()[k] ?? 0)); },   // Bestelltes wird nie verkauft
+  bestellt() { const b = this.auftrag().braucht, r = {}; for (const k in b) { const n = b[k] - (this.s.geladen[k] ?? 0); if (n > 0) r[k] = n; } return r; },
+  frei(k) { return Math.max(0, this.s.gerichte[k] - (this.bestellt()[k] ?? 0) - (this.eil?.key === k ? this.eil.menge : 0)); },   // Bestelltes wird nie verkauft
   richteImperium() {
     const s = this.s;
     if (s.fest >= FESTE.length) s.kaiser = true;
@@ -151,9 +152,11 @@ Object.assign(Spiel.prototype, {
     if (Math.abs(x - STATION.sosse) < 90) { const da = Object.keys(SOSSE).filter(k => this.hat(k)); return da.length ? ['andere Soße', () => this.waehleWeiter('wahlS', da), WERTE3.waehlen] : ['kauf erst eine Soße']; }
     if (Math.abs(x - STATION.kochen) < 110) { const f = this.kochHindernis(); return f ? [f] : ['kochen', () => this.koche(), WERTE3.kochen]; }
     if (Math.abs(x - STATION.schiff) < 110) {
-      if (s.bestellung >= BESTELLUNGEN.length) return ['alles ausgeliefert'];
       if (this.schiffWeg) return ['fliegt gerade'];
-      return Object.keys(this.bestellt()).some(k => s.gerichte[k] > 0) ? ['einladen', () => this.ladeEin(), WERTE.griff] : ['Bestelltes erst kochen'];
+      if (this.eilBereit()) return ['Eilbestellung abgeben', () => this.gibEil(), WERTE.griff];
+      const fehlt = Object.keys(this.bestellt());
+      if (!fehlt.length) return this.proviantOffen().length ? ['erst den Proviant holen'] : ['Abflug!', () => { this.liefere(); this.speichern(); }, WERTE.griff];
+      return fehlt.some(k => s.gerichte[k] > 0) ? ['einladen', () => this.ladeEin(), WERTE.griff] : ['Bestelltes erst kochen'];
     }
     return null;
   },
@@ -172,7 +175,7 @@ Object.assign(Spiel.prototype, {
     const s = this.s, key = `${s.wahlF}+${s.wahlS}`, n = Math.min(s.tisch, this.zutat(s.wahlF), WERTE3.portion * (this.hat('band') ? 2 : 1));
     s.tisch -= n; (MACHBAR.includes(s.wahlF) ? s.zutaten : s.obst)[s.wahlF] -= n; s.gerichte[key] = (s.gerichte[key] ?? 0) + n;
     this.bandZeit = 1;
-    if (!allein) { this.schwung = 1; this.art = 'kneten'; }
+    if (!allein) { this.schwung = 1; this.art = 'kneten'; this.packeProviant('fabrik'); }
     if (this.ort() === 'fabrik') { ton({ form: 'rauschen', dauer: .3, laut: .05 }); ton({ von: 160, bis: 420, dauer: .25, laut: .07 }); this.plus(STATION.kochen, MASS.boden - 130, `+${n}`); this.puste(STATION.kochen, MASS.boden - 130, .4, 1, 70); }
     if (!s.rezepte[key]) this.entdecke(key);
   },
@@ -188,17 +191,18 @@ Object.assign(Spiel.prototype, {
     const s = this.s;
     for (const [k, n] of Object.entries(this.bestellt())) { const g = Math.min(n, s.gerichte[k] ?? 0); if (g) { s.gerichte[k] -= g; s.geladen[k] = (s.geladen[k] ?? 0) + g; } }
     this.griff(); [330, 440].forEach((f, i) => this.time.delayedCall(i * 80, () => ton({ von: f, dauer: .15 })));
-    if (!Object.keys(this.bestellt()).length) this.liefere();
+    if (!Object.keys(this.bestellt()).length && !this.proviantOffen().length) this.liefere();
     this.speichern();
   },
   liefere() {
-    const s = this.s, a = BESTELLUNGEN[s.bestellung]; s.bestellung++; s.geladen = {}; s.taler += a.taler;
+    const s = this.s, a = this.auftrag(); s.bestellung++; const legende = !s.legende && s.bestellung >= BESTELLUNGEN.length; s.geladen = {}; s.taler += a.taler;
     const y = this.schiff.y; this.schiffWeg = true; ton({ von: 80, bis: 320, dauer: 1.2, laut: .1 });
     this.tweens.add({ targets: this.schiff, y: y - 520, x: '-=160', angle: -8, duration: 1900, ease: 'Quad.easeIn', onComplete: () => {
-      if (s.bestellung >= BESTELLUNGEN.length) return;
+      if (legende) return;
       this.tweens.add({ targets: this.schiff, y, x: STATION.schiff, angle: 0, delay: 900, duration: 1500, ease: 'Quad.easeOut', onComplete: () => { this.schiffWeg = false; } });
     } });
-    if (s.bestellung < BESTELLUNGEN.length) { this.muenzen(10, STATION.schiff, MASS.boden - 60); return this.melde(`${a.ziel} ist satt!`, `Bezahlt mit ${a.taler} Talern`, 'gericht-' + Object.keys(a.braucht)[0].split('+')[1]); }
+    if (!legende && s.bestellung === MOND) this.melde('Letzte Bestellung: der Mond!', 'Pack an allen fünf Orten selbst mit an', 'luftschiff');
+    if (!legende) { this.muenzen(10, STATION.schiff, MASS.boden - 60); return this.melde(`${a.ziel} ist satt!`, `Bezahlt mit ${a.taler} Talern`, 'gericht-' + Object.keys(a.braucht)[0].split('+')[1]); }
     s.legende = true; this.speichern(); this.fertig = true;
     this.time.delayedCall(2100, () => vorhang(this, true, () => this.scene.start('Ende', { zeit: s.zeit, geklaut: s.geklaut, legende: true, kaiser: true })));
   },
@@ -238,9 +242,9 @@ Object.assign(Spiel.prototype, {
     if (!this.schiffWeg) this.schiff.y = b - 30 + Math.sin(t * 1.5) * 5;
     const key = s.wahlS && `${s.wahlF}+${s.wahlS}`, bekannt = key && s.rezepte[key];
     this.gerichtTafel.setText(key ? `${bekannt ? gerichtName(key) : `${FUELLUNG[s.wahlF].name} und ${SOSSE[s.wahlS].name}`}\n${bekannt ? `je ${gerichtWert(key)} Taler, ${s.gerichte[key] ?? 0} auf Lager` : 'noch nie gekocht!'} · Rezepte ${Object.keys(s.rezepte).length}/${REZEPTZAHL}` : 'Wähle Füllung und Soße, dann kochen');
-    const a = BESTELLUNGEN[s.bestellung];
+    const a = this.auftrag();
     const posten = Object.entries(this.bestellt()).map(([k, n]) => { const [f, o] = k.split('+'); return `${n} ${FUELLUNG[f].name}+${SOSSE[o].name.replace('soße', '')}`; });
-    this.auftragTafel.setText(a ? `Bestellung ${s.bestellung + 1} von ${BESTELLUNGEN.length}: ${a.ziel}\n${posten.slice(0, 2).join(', ')}${posten[2] ? `,\n${posten[2]}` : ''}` : 'Alle Bestellungen geliefert.\nDie ganze Welt isst Knödel!').setFontSize((posten.length > 1 ? 14 : 16) * STIL.groesser).setLineSpacing(posten.length > 2 ? -4 : 0);
+    this.auftragTafel.setText(a ? `Bestellung ${s.bestellung + 1}${s.legende ? '' : ` von ${BESTELLUNGEN.length}`}: ${a.ziel}\n${posten.length ? posten.slice(0, 2).join(', ') : this.proviantOffen().length ? 'Gerichte an Bord, es fehlt der Proviant' : 'Alles an Bord, bereit zum Abflug'}${posten[2] ? `,\n${posten[2]}` : ''}` : 'Alle Bestellungen geliefert.\nDie ganze Welt isst Knödel!').setFontSize((posten.length > 1 ? 14 : 16) * STIL.groesser).setLineSpacing(posten.length > 2 ? -4 : 0);
   },
   legeVorrat() {   // zuerst immer die ungefüllten Knödel; in der Fabrik dann die Zutaten, sonst Samen, Obst und gefüllte Knödel
     const fabrik = this.ort() === 'fabrik' && this.hat('fabrik'), zeigt = [];
@@ -248,6 +252,7 @@ Object.assign(Spiel.prototype, {
       const an = v.pur || (v.zutat ? fabrik && this.hat(v.zutat) : v.art ? this.hat('garten') && this.arten().includes(v.art) && (!fabrik || v.obst) : this.hat('garten') && !fabrik && !this.hat('gartenbot'));
       v.setVisible(!!an); if (an) zeigt.push(v);
     }
+    if (this.klein) { const reihe = Math.max(4, Math.ceil(zeigt.length / 2)); return zeigt.forEach((v, i) => v.setScale(1.3).setPosition(48 + i % reihe * 84, 86 + Math.floor(i / reihe) * 46)); }
     zeigt.forEach((v, i) => v.setX(40 + i * Math.min(68, 434 / (zeigt.length - 1 || 1))));
   }
 });
