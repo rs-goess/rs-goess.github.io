@@ -593,6 +593,7 @@ function anzeigen() {
   });
   const m = Z.art !== 'fahrt' ? '' : Z.tank <= 0 ? 'Diesel leer!' : Z.hinweis > 0 ? Z.ruf : '';
   $('meldung').hidden = !m; setze($('meldung'), m);
+  $('meldung').classList.toggle('warnung', Z.tank <= 0 || m.startsWith('Bahnübergang'));
 }
 
 function zeichnen(dt = 0) {
