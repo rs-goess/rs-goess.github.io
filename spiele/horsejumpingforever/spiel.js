@@ -54,14 +54,18 @@ const RENNEN = [
 const meinRennen = () => RENNEN.find(r => r.id === Stand.rennen) || RENNEN[0];
 
 // ---------- Pflege: jedes Pferd hat eigene Werte von 0 bis 1, ab GEPFLEGT gibt es den Bonus ----------
-const GEPFLEGT = .7;
+// Voll gepflegt reicht für drei Rennen: 1, .88, .76, dann ist die Marke unterschritten. Mit Kraftfutter bleibt es sechs Rennen satt.
+const GEPFLEGT = .7, VERBRAUCH = .12, VERBRAUCH_FUTTER = .054;
 const PFLEGE = [
-  { id: 'satt', name: 'Satt', bonus: 'Ein Fehler wird verziehen', kurz: 'satt', verbrauch: .3 },
-  { id: 'sauber', name: 'Geputzt', bonus: 'Münzen zählen 25 % mehr', kurz: 'geputzt', verbrauch: .35 },
-  { id: 'hufe', name: 'Hufe sauber', bonus: '„Perfekt“ gelingt leichter', kurz: 'Hufe sauber', verbrauch: .5 }
+  { id: 'satt', name: 'Satt', bonus: 'Ein Fehler wird verziehen', kurz: 'satt' },
+  { id: 'sauber', name: 'Geputzt', bonus: 'Münzen zählen 25 % mehr', kurz: 'geputzt' },
+  { id: 'hufe', name: 'Hufe sauber', bonus: '„Perfekt“ gelingt leichter', kurz: 'Hufe sauber' }
 ];
 const pflegeVon = id => Stand.pflege[id] ??= { satt: .4, sauber: .3, hufe: .25 };
 const gepflegt = was => pflegeVon(Stand.pferd)[was] >= GEPFLEGT;
+const verbrauch = was => was === 'satt' && Stand.helfer.futter ? VERBRAUCH_FUTTER : VERBRAUCH;
+const reicht = (was, wert = pflegeVon(Stand.pferd)[was]) => wert < GEPFLEGT ? 0 : 1 + Math.floor((wert - GEPFLEGT) / verbrauch(was));   // so viele Rennen gilt der Bonus noch
+const reichtAlles = () => Math.min(...PFLEGE.filter(p => gepflegt(p.id)).map(p => reicht(p.id)));
 
 const zahl = n => Math.round(n).toLocaleString('de-DE');
 const RUHIG = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -531,12 +535,12 @@ class Spiel extends Phaser.Scene {
     this.modus = 'ende'; KLANG.wiehern();
     if (this.gegner.length) {
       const p = pflegeVon(this.pferd.id), id = this.rennen.id;
-      if (this.platz === 1) { erfolg(id === 'gross' ? 'gross' : 'sieg'); if (p.sauber < .05 && p.hufe < .05) erfolg('muffel'); }
+      if (this.platz === 1) { erfolg(id === 'gross' ? 'gross' : 'sieg'); if (p.sauber < .2 && p.hufe < .2) erfolg('muffel'); }
       if (!this.abwuerfe && this.spruenge) erfolg('nullfehler'); if (!this.spruenge) erfolg('flach');
       if (id === 'gross' && this.platz === 4) erfolg('letzter');
     }
     const pflege = pflegeVon(this.pferd.id);         // nach dem Ritt ist das Pferd hungrig und staubig
-    for (const p of PFLEGE) pflege[p.id] = Math.max(0, pflege[p.id] - p.verbrauch * (p.id === 'satt' && Stand.helfer.futter ? .5 : 1));
+    for (const p of PFLEGE) pflege[p.id] = Math.max(0, pflege[p.id] - verbrauch(p.id));
     if (this.gegner.length) {
       const platz = this.platz, preis = this.rennen.preis[platz - 1], vorher = Stand.plaetze[this.rennen.id];
       Stand.muenzen += preis; Stand.plaetze[this.rennen.id] = Math.min(vorher || 9, platz); sichern();

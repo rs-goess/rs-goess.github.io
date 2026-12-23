@@ -82,7 +82,7 @@ const HELFER = [
   { id: 'magnet', name: 'Münzmagnet', preis: 500, kann: 'Holt Münzen aus Nachbarbahnen' },
   { id: 'doppelt', name: 'Doppelbeutel', preis: 600, kann: 'Jede Münze zählt doppelt' },
   { id: 'buerste', name: 'Goldbürste', preis: 2500, kann: 'Putzt doppelt so schnell', fest: true },
-  { id: 'futter', name: 'Kraftfutter', preis: 3500, kann: 'Pferd bleibt länger satt', fest: true }
+  { id: 'futter', name: 'Kraftfutter', preis: 3500, kann: 'Satt für 6 statt 3 Rennen', fest: true }
 ];
 // Gegner in den Wettrennen
 const GEGNER = [

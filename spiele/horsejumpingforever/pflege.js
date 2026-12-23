@@ -64,11 +64,12 @@ class Pflege extends Tafel {
     }
   }
 
-  anzeige() {                                      // drei Balken links, mit Marke, ab wo der Bonus gilt
+  anzeige() {                                      // drei Balken links, mit Marken: ab der ersten gilt der Bonus, jede weitere bringt ein Rennen mehr
     const { l, o } = BILD;
     this.balken = this.add.graphics().setDepth(20); this.balken.roh = true;
-    this.balkenTexte = PFLEGE.map((p, i) => [schrift(this, l + 30, o + 96 + i * 62, p.name, 19, STIL.tinte).setOrigin(0, .5).setDepth(21), schrift(this, l + 30, o + 135 + i * 62, p.bonus, 15, STIL.tinte).setOrigin(0, .5).setDepth(21)]);
+    this.balkenTexte = PFLEGE.map((p, i) => [schrift(this, l + 30, o + 96 + i * 62, p.name, 19, STIL.tinte).setOrigin(0, .5).setDepth(21), schrift(this, l + 30, o + 135 + i * 62, p.bonus, 15, STIL.tinte).setOrigin(0, .5).setDepth(21), schrift(this, l + 242, o + 97 + i * 62, '', 15, 0x2f6b34).setOrigin(1, .5).setDepth(21)]);
     this.hatte = Object.fromEntries(PFLEGE.map(p => [p.id, this.wert[p.id] >= GEPFLEGT]));
+    this.dauer = Object.fromEntries(PFLEGE.map(p => [p.id, reicht(p.id, this.wert[p.id])]));
   }
   zeigeBalken() {
     const { l, o } = BILD, g = this.balken.clear();
@@ -77,9 +78,14 @@ class Pflege extends Tafel {
       const y = o + 110 + i * 62, w = this.wert[p.id], gut = w >= GEPFLEGT;
       g.fillStyle(0xb98f52); g.fillRect(l + 36, y, 200, 12); g.fillStyle(gut ? 0x4c8a47 : 0xe8792b); g.fillRect(l + 36, y, 200 * w, 12);
       g.fillStyle(STIL.tinte); g.fillRect(l + 36 + 200 * GEPFLEGT - 1.5, y - 4, 3, 20);
+      const n = reicht(p.id, w), voll = reicht(p.id, 1), text = n ? `noch ${n} Rennen` : '';
+      for (let k = 1; k < voll; k++) g.fillRect(l + 35 + 200 * (GEPFLEGT + k * verbrauch(p.id)), y, 1.5, 12);
+      if (this.balkenTexte[i][2].text !== text) this.balkenTexte[i][2].setText(text);
       this.balkenTexte[i][1].setAlpha(gut ? 1 : .5);
       if (gut && !this.hatte[p.id]) {
         if (PFLEGE.every(q => this.wert[q.id] >= GEPFLEGT)) { erfolg('wellness'); this.freude = true; } this.hatte[p.id] = true; KLANG.perfekt(); this.sage(`${p.name}! Bonus fürs Rennen`); }
+      if (n > this.dauer[p.id] && n === voll) this.sage(`${p.name}! Hält ${n} Rennen`);
+      this.dauer[p.id] = n;
     });
   }
   sage(text) {
