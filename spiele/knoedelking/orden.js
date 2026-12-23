@@ -18,7 +18,7 @@ const ORDEN = {
   sonne:    { name: 'Sonnenstich', text: 'Die Sonne 7-mal angetippt', teil: 'Sonnenbrille', bild: 'b-sonne', platz: 'brille', geheim: true },
   gaertner: { name: 'Grüner Daumen', text: '100 Früchte geerntet', teil: 'Blumenkranz', bild: 'h-kranz', platz: 'hut', zaehler: 100, neu: true },
   kunden:   { name: 'Kundenliebling', text: '25 Kunden bedient', teil: 'Fliege zum Umbinden', bild: 'a-schleife', platz: 'brust', zaehler: 25, neu: true },
-  kaiser:   { name: 'Knödel Kaiser', text: 'Alle fünf Festmahle geschafft', teil: 'Kaisermantel', bild: 'umhang', platz: 'ruecken', neu: true },
+  kaiser:   { name: 'Knödel Kaiser', text: 'Alle sieben Festmahle geschafft', teil: 'Kaisermantel', bild: 'umhang', platz: 'ruecken', neu: true },
   stream:   { name: 'Stream beendet', text: '25 Streamfliegen verscheucht', teil: 'Kopfhörer', bild: 'h-kopfhoerer', platz: 'hut', zaehler: 25, geheim: true, neu: true },
   stiefel:  { name: 'Größe 47', text: 'Alten Stiefel ausgegraben', teil: 'Stiefel als Hut', bild: 'h-stiefel', platz: 'hut', geheim: true, neu: true },
   legende:  { name: 'Knödel Legende', text: 'Alle sechs Bestellungen geliefert', teil: 'Sternenkrone', bild: 'h-stern', platz: 'hut', neu: true },

@@ -7,9 +7,9 @@ const ORTE = {
   schloss: { x: 1920, name: 'Schloss', bild: 'schloss-knoedel' }
 };
 const OBST = {
-  erdbeere:  { name: 'Erdbeere', wert: 5, zeit: 22, menge: 10 },
-  zwetschge: { name: 'Zwetschge', wert: 9, zeit: 32, menge: 10, braucht: 'zwetschge' },
-  marille:   { name: 'Marille', wert: 15, zeit: 45, menge: 10, braucht: 'marille' }
+  erdbeere:  { name: 'Erdbeere', wert: 4, zeit: 22, menge: 10 },
+  zwetschge: { name: 'Zwetschge', wert: 7, zeit: 32, menge: 10, braucht: 'zwetschge' },
+  marille:   { name: 'Marille', wert: 12, zeit: 45, menge: 10, braucht: 'marille' }
 };
 const OBSTARTEN = Object.keys(OBST);
 const WERTE2 = {
@@ -17,13 +17,15 @@ const WERTE2 = {
   maehTakt: 3, maehMenge: 25, maehGrenze: 60, fresserTakt: 3.5,
   kundeAlle: 4, kundeGeduld: 40, kundeZahlt: 2, kanone: 2
 };
-// Festmahle im Schlosshof. knoedel sind die ohne Füllung.
+// Festmahle im Schlosshof. knoedel sind die ohne Füllung. wunsch: so viele Sonderwünsche rufen die Gäste danach noch.
 const FESTE = [
   { braucht: { knoedel: 60 }, taler: 120 },
   { braucht: { knoedel: 120, erdbeere: 20 }, taler: 300, kanone: true },
-  { braucht: { erdbeere: 40, zwetschge: 40 }, taler: 900 },
-  { braucht: { knoedel: 300, zwetschge: 60 }, taler: 1800 },
-  { braucht: { knoedel: 300, erdbeere: 60, zwetschge: 60, marille: 60 }, taler: 0 }
+  { braucht: { erdbeere: 40, zwetschge: 40 }, taler: 700, wunsch: 2 },
+  { braucht: { knoedel: 250, zwetschge: 50 }, taler: 1000, wunsch: 3 },
+  { braucht: { erdbeere: 70, zwetschge: 70 }, taler: 1400, wunsch: 3 },
+  { braucht: { knoedel: 300, marille: 50 }, taler: 1800, wunsch: 4 },
+  { braucht: { knoedel: 300, erdbeere: 70, zwetschge: 70, marille: 70 }, taler: 0, wunsch: 5 }
 ];
 const SPRITZE = 531, GRABEN = 1070, BEETE = [1225, 1345, 1465, 1585, 1705], STAENDE = [-750, -540, -330], KASSE = -108, TAFEL = 2400;
 Object.assign(KAUF, {
@@ -31,14 +33,14 @@ Object.assign(KAUF, {
   rohr:      { kapitel: 2, bild: 'rohr', gruppe: 0, preis: 600, name: 'Breirohr', text: 'Maschine doppelt so schnell, füllt den Ofen' },
   grossofen: { kapitel: 2, bild: 'ofen', gruppe: 0, preis: 900, name: 'Riesenofen', text: '30 Knödel auf einmal' },
   spritze:   { kapitel: 2, bild: 'spritze', gruppe: 1, preis: 40, name: 'Füllspritze', text: 'füllt Knödel mit Obst' },
-  zwetschge: { kapitel: 2, bild: 'zwetschge', gruppe: 1, preis: 600, name: 'Zwetschgen', text: 'neue Samen, 9 Taler', braucht: 'garten' },
-  marille:   { kapitel: 2, bild: 'marille', gruppe: 1, preis: 2000, name: 'Marillen', text: 'neue Samen, 15 Taler', braucht: 'zwetschge' },
+  zwetschge: { kapitel: 2, bild: 'zwetschge', gruppe: 1, preis: 600, name: 'Zwetschgen', text: 'neue Samen, 7 Taler', braucht: 'garten' },
+  marille:   { kapitel: 2, bild: 'marille', gruppe: 1, preis: 2600, name: 'Marillen', text: 'neue Samen, 12 Taler', braucht: 'zwetschge' },
   garten:    { kapitel: 2, bild: 'schaufel', gruppe: 2, preis: 60, name: 'Garten', text: 'nach Samen graben', braucht: 'spritze' },
-  beete:     { kapitel: 2, bild: 'baum', gruppe: 2, preis: 800, name: 'Mehr Beete', text: '5 statt 3 Beete', braucht: 'garten' },
-  sprenger:  { kapitel: 2, bild: 'sprenger', gruppe: 2, preis: 1400, name: 'Rasensprenger', text: 'Beete doppelt so schnell', braucht: 'garten' },
+  beete:     { kapitel: 2, bild: 'baum', gruppe: 2, preis: 900, name: 'Mehr Beete', text: '5 statt 3 Beete', braucht: 'garten' },
+  sprenger:  { kapitel: 2, bild: 'sprenger', gruppe: 2, preis: 1700, name: 'Rasensprenger', text: 'Beete doppelt so schnell', braucht: 'garten' },
   markt:     { kapitel: 2, bild: 'kunde1', gruppe: 3, preis: 150, name: 'Marktstand', text: 'Kunden zahlen doppelt' },
   schuhe:    { kapitel: 2, bild: 'rollschuh', gruppe: 3, preis: 400, name: 'Rollschuhe', text: 'viel schneller unterwegs' },
-  fresser:   { kapitel: 2, bild: 'fresser', gruppe: 3, preis: 700, name: 'Fliegenfresser', text: 'schnappt sich Fliegen' }
+  fresser:   { kapitel: 2, bild: 'fresser', gruppe: 3, preis: 900, name: 'Fliegenfresser', text: 'schnappt sich Fliegen' }
 });
 const GRUPPEN2 = ['Maschinen', 'Füllung', 'Garten', 'Draußen'];
 // Alle Sprüche sind für dieses Spiel ausgedacht
@@ -129,7 +131,7 @@ const kingStand = () => ({ hat: [...kapitel1], king: true });
 
 Object.assign(Spiel.prototype, {
   waren() { return SEITEN[this.ladenSeite - 1][0]; },
-  darf(k) { return (!(KAUF[k].kapitel > 2) || !!this.s.kaiser) && (!KAUF[k].braucht || this.hat(KAUF[k].braucht)); },
+  darf(k) { return (!(KAUF[k].kapitel > 2) || !!this.s.kaiser) && (!KAUF[k].legende || !!this.s.legende) && (!KAUF[k].braucht || this.hat(KAUF[k].braucht)); },
   ort(x = this.figur.x) { return x < 0 ? 'markt' : x < 960 ? 'kueche' : x < 1920 ? 'garten' : x < 2880 ? 'schloss' : 'fabrik'; },
   arten() { return OBSTARTEN.filter(a => !OBST[a].braucht || this.hat(OBST[a].braucht)); },
   beetzahl() { return this.hat('beete') ? 5 : 3; },
@@ -145,7 +147,10 @@ Object.assign(Spiel.prototype, {
     s.beete = Array.from({ length: 5 }, (_, i) => s.beete?.[i] ?? null);
     s.fest ??= 0; s.festDa ??= {};
     s.ladungen ??= s.hat.length || s.king ? WERTE.ersteLadungen : 0; s.gepumpt ??= 0;
-    this.richteImperium();
+    // Früher gab es fünf Festmahle, jetzt sieben: Wer fertig war, bleibt Kaiser; angefangene Gaben vom alten letzten Mahl kommen zurück
+    if (!s.festStand) { s.festStand = 2; if (s.fest >= 5) s.kaiser = true; else if (s.fest === 4) { for (const [a, n] of Object.entries(s.festDa)) this.nimm(a, -n); s.festDa = {}; } }
+    if (s.kaiser) s.fest = FESTE.length;
+    this.richteImperium(); this.richteAusbau();
     Object.assign(this, { laufZiel: null, maehZeit: 0, maehWeg: 0, fresserZeit: 0, kundeZeit: 0, kunden: [null, null, null], festVoll: 0 });
   },
 
@@ -187,17 +192,20 @@ Object.assign(Spiel.prototype, {
     // Wegweiser: antippen reicht, dann läuft er hin. Zum Markt führt nur der Knopf oben, sein Schild stünde vor der Maschine
     this.weiser = [[905, 'garten', 1], [1010, 'kueche', -1], [1880, 'schloss', 1], [1965, 'garten', -1],].map(([x, ziel, r]) => { const c = this.add.container(x, b - 6, [bild(this, 'wegweiser', 0, 0, 62, 104).gr(r * .8, .8), gross(this, -r * 4, -64, ORTE[ziel].name, 14)]).setDepth(ziel === 'garten' && r > 0 ? 22 : 3); c.ziel = ziel; return c; });
     this.weiser.push(Object.assign(this.add.container(405, MASS.tisch + 2, [bild(this, 'wegweiser', 0, 0, 62, 104).gr(-.8, .8), gross(this, 4, -64, 'Markt', 14)]).setDepth(32), { ziel: 'markt' }));   // steht auf dem Tisch
-    this.nascher = bild(this, 'streamfliege', 742, 78, 52, 46).gr(.4).setDepth(99);
-    this.baueFabrik(); this.baueLeisten();
+    this.nascher = bild(this, 'streamfliege', 744, 70, 52, 46).gr(.34).setDepth(99);
+    this.baueFabrik(); this.baueAusbau(); this.baueLeisten();
   },
   baueLeisten() {
     // links: Vorräte, rechts: Orte
     this.vorrat = [['knoedel', () => this.s.tisch], ['samen', () => Object.values(this.s.samen).reduce((a, n) => a + n, 0)], ...OBSTARTEN.map(a => [a, () => this.s.obst[a], a]), ...MACHBAR.map(a => [a, () => this.s.zutaten[a], null, a]), ...OBSTARTEN.map(a => ['knoedel-' + a, () => this.s.gefuellt[a], a])].map(([n, zahl_, art, zutat]) => {
       const c = this.add.container(0, 92, [bild(this, schild(this, 62, 36, 'hell'), 0, 0), bild(this, n, -16, 0).gr(.85), gross(this, 13, 0, '', 15)]).setDepth(98); return Object.assign(c, { zahl_, art, zutat, obst: n === art, pur: n === 'knoedel' }); });
+    this.klein = Math.min(innerWidth / 960, innerHeight / MASS.hoehe) < .9;   // Handy: Zähler größer und zweizeilig
     // darunter: wie weit es bis zum nächsten Titel ist
     this.zielBild = this.add.container(144, 131, [bild(this, schild(this, 270, 30, 'hell'), 0, 0), this.zielBalken = this.add.rectangle(-132, 0, 264, 24, zahl(FARBE.gold)).setOrigin(0, .5), this.zielText = gross(this, 0, 0, '', 15)]).setDepth(97);
+    this.zweitBild = this.add.container(432, 131, [bild(this, schild(this, 290, 30, 'gold'), 0, 0), this.zweitText = gross(this, 0, 0, '', 14.5)]).setDepth(97).setVisible(false);
+    if (this.klein) for (const o of [this.zielBild, this.zweitBild]) o.setPosition(745, 131).setScale(1.2);
     this.ortKnoepfe = Object.keys(ORTE).map((o, i) => {
-      const c = this.add.container(604 + i * 100, 94, [bild(this, schild(this, 94, 42, 'hell'), 0, 0), bild(this, schild(this, 94, 42, 'gold'), 0, 0), gross(this, 0, 0, ORTE[o].name, 14.5)]).setDepth(98);
+      const c = this.add.container(604 + i * 100, 94, [bild(this, schild(this, 94, 42, 'hell'), 0, 0), bild(this, schild(this, 94, 42, 'gold'), 0, 0), gross(this, 0, 0, ORTE[o].name, this.klein ? 18 : 14.5)]).setDepth(98);
       return Object.assign(c, { ort: o });
     });
   },
@@ -207,7 +215,7 @@ Object.assign(Spiel.prototype, {
     this.fresser.setVisible(this.hat('fresser')); this.kanone.setVisible(s.fest >= 2); this.gartenTeile.forEach(o => o.setVisible(garten)); this.wiese.setVisible(!garten);
     this.sprenger.forEach((o, i) => o.setVisible(this.hat('sprenger') && (i === 0 || this.beetzahl() > 3))); this.marktTeile.forEach(o => o.setVisible(this.hat('markt'))); this.leererPlatz.setVisible(!this.hat('markt'));
     this.gaeste.forEach((q, i) => { const da = i < Math.min(5, s.fest + 1); q.setVisible(da); this.teller[i].setVisible(da); });
-    this.legeVorrat(); this.zeigeFabrik();
+    this.legeVorrat(); this.zeigeFabrik(); this.zeigeAusbau2();
   },
   tippeOrt(x, y) {   // Bildschirmpunkt: Ortsknopf oder Wegweiser?
     const k = this.ortKnoepfe.find(k => k.visible && Math.abs(x - k.x) < 50 && Math.abs(y - k.y) < 24);
@@ -226,6 +234,7 @@ Object.assign(Spiel.prototype, {
     if (o === 'markt' && px > -225) return px < KASSE ? KASSE - 52 : KASSE + 50;
     if (o === 'markt' && this.hat('markt')) return STAENDE.reduce((a, x) => Math.abs(x - px) < Math.abs(a - px) ? x : a);
     if (o === 'fabrik' && this.hat('fabrik')) return Object.values(STATION).reduce((a, x) => Math.abs(x - px) < Math.abs(a - px) ? x : a);
+    if (o === 'schloss' && this.s.wunschRest && Math.abs(px - TAFEL) < 340) return this.gaeste.reduce((a, g) => Math.abs(g.x - px) < Math.abs(a - px) ? g.x : a, 1e9);
     if (o === 'schloss' && Math.abs(px - TAFEL) < 340) return TAFEL;
     return px;
   },
@@ -262,6 +271,8 @@ Object.assign(Spiel.prototype, {
     }
     if (Math.abs(x - TAFEL) > 340) return null;
     if (!s.king) return ['erst Knödel King werden'];
+    if (this.proviantOffen().includes('schloss')) return ['Siegel stempeln', () => { this.griff(); this.konfetti(TAFEL, MASS.boden - 60, 4, 60); ton({ von: 140, bis: 70, dauer: .12 }); this.packeProviant('schloss'); }, WERTE.griff];
+    if (s.wunschRest) return this.wunschMoeglich(x);
     if (s.fest >= FESTE.length) return ['alle sind satt'];
     return Object.keys(this.fehlt()).some(a => this.vorratVon(a) > 0) ? ['auftischen', () => this.tischeAuf(), WERTE.griff] : ['nichts dabei, was fehlt'];
   },
@@ -279,6 +290,7 @@ Object.assign(Spiel.prototype, {
   grabe() {
     const s = this.s, z = Math.random(), y = MASS.boden - 190;
     this.schwung = 1; this.art = 'hacken';
+    this.packeProviant('garten');
     ton({ form: 'rauschen', dauer: .14, laut: .11 }); this.konfetti(GRABEN, MASS.boden + 5, 4, 60);
     if (z < WERTE2.samenChance) {
       const f = this.arten().filter(q => this.fehlt()[q]), a = f.length && Math.random() < .5 ? f : this.arten(), art = a[Math.floor(Math.random() * a.length)];
@@ -311,7 +323,7 @@ Object.assign(Spiel.prototype, {
     else for (; s.tisch > 0; s.tisch--) geld += zaubert() ? WERTE.bonusTaler : 1;
     if (s.fest >= 2) { geld *= WERTE2.kanone; this.schiesse(geld); }
     if (voll) geld += this.verkaufeGerichte();
-    s.taler += geld; this.griff();
+    s.taler += geld; this.griff(); this.packeProviant('markt');
     Orden.gib(this, 'erster'); if (s.taler >= 300) Orden.gib(this, 'reich');
     this.muenzen(geld, KASSE, MASS.boden - 50);
     for (let i = 0; i < Math.min(extra, 4); i++) { const z = bild(this, 'stern', KASSE - 45 + i * 30, MASS.boden - 50).setDepth(121); this.tweens.add({ targets: z, y: '-=110', angle: 200, alpha: 0, duration: 900, onComplete: () => z.destroy() }); }
@@ -323,7 +335,7 @@ Object.assign(Spiel.prototype, {
     const menge = art === 'knoedel' ? 10 + 5 * Math.floor(Math.random() * 5) : 4 + 2 * Math.floor(Math.random() * 4), preis = Math.round(menge * (art === 'knoedel' ? 1 : OBST[art].wert) * WERTE2.kundeZahlt);
     const x = STAENDE[i] + 72, b = MASS.boden, wer = Math.floor(Math.random() * 5);
     const c = this.add.container(x, b + 10, [bild(this, 'kunde' + wer, 0, 0, 38, 160)]).setDepth(14);
-    const karte = this.add.container(x, b - 236, [bild(this, schild(this, 150, 50, 'hell'), 0, 0), bild(this, art === 'knoedel' ? 'knoedel' : 'knoedel-' + art, -48, -4), gross(this, 14, -5, `${menge} für ${preis}`, 15), this.add.rectangle(-62, 17, 124, 4, zahl(FARBE.gruen)).setOrigin(0, .5)]).setDepth(24);
+    const karte = this.add.container(x, b - 228, [bild(this, schild(this, 150, 50, 'hell'), 0, 0), bild(this, art === 'knoedel' ? 'knoedel' : 'knoedel-' + art, -48, -4), gross(this, 14, -5, `${menge} für ${preis}`, 15), this.add.rectangle(-62, 17, 124, 4, zahl(FARBE.gruen)).setOrigin(0, .5)]).setDepth(24);
     this.tweens.add({ targets: c, x: { from: x + (Math.random() < .5 ? -180 : 180), to: x }, alpha: { from: 0, to: 1 }, duration: 500 }); this.tweens.add({ targets: karte, scale: { from: 0, to: 1 }, delay: 400, duration: 250, ease: 'Back.easeOut' });
     this.kunden[i] = { art, menge, preis, geduld: WERTE2.kundeGeduld, c, karte };
   },
@@ -333,7 +345,7 @@ Object.assign(Spiel.prototype, {
   },
   bediene(i) {
     const k = this.kunden[i], z = this.hat('zauber') && Math.random() < WERTE.chance ? 2 : 1;
-    this.nimm(k.art, k.menge); this.s.taler += k.preis * z; this.griff();
+    this.nimm(k.art, k.menge); this.s.taler += k.preis * z; this.griff(); this.packeProviant('markt');
     this.muenzen(8, STAENDE[i], MASS.boden - 60); this.plus(STAENDE[i], MASS.boden - 215, `+${k.preis * z} Taler${z > 1 ? ', verzaubert!' : ''}`);
     this.kundeGeht(i, true); Orden.zaehle(this, 'kunden'); this.speichern();
   },
@@ -345,11 +357,14 @@ Object.assign(Spiel.prototype, {
     for (const [a, n] of Object.entries(this.fehlt())) { const g = Math.min(n, this.vorratVon(a)); if (g) { this.nimm(a, g); s.festDa[a] = (s.festDa[a] ?? 0) + g; } }
     this.griff(); [330, 392, 494].forEach((f, i) => this.time.delayedCall(i * 70, () => ton({ von: f, dauer: .15 })));
     this.konfetti(TAFEL, MASS.boden - 60, 10, 260);
-    if (!Object.keys(this.fehlt()).length) this.festFertig();
+    if (!Object.keys(this.fehlt()).length) {
+      s.wunschRest = FESTE[s.fest].wunsch ?? 0;
+      if (s.wunschRest) this.melde('Sonderwünsche!', `Bring ${s.wunschRest} Gästen, was sie rufen`, 'teller'); else this.festFertig();
+    }
     this.speichern();
   },
   festFertig() {
-    const s = this.s, f = FESTE[s.fest]; s.fest++; s.festDa = {}; s.taler += f.taler;
+    const s = this.s, f = FESTE[s.fest]; s.fest++; s.festDa = {}; s.wunschRest = 0; s.taler += f.taler;
     this.gaeste.forEach(q => this.tweens.add({ targets: q, y: '-=22', yoyo: true, repeat: 2, duration: 140, delay: Math.random() * 120 }));
     if (s.fest >= FESTE.length) { this.zeigeOrte(); return this.werdeKaiser(); }
     this.muenzen(10, TAFEL, MASS.boden - 60);
@@ -425,7 +440,7 @@ Object.assign(Spiel.prototype, {
     this.gaeste.forEach((q, i) => q.setRotation(Math.sin(t * 2 + i * 1.7) * .025));
     const f = FESTE[s.fest], f2 = this.fehlt(), voll = f ? 1 - Object.values(f2).reduce((a, n) => a + n, 0) / Object.values(f.braucht).reduce((a, n) => a + n, 0) : 1, platz = this.mahl.length * Math.min(5, s.fest + 1) / 5;
     this.mahl.forEach((m, i) => m.setVisible(i < platz * voll));
-    this.festSchild.list[1].setText(!s.king ? 'Festmahl nur beim Knödel King. Kauf erst alles von Ladenseite 1!' : f ? `Festmahl ${s.fest + 1} von ${FESTE.length}. Es fehlen: ` + Object.entries(f2).map(([a, n]) => a === 'knoedel' ? `${n} ohne Füllung` : `${n} mit ${OBST[a].name}`).join(', ') : 'Alle sind satt. Weiter geht es rechts in der Fabrik!').setFontSize((Object.keys(f2).length > 2 ? 14.5 : 19) * STIL.groesser);
+    this.festSchild.list[1].setText(!s.king ? 'Festmahl nur beim Knödel King. Kauf erst alles von Ladenseite 1!' : s.wunschRest ? `Festmahl ${s.fest + 1} von ${FESTE.length}: noch ${s.wunschRest} Sonderwünsche. Geh zu dem Gast, der ruft` : f ? `Festmahl ${s.fest + 1} von ${FESTE.length}. Es fehlen: ` + Object.entries(f2).map(([a, n]) => a === 'knoedel' ? `${n} ohne Füllung` : `${n} mit ${OBST[a].name}`).join(', ') : 'Alle sind satt. Weiter geht es rechts in der Fabrik!').setFontSize((Object.keys(f2).length > 2 ? 14.5 : s.wunschRest ? 17.5 : 19) * STIL.groesser);
   },
   schiesse(n) {   // Kanone schießt verkaufte Knödel zum Schloss auf dem Hügel
     ton({ von: 120, bis: 40, dauer: .3, form: 'square', laut: .12 });
