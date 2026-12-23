@@ -37,6 +37,7 @@ $('griffe').addEventListener('pointerdown', e => {
   e.preventDefault();
   if (g.id === 'g-boost') return Rennszene()?.boosten();
   if (g.id === 'g-tarn') return Rennszene()?.tarnen();
+  if (g.id === 'g-sprung') return Rennszene()?.huepfen();
   finger.set(e.pointerId, g.dataset.k); griffe();
 });
 // Der Daumen darf von einem Knopf zum anderen rutschen.
@@ -54,7 +55,7 @@ addEventListener('keydown', e => {
   if (!$('karte').hidden) { if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); $('karte').querySelector('button')?.click(); } return; }
   if (!$('garage').hidden) { if (e.code === 'Space') $('los').click(); return; }
   if (!r) return;
-  if (e.code === 'Space') r.boosten(); else if (e.code === 'KeyT') r.tarnen(); else if (e.code === 'KeyP' || e.code === 'Escape') pausieren();
+  if (e.code === 'Space') r.boosten(); else if (e.code === 'KeyT' || e.code === 'KeyJ') r.r.endlos ? r.huepfen() : r.tarnen(); else if (e.code === 'KeyP' || e.code === 'Escape') pausieren();
   else if (TASTE[e.code]) { tasten.add(e.code); griffe(); }
 });
 addEventListener('keyup', e => { if (tasten.delete(e.code)) griffe(); });
@@ -79,10 +80,10 @@ function karte(html, knoepfe) {
 }
 function pausieren() {
   const r = Rennszene(); if (!r || r.halt || r.vorbei || !$('karte').hidden) return;
-  r.halt = true; loslassen(); r.motor.still();
+  r.halt = true; loslassen(); r.motor.still(); rekordMerken(r.r);
   const ton = () => Klang.aus ? 'Ton ist aus' : 'Ton ist an';
   karte('<h2>Pause</h2>', [['Weiter', 'los', () => { $('karte').hidden = true; r.halt = false; }], [ton(), '', b => { tonSchalten(); b.textContent = ton(); }], ['Spielstand', '', () => Spielstand.oeffnen()],
-    ...(window.Vollbild?.kann ? [[Vollbild.text, '', () => { $('karte').hidden = true; r.halt = false; Vollbild.schalten(); }]] : []), ['Aufgeben', '', () => zurGarage()]]);
+    ...(window.Vollbild?.kann ? [[Vollbild.text, '', () => { $('karte').hidden = true; r.halt = false; Vollbild.schalten(); }]] : []), r.r.endlos && r.vor <= 0 ? ['Tour beenden', '', () => { $('karte').hidden = true; r.halt = false; r.r.ende('schluss'); }] : ['Aufgeben', '', () => zurGarage()]]);
 }
 $('pause').onclick = pausieren;
 function zurGarage() { $('karte').hidden = true; spiel.scene.getScenes(true)[0].scene.start('Garage'); }
@@ -103,7 +104,7 @@ function erfolgZeigen(e) {
 const knopfText = (preis, extra = '') => `<button class="${Stand.geld >= preis ? 'kauf' : 'zu'}" ${extra}>${preis} €</button>`;
 const SEITEN = {
   start: () => '<div class="frage">Wie soll dein Spiel aussehen?<button data-t="spielstand">Spielstand</button></div><div class="stile">' + Object.entries(STILE).map(([k, s]) => `<button class="${ART === s ? 'an' : ''}" data-t="stil" data-w="${k}"><img alt="" src="${vorschau(k)}"${s.pixel ? ' style="image-rendering:pixelated"' : ''}><span><b>${s.name}</b><small>${s.text}</small></span></button>`).join('') + '</div>',
-  strecke: () => Object.entries(STRECKEN).map(([k, s]) => `<div class="zeile"><div><b>${s.name}</b><small>${s.text}<br>${Stand.siege[k] ? `${Stand.siege[k]} mal gewonnen` : 'Noch nicht gewonnen'}, Sieg bringt ${Math.round(s.geld * (100 + Math.min(10, Stand.siege[k]) * 10) / 5) * 5} €</small></div><span></span>${
+  strecke: () => `<div class="zeile tour"><div><b>${ENDLOS.name}</b><small>So weit du kommst. Achte auf den Tank!<br>${Stand.rekord ? `Dein Rekord: ${Stand.rekord} m` : 'Noch kein Rekord'}</small></div><span></span><button class="${Stand.strecke === 'endlos' ? 'an' : ''}" data-t="strecke" data-w="endlos">${Stand.strecke === 'endlos' ? 'Ausgewählt' : 'Auswählen'}</button></div>` + Object.entries(STRECKEN).map(([k, s]) => `<div class="zeile"><div><b>${s.name}</b><small>${s.text}<br>${Stand.siege[k] ? `${Stand.siege[k]} mal gewonnen` : 'Noch nicht gewonnen'}, Sieg bringt ${Math.round(s.geld * (100 + Math.min(10, Stand.siege[k]) * 10) / 5) * 5} €</small></div><span></span>${
     Stand.level < s.ab ? `<button class="zu" data-t="zu">Ab Level ${s.ab}</button>` : `<button class="${Stand.strecke === k ? 'an' : ''}" data-t="strecke" data-w="${k}">${Stand.strecke === k ? 'Ausgewählt' : 'Auswählen'}</button>`}</div>`).join(''),
   tuning: () => `<div>Tuning für: ${MOPEDS[Stand.moped].name}</div>` + Object.entries(TEILE).map(([k, t]) => {
     const n = Stand.mopeds[Stand.moped][k], p = tuningPreis(k);
@@ -126,7 +127,7 @@ const SEITEN = {
 };
 function garageZeigen() {
   $('geld').textContent = Stand.geld + ' €'; $('level').textContent = 'Level ' + Stand.level; $('sterne').style.setProperty('--v', Stand.sterne / sterneBis(Stand.level) * 100 + '%');
-  $('reiter').hidden = reiter === 'start'; $('los').textContent = reiter === 'start' ? 'Spielen' : 'Zum Rennen'; $('stil').hidden = reiter === 'start';
+  $('reiter').hidden = reiter === 'start'; $('los').textContent = reiter === 'start' ? 'Spielen' : Stand.strecke === 'endlos' ? 'Zur Endlostour' : 'Zum Rennen'; $('stil').hidden = reiter === 'start';
   $('reiter').innerHTML = Object.entries(REITER).map(([k, t]) => `<button class="${k === reiter ? 'an' : ''}" data-r="${k}">${t}</button>`).join('');
   $('inhalt').innerHTML = SEITEN[reiter]();
   const n = $('name'); if (n) { n.value = Stand.figur.name; n.oninput = () => { Stand.figur.name = n.value.trim(); sichern(); }; n.onblur = () => setTimeout(anpassen, 300); n.onkeydown = e => { if (e.key === 'Enter') n.blur(); }; }   // geschweifte Klammern: gibt der Handler false zurück, sperrt der Browser die Taste

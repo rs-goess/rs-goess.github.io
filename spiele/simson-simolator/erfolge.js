@@ -15,6 +15,9 @@ const ERFOLGE = {
   meister: { name: 'Landesmeister', text: 'Gewinne auf allen drei Strecken', geld: 200, wann: () => Object.values(Stand.siege).every(n => n > 0) },
   sammler: { name: 'Volle Garage', text: 'Besitz alle drei Mopeds', geld: 200, wann: () => Object.keys(MOPEDS).every(k => Stand.mopeds[k]) },
   stile: { name: 'Modenschau', text: 'Fahr je ein Rennen in allen 5 Stilen', geld: 100, wann: () => Object.keys(STILE).every(k => Stand.stile[k]) },
+  tour1: { name: 'Landpartie', text: '1000 m auf der Endlostour', geld: 80, wann: r => r?.endlos && r.meter >= 1000 },
+  tour3: { name: 'Fernfahrer', text: '3000 m auf der Endlostour', geld: 250, wann: r => r?.endlos && r.meter >= 3000 },
+  tankwart: { name: 'Tankwart', text: 'Hol 25 Kanister', geld: 120, wann: () => Z().kanister >= 25 },
   gold: { name: 'Goldlack', text: 'Schaff alle anderen offenen Erfolge', ding: 'gold', wann: () => Object.entries(ERFOLGE).every(([k, e]) => e.geheim || k === 'gold' || Stand.erfolge[k]) },
   // Geheime
   falsch: { geheim: 1, name: 'Falsche Richtung', text: 'Bis ans Ende der Welt zurückgefahren', tipp: 'Wo geht es eigentlich nach links hin?', ding: 'zwerg', wann: r => r?.werte.rueckwaerts },
@@ -25,6 +28,8 @@ const ERFOLGE = {
   pleite: { geheim: 1, name: 'Nackten in die Tasche gefasst', text: 'Mit 0 € von der Polizei erwischt', tipp: 'Was will die Polizei kassieren, wenn nichts da ist?', geld: 40, wann: r => r?.status === 'polizei' && r.warPleite },
   schnell: { geheim: 1, name: 'Rekordverdächtig', text: 'In den ersten 10 Sekunden überschlagen', tipp: 'Das war kurz.', geld: 30, wann: r => r?.status === 'ueberschlag' && r.zeit < 10 },
   tropfen: { geheim: 1, name: 'Auf dem letzten Tropfen', text: 'Ohne Ausdauer ins Ziel gerollt', tipp: 'Durst! Aber das Ziel ist doch gleich da vorn.', geld: 120, wann: r => (r?.status === 'sieg' || r?.status === 'zweiter') && r.ausdauer <= 0 },
+  reserve: { geheim: 1, name: 'Auf Reserve', text: 'Mit fast leerem Tank einen Kanister erwischt', tipp: 'Tanken? Das reicht schon noch.', geld: 100, wann: r => r?.werte.reserve },
+  flummi: { geheim: 1, name: 'Flummi', text: '30 mal auf einer Tour gesprungen', tipp: 'Boing. Boing. Boing. Boing ...', geld: 70, wann: r => r?.werte.huepfer >= 30 },
   schleuder: { geheim: 1, name: 'Zu viel des Guten', text: '6 Saltos in einem Rennen', tipp: 'Nach drei Saltos ist noch lange nicht Schluss.', geld: 200, wann: r => r?.saltos >= 6 }
 };
 const summe = o => Object.values(o).reduce((a, b) => a + b, 0);

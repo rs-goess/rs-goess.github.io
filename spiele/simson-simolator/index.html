@@ -46,6 +46,7 @@ nav{display:flex;gap:5px;padding:10px 10px 0}nav button{flex:1;padding:0 4px;min
 #inhalt{flex:1;padding:10px 14px 12px;display:flex;flex-direction:column;justify-content:space-evenly;gap:8px;overflow:hidden}
 .zeile{display:grid;grid-template-columns:1fr auto 176px;align-items:center;gap:14px;border-bottom:2px dashed var(--strichel);padding-bottom:8px}.zeile:last-child{border:0}
 .zeile b{font-size:30px;line-height:1.05;font-weight:400;display:block}.zeile small{font-size:20px}.zeile button{min-height:62px}
+.flach #inhalt:has([data-w=endlos]){gap:4px;padding-top:6px;padding-bottom:4px}.flach #inhalt:has([data-w=endlos]) .zeile{padding-bottom:4px}.flach #inhalt:has([data-w=endlos]) small{font-size:18px;line-height:1.08;display:block}
 .stufen{display:flex;gap:7px}.stufen i{width:22px;height:22px;border:2.5px solid var(--stift);border-radius:5px 3px 6px 3px}.stufen .voll{background:var(--orange)}
 #garage>.los{position:absolute;left:22px;bottom:18px;width:348px;height:78px;font-size:38px}
 .wahl{display:grid;grid-template-columns:116px 1fr;align-items:center}.wahl div{display:flex;gap:8px}.wahl button{min-height:52px;flex:1;max-width:84px;padding:0;font-size:18px}
@@ -60,6 +61,7 @@ nav{display:flex;gap:5px;padding:10px 10px 0}nav button{flex:1;padding:0 4px;min
 .balken{width:210px}.balken i{height:20px;border-width:2.5px;border-radius:9px;background-image:linear-gradient(var(--blau),var(--blau))}.balken.leer i{animation:b .4s steps(2) infinite}@keyframes b{50%{opacity:.3}}
 #weg{flex:1;height:34px;position:relative}#weg::before{content:"";position:absolute;left:0;right:0;top:15px;border-top:4px solid var(--stift)}#weg::after{content:"";position:absolute;right:-3px;top:0;width:9px;height:34px;background:var(--orange);border:2px solid var(--stift)}
 #weg i{position:absolute;left:0;top:6px;width:22px;height:22px;margin-left:-11px;border-radius:50%;border:2.5px solid var(--stift);background:var(--rot)}#weg .g{background:#B9C23A}#weg .p{background:#2F6BFF}
+#tour{display:none;flex:1;gap:22px;align-items:baseline;white-space:nowrap}#tour b{font:var(--dicke) 38px/1 var(--titel)}#sprit{margin-left:auto}.tour #tour{display:flex}.tour #weg{display:none}.tour .balken i{background-image:linear-gradient(var(--rot),var(--rot))}.tour .balken{width:170px}
 #tempo{width:112px;white-space:nowrap;text-align:right;font-size:26px}#anzeige button{pointer-events:auto;width:58px;min-height:54px;padding:0;display:grid;place-items:center}#anzeige button::before{content:"";width:16px;height:20px;border:solid var(--stift);border-width:0 6px}
 #rennen.nacht #anzeige{color:var(--hell)}#rennen.nacht #weg::before{border-color:var(--hell)}#rennen.nacht button{color:var(--stift)}
 #meldung{position:absolute;left:50%;top:86px;transform:translateX(-50%);padding:8px 22px;font-size:26px;white-space:nowrap}
@@ -68,6 +70,7 @@ nav{display:flex;gap:5px;padding:10px 10px 0}nav button{flex:1;padding:0 4px;min
 .griff.gedrueckt{background:var(--blau);color:var(--weiss)!important;transform:translateY(2px)}.griff svg{width:46px;height:32px;fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 #g-zurueck{left:16px;bottom:16px;width:134px;height:116px}#g-vor{left:160px;bottom:16px;width:134px;height:116px}#g-boost{left:16px;bottom:142px;width:278px;height:76px;flex-direction:row;gap:16px;background:var(--orange)}
 #g-gas{right:16px;bottom:16px;width:158px;height:116px}#g-bremse{right:184px;bottom:16px;width:122px;height:116px}#g-tarn{right:16px;bottom:142px;width:290px;height:76px;flex-direction:row;gap:12px;font-size:24px;white-space:nowrap}
+#g-sprung{right:16px;bottom:142px;width:290px;height:76px;flex-direction:row;gap:14px;font-size:30px}
 #g-boost.leer{background:var(--zu);color:var(--matt)}.punkte{display:flex;gap:6px}.punkte i{width:20px;height:20px;border:2.5px solid currentColor;border-radius:50%;background:linear-gradient(0deg,var(--weiss) var(--v,0%),transparent 0)}
 .schalter{width:66px;height:36px;border:2.5px solid currentColor;border-radius:18px;position:relative;flex:none}.schalter::after{content:"";position:absolute;left:3px;top:3px;width:25px;height:25px;border-radius:50%;background:currentColor;transition:left .25s}.tarnt .schalter::after{left:33px}#g-tarn.tarnt{background:#C8D3A6}#g-tarn.ruf{animation:r .5s infinite alternate}@keyframes r{to{box-shadow:0 0 0 8px var(--rot)}}
 #karte{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:620px;padding:20px 30px;text-align:center}#karte h2{font-size:54px}#karte p{margin:8px 0;font-size:24px}#karte .plus{font:var(--dicke) 46px/1 var(--titel)}#karte .neu{background:var(--orange);border:2.5px solid var(--stift);border-radius:var(--rund);padding:5px 8px}#karte div{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px}#karte button{flex:1 1 170px;min-height:68px;font-size:28px;font-family:var(--schrift)}
@@ -84,7 +87,7 @@ nav{display:flex;gap:5px;padding:10px 10px 0}nav button{flex:1;padding:0 4px;min
     <button class="los" id="los">Zum Rennen</button>
   </section>
   <section id="rennen" data-spielfeld hidden>
-    <div id="anzeige"><div class="balken" id="ausdauer">Ausdauer<i></i></div><div id="weg"><i class="g"></i><i class="p"></i><i class="ich"></i></div><div id="tempo"></div><button id="pause" aria-label="Pause"></button></div>
+    <div id="anzeige"><div class="balken" id="ausdauer">Ausdauer<i></i></div><div id="weg"><i class="g"></i><i class="p"></i><i class="ich"></i></div><div id="tour"><b id="meter"></b><span id="rekord"></span><span id="sprit"></span></div><div id="tempo"></div><button id="pause" aria-label="Pause"></button></div>
     <div id="meldung" class="blatt" hidden></div><div id="mitte"></div>
     <div id="griffe">
       <button class="griff" data-spielknopf id="g-zurueck" data-k="zurueck"><svg viewBox="0 0 46 32"><path d="M40 27C38 12 22 5 8 12M18 3 7 12l12 8"/></svg>Zurück</button>
@@ -93,6 +96,7 @@ nav{display:flex;gap:5px;padding:10px 10px 0}nav button{flex:1;padding:0 4px;min
       <button class="griff" data-spielknopf id="g-bremse" data-k="bremse">Bremse</button>
       <button class="griff" data-spielknopf id="g-gas" data-k="gas" style="font-size:40px">Gas</button>
       <button class="griff" data-spielknopf id="g-tarn"><span class="schalter"></span><span id="tarntext">Tuning verstecken</span></button>
+      <button class="griff" data-spielknopf id="g-sprung" hidden><svg viewBox="0 0 46 32"><path d="M23 24V5M13 14 23 4l10 10M9 29h28"/></svg>Sprung</button>
     </div>
     <div id="karte" class="blatt" hidden></div>
   </section>

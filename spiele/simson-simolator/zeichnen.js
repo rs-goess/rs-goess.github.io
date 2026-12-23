@@ -264,6 +264,11 @@ function flasche(c) {
   c.fillStyle = ART.linie(F.stift); c.textAlign = 'center'; if (!ART.pixel) { c.font = schriftIn(4.4); c.fillText('Paulaner', 0, -2.4); c.font = schriftIn(6.6, 1); c.fillText('SPEZI', 0, 5); }
   strich(c, [[-6, -10], [-6, -14], [-2, -21]], 1.2, '#F3CB96', { mal: 1 });
 }
+function kanister(c) {
+  flaeche(c, [[-17, -20], [9, -20], [17, -11], [17, 22], [-17, 22]], '#C8372F', { hatch: '#8A211C', abstand: 4, rand: 2.4 });
+  strich(c, [[-11, -21], [-11, -29], [4, -29], [4, -21]], 3.4); flaeche(c, [[8, -21], [14, -29], [19, -25], [15, -14]], F.weiss, { eckig: true, rand: 1.5 });
+  strich(c, [[-10, -10], [10, 14]], 2.6, F.weiss); strich(c, [[10, -10], [-10, 14]], 2.6, F.weiss);
+}
 const DEKO = {
   haus: [250, 210, c => {
     flaeche(c, kasten(-90, -150, 180, 150), F.ziegel, { eckig: true, rand: 2 });
@@ -297,6 +302,13 @@ const DEKO = {
 function dinge(szene) {
   for (const k in DEKO) { const [b, h, f] = DEKO[k]; bild(szene, k, b, h, b / 2, h - 8, f, { Z: 2, rand: 2 }); }
   bild(szene, 'flasche', 34, 66, 17, 40, flasche, { rand: 2.5 });
+  bild(szene, 'kanister', 48, 64, 24, 36, kanister, { rand: 2.5 });
+  bild(szene, 'kanister-ballon', 60, 132, 30, 104, c => {     // hängt in der Luft
+    strich(c, [[-8, -28], [-3, -46]], 1.3); strich(c, [[2, -28], [1, -46]], 1.3);
+    flaeche(c, [[0, -48], [-19, -68], [-20, -84], [-10, -97], [6, -98], [18, -88], [19, -72]], F.orange, { hatch: '#B8661A', abstand: 5, rand: 2 }); strich(c, bogen(4, -80, 9, 4.6, 6), 1.6, F.weiss, { mal: 1 });
+    kanister(c);
+  }, { rand: 2.5 });
+  bild(szene, 'rekord', 96, 130, 14, 122, c => { flaeche(c, kasten(-3, -112, 6, 116), '#CDBB9A', { eckig: true, rand: 1.4 }); flaeche(c, [[3, -110], [76, -104], [62, -88], [76, -70], [3, -74]], F.rot, { eckig: true, rand: 1.8 }); c.fillStyle = ART.fuell === neonFarbe ? '#fff' : F.weiss; c.font = schriftIn(18, 1); c.textAlign = 'center'; c.fillText('Rekord', 34, -84); }, { rand: 2 });
   for (const l of [false, true]) bild(szene, l ? 'polizei-links' : 'polizei', 146, 76, 73, 50, c => streifenwagen(c, l), { rand: 2.5 });
   bild(szene, 'decke', 76, 76, 34, 38, decke, { rand: 1 });
   bild(szene, 'kringel', 28, 28, 14, 14, c => { strich(c, bogen(0, 0, 9, 0, 6.2, 10), 2, F.stift); strich(c, bogen(1, 1, 5, 1, 5, 8), 1.3, F.stift); }, { Z: 2 });
@@ -329,6 +341,13 @@ function dinge(szene) {
   bild(szene, 'korn', 256, 256, 0, 0, c => { if (ART.korn) for (let i = 0; i < 2600; i++) { c.fillStyle = zuf() > .5 ? 'rgba(51,48,46,.09)' : 'rgba(255,250,235,.12)'; c.fillRect(zuf() * 256, zuf() * 256, 1 + zuf() * 1.4, 1); } }, { Z: 1, weich: true });
 }
 // Himmel in flachen Druckstreifen mit unruhiger Kante
+// Schild vor einer Kanister-Schanze: mit etwa diesem Tempo über die Kante
+function tempoSchild(szene, kmh) {
+  return bild(szene, 'tempo-' + kmh, 84, 128, 42, 122, c => {
+    flaeche(c, kasten(-2.5, -58, 5, 62), '#CDBB9A', { eckig: true, rand: 1.3 }); flaeche(c, kasten(-34, -116, 68, 60), F.blau, { eckig: true, rand: 2 });
+    c.fillStyle = ART === STILE.neon || ART === STILE.blaupause ? '#FFFFFF' : F.weiss; c.textAlign = 'center'; c.font = schriftIn(34, 1); c.fillText(kmh, 0, -80); c.font = schriftIn(15); c.fillText('km/h', 0, -63);
+  }, { Z: 3, rand: 2 });
+}
 function himmel(szene, key, farben, mehr) {
   return bild(szene, key, 640, 480, 0, 0, c => {
     if (ART === STILE.modern || ART === STILE.neon) {
