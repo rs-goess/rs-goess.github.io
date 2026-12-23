@@ -128,9 +128,17 @@ const SPEICHER = 'backen-1';
 // Gespeichert wird nur in einem laufenden Spiel. Auf dem Startbild ist S noch leer und würde den echten Stand überschreiben.
 let imSpiel = false;
 const sichern = () => { if (!imSpiel) return; try { localStorage.setItem(SPEICHER, JSON.stringify(S)); } catch { /* ohne Speichern weiterspielen */ } };
+const begonnen = d => !!(d.haus || d.taler || d.verkauft || Object.values(d.hat ?? {}).some(Boolean) || d.beete?.some(Boolean));   // leere Stände zählen nicht
+const kurzstand = d => `Level ${d.level ?? 1}, ${Math.floor(d.taler).toLocaleString('de-DE')} Taler`;
+Spielstand.einrichten({
+  spiel: 'backen', titel: 'Backen!', schluessel: [SPEICHER],
+  lohnt: d => { const s = JSON.parse(d[SPEICHER]); return Array.isArray(s.beete) && Array.isArray(s.samen) && Array.isArray(s.sachen) && Number.isFinite(s.taler) && begonnen(s); },
+  kurz: d => kurzstand(JSON.parse(d[SPEICHER])),
+  farben: () => ({ flaeche: STIL.weiss, text: STIL.dunkel, knopf: 'transparent', haupt: STIL.blau, hauptText: STIL.aufBlau, rand: '#' + STIL.keks.toString(16).padStart(6, '0'), schrift: STIL.schrift })
+});
 function geladen() {
   try {
-    const neu = JSON.parse(localStorage.getItem(SPEICHER)); if (!neu) return null;
+    const neu = JSON.parse(localStorage.getItem(SPEICHER)); if (!neu || !begonnen(neu)) return null;
     const g = { ...LEER(), ...neu };
     g.beete = Array.from({ length: 12 }, (_, i) => neu.beete[i] ?? null);   // Stände aus der Fassung mit 8 Feldern
     if (!neu.stueck) { for (const [a, n] of Object.entries(g.gebacken)) g.stueck[a] = n * 3; g.zahl = { verkauf: g.verkauft, back: Object.values(g.stueck).reduce((x, y) => x + y, 0) }; }
