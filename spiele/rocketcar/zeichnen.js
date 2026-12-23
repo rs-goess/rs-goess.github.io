@@ -96,6 +96,9 @@ function textur(szene, name, b, h, malen, q = R) {
 function schrift(szene, x, y, t, groesse, farbe = S.ui.tinte) {
   return szene.add.text(x, y, t, { fontFamily: S.schrift, fontStyle: 'bold', fontSize: groesse, color: farbe, align: 'center' }).setResolution(R).setOrigin(.5);
 }
+// Bedienung: gedacht 960 breit, auf breiten Handys in der Mitte
+const uiKamera = (szene, farbe) => { const c = szene.cameras.main.setOrigin(0, 0).setZoom(R).setScroll(-RX, 0); if (farbe !== undefined) c.setBackgroundColor(farbe); return c; };
+const passend = (t, b) => t.setScale(Math.min(1, b / t.width));   // zu lange Texte schmaler machen
 // Knopf mit versetzter Farbfläche. Reagiert beim Drücken, löst beim Loslassen aus.
 function knopf(szene, x, y, b, h, text, farbe, tu, groesse = 30) {
   const g = szene.add.graphics(), t = schrift(szene, x, y, text, groesse, farbe === 'rot' || farbe === 'blau' ? S.ui.hell : farbe === 'gelb' ? S.ui.aufGelb : S.ui.tinte);

@@ -32,10 +32,10 @@ class Stilwahl extends Phaser.Scene {
   constructor() { super('Stilwahl'); }
   create() {
     const jetzt = S, b = 176, h = H - 190, y = 96;
-    this.cameras.main.setOrigin(0, 0).setZoom(R).setBackgroundColor(S.ui.grund);
+    uiKamera(this, S.ui.grund);
     schrift(this, 24, 46, 'Wie soll dein Spiel aussehen?', 46, S.ui.aufGrund).setOrigin(0, .5);
     knopf(this, 858, 46, 160, 56, 'Garage', 'gelb', () => this.scene.start('Garage'), 30);
-    const nr = (this.registry.get('wahl') ?? { fz: 0 }).fz, t = FAHRZEUGE[nr].ab > Erfolge.zahl ? FAHRZEUGE[0] : FAHRZEUGE[nr];
+    const nr = (this.registry.get('wahl') ?? { fz: 0 }).fz, t = Fortschritt.hatFz(FAHRZEUGE[nr]) ? FAHRZEUGE[nr] : FAHRZEUGE[0];
     STILE.forEach((s, i) => {
       S = s; const x = 24 + i * 184, an = s === jetzt, w = WELTEN[0];
       const n = textur(this, `probe-${H}-${s.id}`, b, h, c => {
