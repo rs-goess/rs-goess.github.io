@@ -505,7 +505,7 @@ class Garten extends Laufwelt {
       } };
     }), { text: 'Andere Aufträge', neben: true, los: () => { S.auftraege = []; geheim(this, 'waehler'); this.tafel(); } }, { text: 'Zurück', neben: true }], 'Aufträge bringen fast doppelt so viel wie der Markt.');
   }
-  stufe(i) { const b = S.beete[i]; return b ? Math.min(3, 1 + Math.floor((Date.now() - b.seit) / wachszeit(b.art) * 2)) : 0; }
+  stufe(i) { const b = S.beete[i]; return b ? Math.min(3, 1 + Math.floor((Date.now() - b.seit) / beetZeit(b) * 2)) : 0; }
   malBeet(b, i, st) {
     b.boden.setTexture(beetbild(this, i < S.felder ? 'offen' : 'plan')); b.preis.setText(i === S.felder ? `Neues Feld\n${WERTE.felder[i]} Taler` : '');
     b.pflanze.setVisible(st > 0); if (!st) return;
@@ -516,14 +516,14 @@ class Garten extends Laufwelt {
   }
   beetText(i) {
     if (i > S.felder) return ''; if (i === S.felder) return `Feld freischalten: ${talerText(WERTE.felder[i])}`;
-    const s = this.stufe(i); return s === 0 ? `${FRUCHT[S.saat].name} säen` : s === 3 ? (this.ernte?.i === i ? 'Tippen hilft mit' : 'Ernten') : `Noch ${Math.max(1, Math.ceil((wachszeit(S.beete[i].art) - Date.now() + S.beete[i].seit) / 1000))} s`;
+    const s = this.stufe(i); return s === 0 ? `${FRUCHT[S.saat].name} säen` : s === 3 ? (this.ernte?.i === i ? 'Tippen hilft mit' : 'Ernten') : `Noch ${Math.max(1, Math.ceil((beetZeit(S.beete[i]) - Date.now() + S.beete[i].seit) / 1000))} s`;
   }
   beetTun(i) {
     const b = this.beete[i], st = this.stufe(i);
     if (i === S.felder) {
       if (!this.zahle(WERTE.felder[i], b.bx, b.by - 60)) return;
       S.felder++; this.ich.mimik.fuehle('froh'); funkeln(this, b.bx, b.by, 14); ton({ von: 300, bis: 900, dauer: .3 }); meldung(this, b.bx, b.by - 50, 'Neues Feld!');
-    } else if (st === 0) { S.beete[i] = { art: S.saat, seit: Date.now() }; ton({ von: 300, bis: 160, form: 'sine' }); }
+    } else if (st === 0) { S.beete[i] = { art: S.saat, seit: Date.now() }; if (!S.verkauft && (S.zahl.saat || 0) < WERTE.flinkeBeete) S.beete[i].flink = true; zaehle('saat'); ton({ von: 300, bis: 160, form: 'sine' }); }
     else if (st === 3) {
       if (this.ernte?.i === i) this.ernte.t += pflueckZeit() * .4; else this.ernte = { i, t: 0 };
       return;
