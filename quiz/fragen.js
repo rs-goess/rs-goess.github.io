@@ -150,8 +150,30 @@ window.QUIZZE = {
         a: ['der Föhn', 'das Handtuch', 'die Wäscheleine', 'die Sonne'], r: 1,
         info: 'Das Handtuch nimmt das Wasser auf, das vorher an dir war.' }
     ]
+  },
+  'p9-ottomotor': {
+    klasse: 'Physik 9b', titel: 'Der Ottomotor', text: 'Vier Takte, Kolben, Energie', titelbild: 'motocross', an: false,
+    fragen: [
+      { art: 'wahl', bild: 'motorschnitt', zeit: 25, f: 'In welcher Reihenfolge arbeitet der Ottomotor?',
+        a: ['Ansaugen, Arbeiten, Verdichten, Ausstoßen', 'Ansaugen, Verdichten, Arbeiten, Ausstoßen', 'Verdichten, Ansaugen, Arbeiten, Ausstoßen', 'Ansaugen, Verdichten, Ausstoßen, Arbeiten'], r: 1,
+        info: 'Erst kommt das Gemisch hinein, dann wird es zusammengepresst, gezündet und als Abgas hinausgeschoben.' },
+      { art: 'wahl', bild: 'kurbelwelle', zeit: 25, f: 'Beide Ventile sind zu und der Kolben geht nach oben. Welcher Takt ist das?',
+        a: ['Ansaugen', 'Arbeiten', 'Ausstoßen', 'Verdichten'], r: 3,
+        info: 'Der Kolben presst das Gemisch zusammen. Druck und Temperatur steigen.' },
+      { art: 'schaetzen', bild: 'motocross', zeit: 35, f: 'Die Kurbelwelle dreht sich 3000-mal pro Minute. Bei jeder zweiten Umdrehung zündet es. Wie viele Zündungen hat ein Zylinder pro Sekunde?',
+        wert: 25, einheit: 'Zündungen', spanne: 1, log: true,
+        info: '3000 Umdrehungen pro Minute sind 50 pro Sekunde. Bei jeder zweiten zündet es, also 25-mal pro Sekunde.' },
+      { art: 'wahl', bild: 'zuendkerzen', zeit: 25, f: 'Wie wird die Energie im Ottomotor umgewandelt?',
+        a: ['chemische → innere → Bewegungsenergie', 'Bewegungs- → innere → chemische Energie', 'innere → chemische → Bewegungsenergie', 'elektrische → chemische → innere Energie'], r: 0,
+        info: 'Im Benzin steckt chemische Energie. Das heiße Gas hat innere Energie und bewegt den Kolben.' },
+      { art: 'wahl', bild: 'motorraum', zeit: 20, f: 'Ein Motor hat vier Zylinder. Wie viele davon sind gerade im Takt „Arbeiten“?',
+        a: ['keiner', 'genau einer', 'genau zwei', 'alle vier'], r: 1,
+        info: 'Die Zylinder zünden nacheinander, zum Beispiel in der Reihenfolge 1, 3, 4, 2.' }
+    ]
   }
 };
+
+
 
 /* Fotos: alle von Wikimedia Commons, verkleinert und in WebP umgewandelt; am Bildschirm beschnitten. a = Urheber, l = Lizenz, u = Quelle */
 window.FOTOS = {
@@ -196,5 +218,10 @@ window.FOTOS = {
   'dampfkessel': { a: 'Daderot', l: 'CC0', u: 'https://commons.wikimedia.org/wiki/File:Steaming_Kettle_-_Boston%2C_MA.jpg' },
   'geysir': { a: 'Brocken Inaglory', l: 'CC BY-SA 3.0', u: 'https://commons.wikimedia.org/wiki/File:Steam_Phase_eruption_of_Castle_geyser_with_shadows.jpg' },
   'kerze': { a: 'Andrew Fogg', l: 'CC BY 2.0', u: 'https://commons.wikimedia.org/wiki/File:Like_a_candle_flame_%28233107630%29.jpg' },
-  'dampf': { a: 'James St. John', l: 'CC BY 2.0', u: 'https://commons.wikimedia.org/wiki/File:Mortar_Geyser_eruption_-_steam_phase_%28early_afternoon%2C_6_June_2018%29_3.jpg' }
+  'dampf': { a: 'James St. John', l: 'CC BY 2.0', u: 'https://commons.wikimedia.org/wiki/File:Mortar_Geyser_eruption_-_steam_phase_%28early_afternoon%2C_6_June_2018%29_3.jpg' },
+  'motocross': { a: 'kallerna', l: 'CC BY-SA 3.0', u: 'https://commons.wikimedia.org/wiki/File:Motocross_in_Yyteri_2010_-_1.jpg' },
+  'motorschnitt': { a: 'Victualler', l: 'CC BY-SA 3.0', u: 'https://commons.wikimedia.org/wiki/File:BMC_cutaway_engine_at_Birmingham_Museum_Collection_noBG_02.jpg' },
+  'kurbelwelle': { a: 'Falk2', l: 'CC BY-SA 4.0', u: 'https://commons.wikimedia.org/wiki/File:J31_866_Kurbelwelle_mit_Kolben.jpg' },
+  'zuendkerzen': { a: 'Wikimedia Commons', l: 'gemeinfrei', u: 'https://commons.wikimedia.org/wiki/File:Spark_plug.jpg' },
+  'motorraum': { a: 'Hip', l: 'CC BY-SA 4.0', u: 'https://commons.wikimedia.org/wiki/File:93SE_4-dr_Engine_Bay_30.jpg' }
 };
