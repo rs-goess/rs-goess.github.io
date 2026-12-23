@@ -90,9 +90,9 @@ function bodenSaum(c, dorf) {                      // Grasnarbe, in Kratern durc
 }
 
 // Funken in der Malweise des Stils. k = Leuchtkraft, x y = Schweif
-const FUNKEN = {
-  kratz(g, p, k, x, y) { g.lineStyle(1.4, p.farbe, k * .6); g.lineBetween(p.x, p.y, p.x - x, p.y - y); g.lineStyle(3, p.farbe, k); g.lineBetween(p.x, p.y, p.x - x * .4, p.y - y * .4); },
-  gemalt(g, p, k, x, y) { g.lineStyle(7, p.farbe, k * .28); g.lineBetween(p.x, p.y, p.x - x, p.y - y); g.lineStyle(5, p.farbe, k * .9); g.lineBetween(p.x, p.y, p.x - x * .3 - .5, p.y - y * .3); },
-  neon(g, p, k, x, y) { g.lineStyle(11, p.farbe, k * .13); g.lineBetween(p.x, p.y, p.x - x, p.y - y); g.lineStyle(3.4, p.farbe, k * .9); g.lineBetween(p.x, p.y, p.x - x * .8, p.y - y * .8); g.fillStyle(0xffffff, k); g.fillRect(p.x - 1.5, p.y - 1.5, 3, 3); },
+const FUNKEN = {                                   // p.d = Dicke, große Explosionen malen kräftiger
+  kratz(g, p, k, x, y) { g.lineStyle(1.6 * p.d, p.farbe, k * .6); g.lineBetween(p.x, p.y, p.x - x, p.y - y); g.lineStyle(3.2 * p.d, p.farbe, k); g.lineBetween(p.x, p.y, p.x - x * .4 - 1, p.y - y * .4 - 1); },
+  gemalt(g, p, k, x, y) { g.lineStyle(7 * p.d, p.farbe, k * .28); g.lineBetween(p.x, p.y, p.x - x, p.y - y); g.lineStyle(5 * p.d, p.farbe, k * .9); g.lineBetween(p.x, p.y, p.x - x * .3 - .5, p.y - y * .3); },
+  neon(g, p, k, x, y) { g.lineStyle(11 * p.d, p.farbe, k * .13); g.lineBetween(p.x, p.y, p.x - x, p.y - y); g.lineStyle(3.4 * p.d, p.farbe, k * .9); g.lineBetween(p.x, p.y, p.x - x * .8, p.y - y * .8 - 1); g.fillStyle(0xffffff, k); g.fillRect(p.x - 1.5, p.y - 1.5, 3, 3); },
   pixel(g, p, k, x, y) { g.fillStyle(p.farbe, k > .35 ? 1 : .6); g.fillRect(p.x - 3, p.y - 3, 6, 6); g.fillStyle(p.farbe, k * .6); g.fillRect(p.x - x * .6 - 2, p.y - y * .6 - 2, 4, 4); }
 };

@@ -15,7 +15,6 @@ html{touch-action:none}
 :root{--papier:#f3eee2;--dunkel:#2b2a28;--rot:#c8372d;--messing:#e3b23c;--gruen:#2f5d46;--schrift:#f3eee2;--kontur:#2b2a28;--feld:#fffdf7}
 [data-stil=neon]{--papier:#15122e;--dunkel:#5ff0ea;--feld:#1e1a40;--messing:#c21d78;--gruen:#b3176c;--rot:#ff4a4a;--schrift:#d8fffd;--kontur:#1a1038}
 [data-stil=neon] #los,[data-stil=neon] #weiter,[data-stil=neon] #reiter [aria-pressed=true]{color:#fff}[data-stil=neon] #reiter [aria-pressed=true]{background:#b3176c}
-[data-stil=neon] #auftraege .fertig{color:#ffd23f}
 [data-stil=neon] .karte{background:#5c4600;border-color:#ffd23f;color:#ffe27a}
 [data-stil=bleistift]{--papier:#f8f6ee;--dunkel:#3a3c46;--messing:#f0cf6a;--gruen:#4f7a5c;--rot:#d5605a;--kontur:#3a3c46}
 [data-stil=bleistift] #tafel{background-image:linear-gradient(#8fa9cf40 1px,#0000 1px),linear-gradient(90deg,#8fa9cf40 1px,#0000 1px);background-size:24px 24px}
@@ -44,16 +43,23 @@ button:disabled{opacity:.55;cursor:default}
 #level{position:relative;min-width:150px;height:34px;padding:2px 16px;background:var(--papier);border:3px solid var(--dunkel);overflow:hidden}
 #level span{position:relative;z-index:1}
 #level i{position:absolute;inset:0 auto 0 0;background:var(--messing)}
-#auftraege{display:grid;gap:3px;justify-items:start;font-size:20px;color:var(--schrift);-webkit-text-stroke:4px var(--kontur);paint-order:stroke fill}
-#auftraege .fertig{color:var(--messing)}
-/* Meldungen stehen klein am rechten Rand, damit die Fahrbahn frei bleibt. Nur Warnungen kommen oben in die Mitte. */
-#neues{position:fixed;z-index:5;right:16px;top:140px;display:grid;gap:8px;justify-items:end;text-align:right;max-width:min(290px,34vw);pointer-events:none}
-#knapp{font-size:22px;line-height:1.15;color:var(--messing);-webkit-text-stroke:5px var(--kontur);paint-order:stroke fill;pointer-events:none}
+/* Dunkles Feld hinter allem, was man beim Fahren lesen soll */
+#auftraege,#knapp,#meldung{background:rgb(43 42 40/.78);background:color-mix(in srgb,var(--kontur) 80%,transparent);color:#fff;border-radius:8px}
+#auftraege{display:grid;gap:4px;justify-items:start;padding:7px 14px;font-size:20px;line-height:1.15;font-variant-numeric:tabular-nums}
+#auftraege .fertig{color:#ffcf4d}
+/* Meldungen stehen am rechten Rand, damit die Fahrbahn frei bleibt. Nur Warnungen kommen oben in die Mitte. */
+#neues{position:fixed;z-index:5;right:16px;top:140px;display:grid;gap:8px;justify-items:end;text-align:right;max-width:min(320px,36vw);pointer-events:none}
+#knapp{padding:6px 14px;font-size:26px;line-height:1.15;color:#ffcf4d;pointer-events:none}
 #knapp.hopp{animation:hopp .3s}
 #liste.auftrag{height:261px;grid-auto-rows:max-content;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;gap:5px;padding-right:4px}
 #liste.auftrag button{grid-template-columns:minmax(0,1fr) auto;min-height:48px;padding:4px 10px;gap:0 10px;touch-action:pan-y;white-space:normal;line-height:1.1}
 #liste small{grid-column:1/3;font-size:17px}
 #liste.stil button{min-height:48px;gap:0 12px;padding:3px 12px}#liste.stil small{grid-column:2/4;white-space:normal;line-height:1.05}#liste.stil{gap:4px}#liste.stil i{border-radius:4px}
+#liste.strecke button{min-height:46px;padding:3px 12px}#liste.strecke small{grid-column:2/4;white-space:normal;line-height:1.1}#liste.strecke{gap:5px}
+#liste.bilanz{gap:0;align-content:start}
+#liste.bilanz div{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:baseline;padding:4px 4px;border-bottom:2px solid rgb(127 125 120/.4);line-height:1.15}
+#liste.bilanz div{grid-template-columns:auto 1fr auto}#liste.bilanz small{grid-column:2;grid-row:1}#liste.bilanz em{grid-column:3;font-size:20px;font-variant-numeric:tabular-nums}#liste.bilanz u{display:none}
+#liste.bilanz .summe{border:0;font-size:26px;padding-top:8px}#liste.bilanz .summe em{font-size:26px}
 h2{margin:6px 0 0;font-size:21px;line-height:1.1}
 #erfolg{display:grid;grid-template-columns:36px auto;gap:0 10px;align-items:center;text-align:left;padding:6px 12px 6px 8px;background:var(--papier);border:4px solid var(--dunkel);border-radius:6px;pointer-events:none;animation:herein .35s ease-out}
 #erfolg svg{width:36px;grid-row:span 2;fill:var(--messing);stroke:var(--dunkel);stroke-width:2;stroke-linejoin:round}
@@ -76,7 +82,8 @@ h2{margin:6px 0 0;font-size:21px;line-height:1.1}
 .hopp .behaelter{animation:hopp .35s}
 @keyframes wippen{to{transform:rotate(4deg)}}
 @keyframes hopp{40%{transform:scale(1.22)}}
-#meldung{white-space:pre-line;line-height:1.15;font-size:22px;color:var(--schrift);-webkit-text-stroke:5px var(--kontur);paint-order:stroke fill;pointer-events:none}
+#meldung{white-space:pre-line;line-height:1.15;padding:6px 14px 8px;font-size:24px;pointer-events:none}
+#meldung::first-line{font-size:36px}
 
 /* Pfeile: Kreuz unten rechts (zweite Skizze) oder auf beide Daumen verteilt (erste Skizze) */
 #pfeile{position:fixed;right:20px;bottom:20px;width:228px;height:228px;touch-action:none}
@@ -84,7 +91,8 @@ h2{margin:6px 0 0;font-size:21px;line-height:1.1}
 .pfeil svg{display:block;width:100%;height:100%;fill:var(--papier);stroke:var(--dunkel);stroke-width:2.6;stroke-linejoin:round;opacity:.82}
 .pfeil.an svg{fill:var(--messing);opacity:1;scale:.93}
 .pfeil span{display:none}
-#meldung.warnung{position:fixed;left:0;right:0;top:14px;text-align:center;font-size:32px;-webkit-text-stroke-width:7px}
+#meldung.warnung{position:fixed;left:50%;top:14px;translate:-50% 0;width:max-content;text-align:center;background:#c8372d;font-size:28px}
+.karte.mehr{animation:hopp .3s infinite}
 #hoch{left:76px;top:0}#runter{left:76px;bottom:0}#links{left:0;top:76px}#rechtsab{right:0;top:76px}
 #runter svg{transform:rotate(180deg)}#links svg{transform:rotate(-90deg)}#rechtsab svg{transform:rotate(90deg)}
 #pfeile.weit{left:0;right:0;bottom:0;width:auto;height:min(300px,62vh)}
@@ -131,9 +139,9 @@ p{margin:8px 0 14px;line-height:1.3}
   #zahlen{margin-bottom:6px}#zahlen div{display:flex;gap:8px;align-items:baseline;font-size:16px}#zahlen b{font-size:20px;order:2}
   #liste{grid-template-columns:1fr 1fr;gap:5px;margin-bottom:6px;min-height:0}#liste.tuning button{min-height:36px;grid-template-columns:1fr auto}#text{display:none}#reiter{margin-bottom:5px}#reiter button{min-height:36px;font-size:15px}#liste button{min-height:44px;font-size:16px;gap:1px 7px;padding:3px 7px;grid-template-columns:18px 1fr auto}#liste i{width:18px;height:18px}#liste em{font-size:14px}
   #los{min-height:46px;font-size:22px}.klein{margin-top:5px}.klein button{min-height:40px;font-size:15px}
-  #pfeile:not(.weit){scale:.75;transform-origin:100% 100%}.behaelter,.karte{height:66px;min-width:56px}.behaelter{width:56px}.behaelter b,.karte b{font-size:19px;bottom:4px}#neues{top:8px;right:144px;gap:2px;max-width:min(290px,37vw)}#meldung,#knapp{font-size:17px}#meldung.warnung{position:static;text-align:right;font-size:22px}#neues:has(#erfolg:not([hidden])) :is(#knapp,#meldung:not(.warnung)),#meldung.warnung:not([hidden])~#erfolg,#knapp:has(~.warnung:not([hidden])){display:none}#auftraege{font-size:14px;gap:0}#liste.auftrag{grid-template-columns:1fr;height:118px}#liste.stil small{display:none}#liste.stil button{min-height:36px}#liste.stil i{grid-row:auto}#liste.auftrag button{grid-template-columns:1fr auto;min-height:34px}#liste small{font-size:14px}h2{font-size:17px}#erfolg b{font-size:17px}#erfolg span{font-size:14px}#reiter button{padding:2px}
+  #pfeile:not(.weit){scale:.75;transform-origin:100% 100%}.behaelter,.karte{height:66px;min-width:56px}.behaelter{width:56px}.behaelter b,.karte b{font-size:19px;bottom:4px}#neues{top:8px;right:144px;gap:4px;max-width:min(290px,37vw)}#meldung,#knapp{padding:3px 10px;font-size:18px}#meldung::first-line{font-size:23px}#meldung.warnung{position:static;translate:none;font-size:19px}#neues:has(#erfolg:not([hidden])) :is(#knapp,#meldung:not(.warnung)),#meldung.warnung:not([hidden])~#erfolg,#knapp:has(~.warnung:not([hidden])){display:none}#auftraege{font-size:15px;gap:1px;padding:4px 9px}#liste.auftrag{grid-template-columns:1fr;height:118px}#liste.strecke .breit,#liste.bilanz .summe{grid-column:1/-1}#liste.bilanz{gap:0 18px}#liste.bilanz div{padding:3px 2px;font-size:16px}#liste.bilanz small{font-size:14px}#liste.bilanz em{font-size:16px}#liste.bilanz .summe,#liste.bilanz .summe em{font-size:20px}#liste.stil small{display:none}#liste.stil button{min-height:36px}#liste.stil i{grid-row:auto}#liste.auftrag button{grid-template-columns:1fr auto;min-height:34px}#liste small{font-size:14px}h2{font-size:17px}#erfolg b{font-size:17px}#erfolg span{font-size:14px}#reiter button{padding:2px}
 }
-@media(max-width:480px){.weit .pfeil{width:72px;height:72px}.weit #rechtsab{left:100px}.weit #runter{right:100px}#best{font-size:17px;padding:4px 8px}#auftraege{font-size:15px;margin-top:14px}#level{min-width:112px}#neues{right:10px;max-width:40vw}#neues:has(#erfolg:not([hidden])) :is(#knapp,#meldung:not(.warnung)){display:none}#meldung,#knapp{font-size:17px}#meldung.warnung{top:225px;font-size:26px}#rechts{gap:8px}#oben{gap:6px}.klein{flex-wrap:wrap}}
+@media(max-width:480px){.weit .pfeil{width:72px;height:72px}.weit #rechtsab{left:100px}.weit #runter{right:100px}#best{font-size:17px;padding:4px 8px}#auftraege{font-size:15px;margin-top:14px;padding:4px 9px;max-width:44vw}#level{min-width:112px}#neues{right:10px;max-width:42vw}#neues:has(#erfolg:not([hidden])) :is(#knapp,#meldung:not(.warnung)){display:none}#meldung,#knapp{padding:3px 10px;font-size:17px}#meldung::first-line{font-size:21px}#meldung.warnung{top:235px;font-size:22px}#rechts{gap:8px}#oben{gap:6px}.klein{flex-wrap:wrap}}
 @media(max-width:480px) and (orientation:portrait){#pfeile.weit .pfeil{bottom:135px}#pfeile.weit{height:400px}#pfeile:not(.weit){bottom:125px}#tafel{padding:12px 16px}h1{font-size:30px}#text{font-size:17px;line-height:1.15;margin:4px 0 8px}#zahlen{margin-bottom:8px}#zahlen div{display:flex;gap:8px;align-items:baseline;font-size:16px}#zahlen b{font-size:20px;order:2}#liste{gap:5px;margin-bottom:8px;min-height:0}#liste.strecke em{font-size:14px}#tafel:not([data-r=rad]) #text{display:none}#reiter button{min-height:42px;font-size:16px}#liste button{min-height:46px;padding:3px 10px}#los{min-height:54px;font-size:24px}.klein{margin-top:6px}.klein button{min-height:44px;font-size:16px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>

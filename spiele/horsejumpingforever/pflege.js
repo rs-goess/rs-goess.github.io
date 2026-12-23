@@ -27,6 +27,7 @@ class Pflege extends Tafel {
     // Flecken und Steinchen passend zu den gespeicherten Werten
     this.flecken = SCHMUTZ.map((p, i) => ({ x: p[0], y: p[1], a: Phaser.Math.Clamp((1 - this.wert.sauber) * SCHMUTZ.length - i, 0, 1) }));
     this.steine = HUFE.map((p, i) => ({ x: p[0], y: p[1], a: Phaser.Math.Clamp((1 - this.wert.hufe) * 4 - i, 0, 1) > .4 ? 1 : 0 }));
+    this.ziele = this.add.graphics().setDepth(19.5); this.ziele.roh = true;
     this.anzeige(); this.werkzeuge(); this.steuern();
     schrift(this, l + 20, o + 38, this.P.name, 40, STIL.weiss, 'titel', kontur).setOrigin(0, .5).setDepth(45);
     knopf(this, r - 100, o + 38, 176, 54, 'Fertig', () => this.zurueck(), STIL.huegel, 22).setDepth(45);
@@ -34,7 +35,7 @@ class Pflege extends Tafel {
     if (Stand.pferde.length > 1) knopf(this, r - 480, o + 38, 176, 54, 'Anderes Pferd', () => { const i = Stand.pferde.indexOf(this.P.id); Stand.pferd = Stand.pferde[(i + 1) % Stand.pferde.length]; sichern(); KLANG.wiehern(); this.scene.restart(); }, STIL.weiss, 20).setDepth(45);
     this.tasten(['ESC', 'SPACE'], () => this.zurueck());
     this.malen();
-    if (PFLEGE.some(p => this.wert[p.id] < GEPFLEGT)) this.sage('Zieh die Sachen zum Pferd');
+    if (PFLEGE.some(p => this.wert[p.id] < GEPFLEGT)) this.sage('Zieh die Sachen auf die Ringe');
   }
 
   hintergrund() {
@@ -102,6 +103,7 @@ class Pflege extends Tafel {
       { id: 'sauber', text: 'Bürste', malen: g => { if (Stand.helfer.buerste) return HELFERBILD.buerste(g); g.fillStyle(0xf1dcb0); for (let i = 0; i < 9; i++) g.fillRect(-34 + i * 8, 4, 4.5, 18); form(g, 0x8a4a2a, [-40, 6, -38, -8, -20, -16, 20, -16, 38, -8, 40, 6, 0, 8]); glied(g, 0x5e3d22, -22, -8, 3, 22, -8, 3); } },
       { id: 'hufe', text: 'Hufkratzer', malen: g => { glied(g, STIL.gefahr, 30, -18, 6.5, -2, 4, 5.5); glied(g, 0x9aa4ac, -4, 5, 4, -24, 17, 3.2); glied(g, 0x9aa4ac, -24, 17, 3.2, -30, 6, 2); } }
     ];
+    this.geist = this.add.graphics().setDepth(34).setAlpha(0); this.geist.roh = true;
     this.geraete.forEach((w, i) => {
       const x = 330 + i * 175, f = this.add.graphics().setDepth(22);
       f.roh = true; f.fillStyle(STIL.sandHell); f.fillCircle(x, y - 8, 50); f.lineStyle(4, STIL.tinte); f.strokeCircle(x, y - 8, 50);
@@ -133,8 +135,8 @@ class Pflege extends Tafel {
   bodenY() { return this.mitte.y - 34 * this.pf.tief; }
   amPferd(q) { const m = this.mass(); return { x: (q.x - this.pf.x) / m * this.pf.dir, y: (q.y - this.bodenY()) / m }; }
   vomPferd(p) { const m = this.mass(); return { x: this.pf.x + p.x * m * this.pf.dir, y: this.bodenY() + p.y * m }; }
-  amKopf(p) { const k = this.pferdBild.kopf; return Math.hypot(p.x - k.x, p.y - k.y) < 26; }
-  trifft(p) { const [hx, hy] = this.pferdBild.haut(36, -80); return (Math.abs(p.x + 4) < 48 && p.y > -72 && p.y < -36) || this.amKopf(p) || Math.hypot(p.x - hx, p.y - hy) < 17; }
+  amKopf(p) { const k = this.pferdBild.kopf; return Math.hypot(p.x - k.x, p.y - k.y) < 34; }
+  trifft(p) { const [hx, hy] = this.pferdBild.haut(36, -80); return (Math.abs(p.x + 4) < 58 && p.y > -84 && p.y < -24) || this.amKopf(p) || Math.hypot(p.x - hx, p.y - hy) < 17; }
 
   streicheln(q, d = 40) {
     if (!this.trifft(this.amPferd(q))) return;
@@ -147,8 +149,8 @@ class Pflege extends Tafel {
   benutze(q, d) {
     const p = this.amPferd(q), w = this.wert;
     if (this.hand.id === 'satt') {
-      const M = this.pferdBild.maul; if (Math.hypot(p.x - M.x, p.y - M.y) > 17 || this.t - this.letzt < .6) return;
-      this.letzt = this.t;
+      const M = this.pferdBild.maul; if (Math.hypot(p.x - M.x, p.y - M.y) > 34 || this.t - this.letzt < .6) return;
+      this.letzt = this.t; Stand.gelernt.satt = true;
       if (w.satt >= 1) { zaehle('voll'); if (!this.sattGesagt) { this.sattGesagt = true; this.sage('Pappsatt!'); } return; }
       w.satt = Math.min(1, w.satt + .1); this.kauZeit = 2.4; this.froheZeit = 2.2;
       this.hand.bissen = (this.hand.bissen || 0) + 1; this.hand.o.setScale(1.25 - this.hand.bissen * .28);
@@ -161,15 +163,16 @@ class Pflege extends Tafel {
       if (!this.trifft(p)) return;
       this.froheZeit = Math.max(this.froheZeit, .25);
       let was = false;
-      for (const f of this.flecken) if (f.a > 0 && Math.hypot(...(([x, y]) => [x - p.x, y - p.y])(this.pferdBild.haut(f.x, f.y))) < 15) { f.a = Math.max(0, f.a - d / (Stand.helfer.buerste ? 90 : 180)); was = true; }
+      for (const f of this.flecken) if (f.a > 0 && Math.hypot(...(([x, y]) => [x - p.x, y - p.y])(this.pferdBild.haut(f.x, f.y))) < 24) { f.a = Math.max(0, f.a - d / (Stand.helfer.buerste ? 90 : 180)); was = true; }
       if (d > 2 && this.t - this.letzt > .13) { this.letzt = this.t; ton({ form: 'rauschen', dauer: .09, laut: .035 }); if (was) this.staub.explode(3, q.x, q.y + 10); }
+      if (was) Stand.gelernt.sauber = true;
       if (was) w.sauber = 1 - this.flecken.reduce((s, f) => s + f.a, 0) / this.flecken.length;
     }
     if (this.hand.id === 'hufe') this.steine.forEach((s, i) => {
       // zählt am gehobenen Huf und an der Stelle, wo er eben noch stand
-      const H = this.pferdBild.hufe[i]; if (s.a <= 0 || (i !== this.huf && this.huf !== undefined) || Math.min(Math.hypot(H.x - p.x, H.y - p.y), Math.hypot(s.x - p.x, s.y - p.y)) > 12) return;
+      const H = this.pferdBild.hufe[i]; if (s.a <= 0 || (i !== this.huf && this.huf !== undefined) || Math.min(Math.hypot(H.x - p.x, H.y - p.y), Math.hypot(s.x - p.x, s.y - p.y)) > 24) return;
       s.a -= d / 110;
-      if (s.a <= 0) { s.a = 0; w.hufe = 1 - this.steine.filter(k => k.a > 0).length / 4; this.staub.explode(8, q.x, q.y); ton({ von: 900, bis: 500, dauer: .06, form: 'square', laut: .06 }); }
+      if (s.a <= 0) { s.a = 0; Stand.gelernt.hufe = true; w.hufe = 1 - this.steine.filter(k => k.a > 0).length / 4; this.staub.explode(8, q.x, q.y); ton({ von: 900, bis: 500, dauer: .06, form: 'square', laut: .06 }); }
     });
   }
 
@@ -211,10 +214,10 @@ class Pflege extends Tafel {
         if (p.x < -20) { this.hinten = (this.hinten || 0) + dt; if (this.hinten > .7) { this.hinten = 0; P.dir = -P.dir; } } else this.hinten = 0;
         const a = Math.atan2(p.y + 66, Math.max(12, p.x - 30)), M = g.maul, nahe = Math.hypot(p.x - M.x, p.y - M.y);
         H.kopf = Phaser.Math.Clamp(a + .3, -.4, 1.7); H.nase = H.kopf * -.4; H.nuester = 1;
-        H.maul = nahe < 34 ? .95 : nahe < 60 ? .35 : 0; H.schlag += .3 * Math.sin(t * 5); k = 6;
+        H.maul = nahe < 50 ? .95 : nahe < 85 ? .35 : 0; H.schlag += .3 * Math.sin(t * 5); k = 6;
       } else if (hand === 'sauber') { if (p && this.trifft(p)) { H.kopf = .32 + .05 * Math.sin(t * 2.4); H.nase = .12; H.ohr = -.25; } else H.blick = 1; }
       else if (hand === 'hufe' && p) {             // gibt den Huf, dem der Kratzer am nächsten ist
-        let nah = 26; H.kopf = .35; H.nase = .1;
+        let nah = 46; H.kopf = .35; H.nase = .1;
         const alt = this.huf; this.huf = undefined;
         this.steine.forEach((s, i) => { const d = Math.hypot(s.x - p.x, s.y - 6 - p.y) - (i === alt ? 7 : 0); if (s.a > 0 && d < nah) { nah = d; this.huf = i; } });
         if (this.huf !== undefined) { H.hufNr = this.huf; H.hebt = 1; }
@@ -257,7 +260,26 @@ class Pflege extends Tafel {
     if (P.lauf > .5 && Math.random() < dt * 14) this.staub.explode(2, P.x - 30 * m * P.dir, y);
     for (const f of this.flecken) if (f.a > .02) { const [x, Y] = b.haut(f.x, f.y); g.fillStyle(0x6e5232, .82 * f.a); g.fillEllipse(x, Y, 13, 8); g.fillCircle(x - 5, Y + 4, 2.6); g.fillCircle(x + 6, Y - 3, 2.2); }
     this.steine.forEach((s, i) => { if (s.a > 0) { const { x, y } = b.hufe[i]; g.fillStyle(0x5a4632); g.fillEllipse(x, y, 11, 6); g.fillStyle(0x9a8f80); g.fillCircle(x - 2, y - 1, 2.2); g.fillCircle(x + 2.5, y, 1.8); } });
-    this.zeigeBalken();
+    this.zeigeZiele(); this.zeigeBalken();
+  }
+  // Wohin mit dem Werkzeug? Ringe leuchten am Pferd, und beim ersten Mal macht ein blasses Werkzeug die Bewegung vor.
+  stellen(id) {
+    const b = this.pferdBild;
+    if (id === 'satt') return this.wert.satt < 1 ? [{ ...b.maul, r: 17 }] : [];
+    if (id === 'hufe') return this.steine.map((s, i) => ({ ...b.hufe[i], r: 11, a: s.a })).filter(s => s.a > 0);
+    return this.flecken.filter(f => f.a > .02).map(f => { const [x, y] = b.haut(f.x, f.y); return { x, y, r: 10 }; });
+  }
+  zeigeZiele() {
+    const g = this.ziele.clear(), m = this.mass(), puls = .5 + .5 * Math.sin(this.t * 6);
+    const faellig = this.geraete.find(w => !Stand.gelernt[w.id] && this.wert[w.id] < GEPFLEGT), id = this.hand ? this.hand.id : faellig?.id;
+    if (id) for (const s of this.stellen(id)) {
+      const { x, y } = this.vomPferd(s), r = s.r * m * (1 + .16 * puls);
+      g.fillStyle(STIL.linie, .18 + .14 * puls); g.fillCircle(x, y, r); g.lineStyle(7, STIL.tinte, .35); g.strokeCircle(x, y, r); g.lineStyle(4, STIL.linie, 1); g.strokeCircle(x, y, r);
+    }
+    const ziel = !this.hand && faellig && this.stellen(faellig.id)[0], q = this.t % 2.4 / 1.5;
+    if (!ziel || q > 1.35) { this.geist.setAlpha(0); return; }
+    if (this.geistId !== faellig.id) { this.geistId = faellig.id; faellig.malen(this.geist.clear()); }
+    const z = this.vomPferd(ziel), e = weich(q); this.geist.setPosition(mix(faellig.x0, z.x, e), mix(faellig.y0, z.y, e)).setScale(1.2).setAlpha(.75 * Math.min(1, q * 5, (1.35 - q) * 5));
   }
   update(_, ms) { const dt = Math.min(ms, 50) / 1000; stilTakt(this, dt); this.t += dt; this.malen(dt); }
 }

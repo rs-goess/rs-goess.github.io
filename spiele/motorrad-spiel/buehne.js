@@ -85,8 +85,9 @@ kante.position.set(0, -.9, HINTEN - RUNDE / 2); kante.frustumCulled = false; sze
 tisch.repeat.set(16, 16);
 const platte = new THREE.Mesh(new THREE.PlaneGeometry(700, 500, 1, 60).rotateX(-Math.PI / 2), biegen(new THREE.MeshLambertMaterial({ map: tisch, fog: false })));
 platte.position.set(0, -1.7, -120); platte.frustumCulled = false; szene.add(platte);
-const wand = new THREE.Mesh(new THREE.PlaneGeometry(620, 150), biegen(new THREE.MeshBasicMaterial({ map: M.flaechen.himmel(WELTEN[0].luft), fog: false })));
-wand.position.set(0, 70, -235); wand.frustumCulled = false; szene.add(wand);
+const wand = new THREE.Mesh(new THREE.PlaneGeometry(1300, 260), biegen(new THREE.MeshBasicMaterial({ map: M.flaechen.himmel(WELTEN[0].luft), fog: false })));
+wand.position.set(0, 125, -235); { const uv = wand.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, uv.getY(i) * 260 / 150); }   // oben läuft die letzte Farbe weiter
+wand.frustumCulled = false; szene.add(wand);
 const huegel = [];
 for (const [z, farbe, h, f] of [[-228, 0xa9bfae, 15, .021], [-222, 0x8fa987, 8, .034]]) {
   const s = new THREE.Shape(); s.moveTo(-300, -8);
@@ -334,6 +335,23 @@ function garageZeichnen(dt, wahl, welt) {
   ausgeben(garage, auge, zeit, .78);
 }
 
+// ---------- Tempo spürbar machen: Windstreifen am Rand und leichtes Rütteln ----------
+const STREIFEN = 26;
+const wind = viele(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .4, depthWrite: false }), STREIFEN);
+const zuege = Array.from({ length: STREIFEN }, (_, i) => ({ w: i * 2.4, r: 3.4 + i * 37 % 10 * .32, z: -4 - i * 53 % 34 }));
+function windZeichnen(Z, dt) {
+  const eil = ruhig || Z.art !== 'fahrt' ? 0 : klemme((Z.v * 3.6 - 85) / 110, 0, 1);
+  wind.visible = eil > 0;
+  if (!eil) return 0;
+  wind.material.opacity = .3 + eil * .4; wind.count = Math.ceil(STREIFEN * Math.min(1, .3 + eil));
+  zuege.forEach((p, i) => {
+    p.z += Z.v * 1.5 * dt; if (p.z > 0) { p.z = p.z % 38 - 38; p.w += 1.7; }
+    hin(wind, i, Z.x + Math.cos(p.w) * p.r * 1.35, Math.max(.3, 2.2 + Z.y + Math.sin(p.w) * p.r * .7), p.z, .03, .03, 1.6 + eil * 3.6);
+  });
+  wind.instanceMatrix.needsUpdate = true;
+  return eil;
+}
+
 // ---------- Bild ----------
 let neigung = 0, takt = 0, zeit = 0;
 export function zeichnen(Z, dt, wahl, best, ort, welt) {
@@ -348,14 +366,17 @@ export function zeichnen(Z, dt, wahl, best, ort, welt) {
   const kurve = Math.sin(S / 210) * .6 + Math.sin(S / 87 + 1) * .4, an = Math.min(1, S / 150) * (1 - hoch);
   biegung.value.set(kurve * .0011 * an, (Math.sin(S / 170) * .5 + .4) * .00018 * an);
   neigung += ((ruhig ? 0 : -Z.vx * .024 - kurve * an * Z.v * .0012) - neigung) * Math.min(1, dt * 9);
-  kamera.position.set(Z.x * (1 - hoch), 1.45 + Z.y - kipp * .8 * (1 - hoch) - Z.stoss * .2 + hoch * 30, hoch * 27);
-  kamera.rotation.set(-.06 + (Z.luft && !ruhig ? klemme(Z.vy * .012, -.06, .06) : 0) - hoch * .62, 0, neigung * (1 - hoch) - (Z.seite || 1) * kipp * .85 * (1 - hoch));
+  const eil = windZeichnen(Z, dt), ruettel = Z.luft ? 0 : eil * eil * .016;
+  // Am Handy sitzt man etwas höher und der Lenker ist kleiner, damit mehr Straße zu sehen ist
+  const handy = innerHeight < 520 && kamera.aspect > 1.4, sitz = handy ? .3 : 0;
+  kamera.position.set(Z.x * (1 - hoch) + Math.sin(zeit * 47) * ruettel, 1.45 + sitz + Math.sin(zeit * 61) * ruettel + Z.y - kipp * .8 * (1 - hoch) - Z.stoss * .2 + hoch * 30, hoch * 27);
+  kamera.rotation.set(-.06 - sitz * .1 + (Z.luft && !ruhig ? klemme(Z.vy * .012, -.06, .06) : 0) - hoch * .62, 0, neigung * (1 - hoch) - (Z.seite || 1) * kipp * .85 * (1 - hoch));
   lenker.visible = hoch < .04;
   liegend.forEach((m, i) => { m.visible = hoch > .04 && i === wahl; });
   liegend[wahl].geometry = radForm(wahl, schmuck.lack);
   liegend[wahl].position.set(Z.x, Z.sturz ? .15 : 0, 0); liegend[wahl].rotation.set(Z.sturz ? -1.45 : 0, Math.PI / 2 + (Z.sturz ? .5 : 0), 0); 
   lenker.rotation.z = neigung * .8;
-  const blick = 60 + (ruhig ? 0 : klemme(Z.v * 3.6 / 240, 0, 1) * 13) * (1 - hoch), klein = Math.min(1, kamera.aspect / 1.25);
+  const blick = 60 + (ruhig ? 0 : klemme(Z.v * 3.6 / 240, 0, 1) * 24) * (1 - hoch), klein = Math.min(1, kamera.aspect / 1.25) * (handy ? .78 : 1);
   if (Math.abs(kamera.fov - blick) > .05) { kamera.fov = blick; kamera.updateProjectionMatrix(); }
   lenker.scale.setScalar(klein);
   lenker.position.set(0, -.606 * (1 - klein) + Z.stoss * -.05 + (ruhig || Z.luft ? 0 : Math.sin(S * 2.1) * .0015), 1.05 * (klein - Math.tan(Math.PI / 6) / Math.tan(blick * Math.PI / 360)));

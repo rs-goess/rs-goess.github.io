@@ -46,7 +46,7 @@ const PFERDE = [
   { id: 'rappe', name: 'Rappe', preis: 12000, kann: 'Verzeiht einen Abwurf mehr', fell: 0x3b3a40, dunkel: 0x28272c, hell: 0x55545c, maehne: 0x17161a, decke: 0xc8a13a, huf: 0x111111, sprung: 330, hoch: 105, perfekt: 1, abwuerfe: 4 },
   { id: 'schimmel', name: 'Apfelschimmel', preis: 5000, kann: 'Zieht Münzen leicht an', fell: 0xb9c1c6, dunkel: 0x939da4, hell: 0xd8dee1, maehne: 0x6d767d, decke: 0x2e7d4f, huf: 0x3a3a3e, sprung: 330, hoch: 105, perfekt: 1, abwuerfe: 3, tupfen: 0xe6eaec, zug: true },
   { id: 'schecke', name: 'Schecke', preis: 8000, kann: 'Im Wettrennen schneller', fell: 0xfaf3e6, dunkel: 0xd9cdb8, hell: 0xffffff, maehne: 0x4a2f20, decke: 0xc8352b, huf: 0x3a2a20, sprung: 330, hoch: 105, perfekt: 1, abwuerfe: 3, flecken: 0x7a4a2c, flink: 1.02 },
-  { id: 'einhorn', name: 'Einhorn', preis: 40000, kann: 'Serie zählt bis × 7', fell: 0xfff6fa, dunkel: 0xe6cfdc, hell: 0xffffff, maehne: 0x58b8b0, decke: 0x58b8b0, huf: 0xd9a520, sprung: 350, hoch: 110, perfekt: 1.1, abwuerfe: 3, horn: true, serieMax: 7 },
+  { id: 'einhorn', name: 'Einhorn', preis: 40000, kann: 'Mehr Punkte und Münzen je Serie', fell: 0xfff6fa, dunkel: 0xe6cfdc, hell: 0xffffff, maehne: 0x58b8b0, decke: 0x58b8b0, huf: 0xd9a520, sprung: 350, hoch: 110, perfekt: 1.1, abwuerfe: 3, horn: true, serieMax: 7, muenzMax: 4 },
   { id: 'pegasus', name: 'Pegasus', preis: 82000, kann: 'Springt weiter und höher', fell: 0xfffdf6, dunkel: 0xcfd8dc, hell: 0xffffff, maehne: 0xb9d6e6, decke: 0xf0a81c, huf: 0xd9a520, sprung: 430, hoch: 135, perfekt: 1.25, abwuerfe: 3, fluegel: true },
   { id: 'zebra', name: 'Zebra', erfolg: '12 Erfolge', kann: 'Hält sich für ein Pferd', fell: 0xfffaf0, dunkel: 0xd5d3c8, hell: 0xffffff, maehne: 0x26282c, decke: 0xe8792b, huf: 0x26282c, sprung: 350, hoch: 112, perfekt: 1.3, abwuerfe: 4, flink: 1.02, streifen: 0x26282c }
 ];
@@ -340,6 +340,8 @@ const HINDERNISSE = {
   stroh: { hoch: 44, weit: 0, pfosten: 0, stangen: [[44, 44, 'weiss']] },
   stifte: { hoch: 50, weit: 0, pfosten: 60, stangen: [[14, 14, 0x3c8fc4], [33, 33, 0xf6d047], [52, 52, 0x3f8a3c]] },
   waesche: { hoch: 50, weit: 0, pfosten: 66, stangen: [[62, 62, 'leine']] },
+  breit: { hoch: 0, weit: 78, pfosten: 0, stangen: [[15, 15, 'weiss']] },
+  rolle: { hoch: 44, weit: 0, pfosten: 0, stangen: [] },
   mauer: { hoch: 46, weit: 0, pfosten: 0, stangen: [] },
   moehren: { hoch: 50, weit: 0, pfosten: 62, stangen: [[12, 12, 'moehre'], [31, 31, 'moehre'], [50, 50, 'moehre']] }
 };
@@ -372,15 +374,17 @@ function maleStange(g, a, b, art) {
 }
 
 // t = Sekunden seit dem Abwurf, null = steht
-function maleHindernis(hinten, vorn, art, t, zufall) {
+function maleHindernis(hinten, vorn, art, t, zufall, dreh = 0) {
   const H = HINDERNISSE[art], R = .42;
   hinten.clear(); vorn.clear();
-  if (art !== 'graben') eck(hinten, STIL.tinte, [nah(3, -R), nah(H.hoch * .75, -R + .04), nah(H.hoch * .75, R + .1), nah(3, R + .04)], .16);   // Schlagschatten
-  if (art === 'graben') {
-    eck(hinten, 0x7a5a3a, [nah(-58, -.48), nah(58, -.48), nah(58, .48), nah(-58, .48)]);
-    eck(hinten, STIL.wasser, [nah(-50, -.42), nah(50, -.42), nah(50, .42), nah(-50, .42)]);
+  const nass = art === 'graben' || art === 'breit';
+  if (!nass) eck(hinten, STIL.tinte, [nah(3, -R), nah(H.hoch * .75, -R + .04), nah(H.hoch * .75, R + .1), nah(3, R + .04)], .16);   // Schlagschatten
+  if (nass) {
+    const w = art === 'breit' ? 96 : 50;
+    eck(hinten, 0x7a5a3a, [nah(-w - 8, -.48), nah(w + 8, -.48), nah(w + 8, .48), nah(-w - 8, .48)]);
+    eck(hinten, STIL.wasser, [nah(-w, -.42), nah(w, -.42), nah(w, .42), nah(-w, .42)]);
     hinten.lineStyle(2.5, 0xbfe3f2);
-    for (const [s, z] of [[-24, -.2], [14, 0], [-8, .25]]) { const a = nah(s, z), b = nah(s + 22, z); hinten.lineBetween(a.x, a.y, b.x, b.y); }
+    for (const [s, z] of (art === 'breit' ? [[-70, -.2], [-20, .05], [40, -.25], [52, .2], [-52, .3]] : [[-24, -.2], [14, 0], [-8, .25]])) { const a = nah(s, z), b = nah(s + 22, z); hinten.lineBetween(a.x, a.y, b.x, b.y); }
   }
   if (art === 'mauer') for (let lage = 0; lage < 2; lage++) for (let i = 0; i < 3; i++) {
     const z = (i - 1) * .29, w = zufall[i], f = t !== null && lage ? Math.min(t, .5) : 0, u = Math.max(0, lage * 24 - 300 * f * f), s = f * (50 + 110 * w), d = .14;
@@ -397,6 +401,14 @@ function maleHindernis(hinten, vorn, art, t, zufall) {
     eck(hinten, 0xc4952f, [nah(-18 + kipp, z + d, h), nah(18 + kipp, z + d, h), nah(18 + kipp, z + d), nah(-18 + kipp, z + d)]);
     hinten.lineStyle(2, STIL.gefahr);
     for (const k of [-7, 7]) { const a = nah(k + kipp, z - d, h), b = nah(k + kipp, z + d, h), c = nah(k + kipp, z + d); hinten.lineBetween(a.x, a.y, b.x, b.y); hinten.lineBetween(b.x, b.y, c.x, c.y); }
+  }
+  if (art === 'rolle') {                           // runder Ballen, liegt quer und rollt einem entgegen
+    const R2 = 22, weg = t === null ? 0 : Math.min(t, .6) * 90, a = nah(weg, -.3, R2), b = nah(weg, .3, R2);
+    glied(hinten, 0xd9ab3f, a.x, a.y, R2, b.x, b.y, R2);
+    hinten.fillStyle(0xf0cf6a); hinten.fillCircle(b.x, b.y, R2 - 1);
+    hinten.lineStyle(2.4, 0xb98527);
+    let v = null; for (let i = 0; i <= 26; i++) { const q = dreh + (t || 0) * 9 + i * .55, r = 2 + i * .7, p = { x: b.x + r * Math.cos(q), y: b.y + r * Math.sin(q) }; if (v) hinten.lineBetween(v.x, v.y, p.x, p.y); v = p; }
+    hinten.lineStyle(2, STIL.gefahr); for (const z of [-.12, .1]) { const c = nah(weg, z, R2); hinten.beginPath(); hinten.arc(c.x, c.y, R2 + .5, -1.9, 1.1); hinten.strokePath(); }
   }
   const pfosten = (g, z) => {
     const u = nah(0, z), o = nah(0, z, H.pfosten), f1 = nah(-11, z), f2 = nah(11, z);
@@ -440,6 +452,7 @@ function maleTexturen(szene) {
   if (szene.textures.exists('muenze')) return;
   const bild = (name, w, h, f) => { TEXTUREN.push(name); const g = szene.make.graphics({}, false); g.roh = name.startsWith('muenze'); g.scaleCanvas(2, 2); f(g); g.generateTexture(name, w * 2, h * 2); g.destroy(); };
   const T = Math.PI * 2, STAMM = 0x6b4527;
+  bild('regen', 6, 44, g => { g.fillStyle(0xdcecf7); g.fillRect(1, 0, 3, 42); });
   const kamm = (g, farbe, H, f) => { const p = [{ x: 0, y: H }]; for (let x = 0; x <= 960; x += 8) p.push({ x, y: f(x / 960 * T) }); p.push({ x: 960, y: H }); umrissAus++; eck(g, farbe, p); umrissAus--; if (ART.strich) for (const [b, c, a] of ART.strich(farbe)) { g.roh = true; g.lineStyle(b, c, a); g.strokePoints(p.slice(1, -1)); g.roh = false; } };
   const fern = a => 62 - 26 * Math.sin(a + 1) - 22 * Math.sin(3 * a) - 7 * Math.sin(7 * a), mittel = a => 98 - 20 * Math.sin(2 * a) - 14 * Math.sin(5 * a + 2);
   const huegel = a => 52 - 20 * Math.sin(2 * a + 1) - 8 * Math.sin(3 * a);

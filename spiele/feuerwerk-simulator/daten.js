@@ -28,21 +28,25 @@ const HOEHEN = { flach: 'flach', mittel: 'mittel', hoch: 'hoch' };
 // Was außer den Stoffen in die Fächer passt. Jedes Stück ändert, wie es am Himmel aussieht und klingt.
 const EFFEKTE = {
   dumbum: { name: 'Dum Bum', text: 'Dum Bum: Es knallt zweimal, und zwar kräftiger.' }, knistern: { name: 'Knistern', text: 'Knistern: Die Funken zerspringen am Ende noch einmal.' },
-  heuler: { name: 'Heuler', text: 'Heuler: Die Funken drehen Kurven und pfeifen.' }, glitzer: { name: 'Glitzer', text: 'Glitzer: Die Funken blinken und leuchten länger.' }
+  heuler: { name: 'Heuler', text: 'Heuler: Die Funken drehen Kurven und pfeifen.' }, glitzer: { name: 'Glitzer', text: 'Glitzer: Die Funken blinken und leuchten länger.' },
+  goldregen: { name: 'Goldregen', kurz: 'Gold-\nregen', text: 'Goldregen: Die Funken werden golden und rieseln lange herunter.', kauf: true },
+  tochter: { name: 'Tochtersterne', kurz: 'Tochter-\nsterne', text: 'Tochtersterne: Aus den Funken platzen viele kleine Sterne.', kauf: true }
 };
 const WUNDER = {
-  drache: { name: 'Drachenei', text: 'Drachenei: Ein Funkendrache schlüpft und fegt durchs Dorf.', farbe: 0x9ad06a },
-  loch: { name: 'Schwarzes Loch', text: 'Schwarzes Loch: saugt Häuser an und spuckt sie wieder aus.', farbe: 0x9a86d6 },
-  meteore: { name: 'Meteorregen', text: 'Meteorregen: Zwölf Brocken fallen vom Himmel.', farbe: 0xf08a34 }
+  drache: { name: 'Drachenei', kurz: 'Drachen-\nei', text: 'Drachenei: Ein Funkendrache schlüpft und fegt durchs Dorf.', farbe: 0x9ad06a },
+  loch: { name: 'Schwarzes Loch', kurz: 'Schwarzes\nLoch', text: 'Schwarzes Loch: saugt Häuser an und spuckt sie wieder aus.', farbe: 0x9a86d6 },
+  meteore: { name: 'Meteorregen', kurz: 'Meteor-\nregen', text: 'Meteorregen: Zwölf Brocken fallen vom Himmel.', farbe: 0xf08a34 }
 };
 const UPGRADES = [
-  { id: 'malbrett', name: 'Malbrett', preis: 150, text: 'Mal eigene Formen, zum Beispiel einen Smiley.' },
-  { id: 'faecher', name: 'Größere Hülle', preis: 200, text: 'Zwei Fächer mehr in Rakete und Kugelbombe.' },
-  { id: 'drache', name: 'Drachenei', preis: 300, text: 'Fantasie! Ein Funkendrache fegt durchs Dorf.' },
-  { id: 'loch', name: 'Schwarzes Loch', preis: 400, text: 'Fantasie! Saugt Häuser an und spuckt sie aus.' },
-  { id: 'meteore', name: 'Meteorregen', preis: 500, text: 'Fantasie! Zwölf Brocken, zwölf Krater.' }
+  { id: 'malbrett', name: 'Malbrett', preis: 300, text: 'Mal eigene Formen, zum Beispiel einen Smiley.' },
+  { id: 'faecher', name: 'Größere Hülle', preis: 400, text: 'Zwei Fächer mehr in Rakete und Kugelbombe.' },
+  { id: 'goldregen', name: 'Goldregen', preis: 450, text: 'Effekt: Goldene Funken rieseln bis ins Dorf.' },
+  { id: 'tochter', name: 'Tochtersterne', preis: 500, text: 'Effekt: Aus einem Stern werden viele.' },
+  { id: 'drache', name: 'Drachenei', preis: 600, text: 'Fantasie! Ein Funkendrache fegt durchs Dorf.' },
+  { id: 'loch', name: 'Schwarzes Loch', preis: 800, text: 'Fantasie! Saugt Häuser an und spuckt sie aus.' },
+  { id: 'meteore', name: 'Meteorregen', preis: 1000, text: 'Fantasie! Zwölf Brocken, zwölf Krater.' }
 ];
-const LOHN = { auftrag: 100, wunsch: 60, haus: 15, schuss: 5 };
+const LOHN = { auftrag: 100, meister: 150, wunsch: 60, haus: 5, schuss: 2 };
 const faecher = typ => ({ rakete: 4, kugelbombe: 6, boeller: 2 })[typ] + (typ !== 'boeller' && Stand.kauf.faecher ? 2 : 0);
 
 // Smiley als Startbild auf dem Malbrett. Ein Bild ist eine Liste von Strichen, Punkte von -1 bis 1.
@@ -50,12 +54,13 @@ const bogen = (x, y, r, a, b, n) => Array.from({ length: n }, (_, i) => { const 
 const SMILEY = [bogen(0, 0, .95, 0, 6.1, 34), bogen(-.35, -.28, .1, 0, 5, 5), bogen(.35, -.28, .1, 0, 5, 5), bogen(0, .05, .52, .35, 2.8, 14)];
 
 const neuesSpiel = () => ({
-  typ: 'rakete', auftrag: 0, schuesse: 0, haeuser: 0, krater: 0, taler: 0, bekannt: {}, kauf: {}, bild: SMILEY, bilder: [], platz: 0, wunsch: null, wuensche: 0, erfolge: {}, hut: 'ohne',
+  typ: 'rakete', auftrag: 0, schuesse: 0, haeuser: 0, krater: 0, taler: 0, bekannt: {}, kauf: {}, bild: SMILEY, bilder: [], platz: 0, wunsch: null, wuensche: 0, showBest: 0, erfolge: {}, hut: 'ohne',
   werk: {
     rakete: { fuellung: ['Na'], form: 'kugel', hoehe: 'mittel' },
     kugelbombe: { fuellung: ['Mg', 'dumbum'], form: 'kugel', hoehe: 'hoch' },
     boeller: { fuellung: ['Mg'], form: 'kugel', hoehe: 'flach' }
-  }
+  },
+  show: Array.from({ length: 5 }, (_, i) => ({ typ: 'rakete', fuellung: ['Na'], form: 'kugel', hoehe: 'mittel', x: 180 + i * 170, t: i * 1.5 }))   // x = Ort, t = Zündzeit in Sekunden
 });
 const STAND_KEY = 'spiel-feuerwerk-simulator-stand';
 let Stand = neuesSpiel();
@@ -74,41 +79,6 @@ function inhalt(w) {
 const stueckFarbe = i => stoff(i)?.farbe ?? WUNDER[i]?.farbe ?? STIL.blass;
 const huelle = w => { const f = inhalt(w).farben.map(i => stoff(i).farbe); return f.length ? f : [STIL.blass]; };
 
-// ---------- Aufträge: pruefe() liefert true, einen Hinweis oder nichts ----------
-const gleich = (a, b) => a.length === b.length && a.every(x => b.includes(x));
-function amHimmel(e, { farben, form, hoehe }) {
-  if (e.art !== 'platzt' || e.typ === 'boeller') return;
-  if (e.tief) return 'Das ist zu früh angestoßen. Ziel in den freien Himmel.';
-  if (farben && !gleich(e.farben, farben)) return `Das war ${farbwort(e.farben)}. Gewünscht ist ${farbwort(farben)}.`;
-  if (form && e.form !== form) return `Farbe stimmt! Aber die Form soll ${FORMEN[form]} sein.`;
-  if (hoehe && e.hoehe !== hoehe) return `Fast! Die Höhe soll „${HOEHEN[hoehe]}“ sein.`;
-  return true;
-}
-const AUFTRAEGE = [
-  { text: 'Das Dorffest beginnt: Zeig eine rote Kugel am Himmel.', tipp: 'Welcher Stoff leuchtet rot? Probier es in der Werkstatt aus.', pruefe: e => amHimmel(e, { farben: ['Sr'], form: 'kugel' }) },
-  { text: 'Ein Böller soll genau 680 m von der Eule entfernt knallen.', tipp: 'Der Schall schafft 340 m in jeder Sekunde. Wie lange muss die Eule warten?',
-    pruefe: e => e.art !== 'gehoert' || e.typ !== 'boeller' ? undefined : Math.abs(e.weite - 680) <= 50 ? true : `Das waren ${Math.round(e.weite)} m. ${e.weite < 680 ? 'Weiter weg!' : 'Näher ran!'}` },
-  { text: 'Alle wollen einen grünen Ring sehen, ganz hoch oben.', tipp: 'Höhe und Form stellst du in der Werkstatt ein.', pruefe: e => amHimmel(e, { farben: ['Ba'], form: 'ring', hoehe: 'hoch' }) },
-  { text: 'Der Kirchturm ist baufällig. Leg ihn um!', tipp: 'Ein Böller auf den Boden daneben gräbt auch das Fundament weg.', turm: true, pruefe: e => e.art === 'haus' && e.name === 'Kirchturm' ? true : undefined },
-  { text: 'Jetzt eine Palme in Blau und Weiß.', tipp: 'Was du zuerst einfüllst, leuchtet außen. Der Rest kommt nach innen.', pruefe: e => amHimmel(e, { farben: ['Cu', 'Mg'], form: 'palme' }) },
-  { text: 'Finale: Eine Kugelbombe soll im Bogen fliegen und über dem Teich platzen.', tipp: 'Starte weit links vom Teich und zieh schräg. Die Kugelbombe fliegt eine Parabel.',
-    pruefe: e => {
-      if (e.art !== 'platzt' || e.typ !== 'kugelbombe') return;
-      if (e.tief) return 'Zu früh angestoßen. Ziel steiler.';
-      if (e.x < TEICH.l - 10 || e.x > TEICH.r + 10) return e.x < TEICH.l ? 'Zu kurz. Zieh schräger oder starte weiter rechts.' : 'Zu weit. Starte weiter links.';
-      return Math.abs(e.x - e.startX) > 110 ? true : 'Über dem Teich, ja! Aber starte weiter weg, damit ein Bogen entsteht.';
-    } }
-];
-// Nach den sechs Aufträgen wünscht sich das Dorf immer wieder etwas Neues
-function neuerWunsch() {
-  const z = Phaser.Utils.Array.GetRandom, farben = Phaser.Utils.Array.Shuffle(STOFFE.map(s => s.id)).slice(0, z([1, 2, 2, 3])), form = z(['kugel', 'ring', 'palme', 'herz']), hoehe = z([null, 'mittel', 'hoch']);
-  return { farben, form, hoehe };
-}
-function auftragJetzt() {
-  if (AUFTRAEGE[Stand.auftrag]) return AUFTRAEGE[Stand.auftrag];
-  const w = Stand.wunsch ??= neuerWunsch();
-  return { text: `Wunsch aus dem Dorf: ${FORMEN[w.form]} in ${w.farben.map(i => stoff(i).wort).join(', ')}${w.hoehe ? `, Höhe ${w.hoehe}` : ''}.`, tipp: 'Oder zünde einfach, was du willst.', pruefe: e => amHimmel(e, w), wunsch: true };
-}
 const TEICH = { l: 802, r: 892 };
 
 // ---------- Bildgröße (Muster aus HorseJumpingForever): Mitte 480/270, Ränder l r o u ----------
@@ -118,7 +88,7 @@ function messen() {
   const w = innerWidth || 960, h = innerHeight || 540, a = Math.min(2.17, Math.max(1.25, w / h));
   const B = a > 16 / 9 ? 540 * a : 960, H = B / a;
   const f = Math.max(1, Math.min(2, Math.min(w / B, h / H) * (devicePixelRatio || 1)) * schaerfe);
-  Object.assign(BILD, { B, H, f, l: 480 - B / 2, r: 480 + B / 2, o: 270 - H / 2, u: 270 + H / 2 });
+  Object.assign(BILD, { B, H, f, px: Math.min(w / B, h / H), k: Math.min(1.2, B / 960), l: 480 - B / 2, r: 480 + B / 2, o: 270 - H / 2, u: 270 + H / 2 });
 }
 messen();
 const FINGER = matchMedia('(pointer: coarse)').matches;
@@ -126,9 +96,11 @@ const RUHIG = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const css = f => '#' + f.toString(16).padStart(6, '0');
 const komma = (n, s = 1) => n.toFixed(s).replace('.', ',');
 
+const bx = x => 480 + (x - 480) * BILD.k, bw = b => Math.round(b * BILD.k);   // breite Handys: Menüs auseinanderziehen
+const groesse = gr => Math.max(gr * STIL.mass, 14 / BILD.px);                 // auf dem Bildschirm nie kleiner als 14 px
 const kamera = sz => sz.cameras.main.setSize(sz.scale.width, sz.scale.height).setZoom(BILD.f).centerOn(480, 270);
 const schrift = (sz, x, y, t, gr, farbe = STIL.kreide, extra = {}) =>
-  sz.add.text(x, y, t, { fontFamily: STIL.schrift, fontSize: gr * STIL.mass, color: css(farbe), padding: { x: 4, y: 3 }, align: 'center', ...extra }).setOrigin(.5).setResolution(BILD.f);
+  sz.add.text(x, y, t, { fontFamily: STIL.schrift, fontSize: groesse(gr), color: css(farbe), padding: { x: 4, y: 3 }, align: 'center', ...extra }).setOrigin(.5).setResolution(BILD.f);
 
 function knopf(sz, x, y, b, h, text, tun, gr = 24) {
   const k = sz.add.container(x, y);
@@ -191,6 +163,12 @@ function maleWerk(g, x, y, m, typ, farben) {
 }
 
 const KNALL = {
+  wumm: v => { ton({ von: 75, bis: 24, dauer: 1.1, form: 'sine', laut: .55 * v }); ton({ form: 'rauschen', dauer: .7, laut: .1 * v }); },
+  nach: v => { for (let i = 0; i < 14; i++) setTimeout(() => ton({ form: 'rauschen', dauer: .03, laut: .09 * v }), 1300 + i * 70 + Math.random() * 60); },
+  goldregen: v => { for (let i = 0; i < 12; i++) setTimeout(() => ton({ von: 2600 - i * 90, bis: 1800 - i * 60, dauer: .16, form: 'sine', laut: .02 * v }), 500 + i * 140); },
+  tochter: v => { for (let i = 0; i < 7; i++) setTimeout(() => ton({ von: 210, bis: 70, dauer: .13, form: 'sine', laut: .2 * v }), 800 + i * 60 + Math.random() * 50); },
+  echo: v => { ton({ von: 105, bis: 38, dauer: .5, form: 'sine', laut: .2 * v }); ton({ form: 'rauschen', dauer: .3, laut: .035 * v }); },
+  applaus: v => { for (let i = 0; i < 60 * v; i++) setTimeout(() => ton({ form: 'rauschen', dauer: .03 + Math.random() * .03, laut: .05 + Math.random() * .05 }), Math.random() * 2200); },
   knall: v => { ton({ von: 130, bis: 42, dauer: .4, form: 'sine', laut: .4 * v }); ton({ form: 'rauschen', dauer: .22, laut: .16 * v }); },
   dumbum: v => setTimeout(() => ton({ von: 90, bis: 28, dauer: .65, form: 'sine', laut: .5 * v }), 210),
   knistern: v => { for (let i = 0; i < 16; i++) setTimeout(() => ton({ form: 'rauschen', dauer: .03, laut: .18 * v }), 350 + i * 55 + Math.random() * 40); },
