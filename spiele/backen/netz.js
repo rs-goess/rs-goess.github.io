@@ -13,7 +13,7 @@ const kopie = o => JSON.parse(JSON.stringify(o));
 // ---------- Unterschied zwischen zwei Ständen: p addieren, m Höchstwert, u vereinigen, s setzen ----------
 const TEIL = {
   plusEinzeln: ['taler', 'verkauft', 'xp', 'stempel'],
-  plusGruppe: { hat: () => FRUCHT, ware: () => REZEPT, stueck: () => REZEPT, gebacken: () => REZEPT, herz: () => WARE, freund: () => LEUTE, zahl: null },
+  plusGruppe: { hat: () => FRUCHT, ware: () => REZEPT, stueck: () => REZEPT, gebacken: () => REZEPT, herz: () => WARE, freund: () => LEUTE, stamm: () => STAMM, zahl: null },
   hoch: { level: 999, haus: 4, felder: 12, abz: 999 },
   sammlung: { samen: () => REZEPT, sachen: () => WARE, gold: () => REZEPT, geheim: () => GEHEIM },
   setzen: ['markt', 'auto', 'melkt', 'baum', 'dorfDa', 'fest'],

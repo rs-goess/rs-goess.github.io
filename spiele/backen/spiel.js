@@ -678,13 +678,13 @@ class Kueche extends Basis {
     this.stange = this.add.graphics().setDepth(30); this.strahl = this.add.graphics().setDepth(14);
     this.aufbau();
     this.ansage = text(this, 420, 108, '', 30, STIL.dunkel, 800).setStroke(STIL.weiss, 8).setDepth(40);
-    this.input.on(E.POINTER_DOWN, (p, u) => { if (this.dialog || this.pausiert || u.length) return; if (this.phase === 'ruehren') this.ruehren(WERTE.tasteRuehren / 2); else if (this.phase === 'ofen') this.heraus(); else if (this.phase === 'verzieren') this.ende(); else if (this.werk) this.beruehrt(p.positionToCamera(this.cameras.main), true); });
+    this.input.on(E.POINTER_DOWN, (p, u) => { if (this.dialog || this.pausiert || u.length) return; if (this.phase === 'ruehren') this.druck(p.positionToCamera(this.cameras.main)); else if (this.phase === 'ofen') this.heraus(); else if (this.phase === 'verzieren') this.ende(); else if (this.werk) this.beruehrt(p.positionToCamera(this.cameras.main), true); });
     this.input.on(E.POINTER_UP, () => { this.winkel = null; if (this.werk) this.werk.alt = null; });
     this.input.on(E.POINTER_MOVE, p => {
       if (this.werk && p.isDown && !this.dialog && !this.pausiert) this.beruehrt(p.positionToCamera(this.cameras.main));
       if (this.phase !== 'ruehren' || !p.isDown || this.dialog) return;
       const q = p.positionToCamera(this.cameras.main), w = Math.atan2((q.y - 330) * 1.6, q.x - 300);
-      if (this.winkel !== null) this.ruehren(Math.abs(Phaser.Math.Angle.Wrap(w - this.winkel)) / (Math.PI * 2) / WERTE.ruehren);
+      if (this.winkel !== null) { const d = Phaser.Math.Angle.Wrap(w - this.winkel); this.ruehren(Math.abs(d) / (Math.PI * 2) / WERTE.ruehren, false, Math.sign(d)); }
       this.winkel = w;
     });
     this.waehlen();
@@ -723,7 +723,8 @@ class Kueche extends Basis {
   }
 
   zutaten(a, n = 1) {
-    this.art = a; this.n = n; this.phase = 'zutaten'; this.fort = 0;
+    n = Math.min(n, maxBleche(a)); if (n < 1) return this.waehlen();      // Backautomat oder Mitspieler waren schneller
+    this.art = a; this.n = n; this.phase = 'zutaten'; this.fort = 0; this.soll = 1; this.fleck = 1; this.luft = .4;
     this.ansage.setText(n > 1 ? `${n} Bleche ${REZEPT[a].name}` : REZEPT[a].name);
     Object.entries(REZEPT[a].braucht).forEach(([k, z]) => plus(k, -z * n)); sichern();
     this.strudel.setVisible(true).setTint(0xfffaf0).setAlpha(0); this.topf.setVisible(true);
@@ -734,7 +735,7 @@ class Kueche extends Basis {
         if (k === 'mehl') { this.dampf(300, 318, 12, 1.1); ton({ form: 'rauschen', dauer: .2, laut: .07 }); }
         else { this.spritzer(300, 318, k === 'ei' ? 0xf6cf45 : this.farbe(), 7, 80); ton({ von: 300 + i * 35, bis: 190 + i * 35, form: 'sine', dauer: .09 }); }
         if (k === 'ei') for (const r of [-1, 1]) { const h = zeig(this, 300, 300, symbol(this, 'ei')).setDepth(31).setCrop(r < 0 ? 0 : 60, 0, 60, 120); this.tweens.add({ targets: h, angle: r * 200, duration: 520 }); wurf(this, h, 300 + r * 120, 420, 90, 520, () => h.destroy()); }
-        if (++da === reihe.length) { this.phase = 'ruehren'; this.zurueck = knopf(this, 300, 549, 200, 62, 'Abbrechen', () => this.abbrechen()); this.ansage.setText(stufe('ruehrer') >= 3 ? 'Dein Rührgerät rührt, hilf mit!' : 'Rühr mit dem Finger im Kreis'); }
+        if (++da === reihe.length) { this.phase = 'ruehren'; this.zurueck = knopf(this, 300, 549, 200, 62, 'Abbrechen', () => this.abbrechen()); this.ansage.setText(stufe('ruehrer') >= 3 ? 'Dein Rührgerät rührt, hilf mit!' : this.rat()); }
       };
       if (k === 'mehl') { const tu = zeig(this, 300, 150, symbol(this, 'tuete')).setOrigin(.5, 1).setDepth(33); tu.setScale(tu.scale * 1.7); this.tweens.add({ targets: tu, y: 142, angle: 5, yoyo: true, repeat: 2, duration: 90, onComplete: () => this.tweens.add({ targets: tu, y: 40, alpha: 0, duration: 260, onComplete: () => tu.destroy() }) }); const st = this.add.rectangle(300, 130, 34, 10, 0xffffff).setOrigin(.5, 0).setDepth(11); this.tweens.add({ targets: st, height: { from: 10, to: 180 }, duration: 260, onComplete: () => { fertig(); this.tweens.add({ targets: st, scaleX: 0, duration: 160, onComplete: () => st.destroy() }); } }); return; }
       const o = zeig(this, 330 + (i % 5) * 44, 190, symbol(this, k)).setDepth(33); this.tweens.add({ targets: o, angle: Phaser.Math.Between(-260, 260), duration: 460 });
@@ -750,11 +751,32 @@ class Kueche extends Basis {
   ohneAbbruch() { this.zurueck?.destroy(); this.zurueck = null; }
   farbe() { return { erdbeere: 0xf2a0b4, kuerbis: 0xf0a860, himbeere: 0xe98aae, zitrone: 0xf8e08a, heidelbeere: 0xa9afe0, kirsche: 0xd9788c, kakao: 0x8a5a3a, kokos: 0xf6ead8, ananas: 0xf8d878, traube: 0xc79ade, sternfrucht: 0x9d86dc }[this.art]; }
   misch(a, b, t) { const C = Phaser.Display.Color, f = C.Interpolate.ColorWithColor(C.ValueToColor(a), C.ValueToColor(b), 100, Phaser.Math.Clamp(t * 100, 0, 100)); return C.GetColor(f.r, f.g, f.b); }
-  ruehren(n, allein) {
+  // Jeder Teig will anders behandelt werden: im Kreis, mit Richtungswechsel, kneten oder sachte
+  get teigArt() { return REZEPT[this.art].teig; }
+  rat() { return { kreis: 'Rühr mit dem Finger im Kreis', wechsel: 'Rühr im Kreis, folge den Pfeilen', kneten: 'Fester Teig: Tippe auf den hellen Fleck', sachte: 'Feiner Teig: Rühr ganz sachte' }[this.teigArt]; }
+  flecken() { return [218, 300, 382][this.fleck]; }
+  druck(q) {
+    if (this.teigArt !== 'kneten') return this.ruehren(WERTE.tasteRuehren / 2);
+    if (Math.abs(q.x - this.flecken()) > 46 || Math.abs(q.y - 322) > 80) return this.ruehren(WERTE.tasteRuehren / 3);
+    this.kneten();
+  }
+  kneten() { const x = this.flecken(); this.fleck = (this.fleck + Phaser.Math.Between(1, 2)) % 3; this.druecken(this.topf, 1.1, .88, 200); ton({ von: 150, bis: 100, form: 'sine', dauer: .1 }); this.spritzer(x, 316, this.farbe(), 4, 40); this.ruehren(1 / 16); }
+  // richtung: 1 im Uhrzeigersinn, -1 dagegen, ohne Angabe passt es immer
+  ruehren(n, allein, richtung) {
     if (this.phase !== 'ruehren') return;
-    if (!allein) n *= ruehrKraft(stufe('ruehrer'));
-    const vor = Math.floor(this.fort * 16);
-    this.fort = Math.min(1, this.fort + n); this.dreh += n * WERTE.ruehren * Math.PI * 2;
+    const dreht = richtung || this.soll;
+    if (!allein) {
+      if (this.teigArt === 'kneten' && richtung) n *= .15;
+      if (this.teigArt === 'wechsel' && dreht !== this.soll) { n *= .2; this.ansage.setText('Andersrum!'); }
+      if (this.teigArt === 'sachte' && richtung) {
+        const u = n * WERTE.ruehren, geht = Math.min(u, this.luft); this.luft -= geht; n = geht / WERTE.ruehren;
+        if (u > geht) { this.hastig = (this.hastig || 0) + u - geht; if (this.hastig > 1) { this.hastig = 0; this.ansage.setText('Sachte, sonst spritzt es!'); this.spritzer(300, 312, this.farbe(), 8, 120); ton({ form: 'rauschen', dauer: .08, laut: .08 }); } }
+      }
+      n *= ruehrKraft(stufe('ruehrer'));
+    }
+    const vor = Math.floor(this.fort * 16), viertel = Math.floor(this.fort * 4);
+    this.fort = Math.min(1, this.fort + n); this.dreh += n * WERTE.ruehren * Math.PI * 2 * dreht;
+    if (this.teigArt === 'wechsel' && this.fort < 1 && Math.floor(this.fort * 4) > viertel) { this.soll *= -1; this.ansage.setText('Und jetzt andersrum!'); this.druecken(this.topf, 1.06, .94, 200); ton({ von: 700, bis: this.soll > 0 ? 950 : 480, dauer: .14 }); }
     if (Math.floor(this.fort * 16) > vor) {
       ton({ von: 200 + this.fort * 250, bis: 260 + this.fort * 250, form: 'sine', dauer: .08 });
       const x = 300 + Math.cos(this.dreh) * 70; this.spritzer(x, 316, this.misch(0xfffaf0, this.farbe(), this.fort), 3, 34);
@@ -764,6 +786,15 @@ class Kueche extends Basis {
     if (this.fort < 1) return;
     this.ohneAbbruch(); this.phase = 'giessen'; this.winkel = null; this.stange.clear(); this.ansage.setText('Und jetzt in die Form');
     ton({ von: 500, bis: 900, dauer: .2 }); funkeln(this, 300, 316, 12); this.giessen();
+  }
+  // Pfeile für die Richtung oder der Fleck zum Kneten
+  zeichen(zeit, g) {
+    if (this.teigArt === 'wechsel') for (let i = 0; i < 6; i++) {
+      const w = zeit / 700 * this.soll + i * Math.PI / 3, x = 300 + Math.cos(w) * 146, y = 326 + Math.sin(w) * 58, r = Math.atan2(Math.cos(w) * 58 * this.soll, -Math.sin(w) * 146 * this.soll), p = (l, d) => [x + Math.cos(r + d) * l, y + Math.sin(r + d) * l];
+      g.fillStyle(STIL.creme).fillTriangle(...p(23, 0), ...p(21, 2.3), ...p(21, -2.3)).fillStyle(STIL.blauZ).fillTriangle(...p(16, 0), ...p(14, 2.3), ...p(14, -2.3));
+    } else if (this.teigArt === 'kneten') {
+      const x = this.flecken(), k = 1 + Math.sin(zeit / 120) * .1; g.fillStyle(STIL.gold, .55).fillEllipse(x, 322, 74 * k, 40 * k).lineStyle(5, STIL.creme).strokeEllipse(x, 322, 74 * k, 40 * k).lineStyle(2.5, STIL.blauZ).strokeEllipse(x, 322, 84 * k, 48 * k);
+    }
   }
   // Schüssel kippt, Teig fließt in die Backform
   giessen() {
@@ -787,16 +818,24 @@ class Kueche extends Basis {
       const reihen = Math.min(3, this.n); this.waren = []; this.teig.setVisible(false);
       for (let i = 0; i < reihen; i++) {
         const o = zeig(this, 508, 408, teigling(this, REZEPT[this.art].form), true).setDepth(8).setTint(this.farbe()); o.g = this.tg * (reihen > 1 ? .72 : 1.12); o.setScale(this.tg, this.tg * .6); this.waren.push(o);
-        this.time.delayedCall(i * 140, () => { ton({ von: 300, bis: 420, dauer: .08 }); this.tweens.add({ targets: o, scaleX: o.g, scaleY: o.g * .6, duration: 380 }); wurf(this, o, 725, [358, 314, 270][i], 60, 400, () => { if (i === reihen - 1) this.tuer(false, () => { this.form.destroy(); this.teig.destroy(); this.phase = 'ofen'; this.seit = 0; this.puff = 0; this.tweens.add({ targets: this.glut, alpha: .7, duration: 500 }); this.ansage.setText('Gut aufpassen, gleich ist es so weit'); }); }); });
+        this.time.delayedCall(i * 140, () => { ton({ von: 300, bis: 420, dauer: .08 });  this.tweens.add({ targets: o, scaleX: o.g, scaleY: o.g * .6, duration: 380 }); wurf(this, o, 725, [358, 314, 270][i], 60, 400, () => { if (i === reihen - 1) this.tuer(false, () => { this.form.destroy(); this.teig.destroy(); this.phase = 'ofen'; this.seit = 0; this.halt = 0; this.letzter = 0; const z = schuebe(this.art, this.n); this.schub = Array.from({ length: z }, (_, i) => ({ ab: i * .28, n: Math.floor(this.n / z) + (i < this.n % z ? 1 : 0), note: null })); this.puff = 0; this.tweens.add({ targets: this.glut, alpha: .7, duration: 500 }); this.ansage.setText(z > 1 ? `Achtung, ${z} Schübe nacheinander!` : 'Gut aufpassen, gleich ist es so weit'); }); }); });
       }
     });
   }
+  gar(q) { return this.seit / ofenZeit() - q.ab; }                     // 0 roh, 1 verkohlt
   heraus(zwang) {
-    if (this.phase !== 'ofen' || !zwang && this.seit < Math.min(WERTE.ofenSperre, ofenZeit() * .3)) return;
-    const t = this.seit / ofenZeit(), in_ = ([a, b]) => t >= a && t <= b, note = in_(goldZone()) ? 2 : in_([WERTE.gut[0] - .012 * stufe('ofen'), WERTE.gut[1]]) ? 1 : 0, a = this.art, n = (WERTE.stueck[note] + (stufe('waechter') > 2 ? 1 : 0)) * this.n, vor = sterne(a), erst = !S.gebacken[a];
+    if (this.phase !== 'ofen' || !zwang && this.seit < Math.max(Math.min(WERTE.ofenSperre, ofenZeit() * .3), this.letzter && this.letzter + Math.min(350, ofenZeit() * .15))) return;
+    const a = this.art, q = this.schub.find(x => x.note === null), t = this.gar(q), in_ = ([u, o]) => t >= u && t <= o;
+    q.note = in_(goldZone(a)) ? 2 : in_(gutZone(a)) ? 1 : 0; q.spaet = t > REZEPT[a].gar; this.letzter = this.seit; this.halt = 0;
+    const offen = this.schub.filter(x => x.note === null).length;
+    if (offen) {                                                       // der nächste Schub ist noch im Ofen
+      const o = this.waren[offen]; this.tweens.add({ targets: o, y: o.y - 50, alpha: 0, duration: 260 }); this.dampf(725, 300, 5, 1);
+      meldung(this, 725, 200, [q.spaet ? 'Etwas knusprig' : 'Noch etwas weich', 'Gut!', 'Goldbraun!'][q.note]); ton({ von: 800 + q.note * 200, bis: 1000 + q.note * 260, dauer: .14 }); return;
+    }
+    const noten = this.schub.map(x => x.note), note = Math.floor(noten.reduce((x, y) => x + y, 0) / noten.length), n = this.schub.reduce((m, x) => m + (WERTE.stueck[x.note] + (stufe('waechter') > 2 ? 1 : 0)) * x.n, 0), vor = sterne(a), erst = !S.gebacken[a];
     S.ware[a] = ware(a) + n; S.gebacken[a] = (S.gebacken[a] || 0) + 1; S.stueck[a] = (S.stueck[a] || 0) + n; zaehle('back', n); if (note === 2) zaehle('perfekt'); erfahre(n * 2); sichern();
     this.phase = 'heraus'; this.stange.clear();
-    this.ansage.setText([t < .6 ? 'Noch etwas weich, schmeckt trotzdem' : 'Etwas knusprig, schmeckt trotzdem', 'Gut gebacken!', 'Perfekt goldbraun!'][note]);
+    this.ansage.setText([!q.spaet ? 'Noch etwas weich, schmeckt trotzdem' : 'Etwas knusprig, schmeckt trotzdem', 'Gut gebacken!', 'Perfekt goldbraun!'][note]);
     ton({ von: 1180, dauer: .5, form: 'sine' }); this.time.delayedCall(130, () => ton({ von: 1480, dauer: .6, form: 'sine' }));
     this.tweens.add({ targets: this.glut, alpha: 0, duration: 500 });
     this.tuer(true, () => {
@@ -945,20 +984,21 @@ class Kueche extends Basis {
     if (this.phase === 'ruehren') {
       this.topf.setAngle(Math.sin(this.dreh) * 2.2);
       if (stufe('ruehrer') >= 3) this.ruehren(ms / ruehrZeit(stufe('ruehrer')), true);
-      if (t.hoch || t.runter || t.links || t.rechts || t.aktion) this.ruehren(WERTE.tasteRuehren);
-      if (this.phase === 'ruehren') leiste(170, 260, () => this.fort > .06 && g.fillStyle(STIL.pink).fillRoundedRect(170, 470, 260 * this.fort, 28, 8));
+      this.luft = Math.min(.4, this.luft + ms * .0016);
+      if (t.links || t.rechts) this.ruehren(WERTE.tasteRuehren, false, this.teigArt === 'wechsel' ? (t.rechts ? 1 : -1) : 0); else if (t.hoch || t.runter || t.aktion) this.teigArt === 'kneten' && t.aktion ? this.kneten() : this.ruehren(WERTE.tasteRuehren);
+      if (this.phase === 'ruehren') { leiste(170, 260, () => this.fort > .06 && g.fillStyle(STIL.pink).fillRoundedRect(170, 470, 260 * this.fort, 28, 8)); this.zeichen(zeit, g); }
     } else if (this.phase === 'ofen') {
-      this.seit += Math.min(ms, 60);
-      const f = Math.min(1, this.seit / ofenZeit()), [a, b] = goldZone(), mitte = f >= a && f <= b;
+      if (this.halt > 0) this.halt -= ms; else this.seit += Math.min(ms, 60);
+      const q = this.schub.find(x => x.note === null), f = Phaser.Math.Clamp(this.gar(q), 0, 1), [a, b] = goldZone(this.art), mitte = f >= a && f <= b;
+      if (stufe('waechter') > 1 && !q.gehalten && f >= (a + b) / 2) { q.gehalten = true; this.halt = WERTE.halt; ton({ von: 1500, dauer: .3, form: 'sine', laut: .12 }); }
       this.waren.forEach((o, i) => { o.setTint(f < .7 ? this.misch(this.farbe(), 0xe0a050, f / .7) : this.misch(0xe0a050, 0x6b3a1a, (f - .7) / .3)); const w = Math.sin(zeit / 170 + i) * .025; o.scaleY = o.g * (.6 + Math.min(f, .7) * .62 + w); o.scaleX = o.g * (1 - w * .5); });
       this.glut.setAlpha(.55 + Math.sin(zeit / 110) * .1 + (mitte ? .3 : 0));
       if (!RUHIG) this.ofenbild.setAngle(mitte ? Math.sin(zeit / 40) * .7 : 0);
       if ((this.puff += ms) > (mitte ? 170 : 420)) { this.puff = 0; this.dampf(f > .85 ? 725 : 700 + Math.random() * 60, 168, 2, .8); if (mitte) ton({ von: 1400, bis: 1500, dauer: .04, laut: .05 }); }
-      leiste(595, 260, () => { g.fillStyle(mitte && zeit % 260 < 130 ? 0xffd45e : STIL.gold).fillRect(595 + 260 * a, 470, 260 * (b - a), 28).fillStyle(STIL.blauZ).fillRoundedRect(591 + 260 * f, 460, 9, 48, 4); });
+      leiste(595, 260, () => { g.fillStyle(mitte && zeit % 260 < 130 ? 0xffd45e : STIL.gold).fillRect(595 + 260 * a, 470, 260 * (b - a), 28); [...this.schub].reverse().forEach(x => { if (x.note !== null) return; const h = x === q ? 48 : 34, p = Phaser.Math.Clamp(this.gar(x), 0, 1); g.fillStyle(x === q ? STIL.blauZ : STIL.pink).fillRoundedRect(591 + 260 * p, 484 - h / 2, 9, h, 4); }); });
       if (f > a - .03 && Math.random() < ms / 70) glitzer(this, 725 + Phaser.Math.Between(-90, 90), 310 + Phaser.Math.Between(-60, 50), 0xffffff, .3);
       if (this.seit > Math.min(WERTE.ofenSperre, ofenZeit() * .3)) this.ansage.setText(mitte ? 'Jetzt!' : f < a ? 'Tippe, wenn der Zeiger im goldenen Bereich ist' : 'Schnell heraus damit!');
-      const W = stufe('waechter'), soll = W > 1 ? (a + b) / 2 : b + .02;
-      if (W && f >= soll) this.heraus(true); else if (f >= 1) { geheim(this, 'kohle'); this.heraus(true); } else if (t.aktion) this.heraus();
+      if (stufe('waechter') && f >= gutZone(this.art)[1] - .01) this.heraus(true); else if (f >= 1) { geheim(this, 'kohle'); this.heraus(true); } else if (t.aktion) this.heraus();
     } else if (this.phase === 'verzieren' && t.aktion) this.ende(); else if (this.werk && t.aktion) this.tasteWerk();
     if (this.phase !== 'ofen') this.ofenbild.setAngle(0); if (this.phase !== 'ruehren' && this.phase !== 'giessen') this.topf.setAngle(0);
   }
@@ -1004,9 +1044,9 @@ class Markt extends Basis {
   constructor() { super('Markt'); }
   create() {
     zeig(this, M, H / 2, marktbild(this, jahreszeit())); zeig(this, M, H - 80, thekenbild(this)).setDepth(30);
-    this.aufbau(); this.kunde = null; this.raus = knopf(this, links(90), 110 * G, Math.round(150 * G), Math.round(66 * G), 'Raus', () => this.wechsel('Garten', { von: 'Markt' }));
+    this.aufbau(); this.zwei = S.verkauft >= 10; this.kunden = [null, null]; this.raus = knopf(this, links(90), 110 * G, Math.round(150 * G), Math.round(66 * G), 'Raus', () => this.wechsel('Garten', { von: 'Markt' }));
     this.bummler = [0, 1].map(i => { const g = gestalt(this, 200 + i * 500, 362, figurbild(this, this.jemand())); g.setScale(.8); g.mimik.geht(true); g.v = i ? -.03 : .024; return g; });
-    this.auslage(); this.naechster(500);
+    this.auslage(); this.naechster(500); if (this.zwei) this.naechster(1700, 1);
   }
   jemand() { const z = () => Phaser.Math.Between(0, 3); return { figur: z() % 2, frisur: z(), haar: z(), haut: z(), kleidung: z() }; }
   auslage() {
@@ -1016,39 +1056,57 @@ class Markt extends Basis {
     if (!da.length) this.leer = text(this, M, 508, S.verkauft ? 'Dein Stand ist leer. Back etwas Neues!' : 'Dein Stand ist noch leer. Back zuerst etwas in deiner Küche.', 25, STIL.dunkel, 800);
     this.wahl = new Wahl([...this.kacheln, this.raus], Math.min(i, da.length ? da.length - 1 : 0));
   }
-  naechster(warte = 350) {
-    this.kunde = null; if (!waren()) return;
+  // Bis zu zwei Kunden stehen gleichzeitig am Stand. Wer nicht bedient wird, geht freundlich wieder.
+  get kunde() { return this.kunden.find(k => k?.da); }
+  naechster(warte = 350, p = 0) {
+    this.kunden[p] = null; if (!waren()) return;
     this.time.delayedCall(warte, () => {
-      const da = Object.keys(REZEPT).filter(ware), w = Phaser.Utils.Array.GetRandom(Math.random() < .85 ? da : S.samen), menge = Phaser.Math.Between(1, Math.min(3 + stufe('stand'), Math.max(1, ware(w))));
-      const g = gestalt(this, 1020 + RX, 468, figurbild(this, this.jemand())); g.setScale(1.7).setDepth(20);
-      const k = this.kunde = { g, w, menge, da: false };
+      if (this.kunden[p] || !waren()) return;
+      const da = Object.keys(REZEPT).filter(ware), treu = Object.keys(STAMM).filter(k => S.samen.includes(STAMM[k].mag) && !this.kunden.some(q => q?.stamm === k)), stamm = S.verkauft > 5 && treu.length && Math.random() < .35 ? Phaser.Utils.Array.GetRandom(treu) : null;
+      const w = Phaser.Utils.Array.GetRandom(Math.random() < .85 ? da : S.samen), menge = Phaser.Math.Between(1, Math.min(3 + stufe('stand'), Math.max(1, ware(w)))), x = this.platz(p);
+      const g = gestalt(this, 1020 + RX, 468, figurbild(this, stamm ? STAMM[stamm].look : this.jemand())); g.setScale(1.7).setDepth(20 - p);
+      const k = this.kunden[p] = { g, w, menge, p, x, stamm, da: false, geduld: WERTE.geduld };
       g.scaleX = -1.7; g.mimik.geht(true);
-      this.tweens.add({ targets: g, x: 480, duration: 850, ease: 'Sine.easeOut', onComplete: () => {
-        const bl = zeig(this, 612, 268, kundenblase(this)).setDepth(24), i = zeig(this, menge > 1 ? 636 : 616, 260, warenbild(this, w)).setDepth(25);
-        k.teile = [bl, i, ...(menge > 1 ? [text(this, 572, 262, `${menge}×`, 30, STIL.dunkel, 800).setDepth(25)] : [])]; k.da = true;
-        this.tweens.add({ targets: k.teile, alpha: { from: 0, to: 1 }, duration: 160 }); ton({ von: 500, bis: 640, form: 'sine', laut: .1 });
+      this.tweens.add({ targets: g, x, duration: 850, ease: 'Sine.easeOut', onComplete: () => {
+        g.mimik.geht(false);
+        const bl = zeig(this, x + 132, 268, kundenblase(this)).setDepth(24), i = zeig(this, x + (menge > 1 ? 156 : 136), 260, warenbild(this, w)).setDepth(25);
+        k.balken = this.add.graphics().setDepth(26); k.teile = [bl, i, k.balken, ...(menge > 1 ? [text(this, x + 92, 262, `${menge}×`, 30, STIL.dunkel, 800).setDepth(25)] : [])];
+        if (stamm) { const Q = STAMM[stamm], t = text(this, x + 40, 186, `${Q.name}\n${S.stamm[stamm] ? 'liebt ' + REZEPT[Q.mag].name : 'liebt etwas Bestimmtes'}`, 18, STIL.dunkel, 800).setDepth(26); k.teile.push(zeig(this, x + 40, 186, platte(this, Math.ceil((t.width + 40) / 20) * 20, Math.ceil(t.height / 10) * 10 + 20, 'hell')).setDepth(25), t); }
+        k.da = true; this.tweens.add({ targets: k.teile, alpha: { from: 0, to: 1 }, duration: 160 }); ton({ von: 500, bis: 640, form: 'sine', laut: .1 });
       } });
     });
   }
+  platz(p) { return this.zwei ? [250, 610][p] : 480; }
+  geht(k, froh) { k.g.mimik.geht(true); this.tweens.add({ targets: k.g, x: -80 - RX, delay: froh ? 420 : 200, duration: 800 + RX, ease: 'Sine.easeIn', onComplete: () => k.g.destroy() }); }
+  // Die Ware geht an den, der sie sich wünscht, sonst an den, der sie liebt, sonst an den, der am längsten wartet
   gib(a) {
-    const k = this.kunde; if (!k?.da || !ware(a)) return;
-    const wunsch = a === k.w, n = wunsch ? Math.min(k.menge, ware(a)) : 1, geld = n * preis(a) + (wunsch ? Math.ceil(preis(a) * WERTE.trinkgeld) : 0);
-    if (!wunsch) geheim(this, 'falsch'); k.g.mimik.fuehle(wunsch ? 'froh' : 'staunen', 3000); k.da = false; S.ware[a] -= n; verdiene(geld); S.verkauft += n; zaehle('verkauf', n); erfahre(n + (wunsch ? 2 : 0)); sichern();
-    k.teile.forEach(o => o.destroy());
+    if (!ware(a)) return; const da = this.kunden.filter(k => k?.da).sort((p, q) => p.geduld - q.geduld), liebt = k => k.stamm && STAMM[k.stamm].mag === a, k = da.find(k => k.w === a) ?? da.find(liebt) ?? da[0]; if (!k) return;
+    const wunsch = a === k.w, herz = liebt(k), gut = wunsch || herz, n = gut ? Math.min(k.menge, ware(a)) : 1, geld = Math.round(n * preis(a) * (gut ? WERTE.wunsch + (k.stamm ? .1 * stammStufe(k.stamm) : 0) : 1)), vor = k.stamm && stammStufe(k.stamm);
+    if (!gut) geheim(this, 'falsch'); k.g.mimik.fuehle(gut ? 'froh' : 'staunen', 3000); k.da = false; S.ware[a] -= n; verdiene(geld); S.verkauft += n; zaehle('verkauf', n); erfahre(n + (gut ? 2 : 0));
+    if (herz || wunsch && k.stamm) S.stamm[k.stamm] = (S.stamm[k.stamm] || 0) + (herz ? 2 : 1);
+    sichern(); k.teile.forEach(o => o.destroy());
     const von = this.kacheln.find(o => o.a === a)?.x ?? 480;
-    fliege(this, warenbild(this, a), von, 480, k.g.x, 370, () => {
-      meldung(this, 480, 250, `+${talerText(geld)}`); meldung(this, 480, 210, wunsch ? 'Genau das wollte ich!' : 'Nehm ich auch gern', wunsch ? STIL.rotT : STIL.blau);
-      for (let i = 0; i < 3; i++) this.time.delayedCall(i * 80, () => { ton({ von: 900 + i * 200, bis: 1000 + i * 200, dauer: .09 }); fliege(this, symbol(this, 'taler'), 480, 330, 34 - RX, 40); });
-      if (wunsch) funkeln(this, 480, 320, 12);
+    fliege(this, warenbild(this, a), von, 480, k.x, 370, () => {
+      meldung(this, k.x, 250, `+${talerText(geld)}`); meldung(this, k.x, 210, herz ? 'Mein Lieblingsgebäck!' : wunsch ? 'Genau das wollte ich!' : 'Nehm ich auch gern', gut ? STIL.rotT : STIL.blau);
+      for (let i = 0; i < 3; i++) this.time.delayedCall(i * 80, () => { ton({ von: 900 + i * 200, bis: 1000 + i * 200, dauer: .09 }); fliege(this, symbol(this, 'taler'), k.x, 330, 34 - RX, 40); });
+      if (gut) funkeln(this, k.x, 320, 12); if (k.stamm && gut) fliege(this, symbol(this, 'herz'), k.x + 60, 330, k.x, 200);
+      if (k.stamm && stammStufe(k.stamm) > vor) this.urkunde(`${STAMM[k.stamm].name} mag dich noch lieber`, `Zahlt jetzt ${Math.round((WERTE.wunsch - 1 + .1 * stammStufe(k.stamm)) * 100)} % Aufpreis`, 'herz');
       this.tweens.add({ targets: k.g.list[1], y: -18, yoyo: true, repeat: 1, duration: 130 });
-      this.tweens.add({ targets: k.g, x: -80 - RX, delay: 420, duration: 800 + RX, ease: 'Sine.easeIn', onComplete: () => k.g.destroy() });
-      this.naechster(750);
+      this.geht(k, true); this.naechster(750, k.p);
     });
     this.auslage();
   }
+  warten(ms) {
+    for (const k of this.kunden) {
+      if (!k?.da) continue; k.geduld -= ms; const f = Math.max(0, k.geduld / WERTE.geduld), x = k.x + 84;
+      k.balken.clear().fillStyle(STIL.rand).fillRoundedRect(x - 3, 303, 102, 16, 8).fillStyle(STIL.creme).fillRoundedRect(x, 306, 96, 10, 5); if (f > .08) k.balken.fillStyle(f > .3 ? STIL.gold : STIL.pink).fillRoundedRect(x, 306, 96 * f, 10, 5);
+      if (f > 0) continue;
+      k.da = false; k.teile.forEach(o => o.destroy()); meldung(this, k.x, 230, 'Bis zum nächsten Mal!', STIL.blau); this.geht(k); this.naechster(900, k.p);
+    }
+  }
   update(z, ms) {
     this.bummler.forEach((g, i) => { g.x += g.v * ms; g.scaleX = .8 * Math.sign(g.v); if (g.x < -50 - RX && g.v < 0 || g.x > 1010 + RX && g.v > 0) g.v *= -1;  });
-    const t = this.lies(); if (!this.takt(t, ms)) this.wahl.tasten(t);
+    const t = this.lies(); if (!this.takt(t, ms)) { this.warten(Math.min(ms, 60)); this.wahl.tasten(t); }
   }
 }
 

@@ -6,7 +6,7 @@ const STIL = {
 const WERTE = {
   tempo: 240, reichweite: 66, jahreszeit: 120000,
   ruehren: 12, tasteRuehren: 1 / 36,            // Umdrehungen im Teig, Anteil je Tastendruck
-  ofen: 8000, ofenSperre: 1500, gold: [.62, .78], gut: [.48, .9], stueck: [2, 3, 4],
+  ofen: 8000, ofenSperre: 1500, goldBreite: .08, stueck: [2, 3, 4],
   felder: [0, 0, 0, 10, 20, 40, 70, 120, 250, 500, 900, 1600],   // Preis je Feld, die ersten drei gehören dir
   hausErnte: 9, haus: [0, 0, 40, 120, 350],      // Stufe 1 kostet Ernte, danach Taler
   flink: 4000, flinkeBeete: 6,                 // ganz am Anfang wachsen die ersten sechs Beete (zwei Runden) schneller
@@ -15,7 +15,9 @@ const WERTE = {
   pfluecken: 850, ertrag: 3,                   // Zeit je Frucht, Früchte je Feld
   sterne: [20, 80, 250, 800, 2500], proStern: .2,   // gebackene Stück bis zum nächsten Rezeptstern, Preisaufschlag je Stern
   offline: 4 * 3600e3,                         // so lange arbeiten die Helfer höchstens allein weiter
-  trinkgeld: .5, freund: 5                     // Aufschlag bei Wunschware, Herzen bis ein Tier mitsucht
+  wunsch: 1.5, geduld: 16000,                  // Aufpreis für Wunschware, so lange wartet ein Kunde am Stand
+  halt: 1000,                                  // so lange hält der Ofenwächter bei Goldbraun an
+  freund: 5                     // Aufschlag bei Wunschware, Herzen bis ein Tier mitsucht
 };
 const JAHR = ['Frühling', 'Sommer', 'Herbst', 'Winter'];
 const HAUS = ['', 'Häuschen', 'Linker Turm', 'Rechter Turm', 'Glitzerguss'];
@@ -39,20 +41,31 @@ const FRUCHT = {
   watte: { name: 'Zuckerwatte', viele: 'Zuckerwatten' },
   sahne: { name: 'Sahne', viele: 'Sahne' }
 };
-// Ein Rezept je Samen, so steht es auf dem Bogen.
+// Ein Rezept je Samen, so steht es auf dem Bogen. gar: Mitte der Goldzone im Ofen, teig: so wird gerührt.
 const REZEPT = {
-  erdbeere: { name: 'Erdbeerkuchen', braucht: { erdbeere: 6 }, preis: 5, form: 'torte' },
-  kuerbis: { name: 'Kürbismuffins', braucht: { kuerbis: 6 }, preis: 7, form: 'muffin' },
-  himbeere: { name: 'Himbeertorte', braucht: { himbeere: 7, sahne: 2, nuss: 1 }, preis: 10, form: 'torte' },
-  zitrone: { name: 'Zitronenkekse', braucht: { zitrone: 6, kristall: 2 }, preis: 13, form: 'keks' },
-  heidelbeere: { name: 'Heidelbeertarte', braucht: { heidelbeere: 8, kristall: 1 }, preis: 17, form: 'torte' },
-  kirsche: { name: 'Kirschtorte', braucht: { kirsche: 8, sahne: 3, vanille: 1 }, preis: 23, form: 'torte' },
-  kakao: { name: 'Schokobrownies', braucht: { kakao: 8, nuss: 1, vanille: 1 }, preis: 30, form: 'keks' },
-  kokos: { name: 'Kokosmakronen', braucht: { kokos: 8, muschel: 1 }, preis: 40, form: 'keks' },
-  ananas: { name: 'Ananastorte', braucht: { ananas: 9, sahne: 4, muschel: 2 }, preis: 52, form: 'torte' },
-  traube: { name: 'Traubentarte', braucht: { traube: 9, watte: 1 }, preis: 68, form: 'torte' },
-  sternfrucht: { name: 'Sternentorte', braucht: { sternfrucht: 10, sahne: 5, watte: 2, vanille: 1 }, preis: 90, form: 'torte' }
+  erdbeere: { name: 'Erdbeerkuchen', braucht: { erdbeere: 6 }, preis: 5, form: 'torte', gar: .7, teig: 'kreis' },
+  kuerbis: { name: 'Kürbismuffins', braucht: { kuerbis: 6 }, preis: 7, form: 'muffin', gar: .7, teig: 'kreis' },
+  himbeere: { name: 'Himbeertorte', braucht: { himbeere: 7, sahne: 2, nuss: 1 }, preis: 10, form: 'torte', gar: .66, teig: 'wechsel' },
+  zitrone: { name: 'Zitronenkekse', braucht: { zitrone: 6, kristall: 2 }, preis: 13, form: 'keks', gar: .74, teig: 'kneten' },
+  heidelbeere: { name: 'Heidelbeertarte', braucht: { heidelbeere: 8, kristall: 1 }, preis: 17, form: 'torte', gar: .64, teig: 'wechsel' },
+  kirsche: { name: 'Kirschtorte', braucht: { kirsche: 8, sahne: 3, vanille: 1 }, preis: 23, form: 'torte', gar: .7, teig: 'sachte' },
+  kakao: { name: 'Schokobrownies', braucht: { kakao: 8, nuss: 1, vanille: 1 }, preis: 30, form: 'keks', gar: .76, teig: 'kneten' },
+  kokos: { name: 'Kokosmakronen', braucht: { kokos: 8, muschel: 1 }, preis: 40, form: 'keks', gar: .62, teig: 'kneten' },
+  ananas: { name: 'Ananastorte', braucht: { ananas: 9, sahne: 4, muschel: 2 }, preis: 52, form: 'torte', gar: .72, teig: 'wechsel' },
+  traube: { name: 'Traubentarte', braucht: { traube: 9, watte: 1 }, preis: 68, form: 'torte', gar: .6, teig: 'sachte' },
+  sternfrucht: { name: 'Sternentorte', braucht: { sternfrucht: 10, sahne: 5, watte: 2, vanille: 1 }, preis: 90, form: 'torte', gar: .74, teig: 'sachte' }
 };
+// Stammkunden: kommen immer wieder, sobald es ihr Lieblingsgebäck gibt. Herzen heben ihren Aufpreis.
+const STAMM = {
+  krokant: { name: 'Frau Krokant', mag: 'erdbeere', look: { figur: 0, frisur: 3, haar: 1, haut: 0, kleidung: 1 } },
+  pudding: { name: 'Herr Pudding', mag: 'himbeere', look: { figur: 1, frisur: 2, haar: 0, haut: 1, kleidung: 3 } },
+  baiser: { name: 'Tante Baiser', mag: 'zitrone', look: { figur: 0, frisur: 0, haar: 3, haut: 2, kleidung: 0 } },
+  butterkeks: { name: 'Bauer Butterkeks', mag: 'kakao', look: { figur: 1, frisur: 3, haar: 1, haut: 0, kleidung: 2 } },
+  kandis: { name: 'Kapitän Kandis', mag: 'kokos', look: { figur: 1, frisur: 1, haar: 2, haut: 3, kleidung: 1 } },
+  praline: { name: 'Professorin Praline', mag: 'sternfrucht', look: { figur: 0, frisur: 2, haar: 2, haut: 1, kleidung: 3 } }
+};
+const STAMMHERZ = [2, 6, 12, 20, 30];           // Herzen bis zur nächsten Stufe, je Stufe 10 % mehr Aufpreis
+const stammStufe = k => STAMMHERZ.filter(z => (S.stamm[k] || 0) >= z).length;
 const ORT = {
   wald: { name: 'Puderzuckerwald', samen: ['kuerbis', 'himbeere'], sammeln: 'nuss', versteck: 'busch', leer: 'Nur Puderzucker' },
   berge: { name: 'Sahneberge', samen: ['zitrone', 'heidelbeere'], sammeln: 'kristall', versteck: 'sahne', leer: 'Nur Sahne', noetig: 'stiefel' },
@@ -78,7 +91,7 @@ const VERB = {
   duenger: { name: 'Zauberdünger', wo: 'garten', max: 10, preis: 20, mal: 1.7, sagt: n => `wächst ${pz(1 - .92 ** n)} schneller` },
   schuhe: { name: 'Flinke Schuhe', wo: 'garten', max: 6, preis: 15, mal: 1.8, sagt: n => `${pz(n * .12)} schneller laufen` },
   saemann: { name: 'Sämaschine', wo: 'garten', max: 1, preis: 60, mal: 1, sagt: () => 'sät nach der Ernte neu' },
-  stand: { name: 'Marktstand', wo: 'garten', max: 30, preis: 35, mal: 1.7, sagt: n => `${pz(n * .1)} mehr Taler` },
+  stand: { name: 'Marktstand', wo: 'garten', max: 30, preis: 35, mal: 1.7, ab: 12, dann: 1.35, sagt: n => `${pz(n * .1)} mehr Taler` },
   eimer: { name: 'Melkeimer', wo: 'weide', max: 10, preis: 18, mal: 1.65, sagt: n => n === 3 ? 'melkt allein weiter' : `${sek(WERTE.melken * .82 ** n)} je Kanne` },
   futter: { name: 'Kleefutter', wo: 'weide', max: 10, preis: 30, mal: 1.75, sagt: n => `${WERTE.sahne + n} Sahne je Kuh` },
   glocke: { name: 'Kuhglocke', wo: 'weide', max: 8, preis: 25, mal: 1.7, sagt: n => `nach ${sek(WERTE.milch * .86 ** n)} wieder voll` },
@@ -89,14 +102,16 @@ const VERB = {
   ofen: { name: 'Ofen', wo: 'kueche', max: 10, preis: 30, mal: 1.75, sagt: n => `backt in ${sek(WERTE.ofen * .85 ** n)}` },
   blech: { name: 'Backbleche', wo: 'kueche', max: 7, preis: 60, mal: 2.3, sagt: n => `${n + 1} Bleche auf einmal` },
   ruehrer: { name: 'Rührgerät', wo: 'kueche', max: 10, preis: 15, mal: 1.75, sagt: n => n === 3 ? 'rührt ab jetzt allein' : n > 3 ? `rührt allein in ${sek(ruehrZeit(n))}` : `${ruehrKraft(n).toFixed(1).replace('.', ',')}-mal so schnell` },
-  waechter: { name: 'Ofenwächter', wo: 'kueche', max: 3, preis: 120, mal: 3.2, sagt: n => ['', 'nichts brennt mehr an', 'trifft immer goldbraun', '1 Stück mehr je Blech'][n] },
+  waechter: { name: 'Ofenwächter', wo: 'kueche', max: 3, preis: 120, mal: 3.2, sagt: n => ['', 'nichts brennt mehr an', 'hält bei Goldbraun 1 s an', '1 Stück mehr je Blech'][n] },
   verzierer: { name: 'Verziermaschine', wo: 'kueche', max: 4, preis: 160, mal: 2.6, sagt: n => `${n} Stück extra je Blech` }
 };
-const stufe = k => S.up[k] || 0, verbPreis = k => Math.round(VERB[k].preis * VERB[k].mal ** stufe(k));
+const stufe = k => S.up[k] || 0, verbPreis = k => { const { preis, mal, ab = 99, dann = 1 } = VERB[k], n = stufe(k); return Math.round(preis * mal ** Math.min(n, ab) * dann ** Math.max(0, n - ab)); };   // ab Stufe ab steigt der Preis langsamer
 const ruehrKraft = n => 1.5 ** n, ruehrZeit = n => 9000 * .74 ** (n - 3), autoTakt = n => 22000 * .75 ** (n - 1), melkTakt = n => 12000 * .72 ** (n - 1);
 const helferTakt = n => 2600 * .8 ** (n - 1), gehilfeTakt = n => 9000 * .75 ** (n - 1);
 const pflueckZeit = () => WERTE.pfluecken * .84 ** stufe('korb'), ertrag = () => WERTE.ertrag + stufe('saatgut'), wachszeit = a => FRUCHT[a].zeit * .92 ** stufe('duenger') * (1 - .04 * dorfStufe('muehle'));
-const ofenZeit = () => WERTE.ofen * .85 ** stufe('ofen'), goldZone = () => [WERTE.gold[0] - .012 * stufe('ofen'), WERTE.gold[1] + .012 * stufe('ofen')], bleche = () => 1 + stufe('blech');
+const ofenZeit = () => WERTE.ofen * .85 ** stufe('ofen'), rang = a => Object.keys(REZEPT).indexOf(a),
+  goldHalb = a => WERTE.goldBreite * (1 - .045 * rang(a)) + .012 * stufe('ofen'), goldZone = a => [REZEPT[a].gar - goldHalb(a), REZEPT[a].gar + goldHalb(a)], gutZone = a => [REZEPT[a].gar - .22 - .012 * stufe('ofen'), Math.min(.98, REZEPT[a].gar + .2)],
+  schuebe = (a, n) => Math.min(n, rang(a) > 7 ? 3 : rang(a) > 3 ? 2 : 1), bleche = () => 1 + stufe('blech');
 
 // Abzeichen: jede erreichte Stufe bringt 2 % mehr Taler.
 const ABZEICHEN = {
@@ -133,7 +148,7 @@ const LOOK = {   // figur 0 Mädchen, 1 Junge; ältere Spielstände ohne figur b
 // ---------- Spielstand ----------
 const LEER = () => ({
   look: { frisur: 1, haar: 0, haut: 0, kleidung: 0 }, taler: 0, hat: {}, ware: {}, samen: ['erdbeere'], saat: 'erdbeere',
-  beete: Array(12).fill(null), felder: 3, up: {}, zahl: {}, stueck: {}, xp: 0, level: 1, auftraege: [], geheim: [], gz: {}, abz: 0, hier: 0, markt: 0, auto: 0, melkt: 0, kuehe: [], tag: { am: '', auf: [], rezept: null, besuch: [] }, stempel: 0, gold: [], dorf: {}, dorfDa: false, freund: {}, baum: 0, haus: 0, sachen: [], herz: {}, gebacken: {}, verkauft: 0, zeit: 0, fest: false
+  beete: Array(12).fill(null), felder: 3, up: {}, zahl: {}, stueck: {}, xp: 0, level: 1, auftraege: [], geheim: [], gz: {}, abz: 0, hier: 0, markt: 0, auto: 0, melkt: 0, kuehe: [], tag: { am: '', auf: [], rezept: null, besuch: [] }, stempel: 0, gold: [], dorf: {}, dorfDa: false, freund: {}, stamm: {}, baum: 0, haus: 0, sachen: [], herz: {}, gebacken: {}, verkauft: 0, zeit: 0, fest: false
 });
 let S = LEER();
 let versatz = 0; const uhr = () => Date.now() + versatz;     // beim Zusammenspielen gilt die Uhr des führenden Geräts
@@ -153,6 +168,7 @@ function geladen() {
   try {
     const neu = JSON.parse(localStorage.getItem(SPEICHER)); if (!neu || !begonnen(neu)) return null;
     const g = { ...LEER(), ...neu };
+    for (const k in g.hat) g.hat[k] = Math.max(0, g.hat[k] || 0);
     g.beete = Array.from({ length: 12 }, (_, i) => neu.beete[i] ?? null);   // Stände aus der Fassung mit 8 Feldern
     if (!neu.stueck) { for (const [a, n] of Object.entries(g.gebacken)) g.stueck[a] = n * 3; g.zahl = { verkauf: g.verkauft, back: Object.values(g.stueck).reduce((x, y) => x + y, 0) }; }
     return g;
