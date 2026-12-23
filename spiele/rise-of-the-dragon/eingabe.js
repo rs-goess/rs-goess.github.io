@@ -45,7 +45,7 @@ export function eingabeStart({ pause, ton, wecken }) {
     k.addEventListener('click', e => { if (e.detail === 0) E[was] = true; });
   }
   $('pauseknopf').onclick = pause; $('tonknopf').onclick = ton;
-  const w = document.documentElement; if (document.fullscreenEnabled && w.requestFullscreen) { $('voll').hidden = false; $('voll').onclick = () => (document.fullscreenElement ? document.exitFullscreen() : w.requestFullscreen()).catch(() => { $('voll').hidden = true; }); }
+  if (window.Vollbild?.kann) { $('voll').hidden = false; $('voll').onclick = Vollbild.schalten; }
 }
 export function lesen() {
   let x = stick.x, y = stick.y; for (const t of tasten) if (LENK[t]) { x += LENK[t][0]; y += LENK[t][1]; }
