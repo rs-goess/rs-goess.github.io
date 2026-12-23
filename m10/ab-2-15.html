@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#3B77A8">
+<title>2.15 AP-Training mit Flächen – Lernpfad</title>
+<link href="../assets/schriften/schriften.css" rel="stylesheet">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<script src="../assets/katex/katex.min.js"></script>
+<link rel="stylesheet" href="../assets/ab-pfad.css">
+</head>
+<body>
+<script>
+/* Mathe 10c · 2.15 AP-Training mit Flächen – Lernpfad, erzeugt mit lernpfade_bauen.py aus inhalt.py */
+window.PFAD = {
+ "fach": "Mathe 10c",
+ "titel": "2.15 AP-Training mit Flächen",
+ "zurueck": "material.html",
+ "thema": "mathe",
+ "breite": 21,
+ "ueberschrift": "AP-Training mit Flächen: Lösung Zeile für Zeile",
+ "karten": [
+  {
+   "chip": "Start",
+   "start": true,
+   "titel": "2.15 AB: AP-Training mit Flächen",
+   "html": "<p>Mit <span class=\"mini\" style=\"background:var(--petrol2);color:#fff\">Nächster Schritt<\/span> erscheint die Lösung <b>Zeile für Zeile<\/b> in Blau.<\/p><ol class=\"start\"><li>Rechne zuerst <b>selbst<\/b>.<\/li><li>Hängst du fest? <span class=\"mini\" style=\"background:var(--gelb)\">Tipp<\/span> hilft beim nächsten Schritt.<\/li><li><span class=\"mini\" style=\"background:var(--orange);color:#fff\">Glühbirne<\/span> erklärt eine schwierige Stelle.<\/li><\/ol><div class=\"box\"><b>Drei Fragen aus der Abschlussprüfung:<\/b><br>Für welche $x$ gibt es Figuren? Gleichsetzen.<br>Wann ist der Flächeninhalt maximal? Scheitel mit dem TR.<br>Für welche $x$ beträgt er …? Term gleich Zahl setzen.<\/div><div class=\"box\"><b>Farben beim Einsetzen:<\/b> <b style=\"color:#E8590C\">orange<\/b> = $x$-Wert, <b style=\"color:#2B8A3E\">grün<\/b> = $y$-Wert.<\/div><div class=\"box\">📱 Am Handy: <b>quer halten<\/b> oder die <b>Lupe<\/b> nehmen.<\/div>"
+  },
+  {
+   "chip": "1 a, b",
+   "name": "Aufgabe 1 a) und b) – Dreiecke",
+   "check": {
+    "frage": "b) Ergebnis prüfen: Wie lautet die größere Lösung?",
+    "einh": "",
+    "ok": [
+     5
+    ],
+    "exakt": 5,
+    "bsp": "3",
+    "fehler": [
+     {
+      "w": 2,
+      "rel": 0.002,
+      "t": "Vorzeichen prüfen: Der Nenner $2a=-1$ ist negativ."
+     },
+     {
+      "w": -2,
+      "rel": 0.002,
+      "t": "Das ist die kleinere Lösung."
+     }
+    ]
+   },
+   "teile": [
+    {
+     "bild": "bilder/ab-2-15/s1.webp",
+     "top": 0,
+     "y0": 2.69,
+     "y1": 20.89,
+     "zeilen": []
+    },
+    {
+     "loesung": {
+      "spalten": [
+       {
+        "x": 1.4,
+        "zeilen": [
+         {
+          "tl": "a)",
+          "z": "$x=\\textcolor{#E8590C}{-1}$: $A_1\\,(-1\\,|\\,1{,}5)$; $B_1\\,(-1\\,|\\,-1{,}5)$; $C_1\\,(3\\,|\\,-1{,}5)$",
+          "cls": "satz",
+          "s": "a) Erstes Dreieck",
+          "tipp": "$x=-1$ in $p$ und in $g$ einsetzen. $C_1$ liegt 4 LE rechts von $B_1$.",
+          "p": 1
+         },
+         {
+          "z": "$x=\\textcolor{#E8590C}{1}$: $A_2\\,(1\\,|\\,5{,}5)$; $B_2\\,(1\\,|\\,-0{,}5)$; $C_2\\,(5\\,|\\,-0{,}5)$",
+          "cls": "satz",
+          "s": "a) Zweites Dreieck",
+          "tipp": "Genauso mit $x=1$.",
+          "p": 1
+         },
+         {
+          "tl": "b)",
+          "z": "$-0{,}5x^2+2x+4=0{,}5x-1$",
+          "s": "b) Gleichsetzen",
+          "tipp": "Die Grenzen sind die Schnittpunkte.",
+          "p": 1,
+          "cmd": "-\\,0{,}5x+1",
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Wann gibt es Figuren?",
+             "t": "Nur dort, wo der obere Graph wirklich über dem unteren liegt."
+            },
+            {
+             "k": "Grenzen",
+             "t": "In den Schnittpunkten ist die Strecke 0 LE lang. Diese Werte gehören nicht dazu."
+            },
+            {
+             "k": "Schreibweise",
+             "t": "Darum zeigen die eckigen Klammern nach außen.",
+             "f": "$]-2;\\ 5[$"
+            }
+           ]
+          }
+         },
+         {
+          "z": "$-0{,}5x^2+1{,}5x+5=0$",
+          "s": "b) Ordnen",
+          "tipp": "$4+1=5$"
+         },
+         {
+          "z": "$D=1{,}5^2-4\\cdot(-0{,}5)\\cdot5=12{,}25$",
+          "s": "b) Diskriminante",
+          "tipp": "$D=b^2-4ac$",
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Klammern setzen",
+             "t": "Negative Zahlen immer mit Klammer einsetzen.",
+             "f": "$(-4)^2=16$"
+            },
+            {
+             "k": "Minus mal minus",
+             "t": "Ist $c$ negativ, wird der hintere Teil positiv.",
+             "f": "$-4\\cdot1\\cdot(-12)=+48$"
+            }
+           ]
+          }
+         },
+         {
+          "z": "$x_{1/2}=\\dfrac{-1{,}5\\pm3{,}5}{-1}$",
+          "s": "b) Einsetzen",
+          "tipp": "$\\sqrt{12{,}25}=3{,}5$",
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Ordnen",
+             "t": "Rechts muss 0 stehen.",
+             "f": "$ax^2+bx+c=0$"
+            },
+            {
+             "k": "Ablesen",
+             "t": "$a$, $b$ und $c$ immer mit Vorzeichen."
+            },
+            {
+             "k": "Diskriminante",
+             "f": "$D=b^2-4ac$"
+            },
+            {
+             "k": "Einsetzen",
+             "t": "Steht in der Merkhilfe.",
+             "f": "$x_{1/2}=\\dfrac{-b\\pm\\sqrt{D}}{2a}$"
+            }
+           ]
+          }
+         },
+         {
+          "z": "$x_1=-2$; $x_2=5$; dazwischen liegt $p$ über $g$.",
+          "cls": "satz",
+          "s": "b) Lösungen",
+          "tipp": "Vergleiche mit dem angegebenen Intervall.",
+          "p": 1
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "chip": "1 c, d",
+   "name": "Aufgabe 1 c) und d) – Terme",
+   "teile": [
+    {
+     "bild": "bilder/ab-2-15/s1.webp",
+     "top": 0,
+     "y0": 2.69,
+     "y1": 9.69,
+     "zeilen": []
+    },
+    {
+     "loesung": {
+      "spalten": [
+       {
+        "x": 1.4,
+        "zeilen": [
+         {
+          "tl": "c)",
+          "z": "$|\\overline{A_nB_n}|(x)=[(-0{,}5x^2+2x+4)-(0{,}5x-1)]\\ \\mathrm{LE}$",
+          "s": "c) Ansatz",
+          "tipp": "Oben minus unten.",
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Oben minus unten",
+             "t": "$y$-Wert des oberen Punktes minus $y$-Wert des unteren Punktes."
+            },
+            {
+             "k": "Klammer",
+             "t": "Der untere Term kommt in eine Klammer. Das Minus davor dreht alle Vorzeichen.",
+             "f": "$-(0{,}5x-1)=-0{,}5x+1$"
+            }
+           ]
+          }
+         },
+         {
+          "z": "$=(-0{,}5x^2+2x+4-0{,}5x+1)\\ \\mathrm{LE}$",
+          "s": "c) Klammer auflösen",
+          "tipp": "Vorzeichen drehen.",
+          "dx": 2.6
+         },
+         {
+          "z": "<span class=\"unter\">$=(-0{,}5x^2+1{,}5x+5)\\ \\mathrm{LE}$<\/span>",
+          "s": "c) Zusammenfassen",
+          "tipp": "$2x-0{,}5x=1{,}5x$",
+          "p": 1,
+          "dx": 2.6
+         },
+         {
+          "tl": "d)",
+          "z": "$A(x)=\\dfrac{1}{2}\\cdot|\\overline{B_nC_n}|\\cdot|\\overline{A_nB_n}|(x)$",
+          "s": "d) Formel",
+          "tipp": "Dreieck: Grundseite mal Höhe durch 2.",
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Formel zuerst",
+             "t": "Schreibe die Flächenformel hin."
+            },
+            {
+             "k": "Einsetzen",
+             "t": "Die feste Länge ist eine Zahl, die Strecke mit $x$ ist der Term von vorhin."
+            },
+            {
+             "k": "Ausmultiplizieren",
+             "t": "Jeden Summanden in der Klammer multiplizieren."
+            }
+           ]
+          }
+         },
+         {
+          "z": "$=\\dfrac{1}{2}\\cdot4\\cdot(-0{,}5x^2+1{,}5x+5)\\ \\mathrm{FE}$",
+          "s": "d) Einsetzen",
+          "tipp": "$|\\overline{B_nC_n}|=4$ LE",
+          "dx": 1.1
+         },
+         {
+          "z": "<span class=\"unter\">$=(-x^2+3x+10)\\ \\mathrm{FE}$<\/span>",
+          "s": "d) Ergebnis",
+          "tipp": "Jeden Summanden mal 2.",
+          "p": 1,
+          "dx": 1.1
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "chip": "1 e, f",
+   "name": "Aufgabe 1 e) und f) – Maximum und Gleichung",
+   "check": {
+    "frage": "e) Ergebnis prüfen: Wie groß ist der maximale Flächeninhalt?",
+    "einh": "FE",
+    "ok": [
+     12.25
+    ],
+    "exakt": 12.25,
+    "bsp": "8,5",
+    "fehler": [
+     {
+      "w": 1.5,
+      "rel": 0.002,
+      "t": "1,5 ist der Wert für $x$. Gesucht ist der $y$-Wert des Scheitels."
+     },
+     {
+      "w": 10,
+      "rel": 0.002,
+      "t": "10 ist der Flächeninhalt für $x=0$, nicht der größte."
+     }
+    ]
+   },
+   "teile": [
+    {
+     "bild": "bilder/ab-2-15/s1.webp",
+     "top": 0,
+     "y0": 2.69,
+     "y1": 9.69,
+     "zeilen": []
+    },
+    {
+     "loesung": {
+      "spalten": [
+       {
+        "x": 1.4,
+        "zeilen": [
+         {
+          "tl": "e)",
+          "z": "$a=-1<0$: Maximum; TR: $S\\,(1{,}5\\,|\\,12{,}25)$",
+          "cls": "satz",
+          "s": "e) Scheitel",
+          "tipp": "TR mit $-1$; $3$; $10$",
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "TR-Menü",
+             "t": "Gleichung/Funktion, Polynom, Grad 2. Dann $a$, $b$ und $c$ eingeben."
+            },
+            {
+             "k": "Weiterdrücken",
+             "t": "Nach den Lösungen zeigt der TR den Scheitelpunkt."
+            },
+            {
+             "k": "Lesen",
+             "t": "Der $x$-Wert sagt, <b>wo<\/b> der größte oder kleinste Wert liegt. Der $y$-Wert ist der Wert selbst."
+            }
+           ]
+          }
+         },
+         {
+          "z": "<span class=\"unter\">$A_{max}=12{,}25\\ \\mathrm{FE}$<\/span> für $x=1{,}5$",
+          "s": "e) Antwort",
+          "tipp": "Der $y$-Wert ist der Flächeninhalt.",
+          "p": 1
+         },
+         {
+          "tl": "f)",
+          "z": "$-x^2+3x+10=6$",
+          "s": "f) Gleichung",
+          "tipp": "Der Term soll 6 ergeben.",
+          "p": 1,
+          "cmd": "-\\,6"
+         },
+         {
+          "z": "$-x^2+3x+4=0$",
+          "s": "f) Ordnen",
+          "tipp": "$10-6=4$"
+         },
+         {
+          "z": "$D=3^2-4\\cdot(-1)\\cdot4=25$",
+          "s": "f) Diskriminante",
+          "tipp": "$D=b^2-4ac$",
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Klammern setzen",
+             "t": "Negative Zahlen immer mit Klammer einsetzen.",
+             "f": "$(-4)^2=16$"
+            },
+            {
+             "k": "Minus mal minus",
+             "t": "Ist $c$ negativ, wird der hintere Teil positiv.",
+             "f": "$-4\\cdot1\\cdot(-12)=+48$"
+            }
+           ]
+          }
+         },
+         {
+          "z": "<span class=\"unter\">$x_1=-1;\\ x_2=4$<\/span>",
+          "s": "f) Lösungen",
+          "tipp": "Liegen beide im Intervall?",
+          "p": 1
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "chip": "2 a, b",
+   "name": "Aufgabe 2 a) und b) – Drachenvierecke (AP 2022)",
+   "check": {
+    "frage": "b) Ergebnis prüfen: Wie lautet die größere Lösung (zwei Stellen nach dem Komma)?",
+    "einh": "",
+    "ok": [
+     7.44
+    ],
+    "exakt": 7.440764,
+    "bsp": "5,25",
+    "fehler": [
+     {
+      "w": 0.94,
+      "rel": 0.002,
+      "t": "Vorzeichen prüfen: Der Nenner $2a=-1$ ist negativ."
+     }
+    ]
+   },
+   "teile": [
+    {
+     "bild": "bilder/ab-2-15/s2.webp",
+     "top": 0,
+     "y0": 0.94,
+     "y1": 12.34,
+     "zeilen": []
+    },
+    {
+     "loesung": {
+      "spalten": [
+       {
+        "x": 1.4,
+        "zeilen": [
+         {
+          "tl": "a)",
+          "z": "$|\\overline{B_nD_n}|(x)=[(-0{,}5x^2+3x+0{,}5)-(-0{,}25x-3)]\\ \\mathrm{LE}$",
+          "s": "a) Ansatz",
+          "tipp": "Oben minus unten: $D_n$ liegt auf $p$, $B_n$ auf $g$.",
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Oben minus unten",
+             "t": "$y$-Wert des oberen Punktes minus $y$-Wert des unteren Punktes."
+            },
+            {
+             "k": "Klammer",
+             "t": "Der untere Term kommt in eine Klammer. Das Minus davor dreht alle Vorzeichen.",
+             "f": "$-(0{,}5x-1)=-0{,}5x+1$"
+            }
+           ]
+          }
+         },
+         {
+          "z": "$=(-0{,}5x^2+3x+0{,}5+0{,}25x+3)\\ \\mathrm{LE}$",
+          "s": "a) Klammer auflösen",
+          "tipp": "Minus mal minus ergibt plus.",
+          "dx": 2.6
+         },
+         {
+          "z": "<span class=\"unter\">$=(-0{,}5x^2+3{,}25x+3{,}5)\\ \\mathrm{LE}$<\/span>",
+          "s": "a) Zusammenfassen",
+          "p": 1,
+          "dx": 2.6
+         },
+         {
+          "tl": "b)",
+          "z": "$-0{,}5x^2+3{,}25x+3{,}5=0$",
+          "s": "b) Ansatz",
+          "tipp": "An den Grenzen ist die Diagonale 0 LE lang.",
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Wann gibt es Figuren?",
+             "t": "Nur dort, wo der obere Graph wirklich über dem unteren liegt."
+            },
+            {
+             "k": "Grenzen",
+             "t": "In den Schnittpunkten ist die Strecke 0 LE lang. Diese Werte gehören nicht dazu."
+            },
+            {
+             "k": "Schreibweise",
+             "t": "Darum zeigen die eckigen Klammern nach außen.",
+             "f": "$]-2;\\ 5[$"
+            }
+           ]
+          }
+         },
+         {
+          "z": "$D=3{,}25^2-4\\cdot(-0{,}5)\\cdot3{,}5=17{,}5625$",
+          "s": "b) Diskriminante",
+          "tipp": "$D=b^2-4ac$"
+         },
+         {
+          "z": "$x_{1/2}=\\dfrac{-3{,}25\\pm\\sqrt{17{,}5625}}{-1}$",
+          "s": "b) Einsetzen",
+          "tipp": "$2a=-1$",
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Ordnen",
+             "t": "Rechts muss 0 stehen.",
+             "f": "$ax^2+bx+c=0$"
+            },
+            {
+             "k": "Ablesen",
+             "t": "$a$, $b$ und $c$ immer mit Vorzeichen."
+            },
+            {
+             "k": "Diskriminante",
+             "f": "$D=b^2-4ac$"
+            },
+            {
+             "k": "Einsetzen",
+             "t": "Steht in der Merkhilfe.",
+             "f": "$x_{1/2}=\\dfrac{-b\\pm\\sqrt{D}}{2a}$"
+            }
+           ]
+          }
+         },
+         {
+          "z": "$x_1=-0{,}94$; $x_2=7{,}44$; <span class=\"unter\">$x\\in\\ ]-0{,}94;\\ 7{,}44[$<\/span>",
+          "s": "b) Intervall",
+          "p": 1
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "chip": "2 c, d",
+   "name": "Aufgabe 2 c) und d) – Drachenvierecke (AP 2022)",
+   "check": {
+    "frage": "c) Ergebnis prüfen: Wie groß ist der maximale Flächeninhalt (zwei Stellen nach dem Komma)?",
+    "einh": "FE",
+    "ok": [
+     26.34
+    ],
+    "exakt": 26.34375,
+    "bsp": "15,25",
+    "fehler": [
+     {
+      "w": 52.69,
+      "rel": 0.002,
+      "t": "Faktor $\\dfrac{1}{2}$ vergessen: $A=\\dfrac{1}{2}\\cdot e\\cdot f$"
+     },
+     {
+      "w": 3.25,
+      "rel": 0.002,
+      "t": "3,25 ist der Wert für $x$."
+     },
+     {
+      "w": 8.78,
+      "rel": 0.002,
+      "t": "Das ist die längste Diagonale. Es fehlt noch die Flächenformel."
+     }
+    ]
+   },
+   "teile": [
+    {
+     "bild": "bilder/ab-2-15/s2.webp",
+     "top": 0,
+     "y0": 0.94,
+     "y1": 7.14,
+     "zeilen": []
+    },
+    {
+     "loesung": {
+      "spalten": [
+       {
+        "x": 1.4,
+        "zeilen": [
+         {
+          "tl": "c)",
+          "z": "$A(x)=\\dfrac{1}{2}\\cdot6\\cdot(-0{,}5x^2+3{,}25x+3{,}5)\\ \\mathrm{FE}$",
+          "s": "c) Formel",
+          "tipp": "Drachenviereck: halbes Produkt der Diagonalen.",
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Formel zuerst",
+             "t": "Schreibe die Flächenformel hin."
+            },
+            {
+             "k": "Einsetzen",
+             "t": "Die feste Länge ist eine Zahl, die Strecke mit $x$ ist der Term von vorhin."
+            },
+            {
+             "k": "Ausmultiplizieren",
+             "t": "Jeden Summanden in der Klammer multiplizieren."
+            }
+           ]
+          }
+         },
+         {
+          "z": "$A(x)=(-1{,}5x^2+9{,}75x+10{,}5)\\ \\mathrm{FE}$",
+          "s": "c) Ausmultiplizieren",
+          "tipp": "Jeden Summanden mal 3.",
+          "p": 1
+         },
+         {
+          "z": "TR: $S\\,(3{,}25\\,|\\,26{,}34)$; <span class=\"unter\">$A_{max}=26{,}34\\ \\mathrm{FE}$<\/span> für $x=3{,}25$",
+          "s": "c) Maximum",
+          "tipp": "$a<0$: Der Scheitel ist der höchste Punkt.",
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "TR-Menü",
+             "t": "Gleichung/Funktion, Polynom, Grad 2. Dann $a$, $b$ und $c$ eingeben."
+            },
+            {
+             "k": "Weiterdrücken",
+             "t": "Nach den Lösungen zeigt der TR den Scheitelpunkt."
+            },
+            {
+             "k": "Lesen",
+             "t": "Der $x$-Wert sagt, <b>wo<\/b> der größte oder kleinste Wert liegt. Der $y$-Wert ist der Wert selbst."
+            }
+           ]
+          }
+         },
+         {
+          "tl": "d)",
+          "z": "$-0{,}5x^2+3{,}25x+3{,}5=8$",
+          "s": "d) Gleichung",
+          "tipp": "Die Diagonale ist 8 LE lang.",
+          "p": 1,
+          "cmd": "-\\,8"
+         },
+         {
+          "z": "$-0{,}5x^2+3{,}25x-4{,}5=0$",
+          "s": "d) Ordnen",
+          "tipp": "$3{,}5-8=-4{,}5$"
+         },
+         {
+          "z": "$D=10{,}5625-9=1{,}5625$",
+          "s": "d) Diskriminante",
+          "tipp": "$D=b^2-4ac$"
+         },
+         {
+          "z": "$x_{1/2}=\\dfrac{-3{,}25\\pm1{,}25}{-1}$",
+          "s": "d) Einsetzen",
+          "tipp": "$\\sqrt{1{,}5625}=1{,}25$",
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Ordnen",
+             "t": "Rechts muss 0 stehen.",
+             "f": "$ax^2+bx+c=0$"
+            },
+            {
+             "k": "Ablesen",
+             "t": "$a$, $b$ und $c$ immer mit Vorzeichen."
+            },
+            {
+             "k": "Diskriminante",
+             "f": "$D=b^2-4ac$"
+            },
+            {
+             "k": "Einsetzen",
+             "t": "Steht in der Merkhilfe.",
+             "f": "$x_{1/2}=\\dfrac{-b\\pm\\sqrt{D}}{2a}$"
+            }
+           ]
+          }
+         },
+         {
+          "z": "<span class=\"unter\">$x_1=2;\\ x_2=4{,}5$<\/span>",
+          "s": "d) Lösungen",
+          "p": 1
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "chip": "Ende",
+   "start": true,
+   "titel": "Geschafft! 🎉",
+   "html": "<p>Verbessere dein Blatt mit einer anderen Farbe. Notiere dir, was du noch üben willst.<\/p><p><a href=\"parabel-navi.html\" style=\"color:#3B77A8;font-weight:bold\">Zum Parabel-Navi<\/a> · <a href=\"material.html\" style=\"color:#3B77A8;font-weight:bold\">Zum Material<\/a><\/p>"
+  }
+ ]
+};
+</script>
+<script src="../assets/ab-pfad.js"></script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>

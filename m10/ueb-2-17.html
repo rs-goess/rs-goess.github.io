@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#3B77A8">
+<title>2.17 Fit für die 2. Schulaufgabe – Lernpfad</title>
+<link href="../assets/schriften/schriften.css" rel="stylesheet">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<script src="../assets/katex/katex.min.js"></script>
+<link rel="stylesheet" href="../assets/ab-pfad.css">
+</head>
+<body>
+<script>
+/* Mathe 10c · 2.17 Fit für die 2. Schulaufgabe – Lernpfad, erzeugt mit lernpfade_bauen.py aus inhalt.py */
+window.PFAD = {
+ "fach": "Mathe 10c",
+ "titel": "2.17 Fit für die 2. Schulaufgabe",
+ "zurueck": "material.html",
+ "thema": "mathe",
+ "breite": 21,
+ "ueberschrift": "Fit für die 2. Schulaufgabe: Lösung Zeile für Zeile",
+ "karten": [
+  {
+   "chip": "Start",
+   "start": true,
+   "titel": "2.17 Übungsblatt: Fit für die 2. Schulaufgabe",
+   "html": "<p>Mit <span class=\"mini\" style=\"background:var(--petrol2);color:#fff\">Nächster Schritt<\/span> erscheint die Lösung <b>Zeile für Zeile<\/b> in Blau.<\/p><ol class=\"start\"><li>Rechne zuerst <b>selbst<\/b>.<\/li><li>Hängst du fest? <span class=\"mini\" style=\"background:var(--gelb)\">Tipp<\/span> hilft beim nächsten Schritt.<\/li><li><span class=\"mini\" style=\"background:var(--orange);color:#fff\">Glühbirne<\/span> erklärt eine schwierige Stelle.<\/li><\/ol><div class=\"box\"><b>Reihenfolge:<\/b> Kreuze im Check oben auf dem Blatt an, wie sicher du bist. Starte bei einer Aufgabe, bei der du unsicher bist. Gerechnet wird auf dem Extrablatt.<\/div><div class=\"box\"><b>Farben beim Einsetzen:<\/b> <b style=\"color:#E8590C\">orange<\/b> = $x$-Wert, <b style=\"color:#2B8A3E\">grün<\/b> = $y$-Wert.<\/div><div class=\"box\">📱 Am Handy: <b>quer halten<\/b> oder die <b>Lupe<\/b> nehmen.<\/div>"
+  },
+  {
+   "chip": "1",
+   "name": "Aufgabe 1 – Gleichungen lösen",
+   "check": {
+    "frage": "e) Ergebnis prüfen: Wie lautet die größere Lösung?",
+    "einh": "",
+    "ok": [
+     4
+    ],
+    "exakt": 4,
+    "bsp": "7",
+    "fehler": [
+     {
+      "w": 2,
+      "rel": 0.002,
+      "t": "Vorzeichen prüfen: Der Nenner $2a=-1$ ist negativ."
+     },
+     {
+      "w": -2,
+      "rel": 0.002,
+      "t": "Das ist die kleinere Lösung."
+     }
+    ]
+   },
+   "teile": [
+    {
+     "bild": "bilder/ueb-2-17/s1.webp",
+     "top": 0,
+     "y0": 7.77,
+     "y1": 11.37,
+     "zeilen": []
+    },
+    {
+     "loesung": {
+      "spalten": [
+       {
+        "x": 1.4,
+        "zeilen": [
+         {
+          "tl": "a)",
+          "z": "$x^2=9$",
+          "s": "a) Wurzel ziehen",
+          "tipp": "Kein $x$ ohne Quadrat: nach $x^2$ auflösen.",
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Zwei Zahlen",
+             "t": "Zwei Zahlen ergeben quadriert dasselbe: eine positive und ihre Gegenzahl.",
+             "f": "$3^2=9 \\text{ und } (-3)^2=9$"
+            },
+            {
+             "k": "Darum",
+             "t": "Beim Wurzelziehen immer plus <b>und<\/b> minus notieren."
+            }
+           ]
+          }
+         },
+         {
+          "z": "<span class=\"unter\">$\\mathbb{L}=\\{-3;\\ 3\\}$<\/span>",
+          "s": "a) Lösungsmenge",
+          "p": 1
+         },
+         {
+          "tl": "b)",
+          "z": "$x\\cdot(x+7)=0$",
+          "s": "b) Ausklammern",
+          "tipp": "Keine Zahl ohne $x$.",
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Produkt gleich 0",
+             "t": "Ein Produkt ist genau dann 0, wenn mindestens ein Faktor 0 ist.",
+             "f": "$a\\cdot b=0$"
+            },
+            {
+             "k": "Also zwei Fälle",
+             "t": "Entweder der Faktor vor der Klammer ist 0 oder die Klammer ist 0."
+            }
+           ]
+          }
+         },
+         {
+          "z": "<span class=\"unter\">$\\mathbb{L}=\\{-7;\\ 0\\}$<\/span>",
+          "s": "b) Lösungsmenge",
+          "p": 1
+         }
+        ]
+       },
+       {
+        "x": 7.6,
+        "zeilen": [
+         {
+          "tl": "c)",
+          "z": "$D=1+48=49$",
+          "s": "c) Diskriminante",
+          "tipp": "$a=1$; $b=-1$; $c=-12$",
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Ordnen",
+             "t": "Rechts muss 0 stehen.",
+             "f": "$ax^2+bx+c=0$"
+            },
+            {
+             "k": "Ablesen",
+             "t": "$a$, $b$ und $c$ immer mit Vorzeichen."
+            },
+            {
+             "k": "Diskriminante",
+             "f": "$D=b^2-4ac$"
+            },
+            {
+             "k": "Einsetzen",
+             "t": "Steht in der Merkhilfe.",
+             "f": "$x_{1/2}=\\dfrac{-b\\pm\\sqrt{D}}{2a}$"
+            }
+           ]
+          }
+         },
+         {
+          "z": "<span class=\"unter\">$\\mathbb{L}=\\{-3;\\ 4\\}$<\/span>",
+          "s": "c) Lösungsmenge",
+          "tipp": "$x_{1/2}=(1\\pm7):2$",
+          "p": 1
+         },
+         {
+          "tl": "d)",
+          "z": "$x^2=-4$",
+          "s": "d) Wurzel ziehen?",
+          "tipp": "Kann ein Quadrat negativ sein?",
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Quadrate sind nie negativ",
+             "t": "Egal ob $x$ positiv oder negativ ist: $x^2$ ist nie kleiner als 0."
+            },
+            {
+             "k": "Folge",
+             "t": "Steht rechts eine negative Zahl, gibt es keine Lösung.",
+             "f": "$\\mathbb{L}=\\{\\ \\}$"
+            }
+           ]
+          }
+         },
+         {
+          "z": "<span class=\"unter\">$\\mathbb{L}=\\{\\ \\}$<\/span>",
+          "s": "d) Lösungsmenge",
+          "p": 1
+         }
+        ]
+       },
+       {
+        "x": 13.8,
+        "zeilen": [
+         {
+          "tl": "e)",
+          "z": "$D=1+8=9$",
+          "s": "e) Diskriminante",
+          "tipp": "$a=-0{,}5$; $b=1$; $c=4$",
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Ordnen",
+             "t": "Rechts muss 0 stehen.",
+             "f": "$ax^2+bx+c=0$"
+            },
+            {
+             "k": "Ablesen",
+             "t": "$a$, $b$ und $c$ immer mit Vorzeichen."
+            },
+            {
+             "k": "Diskriminante",
+             "f": "$D=b^2-4ac$"
+            },
+            {
+             "k": "Einsetzen",
+             "t": "Steht in der Merkhilfe.",
+             "f": "$x_{1/2}=\\dfrac{-b\\pm\\sqrt{D}}{2a}$"
+            }
+           ]
+          }
+         },
+         {
+          "z": "<span class=\"unter\">$\\mathbb{L}=\\{-2;\\ 4\\}$<\/span>",
+          "s": "e) Lösungsmenge",
+          "tipp": "$x_{1/2}=(-1\\pm3):(-1)$",
+          "p": 1
+         },
+         {
+          "tl": "f)",
+          "z": "$x^2-6x+9=0;\\ D=0$",
+          "s": "f) Ordnen",
+          "tipp": "Alles auf eine Seite.",
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "D größer 0",
+             "t": "Die Wurzel hat zwei Vorzeichen: zwei Lösungen."
+            },
+            {
+             "k": "D gleich 0",
+             "t": "Plus 0 und minus 0 sind gleich: eine Lösung."
+            },
+            {
+             "k": "D kleiner 0",
+             "t": "Aus einer negativen Zahl gibt es keine Wurzel: keine Lösung."
+            }
+           ]
+          }
+         },
+         {
+          "z": "<span class=\"unter\">$\\mathbb{L}=\\{3\\}$<\/span>",
+          "s": "f) Lösungsmenge",
+          "p": 1
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "chip": "2",
+   "name": "Aufgabe 2 – Fehler finden",
+   "teile": [
+    {
+     "bild": "bilder/ueb-2-17/s1.webp",
+     "top": 0,
+     "y0": 11.57,
+     "y1": 14.67,
+     "zeilen": []
+    },
+    {
+     "loesung": {
+      "spalten": [
+       {
+        "x": 1.4,
+        "zeilen": [
+         {
+          "tl": "a)",
+          "z": "Durch $x$ teilen verliert die Lösung $x=0$.",
+          "cls": "satz",
+          "s": "a) Fehler",
+          "tipp": "Setze $x=0$ ein. Stimmt die Gleichung?",
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Durch 0 teilen",
+             "t": "Teilst du durch $x$, setzt du voraus, dass $x$ nicht 0 ist."
+            },
+            {
+             "k": "Folge",
+             "t": "Die Lösung $x=0$ geht verloren. Bringe stattdessen alles auf eine Seite und klammere $x$ aus."
+            }
+           ]
+          }
+         },
+         {
+          "z": "$3x^2-12x=0$",
+          "s": "a) Ordnen",
+          "tipp": "Alles auf eine Seite."
+         },
+         {
+          "z": "$3x\\cdot(x-4)=0$",
+          "s": "a) Ausklammern"
+         },
+         {
+          "z": "<span class=\"unter\">$\\mathbb{L}=\\{0;\\ 4\\}$<\/span>",
+          "s": "a) Lösungsmenge",
+          "p": 1
+         }
+        ]
+       },
+       {
+        "x": 11.0,
+        "zeilen": [
+         {
+          "tl": "b)",
+          "z": "Es wurde nicht geordnet: $c=-8$",
+          "cls": "satz",
+          "s": "b) Fehler",
+          "tipp": "Rechts muss 0 stehen.",
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Ordnen",
+             "t": "Rechts muss 0 stehen.",
+             "f": "$ax^2+bx+c=0$"
+            },
+            {
+             "k": "Ablesen",
+             "t": "$a$, $b$ und $c$ immer mit Vorzeichen."
+            },
+            {
+             "k": "Diskriminante",
+             "f": "$D=b^2-4ac$"
+            },
+            {
+             "k": "Einsetzen",
+             "t": "Steht in der Merkhilfe.",
+             "f": "$x_{1/2}=\\dfrac{-b\\pm\\sqrt{D}}{2a}$"
+            }
+           ]
+          }
+         },
+         {
+          "z": "$x^2+2x-8=0$",
+          "s": "b) Ordnen"
+         },
+         {
+          "z": "$D=2^2-4\\cdot1\\cdot(-8)=36$",
+          "s": "b) Diskriminante",
+          "p": 1
+         },
+         {
+          "z": "<span class=\"unter\">$\\mathbb{L}=\\{-4;\\ 2\\}$<\/span>",
+          "s": "b) Lösungsmenge",
+          "tipp": "$x_{1/2}=(-2\\pm6):2$",
+          "p": 1
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "chip": "3 a",
+   "name": "Aufgabe 3 a) – Gleichung der Parabel",
+   "check": {
+    "frage": "a) Ergebnis prüfen: Welchen Wert hat $b$?",
+    "einh": "",
+    "ok": [
+     2.5
+    ],
+    "exakt": 2.5,
+    "bsp": "1,5",
+    "fehler": [
+     {
+      "w": 0.5,
+      "rel": 0.002,
+      "t": "0,5 ist der Wert von $c$."
+     }
+    ]
+   },
+   "teile": [
+    {
+     "bild": "bilder/ueb-2-17/s1.webp",
+     "top": 0,
+     "y0": 14.99,
+     "y1": 19.29,
+     "zeilen": []
+    },
+    {
+     "loesung": {
+      "spalten": [
+       {
+        "x": 1.4,
+        "zeilen": [
+         {
+          "tl": "a)",
+          "z": "$P\\,(\\textcolor{#E8590C}{-1}\\,|\\,\\textcolor{#2B8A3E}{-2{,}5})$ in $p$ einsetzen",
+          "cls": "satz",
+          "s": "a) Punkt P",
+          "tipp": "$x$ und $y$ einsetzen.",
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Einsetzen",
+             "t": "Beide Punkte in die Gleichung einsetzen. Das ergibt (I) und (II)."
+            },
+            {
+             "k": "Nach c auflösen",
+             "t": "Beide Gleichungen so umformen, dass $c$ allein steht."
+            },
+            {
+             "k": "Gleichsetzen",
+             "t": "Zweimal $c$: Die anderen Seiten sind gleich."
+            }
+           ]
+          }
+         },
+         {
+          "z": "(I)$\\ \\textcolor{#2B8A3E}{-2{,}5}=-0{,}5\\cdot(\\textcolor{#E8590C}{-1})^2+b\\cdot(\\textcolor{#E8590C}{-1})+c$",
+          "cls": "satz",
+          "s": "a) Gleichung (I)",
+          "tipp": "Klammern bei negativen Zahlen!",
+          "p": 1
+         },
+         {
+          "z": "$-2{,}5=-0{,}5-b+c$",
+          "s": "a) (I) vereinfachen",
+          "tipp": "$(-1)^2=1$",
+          "cmd": "+\\,0{,}5+b"
+         },
+         {
+          "z": "$-2+b=c$",
+          "s": "a) (I) nach c",
+          "p": 0.5
+         },
+         {
+          "z": "$Q\\,(\\textcolor{#E8590C}{3}\\,|\\,\\textcolor{#2B8A3E}{3{,}5})$ in $p$ einsetzen",
+          "cls": "satz",
+          "s": "a) Punkt Q"
+         },
+         {
+          "z": "(II)$\\ \\textcolor{#2B8A3E}{3{,}5}=-0{,}5\\cdot\\textcolor{#E8590C}{3}^2+b\\cdot\\textcolor{#E8590C}{3}+c$",
+          "cls": "satz",
+          "s": "a) Gleichung (II)",
+          "p": 1
+         },
+         {
+          "z": "$3{,}5=-4{,}5+3b+c$",
+          "s": "a) (II) vereinfachen",
+          "tipp": "$3^2=9$",
+          "cmd": "+\\,4{,}5-3b"
+         },
+         {
+          "z": "$8-3b=c$",
+          "s": "a) (II) nach c",
+          "p": 0.5
+         }
+        ]
+       },
+       {
+        "x": 11.8,
+        "zeilen": [
+         {
+          "z": "(I) = (II): $-2+b=8-3b$",
+          "cls": "satz",
+          "s": "a) Gleichsetzen",
+          "tipp": "Zweimal $c$.",
+          "p": 1,
+          "cmd": "+\\,3b+2"
+         },
+         {
+          "z": "$4b=10$",
+          "s": "a) Ordnen",
+          "cmd": ":4"
+         },
+         {
+          "z": "$b=2{,}5$",
+          "s": "a) b",
+          "p": 1
+         },
+         {
+          "z": "$b$ in (I): $c=-2+2{,}5=0{,}5$",
+          "cls": "satz",
+          "s": "a) c",
+          "tipp": "$b$ in die einfachere Gleichung einsetzen.",
+          "p": 1
+         },
+         {
+          "z": "<span class=\"unter\">$y=-0{,}5x^2+2{,}5x+0{,}5$<\/span>",
+          "s": "a) Gleichung",
+          "p": 1
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "chip": "3 b, c",
+   "name": "Aufgabe 3 b) und c) – Scheitel und Schnittpunkte",
+   "check": {
+    "frage": "c) Ergebnis prüfen: Welchen $y$-Wert hat der rechte Schnittpunkt?",
+    "einh": "",
+    "ok": [
+     0.5
+    ],
+    "exakt": 0.5,
+    "bsp": "1,5",
+    "fehler": [
+     {
+      "w": 5,
+      "rel": 0.002,
+      "t": "5 ist der $x$-Wert. Setze ihn in die Gerade ein."
+     },
+     {
+      "w": -2.5,
+      "rel": 0.002,
+      "t": "Das ist der linke Schnittpunkt."
+     }
+    ]
+   },
+   "teile": [
+    {
+     "bild": "bilder/ueb-2-17/s1.webp",
+     "top": 0,
+     "y0": 14.99,
+     "y1": 19.29,
+     "zeilen": []
+    },
+    {
+     "loesung": {
+      "spalten": [
+       {
+        "x": 1.4,
+        "zeilen": [
+         {
+          "tl": "b)",
+          "z": "TR: <span class=\"unter\">$S\\,(2{,}5\\,|\\,3{,}63)$<\/span>",
+          "s": "b) Scheitel",
+          "tipp": "TR mit $-0{,}5$; $2{,}5$; $0{,}5$. Der $y$-Wert ist 3,625.",
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "TR-Menü",
+             "t": "Gleichung/Funktion, Polynom, Grad 2. Dann $a$, $b$ und $c$ eingeben."
+            },
+            {
+             "k": "Weiterdrücken",
+             "t": "Nach den Lösungen zeigt der TR den Scheitelpunkt."
+            },
+            {
+             "k": "Lesen",
+             "t": "Der $x$-Wert sagt, <b>wo<\/b> der größte oder kleinste Wert liegt. Der $y$-Wert ist der Wert selbst."
+            }
+           ]
+          }
+         },
+         {
+          "tl": "c)",
+          "z": "$-0{,}5x^2+2{,}5x+0{,}5=0{,}5x-2$",
+          "s": "c) Gleichsetzen",
+          "tipp": "Parabel gleich Gerade.",
+          "p": 1,
+          "cmd": "-\\,0{,}5x+2",
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Gemeinsamer Punkt",
+             "t": "Im Schnittpunkt haben beide Graphen denselben $x$-Wert und denselben $y$-Wert."
+            },
+            {
+             "k": "Gleichsetzen",
+             "t": "Darum setzt du die beiden Terme gleich."
+            },
+            {
+             "k": "Zweiter Schritt",
+             "t": "Die Gleichung liefert nur $x$. Für $y$ setzt du $x$ in die einfachere Gleichung ein."
+            }
+           ]
+          }
+         },
+         {
+          "z": "$-0{,}5x^2+2x+2{,}5=0$",
+          "s": "c) Ordnen"
+         },
+         {
+          "z": "$D=2^2-4\\cdot(-0{,}5)\\cdot2{,}5=9$",
+          "s": "c) Diskriminante",
+          "p": 1
+         },
+         {
+          "z": "$x_{1/2}=\\dfrac{-2\\pm3}{-1}$",
+          "s": "c) Einsetzen",
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Ordnen",
+             "t": "Rechts muss 0 stehen.",
+             "f": "$ax^2+bx+c=0$"
+            },
+            {
+             "k": "Ablesen",
+             "t": "$a$, $b$ und $c$ immer mit Vorzeichen."
+            },
+            {
+             "k": "Diskriminante",
+             "f": "$D=b^2-4ac$"
+            },
+            {
+             "k": "Einsetzen",
+             "t": "Steht in der Merkhilfe.",
+             "f": "$x_{1/2}=\\dfrac{-b\\pm\\sqrt{D}}{2a}$"
+            }
+           ]
+          }
+         },
+         {
+          "z": "$x_1=-1;\\ x_2=5$",
+          "s": "c) x-Werte",
+          "p": 1
+         },
+         {
+          "z": "$x$ in $g$ einsetzen: $y_1=0{,}5\\cdot(\\textcolor{#E8590C}{-1})-2=-2{,}5$; $y_2=0{,}5\\cdot\\textcolor{#E8590C}{5}-2=0{,}5$",
+          "cls": "satz",
+          "s": "c) y-Werte",
+          "tipp": "In die Gerade einsetzen.",
+          "p": 1
+         },
+         {
+          "z": "<span class=\"unter\">$S_1\\,(-1\\,|\\,-2{,}5);\\ S_2\\,(5\\,|\\,0{,}5)$<\/span>",
+          "s": "c) Schnittpunkte"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "chip": "4",
+   "name": "Aufgabe 4 – Wasserrakete",
+   "check": {
+    "frage": "c) Ergebnis prüfen: Wie weit von der Mauer entfernt landet die Rakete?",
+    "einh": "m",
+    "ok": [
+     9
+    ],
+    "exakt": 9,
+    "bsp": "7",
+    "fehler": [
+     {
+      "w": -1,
+      "rel": 0.002,
+      "t": "Diese Lösung liegt hinter der Mauer und entfällt."
+     },
+     {
+      "w": 8,
+      "rel": 0.002,
+      "t": "Bei 8 m ist sie wieder auf Mauerhöhe. Am Boden ist $y=0$."
+     }
+    ]
+   },
+   "teile": [
+    {
+     "bild": "bilder/ueb-2-17/s1.webp",
+     "top": 0,
+     "y0": 19.42,
+     "y1": 22.97,
+     "zeilen": []
+    },
+    {
+     "loesung": {
+      "spalten": [
+       {
+        "x": 1.4,
+        "zeilen": [
+         {
+          "tl": "a)",
+          "z": "$x=\\textcolor{#E8590C}{0}$ einsetzen: <span class=\"unter\">$2{,}25\\,\\mathrm{m}$<\/span>",
+          "s": "a) Mauerhöhe",
+          "tipp": "Am Start ist $x=0$.",
+          "p": 1
+         },
+         {
+          "tl": "b)",
+          "z": "TR: $S\\,(4\\,|\\,6{,}25)$; <span class=\"unter\">$6{,}25\\,\\mathrm{m}$<\/span>",
+          "s": "b) Maximum",
+          "tipp": "Der Scheitel ist der höchste Punkt.",
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "TR-Menü",
+             "t": "Gleichung/Funktion, Polynom, Grad 2. Dann $a$, $b$ und $c$ eingeben."
+            },
+            {
+             "k": "Weiterdrücken",
+             "t": "Nach den Lösungen zeigt der TR den Scheitelpunkt."
+            },
+            {
+             "k": "Lesen",
+             "t": "Der $x$-Wert sagt, <b>wo<\/b> der größte oder kleinste Wert liegt. Der $y$-Wert ist der Wert selbst."
+            }
+           ]
+          }
+         },
+         {
+          "tl": "c)",
+          "z": "$y=\\textcolor{#2B8A3E}{0}$: $-0{,}25x^2+2x+2{,}25=0$",
+          "cls": "satz",
+          "s": "c) Landung",
+          "tipp": "Am Boden ist $y=0$.",
+          "p": 1
+         },
+         {
+          "z": "$D=4+2{,}25=6{,}25$",
+          "s": "c) Diskriminante",
+          "p": 1
+         },
+         {
+          "z": "$x_1=-1$ (entfällt); $x_2=9$",
+          "cls": "satz",
+          "s": "c) Lösungen",
+          "tipp": "$x_{1/2}=(-2\\pm2{,}5):(-0{,}5)$",
+          "p": 1
+         }
+        ]
+       },
+       {
+        "x": 11.6,
+        "zeilen": [
+         {
+          "tl": "d)",
+          "z": "$y=\\textcolor{#2B8A3E}{5{,}25}$ einsetzen",
+          "cls": "satz",
+          "s": "d) Ansatz",
+          "tipp": "5,25 m ist der $y$-Wert.",
+          "p": 1
+         },
+         {
+          "z": "$-0{,}25x^2+2x-3=0$",
+          "s": "d) Ordnen",
+          "tipp": "$2{,}25-5{,}25=-3$",
+          "p": 1
+         },
+         {
+          "z": "$D=4-3=1$",
+          "s": "d) Diskriminante",
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Ordnen",
+             "t": "Rechts muss 0 stehen.",
+             "f": "$ax^2+bx+c=0$"
+            },
+            {
+             "k": "Ablesen",
+             "t": "$a$, $b$ und $c$ immer mit Vorzeichen."
+            },
+            {
+             "k": "Diskriminante",
+             "f": "$D=b^2-4ac$"
+            },
+            {
+             "k": "Einsetzen",
+             "t": "Steht in der Merkhilfe.",
+             "f": "$x_{1/2}=\\dfrac{-b\\pm\\sqrt{D}}{2a}$"
+            }
+           ]
+          }
+         },
+         {
+          "z": "$x_1=2;\\ x_2=6$",
+          "s": "d) Lösungen",
+          "tipp": "Einmal beim Steigen, einmal beim Fallen.",
+          "p": 1
+         },
+         {
+          "z": "<span class=\"unter\">$\\text{nach 2 m und nach 6 m}$<\/span>",
+          "s": "d) Antwort"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "chip": "5",
+   "name": "Aufgabe 5 – Zwei Parabeln",
+   "teile": [
+    {
+     "bild": "bilder/ueb-2-17/s1.webp",
+     "top": 0,
+     "y0": 23.16,
+     "y1": 24.86,
+     "zeilen": []
+    },
+    {
+     "loesung": {
+      "spalten": [
+       {
+        "x": 1.4,
+        "zeilen": [
+         {
+          "z": "$x^2-2x-1=-x^2+4x-1$",
+          "s": "Gleichsetzen",
+          "tipp": "Term von $p_1$ gleich Term von $p_2$.",
+          "p": 1,
+          "cmd": "+\\,x^2-4x+1",
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Gemeinsamer Punkt",
+             "t": "Im Schnittpunkt haben beide Graphen denselben $x$-Wert und denselben $y$-Wert."
+            },
+            {
+             "k": "Gleichsetzen",
+             "t": "Darum setzt du die beiden Terme gleich."
+            },
+            {
+             "k": "Zweiter Schritt",
+             "t": "Die Gleichung liefert nur $x$. Für $y$ setzt du $x$ in die einfachere Gleichung ein."
+            }
+           ]
+          }
+         },
+         {
+          "z": "$2x^2-6x=0$",
+          "s": "Ordnen",
+          "tipp": "Alles auf die linke Seite.",
+          "p": 1
+         },
+         {
+          "z": "$2x\\cdot(x-3)=0$",
+          "s": "Ausklammern",
+          "tipp": "Keine Zahl ohne $x$.",
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Produkt gleich 0",
+             "t": "Ein Produkt ist genau dann 0, wenn mindestens ein Faktor 0 ist.",
+             "f": "$a\\cdot b=0$"
+            },
+            {
+             "k": "Also zwei Fälle",
+             "t": "Entweder der Faktor vor der Klammer ist 0 oder die Klammer ist 0."
+            }
+           ]
+          }
+         },
+         {
+          "z": "$x_1=0;\\ x_2=3$",
+          "s": "x-Werte",
+          "p": 1
+         },
+         {
+          "z": "$x$ in $p_1$ einsetzen: $y_1=-1$; $y_2=\\textcolor{#E8590C}{3}^2-2\\cdot\\textcolor{#E8590C}{3}-1=2$",
+          "cls": "satz",
+          "s": "y-Werte",
+          "tipp": "In eine der Parabeln einsetzen."
+         },
+         {
+          "z": "<span class=\"unter\">$S_1\\,(0\\,|\\,-1);\\ S_2\\,(3\\,|\\,2)$<\/span>",
+          "s": "Schnittpunkte",
+          "p": 1
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "chip": "6 a–c",
+   "name": "Aufgabe 6 a) bis c) – Parallelogramme",
+   "teile": [
+    {
+     "bild": "bilder/ueb-2-17/s2.webp",
+     "top": 0,
+     "y0": 0.94,
+     "y1": 7.94,
+     "zeilen": []
+    },
+    {
+     "loesung": {
+      "spalten": [
+       {
+        "x": 1.4,
+        "zeilen": [
+         {
+          "tl": "a)",
+          "z": "$x=\\textcolor{#E8590C}{0}$: $A_1\\,(0\\,|\\,-2)$; $D_1\\,(0\\,|\\,3)$",
+          "cls": "satz",
+          "s": "a) A₁ und D₁",
+          "tipp": "$x=0$ in $g$ und in $p$ einsetzen.",
+          "p": 1
+         },
+         {
+          "z": "$x=\\textcolor{#E8590C}{4}$ in $g$: $B_1\\,(4\\,|\\,0)$; $C_1\\,(4\\,|\\,5)$",
+          "cls": "satz",
+          "s": "a) B₁ und C₁",
+          "tipp": "$B_1$ hat die Abszisse $0+4$. $C_1$ liegt 5 LE darüber.",
+          "p": 1
+         },
+         {
+          "tl": "b)",
+          "z": "$0{,}25x^2-x+3=0{,}5x-2$",
+          "s": "b) Gleichsetzen",
+          "p": 1,
+          "cmd": "-\\,0{,}5x+2",
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Gemeinsamer Punkt",
+             "t": "Im Schnittpunkt haben beide Graphen denselben $x$-Wert und denselben $y$-Wert."
+            },
+            {
+             "k": "Gleichsetzen",
+             "t": "Darum setzt du die beiden Terme gleich."
+            },
+            {
+             "k": "Zweiter Schritt",
+             "t": "Die Gleichung liefert nur $x$. Für $y$ setzt du $x$ in die einfachere Gleichung ein."
+            }
+           ]
+          }
+         },
+         {
+          "z": "$0{,}25x^2-1{,}5x+5=0$",
+          "s": "b) Ordnen",
+          "tipp": "$3+2=5$"
+         },
+         {
+          "z": "$D=2{,}25-5=-2{,}75<0$: <span class=\"unter\">$\\text{keine gemeinsamen Punkte}$<\/span>",
+          "s": "b) Diskriminante",
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Sekante",
+             "t": "$D>0$: zwei Schnittpunkte"
+            },
+            {
+             "k": "Tangente",
+             "t": "$D=0$: ein Berührpunkt"
+            },
+            {
+             "k": "Passante",
+             "t": "$D<0$: kein gemeinsamer Punkt"
+            }
+           ]
+          }
+         },
+         {
+          "tl": "c)",
+          "z": "$|\\overline{A_nD_n}|(x)=[(0{,}25x^2-x+3)-(0{,}5x-2)]\\ \\mathrm{LE}$",
+          "s": "c) Ansatz",
+          "tipp": "Oben minus unten: $p$ liegt über $g$.",
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Oben minus unten",
+             "t": "$y$-Wert des oberen Punktes minus $y$-Wert des unteren Punktes."
+            },
+            {
+             "k": "Klammer",
+             "t": "Der untere Term kommt in eine Klammer. Das Minus davor dreht alle Vorzeichen.",
+             "f": "$-(0{,}5x-1)=-0{,}5x+1$"
+            }
+           ]
+          }
+         },
+         {
+          "z": "<span class=\"unter\">$=(0{,}25x^2-1{,}5x+5)\\ \\mathrm{LE}$<\/span>",
+          "s": "c) Zusammenfassen",
+          "p": 1,
+          "dx": 2.6
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "chip": "6 d–f",
+   "name": "Aufgabe 6 d) bis f) – Flächeninhalt",
+   "check": {
+    "frage": "e) Ergebnis prüfen: Wie groß ist der minimale Flächeninhalt?",
+    "einh": "FE",
+    "ok": [
+     11
+    ],
+    "exakt": 11,
+    "bsp": "8",
+    "fehler": [
+     {
+      "w": 3,
+      "rel": 0.002,
+      "t": "3 ist der Wert für $x$. Gesucht ist der $y$-Wert des Scheitels."
+     }
+    ]
+   },
+   "teile": [
+    {
+     "bild": "bilder/ueb-2-17/s2.webp",
+     "top": 0,
+     "y0": 0.94,
+     "y1": 7.94,
+     "zeilen": []
+    },
+    {
+     "loesung": {
+      "spalten": [
+       {
+        "x": 1.4,
+        "zeilen": [
+         {
+          "tl": "d)",
+          "z": "$A(x)=|\\overline{A_nD_n}|(x)\\cdot4$",
+          "s": "d) Formel",
+          "tipp": "Parallelogramm: Grundseite mal Höhe. Die Höhe ist der waagrechte Abstand 4 LE.",
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Formel zuerst",
+             "t": "Schreibe die Flächenformel hin."
+            },
+            {
+             "k": "Einsetzen",
+             "t": "Die feste Länge ist eine Zahl, die Strecke mit $x$ ist der Term von vorhin."
+            },
+            {
+             "k": "Ausmultiplizieren",
+             "t": "Jeden Summanden in der Klammer multiplizieren."
+            }
+           ]
+          }
+         },
+         {
+          "z": "<span class=\"unter\">$A(x)=(x^2-6x+20)\\ \\mathrm{FE}$<\/span>",
+          "s": "d) Ergebnis",
+          "tipp": "Jeden Summanden mal 4.",
+          "p": 1
+         },
+         {
+          "tl": "e)",
+          "z": "$a>0$: Minimum; TR: $S\\,(3\\,|\\,11)$; <span class=\"unter\">$A_{min}=11\\ \\mathrm{FE}$<\/span> für $x=3$",
+          "s": "e) Minimum",
+          "p": 2,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "TR-Menü",
+             "t": "Gleichung/Funktion, Polynom, Grad 2. Dann $a$, $b$ und $c$ eingeben."
+            },
+            {
+             "k": "Weiterdrücken",
+             "t": "Nach den Lösungen zeigt der TR den Scheitelpunkt."
+            },
+            {
+             "k": "Lesen",
+             "t": "Der $x$-Wert sagt, <b>wo<\/b> der größte oder kleinste Wert liegt. Der $y$-Wert ist der Wert selbst."
+            }
+           ]
+          }
+         },
+         {
+          "tl": "f)",
+          "z": "$x^2-6x+20=15$",
+          "s": "f) Gleichung",
+          "tipp": "Der Term soll 15 ergeben.",
+          "p": 1,
+          "cmd": "-\\,15"
+         },
+         {
+          "z": "$x^2-6x+5=0$",
+          "s": "f) Ordnen"
+         },
+         {
+          "z": "$D=36-20=16$",
+          "s": "f) Diskriminante",
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Ordnen",
+             "t": "Rechts muss 0 stehen.",
+             "f": "$ax^2+bx+c=0$"
+            },
+            {
+             "k": "Ablesen",
+             "t": "$a$, $b$ und $c$ immer mit Vorzeichen."
+            },
+            {
+             "k": "Diskriminante",
+             "f": "$D=b^2-4ac$"
+            },
+            {
+             "k": "Einsetzen",
+             "t": "Steht in der Merkhilfe.",
+             "f": "$x_{1/2}=\\dfrac{-b\\pm\\sqrt{D}}{2a}$"
+            }
+           ]
+          }
+         },
+         {
+          "z": "<span class=\"unter\">$x_1=1;\\ x_2=5$<\/span>",
+          "s": "f) Lösungen",
+          "tipp": "$x_{1/2}=(6\\pm4):2$",
+          "p": 1
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "chip": "Füchse",
+   "name": "Für Füchse",
+   "teile": [
+    {
+     "bild": "bilder/ueb-2-17/s2.webp",
+     "top": 0,
+     "y0": 22.48,
+     "y1": 23.83,
+     "zeilen": []
+    },
+    {
+     "loesung": {
+      "spalten": [
+       {
+        "x": 1.4,
+        "zeilen": [
+         {
+          "z": "$y=\\textcolor{#2B8A3E}{0}$: $x^2+4x+c=0$",
+          "cls": "satz",
+          "s": "Ansatz",
+          "tipp": "Auf der $x$-Achse ist $y=0$.",
+          "p": 1
+         },
+         {
+          "z": "$D=16-4c$",
+          "s": "Diskriminante",
+          "tipp": "$c$ bleibt stehen.",
+          "p": 1
+         },
+         {
+          "z": "Berühren: $D=0$, also <span class=\"unter\">$c=4$<\/span>",
+          "s": "Berühren",
+          "tipp": "Ein gemeinsamer Punkt.",
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "D größer 0",
+             "t": "Die Wurzel hat zwei Vorzeichen: zwei Lösungen."
+            },
+            {
+             "k": "D gleich 0",
+             "t": "Plus 0 und minus 0 sind gleich: eine Lösung."
+            },
+            {
+             "k": "D kleiner 0",
+             "t": "Aus einer negativen Zahl gibt es keine Wurzel: keine Lösung."
+            }
+           ]
+          }
+         },
+         {
+          "z": "Zwei Schnittpunkte: $D>0$, also <span class=\"unter\">$c<4$<\/span>",
+          "s": "Schneiden",
+          "p": 1
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "chip": "Ende",
+   "start": true,
+   "titel": "Geschafft! 🎉",
+   "html": "<p>Verbessere dein Blatt mit einer anderen Farbe. Notiere dir, was du noch üben willst.<\/p><p><a href=\"parabel-navi.html\" style=\"color:#3B77A8;font-weight:bold\">Zum Parabel-Navi<\/a> · <a href=\"material.html\" style=\"color:#3B77A8;font-weight:bold\">Zum Material<\/a><\/p>"
+  }
+ ]
+};
+</script>
+<script src="../assets/ab-pfad.js"></script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>

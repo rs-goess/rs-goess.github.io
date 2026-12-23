@@ -8,6 +8,35 @@
    zeit = Sekunden zum Antworten, info = Erklärung nach der Auflösung. {kJ|kg} ergibt einen Bruch, W_s einen Index. */
 /* an: false = Runde ist beim Öffnen nicht angekreuzt. leiten.html?runde=<name> kreuzt nur diese Runde an. */
 window.QUIZZE = {
+  'm10-gleichungen': {
+    klasse: 'Mathe 10c', titel: 'Quadratische Gleichungen', text: 'Lösen, Diskriminante, Schnittpunkte', an: false,
+    fragen: [
+      { art: 'wahl', zeit: 25, f: 'Welche Lösungsmenge hat *x*² = 49?',
+        a: ['{7}', '{−7; 7}', '{ }', '{−24,5; 24,5}'], r: 1, info: 'Beim Wurzelziehen an plus und minus denken: 7² = 49 und (−7)² = 49.' },
+      { art: 'wahl', zeit: 30, f: 'Welcher Weg ist bei 3*x*² − 12*x* = 0 am schnellsten?',
+        a: ['Wurzel ziehen', 'Durch *x* teilen', '*x* ausklammern', 'Lösungsformel'], r: 2, info: '3*x* · (*x* − 4) = 0. Beim Teilen durch *x* geht die Lösung 0 verloren.' },
+      { art: 'wahl', zeit: 30, f: 'Welche Gleichung hat keine Lösung?',
+        a: ['*x*² − 9 = 0', '*x*² + 9*x* = 0', '*x*² = 0', '*x*² + 9 = 0'], r: 3, info: '*x*² = −9 geht nicht, denn ein Quadrat ist nie negativ.' },
+      { art: 'wahl', zeit: 30, f: 'Lies *b* ab: 2*x*² = 5*x* + 3',
+        a: ['5', '−5', '3', '2'], r: 1, info: 'Erst ordnen: 2*x*² − 5*x* − 3 = 0. Das Vorzeichen gehört dazu.' },
+      { art: 'schaetzen', zeit: 60, f: 'Berechne die Diskriminante von *x*² − 6*x* + 5 = 0.',
+        wert: 16, einheit: '', spanne: 20, info: 'D = (−6)² − 4 · 1 · 5 = 36 − 20 = 16' },
+      { art: 'wahl', zeit: 20, f: 'D = −3. Wie viele Lösungen hat die Gleichung?',
+        a: ['keine', 'eine', 'zwei', 'drei'], r: 0, info: 'Aus einer negativen Zahl kann man keine Wurzel ziehen.' },
+      { art: 'wahl', zeit: 25, f: 'Eine Gerade berührt eine Parabel. Was gilt?',
+        a: ['Passante, D < 0', 'Sekante, D > 0', 'Tangente, D = 0', 'Tangente, D > 0'], r: 2, info: 'Ein gemeinsamer Punkt heißt: genau eine Lösung, also D = 0.' },
+      { art: 'wahl', zeit: 60, f: 'Welche Lösungsmenge hat *x*² − 2*x* − 8 = 0?',
+        a: ['{−2; 4}', '{−4; 2}', '{2; 4}', '{−8; 2}'], r: 0, info: 'D = 4 + 32 = 36, also *x* = {2 ± 6|2}: −2 und 4.' },
+      { art: 'schaetzen', zeit: 60, f: 'Ein Ball fliegt auf *y* = −0,1*x*² + 1,2*x* (in Metern). Wie weit fliegt er?',
+        wert: 12, einheit: 'm', spanne: 10, info: '*x* · (−0,1*x* + 1,2) = 0, also *x* = 0 (Abschuss) und *x* = 12.' },
+      { art: 'wahl', zeit: 45, f: 'Welche *x*-Werte haben die Schnittpunkte von *y* = *x*² und *y* = *x* + 2?',
+        a: ['1 und 2', '−2 und 1', '0 und 2', '−1 und 2'], r: 3, info: '*x*² − *x* − 2 = 0, D = 1 + 8 = 9, also −1 und 2.' },
+      { art: 'wahl', zeit: 30, f: 'A(*x*) = (−*x*² + 6*x* + 1) FE. Der TR zeigt den Scheitel (3 | 10). Was stimmt?',
+        a: ['Der größte Flächeninhalt ist 3 FE.', 'Der größte Flächeninhalt ist 10 FE.', 'Der kleinste Flächeninhalt ist 10 FE.', 'Für *x* = 10 ist A am größten.'], r: 1, info: 'Der *y*-Wert ist der Flächeninhalt, der *x*-Wert sagt, wo er am größten ist.' },
+      { art: 'wahl', zeit: 40, f: '*p* und *g* schneiden sich bei *x* = −1 und *x* = 5. *p* liegt dazwischen über *g*. Für welche *x* gibt es Strecken?',
+        a: ['*x* < 5', '*x* > −1', ']−1; 5[', 'für alle *x*'], r: 2, info: 'Nur zwischen den Schnittpunkten ist die Strecke länger als 0.' }
+    ]
+  },
   'p9-waerme': {
     klasse: 'Physik 9b', titel: 'Weihnachtsquiz Wärmelehre', text: 'Mischen, Schmelzen, Sieden', titelbild: 'schneemann-nacht',
     fragen: [

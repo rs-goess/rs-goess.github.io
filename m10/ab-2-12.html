@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#3B77A8">
+<title>2.12 Die Lösungsformel – Lernpfad</title>
+<link href="../assets/schriften/schriften.css" rel="stylesheet">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<script src="../assets/katex/katex.min.js"></script>
+<link rel="stylesheet" href="../assets/ab-pfad.css">
+</head>
+<body>
+<script>
+/* Mathe 10c · 2.12 Die Lösungsformel – Lernpfad, erzeugt mit lernpfade_bauen.py aus inhalt.py */
+window.PFAD = {
+ "fach": "Mathe 10c",
+ "titel": "2.12 Die Lösungsformel",
+ "zurueck": "material.html",
+ "thema": "mathe",
+ "breite": 21,
+ "ueberschrift": "Die Lösungsformel: Lösung Zeile für Zeile",
+ "karten": [
+  {
+   "chip": "Start",
+   "start": true,
+   "titel": "2.12 AB: Die Lösungsformel",
+   "html": "<p>Mit <span class=\"mini\" style=\"background:var(--petrol2);color:#fff\">Nächster Schritt<\/span> erscheint die Lösung <b>Zeile für Zeile<\/b> in Blau.<\/p><ol class=\"start\"><li>Rechne zuerst <b>selbst<\/b>.<\/li><li>Hängst du fest? <span class=\"mini\" style=\"background:var(--gelb)\">Tipp<\/span> hilft beim nächsten Schritt.<\/li><li><span class=\"mini\" style=\"background:var(--orange);color:#fff\">Glühbirne<\/span> erklärt eine schwierige Stelle.<\/li><\/ol><div class=\"box\"><b>Lösungsformel:<\/b> Ordne zu $ax^2+bx+c=0$. Berechne $D=b^2-4ac$. Setze ein:<br>$\\displaystyle x_{1/2}=\\dfrac{-b\\pm\\sqrt{D}}{2a}$<\/div><div class=\"box\"><b>Farben beim Einsetzen:<\/b> <b style=\"color:#E8590C\">orange<\/b> = $x$-Wert, <b style=\"color:#2B8A3E\">grün<\/b> = $y$-Wert.<\/div><div class=\"box\">📱 Am Handy: <b>quer halten<\/b> oder die <b>Lupe<\/b> nehmen.<\/div>"
+  },
+  {
+   "chip": "1",
+   "name": "Aufgabe 1 – Ablesen und entscheiden",
+   "teile": [
+    {
+     "bild": "bilder/ab-2-12/s1.webp",
+     "top": 0,
+     "y0": 10.44,
+     "y1": 17.24,
+     "zeilen": []
+    },
+    {
+     "loesung": {
+      "spalten": [
+       {
+        "x": 1.4,
+        "zeilen": [
+         {
+          "tl": "1.",
+          "z": "$a=1;\\ b=-5;\\ c=6;\\ D=25-24=1\\ \\Rightarrow\\ \\text{zwei Lösungen}$",
+          "s": "Zeile 1",
+          "tipp": "Das Minus gehört zur 5.",
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "D größer 0",
+             "t": "Die Wurzel hat zwei Vorzeichen: zwei Lösungen."
+            },
+            {
+             "k": "D gleich 0",
+             "t": "Plus 0 und minus 0 sind gleich: eine Lösung."
+            },
+            {
+             "k": "D kleiner 0",
+             "t": "Aus einer negativen Zahl gibt es keine Wurzel: keine Lösung."
+            }
+           ]
+          }
+         },
+         {
+          "tl": "2.",
+          "z": "$a=2;\\ b=4;\\ c=2;\\ D=16-16=0\\ \\Rightarrow\\ \\text{eine Lösung}$",
+          "s": "Zeile 2",
+          "tipp": "$4^2-4\\cdot2\\cdot2$",
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "D größer 0",
+             "t": "Die Wurzel hat zwei Vorzeichen: zwei Lösungen."
+            },
+            {
+             "k": "D gleich 0",
+             "t": "Plus 0 und minus 0 sind gleich: eine Lösung."
+            },
+            {
+             "k": "D kleiner 0",
+             "t": "Aus einer negativen Zahl gibt es keine Wurzel: keine Lösung."
+            }
+           ]
+          }
+         },
+         {
+          "tl": "3.",
+          "z": "$a=-1;\\ b=3;\\ c=-5;\\ D=9-20=-11\\ \\Rightarrow\\ \\text{keine Lösung}$",
+          "s": "Zeile 3",
+          "tipp": "$-x^2$ bedeutet $a=-1$.",
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "D größer 0",
+             "t": "Die Wurzel hat zwei Vorzeichen: zwei Lösungen."
+            },
+            {
+             "k": "D gleich 0",
+             "t": "Plus 0 und minus 0 sind gleich: eine Lösung."
+            },
+            {
+             "k": "D kleiner 0",
+             "t": "Aus einer negativen Zahl gibt es keine Wurzel: keine Lösung."
+            }
+           ]
+          }
+         },
+         {
+          "tl": "4.",
+          "z": "$a=1;\\ b=-2;\\ c=-8;\\ D=4+32=36\\ \\Rightarrow\\ \\text{zwei Lösungen}$",
+          "s": "Zeile 4",
+          "tipp": "Erst ordnen: $x^2-2x-8=0$",
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Klammern setzen",
+             "t": "Negative Zahlen immer mit Klammer einsetzen.",
+             "f": "$(-4)^2=16$"
+            },
+            {
+             "k": "Minus mal minus",
+             "t": "Ist $c$ negativ, wird der hintere Teil positiv.",
+             "f": "$-4\\cdot1\\cdot(-12)=+48$"
+            }
+           ]
+          }
+         },
+         {
+          "tl": "5.",
+          "z": "$a=0{,}5;\\ b=0;\\ c=-3;\\ D=0+6=6\\ \\Rightarrow\\ \\text{zwei Lösungen}$",
+          "s": "Zeile 5",
+          "tipp": "Kein $x$ in der Gleichung: $b=0$",
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "D größer 0",
+             "t": "Die Wurzel hat zwei Vorzeichen: zwei Lösungen."
+            },
+            {
+             "k": "D gleich 0",
+             "t": "Plus 0 und minus 0 sind gleich: eine Lösung."
+            },
+            {
+             "k": "D kleiner 0",
+             "t": "Aus einer negativen Zahl gibt es keine Wurzel: keine Lösung."
+            }
+           ]
+          }
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "chip": "2 a, b",
+   "name": "Aufgabe 2 a) und b)",
+   "check": {
+    "frage": "a) Ergebnis prüfen: Wie lautet die größere Lösung?",
+    "einh": "",
+    "ok": [
+     5
+    ],
+    "exakt": 5,
+    "bsp": "7",
+    "fehler": [
+     {
+      "w": 3,
+      "rel": 0.002,
+      "t": "Vorzeichen von $b$ prüfen: $b=-2$, also $-b=+2$."
+     },
+     {
+      "w": -3,
+      "rel": 0.002,
+      "t": "Das ist die kleinere Lösung."
+     }
+    ]
+   },
+   "teile": [
+    {
+     "bild": "bilder/ab-2-12/s1.webp",
+     "top": 0,
+     "y0": 17.54,
+     "y1": 19.74,
+     "zeilen": []
+    },
+    {
+     "loesung": {
+      "spalten": [
+       {
+        "x": 1.4,
+        "zeilen": [
+         {
+          "tl": "a)",
+          "z": "$x^2-2x-15=0$",
+          "s": "a) Gleichung",
+          "tipp": "Schreibe die Gleichung ab."
+         },
+         {
+          "z": "$D=(-2)^2-4\\cdot1\\cdot(-15)=64$",
+          "s": "a) Diskriminante",
+          "tipp": "$D=b^2-4ac$; negative Zahlen in Klammern.",
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Klammern setzen",
+             "t": "Negative Zahlen immer mit Klammer einsetzen.",
+             "f": "$(-4)^2=16$"
+            },
+            {
+             "k": "Minus mal minus",
+             "t": "Ist $c$ negativ, wird der hintere Teil positiv.",
+             "f": "$-4\\cdot1\\cdot(-12)=+48$"
+            }
+           ]
+          }
+         },
+         {
+          "z": "$x_{1/2}=\\dfrac{2\\pm8}{2}$",
+          "s": "a) Einsetzen",
+          "tipp": "In die Lösungsformel einsetzen.",
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Ordnen",
+             "t": "Rechts muss 0 stehen.",
+             "f": "$ax^2+bx+c=0$"
+            },
+            {
+             "k": "Ablesen",
+             "t": "$a$, $b$ und $c$ immer mit Vorzeichen."
+            },
+            {
+             "k": "Diskriminante",
+             "f": "$D=b^2-4ac$"
+            },
+            {
+             "k": "Einsetzen",
+             "t": "Steht in der Merkhilfe.",
+             "f": "$x_{1/2}=\\dfrac{-b\\pm\\sqrt{D}}{2a}$"
+            }
+           ]
+          }
+         },
+         {
+          "z": "<span class=\"unter\">$\\mathbb{L}=\\{-3;\\ 5\\}$<\/span>",
+          "s": "a) Lösungsmenge",
+          "tipp": "Einmal plus, einmal minus.",
+          "p": 1
+         }
+        ]
+       },
+       {
+        "x": 11.4,
+        "zeilen": [
+         {
+          "tl": "b)",
+          "z": "$2x^2+3x-2=0$",
+          "s": "b) Gleichung",
+          "tipp": "Schreibe die Gleichung ab."
+         },
+         {
+          "z": "$D=3^2-4\\cdot2\\cdot(-2)=25$",
+          "s": "b) Diskriminante",
+          "tipp": "$D=b^2-4ac$; negative Zahlen in Klammern.",
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Klammern setzen",
+             "t": "Negative Zahlen immer mit Klammer einsetzen.",
+             "f": "$(-4)^2=16$"
+            },
+            {
+             "k": "Minus mal minus",
+             "t": "Ist $c$ negativ, wird der hintere Teil positiv.",
+             "f": "$-4\\cdot1\\cdot(-12)=+48$"
+            }
+           ]
+          }
+         },
+         {
+          "z": "$x_{1/2}=\\dfrac{-3\\pm5}{4}$",
+          "s": "b) Einsetzen",
+          "tipp": "In die Lösungsformel einsetzen.",
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Ordnen",
+             "t": "Rechts muss 0 stehen.",
+             "f": "$ax^2+bx+c=0$"
+            },
+            {
+             "k": "Ablesen",
+             "t": "$a$, $b$ und $c$ immer mit Vorzeichen."
+            },
+            {
+             "k": "Diskriminante",
+             "f": "$D=b^2-4ac$"
+            },
+            {
+             "k": "Einsetzen",
+             "t": "Steht in der Merkhilfe.",
+             "f": "$x_{1/2}=\\dfrac{-b\\pm\\sqrt{D}}{2a}$"
+            }
+           ]
+          }
+         },
+         {
+          "z": "<span class=\"unter\">$\\mathbb{L}=\\{-2;\\ 0{,}5\\}$<\/span>",
+          "s": "b) Lösungsmenge",
+          "tipp": "Einmal plus, einmal minus.",
+          "p": 1
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "chip": "2 c, d",
+   "name": "Aufgabe 2 c) und d)",
+   "check": {
+    "frage": "d) Ergebnis prüfen: Wie lautet die größere Lösung (zwei Stellen nach dem Komma)?",
+    "einh": "",
+    "ok": [
+     2.16
+    ],
+    "exakt": 2.158312,
+    "bsp": "1,25",
+    "fehler": [
+     {
+      "w": 1.16,
+      "rel": 0.002,
+      "t": "Vorzeichen von $b$ prüfen: Nach dem Ordnen ist $b=-2$, also $-b=+2$."
+     },
+     {
+      "w": -1.16,
+      "rel": 0.002,
+      "t": "Das ist die kleinere Lösung."
+     }
+    ]
+   },
+   "teile": [
+    {
+     "bild": "bilder/ab-2-12/s1.webp",
+     "top": 0,
+     "y0": 17.54,
+     "y1": 19.74,
+     "zeilen": []
+    },
+    {
+     "loesung": {
+      "spalten": [
+       {
+        "x": 1.4,
+        "zeilen": [
+         {
+          "tl": "c)",
+          "z": "$-0{,}5x^2+2x-2=0$",
+          "s": "c) Gleichung",
+          "tipp": "Schreibe die Gleichung ab."
+         },
+         {
+          "z": "$D=2^2-4\\cdot(-0{,}5)\\cdot(-2)=0$",
+          "s": "c) Diskriminante",
+          "tipp": "$D=b^2-4ac$; negative Zahlen in Klammern.",
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Klammern setzen",
+             "t": "Negative Zahlen immer mit Klammer einsetzen.",
+             "f": "$(-4)^2=16$"
+            },
+            {
+             "k": "Minus mal minus",
+             "t": "Ist $c$ negativ, wird der hintere Teil positiv.",
+             "f": "$-4\\cdot1\\cdot(-12)=+48$"
+            }
+           ]
+          }
+         },
+         {
+          "z": "$x=\\dfrac{-2\\pm0}{-1}=2$",
+          "s": "c) Einsetzen",
+          "tipp": "In die Lösungsformel einsetzen.",
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Ordnen",
+             "t": "Rechts muss 0 stehen.",
+             "f": "$ax^2+bx+c=0$"
+            },
+            {
+             "k": "Ablesen",
+             "t": "$a$, $b$ und $c$ immer mit Vorzeichen."
+            },
+            {
+             "k": "Diskriminante",
+             "f": "$D=b^2-4ac$"
+            },
+            {
+             "k": "Einsetzen",
+             "t": "Steht in der Merkhilfe.",
+             "f": "$x_{1/2}=\\dfrac{-b\\pm\\sqrt{D}}{2a}$"
+            }
+           ]
+          }
+         },
+         {
+          "z": "<span class=\"unter\">$\\mathbb{L}=\\{2\\}$<\/span>",
+          "s": "c) Lösungsmenge",
+          "tipp": "Einmal plus, einmal minus.",
+          "p": 1
+         }
+        ]
+       },
+       {
+        "x": 11.4,
+        "zeilen": [
+         {
+          "tl": "d)",
+          "z": "$3x^2-2x=x^2+5$",
+          "s": "d) Gleichung",
+          "tipp": "Schreibe die Gleichung ab."
+         },
+         {
+          "z": "$2x^2-2x-5=0$",
+          "s": "d) Ordnen",
+          "tipp": "Alles auf die linke Seite.",
+          "p": 1
+         },
+         {
+          "z": "$D=(-2)^2-4\\cdot2\\cdot(-5)=44$",
+          "s": "d) Diskriminante",
+          "tipp": "$D=b^2-4ac$; negative Zahlen in Klammern.",
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Klammern setzen",
+             "t": "Negative Zahlen immer mit Klammer einsetzen.",
+             "f": "$(-4)^2=16$"
+            },
+            {
+             "k": "Minus mal minus",
+             "t": "Ist $c$ negativ, wird der hintere Teil positiv.",
+             "f": "$-4\\cdot1\\cdot(-12)=+48$"
+            }
+           ]
+          }
+         },
+         {
+          "z": "$x_{1/2}=\\dfrac{2\\pm\\sqrt{44}}{4}$",
+          "s": "d) Einsetzen",
+          "tipp": "In die Lösungsformel einsetzen.",
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Ordnen",
+             "t": "Rechts muss 0 stehen.",
+             "f": "$ax^2+bx+c=0$"
+            },
+            {
+             "k": "Ablesen",
+             "t": "$a$, $b$ und $c$ immer mit Vorzeichen."
+            },
+            {
+             "k": "Diskriminante",
+             "f": "$D=b^2-4ac$"
+            },
+            {
+             "k": "Einsetzen",
+             "t": "Steht in der Merkhilfe.",
+             "f": "$x_{1/2}=\\dfrac{-b\\pm\\sqrt{D}}{2a}$"
+            }
+           ]
+          }
+         },
+         {
+          "z": "<span class=\"unter\">$\\mathbb{L}=\\{-1{,}16;\\ 2{,}16\\}$<\/span>",
+          "s": "d) Lösungsmenge",
+          "tipp": "Einmal plus, einmal minus.",
+          "p": 1
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "chip": "3",
+   "name": "Aufgabe 3 – Fehlersuche",
+   "teile": [
+    {
+     "bild": "bilder/ab-2-12/s2.webp",
+     "top": 0,
+     "y0": 0.94,
+     "y1": 3.14,
+     "zeilen": []
+    },
+    {
+     "loesung": {
+      "spalten": [
+       {
+        "x": 1.6,
+        "zeilen": [
+         {
+          "tl": "Mia",
+          "z": "<span style=\"color:#C92A2A\">$a=1;\\ b=4;\\ c=-12$<\/span>",
+          "cls": "satz",
+          "s": "Mias Rechnung",
+          "tipp": "Vergleiche mit der Gleichung."
+         },
+         {
+          "z": "Fehler: Das Minus gehört zu $b$, also $b=-4$.",
+          "cls": "satz",
+          "s": "Fehler",
+          "tipp": "Welches Zeichen steht vor $4x$?",
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Klammern setzen",
+             "t": "Negative Zahlen immer mit Klammer einsetzen.",
+             "f": "$(-4)^2=16$"
+            },
+            {
+             "k": "Minus mal minus",
+             "t": "Ist $c$ negativ, wird der hintere Teil positiv.",
+             "f": "$-4\\cdot1\\cdot(-12)=+48$"
+            }
+           ]
+          }
+         },
+         {
+          "z": "$D=(-4)^2-4\\cdot1\\cdot(-12)=64$",
+          "s": "Diskriminante",
+          "tipp": "Negative Zahlen in Klammern.",
+          "p": 1
+         },
+         {
+          "z": "$x_{1/2}=\\dfrac{4\\pm8}{2}$",
+          "s": "Einsetzen",
+          "tipp": "$-b=-(-4)=4$",
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Ordnen",
+             "t": "Rechts muss 0 stehen.",
+             "f": "$ax^2+bx+c=0$"
+            },
+            {
+             "k": "Ablesen",
+             "t": "$a$, $b$ und $c$ immer mit Vorzeichen."
+            },
+            {
+             "k": "Diskriminante",
+             "f": "$D=b^2-4ac$"
+            },
+            {
+             "k": "Einsetzen",
+             "t": "Steht in der Merkhilfe.",
+             "f": "$x_{1/2}=\\dfrac{-b\\pm\\sqrt{D}}{2a}$"
+            }
+           ]
+          }
+         },
+         {
+          "z": "<span class=\"unter\">$\\mathbb{L}=\\{-2;\\ 6\\}$<\/span>",
+          "s": "Lösungsmenge",
+          "p": 1
+         },
+         {
+          "z": "Probe mit $x=\\textcolor{#E8590C}{6}$: $\\textcolor{#E8590C}{6}^2-4\\cdot\\textcolor{#E8590C}{6}-12=0$",
+          "cls": "satz",
+          "s": "Probe",
+          "tipp": "Setze 6 ein."
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "chip": "4 a, b",
+   "name": "Aufgabe 4 a) und b) – Kugelstoßen",
+   "check": {
+    "frage": "b) Ergebnis prüfen: Wie groß ist die Stoßweite?",
+    "einh": "m",
+    "ok": [
+     10
+    ],
+    "exakt": 10,
+    "bsp": "8",
+    "fehler": [
+     {
+      "w": 2,
+      "rel": 0.002,
+      "t": "Hast du $x=-2$? Diese Lösung liegt hinter dem Abstoßpunkt."
+     },
+     {
+      "w": -2,
+      "rel": 0.002,
+      "t": "Eine negative Entfernung passt hier nicht. Nimm die andere Lösung."
+     }
+    ]
+   },
+   "teile": [
+    {
+     "bild": "bilder/ab-2-12/s2.webp",
+     "top": 0,
+     "y0": 7.98,
+     "y1": 11.63,
+     "zeilen": []
+    },
+    {
+     "loesung": {
+      "spalten": [
+       {
+        "x": 1.4,
+        "zeilen": [
+         {
+          "tl": "a)",
+          "z": "$x=\\textcolor{#E8590C}{0}$ einsetzen: $y=2$; <span class=\"unter\">$2\\,\\mathrm{m}$<\/span>",
+          "s": "a) Abstoßhöhe",
+          "tipp": "Beim Abstoß ist $x=0$.",
+          "p": 1
+         },
+         {
+          "tl": "b)",
+          "z": "Landung: $y=\\textcolor{#2B8A3E}{0}$ einsetzen",
+          "cls": "satz",
+          "s": "b) Ansatz",
+          "tipp": "Wie hoch ist die Kugel bei der Landung?",
+          "p": 1
+         },
+         {
+          "z": "$-0{,}1x^2+0{,}8x+2=\\textcolor{#2B8A3E}{0}$",
+          "s": "b) Gleichung",
+          "tipp": "Rechts steht schon 0."
+         },
+         {
+          "z": "$D=0{,}8^2-4\\cdot(-0{,}1)\\cdot2=1{,}44$",
+          "s": "b) Diskriminante",
+          "tipp": "$D=b^2-4ac$",
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Ordnen",
+             "t": "Rechts muss 0 stehen.",
+             "f": "$ax^2+bx+c=0$"
+            },
+            {
+             "k": "Ablesen",
+             "t": "$a$, $b$ und $c$ immer mit Vorzeichen."
+            },
+            {
+             "k": "Diskriminante",
+             "f": "$D=b^2-4ac$"
+            },
+            {
+             "k": "Einsetzen",
+             "t": "Steht in der Merkhilfe.",
+             "f": "$x_{1/2}=\\dfrac{-b\\pm\\sqrt{D}}{2a}$"
+            }
+           ]
+          }
+         },
+         {
+          "z": "$x_{1/2}=\\dfrac{-0{,}8\\pm1{,}2}{-0{,}2}$",
+          "s": "b) Einsetzen",
+          "tipp": "$2a=-0{,}2$",
+          "p": 1
+         },
+         {
+          "z": "$x_1=-2$ (entfällt); $x_2=10$; <span class=\"unter\">$10\\,\\mathrm{m}$<\/span>",
+          "s": "b) Stoßweite",
+          "tipp": "Welche Lösung passt?",
+          "p": 1
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "chip": "4 c, d",
+   "name": "Aufgabe 4 c) und d) – Kugelstoßen",
+   "teile": [
+    {
+     "bild": "bilder/ab-2-12/s2.webp",
+     "top": 0,
+     "y0": 7.98,
+     "y1": 11.63,
+     "zeilen": []
+    },
+    {
+     "loesung": {
+      "spalten": [
+       {
+        "x": 1.4,
+        "zeilen": [
+         {
+          "tl": "c)",
+          "z": "$y=\\textcolor{#2B8A3E}{3{,}5}$ einsetzen",
+          "cls": "satz",
+          "s": "c) Ansatz",
+          "tipp": "3,5 m ist die Höhe, also der $y$-Wert.",
+          "p": 1
+         },
+         {
+          "z": "$-0{,}1x^2+0{,}8x+2=\\textcolor{#2B8A3E}{3{,}5}$",
+          "s": "c) Gleichung",
+          "tipp": "Rechts muss 0 stehen.",
+          "cmd": "-\\,3{,}5"
+         },
+         {
+          "z": "$-0{,}1x^2+0{,}8x-1{,}5=0$",
+          "s": "c) Ordnen",
+          "tipp": "$2-3{,}5=-1{,}5$",
+          "p": 1
+         },
+         {
+          "z": "$D=0{,}64-0{,}6=0{,}04$",
+          "s": "c) Diskriminante",
+          "tipp": "$D=b^2-4ac$",
+          "p": 1
+         },
+         {
+          "z": "$x_{1/2}=\\dfrac{-0{,}8\\pm0{,}2}{-0{,}2}$",
+          "s": "c) Einsetzen",
+          "tipp": "$\\sqrt{0{,}04}=0{,}2$",
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Ordnen",
+             "t": "Rechts muss 0 stehen.",
+             "f": "$ax^2+bx+c=0$"
+            },
+            {
+             "k": "Ablesen",
+             "t": "$a$, $b$ und $c$ immer mit Vorzeichen."
+            },
+            {
+             "k": "Diskriminante",
+             "f": "$D=b^2-4ac$"
+            },
+            {
+             "k": "Einsetzen",
+             "t": "Steht in der Merkhilfe.",
+             "f": "$x_{1/2}=\\dfrac{-b\\pm\\sqrt{D}}{2a}$"
+            }
+           ]
+          }
+         },
+         {
+          "z": "Nach <span class=\"unter\">$3\\,\\mathrm{m}$<\/span> und nach <span class=\"unter\">$5\\,\\mathrm{m}$<\/span>",
+          "s": "c) Antwort",
+          "tipp": "Beide Lösungen passen: beim Steigen und beim Fallen.",
+          "p": 1
+         }
+        ]
+       },
+       {
+        "x": 11.6,
+        "zeilen": [
+         {
+          "tl": "d)",
+          "z": "$y=\\textcolor{#2B8A3E}{4}$ einsetzen",
+          "cls": "satz",
+          "s": "d) Ansatz",
+          "tipp": "4 m ist der $y$-Wert.",
+          "p": 1
+         },
+         {
+          "z": "$-0{,}1x^2+0{,}8x+2=\\textcolor{#2B8A3E}{4}$",
+          "s": "d) Gleichung",
+          "tipp": "Wieder ordnen.",
+          "cmd": "-\\,4"
+         },
+         {
+          "z": "$-0{,}1x^2+0{,}8x-2=0$",
+          "s": "d) Ordnen",
+          "tipp": "$2-4=-2$"
+         },
+         {
+          "z": "$D=0{,}64-0{,}8=-0{,}16<0$",
+          "s": "d) Diskriminante",
+          "tipp": "Ist $D$ positiv oder negativ?",
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "D größer 0",
+             "t": "Die Wurzel hat zwei Vorzeichen: zwei Lösungen."
+            },
+            {
+             "k": "D gleich 0",
+             "t": "Plus 0 und minus 0 sind gleich: eine Lösung."
+            },
+            {
+             "k": "D kleiner 0",
+             "t": "Aus einer negativen Zahl gibt es keine Wurzel: keine Lösung."
+            }
+           ]
+          }
+         },
+         {
+          "z": "<span class=\"unter\">$\\text{Keine Lösung: nie 4 m hoch}$<\/span>",
+          "s": "d) Antwort",
+          "p": 1
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "chip": "Füchse",
+   "name": "Für Füchse",
+   "check": {
+    "frage": "Ergebnis prüfen: Für welches $c$ gibt es genau eine Lösung?",
+    "einh": "",
+    "ok": [
+     9
+    ],
+    "exakt": 9,
+    "bsp": "4",
+    "fehler": [
+     {
+      "w": -9,
+      "rel": 0.002,
+      "t": "$36-4c=0$ ergibt $4c=36$."
+     },
+     {
+      "w": 36,
+      "rel": 0.002,
+      "t": "Fast: $4c=36$, also noch durch 4 teilen."
+     }
+    ]
+   },
+   "teile": [
+    {
+     "bild": "bilder/ab-2-12/s2.webp",
+     "top": 0,
+     "y0": 21.14,
+     "y1": 22.49,
+     "zeilen": []
+    },
+    {
+     "loesung": {
+      "spalten": [
+       {
+        "x": 1.4,
+        "zeilen": [
+         {
+          "z": "$D=(-6)^2-4\\cdot1\\cdot c=36-4c$",
+          "s": "Diskriminante",
+          "tipp": "$c$ bleibt als Buchstabe stehen.",
+          "p": 1
+         },
+         {
+          "z": "eine Lösung: $36-4c=0$, also <span class=\"unter\">$c=9$<\/span>",
+          "s": "Eine Lösung",
+          "tipp": "$D=0$",
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "D größer 0",
+             "t": "Die Wurzel hat zwei Vorzeichen: zwei Lösungen."
+            },
+            {
+             "k": "D gleich 0",
+             "t": "Plus 0 und minus 0 sind gleich: eine Lösung."
+            },
+            {
+             "k": "D kleiner 0",
+             "t": "Aus einer negativen Zahl gibt es keine Wurzel: keine Lösung."
+            }
+           ]
+          }
+         },
+         {
+          "z": "zwei Lösungen: $36-4c>0$, also <span class=\"unter\">$c<9$<\/span>",
+          "s": "Zwei Lösungen",
+          "tipp": "$D>0$",
+          "p": 1
+         },
+         {
+          "z": "keine Lösung: $36-4c<0$, also <span class=\"unter\">$c>9$<\/span>",
+          "s": "Keine Lösung",
+          "tipp": "$D<0$",
+          "p": 1
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "chip": "Ende",
+   "start": true,
+   "titel": "Geschafft! 🎉",
+   "html": "<p>Verbessere dein Blatt mit einer anderen Farbe. Notiere dir, was du noch üben willst.<\/p><p><a href=\"parabel-navi.html\" style=\"color:#3B77A8;font-weight:bold\">Zum Parabel-Navi<\/a> · <a href=\"material.html\" style=\"color:#3B77A8;font-weight:bold\">Zum Material<\/a><\/p>"
+  }
+ ]
+};
+</script>
+<script src="../assets/ab-pfad.js"></script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>

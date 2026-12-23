@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#3B77A8">
+<title>3.1 Rotationskörper – Lernpfad</title>
+<link href="../assets/schriften/schriften.css" rel="stylesheet">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<script src="../assets/katex/katex.min.js"></script>
+<link rel="stylesheet" href="../assets/ab-pfad.css">
+</head>
+<body>
+<script>
+/* Mathe 10c · 3.1 Rotationskörper – Lernpfad, erzeugt mit lernpfade_bauen.py aus inhalt.py */
+window.PFAD = {
+ "fach": "Mathe 10c",
+ "titel": "3.1 Rotationskörper",
+ "zurueck": "material.html",
+ "thema": "mathe",
+ "breite": 21,
+ "ueberschrift": "Rotationskörper: Lösung Zeile für Zeile",
+ "karten": [
+  {
+   "chip": "Start",
+   "start": true,
+   "titel": "3.1 AB: Rotationskörper",
+   "html": "<p>Mit <span class=\"mini\" style=\"background:var(--petrol2);color:#fff\">Nächster Schritt<\/span> erscheint die Lösung <b>Zeile für Zeile<\/b> in Blau.<\/p><ol class=\"start\"><li>Rechne zuerst <b>selbst<\/b>.<\/li><li>Hängst du fest? <span class=\"mini\" style=\"background:var(--gelb)\">Tipp<\/span> hilft beim nächsten Schritt.<\/li><li><span class=\"mini\" style=\"background:var(--orange);color:#fff\">Glühbirne<\/span> erklärt eine schwierige Stelle.<\/li><\/ol><div class=\"box\"><b>Axialschnitt:<\/b> Der Schnitt durch die Rotationsachse. Dort rechnest du wie in einer ebenen Figur: Pythagoras und Tangens.<\/div><div class=\"box\">📱 Am Handy: <b>quer halten<\/b> oder die <b>Lupe<\/b> nehmen.<\/div>"
+  },
+  {
+   "chip": "1",
+   "name": "Aufgabe 1 – Dreh es im Kopf",
+   "teile": [
+    {
+     "bild": "bilder/ab-3-1/s1.webp",
+     "top": 0,
+     "y0": 7.44,
+     "y1": 14.19,
+     "zeilen": []
+    },
+    {
+     "loesung": {
+      "spalten": [
+       {
+        "x": 1.4,
+        "zeilen": [
+         {
+          "tl": "a)",
+          "z": "Zylinder",
+          "cls": "satz",
+          "s": "a) Körper",
+          "tipp": "Das Rechteck dreht sich.",
+          "p": 0.5
+         },
+         {
+          "tl": "b)",
+          "z": "Kegel",
+          "cls": "satz",
+          "s": "b) Körper",
+          "tipp": "Unten breit, oben spitz.",
+          "p": 0.5
+         },
+         {
+          "tl": "c)",
+          "z": "Kugel",
+          "cls": "satz",
+          "s": "c) Körper",
+          "tipp": "Überall rund.",
+          "p": 0.5
+         },
+         {
+          "tl": "d)",
+          "z": "Kegelstumpf",
+          "cls": "satz",
+          "s": "d) Körper",
+          "tipp": "Ein Kegel ohne Spitze.",
+          "p": 0.5
+         },
+         {
+          "tl": "e)",
+          "z": "Zylinder mit Kegel",
+          "cls": "satz",
+          "s": "e) Körper",
+          "tipp": "Zerlege die Figur in Rechteck und Dreieck.",
+          "p": 0.5
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "chip": "2",
+   "name": "Aufgabe 2 – Axialschnitt zeichnen",
+   "teile": [
+    {
+     "bild": "bilder/ab-3-1/s1.webp",
+     "top": 0,
+     "y0": 14.34,
+     "y1": 15.99,
+     "zeilen": []
+    },
+    {
+     "loesung": {
+      "spalten": [
+       {
+        "x": 1.4,
+        "zeilen": [
+         {
+          "tl": "a)",
+          "z": "Rechteck: 4 cm breit, 3 cm hoch",
+          "cls": "satz",
+          "s": "a) Zylinder",
+          "tipp": "Die Breite ist der Durchmesser.",
+          "p": 1
+         },
+         {
+          "tl": "b)",
+          "z": "Gleichschenkliges Dreieck: Grundseite 3 cm, Höhe 4 cm",
+          "cls": "satz",
+          "s": "b) Kegel",
+          "tipp": "Die Grundseite ist der Durchmesser.",
+          "p": 1
+         },
+         {
+          "tl": "c)",
+          "z": "Halbkreis mit Radius 2,5 cm",
+          "cls": "satz",
+          "s": "c) Halbkugel",
+          "tipp": "Der Durchmesser ist 5 cm lang.",
+          "p": 1
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "chip": "3",
+   "name": "Aufgabe 3 – Ein Rechteck, zwei Zylinder",
+   "check": {
+    "frage": "Ergebnis prüfen: Wie groß ist das größere Volumen (zwei Stellen nach dem Komma)?",
+    "einh": "cm³",
+    "ok": [
+     113.1
+    ],
+    "exakt": 113.0973,
+    "bsp": "56,55",
+    "fehler": [
+     {
+      "w": 75.4,
+      "rel": 0.002,
+      "t": "Das ist der andere Zylinder."
+     },
+     {
+      "w": 452.39,
+      "rel": 0.002,
+      "t": "Du hast mit dem Durchmesser 6 cm gerechnet. Der Radius ist 3 cm."
+     }
+    ]
+   },
+   "teile": [
+    {
+     "bild": "bilder/ab-3-1/s1.webp",
+     "top": 0,
+     "y0": 22.14,
+     "y1": 24.84,
+     "zeilen": []
+    },
+    {
+     "loesung": {
+      "spalten": [
+       {
+        "x": 1.4,
+        "zeilen": [
+         {
+          "z": "Achse senkrecht: $r=3$ cm; $h=4$ cm",
+          "cls": "satz",
+          "s": "Erster Zylinder",
+          "tipp": "Der Radius ist die halbe Länge.",
+          "p": 1
+         },
+         {
+          "z": "$V=\\pi\\cdot3^2\\cdot4\\,\\mathrm{cm^3}\\approx113{,}10\\,\\mathrm{cm^3}$",
+          "s": "Volumen",
+          "tipp": "$V=\\pi\\cdot r^2\\cdot h$",
+          "p": 1
+         },
+         {
+          "z": "Achse waagrecht: $r=2$ cm; $h=6$ cm",
+          "cls": "satz",
+          "s": "Zweiter Zylinder",
+          "tipp": "Der Radius ist die halbe Breite.",
+          "p": 1
+         },
+         {
+          "z": "$V=\\pi\\cdot2^2\\cdot6\\,\\mathrm{cm^3}\\approx75{,}40\\,\\mathrm{cm^3}$",
+          "s": "Volumen",
+          "p": 1
+         },
+         {
+          "z": "<span class=\"unter\">$\\text{Der erste ist größer, weil der Radius quadriert wird.}$<\/span>",
+          "s": "Vergleich"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "chip": "4",
+   "name": "Aufgabe 4 – Im Axialschnitt rechnen",
+   "check": {
+    "frage": "b) Ergebnis prüfen: Wie groß ist der Winkel an der Spitze (zwei Stellen nach dem Komma)?",
+    "einh": "°",
+    "ok": [
+     73.74
+    ],
+    "exakt": 73.7398,
+    "bsp": "45,25",
+    "fehler": [
+     {
+      "w": 36.87,
+      "rel": 0.002,
+      "t": "Das ist erst der halbe Winkel. Verdopple ihn."
+     },
+     {
+      "w": 53.13,
+      "rel": 0.002,
+      "t": "Das ist der Winkel am Boden. Gesucht ist der Winkel an der Spitze."
+     }
+    ]
+   },
+   "teile": [
+    {
+     "bild": "bilder/ab-3-1/s2.webp",
+     "top": 0,
+     "y0": 0.94,
+     "y1": 10.69,
+     "zeilen": []
+    },
+    {
+     "loesung": {
+      "spalten": [
+       {
+        "x": 1.4,
+        "zeilen": [
+         {
+          "tl": "a)",
+          "z": "$|\\overline{AS}|^2=r^2+h^2=(3^2+4^2)\\,\\mathrm{cm^2}=25\\,\\mathrm{cm^2}$",
+          "s": "a) Pythagoras",
+          "tipp": "Radius, Höhe und Mantellinie bilden ein rechtwinkliges Dreieck.",
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Wo ist das rechtwinklige Dreieck?",
+             "t": "Radius, Höhe und Mantellinie bilden ein rechtwinkliges Dreieck. Der rechte Winkel liegt am Fußpunkt der Höhe."
+            },
+            {
+             "k": "Halber Winkel",
+             "t": "Die Achse halbiert den Winkel an der Spitze. Du berechnest zuerst die Hälfte."
+            }
+           ]
+          }
+         },
+         {
+          "z": "<span class=\"unter\">$|\\overline{AS}|=5\\,\\mathrm{cm}$<\/span>",
+          "s": "a) Mantellinie",
+          "tipp": "Wurzel ziehen.",
+          "p": 1
+         },
+         {
+          "tl": "b)",
+          "z": "$\\tan\\dfrac{\\varepsilon}{2}=\\dfrac{3}{4}$",
+          "s": "b) Halber Winkel",
+          "tipp": "Gegenkathete durch Ankathete.",
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Wo ist das rechtwinklige Dreieck?",
+             "t": "Radius, Höhe und Mantellinie bilden ein rechtwinkliges Dreieck. Der rechte Winkel liegt am Fußpunkt der Höhe."
+            },
+            {
+             "k": "Halber Winkel",
+             "t": "Die Achse halbiert den Winkel an der Spitze. Du berechnest zuerst die Hälfte."
+            }
+           ]
+          }
+         },
+         {
+          "z": "$\\dfrac{\\varepsilon}{2}=36{,}87^\\circ$",
+          "s": "b) Umkehrfunktion",
+          "tipp": "TR auf DEG."
+         },
+         {
+          "z": "<span class=\"unter\">$\\sphericalangle ASB=73{,}74^\\circ$<\/span>",
+          "s": "b) Winkel",
+          "tipp": "Mal 2.",
+          "p": 1
+         },
+         {
+          "tl": "c)",
+          "z": "$A=\\dfrac{1}{2}\\cdot6\\cdot4\\,\\mathrm{cm^2}=12\\,\\mathrm{cm^2}$",
+          "s": "c) Flächeninhalt",
+          "tipp": "Die Grundseite ist der Durchmesser 6 cm.",
+          "p": 1
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "chip": "5",
+   "name": "Aufgabe 5 – Eiswaffel",
+   "check": {
+    "frage": "c) Ergebnis prüfen: Wie groß ist der Flächeninhalt (zwei Stellen nach dem Komma)?",
+    "einh": "cm²",
+    "ok": [
+     38.14
+    ],
+    "exakt": 38.13717,
+    "bsp": "20,25",
+    "fehler": [
+     {
+      "w": 24,
+      "rel": 0.002,
+      "t": "Das ist nur das Dreieck. Es fehlt der Halbkreis."
+     },
+     {
+      "w": 52.27,
+      "rel": 0.002,
+      "t": "Oben ist nur ein halber Kreis."
+     }
+    ]
+   },
+   "teile": [
+    {
+     "bild": "bilder/ab-3-1/s2.webp",
+     "top": 0,
+     "y0": 12.15,
+     "y1": 16.35,
+     "zeilen": []
+    },
+    {
+     "loesung": {
+      "spalten": [
+       {
+        "x": 1.4,
+        "zeilen": [
+         {
+          "tl": "a)",
+          "z": "$h=11\\,\\mathrm{cm}-3\\,\\mathrm{cm}=8\\,\\mathrm{cm}$",
+          "s": "a) Höhe",
+          "tipp": "Die Halbkugel ist so hoch wie ihr Radius.",
+          "p": 1
+         },
+         {
+          "tl": "b)",
+          "z": "Halbkreis mit $r=1{,}5$ cm, darunter Dreieck mit Höhe 4 cm",
+          "cls": "satz",
+          "s": "b) Axialschnitt",
+          "tipp": "Maßstab 1 : 2: alles halb so lang.",
+          "p": 1
+         },
+         {
+          "tl": "c)",
+          "z": "$A_1=\\dfrac{1}{2}\\cdot6\\cdot8\\,\\mathrm{cm^2}=24\\,\\mathrm{cm^2}$",
+          "s": "c) Dreieck",
+          "p": 1
+         },
+         {
+          "z": "$A_2=\\dfrac{1}{2}\\cdot\\pi\\cdot3^2\\,\\mathrm{cm^2}\\approx14{,}14\\,\\mathrm{cm^2}$",
+          "s": "c) Halbkreis",
+          "tipp": "Kreisfläche durch 2.",
+          "p": 1
+         },
+         {
+          "z": "<span class=\"unter\">$A=A_1+A_2\\approx38{,}14\\,\\mathrm{cm^2}$<\/span>",
+          "s": "c) Summe",
+          "p": 1
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "chip": "Ende",
+   "start": true,
+   "titel": "Geschafft! 🎉",
+   "html": "<p>Verbessere dein Blatt mit einer anderen Farbe. Notiere dir, was du noch üben willst.<\/p><p><a href=\"parabel-navi.html\" style=\"color:#3B77A8;font-weight:bold\">Zum Parabel-Navi<\/a> · <a href=\"material.html\" style=\"color:#3B77A8;font-weight:bold\">Zum Material<\/a><\/p>"
+  }
+ ]
+};
+</script>
+<script src="../assets/ab-pfad.js"></script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>
