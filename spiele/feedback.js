@@ -28,9 +28,9 @@
   };
   var spiel = null; /* laufendes Phaser-Spiel */
 
-  function rpc(name, daten, beimSchliessen) {
+  function rpc(name, daten) {
     var ctl = new AbortController(), to = setTimeout(function () { ctl.abort(); }, 8000);
-    return fetch(URL_ + name, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(daten || {}), signal: ctl.signal, keepalive: !!beimSchliessen })
+    return fetch(URL_ + name, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(daten || {}), signal: ctl.signal })
       .then(function (r) {
         return r.text().then(function (t) {
           var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {}
@@ -183,23 +183,31 @@
   }
 
   /* ---------- Aufrufe und Spielzeit ----------
-     Ein Aufruf zählt nach 10 Sekunden. Zeit zählt nur, solange das Spiel zu sehen ist und in den letzten 2 Minuten bedient wurde.
-     Gemeldet wird sparsam: nach 10 Sekunden, dann alle 5 Minuten und beim Verlassen. Nur auf der echten Website. */
+     Ein Aufruf zählt nach 10 Sekunden, Neuladen ist kein neuer Aufruf. Zeit zählt nur, solange das Spiel zu sehen ist
+     und in den letzten 2 Minuten bedient wurde. Gemeldet wird nach 10 Sekunden, dann jede Minute und beim Verlassen.
+     Nicht gezählt werden Geräte mit dem Schlüssel für feedback.html und automatische Testbrowser. */
   function zaehlen(k) {
-    if (location.hostname !== 'rs-goess.github.io') return;
-    var offenSek = 0, gezaehlt = false, zuletzt = Date.now();
-    ['pointerdown', 'pointermove', 'touchstart', 'keydown'].forEach(function (t) { window.addEventListener(t, function () { zuletzt = Date.now(); }, { capture: true, passive: true }); });
-    function melden(schluss) {
-      if (offenSek < 10) return;
-      var start = !gezaehlt, s = Math.min(offenSek, 330); gezaehlt = true; offenSek = 0;
-      rpc('nutzung_melden', { p_spiel: k, p_start: start, p_sekunden: s }, schluss).catch(function () {});
+    if (location.hostname !== 'rs-goess.github.io' || navigator.webdriver) return;
+    try { if (localStorage.getItem('spiele-feedback-leitung')) return; } catch (e) {}
+    var nav = performance.getEntriesByType('navigation')[0], neu = !nav || nav.type === 'navigate';
+    var offen = 0, gemeldet = false, bedient = Date.now(), davor = bedient;
+    ['pointerdown', 'pointermove', 'touchstart', 'keydown'].forEach(function (t) { window.addEventListener(t, function () { bedient = Date.now(); }, { capture: true, passive: true }); });
+    function melden() {
+      var s = Math.min(Math.floor(offen), 330), start = neu; if (s < (gemeldet ? 3 : 10)) return;
+      gemeldet = true; neu = false; offen -= s;
+      /* Ohne eigene Kopfzeilen, damit die Meldung auch beim Schließen der Seite noch ankommt (keine Voranfrage) */
+      fetch(URL_ + 'nutzung_beacon?apikey=' + KEY, { method: 'POST', body: JSON.stringify({ spiel: k, start: start, sekunden: s }), keepalive: true })
+        .then(function (r) { if (!r.ok) throw 0; }).catch(function () { offen += s; neu = neu || start; });
     }
+    var naechste = 10;
     setInterval(function () {
-      if (document.hidden || Date.now() - zuletzt > 120000) return;
-      offenSek++; if (offenSek >= (gezaehlt ? 300 : 10)) melden(false);
+      var jetzt = Date.now(), d = (jetzt - davor) / 1000; davor = jetzt;
+      if (document.hidden || jetzt - bedient > 120000) return;
+      offen += Math.min(d, 3); naechste -= Math.min(d, 3);
+      if (naechste <= 0) { naechste = 60; melden(); }
     }, 1000);
-    document.addEventListener('visibilitychange', function () { if (document.hidden) melden(true); });
-    window.addEventListener('pagehide', function () { melden(true); });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) melden(); });
+    window.addEventListener('pagehide', melden);
   }
 
   /* ---------- Im Spiel ---------- */
