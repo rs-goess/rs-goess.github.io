@@ -18,12 +18,12 @@ html{touch-action:none}
 html,body{margin:0;height:100%;background:#8d7b63;overflow:hidden}
 #spiel{height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
 #drehen{display:none;position:fixed;inset:0;background:#f4efe2;color:#2b3f9e;font:36px "Patrick Hand",cursive;place-items:center;text-align:center;padding:24px}
-@media (orientation:portrait) and (pointer:coarse){#drehen{display:grid}}
+@media (orientation:portrait) and (pointer:coarse){html:not(.hochkant) #drehen{display:grid}}
 </style>
 </head>
 <body>
 <div id="spiel" data-spielfeld></div>
-<div id="drehen">Dreh das Tablet bitte quer.</div>
+<div id="drehen" data-querhinweis><div>Dreh das Tablet bitte quer.</div></div>
 <script src="kein-zoom.js"></script>
 <script src="phaser.min.js"></script>
 <script src="werkzeug.js"></script>

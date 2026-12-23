@@ -20,12 +20,12 @@ html{touch-action:none}
 html,body{margin:0;height:100%;background:#8a5f38;overflow:hidden;overscroll-behavior:none}
 #spiel{height:100%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #drehen{display:none;position:fixed;inset:0;background:#7cc4e8;color:#2b2a33;font:28px/1.3 Titel,sans-serif;place-items:center;text-align:center;padding:24px}
-@media (orientation:portrait) and (pointer:coarse){#drehen{display:grid}}
+@media (orientation:portrait) and (pointer:coarse){html:not(.hochkant) #drehen{display:grid}}
 </style>
 </head>
 <body>
 <div id="spiel" data-spielfeld></div>
-<div id="drehen">Bitte dreh das Gerät quer.</div>
+<div id="drehen" data-querhinweis><div>Bitte dreh das Gerät quer.</div></div>
 <script src="kein-zoom.js"></script>
 <script src="phaser.min.js"></script>
 <script src="werkzeug.js"></script>
