@@ -53,6 +53,11 @@ const speicher = {
   schreiben(k, w) { try { localStorage.setItem(k, JSON.stringify(w)); } catch { /* ohne Speicher weiter */ } },
   weg(k) { try { localStorage.removeItem(k); } catch { /* egal */ } }
 };
+const FENSTER = { flaeche: '#fbf3df', text: '#2b2a33', knopf: '#ffffff', haupt: '#f0b429', hauptText: '#2b2a33', rand: '#8a5f38', schrift: 'Text, sans-serif' };
+Spielstand.einrichten({ spiel: 'knoedelking', titel: 'Knödel King', schluessel: [BRETT, BESTZEIT, 'knoedelking-orden', 'knoedelking-stil'],
+  lohnt: d => !!(d[BRETT] || d[BESTZEIT] || Object.keys(JSON.parse(d['knoedelking-orden'] ?? '{}').da ?? {}).length),
+  kurz: d => { const s = JSON.parse(d[BRETT] ?? 'null'), n = Object.keys(JSON.parse(d['knoedelking-orden'] ?? '{}').da ?? {}).length; return `${s ? `${Math.floor(s.taler)} Taler, ` : ''}${n} Orden`; },
+  farben: FENSTER });
 const zeitText = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const istTouch = matchMedia('(pointer: coarse)').matches;
 const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -147,6 +152,7 @@ class Titel extends Phaser.Scene {
     if (this.stand) knopf(this, 310, 425 + o * 1.3, 250, 54, 'Neu anfangen', () => this.los(null), 'hell', 20);
     this.ordenKnopf = knopf(this, 692, 40, 170, 48, `Orden ${Orden.zahl()}/${ORDENZAHL}`, () => { if (!this.vorhangLaeuft) this.scene.start('Orden'); }, 'gold', 18);
     knopf(this, istTouch && document.fullscreenEnabled ? 692 : 868, istTouch && document.fullscreenEnabled ? 96 : 40, istTouch && document.fullscreenEnabled ? 170 : 160, 48, 'Stil', () => { if (!this.vorhangLaeuft) this.scene.start('Stil'); }, 'shirt', 18);
+    knopf(this, 868, 96, 160, 48, 'Spielstand', () => { if (!this.vorhangLaeuft) Spielstand.oeffnen(); }, 'hell', 18);
     this.bauchTipps = this.sonnenTipps = 0; this.wabbel = 9; this.ordenSchild = null;
     this.input.on(Phaser.Input.Events.POINTER_DOWN, p => this.tippe(p.x / K, p.y / K));
     const best = speicher.lesen(BESTZEIT), hilfe = istTouch ? 'Tipp dahin, wo du arbeiten willst, und halt den Finger drauf.' : 'Klick dahin, wo du arbeiten willst, und halt gedrückt.\nOder Pfeiltasten und Leertaste. L Laden, H Handy, M Ton';
@@ -164,7 +170,7 @@ class Titel extends Phaser.Scene {
     const f = this.figur; f.bauch.y = -66 + 5 * Math.exp(-this.wabbel * 4) * Math.sin(this.wabbel * 22); f.armL.rotation = 2.5 + Math.sin(t * 5) * .25; f.armL.unten.rotation = .3; f.armR.rotation = -.25 + Math.sin(t * 1.5) * .06; f.kopf.rotation = Math.sin(t * 1.5) * .05;
     this.buchstaben.forEach((b, i) => { b.rotation = Math.sin(t * .9 + i) * .012; });
   }
-  los(stand) { if (this.vorhangLaeuft) return; if (!stand) speicher.weg(BRETT); ton({ von: 300, bis: 700 }); vorhang(this, true, () => this.scene.start('Spiel', { stand })); }
+  los(stand) { if (this.vorhangLaeuft) return; if (!stand) { Spielstand.aufheben(); speicher.weg(BRETT); } ton({ von: 300, bis: 700 }); vorhang(this, true, () => this.scene.start('Spiel', { stand })); }
 }
 
 class Spiel extends Phaser.Scene {
@@ -225,15 +231,15 @@ class Spiel extends Phaser.Scene {
     const wert = (x, was, g) => { bild(this, was, x, 27).gr(g).setDepth(100); return gross(this, x + 22, 27, '', 22).setOrigin(0, .5).setDepth(101); };
     bild(this, 'leiste', 480, 0, 490, 2).setDepth(99);
     this.tTaler = wert(32, 'taler', 1.15); this.tWeizen = wert(150, 'halm', .55); this.tBrei = wert(276, 'teig', .6); this.tZeit = gross(this, 412, 27, '', 18).setDepth(101);
-    this.tonKnopf = knopf(this, 556, 28, 52, 46, '', () => this.stumm(), 'hell'); this.tonBild = bild(this, 'ton', 0, 0); this.tonKnopf.add(this.tonBild);
+    this.menueKnopf = knopf(this, 545, 28, 96, 46, 'Menü', () => this.menue(), 'hell', 21);
     this.ladenKnopf = knopf(this, 680, 28, 158, 46, 'Laden', () => this.laden(), 'hell', 21);
     this.ladenHell = bild(this, schild(this, 158, 46, 'gold'), 0, 0); this.ladenKnopf.addAt(this.ladenHell, 1);
     this.handyKnopf = knopf(this, 860, 28, 158, 46, 'Handy', () => this.handy(), 'hell', 21);
-    for (const k of [this.tonKnopf, this.ladenKnopf, this.handyKnopf]) k.setDepth(170);
-    this.pauseText = gross(this, 480, 270, 'Pause', 80, STIL.hell, { stroke: STIL.dunkel, strokeThickness: 12 }).setDepth(300).setVisible(false);
+    for (const k of [this.menueKnopf, this.ladenKnopf, this.handyKnopf]) k.setDepth(170);
     this.stumm(Klang.aus);
   }
-  stumm(aus = !Klang.aus) { Klang.aus = aus; this.tonBild.setAlpha(aus ? .25 : 1); }
+  stumm(aus = !Klang.aus) { Klang.aus = aus; }
+  menue() { Spielmenue.oeffnen({ farben: FENSTER, spielstand: () => this.speichern(), mehr: [['Zum Startbild', () => { this.speichern(); this.scene.start('Titel'); }]] }); }
   steuerung() {
     const E = Phaser.Input.Events;
     this.tasten = this.input.keyboard?.addKeys('LEFT,RIGHT,UP,DOWN,A,D,SPACE,L,H,M,P,ESC');
@@ -466,7 +472,7 @@ class Spiel extends Phaser.Scene {
     this.faulenzt = x || aktion || this.handyOffen ? 0 : this.faulenzt + dt;
     if (this.faulenzt > 45) Orden.gib(this, 'faul');
     this.bewegeFliegen(dt);
-    if ((this.sichern += dt) > 5) { this.sichern = 0; this.speichern(); }
+    if ((this.sichern += dt) > 2) { this.sichern = 0; this.speichern(); }
   }
   plus(x, y, t) {
     const o = gross(this, x, y, t, 26, STIL.dunkel, { stroke: STIL.hell, strokeThickness: 7 }).setDepth(70);
@@ -495,8 +501,7 @@ class Spiel extends Phaser.Scene {
     let x = 0, aktion = false;
     if (T) {
       if (JD(T.M)) this.stumm();
-      if (JD(T.P)) this.pauseText.setVisible(this.ruht = !this.ruht);
-      if (this.ruht) return;
+      if (JD(T.P)) return this.menue();
       if (JD(T.L)) this.laden();
       if (JD(T.H)) this.handy();
       if (JD(T.ESC)) { this.laden(false); this.handy(false); }

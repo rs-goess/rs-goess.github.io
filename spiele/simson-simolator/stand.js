@@ -28,6 +28,9 @@ try {
 Klang.aus = Stand.tonAus;
 ART = STILE[Stand.stil] ?? STILE.gemalt; document.documentElement.dataset.stil = stilName();
 const sichern = () => { try { localStorage.setItem('simson-stand', JSON.stringify(Stand)); } catch { /* ohne Speicher weiterspielen */ } };
+Spielstand.einrichten({ spiel: 'simson-simolator', titel: 'Simson Simolator', schluessel: ['simson-stand'],
+  lohnt: d => { const s = JSON.parse(d['simson-stand']); return s.rennen > 0 || s.geld > 0 || s.level > 1; }, kurz: d => { const s = JSON.parse(d['simson-stand']); return `Level ${s.level}, ${s.geld} €`; },
+  farben: () => { const w = getComputedStyle(document.documentElement), v = n => w.getPropertyValue('--' + n).trim(); return { flaeche: v('papier'), text: v('stift'), knopf: v('weiss'), haupt: v('blau'), hauptText: v('weiss'), rand: v('stift'), schrift: v('schrift') }; } });
 const tuningPreis = k => { const p = WERTE.preise[Stand.mopeds[Stand.moped][k]]; return p && Math.round(p * MOPEDS[Stand.moped].teil / 10) * 10; };
 // Sterne gutschreiben, liefert die Texte erreichter Level
 function sterneGeben(n) {

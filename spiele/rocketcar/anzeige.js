@@ -11,7 +11,7 @@ class Anzeige extends Phaser.Scene {
     this.tTempo = schrift(this, 30, 42, '', 34).setOrigin(0, .5); this.tWeite = schrift(this, 30, 74, '', 27).setOrigin(0, .5); this.tSchaden = schrift(this, 30, 102, '', 21).setOrigin(0, .5);
     this.hinweis = this.spruch(this.touch ? 'GAS gedrückt halten!' : 'Leertaste gedrückt halten: Gas!');
     knopf(this, 886, 44, 116, 56, 'Garage', 'papier', () => this.garage(), 26);
-    this.tonKnopf = knopf(this, 758, 44, 116, 56, Klang.aus ? 'Ton aus' : 'Ton an', 'papier', () => this.tonUm(), 26);
+    knopf(this, 758, 44, 116, 56, 'Menü', 'papier', () => this.menue(), 26);
     this.input.addPointer(3); this.knoepfe = [];
     if (this.touch) {
       this.kg = this.add.graphics();
@@ -21,7 +21,7 @@ class Anzeige extends Phaser.Scene {
     }
     this.flugText = t.schub ? 'SCHUB' : 'HUPE';
     this.input.keyboard?.on('keydown', e => {
-      if (e.code === 'Escape') this.garage(); if (e.code === 'KeyM') this.tonUm();
+      if (e.code === 'Escape') this.garage(); if (e.code === 'KeyM') this.tonUm(); if (e.code === 'KeyP') this.menue();
       if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat) this.nochmal();
     });
   }
@@ -48,7 +48,8 @@ class Anzeige extends Phaser.Scene {
     }
   }
   schubWeg() { this.gasText?.setText('leer').setAlpha(.6); }
-  tonUm() { Klang.aus = !Klang.aus; this.tonKnopf.t.setText(Klang.aus ? 'Ton aus' : 'Ton an'); }
+  tonUm() { Klang.aus = !Klang.aus; }
+  menue() { Spielmenue.oeffnen({ farben: fensterFarben, ton: () => this.tonUm() }); }
   garage() { this.spiel.scene.start('Garage'); }
   update() {
     const s = this.spiel;

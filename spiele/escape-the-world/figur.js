@@ -20,6 +20,10 @@ const LEER = { stil: 'gemalt', level: 0, fertig: false, weit: 0, erfolge: {}, la
 const stand = structuredClone(LEER);             // Spielstand, liegt nur auf diesem Gerät
 try { const alt = JSON.parse(localStorage.getItem('escape-the-world')); if (alt?.punkte && alt.look) Object.assign(stand, { stil: STILE[alt.stil] ? alt.stil : 'gemalt', level: alt.level | 0, fertig: !!alt.fertig, weit: Math.max(alt.weit | 0, alt.level | 0, alt.fertig ? 4 : 0), erfolge: alt.erfolge ?? {}, lauf: { ...LEER.lauf, ...(alt.lauf ?? { ganz: !alt.level }) }, punkte: { ...LEER.punkte, ...alt.punkte }, look: { ...LEER.look, ...alt.look } }); } catch { /* neu anfangen */ }
 function speichere() { try { localStorage.setItem('escape-the-world', JSON.stringify(stand)); } catch { /* ohne Speichern weiter */ } }
+Spielstand.einrichten({ spiel: 'escape-the-world', titel: 'Escape The World', schluessel: ['escape-the-world'],
+  lohnt: d => { const s = JSON.parse(d['escape-the-world']); return s.weit > 0 || s.level > 0 || Object.keys(s.erfolge ?? {}).length > 0; },
+  kurz: d => { const s = JSON.parse(d['escape-the-world']); return `Level ${(s.level | 0) + 1}, ${Object.keys(s.erfolge ?? {}).length} Sticker`; },
+  farben: { flaeche: '#f4efe2', text: '#3a3a3a', knopf: '#fffdf6', haupt: '#2b3f9e', hauptText: '#ffffff', rand: '#2b3f9e', schrift: '"Patrick Hand", cursive' } });
 const TEILE = {
   Haare: ['kurz', 'lang', 'Zopf', 'Locken', 'Mütze'], Bart: ['ohne', 'Vollbart', 'Schnurrbart'],
   Oberteil: [0xe9e2d0, 0x7d9a6b, 0xb9785a, 0x7f93ad, 0xc9a86a], Hose: [0xdcd6c6, 0x5f6f86, 0x8a6f58, 0x6d6d70],

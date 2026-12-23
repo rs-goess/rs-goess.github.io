@@ -34,18 +34,20 @@ class Tafel extends Phaser.Scene {
 class Einstellungen extends Tafel {
   constructor() { super('Einstellungen'); }
   create() {
-    const imRitt = this.scene.get('Spiel').modus === 'ritt', y = imRitt ? 170 : 200;
-    this.grund(440, imRitt ? 400 : 340, 'Einstellungen');
-    knopf(this, 480, y, 320, 50, imRitt ? 'Weiterreiten' : 'Zurück', () => this.zurueck(), STIL.huegel);
-    knopf(this, 480, y + 64, 320, 50, Klang.aus ? 'Ton ist aus' : 'Ton ist an', () => { Klang.aus = !Klang.aus; Stand.ton = !Klang.aus; sichern(); this.scene.restart(); });
-    if (imRitt) knopf(this, 480, y + 128, 320, 50, 'Ritt abbrechen', () => this.zumTitel());
+    const imRitt = this.scene.get('Spiel').modus === 'ritt', y = 170;
+    this.grund(600, 400, 'Einstellungen');
+    knopf(this, 480, y, 520, 54, imRitt ? 'Weiterreiten' : 'Zurück', () => this.zurueck(), STIL.huegel);
+    const paar = [[Klang.aus ? 'Ton ist aus' : 'Ton ist an', () => { Klang.aus = !Klang.aus; Stand.ton = !Klang.aus; sichern(); this.scene.restart(); }], ['Spielstand', () => Spielstand.oeffnen()],
+      ...(window.Vollbild?.kann ? [[Vollbild.text, () => Vollbild.schalten()]] : []), ...(imRitt ? [['Ritt abbrechen', () => this.zumTitel()]] : [])];
+    paar.forEach(([t, tun], i) => { const allein = i === paar.length - 1 && i % 2 === 0; knopf(this, allein ? 480 : 350 + (i % 2) * 260, y + 64 + Math.floor(i / 2) * 64, allein ? 520 : 250, 54, t, tun); });
     let sicher = false;
-    const k = knopf(this, 480, y + (imRitt ? 192 : 128), 320, 50, 'Alles löschen und neu anfangen', () => {
+    const k = knopf(this, 480, y + 192, 520, 54, 'Alles löschen und neu anfangen', () => {
       if (!sicher) { sicher = true; k.list[1].setText('Wirklich alles löschen?'); return; }
+      Spielstand.aufheben();
       for (const s of Object.keys(neuerStand())) Stand[s] = neuerStand()[s];
       sichern(); this.zumTitel();
     });
-    schrift(this, 480, y + (imRitt ? 250 : 190), FINGER ? 'Pfeile links: Bahn   Knopf rechts: Sprung' : 'Pfeile: Bahn   Leertaste: Sprung   P: Pause   M: Ton', 17, STIL.tinte);
+    schrift(this, 480, y + 245, FINGER ? 'Pfeile links: Bahn   Knopf rechts: Sprung' : 'Pfeile: Bahn   Leertaste: Sprung   P: Pause   M: Ton', 17, STIL.tinte);
     this.tasten(['ESC', 'P', 'SPACE'], () => this.zurueck());
   }
 }

@@ -75,7 +75,8 @@ function pausieren() {
   const r = Rennszene(); if (!r || r.halt || r.vorbei || !$('karte').hidden) return;
   r.halt = true; loslassen(); r.motor.still();
   const ton = () => Klang.aus ? 'Ton ist aus' : 'Ton ist an';
-  karte('<h2>Pause</h2>', [['Weiter', 'los', () => { $('karte').hidden = true; r.halt = false; }], [ton(), '', b => { tonSchalten(); b.textContent = ton(); }], ['Aufgeben', '', () => zurGarage()]]);
+  karte('<h2>Pause</h2>', [['Weiter', 'los', () => { $('karte').hidden = true; r.halt = false; }], [ton(), '', b => { tonSchalten(); b.textContent = ton(); }], ['Spielstand', '', () => Spielstand.oeffnen()],
+    ...(window.Vollbild?.kann ? [[Vollbild.text, '', () => { $('karte').hidden = true; r.halt = false; Vollbild.schalten(); }]] : []), ['Aufgeben', '', () => zurGarage()]]);
 }
 $('pause').onclick = pausieren;
 function zurGarage() { $('karte').hidden = true; spiel.scene.getScenes(true)[0].scene.start('Garage'); }
@@ -95,7 +96,7 @@ function erfolgZeigen(e) {
 }
 const knopfText = (preis, extra = '') => `<button class="${Stand.geld >= preis ? 'kauf' : 'zu'}" ${extra}>${preis} €</button>`;
 const SEITEN = {
-  start: () => '<div class="frage">Wie soll dein Spiel aussehen?</div><div class="stile">' + Object.entries(STILE).map(([k, s]) => `<button class="${ART === s ? 'an' : ''}" data-t="stil" data-w="${k}"><img alt="" src="${vorschau(k)}"${s.pixel ? ' style="image-rendering:pixelated"' : ''}><span><b>${s.name}</b><small>${s.text}</small></span></button>`).join('') + '</div>',
+  start: () => '<div class="frage">Wie soll dein Spiel aussehen?<button data-t="spielstand">Spielstand</button></div><div class="stile">' + Object.entries(STILE).map(([k, s]) => `<button class="${ART === s ? 'an' : ''}" data-t="stil" data-w="${k}"><img alt="" src="${vorschau(k)}"${s.pixel ? ' style="image-rendering:pixelated"' : ''}><span><b>${s.name}</b><small>${s.text}</small></span></button>`).join('') + '</div>',
   strecke: () => Object.entries(STRECKEN).map(([k, s]) => `<div class="zeile"><div><b>${s.name}</b><small>${s.text}<br>${Stand.siege[k] ? `${Stand.siege[k]} mal gewonnen` : 'Noch nicht gewonnen'}, Sieg bringt ${Math.round(s.geld * (100 + Math.min(10, Stand.siege[k]) * 10) / 5) * 5} €</small></div><span></span>${
     Stand.level < s.ab ? `<button class="zu" data-t="zu">Ab Level ${s.ab}</button>` : `<button class="${Stand.strecke === k ? 'an' : ''}" data-t="strecke" data-w="${k}">${Stand.strecke === k ? 'Ausgewählt' : 'Auswählen'}</button>`}</div>`).join(''),
   tuning: () => `<div>Tuning für: ${MOPEDS[Stand.moped].name}</div>` + Object.entries(TEILE).map(([k, t]) => {
@@ -129,6 +130,7 @@ $('inhalt').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   const { t, w, k } = b.dataset, zahlen = p => Stand.geld >= p && (Stand.geld -= p, true);
   let gut = true, gekauft = false;
+  if (t === 'spielstand') return Spielstand.oeffnen();
   if (t === 'stil') { if (ART !== STILE[w]) { ton({ von: 420, bis: 840, dauer: .12 }); stilWaehlen(w); } return; }
   if (t === 'strecke') Stand.strecke = w;
   else if (t === 'tuning') { if (gut = gekauft = zahlen(tuningPreis(w))) Stand.mopeds[Stand.moped][w]++; }

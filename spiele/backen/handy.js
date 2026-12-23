@@ -5,14 +5,24 @@
 // darum einmalig der Tipp mit dem Home-Bildschirm. Von dort gestartet, läuft das Spiel ohne Browserleisten.
 (() => {
   const farbe = document.currentScript.dataset, wurzel = document.documentElement;
+  const gross = wurzel.requestFullscreen ?? wurzel.webkitRequestFullscreen;
+  const imVollbild = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  const vomStartbildschirm = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  const iphone = /iPhone|iPod/.test(navigator.userAgent);
+  let kann = !!(gross && (document.fullscreenEnabled || document.webkitFullscreenEnabled)), tippZeigen = null, verzichten = () => {};
+  const starten = () => gross.call(wurzel, { navigationUI: 'hide' });
+  const schalten = async () => {
+    if (!kann) return tippZeigen?.();
+    // Phaser meldet schon das Aufsetzen des Fingers, das Vollbild gibt es aber erst beim Loslassen
+    if (navigator.userActivation && !navigator.userActivation.isActive) await new Promise(r => { for (const n of ['touchend', 'mouseup', 'keyup']) addEventListener(n, r, { once: true, capture: true }); });
+    try { if (imVollbild()) { verzichten(); await (document.exitFullscreen ?? document.webkitExitFullscreen).call(document); } else await starten(); } catch { /* nicht erlaubt */ }
+  };
+  // Für Menüknöpfe: if (Vollbild.kann) knopf(Vollbild.text, Vollbild.schalten)
+  window.Vollbild = { schalten, get kann() { return !vomStartbildschirm && (kann || !!tippZeigen); }, get an() { return imVollbild(); }, get text() { return imVollbild() ? 'Vollbild beenden' : 'Vollbild'; } };
+
   const handy = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 500;
   if (!handy || window.top !== window) return;                       // eingebettet (Vorschau) ist Vollbild meist gesperrt
 
-  const gross = wurzel.requestFullscreen ?? wurzel.webkitRequestFullscreen;
-  let kann = !!(gross && (document.fullscreenEnabled || document.webkitFullscreenEnabled));
-  const iphone = /iPhone|iPod/.test(navigator.userAgent);
-  const vomStartbildschirm = navigator.standalone || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
-  const imVollbild = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
   const hochkant = () => innerHeight > innerWidth;
   const merk = (lager, k, w) => { try { return w === undefined ? window[lager].getItem(k) : window[lager].setItem(k, w); } catch { return null; } };
   let ohne = !!merk('sessionStorage', 'handy-ohne'), hochErlaubt = false, tippGesehen = !!merk('localStorage', 'handy-tipp');
@@ -26,10 +36,10 @@
     *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
     main{height:100%;background:${farbe.papier || '#fff'};display:flex;align-items:center;justify-content:center;gap:28px;padding:16px max(20px,env(safe-area-inset-right)) 16px max(20px,env(safe-area-inset-left))}
     svg{flex:none;width:112px;height:112px;fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
-    div{max-width:440px;display:grid;gap:12px;justify-items:start}
+    div{max-width:470px;display:grid;gap:12px;justify-items:start}
     h2{font:inherit;font-weight:700;font-size:28px;line-height:1.15}
     button{font:inherit;color:inherit;background:none;border:0;min-height:44px;padding:4px 0;text-decoration:underline;text-underline-offset:4px;touch-action:manipulation}
-    #voll,#weiter{font-weight:700;font-size:23px;min-height:58px;padding:8px 26px;border-radius:10px;text-decoration:none;background:${farbe.knopf || '#fc3'};color:${farbe.knopftext || farbe.tinte || '#222'}}
+    #voll,#weiter{flex:none;font-weight:700;font-size:23px;min-height:58px;padding:8px 26px;border-radius:10px;text-decoration:none;background:${farbe.knopf || '#fc3'};color:${farbe.knopftext || farbe.tinte || '#222'}}
     button:active{transform:scale(.97)}
     [hidden]{display:none}
     .reihe{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:center;max-width:none}
@@ -49,6 +59,8 @@
     return null;
   }
   let offen = null;
+  verzichten = () => { ohne = true; merk('sessionStorage', 'handy-ohne', '1'); };          // im Menü beendet: nicht gleich wieder fragen
+  if (iphone && !kann) tippZeigen = () => { tippGesehen = false; zeigen(); };
   function zeigen() {
     const k = welche();
     if (k === offen) return;
@@ -57,7 +69,7 @@
     const mitKnopf = kann && !vomStartbildschirm && !imVollbild();
     $('t').textContent = k === 'drehen' ? 'Dreh dein Handy quer' : k === 'tipp' ? 'So wird das Spiel größer' : 'Spiel im Vollbild';
     $('p').textContent = k === 'vollbild' ? 'Dann ist alles größer und keine Leiste stört.'
-      : k === 'tipp' ? 'Tippe im Browser auf „Teilen“ (manchmal hinter den drei Punkten) und dann auf „Zum Home-Bildschirm“. Starte das Spiel von dort. Es hat dort einen eigenen Spielstand.'
+      : k === 'tipp' ? 'Tippe im Browser auf „Teilen“ (manchmal hinter den drei Punkten) und dann auf „Zum Home-Bildschirm“. Starte das Spiel von dort. Dort beginnt ein neuer Spielstand. Willst du deinen mitnehmen, sichere ihn vorher im Menü unter „Spielstand“ als Code.'
       : mitKnopf ? 'Oder starte das Vollbild, dann dreht sich das Spiel von selbst.' : 'Dreht sich nichts? Dann schalte die Ausrichtungssperre aus.';
     $('voll').hidden = !mitKnopf || k === 'tipp'; $('weiter').hidden = k !== 'tipp';
     $('ohne').hidden = k === 'tipp'; $('ohne').textContent = k === 'drehen' ? 'Hochkant weiter' : 'Ohne Vollbild';
@@ -65,6 +77,7 @@
 
   // Solange die Karte offen ist, steht das Spiel still. Spiele ohne Phaser hören selbst auf das Ereignis „handy-pause“.
   function anhalten(an) {
+    if (!an && document.querySelector('dialog[open]')) return;        // Menü ist offen: Spiel ruht weiter
     try { an ? window.spiel?.pause?.() : window.spiel?.resume?.(); } catch { /* Spiel lädt noch */ }
     try { if (Klang.ctx) an ? Klang.ctx.suspend() : Klang.ctx.resume(); } catch { /* ohne Ton */ }
     if (an) dispatchEvent(new Event('handy-pause'));
@@ -72,7 +85,7 @@
   const querHalten = () => { try { screen.orientation?.lock?.('landscape')?.catch(() => {}); } catch { /* kann der Browser nicht */ } };
 
   $('voll').onclick = async () => {
-    try { await gross.call(wurzel, { navigationUI: 'hide' }); }
+    try { await starten(); }
     catch { kann = false; offen = null; zeigen(); }                  // nicht erlaubt: iPhone bekommt den Tipp, sonst normal weiterspielen
   };
   $('weiter').onclick = () => { tippGesehen = true; merk('localStorage', 'handy-tipp', '1'); zeigen(); };

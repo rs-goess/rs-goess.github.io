@@ -168,7 +168,7 @@ class Ende extends Phaser.Scene {
     schrift(this, 480, 300, 'Jedes Element leuchtet in seiner eigenen Farbe. Daran erkennt man\nsogar, woraus die Sterne bestehen.', 23, STIL.wahl);
     const zu = tu => () => { this.scene.stop(); tu(this.scene.get('Dorf')); };
     knopf(this, 320, 410, 290, 76, 'Weiterzünden', zu(d => { d.scene.resume(); d.aufbauen(); }), 28).waehlen(true);
-    knopf(this, 640, 410, 290, 76, 'Neues Spiel', zu(d => { Stand = neuesSpiel(); sichern(); d.scene.restart({ los: true }); }), 28);
+    knopf(this, 640, 410, 290, 76, 'Neues Spiel', zu(d => { Spielstand.aufheben(); Stand = neuesSpiel(); sichern(); d.scene.restart({ los: true }); }), 28);
     schrift(this, 480, 490, 'Feuerwerk baut man nie selbst. Echtes gehört in die Hände von Profis.', 20, STIL.blass);
     const neu = () => this.scene.restart();
     this.scale.on(Phaser.Scale.Events.RESIZE, neu);

@@ -60,6 +60,15 @@ const Erfolge = {
 // Regenbogenlack wandert mit der Zeit durch die Farben
 const regenbogen = () => { STIL.regen = Phaser.Display.Color.HSVToRGB((performance.now() / 2500) % 1, .62, .92).color; };
 
+const fensterFarben = () => { const u = S.ui; return { flaeche: css(u.papier), text: u.tinte, knopf: css(u.papier), haupt: css(u.gelb), hauptText: u.aufGelb, rand: css(u.stift), schrift: 'Quartett, Arial, sans-serif' }; };
+{
+  const E = 'spiel-rocketcar-erfolge', welten = ['', '-1', '-2', '-3', '-4'], jeWelt = welten.flatMap(w => ['spiel-rocketcar-punkte' + w, 'spiel-rocketcar-weite' + w]);
+  Spielstand.einrichten({ spiel: 'rocketcar', titel: 'Crash your Rocketcar', schluessel: [E, 'spiel-rocketcar-stil', ...jeWelt, ...FAHRZEUGE.map((_, i) => 'spiel-rocketcar-fz-' + i)],
+    lohnt: d => JSON.parse(d[E] ?? '{}').hat?.length > 0 || jeWelt.some(k => +d[k] > 0),
+    kurz: d => { const n = JSON.parse(d[E] ?? '{}').hat?.length ?? 0; return `${n} ${n === 1 ? 'Erfolg' : 'Erfolge'}, beste Punktzahl ${Math.max(0, ...welten.map(w => +(d['spiel-rocketcar-punkte' + w] ?? 0)))}`; },
+    farben: fensterFarben });
+}
+
 class Album extends Phaser.Scene {
   constructor() { super('Album'); }
   create() {
@@ -68,6 +77,7 @@ class Album extends Phaser.Scene {
     const n = Erfolge.zahl, hat = Erfolge.stand.hat, g = this.add.graphics();
     schrift(this, 24, 40, `Erfolge  ${n} von ${ERFOLGE.length}`, 46, tief).setOrigin(0, .5);
     knopf(this, 858, 40, 160, 56, 'Garage', 'gelb', () => this.scene.start('Garage'), 30);
+    knopf(this, 672, 40, 180, 56, 'Spielstand', 'papier', () => Spielstand.oeffnen(), 30);
     // Leiste: Belohnungen nach Anzahl
     const lx = 24, lb = 912, ly = 88;
     g.fillStyle(S.ui.papier).fillRect(lx, ly, lb, 16).fillStyle(S.ui.gelb).fillRect(lx, ly, lb * n / ERFOLGE.length, 16).lineStyle(3, S.ui.stift).strokeRect(lx, ly, lb, 16);

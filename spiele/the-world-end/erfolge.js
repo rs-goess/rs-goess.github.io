@@ -28,6 +28,13 @@ const Stand = (() => {      // bleibt nur auf diesem Gerät
   try { return { ...leer, ...JSON.parse(localStorage.getItem('spiel-the-world-end-erfolge') || '{}') }; } catch { return leer; }
 })();
 const sichern = () => { try { localStorage.setItem('spiel-the-world-end-erfolge', JSON.stringify(Stand)); } catch { /* dann nur bis zum Schließen */ } };
+const FENSTER = { flaeche: '#3F4B46', text: '#e9e4cf', knopf: '#1D2423', haupt: '#F2C230', hauptText: '#1D2423', rand: '#F2C230', schrift: 'Arial, sans-serif' };
+{
+  const E = 'spiel-the-world-end-erfolge', R = 'spiel-the-world-end';
+  Spielstand.einrichten({ spiel: 'the-world-end', titel: 'The world End', schluessel: [E, R],
+    lohnt: d => +d[R] > 0 || Object.keys(JSON.parse(d[E] ?? '{}').da ?? {}).length > 0, kurz: d => `Rekord ${+(d[R] ?? 0)} Zombies, ${Object.keys(JSON.parse(d[E] ?? '{}').da ?? {}).length} Stempel`,
+    farben: FENSTER });
+}
 const geschafft = () => ERFOLGE.filter(e => Stand.da[e.id]).length;
 const hatHut = h => ERFOLGE.some(e => e.hut === h && Stand.da[e.id]);
 
@@ -104,6 +111,8 @@ class Wand extends Phaser.Scene {
     const g = this.add.graphics().fillStyle(FZ(0x3F4B46)); for (let y = -200, i = 0; y < 760; y += 30, i++) { g.fillRect(0, y, 960, 2); for (let x = i % 2 * 38; x < 960; x += 76) g.fillRect(x, y, 2, 30); }
     schreibe(this, 250, 36, `Stempelwand: ${geschafft()} von ${ERFOLGE.length}`, 30, STIL.gelbText).setOrigin(0, .5);
     const zu = gib(this, 916, 38, 'kZurueck').setInteractive(); zu.on('pointerup', () => this.scene.start(zurueck));
+    this.ein = { gesperrt: false };                      // knopfText sperrt damit sonst das Starten
+    knopfText(this, 745, 38, 'Spielstand', () => Spielstand.oeffnen());
     this.input.keyboard?.on('keydown', e => ['Escape', 'Backspace', 'Space'].includes(e.code) && this.scene.start(zurueck));
 
     // links: der Mensch mit Hut

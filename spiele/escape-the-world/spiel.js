@@ -34,11 +34,12 @@ class Titel extends Phaser.Scene {
     text(this, 410, 262, 'Du bist auf dieses Blatt gezeichnet.\nLöse in jedem Level 4 Rätsel und lauf hinaus,\nbevor der Radiergummi alles wegradiert.', 27, STIL.blei, { align: 'center' });
     const weiter = stand.level > 0 && !stand.fertig;
     if (!this.scene.isActive('Meldung')) this.scene.launch('Meldung');
-    const los = () => { Object.assign(stand, { level: 0, fertig: false, lauf: { ...LEER.lauf }, punkte: stand.fertig ? stand.punkte : { ...LEER.punkte } }); speichere(); ton({ von: 300, bis: 700 }); this.scene.start('Figur'); };
+    const los = () => { Spielstand.aufheben(); Object.assign(stand, { level: 0, fertig: false, lauf: { ...LEER.lauf }, punkte: stand.fertig ? stand.punkte : { ...LEER.punkte } }); speichere(); ton({ von: 300, bis: 700 }); this.scene.start('Figur'); };
     const fort = () => { ton({ von: 300, bis: 700 }); this.scene.start('Spiel', { level: stand.level }); };
     if (weiter) { schild(this, 270, 372, `Weiter: Level ${stand.level + 1}`, fort, 260); schild(this, 550, 372, 'Neu anfangen', los, 240); } else schild(this, 410, 372, 'Los geht’s', los, 260);
     const heft = () => this.scene.start('Heft');
     schild(this, 830, 40, `Stil: ${stil.name}`, () => this.scene.start('Stile'), 230, 54, 27);
+    schild(this, 595, 40, 'Spielstand', () => Spielstand.oeffnen(), 200, 54, 27);
     schild(this, stand.weit ? 215 : 410, 452, `Stickerheft ${habe().length}/${ERFOLGE.length}`, heft, 250, 56, 28);
     if (stand.weit) {                                                    // schon erreichte Level einzeln spielen
       text(this, 390, 452, 'Level:', 26, STIL.blei);

@@ -61,6 +61,10 @@ const STAND_KEY = 'spiel-feuerwerk-simulator-stand';
 let Stand = neuesSpiel();
 try { Object.assign(Stand, JSON.parse(localStorage.getItem(STAND_KEY)) || {}); } catch { /* neuer Stand */ }
 const sichern = () => { try { localStorage.setItem(STAND_KEY, JSON.stringify(Stand)); } catch { /* ohne Speichern weiter */ } };
+addEventListener('pagehide', sichern); document.addEventListener('visibilitychange', () => document.hidden && sichern());   // am Handy kommt oft nur das zweite
+Spielstand.einrichten({ spiel: 'feuerwerk-simulator', titel: 'Feuerwerk Simulator', schluessel: [STAND_KEY, 'spiel-feuerwerk-simulator-stil'],
+  lohnt: d => JSON.parse(d[STAND_KEY]).schuesse > 0, kurz: d => { const s = JSON.parse(d[STAND_KEY]); const n = Object.keys(s.erfolge ?? {}).length; return `${s.taler} Taler, ${n} ${n === 1 ? 'Erfolg' : 'Erfolge'}`; }, vorher: () => sichern(),
+  farben: { flaeche: '#262438', text: '#f4ead2', knopf: '#3a3858', haupt: '#ffd23f', hauptText: '#1b1a24', rand: '#f4ead2', schrift: 'Kratz, sans-serif' } });
 
 // Aus der Füllung wird der Effekt: Stoffe sind Farbschichten von außen nach innen, alles andere sind Zutaten
 function inhalt(w) {
