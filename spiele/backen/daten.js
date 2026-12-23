@@ -109,11 +109,10 @@ const GEHEIM = {
   waehler: { name: 'Wählerisch', n: 8, bild: 'schleife', text: '8-mal Aufträge getauscht', tipp: 'Nichts ist gut genug' },
   falsch: { name: 'Falsch geliefert', n: 8, bild: 'kuerbis', text: '8 Kunden das Falsche gegeben', tipp: 'Das hab ich nicht bestellt!' },
   wolke: { name: 'Wolkenschubser', n: 10, bild: 'watte', text: '10-mal an Wolken getippt', tipp: 'Schau mal nach oben' },
-  disko: { name: 'DJ Backofen', n: 12, bild: 'ball', text: 'Ton an, Ton aus, Ton an', tipp: 'Mach mal Lärm' },
+  disko: { name: 'DJ Backofen', n: 12, bild: 'ball', text: 'Ton an, Ton aus, Ton an', tipp: 'Mach mal Lärm, im Menü' },
   bart: { name: 'Finger weg!', n: 10, bild: 'helfer', text: 'Den Verkäufer gekitzelt', tipp: 'Der Schnurrbart ist echt' }
 };
-const LOOK = {
-  frisur: ['Kurz', 'Zöpfe', 'Lang', 'Dutt'],
+const LOOK = {   // figur 0 Mädchen, 1 Junge; ältere Spielstände ohne figur bleiben beim Mädchen
   haar: ['#6B3F22', '#E9B949', '#2E2230', '#E8437F'],
   haut: ['#FBDDC3', '#EDBE94', '#B97B4F', '#7A4A2E'],
   kleidung: ['#E8437F', '#3B47A6', '#D7263D', '#5E9468']
