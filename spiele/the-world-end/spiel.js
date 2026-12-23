@@ -4,8 +4,11 @@ const STIL = { gelb: 0xF2C230, dunkel: 0x56635D };          // Schrift und Farbe
 const WERTE = {
   ziel: 100, start: 0, leben: 3, schutz: 1500,
   breite: 2400, boden: 470, rand: 250,
+  start_x: 330, ersteVonRechts: 12000,              // freie Fläche links, am Anfang kommt niemand von hinten
+  zielwinkel: 65,                                   // so steil (Grad) zielt der Mensch nach oben und unten
   tempo: 260, sprung: 565, schwere: 1100, nachKante: 100, vorLandung: 120,
-  abstand: [2400, 1000], gleichzeitig: [4, 12],      // von Zombie 0 bis Zombie 75
+  abstand: [1900, 400], gleichzeitig: [4, 18],      // von Zombie 0 bis Zombie 75
+  schneller: .5,                                    // Tempozuschlag der Zombies bis Zombie 75
   zeitstopp: 45, schaerfe: 2                        // höchste Bildschärfe, wird auf langsamen Geräten gesenkt
 };
 const WAFFEN = [
@@ -152,7 +155,7 @@ class Titel extends Phaser.Scene {
 class Spiel extends Phaser.Scene {
   constructor() { super('Spiel'); }
   create() {
-    Object.assign(this, { zahl: WERTE.start, leben: WERTE.leben, vorbei: false, ruht: false, uhr: 0, naechster: 900, richtung: 1, schutzBis: 0, amBoden: -999, sprungWunsch: -999, warHoch: true, wegBis: 0, waffe: 0, serie: 0, serieBis: 0, takt: 0, taktZeit: 0, rueck: 0, luft: false, messung: [0, 0], meldetGerade: false, meldungen: [], neueErfolge: [], nurPistole: true, inLuft: 0, daneben: 0, ruhigSeit: 0, imKino: 0 });
+    Object.assign(this, { zahl: WERTE.start, leben: WERTE.leben, vorbei: false, ruht: false, uhr: 0, naechster: 900, richtung: 1, schutzBis: 0, amBoden: -999, sprungWunsch: -999, warHoch: true, wegBis: 0, waffe: 0, serie: 0, serieBis: 0, takt: 0, taktZeit: 0, rueck: 0, luft: false, messung: [0, 0], meldetGerade: false, meldungen: [], neueErfolge: [], nurPistole: true, inLuft: 0, daneben: 0, ruhigSeit: 0, imKino: 0, winkel: 0, winkelBis: 0 });
     this.magazine = WAFFEN.map(w => ({ voll: w.magazin, bereit: 0, laedtBis: 0 }));
     kamera(this); stadt(this); leben(this);
     this.physics.world.resume(); this.physics.world.gravity.y = WERTE.schwere;
@@ -172,7 +175,7 @@ class Spiel extends Phaser.Scene {
     this.flecken = [];
     this.zombies = this.physics.add.group();
     this.schuesse = this.physics.add.group({ allowGravity: false });
-    const m = this.mensch = this.physics.add.sprite(W / 2 - 80, B - 60, 'steht0').setScale(1 / Q).setDepth(10);
+    const m = this.mensch = this.physics.add.sprite(WERTE.start_x, B - 60, 'steht0').setScale(1 / Q).setDepth(10);
     m.body.setSize(24 * Q, 84 * Q).setOffset(28 * Q, 11 * Q);
     this.arm = gib(this, 0, 0, 'arm_pistole').setOrigin(14 / 96, 12 / 48).setDepth(11);
     this.hut = this.add.image(0, 0, 'muetze').setDepth(12); this.hutZeigen();
@@ -189,7 +192,7 @@ class Spiel extends Phaser.Scene {
     this.physics.add.collider(m, this.fest);
     this.physics.add.collider(m, this.sperre);
     this.physics.add.collider(this.zombies, this.fest);
-    this.physics.add.overlap(this.schuesse, this.fest, (a, b) => { this.schussWeg(a.getData('w') ? a : b); });
+    this.physics.add.overlap(this.schuesse, this.fest, (a, b) => { this.schussWeg(a.getData('w') ? a : b); }, (a, b) => { const [k, block] = a.getData('w') ? [a, b] : [b, a]; return !k.getData('schraeg') || block === this.fest.getChildren()[0]; });
     this.physics.add.overlap(this.schuesse, this.zombies, (k, z) => this.getroffen(k, z));
     this.physics.add.overlap(m, this.zombies, (_, z) => this.gebissen(z));
 
@@ -341,24 +344,43 @@ class Spiel extends Phaser.Scene {
   armZeigen(dt) {
     const m = this.mensch, r = this.richtung; this.rueck *= Math.exp(-dt / 60);
     const wipp = m.body.blocked.down && Math.abs(m.body.velocity.x) > 40 ? Math.sin(this.uhr / 58) * 1.2 : 0;
-    this.arm.setFlipX(r < 0).setOrigin(r < 0 ? 82 / 96 : 14 / 96, 12 / 48).setPosition(m.x + r * (1 - this.rueck * .5), m.y - 16 + wipp).setAngle(-r * this.rueck * 1.4);
+    this.arm.setFlipX(r < 0).setOrigin(r < 0 ? 82 / 96 : 14 / 96, 12 / 48).setPosition(m.x + r * (1 - this.rueck * .5), m.y - 16 + wipp).setAngle(-r * this.rueck * 1.4 + r * Phaser.Math.RadToDeg(this.uhr < this.winkelBis ? this.winkel : 0));
     if (Stand.hut && !this.vorbei) this.hut.setFlipX(r < 0).setOrigin(.5, 38 / 60).setPosition(m.x + r * (m.body.blocked.down && !wipp ? 1 : 4), m.y - 36.5 + wipp).setAlpha(m.alpha);
   }
 
+  // Winkel zum nächsten Zombie vor dem Menschen. Geradeaus, wenn er auf gleicher Höhe steht, schräg, wenn er auf Auto oder Container ist (oder der Mensch).
+  zielen(weite) {
+    const m = this.mensch, r = this.richtung, bloecke = this.fest.getChildren().slice(1);
+    let nah = weite, winkel = 0;
+    for (const z of this.zombies.getChildren()) {
+      const dx = (z.x - m.x) * r, dy = z.y - m.y;
+      if (dx < 8 || dx > nah) continue;
+      if (Math.abs(dy) < 40) {
+        if (bloecke.some(b => { const q = b.getBounds(), x = (b.x - m.x) * r; return x > 0 && x < dx && q.top < m.y - 11 && q.bottom > m.y - 11; })) continue;   // Deckung
+        nah = dx; winkel = 0;
+      } else {
+        const a = Math.atan2(dy + 11, dx);
+        if (Math.abs(a) <= Phaser.Math.DegToRad(WERTE.zielwinkel)) { nah = dx; winkel = a; }
+      }
+    }
+    return winkel;
+  }
   schiessen(t) {
     const w = WAFFEN[this.waffe], g = this.magazine[this.waffe];
     if (g.laedtBis || t < g.bereit) return;
     g.bereit = t + w.pause;
     if (--g.voll <= 0) g.laedtBis = t + w.laden;
     if (this.waffe) this.nurPistole = false;
-    const r = this.richtung, x = this.mensch.x + r * [48, 54, 66][this.waffe], y = this.mensch.y - [11, 11, 13][this.waffe];
-    const k = this.schuesse.create(this.mensch.x + r * 14, y, 'schuss').setScale(this.waffe === 2 ? .8 : .5).setDepth(9);
-    k.setData({ w, x0: this.mensch.x, durch: w.durch, alt: new Set(), tote: 0 });
-    const a = Phaser.Math.DegToRad(Phaser.Math.FloatBetween(-w.streuung, w.streuung));
+    const ziel = this.winkel = this.zielen(w.weite); this.winkelBis = t + 250;
+    const r = this.richtung, lang = [48, 54, 66][this.waffe], hoehe = this.mensch.y - [11, 11, 13][this.waffe];
+    const x = this.mensch.x + r * lang * Math.cos(ziel), y = hoehe + lang * Math.sin(ziel);
+    const k = this.schuesse.create(this.mensch.x + r * 14, hoehe, 'schuss').setScale(this.waffe === 2 ? .8 : .5).setDepth(9);
+    k.setData({ w, x0: this.mensch.x, durch: w.durch, alt: new Set(), tote: 0, schraeg: !!ziel });
+    const a = ziel + Phaser.Math.DegToRad(Phaser.Math.FloatBetween(-w.streuung, w.streuung));
     k.setVelocity(Math.cos(a) * 1000 * r, Math.sin(a) * 1000).setFlipX(r < 0).setRotation(a * r);
     k.body.setSize(26 / k.scaleX, 8 / k.scaleY);
     this.rueck = this.waffe === 2 ? 11 : 4; this.huelsen[r < 0 ? 0 : 1].emitParticleAt(this.mensch.x + r * 24, y - 4, 1);
-    this.blitz.setOrigin(r < 0 ? 1 : 0, .5).setPosition(x, y).setFlipX(r < 0).setScale((this.waffe === 2 ? 1.4 : .9) / Q).setVisible(true);
+    this.blitz.setOrigin(r < 0 ? 1 : 0, .5).setPosition(x, y).setFlipX(r < 0).setRotation(ziel * r).setScale((this.waffe === 2 ? 1.4 : .9) / Q).setVisible(true);
     this.time.delayedCall(45, () => this.blitz.setVisible(false));
     if (this.waffe === 2 && !RUHIG) this.cameras.main.shake(70, .003);
     ton({ von: w.ton[0], bis: w.ton[1], dauer: .09, form: 'square', laut: .05 });
@@ -371,10 +393,10 @@ class Spiel extends Phaser.Scene {
     const da = this.zombies.countActive();
     if (da >= misch(WERTE.gleichzeitig) || this.zahl + da >= WERTE.ziel) return;
     const topf = Object.entries(ARTEN).filter(([, a]) => this.zahl >= a.ab).flatMap(([n, a]) => Array(a.anteil).fill(n));
-    const name = Phaser.Utils.Array.GetRandom(topf), a = ARTEN[name], seite = Math.random() < .5 ? -1 : 1, k = this.cameras.main.scrollX;
+    const name = Phaser.Utils.Array.GetRandom(topf), a = ARTEN[name], seite = t < WERTE.ersteVonRechts || Math.random() < .5 ? 1 : -1, k = this.cameras.main.scrollX;
     const z = this.zombies.create(seite < 0 ? Math.max(-60, k - 60) : Math.min(W + 60, k + 1020), B - 46, name + 0).setScale(1 / Q).setDepth(8);
     z.body.setSize(26 * a.breit * Q, 80 * Q).setOffset((55 - 13 * a.breit) * Q, 20 * Q);
-    z.setData({ a, name, leben: a.leben, v: a.tempo * Phaser.Math.FloatBetween(.85, 1.15), takt: Math.random() * 6, stossBis: 0 });
+    z.setData({ a, name, leben: a.leben, v: a.tempo * Phaser.Math.FloatBetween(.85, 1.15) * (1 + WERTE.schneller * f), takt: Math.random() * 6, stossBis: 0 });
     // Taucht nie in einem Hindernis auf
     while (this.fest.getChildren().slice(1).some(o => Phaser.Geom.Intersects.RectangleToRectangle(o.getBounds(), new Phaser.Geom.Rectangle(z.x - 20, z.y - 40, 40, 80)))) z.y -= 20;
     z.body.reset(z.x, z.y);
