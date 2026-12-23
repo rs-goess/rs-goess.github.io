@@ -20,7 +20,10 @@ const ORDEN = {
   kunden:   { name: 'Kundenliebling', text: '25 Kunden bedient', teil: 'Fliege zum Umbinden', bild: 'a-schleife', platz: 'brust', zaehler: 25, neu: true },
   kaiser:   { name: 'Knödel Kaiser', text: 'Alle fünf Festmahle geschafft', teil: 'Kaisermantel', bild: 'umhang', platz: 'ruecken', neu: true },
   stream:   { name: 'Stream beendet', text: '25 Streamfliegen verscheucht', teil: 'Kopfhörer', bild: 'h-kopfhoerer', platz: 'hut', zaehler: 25, geheim: true, neu: true },
-  stiefel:  { name: 'Größe 47', text: 'Alten Stiefel ausgegraben', teil: 'Stiefel als Hut', bild: 'h-stiefel', platz: 'hut', geheim: true, neu: true }
+  stiefel:  { name: 'Größe 47', text: 'Alten Stiefel ausgegraben', teil: 'Stiefel als Hut', bild: 'h-stiefel', platz: 'hut', geheim: true, neu: true },
+  legende:  { name: 'Knödel Legende', text: 'Alle sechs Bestellungen geliefert', teil: 'Sternenkrone', bild: 'h-stern', platz: 'hut', neu: true },
+  rezepte:  { name: 'Kochbuch voll', text: 'Alle 36 Rezepte gekocht', teil: 'Kochtopf', bild: 'h-topf', platz: 'hut', neu: true },
+  geheim:   { name: 'Verrückte Küche', text: 'Alle vier Geheimrezepte gefunden', teil: 'Soßenhut', bild: 'h-sosse', platz: 'hut', geheim: true, neu: true }
 };
 const ORDENZAHL = Object.keys(ORDEN).length, ERSTE = Object.keys(ORDEN).filter(k => !ORDEN[k].neu), ORDENBRETT = 'knoedelking-orden';
 const Orden = {
