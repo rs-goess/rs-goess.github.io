@@ -1,5 +1,16 @@
 // Backen!: alle Bilder. Alles ist ein verziertes Plätzchen: brauner Keksrand, Zuckerguss, aufgespritzte Linien.
-const MASS = {}, B = 960, H = 640, R = 50;   // Bildformat 3:2 fürs Tablet, Räume sind um R nach unten gerückt
+const MASS = {}, H = 640, R = 50, M = 480;   // Räume sind um R nach unten gerückt und 960 breit, M ist ihre Mitte
+// Das Bild ist immer 640 hoch und so breit, wie der Bildschirm es braucht: 960 am Tablet, bis 1440 am Handy.
+// RX: Rand links und rechts neben einem Raum. G: so viel größer sind Schrift und Knöpfe auf kleinen Bildschirmen.
+let B = 960, RX = 0, G = 1;
+function messen() {
+  const b = innerWidth, h = innerHeight, neu = b / h > 1.55 ? Math.min(1440, Math.round(H * b / h / 4) * 4) : 960;
+  const g = Math.max(1, Math.min(1.4, .83 / Math.min(b / neu, h / H), neu / 960 * 1.03)), anders = Math.abs(neu - B) > 24 || Math.abs(g - G) > .04;
+  if (anders) { B = neu; RX = (B - 960) / 2; G = g; }
+  return anders;
+}
+const X = x => M + (x - M) * B / 960, W = b => Math.round(b * B / 960);       // Seiten wie das Album nutzen die ganze Breite
+const links = x => x * G - RX;                                                // Abstand vom linken Bildschirmrand in einem Raum
 function bild(s, key, w, h, malen, z = 2) {
   if (!s.textures.exists(key)) {
     const t = s.textures.createCanvas(key, Math.ceil(w * z), Math.ceil(h * z)), c = t.getContext();
@@ -315,13 +326,16 @@ const wolkenbild = s => bild(s, 'wolke', 130, 70, c => { flausch(c, 65, 38, 54, 
 const flockenbild = (s, jz) => bild(s, 'flocke_' + jz, 16, 16, c => { if (jz === 0) keks0(c, Weg('M3 8Q8 1 13 8Q8 13 3 8Z'), '#F6AFC9'); if (jz === 1) fuell(c, Weg('M8 1Q9 7 15 8Q9 9 8 15Q7 9 1 8Q7 7 8 1Z'), '#fff'); if (jz === 2) blatt(c, 2, 8, 0, 12, '#E98A35'); if (jz === 3) keks0(c, Kreis(8, 8, 3.500), '#fff'); });
 
 // ---------- Räume ----------
-const kuechenbild = s => bild(s, 'kueche', B, H, c => { c.translate(0, R);
-  c.fillStyle = '#FBD8E4'; c.fillRect(0, -R, B, H);
-  for (let y = -1; y < 6; y++) for (let x = 0; x < 17; x++) { const p = Eck(x * 60 - (y % 2) * 30 + 2, y * 60 + 2, 56, 56, 6); fuell(c, p, (x + y) % 2 ? '#F9CBDB' : '#FCE1EA'); }
+const kuechenbild = s => bild(s, 'kueche_' + B, B, H, c => { c.translate(RX, R); const n = Math.ceil(RX / 60);
+  c.fillStyle = '#FBD8E4'; c.fillRect(-RX, -R, B, H);
+  for (let y = -1; y < 6; y++) for (let x = -n; x < 17 + n; x++) { const p = Eck(x * 60 - (y % 2) * 30 + 2, y * 60 + 2, 56, 56, 6); fuell(c, p, (x + y) % 2 ? '#F9CBDB' : '#FCE1EA'); }
   keks(c, Eck(70, 98, 170, 130, 6), '#DDEBFA', 5); huegelklein(c); spritz(c, Weg('M155 100V226M72 163H238'), 5); keks(c, Weg('M60 92H250V118Q226 138 202 118Q179 138 155 118Q131 138 108 118Q84 138 60 118Z'), '#E8437F', 2.500); perlen(c, 70, 100, 240, 100, 12, 2.600);
   keks(c, Eck(290, 150, 240, 12, 3), '#DBA462', 2); for (const [x, f, h] of [[318, '#E8437F', 46], [364, '#FFF7FA', 38], [410, '#3B47A6', 50], [456, '#F2B035', 36], [502, '#F9B4CD', 44]]) { keks(c, Eck(x - 15, 147 - h, 30, h, 5), f, 1.800); keks(c, Eck(x - 12, 141 - h, 24, 8, 3), '#DBA462', 1); fuell(c, Eck(x - 9, 160 - h * .75 - 13, 18, 12, 2), 'rgba(255,255,255,.7)'); }
-  keks(c, Eck(-10, 372, 980, 280, 2), '#DBA462', 4); strich(c, Weg('M0 420H960M0 470H960M180 374V420M520 374V420M860 374V420M330 420V470M700 420V470'), 'rgba(150,89,42,.4)', 2.500);
-  keks(c, Eck(-10, 356, 980, 20, 2), '#FFF7FA', 3);
+  if (RX > 90) for (const [x0, ...farben] of [[-RX / 2 - 65, '#F9B4CD', '#FFF7FA', '#8DBF95'], [960 + RX / 2 - 65, '#F2B035', '#F9B4CD', '#3B47A6']]) {   // Geschirrschränke in den Ecken
+    keks(c, Eck(x0, 90, 130, 268, 7), '#C98545', 4); for (const [i, f] of farben.entries()) { const y = 172 + i * 84; fuell(c, Eck(x0 + 10, y - 70, 110, 66, 4), '#7B4323'); keks(c, Eck(x0 + 6, y - 6, 118, 10, 3), '#DBA462', 2); if (i % 2) for (const d of [34, 64, 94]) keks(c, Eck(x0 + d - 11, y - 34, 22, 28, 5), f, 1.800); else for (const d of [40, 90]) { keks(c, Kreis(x0 + d, y - 32, 23), f, 2); strich(c, Kreis(x0 + d, y - 32, 14), 'rgba(255,255,255,.8)', 2); } }
+  }
+  keks(c, Eck(-10 - RX, 372, B + 20, 280, 2), '#DBA462', 4); strich(c, Weg(`M${-RX} 420H${960 + RX}M${-RX} 470H${960 + RX}M180 374V420M520 374V420M860 374V420M330 420V470M700 420V470${RX > 90 ? 'M-160 374V420M-30 420V470M1040 420V470' : ''}`), 'rgba(150,89,42,.4)', 2.500);
+  keks(c, Eck(-10 - RX, 356, B + 20, 20, 2), '#FFF7FA', 3);
   // Teller unter der Schüssel
   keks(c, Kreis(300, 364, 118, 17), '#F9B4CD', 3); strich(c, Kreis(300, 362, 92, 11), '#FFF7FA', 2);
 });
@@ -347,25 +361,26 @@ const schuesselbild = s => bild(s, 'schuessel', 240, 130, c => { keks(c, Weg('M1
 const teigbild = s => bild(s, 'teig', 200, 44, c => { fuell(c, Kreis(100, 22, 96, 19), '#fff'); strich(c, Weg('M40 22Q70 10 100 20T160 20M60 30Q100 38 140 28'), '#e4e4e4', 4); });
 const loeffelbild = s => bild(s, 'loeffel', 30, 150, c => keks(c, Weg('M11 6Q15 0 19 6L18 104Q26 112 25 126Q23 144 15 144Q7 144 5 126Q4 112 12 104Z'), '#C98545', 2));
 
-const ladenbild = s => bild(s, 'ladenraum', B, H, c => { c.translate(0, R);
-  c.fillStyle = '#FCE1EA'; c.fillRect(0, -R, B, H); for (let x = 0; x < B; x += 64) { c.fillStyle = '#F9CBDB'; c.fillRect(x, -R, 32, 450); }
+const ladenbild = s => bild(s, 'ladenraum_' + B, B, H, c => { c.translate(RX, R);
+  c.fillStyle = '#FCE1EA'; c.fillRect(-RX, -R, B, H); for (let x = -Math.ceil(RX / 64) * 64; x < 960 + RX; x += 64) { c.fillStyle = '#F9CBDB'; c.fillRect(x, -R, 32, 450); }
   for (const [y, reihe] of [[150, ['wolle', 'schaum', 'ente', 'schleife', 'ball', 'buerste', 'wolle', 'boot', 'ente', 'stiefel']], [248, ['stiefel', 'ball', 'buerste', 'schaum', 'schleife', 'ente', 'schaum', 'wolle', 'schleife', 'ball']]]) {
-    keks(c, Eck(30, y, 900, 14, 3), '#DBA462', 3); reihe.forEach((k, i) => { if (i < 4 || i > 5) mini(c, k, i < 4 ? 64 + i * 84 : 646 + (i - 6) * 84, y - 32, 1.450); });
+    keks(c, Eck(30 - RX, y, 900 + 2 * RX, 14, 3), '#DBA462', 3); for (let i = 1; 64 - i * 84 > 40 - RX; i++) { mini(c, reihe[(i + 5) % 10], 64 - i * 84, y - 32, 1.450); mini(c, reihe[(i + 2) % 10], 898 + i * 84, y - 32, 1.450); } reihe.forEach((k, i) => { if (i < 4 || i > 5) mini(c, k, i < 4 ? 64 + i * 84 : 646 + (i - 6) * 84, y - 32, 1.450); });
   }
   keks(c, Eck(362, 36, 236, 320, 8), '#F6AFC9', 4); spritz(c, Weg('M372 60Q392 80 412 60T452 60T492 60T532 60T588 60'), 5);
-  keks(c, Eck(-10, 340, 980, 310, 3), '#E8437F', 5, [0, 340, 960, 250]); keks(c, Eck(-10, 326, 980, 24, 3), '#FFF7FA', 4); perlen(c, 10, 372, 950, 372, 47, 4);
+  keks(c, Eck(-10 - RX, 340, B + 20, 310, 3), '#E8437F', 5, [-RX, 340, B, 250]); keks(c, Eck(-10 - RX, 326, B + 20, 24, 3), '#FFF7FA', 4); perlen(c, 10 - RX, 372, 950 + RX, 372, Math.round(B / 20.4), 4);
   // Kasse
   keks(c, Eck(672, 268, 96, 60, 6), '#3B47A6', 3); keks(c, Eck(684, 240, 72, 26, 4), '#FFE9A8', 2.400); schild(c, 'Taler', 720, 254, 17); for (let i = 0; i < 8; i++) keks0(c, Kreis(692 + (i % 4) * 19, 288 + Math.floor(i / 4) * 17, 5), '#FFF7FA');
 });
-const marktbild = (s, jz) => bild(s, 'marktplatz_' + jz, B, H, c => { c.translate(0, R);
-  const [himmel, fern, nah, boden] = LAND.garten[jz]; c.fillStyle = himmel; c.fillRect(0, -R, B, H);
-  huegel(c, 960, 190, 60, fern, 9, 240);
-  for (const [x, f, d, h] of [[40, '#F9B4CD', '#E8437F', 120], [190, '#FFF7FA', '#3B47A6', 150], [660, '#FBD3A6', '#D7263D', 140], [820, '#F9B4CD', '#FFF7FA', 118]]) { keks(c, Eck(x, 270 - h, 104, h, 3), f, 4, [x, 270 - h, 104, h]); keks(c, Weg(`M${x - 12} ${270 - h}L${x + 52} ${210 - h}L${x + 116} ${270 - h}Z`), d, 4); for (const dx of [18, 62]) { keks(c, Eck(x + dx, 288 - h, 24, 26, 2), '#FFE9A8', 2); spritz(c, Weg(`M${x + dx + 12} ${289 - h}v24`), 2); } }
-  keks(c, Weg('M-10 262H970V560H-10Z'), boden, 3); streusel(c, 960, 280, 400, 60, ['#fff', '#F6AFC9', '#F2B035'], 5);
-  strich(c, Weg('M0 60Q240 120 480 66T960 60'), '#96592A', 2.500); for (let i = 0; i < 24; i++) { const x = 20 + i * 40, t = x / 960, y = 62 + Math.sin(t * Math.PI * 2) * (t < .5 ? 26 : 5) + 8; keks(c, Weg(`M${x - 11} ${y}h22l-11 22Z`), ['#E8437F', '#FFF7FA', '#3B47A6', '#F2B035'][i % 4], 1.300); }
+const marktbild = (s, jz) => bild(s, `marktplatz_${jz}_${B}`, B, H, c => { c.translate(RX, R);
+  const [himmel, fern, nah, boden] = LAND.garten[jz]; c.fillStyle = himmel; c.fillRect(-RX, -R, B, H);
+  c.save(); c.translate(-RX, 0); huegel(c, B, 190, 60, fern, 9, 240); c.restore();
+  for (const [x, f, d, h] of [...(RX > 60 ? [[-120, '#FBD3A6', '#3B47A6', 132], [976, '#FFF7FA', '#D7263D', 146]] : []), ...(RX > 200 ? [[-236, '#FFF7FA', '#E8437F', 112], [1096, '#F9B4CD', '#3B47A6', 126]] : []), [40, '#F9B4CD', '#E8437F', 120], [190, '#FFF7FA', '#3B47A6', 150], [660, '#FBD3A6', '#D7263D', 140], [820, '#F9B4CD', '#FFF7FA', 118]]) { keks(c, Eck(x, 270 - h, 104, h, 3), f, 4, [x, 270 - h, 104, h]); keks(c, Weg(`M${x - 12} ${270 - h}L${x + 52} ${210 - h}L${x + 116} ${270 - h}Z`), d, 4); for (const dx of [18, 62]) { keks(c, Eck(x + dx, 288 - h, 24, 26, 2), '#FFE9A8', 2); spritz(c, Weg(`M${x + dx + 12} ${289 - h}v24`), 2); } }
+  keks(c, Weg(`M${-10 - RX} 262H${970 + RX}V560H${-10 - RX}Z`), boden, 3); c.save(); c.translate(-RX, 0); streusel(c, B, 280, 400, Math.round(B / 16), ['#fff', '#F6AFC9', '#F2B035'], 5);
+  c.restore(); c.save(); c.translate(-RX, 0); c.scale(B / 960, 1); strich(c, Weg('M0 60Q240 120 480 66T960 60'), '#96592A', 2.500); for (let i = 0; i < 24; i++) { const x = 20 + i * 40, t = x / 960, y = 62 + Math.sin(t * Math.PI * 2) * (t < .5 ? 26 : 5) + 8; keks(c, Weg(`M${x - 11} ${y}h22l-11 22Z`), ['#E8437F', '#FFF7FA', '#3B47A6', '#F2B035'][i % 4], 1.300); }
+  c.restore();
 });
-const thekenbild = s => bild(s, 'theke', B, 290, c => { c.translate(0, -365);
-  keks(c, Eck(-10, 392, 980, 260, 3), '#F9B4CD', 5, [0, 392, 960, 200]); keks(c, Eck(-10, 376, 980, 22, 3), '#FFF7FA', 4);
+const thekenbild = s => bild(s, 'theke_' + B, B, 290, c => { c.translate(RX, -365);
+  keks(c, Eck(-10 - RX, 392, B + 20, 260, 3), '#F9B4CD', 5, [-RX, 392, B, 200]); keks(c, Eck(-10 - RX, 376, B + 20, 22, 3), '#FFF7FA', 4);
 });
 const kundenblase = s => bild(s, 'blase', 150, 100, c => { keks(c, Weg('M20 8H130Q142 8 142 22V62Q142 76 130 76H62L44 94L46 76H20Q8 76 8 62V22Q8 8 20 8Z'), '#FFFFFF', 2); });
 
@@ -379,7 +394,7 @@ const titelbild = s => bild(s, 'titel', 620, 230, c => {
 });
 
 // Große Hintergründe wieder freigeben, Tablets haben wenig Bildspeicher.
-const raeumeAuf = (s, behalte) => s.textures.getTextureKeys().filter(k => /^(land|marktplatz)_/.test(k) && k !== behalte).forEach(k => s.textures.remove(k));
+const raeumeAuf = (s, behalte) => s.textures.getTextureKeys().filter(k => /^(land|marktplatz|kueche|ladenraum|theke)_/.test(k) && k !== behalte).forEach(k => s.textures.remove(k));
 
 // Stilwechsel: alle Bilder verwerfen, sie werden im neuen Stil neu gemalt
 const vergissBilder = s => { Object.keys(MASS).forEach(k => { if (s.textures.exists(k)) s.textures.remove(k); delete MASS[k]; }); };

@@ -78,8 +78,8 @@ const lampion = (s, an, i) => bild(s, `lampion_${an ? 1 : 0}_${i % 4}`, 50, 90, 
 function erzaehl(s, k, n, danach) {
   const L = LEUTE[k];
   fenster(s, `${L.name}, Kapitel ${n + 1} von 5`, [{ text: n < 4 ? 'Bis bald!' : 'Wie schön!', los: danach }], ' ');
-  const d = s.dialog, alt = d.k[0], teile = [zeig(s, B / 2, H / 2, platte(s, 760, 400, 'rosa')).setDepth(904), text(s, B / 2, 168, `${L.name}, Kapitel ${n + 1} von 5`, 28, STIL.dunkel, 800).setDepth(905), person(s, 220, 440, figurbild(s, L.look)).setScale(2.1).setDepth(906), text(s, 590, 300, L.kapitel[n], 23).setOrigin(.5).setWordWrapWidth(470).setAlign('left').setLineSpacing(5).setDepth(906)];
-  teile.forEach(t => t.setScrollFactor(0, 0, true)); teile[2].mimik.rede(3600); alt.setPosition(590, 462).setDepth(910); alt.once(Phaser.GameObjects.Events.DESTROY, () => teile.forEach(t => t.destroy()));
+  const bz = G > 1 ? 260 : 0, tx = B / 2 + 110, d = s.dialog, alt = d.k[0], teile = [zeig(s, B / 2, H / 2, platte(s, 760 + bz, 400, 'rosa')).setDepth(904), text(s, B / 2, 168, `${L.name}, Kapitel ${n + 1} von 5`, 28, STIL.dunkel, 800).setDepth(905), person(s, B / 2 - 260 - bz / 2, 440, figurbild(s, L.look)).setScale(2.1).setDepth(906), text(s, tx, 300, L.kapitel[n], 23).setOrigin(.5).setWordWrapWidth(470 + bz).setAlign('left').setLineSpacing(5).setDepth(906)];
+  teile.forEach(t => t.setScrollFactor(0, 0, true)); teile[2].mimik.rede(3600); alt.setPosition(tx, 462).setDepth(910); alt.once(Phaser.GameObjects.Events.DESTROY, () => teile.forEach(t => t.destroy()));
 }
 
 class Dorf extends Laufwelt {
@@ -91,7 +91,7 @@ class Dorf extends Laufwelt {
     this.start(120, 400, W, new R4(40, 300, W - 80, 250));
     zeig(this, 62, 400, wegweiserbild(this, 'Garten'), true).setDepth(400);
     this.ort({ x: 62, y: 408, hoch: 150, mitte: 60, text: () => 'Zurück in den Garten', los: () => this.wechsel('Garten', { von: 'Land' }) });
-    this.heim = knopf(this, B - 84, 112, 150, 66, 'Heim', () => { if (!this.dialog && !this.pausiert) this.wechsel('Garten', { von: 'Land' }); }).setDepth(790).setScrollFactor(0, 0, true);
+    this.heim = knopf(this, B - 84 * G, 112 * G, Math.round(150 * G), Math.round(66 * G), 'Heim', () => { if (!this.dialog && !this.pausiert) this.wechsel('Garten', { von: 'Land' }); }).setDepth(790).setScrollFactor(0, 0, true);
     this.bau = {}; this.leute = {};
     for (const k of Object.keys(DORF)) this.baue(k);
     this.baumbild = zeig(this, 780, 470, wunderbaum(this, baumReif()), true).setDepth(466);
@@ -173,23 +173,23 @@ function vergolde(s, a) { for (const l of [1, 2, 3]) { const k = `wa_${a}_${l}`;
 class Heute extends Basis {
   constructor() { super('Heute'); }
   create() {
-    zeig(this, B / 2, H / 2, landbild(this, 'wolken', 1500)); this.aufbau({ leiste: false }); zeig(this, B / 2, 350, platte(this, 940, 560, 'rosa'));
-    text(this, 360, 42, 'Heute in deiner Bäckerei', 34, STIL.dunkel, 800).setStroke(STIL.weiss, 8);
-    const kn = [knopf(this, 860, 40, 170, 64, 'Garten', () => this.wechsel('Garten', { von: 'Album' }))], a = S.tag.rezept, klein = (t, w) => t.setScale(Math.min(1, w / t.width));
-    zeig(this, 142, 230, platte(this, 232, 280, 'wahl')); text(this, 142, 118, 'Rezept des Tages', 21, STIL.dunkel, 800); const w = zeig(this, 142, 204, warenbild(this, a)); w.setScale(w.scale * 1.9); this.tweens.add({ targets: w, y: 196, yoyo: true, repeat: -1, duration: 900, ease: 'Sine.easeInOut' });
-    klein(text(this, 142, 286, REZEPT[a].name, 23, STIL.rotT, 800), 196); text(this, 142, 324, `Bringt heute doppelt:\n${talerText(preis(a))} je Stück`, 18);
+    zeig(this, M, H / 2, landbild(this, 'wolken', 1500)); this.aufbau({ leiste: false }); zeig(this, M, 350, platte(this, W(940), 560, 'rosa'));
+    text(this, X(360), 42, 'Heute in deiner Bäckerei', 34, STIL.dunkel, 800).setStroke(STIL.weiss, 8);
+    const kn = [knopf(this, X(860), 40, W(170), 68, 'Garten', () => this.wechsel('Garten', { von: 'Album' }))], a = S.tag.rezept, klein = (t, w) => t.setScale(Math.min(1, w / t.width));
+    zeig(this, X(142), 230, platte(this, W(232), 280, 'wahl')); text(this, X(142), 118, 'Rezept des Tages', 21, STIL.dunkel, 800); const w = zeig(this, X(142), 204 - 24 * (G - 1), warenbild(this, a)); w.setScale(w.scale * 1.9); this.tweens.add({ targets: w, y: '-=8', yoyo: true, repeat: -1, duration: 900, ease: 'Sine.easeInOut' });
+    klein(text(this, X(142), 286 - 36 * (G - 1), REZEPT[a].name, 23, STIL.rotT, 800), W(196)); text(this, X(142), 324, `Bringt heute doppelt:\n${talerText(preis(a))} je Stück`, 18);
     S.tag.auf.forEach((q, i) => {
-      const x = 372 + i * 222, A = AUFGABE[q.art], n = Math.min(q.ziel, geschafft(q)), da = n >= q.ziel; zeig(this, x, 230, platte(this, 212, 280, q.fertig ? 'aus' : 'hell')); const b = zeig(this, x, 158, symbol(this, A.bild)); b.setScale(b.scale * 2).setAlpha(q.fertig ? .5 : 1);
-      klein(text(this, x, 220, A.sagt(q.ziel), 19, STIL.dunkel, 800), 182); this.add.rectangle(x, 252, 160, 15, STIL.leer).setStrokeStyle(2, STIL.keks); if (n > 0) this.add.rectangle(x - 79, 252, 158 * n / q.ziel, 12, STIL.pink).setOrigin(0, .5);
-      if (q.fertig) text(this, x, 316, 'Geschafft!', 24, STIL.blau, 800); else { text(this, x, 280, `${zahl(n)} von ${q.ziel}`, 17); kn.push(knopf(this, x, 328, 186, 62, da ? 'Abholen' : `+${zahl(tagesLohn())} Taler`, () => { aufgabeLohn(q); sichern(); [523, 784, 1047].forEach((f, j) => ton({ von: f, dauer: .2 + j * .1 })); this.scene.restart({ gestempelt: true }); }, { an: da, gr: 21 })); }
+      const x = X(372 + i * 222), A = AUFGABE[q.art], n = Math.min(q.ziel, geschafft(q)), da = n >= q.ziel; zeig(this, x, 230, platte(this, W(212), 280, q.fertig ? 'aus' : 'hell')); const b = zeig(this, x, 158, symbol(this, A.bild)); b.setScale(b.scale * 2).setAlpha(q.fertig ? .5 : 1);
+      klein(text(this, x, 220, A.sagt(q.ziel), 19, STIL.dunkel, 800), W(182)); this.add.rectangle(x, 252, 160, 15, STIL.leer).setStrokeStyle(2, STIL.keks); if (n > 0) this.add.rectangle(x - 79, 252, 158 * n / q.ziel, 12, STIL.pink).setOrigin(0, .5);
+      if (q.fertig) text(this, x, 316, 'Geschafft!', 24, STIL.blau, 800); else { text(this, x, 280, `${zahl(n)} von ${q.ziel}`, 17); kn.push(knopf(this, x, 328, W(186), 66, da ? 'Abholen' : `+${zahl(tagesLohn())} Taler`, () => { aufgabeLohn(q); sichern(); [523, 784, 1047].forEach((f, j) => ton({ von: f, dauer: .2 + j * .1 })); this.scene.restart({ gestempelt: true }); }, { an: da, gr: 21 })); }
     });
-    const p = S.stempel % TAGE.karte, nr = Math.floor(S.stempel / TAGE.karte) + 1; text(this, B / 2, 398, `Stempelkarte ${nr}`, 25, STIL.dunkel, 800);
+    const p = S.stempel % TAGE.karte, nr = Math.floor(S.stempel / TAGE.karte) + 1; text(this, M, 398, `Stempelkarte ${nr}`, 25, STIL.dunkel, 800);
     for (let i = 0; i < TAGE.karte; i++) {
-      const x = 77 + i * 89.5, da = i < p; zeig(this, x, 466, platte(this, 84, 84, 'hell')); const b = zeig(this, x, 466, symbol(this, da ? 'stempel' : i === 4 ? 'goldzucker' : i === 9 ? 'rang' : 'stempel')); b.setScale(b.scale * (da ? 1.25 : 1)); if (!da) b.setAlpha(i === 4 || i === 9 ? .6 : .13);
+      const x = X(77 + i * 89.5), da = i < p; zeig(this, x, 466, platte(this, W(84), 84, 'hell')); const b = zeig(this, x, 466, symbol(this, da ? 'stempel' : i === 4 ? 'goldzucker' : i === 9 ? 'rang' : 'stempel')); b.setScale(b.scale * (da ? 1.25 : 1)); if (!da) b.setAlpha(i === 4 || i === 9 ? .6 : .13);
       if (da) b.setAngle((i * 37) % 24 - 12); if (da && i === p - 1 && this.scene.settings.data?.gestempelt) { const g = b.scale; this.tweens.add({ targets: b, scale: { from: g * 3, to: g }, alpha: { from: 0, to: 1 }, duration: 320, ease: 'Quad.easeIn', onComplete: () => { funkeln(this, x, 466, 14); ton({ form: 'rauschen', dauer: .1 }); } }); }
     }
-    text(this, B / 2, 540, 'Beim 5. Stempel gibt es 4 Goldzucker, bei voller Karte 8 und ein Licht im Zuckerdorf.', 19);
-    text(this, B / 2, 574, `Stempel verfallen nie. ${lichter()} von ${TAGE.lichter} Lichtern brennen, jedes bringt 2 % mehr Taler.`, 19);
+    text(this, M, 540, 'Beim 5. Stempel gibt es 4 Goldzucker, bei voller Karte 8 und ein Licht im Zuckerdorf.', 19);
+    text(this, M, 574, `Stempel verfallen nie. ${lichter()} von ${TAGE.lichter} Lichtern brennen, jedes bringt 2 % mehr Taler.`, 19);
     this.wahl = new Wahl(kn, kn.length > 1 ? 1 : 0);
   }
   update(z, ms) { const t = this.lies(); if (!this.takt(t, ms)) this.wahl.tasten(t); }

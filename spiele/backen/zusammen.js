@@ -34,21 +34,21 @@ function raumFenster(s, davor) {
 class Zusammen extends Basis {
   constructor() { super('Zusammen'); }
   create() {
-    this.aufbau({ leiste: false }); zeig(this, B / 2, H / 2, landbild(this, 'wolken', 1500)); zeig(this, B / 2, 350, platte(this, 900, 540, 'rosa'));
-    text(this, B / 2, 44, 'Zusammen spielen', 38, STIL.dunkel, 800).setStroke(STIL.weiss, 8); this.teile = []; this.code = null; this.start();
+    this.aufbau({ leiste: false }); zeig(this, M, H / 2, landbild(this, 'wolken', 1500)); zeig(this, M, 350, platte(this, W(900), 540, 'rosa'));
+    text(this, M, 44, 'Zusammen spielen', 38, STIL.dunkel, 800).setStroke(STIL.weiss, 8); this.teile = []; this.code = null; this.start();
     this.input.keyboard?.on('keydown', e => { if (this.code === null || this.dialog || this.still) return; const z = e.key.toUpperCase(); if (e.key === 'Backspace') this.tippe(null); else if (z.length === 1 && RAUM.zeichen.includes(z)) this.tippe(z); });
   }
   leer() { this.teile.forEach(o => o.destroy()); this.teile = []; }
   dazu(...o) { this.teile.push(...o); return o[0]; }
   start() {
     this.leer(); this.code = null; const alt = Netz.gemerkt(), kn = [], K = (x, y, b, t, los, o) => { const k = knopf(this, x, y, b, 76, t, los, { gr: 26, ...o }); kn.push(k); return this.dazu(k); };
-    this.dazu(text(this, B / 2, 138, 'Zwei oder drei Kinder bauen eine Bäckerei auf,\njedes an seinem eigenen Gerät.', 24, STIL.dunkel, 800));
+    this.dazu(text(this, M, 138, 'Zwei oder drei Kinder bauen eine Bäckerei auf,\njedes an seinem eigenen Gerät.', 24, STIL.dunkel, 800));
     [[230, { ...LEER().look, frisur: 3, haar: 3, haut: 1, kleidung: 1 }], [480, geladen()?.look ?? LEER().look], [730, { figur: 1, frisur: 1, haar: 0, haut: 3, kleidung: 3 }]].forEach(([x, l], i) => { const g = gestalt(this, x, 300, figurbild(this, l, 'schuerze')); g.setScale(1.1); this.dazu(g); this.time.delayedCall(300 + i * 260, () => g.scene && g.mimik.tu('winken', 1500)); });
     let y = alt ? 356 : 380;
-    if (alt) { K(B / 2, y, 560, `Weiter in Raum ${Netz.codeText(alt.raum)}, Level ${alt.S.level}`, () => { Netz.start(alt); this.los({ kennt: true }); }); y += 88; }
-    K(B / 2 - 145, y, 270, 'Raum öffnen', () => this.oeffnen(alt)); K(B / 2 + 145, y, 270, 'Code eingeben', () => this.eingabe(alt));
-    K(B / 2, y + 88, 270, 'Zurück', () => this.wechsel('Titel'));
-    this.dazu(text(this, B / 2, 596, 'Kein Chat, keine Namen: Alle heißen wie ein Tier. Dein eigenes Spiel bleibt, wie es ist.', 18)); this.wahl = new Wahl(kn);
+    if (alt) { K(M, y, 560, `Weiter in Raum ${Netz.codeText(alt.raum)}, Level ${alt.S.level}`, () => { Netz.start(alt); this.los({ kennt: true }); }); y += 88; }
+    K(M - 145, y, 270, 'Raum öffnen', () => this.oeffnen(alt)); K(M + 145, y, 270, 'Code eingeben', () => this.eingabe(alt));
+    K(M, y + 88, 270, 'Zurück', () => this.wechsel('Titel'));
+    this.dazu(text(this, M, 596, 'Kein Chat, keine Namen: Alle heißen wie ein Tier. Dein eigenes Spiel bleibt, wie es ist.', 18)); this.wahl = new Wahl(kn);
   }
   warnung(alt, weiter) { if (!alt || !begonnen(alt.S)) return weiter(); fenster(this, 'Neuer Raum?', [{ text: 'Neuer Raum', los: weiter }, { text: 'Zurück' }], `Raum ${Netz.codeText(alt.raum)} wird dann auf diesem Gerät vergessen. Schreib dir den Code auf, wenn ihr dort weiterspielen wollt.`); }
   oeffnen(alt) {
@@ -59,11 +59,11 @@ class Zusammen extends Basis {
     });
   }
   eingabe(alt) {
-    this.leer(); this.code = ''; const kn = []; this.dazu(text(this, B / 2, 124, 'Tippe den Raumcode ein', 27, STIL.dunkel, 800)); this.felder = [];
+    this.leer(); this.code = ''; const kn = []; this.dazu(text(this, M, 124, 'Tippe den Raumcode ein', 27, STIL.dunkel, 800)); this.felder = [];
     for (let i = 0; i < RAUM.laenge; i++) { const x = 258 + i * 82 + (i > 2 ? 34 : 0); this.dazu(zeig(this, x, 196, platte(this, 76, 86, 'hell'))); this.felder.push(this.dazu(text(this, x, 198, '', 44, STIL.rotT, 800))); }
     [...RAUM.zeichen].forEach((z, i) => { const k = knopf(this, 111 + (i % 10) * 82, 314 + Math.floor(i / 10) * 84, 78, 78, z, () => this.tippe(z), { gr: 32 }); kn.push(k); this.dazu(k); });
     for (const [x, b, t, f] of [[200, 210, 'Zurück', () => this.start()], [430, 210, 'Löschen', () => this.tippe(null)], [710, 310, 'Beitreten', () => this.beitreten(alt)]]) { const k = knopf(this, x, 500, b, 76, t, f, { gr: 26 }); kn.push(k); this.dazu(k); }
-    this.meldung = this.dazu(text(this, B / 2, 578, 'Den Code sieht man im Raum unter „Menü“.', 21)); this.wahl = new Wahl(kn);
+    this.meldung = this.dazu(text(this, M, 578, 'Den Code sieht man im Raum unter „Menü“.', 21)); this.wahl = new Wahl(kn);
   }
   tippe(z) { if (this.sucht) return; this.code = z ? (this.code + z).slice(0, RAUM.laenge) : this.code.slice(0, -1); ton({ von: 400 + this.code.length * 60, bis: 560 + this.code.length * 60, dauer: .06 }); this.felder.forEach((f, i) => f.setText(this.code[i] ?? '')); }
   beitreten(alt) {
