@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id), KEY = 'spiel-rise-of-the-dragon-erfolge';
 export const ERFOLGE = [
   ['satt', 'Satt!', 'Füttere deinen Drachen.'],
-  ['ringe', 'Ringmeister', 'Schaff alle sieben Ringe im ersten Versuch.'],
+  ['ringe', 'Ringmeister', 'Flieg durch alle sieben Ringe, ohne einen zu verfehlen.'],
   ['fackeln', 'Brandmeister', 'Zünde alle Fackeln an und hol dafür nur einmal Feuer.'],
   ['sieg', 'Unterwelt zu', 'Besieg den Menschen aus der Unterwelt.'],
   ['kratzer', 'Kein Kratzer', 'Besieg ihn, ohne einmal getroffen zu werden.'],

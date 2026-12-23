@@ -1,5 +1,5 @@
 // Papptheater: jedes Teil wird einmal als bemalte, ausgeschnittene Pappe in eine Textur gezeichnet.
-const K = window.SCHAERFE ?? Math.min(2, Math.max(1, Math.ceil(innerWidth * devicePixelRatio / 960)));   // Schärfe: Bildpunkte je Spielpunkt
+const K = window.SCHAERFE ?? Math.min(2, Math.max(1, Math.ceil(innerWidth * devicePixelRatio / 240) / 4));   // Schärfe: Bildpunkte je Spielpunkt
 const RAND = 10;
 let zufall = 7;
 const z01 = () => (zufall = zufall * 16807 % 2147483647) / 2147483647;   // immer gleicher Zufall, damit Teile gleich aussehen
@@ -153,6 +153,7 @@ function maleAlles(s) {
   const flamme = (n, f, h, zahl) => T(n, 92, h, c => { const p = [[0, h]]; for (let i = 0; i <= zahl * 2; i++) p.push([i * 92 / zahl / 2, i % 2 ? h * (.12 + .5 * Math.abs(i / zahl - 1) ** 1.6) : h * (.5 + .3 * Math.abs(i / zahl - 1))]); p.push([92, h]); pappe(c, p, f, { rand: 0, schatten: .4 }); });
   flamme('flamme1', F.feuer, 84, 5); flamme('flamme2', F.gold, 58, 6); flamme('flamme3', '#f9e7a4', 30, 7);
   T('flammensymbol', 50, 56, c => { pappe(c, [[6, 56], [0, 34], [12, 40], [14, 16], [24, 26], [30, 0], [38, 26], [46, 20], [50, 42], [42, 56]], F.feuer); pappe(c, [[15, 56], [14, 42], [21, 46], [27, 28], [32, 44], [38, 40], [35, 56]], F.gold, { rand: 0, schatten: 0 }); });
+  T('blasebalg', 84, 46, c => { pappe(c, eck(0, 26, 26, 8), F.grau, { rand: 2 }); pappe(c, [[20, 30], [34, 12], [74, 4], [74, 42], [34, 40]], F.feuer, { rand: 2.5 }); for (const x of [44, 54, 64]) linie(c, [[x, 11], [x, 39]], F.tinte, 1.5); pappe(c, [[30, 12], [82, 0], [83, 7], [32, 18]], F.holz, { rand: 2 }); pappe(c, [[30, 36], [82, 40], [83, 46], [32, 42]], F.holz, { rand: 2 }); });
   T('platz', 88, 20, c => { pappe(c, eck(0, 0, 88, 20), F.hell, { rand: 1.5 }); for (let i = 0; i < 5; i++) pappe(c, oval(14 + i * 15, 10, 6), F.knoedel, { rand: 0, schatten: 0 }); });
   T('stern', 50, 50, c => pappe(c, zacken(25, 26, 11, 24, 5), F.gold, { rand: 2.5 }));
   // --- Tisch, Kasse, Feld

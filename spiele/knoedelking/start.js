@@ -4,6 +4,7 @@ Promise.race([Promise.all(['20px Titel', 'bold 20px Text', '20px Hand', '20px Mo
   window.spiel = new Phaser.Game({
     type: Phaser.AUTO, parent: 'spiel', width: 960 * K, height: MASS.hoehe * K, backgroundColor: '#8a5f38',
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH, fullscreenTarget: document.documentElement },
+    render: { antialiasGL: false },   // Kanten sind in den Bildern schon weich, das spart auf schwachen Geräten viel Rechenzeit
     scene: [Laden, Titel, OrdenSzene, StilSzene, Spiel, Ende]
   });
   // Andere Bildschirmform (gedreht, Vollbild, geteilter Bildschirm): Bühne neu aufbauen, Spielstand bleibt.

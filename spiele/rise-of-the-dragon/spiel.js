@@ -8,9 +8,9 @@ import { erfolg, erfolgeStart, album, stand, offen } from './erfolge.js';
 import { wecken, klangSchritt, melodie } from './klang.js';
 
 const WERTE = {
-  tempo: 15, tempoSturz: 21, tempoSteig: 12.5, drehen: 1.75, neigen: .62, laufen: 8,
+  tempo: 13, tempoSturz: 17, tempoSteig: 11.5, drehen: 1.7, sog: .5, neigen: .62, laufen: 8,
   groesse: [.85, 1.02, 1.18, 1.36], hoechstens: [24, 46, 46, 46], tiefstens: -30, weit: 150,
-  moehren: 6, tragen: 3, ringZeit: 13, fackelZeit: 27, glutZeit: 11,
+  moehren: 6, tragen: 3, ringTreffer: 7, fackelZeit: 27, glutZeit: 11,
   schubTempo: 36, schubDauer: .85, schubPause: 2.2,
   leben: 3, feuerPause: .4, feuerTempo: 46, bossLeben: 9, runde: 3, wurfPause: [2.5, 2.4, 2.1], kugelTempo: [15, 16, 17]
 };
@@ -59,9 +59,11 @@ const hindernisse = [[kisteOrt.x, kisteOrt.z, 2.7], [windInsel.x + 5, windInsel.
 const gras = [baueGras(start, 420, [], '#8FA956', FARBE.grasDunkel), baueGras(futter, 520, [[8, 2.5, 6.6], [-5, -6.5, 3]], '#8FA956', FARBE.grasDunkel), baueGras(windInsel, 420, [[5, -6, 1], [Math.cos(wasserW) * 12, Math.sin(wasserW) * 12, 3]], '#9DB765', '#5F7A38'), baueGras(feuerInsel, 120, [[0, 0, 4]], '#C49A5E', '#7D5C44')];
 const spuren = [-1, 1].map(s => { const m = baueSpur(); welt.add(m); return { s, m, dick: 0 }; });
 
-// Ringe im Bogen um die Windinsel
-const ringForm = new T.TorusGeometry(4.6, .38, 6, 28), RINGE = 7;
-const ringe = Array.from({ length: RINGE }, (_, i) => { const w = .5 - i / RINGE * 5.4, p = V(windInsel.x + Math.cos(w) * 33, 20 + Math.sin(i * 1.15) * 7 + i * 1.2, windInsel.z + Math.sin(w) * 33), m = mitRand(ringForm, leucht(FARBE.hell)); m.position.copy(p); m.rotation.y = -w; m.visible = false; welt.add(m); return { m, p, w, n: V(Math.sin(w), 0, -Math.cos(w)) }; });
+// Ringe im Bogen um die Windinsel, fließende Punkte zeigen den Weg zum nächsten
+const ringForm = new T.TorusGeometry(6.2, .42, 6, 32), RINGE = 7;
+const ringe = Array.from({ length: RINGE }, (_, i) => { const w = .5 - i / RINGE * 5.4, p = V(windInsel.x + Math.cos(w) * 33, 20 + Math.sin(i * 1.15) * 3.5 + i * .8, windInsel.z + Math.sin(w) * 33), m = mitRand(ringForm, leucht(FARBE.hell)); m.position.copy(p); m.rotation.y = -w; m.visible = false; welt.add(m); return { m, p, w, n: V(Math.sin(w), 0, -Math.cos(w)) }; });
+
+const PN = 10, wegPunkte = new T.InstancedMesh(new T.IcosahedronGeometry(.24, 1), leucht(FARBE.gelb), PN); wegPunkte.frustumCulled = false; wegPunkte.visible = false; welt.add(wegPunkte);
 
 const drache = baueDrache(), boss = baueMensch(); welt.add(drache.gruppe, boss.gruppe);
 const BOSS = V(-14, 9, -72), BOSS_TIEF = 9, BOSS_HOCH = 31;
@@ -86,10 +88,10 @@ const speicher = { lesen() { try { return JSON.parse(localStorage.getItem('spiel
 function neu(stufe = 0, zeit = 0) {
   Object.assign(Z, {
     modus: 'tafel', zeit: Z.zeit ?? 0, spielzeit: zeit, stufe, gr: stufe / 3, grVon: stufe / 3, wachs: 9, gier: 0, gierRate: 0, nick: 0, roll: 0, tempo: 0, phase: 0, schlag: 0, falten: 1, lauf: 0, lauftempo: 0, abheben: 0,
-    getragen: 0, inKiste: 0, fuettern: 0, bissen: 0, ring: -1, ringZeit: 0, glut: 0, staunen: 0, schub: 0, schubPause: 0, feuerPause: 0, maul: 0, stolz: 0, fressen: 0,
-    leben: WERTE.leben, schutz: 0, ruck: 0, stopp: 0, stauchen: 0, kampf: 'keiner', kampfBald: 0, bossLeben: WERTE.bossLeben, bossZeit: 0, rundeZeit: 0, wurf: 2, ausholen: 0, bossSchutz: 0, schild: false, bossTreffer: 0, dunkel: 0, kamGier: 0, ende: false, siegZeit: 0, geflogen: 0, seite: 0, ringVersuche: 0, geholt: 0, treffer: 0, abgewehrt: 0, dreh: 0, gefaucht: 0, still: 0, verweht: 0, draussen: false, tief: 0, gekitzelt: 0, landungen: [], unten: new Set()
+    getragen: 0, inKiste: 0, fuettern: 0, bissen: 0, ring: -1, verfehlt: 0, luft: 0, vonInsel: null, sinkt: null, glut: 0, staunen: 0, schub: 0, schubPause: 0, feuerPause: 0, maul: 0, stolz: 0, fressen: 0,
+    leben: WERTE.leben, schutz: 0, ruck: 0, stopp: 0, stauchen: 0, kampf: 'keiner', kampfBald: 0, bossLeben: WERTE.bossLeben, bossZeit: 0, rundeZeit: 0, wurf: 2, ausholen: 0, bossSchutz: 0, schild: false, bossTreffer: 0, dunkel: 0, kamGier: 0, ende: false, siegZeit: 0, geflogen: 0, seite: 0, geholt: 0, treffer: 0, abgewehrt: 0, dreh: 0, gefaucht: 0, still: 0, verweht: 0, draussen: false, tief: 0, gekitzelt: 0, landungen: [], unten: new Set()
   });
-  Z.insel = [start, futter, windInsel, feuerInsel][stufe]; ort.set(Z.insel.x + 1, Z.insel.y, Z.insel.z + 6); stoss.set(0, 0, 0); BOSS.y = BOSS_TIEF;
+  Z.hilfe = speicher.lesen().hilfe !== false; Z.insel = [start, futter, windInsel, feuerInsel][stufe]; ort.set(Z.insel.x + 1, Z.insel.y, Z.insel.z + 6); stoss.set(0, 0, 0); BOSS.y = BOSS_TIEF;
   for (const p of pflanzen) { p.da = stufe === 0; p.m.visible = p.da; } for (const f of fackeln) f.rest = stufe === 3 ? 1e9 : 0;
   for (const k of [...feuer, ...kugeln]) { k.rest = 0; k.m.visible = false; } for (const n of ['blitz', 'gelernt']) $(n).getAnimations().forEach(a => a.cancel());
   lastZeigen(); bossZeigen(); hinweis(''); auftrag(''); Z.sprung = true;
@@ -108,19 +110,26 @@ Spielstand.einrichten({ spiel: 'rise-of-the-dragon', titel: 'Rise of the Dragon'
   farben: () => { const w = getComputedStyle(document.body), v = n => w.getPropertyValue('--' + n).trim(); return { flaeche: v('hell'), text: v('tinte'), knopf: v('hell'), haupt: v('gelb'), hauptText: v('tinte'), rand: v('tinte'), schrift: w.fontFamily }; } });
 function titelbild() {
   const s = speicher.lesen(), gut = s.stufe > 0 && s.stufe < 4; neu(0); pause = false;
-  tafel('Rise of the Dragon', ['Auf jeder Insel wartet eine Aufgabe, die deinen Drachen stärker macht. Am Ende kommt der Mensch aus der Unterwelt.', E.touch ? 'Links ziehen zum Lenken, rechts sind die Knöpfe.' : 'Pfeiltasten lenken. Leertaste ist Abheben, Aktion und Feuer, Umschalt ist Schub.'],
-    [...(gut ? [['Weiterspielen', () => losgehts(s.stufe, s.zeit || 0)], ['Neu anfangen', () => { Spielstand.aufheben(); losgehts(0, 0); }]] : [['Losfliegen', () => losgehts(0, 0)]]), ['Spielstand', () => Spielstand.oeffnen()]]);
+  tafel('Rise of the Dragon', ['Auf jeder Insel wartet eine Aufgabe, die deinen Drachen stärker macht. Am Ende kommt der Mensch aus der Unterwelt.', E.touch ? 'Links ziehen zum Lenken, rechts sind die Knöpfe.' : 'Pfeiltasten lenken. F hebt ab und landet. Leertaste benutzt Dinge und spuckt Feuer, Umschalt ist Schub.'],
+    [...(gut ? [['Weiterspielen', () => losgehts(s.stufe, s.zeit || 0)], ['Neu anfangen', () => { Spielstand.aufheben(); losgehts(0, 0); }]] : [['Losfliegen', () => losgehts(0, 0)]]), hilfeKnopf(), ['Spielstand', () => Spielstand.oeffnen()]]);
 }
+// Die Flughilfe zieht sanft zum Ziel und hält die Höhe. Wer selbst fliegen will, schaltet sie aus.
+function hilfeKnopf() { return [`Flughilfe: ${Z.hilfe ? 'an' : 'aus'}`, e => { Z.hilfe = !Z.hilfe; speicher.schreiben({ ...speicher.lesen(), hilfe: Z.hilfe }); e.currentTarget.textContent = hilfeKnopf()[0]; }]; }
 function pausieren() {
   if (Z.modus === 'tafel' || offen()) return; pause = !pause; loslassen();
-  if (pause) { hinweis(''); auftrag(''); tafel('Pause', [], [['Weiter', pausieren], ['Zum Anfang', titelbild], ['Spielstand', () => Spielstand.oeffnen()]]); } else { tafel(''); $('pauseknopf').hidden = false; $('bild').focus({ preventScroll: true }); }
+  if (pause) { hinweis(''); auftrag(''); tafel('Pause', [], [['Weiter', pausieren], hilfeKnopf(), ['Zum Anfang', titelbild], ['Spielstand', () => Spielstand.oeffnen()]]); } else { tafel(''); $('pauseknopf').hidden = false; $('bild').focus({ preventScroll: true }); }
 }
 function tonWechseln() { Klang.aus = !Klang.aus; $('tonknopf').classList.toggle('aus', Klang.aus); }
 let hinweisText = null, zielText = null, knopfText = null;
 const hinweis = t => { if (t !== hinweisText) $('hinweis').textContent = hinweisText = t; };
 const auftrag = t => { if (t !== zielText) $('ziel').textContent = zielText = t; };
 // Name der Aktion: am Tablet steht er auf dem Knopf, an der Tastatur im Hinweis.
-function aktionName(t, zeigen = true) { if (t !== knopfText) $('aktion').textContent = knopfText = t; if (zeigen && !E.touch) hinweis(`Leertaste: ${t}`); }
+function aktionName(t, bereit = true) {
+  if (t !== knopfText) { $('aktion').lastElementChild.textContent = knopfText = t; $('aktion').dataset.bild = /^(Feuer|Fauchen)$/.test(t) ? 'feuer' : 'hand'; }
+  $('aktion').classList.toggle('leer', !bereit); if (bereit && !E.touch && Z.modus === 'boden') hinweis(`Leertaste: ${t}`);
+}
+let startText = null;
+function startKnopf(t) { if (t === startText) return; startText = t; $('start').hidden = !t; if (t) { $('start').lastElementChild.textContent = t; $('start').classList.toggle('landen', t === 'Landen'); } }
 function lastZeigen() { kiste.inhalt.forEach((m, i) => m.visible = i < Z.inKiste); drache.last.forEach((m, i) => m.visible = i < Z.getragen); }
 function meldung(t) { $('gelernt').textContent = t; $('gelernt').animate([{ opacity: 0, transform: 'scale(.8)' }, { opacity: 1, transform: 'scale(1)', offset: .1 }, { opacity: 1, offset: .85 }, { opacity: 0 }], 3200); }
 function bossZeigen() {
@@ -146,16 +155,24 @@ $('stile').append(...STILE.map(s => { const b = document.createElement('button')
 
 // ---------- Fliegen ----------
 function fliegen(e, dt) {
-  Z.abheben = Math.max(0, Z.abheben - dt); Z.geflogen += dt; Z.schub = Math.max(0, Z.schub - dt); Z.schubPause = Math.max(0, Z.schubPause - dt);
-  const insel = inselUnter(ort, .96), hoehe = insel ? ort.y - insel.y : 99, decke = WERTE.hoechstens[Z.stufe]; let nickZiel = e.y * WERTE.neigen, gierRate = -e.x * WERTE.drehen;
-  if (Z.abheben > 0) nickZiel = .55; else if (insel && hoehe > 0 && hoehe < 7 && e.y < .15 && Z.kampf !== 'laeuft' && Z.ring < 0) nickZiel = Math.min(nickZiel, -.42);
-  hinweis(''); if (ort.y > decke) { nickZiel = Math.min(nickZiel, -.15); if (Z.stufe === 0 && e.y > .3) hinweis('Höher schafft er es noch nicht.'); }
+  Z.abheben = Math.max(0, Z.abheben - dt); Z.geflogen += dt; Z.luft += dt; Z.schub = Math.max(0, Z.schub - dt); Z.schubPause = Math.max(0, Z.schubPause - dt);
+  const insel = inselUnter(ort, .96), hoehe = insel ? ort.y - insel.y : 99, decke = WERTE.hoechstens[Z.stufe]; if (insel !== Z.vonInsel) Z.vonInsel = null;
+  const kannLanden = insel && hoehe > 0 && Z.kampf === 'keiner'; startKnopf(kannLanden && Z.luft > 2.5 ? 'Landen' : null);
+  if (e.start && kannLanden && Z.luft > 2.5) Z.sinkt = Z.sinkt ? null : insel; if (Z.sinkt) return sinken(e, dt);
+  const lx = feinfuehlig(e.x), ly = feinfuehlig(e.y); let nickZiel = ly * WERTE.neigen, gierRate = -lx * WERTE.drehen;
+  if (Z.hilfe && Z.abheben <= 0) { const z = flugZiel(); if (z) {
+    const weit = Math.hypot(z.x - ort.x, z.z - ort.z), dw = winkel(Math.atan2(-(z.x - ort.x), -(z.z - ort.z)) - Z.gier);
+    if (Math.abs(dw) < 1 && weit > 4) gierRate += klemm(dw * 1.6, -WERTE.sog, WERTE.sog) * (1 - Math.abs(lx) * .6);
+    if (Math.abs(ly) < .2) nickZiel = klemm(Math.atan2(z.y - ort.y, Math.max(8, weit * .7)), -.4, .45);
+  } }
+  if (Z.abheben > 0) nickZiel = .55; else if (insel && insel !== Z.vonInsel && hoehe > 0 && hoehe < 7 && ly < .15 && Z.kampf !== 'laeuft' && Z.ring < 0) nickZiel = Math.min(nickZiel, -.42);
+  hinweis(''); if (ort.y > decke) { nickZiel = Math.min(nickZiel, -.15); if (Z.stufe === 0 && ly > .3) hinweis('Höher schafft er es noch nicht.'); }
   if (ort.y < WERTE.tiefstens) nickZiel = .6;
   const mx = ort.x + 14, mz = ort.z + 70, weit = Math.hypot(mx, mz);   // am Rand der Welt dreht der Wind den Drachen zurück
   if (weit > WERTE.weit) { gierRate = klemm(winkel(Math.atan2(mx, mz) - Z.gier) * 2, -2, 2); hinweis('Der Wind bläst dich zurück.'); if (!Z.draussen) { Z.draussen = true; if (++Z.verweht === 3) erfolg('weht'); } } else if (weit < WERTE.weit - 12) Z.draussen = false;
   if (Z.schub > 0) gierRate *= .55;
   Z.gierRate = weich(Z.gierRate, gierRate, 6, dt); Z.gier += Z.gierRate * dt; Z.nick = weich(Z.nick, nickZiel, 4.5, dt); Z.roll = weich(Z.roll, Z.gierRate * .42, 6, dt);
-  Z.tempo = Z.schub > 0 ? weich(Z.tempo, WERTE.schubTempo, 9, dt) : weich(Z.tempo, Z.nick < -.15 ? WERTE.tempoSturz : Z.nick > .2 ? WERTE.tempoSteig : WERTE.tempo, Z.tempo > 22 ? 3 : 1.8, dt);
+  Z.tempo = Z.schub > 0 ? weich(Z.tempo, WERTE.schubTempo, 9, dt) : weich(Z.tempo, (Z.nick < -.15 ? WERTE.tempoSturz : Z.nick > .2 ? WERTE.tempoSteig : WERTE.tempo) * (1 - Math.abs(lx) * .3), Z.tempo > 22 ? 3 : 1.8, dt);
   blick.set(-Math.sin(Z.gier) * Math.cos(Z.nick), Math.sin(Z.nick), -Math.cos(Z.gier) * Math.cos(Z.nick)); const alt = v.copy(ort).clone();
   ort.addScaledVector(blick, Z.tempo * dt).addScaledVector(stoss, dt); stoss.multiplyScalar(Math.exp(-3 * dt));
   const kraft = Z.schub > 0 ? .1 : Z.nick > .12 ? 1 : Z.nick < -.15 ? .12 : .55, vorher = Math.sin(Z.phase); Z.schlag = weich(Z.schlag, kraft, 4, dt); Z.phase += dt * (3.5 + kraft * 7);
@@ -177,7 +194,21 @@ function fliegen(e, dt) {
   if (Z.ring >= 0) ringFlug(alt, dt); flugErfolge(dt);
   if (e.schub && Z.stufe >= 2 && Z.schubPause <= 0) { Z.schub = WERTE.schubDauer; Z.schubPause = WERTE.schubPause; ruettel(.15); ton({ form: 'rauschen', dauer: .5, laut: .16 }); ton({ von: 160, bis: 520, dauer: .4, form: 'sine', laut: .12 }); puff(ort, 12, FARBE.hell, { wucht: 6, g: 0, dauer: .5 }); }
   if (e.aktion && Z.abheben <= .5) speien();
-  aktionName(Z.stufe === 3 ? 'Feuer' : 'Fauchen', false);
+  aktionName(Z.stufe === 3 ? 'Feuer' : 'Fauchen');
+}
+// Kleine Fingerbewegungen lenken wenig, große voll. Tasten bleiben direkt.
+const feinfuehlig = a => E.touch ? Math.sign(a) * Math.max(0, (Math.abs(a) - .12) / .88) ** 1.35 : a;
+const zielOrt = V();
+function flugZiel() {   // wohin die Flughilfe zieht
+  if (Z.ring >= 0) return zielOrt.copy(ringe[Z.ring].p);
+  if (Z.kampf !== 'keiner') return Z.kampf === 'laeuft' && !Z.schild ? zielOrt.copy(BOSS).setY(BOSS.y + 5) : null;
+  const i = naechsteInsel(); return i && i !== Z.vonInsel ? zielOrt.set(i.x, i.y + (Math.hypot(i.x - ort.x, i.z - ort.z) < i.r + 8 ? 5 : 9), i.z) : null;
+}
+function sinken(e, dt) {   // Knopf Landen: der Drache segelt von selbst hinunter
+  const i = Z.sinkt, a = i.abstand(ort.x, ort.z), h = ort.y - i.y; if (e.y > .5) { Z.sinkt = null; return; }
+  Z.tempo = weich(Z.tempo, 4, 4, dt); Z.gierRate = weich(Z.gierRate, -e.x * WERTE.drehen, 6, dt); Z.gier += Z.gierRate * dt; Z.nick = weich(Z.nick, .12, 4, dt); Z.roll = weich(Z.roll, Z.gierRate * .3, 6, dt); Z.schlag = weich(Z.schlag, .8, 4, dt); Z.phase += dt * 10; Z.falten = weich(Z.falten, 0, 7, dt);
+  blick.set(-Math.sin(Z.gier), 0, -Math.cos(Z.gier)); ort.addScaledVector(blick, Z.tempo * dt); if (a.d > a.rand * .8) { ort.x -= (ort.x - i.x) / a.d * 7 * dt; ort.z -= (ort.z - i.z) / a.d * 7 * dt; }
+  ort.y -= Math.min(11, 2.5 + h * 1.4) * dt; aktionName(Z.stufe === 3 ? 'Feuer' : 'Fauchen'); if (e.aktion) speien(); if (ort.y <= i.y + .1) landen(i);
 }
 function flugErfolge(dt) {
   Z.dreh = Math.abs(Z.gierRate) < .7 || Z.dreh * Z.gierRate < 0 ? 0 : Z.dreh + Z.gierRate * dt; if (Math.abs(Z.dreh) > Math.PI * 10) erfolg('dreh');
@@ -188,12 +219,12 @@ function flugErfolge(dt) {
 function landen(i) {
   Z.landungen = [...Z.landungen.slice(-5), Z.zeit]; if (Z.landungen.length === 6 && Z.zeit - Z.landungen[0] < 30) erfolg('flummi'); Z.dreh = Z.tief = 0;
   if (Z.ring >= 0) ringeAus('Fast! Heb noch einmal ab, dann kommen die Ringe wieder.');
-  Object.assign(Z, { modus: 'boden', insel: i, stauchen: 1, lauftempo: Math.min(8, Z.tempo * .5), schub: 0 }); ort.y = i.y; stoss.set(0, 0, 0);
+  Object.assign(Z, { modus: 'boden', insel: i, sinkt: null, vonInsel: null, stauchen: 1, lauftempo: Math.min(8, Z.tempo * .5), schub: 0 }); ort.y = i.y; stoss.set(0, 0, 0);
   puff(v1.copy(ort), 12, '#C9CFA6', { wucht: 5, g: -2, dauer: .5 }); ton({ von: 130, bis: 55, dauer: .18, form: 'sine', laut: .22 }); ruettel(.15);
 }
 function abheben() {
-  Object.assign(Z, { modus: 'flug', abheben: 1, tempo: 11, nick: .35, stauchen: -.8, glut: 0 }); ort.y += .5; puff(v1.copy(ort), 10, '#C9CFA6', { g: -2, dauer: .5 }); ton({ von: 90, bis: 260, dauer: .3, form: 'sine', laut: .18 });
-  if (Z.insel === windInsel && Z.stufe === 1) { Z.ring = 0; Z.ringVersuche++; Z.ringZeit = WERTE.ringZeit + 4; ringe.forEach(r => r.m.visible = true); }
+  Object.assign(Z, { modus: 'flug', luft: 0, vonInsel: Z.insel, abheben: 1, tempo: 11, nick: .35, stauchen: -.8, glut: 0 }); ort.y += .5; puff(v1.copy(ort), 10, '#C9CFA6', { g: -2, dauer: .5 }); ton({ von: 90, bis: 260, dauer: .3, form: 'sine', laut: .18 });
+  if (Z.insel === windInsel && Z.stufe === 1) { Z.ring = Z.verfehlt = 0; ringe.forEach(r => r.m.visible = true); }
 }
 function speien() {
   if (Z.feuerPause > 0) return; Z.feuerPause = WERTE.feuerPause; Z.maul = 1; const m = maul().clone();
@@ -203,11 +234,12 @@ function speien() {
   f.v.multiplyScalar(WERTE.feuerTempo); ton({ von: 420, bis: 110, dauer: .22, form: 'sawtooth', laut: .1 }); puff(m, 5, FARBE.gelb, { wucht: 3, g: 0, dauer: .3 });
 }
 function ringFlug(alt, dt) {
-  Z.ringZeit -= dt; const r = ringe[Z.ring], a = alt.sub(r.p).dot(r.n), b = v1.copy(ort).sub(r.p).dot(r.n);
-  if (a * b <= 0 && v1.length() < 5.2) {
-    r.m.visible = false; puff(r.p, 16, FARBE.gelb, { wucht: 9, g: 0 }); ton({ von: 392 * 1.122 ** Z.ring, bis: 588 * 1.122 ** Z.ring, dauer: .25, laut: .16 }); Z.ring++; Z.ringZeit = WERTE.ringZeit; Z.tempo += 3;
-    if (Z.ring === RINGE) { Z.ring = -1; zeitBalken(null); Z.stopp = .1; aufsteigen(2); if (Z.ringVersuche === 1) erfolg('ringe'); }
-  } else if (Z.ringZeit <= 0) ringeAus('Der Wind ist eingeschlafen. Land auf der Windinsel und heb neu ab.');
+  const r = ringe[Z.ring], a = alt.sub(r.p).dot(r.n), b = v1.copy(ort).sub(r.p).dot(r.n), nah = v1.length();
+  if (a * b <= 0 && nah < WERTE.ringTreffer || nah < 4.5) {
+    r.m.visible = false; puff(r.p, 16, FARBE.gelb, { wucht: 9, g: 0 }); ton({ von: 392 * 1.122 ** Z.ring, bis: 588 * 1.122 ** Z.ring, dauer: .25, laut: .16 }); Z.ring++; Z.tempo += 2;
+    if (Z.ring === RINGE) { Z.ring = -1; Z.stopp = .1; aufsteigen(2); if (!Z.verfehlt) erfolg('ringe'); }
+  } else if (a * b < 0 && nah < 24) { Z.verfehlt++; Z.trost = 'Knapp vorbei! Dreh um, der Ring wartet auf dich.'; Z.trostZeit = 2.5; ton({ von: 300, bis: 210, dauer: .2 }); }
+  else if (nah > 13) { const w = Math.atan2(ort.x - r.p.x, ort.z - r.p.z); r.m.rotation.y += winkel(w - r.m.rotation.y) * Math.min(1, 3 * dt); r.n.set(Math.sin(r.m.rotation.y), 0, Math.cos(r.m.rotation.y)); }   // der Ring dreht sich dem Drachen zu
 }
 function ringeAus(t) { Z.ring = -1; ringe.forEach(r => r.m.visible = false); Z.trost = t; Z.trostZeit = 4; ton({ von: 300, bis: 150, dauer: .4 }); }
 
@@ -219,24 +251,23 @@ function laufen(e, dt) {
   blick.set(-Math.sin(Z.gier), 0, -Math.cos(Z.gier)); ort.addScaledVector(blick, Z.lauftempo * dt); ort.y = i.y; Z.nick = weich(Z.nick, 0, 8, dt); Z.roll = weich(Z.roll, 0, 8, dt); Z.falten = weich(Z.falten, 1, 6, dt); Z.schlag = weich(Z.schlag, 0, 6, dt); Z.phase += dt * 2;
   for (const [x, z, r] of hindernisse) { const dx = ort.x - x, dz = ort.z - z, d = Math.hypot(dx, dz) || 1; if (d < r) { ort.x = x + dx / d * r; ort.z = z + dz / d * r; } }
   const a = i.abstand(ort.x, ort.z);
-  if (a.d > a.rand * .97) {   // über die Kante: von selbst losfliegen
-    ort.x += (ort.x - i.x) / a.d; ort.z += (ort.z - i.z) / a.d; Z.gier = Math.atan2(-(ort.x - i.x), -(ort.z - i.z)); return abheben();
-  }
+  const kante = a.d > a.rand * .93; if (kante) { const k = a.rand * .93 / a.d; ort.x = i.x + (ort.x - i.x) * k; ort.z = i.z + (ort.z - i.z) * k; }   // am Rand bleibt er stehen, losgeflogen wird nur mit dem eigenen Knopf
   Z.still = staerke > .1 || e.aktion || Z.kampf !== 'keiner' ? 0 : Z.still + dt; if (Z.still > 40) erfolg('faul');
-  let tun = null, name = 'Abheben', satz = ''; const vor = (o, r = 1.6) => Math.hypot(ort.x + blick.x * r - o.x, ort.z + blick.z * r - o.z);
+  let tun = null, name = 'Benutzen', satz = ''; const vor = (o, r = 1.6) => Math.hypot(ort.x + blick.x * r - o.x, ort.z + blick.z * r - o.z);
   if (i === futter && Z.stufe === 0) {
     const kd = Math.hypot(ort.x - kisteOrt.x, ort.z - kisteOrt.z); let nah = null, nd = 3.2; for (const p of pflanzen) if (p.da) { const d = vor(p.ort); if (d < nd) { nd = d; nah = p; } }
     if (kd < 5.8 && Z.getragen) { tun = ablegen; name = 'Ablegen'; } else if (kd < 5.8 && Z.inKiste === WERTE.moehren) { tun = () => { Z.modus = 'fressen'; Z.fuettern = Z.bissen = 0; }; name = 'Füttern'; }
     else if (nah && Z.getragen < WERTE.tragen) { tun = () => ernten(nah); name = 'Ernten'; }
     else satz = nah ? 'Mehr als drei kann er nicht tragen. Ab zur Kiste!' : Z.inKiste === WERTE.moehren ? 'Die Kiste ist voll. Geh hin und füttere ihn.' : Z.getragen === WERTE.tragen || Z.getragen + Z.inKiste === WERTE.moehren ? 'Bring die Möhren zur Kiste.' : 'Hol die Möhren aus dem Beet.';
-  } else if (i === windInsel && Z.stufe === 1) satz = 'Heb ab und flieg durch alle sieben Ringe, bevor der Wind einschläft.';
+  } else if (i === windInsel && Z.stufe === 1) satz = 'Heb ab und flieg durch alle sieben Ringe. Die gelben Punkte zeigen dir den Weg.';
   else if (i === feuerInsel && Z.stufe === 2) {
     const f = fackeln.reduce((b, f) => vor(f.ort, 1.2) < vor(b.ort, 1.2) ? f : b), sd = Math.hypot(ort.x - feuerInsel.x, ort.z - feuerInsel.z);
     if (Z.glut > 0 && f.rest <= 0 && vor(f.ort, 1.2) < 3.4) { tun = () => zuenden(f); name = 'Anzünden'; } else if (sd < 5.6 && Z.glut < WERTE.glutZeit - 1) { tun = glutHolen; name = 'Feuer holen'; }
     else satz = Z.glut > 0 ? 'Zünde alle fünf Fackeln an, bevor die erste wieder ausgeht.' : 'Hol Feuer aus der Schale in der Mitte.';
   } else if (Z.kampfBald <= 0 && Z.kampf === 'keiner' && naechsteInsel()) satz = i === start && Z.stufe === 0 ? '' : ['Dein Drache hat Hunger. Flieg zur Futterinsel.', 'Weiter zur Windinsel, sie liegt weiter oben.', 'Weiter zur Feuerinsel.'][Z.stufe];
-  if (satz) hinweis(satz); else if (E.touch) hinweis(''); aktionName(name, !satz); Z.sperre = Math.max(0, (Z.sperre ?? 0) - dt);
-  if (e.aktion) { if (tun) { tun(); Z.sperre = .7; } else if (!Z.sperre) abheben(); }   // doppelt getippt heißt nicht gleich losfliegen
+  else if (Z.kampf === 'laeuft') satz = 'Heb wieder ab, er wartet!';
+  if (satz) hinweis(kante && Z.lauftempo > 1 ? 'Hier geht es steil hinunter. Zum Losfliegen heb ab.' : satz + (E.touch || !/^(Heb|Flieg|Weiter|Dein)/.test(satz) ? '' : ' (Abheben: F)')); else if (E.touch || !tun) hinweis('');
+  aktionName(name, !!tun); startKnopf('Abheben'); if (e.start) abheben(); else if (e.aktion && tun) tun();
 }
 function ernten(p) { p.da = p.m.visible = false; Z.getragen++; Z.stauchen = .6; lastZeigen(); puff(p.ort, 9, FARBE.erde, { wucht: 4 }); ton({ von: 300 + Z.getragen * 90, bis: 520 + Z.getragen * 120, dauer: .12 }); }
 function ablegen() { Z.inKiste += Z.getragen; Z.getragen = 0; lastZeigen(); puff(v1.copy(kisteOrt).setY(kisteOrt.y + 2), 10, FARBE.moehre); ton({ von: 220, bis: 180, dauer: .1, form: 'square', laut: .08 }); ton({ von: 520, bis: 700, dauer: .18 }); }
@@ -266,7 +297,7 @@ function kampf(dt) {
     Z.siegZeit += dt; hinweis(Z.siegZeit < 4 ? 'Er stürzt zurück in die Unterwelt!' : '');
     if (Math.random() < dt * 14 && Z.siegZeit < 2.6) { bossMitte(); v1.x += (Math.random() - .5) * 5; v1.y += (Math.random() - .5) * 6; puff(v1, 6, FARBE.gelb); ton({ form: 'rauschen', dauer: .15, laut: .08 }); }
     if (Z.siegZeit > 4.8 && !Z.ende) {
-      const s = Math.round(Z.spielzeit), alt = speicher.lesen().beste, beste = Math.min(s, alt || 1e9), uhr = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; speicher.schreiben({ stufe: 0, beste }); Object.assign(Z, { ende: true, modus: 'tafel' }); auftrag(''); hinweis(''); zeitBalken(null);
+      const s = Math.round(Z.spielzeit), alt = speicher.lesen().beste, beste = Math.min(s, alt || 1e9), uhr = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; speicher.schreiben({ ...speicher.lesen(), stufe: 0, zeit: 0, beste }); Object.assign(Z, { ende: true, modus: 'tafel' }); auftrag(''); hinweis(''); zeitBalken(null);
       tafel('Geschafft!', ['Der Mensch ist zurück in der Unterwelt. Aus deinem kleinen Haustier ist ein großer Drache geworden.', `Deine Zeit: ${uhr(s)}${alt ? `, Bestzeit: ${uhr(beste)}` : ''}`], [['Noch einmal', titelbild]]);
     }
   }
@@ -317,14 +348,14 @@ function schritt(echt) {
     if (Z.kampf !== 'besiegt') Z.spielzeit += echt;
     if (Z.modus === 'flug') fliegen(e, dt); else if (Z.modus === 'boden') laufen(e, dt); else if (Z.modus === 'fressen') fressen(dt);
     else { Z.staunen -= dt; hinweis(''); Z.lauftempo = 0; if (Z.stufe === 3 && Z.staunen > .5) { Z.maul = 1; if (Math.random() < dt * 40) puff(maul(), 2, FARBE.gelb, { wucht: 7, g: 3, dauer: .5 }); } if (Z.staunen <= 0) Z.modus = 'boden'; }
-    if (Z.modus === 'flug' && Z.kampf === 'keiner' && Z.geflogen < 9) hinweis(E.touch ? 'Links hoch steigt, runter sinkt. Tief über einer Insel landest du.' : 'Pfeil hoch steigt, runter sinkt. Tief über einer Insel landest du.');
+    if (Z.modus === 'flug' && Z.kampf === 'keiner' && Z.geflogen < 9) hinweis(`${E.touch ? 'Links hoch' : 'Pfeil hoch'} steigt, runter sinkt. Über einer Insel kannst du landen${E.touch ? '' : ' (F)'}.`);
     Z.glut = Math.max(0, Z.glut - dt); if (Z.stufe === 2) for (const f of fackeln) if (f.rest > 0) { f.rest -= dt; if (f.rest <= 0) { puff(v1.copy(f.ort).setY(f.ort.y + 3.6), 8, '#8B9490', { g: 2, wucht: 2 }); ton({ form: 'rauschen', dauer: .2, laut: .08 }); } }
     const brennt = Z.stufe === 2 ? fackeln.filter(f => f.rest > 0) : [], n = naechsteInsel();
-    zeitBalken(Z.ring >= 0 ? Z.ringZeit / WERTE.ringZeit : brennt.length ? Math.min(...brennt.map(f => f.rest)) / WERTE.fackelZeit : null);
+    zeitBalken(brennt.length ? Math.min(...brennt.map(f => f.rest)) / WERTE.fackelZeit : null);
     auftrag(Z.kampf === 'kommt' ? 'Die Wolken reißen auf!' : Z.kampf !== 'keiner' || Z.modus === 'fressen' || Z.modus === 'staunen' || !n ? '' : Z.ring >= 0 ? `Ringe: ${Z.ring} von ${RINGE}` : Z.modus === 'boden' && Z.insel === futter && Z.stufe === 0 ? `Möhren in der Kiste: ${Z.inKiste} von ${WERTE.moehren}` : Z.modus === 'boden' && Z.insel === feuerInsel && Z.stufe === 2 ? `Fackeln: ${brennt.length} von 5` : ['Flieg zur Futterinsel', 'Flieg hoch zur Windinsel', 'Flieg zur Feuerinsel'][Z.stufe]);
     if (Z.trostZeit > 0) { Z.trostZeit -= dt; hinweis(Z.trost); }
     if (Z.kampfBald > 0 && (Z.kampfBald -= dt) <= 0) kampfAn(); if (Z.kampf !== 'keiner') kampf(dt); geschosse(dt);
-    $('aktion').hidden = Z.modus === 'fressen' || Z.modus === 'staunen'; $('schub').hidden = Z.stufe < 2 || Z.modus !== 'flug'; $('schub').classList.toggle('leer', Z.schubPause > 0);
+    $('aktion').hidden = Z.modus === 'fressen' || Z.modus === 'staunen'; if (Z.modus !== 'flug' && Z.modus !== 'boden') startKnopf(null); $('schub').hidden = Z.stufe < 2 || Z.modus !== 'flug'; $('schub').classList.toggle('leer', Z.schubPause > 0);
   }
   klangSchritt(echt, { tempo: Z.tempo, fliegt: Z.modus === 'flug', kampf: Z.kampf === 'laeuft' || Z.kampf === 'kommt', still: false }); darstellen(dt, echt);
 }
@@ -341,6 +372,7 @@ function darstellen(dt, echt) {
   windrad.rad.rotation.z -= dt * (Z.stufe === 1 ? 3.2 : 1); schale.flamme.scale.set(2, 2.1 + Math.sin(Z.zeit * 11) * .25, 2); schale.flamme.rotation.y = Z.zeit;
   fackeln.forEach((f, i) => { f.flamme.visible = f.rest > 0; f.flamme.scale.set(1, klemm(f.rest / 12, .35, 1.1) * (1 + Math.sin(Z.zeit * 13 + i * 2) * .14), 1); });
   if (Z.ring >= 0) ringe.forEach((r, i) => { r.m.material = leucht(i === Z.ring ? FARBE.gelb : FARBE.hell); r.m.scale.setScalar(i === Z.ring ? 1 + Math.sin(Z.zeit * 6) * .05 : .85); });
+  wegPunkte.visible = Z.ring >= 0 && Z.modus === 'flug'; if (wegPunkte.visible) { const r = ringe[Z.ring].p; for (let i = 0; i < PN; i++) { const t = (i + Z.zeit * 1.5 % 1) / PN; hilfe.position.copy(ort).addScaledVector(blick, 5 + 6 * t * (1 - t)).lerp(r, t); hilfe.rotation.set(0, 0, 0); hilfe.scale.setScalar(Math.sin(t * Math.PI) * 1.2); hilfe.updateMatrix(); wegPunkte.setMatrixAt(i, hilfe.matrix); } wegPunkte.instanceMatrix.needsUpdate = true; }
   schwarm.fliege(Z.zeit); for (const p of pflanzen) if (p.da) p.m.rotation.z = Math.sin(Z.zeit * 2 + p.ort.x) * .06;
 
   // Mensch aus der Unterwelt
@@ -358,7 +390,7 @@ function darstellen(dt, echt) {
   const unten = inselUnter(ort, .97); fleck.visible = !!unten && ort.y > unten.y - .1 && (!sonne.castShadow || ort.y - unten.y > 2); if (fleck.visible) { fleck.position.set(ort.x, unten.y + .06, ort.z); fleck.scale.setScalar(1.7 * g); }
 
   // Kamera: schräg von oben wie in der Skizze
-  if (Z.modus === 'flug') Z.kamGier += winkel(Z.gier - Z.kamGier) * (1 - Math.exp(-3.2 * echt)); const hoch = innerWidth < innerHeight ? 1.25 : 1;
+  if (Z.modus === 'flug') Z.kamGier += winkel(Z.gier - Z.kamGier) * (1 - Math.exp(-4.2 * echt)); const hoch = innerWidth < innerHeight ? 1.25 : 1;
   if (Z.modus === 'tafel' && !Z.ende) { const w = Math.sin(Z.zeit * .12) * .35 + 2.55, ab = 10 * hoch, vor = hoch > 1 ? 0 : 3.2; kamOrt.set(ort.x + Math.sin(w) * ab, ort.y + 4.2, ort.z + Math.cos(w) * ab); ziel.set(ort.x - Math.cos(w) * vor, ort.y + (hoch > 1 ? -.4 : 2.2), ort.z + Math.sin(w) * vor); }
   else {
     let [ab, h, vor] = Z.modus === 'flug' ? [11.5 * g + 1, 7.2 * g, Z.kampf === 'laeuft' ? 15 : 11] : Z.modus === 'fressen' || Z.modus === 'staunen' ? [9.5 * g + 1, 4.6 * g, 1.5] : Z.modus === 'tafel' ? [15, 6, 3] : [11.5 * g + 1.5, 9.5 * g, 2.5];

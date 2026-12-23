@@ -242,11 +242,12 @@ Object.assign(Spiel.prototype, {
     const posten = Object.entries(this.bestellt()).map(([k, n]) => { const [f, o] = k.split('+'); return `${n} ${FUELLUNG[f].name}+${SOSSE[o].name.replace('soße', '')}`; });
     this.auftragTafel.setText(a ? `Bestellung ${s.bestellung + 1} von ${BESTELLUNGEN.length}: ${a.ziel}\n${posten.slice(0, 2).join(', ')}${posten[2] ? `,\n${posten[2]}` : ''}` : 'Alle Bestellungen geliefert.\nDie ganze Welt isst Knödel!').setFontSize((posten.length > 1 ? 14 : 16) * STIL.groesser).setLineSpacing(posten.length > 2 ? -4 : 0);
   },
-  legeVorrat() {   // in der Fabrik stehen oben die Zutaten, sonst Samen, Obst und gefüllte Knödel
-    const fabrik = this.ort() === 'fabrik' && this.hat('fabrik'); let x = 40;
+  legeVorrat() {   // zuerst immer die ungefüllten Knödel; in der Fabrik dann die Zutaten, sonst Samen, Obst und gefüllte Knödel
+    const fabrik = this.ort() === 'fabrik' && this.hat('fabrik'), zeigt = [];
     for (const v of this.vorrat) {
-      const an = v.zutat ? fabrik && this.hat(v.zutat) : v.art ? this.hat('garten') && this.arten().includes(v.art) && (!fabrik || v.obst) : this.hat('garten') && !fabrik && !this.hat('gartenbot');
-      v.setVisible(!!an).setX(x); if (an) x += 68;
+      const an = v.pur || (v.zutat ? fabrik && this.hat(v.zutat) : v.art ? this.hat('garten') && this.arten().includes(v.art) && (!fabrik || v.obst) : this.hat('garten') && !fabrik && !this.hat('gartenbot'));
+      v.setVisible(!!an); if (an) zeigt.push(v);
     }
+    zeigt.forEach((v, i) => v.setX(40 + i * Math.min(68, 434 / (zeigt.length - 1 || 1))));
   }
 });
