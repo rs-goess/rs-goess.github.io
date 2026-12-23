@@ -20,6 +20,18 @@
   // Für Menüknöpfe: if (Vollbild.kann) knopf(Vollbild.text, Vollbild.schalten)
   window.Vollbild = { schalten, get echt() { return kann; }, get kann() { return !vomStartbildschirm && (kann || !!tippZeigen); }, get an() { return imVollbild(); }, get text() { return imVollbild() ? 'Vollbild beenden' : 'Vollbild'; } };
 
+  // Eigener Hinweis eines Spiels ([data-querhinweis]) verschwindet, sobald <html> die Klasse „hochkant“ trägt.
+  // Auf Handys setzt sie die Karte unten („Hochkant weiter“), auf Tablets ein Knopf im Hinweis. Quer gehalten fällt sie wieder weg.
+  const erlaube = an => { if (document.documentElement.classList.toggle('hochkant', an) && an) dispatchEvent(new Event('resize')); };
+  const hinweis = document.querySelector('[data-querhinweis]');
+  if (hinweis) {
+    const knopf = document.createElement('button');
+    knopf.type = 'button'; knopf.textContent = 'Hochkant weiter'; knopf.onclick = () => erlaube(true);
+    knopf.style.cssText = `display:block;margin:20px auto 0;min-height:58px;padding:8px 26px;border:0;border-radius:10px;font:inherit;font-size:23px;touch-action:manipulation;background:${farbe.knopf || '#fc3'};color:${farbe.knopftext || farbe.tinte || '#222'}`;
+    (hinweis.firstElementChild ?? hinweis).append(knopf);
+  }
+  matchMedia('(orientation: portrait)').addEventListener('change', e => { if (!e.matches) erlaube(false); });
+
   const handy = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 500;
   if (!handy || window.top !== window) return;                       // eingebettet (Vorschau) ist Vollbild meist gesperrt
 
@@ -89,7 +101,7 @@
     catch { kann = false; offen = null; zeigen(); }                  // nicht erlaubt: iPhone bekommt den Tipp, sonst normal weiterspielen
   };
   $('weiter').onclick = () => { tippGesehen = true; merk('localStorage', 'handy-tipp', '1'); zeigen(); };
-  $('ohne').onclick = () => { if (offen === 'drehen') hochErlaubt = true; else { ohne = true; merk('sessionStorage', 'handy-ohne', '1'); } zeigen(); };
+  $('ohne').onclick = () => { if (offen === 'drehen') { hochErlaubt = true; erlaube(true); } else { ohne = true; merk('sessionStorage', 'handy-ohne', '1'); } zeigen(); };
   // Tippen auf der Karte darf nicht beim Spiel darunter ankommen
   for (const n of ['touchstart', 'touchmove', 'touchend', 'touchcancel', 'pointerdown', 'pointermove', 'pointerup', 'mousedown', 'mousemove', 'mouseup', 'click']) halter.addEventListener(n, e => e.stopPropagation());
 

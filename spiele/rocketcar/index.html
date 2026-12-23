@@ -16,12 +16,12 @@ html{touch-action:none}
 html,body{margin:0;height:100%;background:#2E2F33;overflow:hidden;overscroll-behavior:none}
 #spiel{height:100%;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #quer{display:none;position:fixed;inset:0;background:#F0B429;color:#2E2F33;font:700 34px/1.2 Quartett,Arial,sans-serif;align-items:center;justify-content:center;text-align:center;padding:24px}
-@media (orientation:portrait) and (pointer:coarse){#quer{display:flex}}
+@media (orientation:portrait) and (pointer:coarse){html:not(.hochkant) #quer{display:flex}}
 </style>
 </head>
 <body>
 <div id="spiel" data-spielfeld></div>
-<div id="quer">Dreh das Tablet quer,<br>die Schanze ist zu lang.</div>
+<div id="quer" data-querhinweis><div>Dreh das Tablet quer,<br>die Schanze ist zu lang.</div></div>
 <script src="kein-zoom.js"></script>
 <script src="phaser.min.js"></script>
 <script src="werkzeug.js"></script>

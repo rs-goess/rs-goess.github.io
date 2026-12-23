@@ -32,7 +32,7 @@ function messen() {
 }
 function anpassen(spiel) {
   messen(); spiel.scale.setGameSize(Math.round(960 * Flaeche.R), Math.round(Flaeche.H * Flaeche.R));
-  for (const s of spiel.scene.getScenes(true)) { kamera(s); s.anordnen?.(); if (innerHeight > innerWidth && Flaeche.touch) s.pausieren?.(true); }
+  for (const s of spiel.scene.getScenes(true)) { kamera(s); s.anordnen?.(); if (innerHeight > innerWidth && Flaeche.touch && !document.documentElement.classList.contains('hochkant')) s.pausieren?.(true); }
 }
 const kamera = s => { const c = s.cameras.main; c.setSize(s.scale.width, s.scale.height); c.setOrigin(0, 0).setZoom(Flaeche.R); c.scrollY = Flaeche.oben; return c; };
 

@@ -63,7 +63,7 @@ Spielstand.einrichten({ spiel: 'knoedelking', titel: 'Knödel King', schluessel:
 const zeitText = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const istTouch = matchMedia('(pointer: coarse)').matches;
 const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const hochkant = () => istTouch && innerHeight > innerWidth;
+const hochkant = () => istTouch && innerHeight > innerWidth && !document.documentElement.classList.contains('hochkant');   // Klasse setzt handy.js
 const schrift = (szene, x, y, t, groesse = 20, farbe = STIL.dunkel, mehr = {}) =>
   szene.add.text(x, y, t, { fontFamily: STIL.schrift, fontSize: groesse * STIL.groesser, fontStyle: 'bold', color: farbe, align: 'center', resolution: K, ...mehr }).setOrigin(.5);
 const zahl = f => parseInt(f.slice(1), 16);
