@@ -136,10 +136,11 @@ const LEER = () => ({
   beete: Array(12).fill(null), felder: 3, up: {}, zahl: {}, stueck: {}, xp: 0, level: 1, auftraege: [], geheim: [], gz: {}, abz: 0, hier: 0, markt: 0, auto: 0, melkt: 0, kuehe: [], tag: { am: '', auf: [], rezept: null, besuch: [] }, stempel: 0, gold: [], dorf: {}, dorfDa: false, freund: {}, baum: 0, haus: 0, sachen: [], herz: {}, gebacken: {}, verkauft: 0, zeit: 0, fest: false
 });
 let S = LEER();
+let versatz = 0; const uhr = () => Date.now() + versatz;     // beim Zusammenspielen gilt die Uhr des führenden Geräts
 const SPEICHER = 'backen-1';
 // Gespeichert wird nur in einem laufenden Spiel. Auf dem Startbild ist S noch leer und würde den echten Stand überschreiben.
 let imSpiel = false;
-const sichern = () => { if (!imSpiel) return; try { localStorage.setItem(SPEICHER, JSON.stringify(S)); } catch { /* ohne Speichern weiterspielen */ } };
+const sichern = () => { if (!imSpiel) return; if (Netz.an) return Netz.merken(); try { localStorage.setItem(SPEICHER, JSON.stringify(S)); } catch { /* ohne Speichern weiterspielen */ } };
 const begonnen = d => !!(d.haus || d.taler || d.verkauft || Object.values(d.hat ?? {}).some(Boolean) || d.beete?.some(Boolean));   // leere Stände zählen nicht
 const kurzstand = d => `Level ${d.level ?? 1}, ${Math.floor(d.taler).toLocaleString('de-DE')} Taler`;
 Spielstand.einrichten({
@@ -179,9 +180,9 @@ const orte = () => Object.keys(ORT).filter(k => !ORT[k].noetig || besitzt(ORT[k]
 const beetLage = i => i < 8 ? [535 + (i % 4) * 160, 410 + Math.floor(i / 4) * 108] : [1175 + (i % 2) * 160, 410 + Math.floor((i - 8) / 2) * 108];
 const KUHNAME = ['Frieda', 'Rosalie', 'Keks', 'Berta', 'Vanilla', 'Muffin', 'Zimti', 'Schnute'];
 const milchZeit = () => WERTE.milch * .86 ** stufe('glocke'), melkZeit = () => WERTE.melken * .82 ** stufe('eimer'), sahneMenge = () => WERTE.sahne + stufe('futter');
-const kuhVoll = k => k.rest || Date.now() - k.seit >= milchZeit();
+const kuhVoll = k => k.rest || uhr() - k.seit >= milchZeit();
 const beetZeit = b => b.flink ? Math.min(WERTE.flink, wachszeit(b.art)) : wachszeit(b.art);
-const beetReif = b => !!b && (b.reif || Date.now() - b.seit >= beetZeit(b));
+const beetReif = b => !!b && (b.reif || uhr() - b.seit >= beetZeit(b));
 function neuerAuftrag() {
   const da = S.samen.filter(a => S.gebacken[a]), arten = Math.random() < .45 && da.length > 1 ? 2 : 1, posten = {};
   for (let i = 0; i < arten; i++) { const a = da[Math.floor(Math.random() ** .7 * da.length)] ?? 'erdbeere'; posten[a] = (posten[a] || 0) + 2 + Math.floor(Math.random() * (2 + S.level / 3) * (1 + stufe('blech') * .4)); }

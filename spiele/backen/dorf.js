@@ -86,7 +86,7 @@ class Dorf extends Laufwelt {
   constructor() { super('Dorf'); }
   create() {
     const W = 2040, R4 = Phaser.Geom.Rectangle; const fertig = bauFertig();
-    if (!S.baum) S.baum = Date.now() - 3 * TAGE.baum;   // beim ersten Besuch hängt schon etwas
+    if (!S.baum) S.baum = uhr() - 3 * TAGE.baum;   // beim ersten Besuch hängt schon etwas
     zeig(this, W / 2, H / 2, landbild(this, 'dorf', W)).setDepth(0);
     this.start(120, 400, W, new R4(40, 300, W - 80, 250));
     zeig(this, 62, 400, wegweiserbild(this, 'Garten'), true).setDepth(400);
@@ -104,7 +104,7 @@ class Dorf extends Laufwelt {
     const D = DORF[k], n = dorfStufe(k), offen = !!S.dorf[k]?.bis; this.bau[k]?.forEach(o => o.destroy()); const teile = this.bau[k] = [zeig(this, D.x, 300, dorfbild(this, k, n), true).setDepth(262)];
     if (k === 'muehle' && n > 3) { const f = zeig(this, D.x, 300 - 160, fluegelbild(this)).setDepth(263); this.fluegel = f; teile.push(f); }
     if (offen) { teile.push(zeig(this, D.x, 300, geruestbild(this), true).setDepth(264)); [-60, 50].forEach((dx, i) => { const w = gestalt(this, D.x + dx, 316, figurbild(this, { figur: 1, frisur: 3, haar: i, haut: i * 2, kleidung: 3 - i * 2 })); w.setScale(.8).setDepth(317); w.arbeitet = true; teile.push(w); }); }
-    if (!this.orte.some(o => o.bau === k)) this.ort({ bau: k, x: D.x, y: 306, hoch: 190, feld: new Phaser.Geom.Rectangle(D.x - 105, 70, 210, 225), text: () => S.dorf[k]?.bis ? `${D.name}: noch ${dauerText(S.dorf[k].bis - Date.now())}` : dorfStufe(k) === 5 ? `${D.name}, fertig gebaut` : `${D.name}: Phase ${dorfStufe(k) + 1} von 5`, los: () => this.bauTun(k) });
+    if (!this.orte.some(o => o.bau === k)) this.ort({ bau: k, x: D.x, y: 306, hoch: 190, feld: new Phaser.Geom.Rectangle(D.x - 105, 70, 210, 225), text: () => S.dorf[k]?.bis ? `${D.name}: noch ${dauerText(S.dorf[k].bis - uhr())}` : dorfStufe(k) === 5 ? `${D.name}, fertig gebaut` : `${D.name}: Phase ${dorfStufe(k) + 1} von 5`, los: () => this.bauTun(k) });
     if (n && !this.leute[k]) {
       const f = this.leute[k] = gestalt(this, D.x + 78, 350, figurbild(this, LEUTE[k].look)); f.setDepth(350); f.heim = D.x + 78; f.wart = 0;
       f.blase = zeig(this, f.x + 34, 238, kundenblase(this)).setDepth(351); f.blase.setScale(f.blase.scale * .5); f.wunsch = zeig(this, f.x + 35, 234, warenbild(this, LEUTE[k].mag)).setDepth(352); f.wunsch.setScale(f.wunsch.scale * .55);
@@ -114,12 +114,12 @@ class Dorf extends Laufwelt {
   bauTun(k) {
     const D = DORF[k], n = dorfStufe(k), q = bauStand(k), zurueck = { text: 'Zurück' };
     if (n === 5) return fenster(this, `${D.name} ist fertig`, [zurueck], D.sagt(5));
-    if (q.bis) return fenster(this, `${D.name} wird gebaut`, [zurueck], `Noch ${dauerText(q.bis - Date.now())}. Du kannst ruhig weggehen, hier wird weitergebaut.`);
+    if (q.bis) return fenster(this, `${D.name} wird gebaut`, [zurueck], `Noch ${dauerText(q.bis - uhr())}. Du kannst ruhig weggehen, hier wird weitergebaut.`);
     const K = bauKosten(k), fehlt = bauFehlt(k), da = fehlt.filter(([a]) => ware(a)), b = baustelle();
     fenster(this, `${D.name}, Phase ${n + 1} von 5`, [
       ...Object.entries(K.waren).map(([a, m]) => { const g = Math.min(m, q.gab[a] || 0); return { bild: S.gebacken[a] ? warenbild(this, a) : symbol(this, 'samen'), text: S.gebacken[a] ? REZEPT[a].name : 'Neues Rezept', unter: `${g} von ${m}\n${g >= m ? 'Alles da' : `Du hast ${ware(a)}`}`, an: g < m && ware(a) > 0, los: () => { const x = Math.min(m - g, ware(a)); this.gib(k, [[a, x]]); this.bauTun(k); } }; }),
       fehlt.length ? { text: da.length ? 'Alles Vorhandene bringen' : 'Back erst noch etwas dafür', an: da.length > 0, los: () => { this.gib(k, da.map(([a, m]) => [a, Math.min(m, ware(a))])); this.bauTun(k); } }
-        : { text: b ? `Erst wird ${DORF[b].name} fertig` : `Bauen für ${talerText(K.taler)}`, an: !b && S.taler >= K.taler, los: () => { S.taler -= K.taler; q.bis = Date.now() + TAGE.bauzeit[n] * STUNDE; sichern(); this.baue(k); ton({ von: 300, bis: 900, dauer: .4 }); funkeln(this, D.x, 200, 18); this.ich.mimik.fuehle('froh', 1800); meldung(this, D.x, 130, `Fertig in ${dauerText(q.bis - Date.now())}`, STIL.blau); } }, zurueck],
+        : { text: b ? `Erst wird ${DORF[b].name} fertig` : `Bauen für ${talerText(K.taler)}`, an: !b && S.taler >= K.taler, los: () => { S.taler -= K.taler; q.bis = uhr() + TAGE.bauzeit[n] * STUNDE; sichern(); this.baue(k); ton({ von: 300, bis: 900, dauer: .4 }); funkeln(this, D.x, 200, 18); this.ich.mimik.fuehle('froh', 1800); meldung(this, D.x, 130, `Fertig in ${dauerText(q.bis - uhr())}`, STIL.blau); } }, zurueck],
       `Danach: ${D.sagt(n + 1)}${fehlt.length || S.taler >= K.taler ? '' : `. Dir fehlen noch ${talerText(K.taler - S.taler)}`}`);
   }
   gib(k, liste) {
@@ -143,12 +143,12 @@ class Dorf extends Laufwelt {
   baumTun() {
     const n = baumReif();
     if (n) {
-      plus('goldzucker', n); S.baum = n >= TAGE.baumMax ? Date.now() : S.baum + n * TAGE.baum; erfahre(n * 3); sichern(); this.baumbild.setTexture(wunderbaum(this, 0)); this.tweens.add({ targets: this.baumbild, angle: { from: -2, to: 2 }, yoyo: true, repeat: 2, duration: 90, onComplete: () => this.baumbild.setAngle(0) });
+      plus('goldzucker', n); S.baum = n >= TAGE.baumMax ? uhr() : S.baum + n * TAGE.baum; erfahre(n * 3); sichern(); this.baumbild.setTexture(wunderbaum(this, 0)); this.tweens.add({ targets: this.baumbild, angle: { from: -2, to: 2 }, yoyo: true, repeat: 2, duration: 90, onComplete: () => this.baumbild.setAngle(0) });
       for (let i = 0; i < n; i++) this.time.delayedCall(i * 110, () => { fliege(this, symbol(this, 'goldzucker'), 700 + (i * 53) % 160, 300 + (i * 31) % 80, this.ich.x, this.ich.y - 50); ton({ von: 800 + i * 70, bis: 1200 + i * 70, dauer: .12 }); }); this.ich.mimik.fuehle('froh', 1600); return meldung(this, 780, 230, `+${n} Goldzucker`, STIL.rotT);
     }
     const da = Object.keys(REZEPT).filter(a => S.gebacken[a]);
     fenster(this, 'Rezepte vergolden', [...da.map(a => ({ bild: warenbild(this, a), text: REZEPT[a].name, unter: goldStueck(a) ? 'Vergoldet' : `${goldPreis(a)} Goldzucker`, an: !goldStueck(a) && habe('goldzucker') >= goldPreis(a), los: () => { plus('goldzucker', -goldPreis(a)); S.gold.push(a); erfahre(40); sichern(); vergolde(this, a); this.urkunde(`${REZEPT[a].name} ist jetzt aus Gold!`, 'Bringt für immer die Hälfte mehr Taler', 'goldzucker'); funkeln(this, 780, 300, 24, [0xf2b035, 0xffffff, 0xffe9a8]); } })), { text: 'Zurück' }],
-      `Du hast ${habe('goldzucker')} Goldzucker. Gold bringt die Hälfte mehr. Am Baum wächst neuer in ${dauerText(TAGE.baum - (Date.now() - S.baum))}.`);
+      `Du hast ${habe('goldzucker')} Goldzucker. Gold bringt die Hälfte mehr. Am Baum wächst neuer in ${dauerText(TAGE.baum - (uhr() - S.baum))}.`);
   }
   update(zeit, ms) {
     super.update(zeit, ms);
@@ -162,6 +162,7 @@ class Dorf extends Laufwelt {
       this.geh(f, !!f.ziel, zeit); const w = !S.tag.besuch.includes(k); f.blase.setVisible(w).setX(f.x + 34); f.wunsch.setVisible(w).setX(f.x + 35);
     }
     for (const t of Object.values(this.bau)) for (const o of t) if (o.arbeitet) o.mimik.tu('pfluecken', 200);
+    for (const k of Object.keys(DORF)) { const q = S.dorf[k], w = `${q?.n || 0},${!!q?.bis}`; this.gebaut ??= {}; if (this.gebaut[k] !== undefined && this.gebaut[k] !== w) this.baue(k); this.gebaut[k] = w; }   // auch, was Mitspieler bauen
     if (baustelle() && !this.dialog && !this.still && !this.karte) { const k = bauFertig(); if (k) this.feier(k); }
   }
 }
