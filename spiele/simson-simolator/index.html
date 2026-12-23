@@ -17,7 +17,7 @@
 :root[data-stil=blaupause]{--papier:#17498A;--weiss:#1F5597;--stift:#F2F8FF;--blau:#F2F8FF;--orange:#FFD84A;--rot:#FF8A7A;--rund:0;--hell:#fff;--griff:rgba(23,73,138,.86);--zu:#164078;--matt:#A9C6EA;--strichel:#6E9BD0;--schrift:"Share Tech Mono";--titel:"Share Tech Mono";--dicke:400}
 :root[data-stil=blaupause] :is(.los,#g-boost,#erfolg,.neu){color:#103560}:root[data-stil=blaupause] #g-boost.leer{color:var(--matt)}:root[data-stil=blaupause] body{font-size:20px}:root[data-stil=blaupause] .griff{font-size:23px}:root[data-stil=blaupause] #g-tarn{font-size:20px}:root[data-stil=blaupause] #tempo{font-size:23px}:root[data-stil=blaupause] #garage h1{font-size:34px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--stift);overflow:hidden;overscroll-behavior:none;position:fixed;inset:0}
+html{touch-action:none}html,body{margin:0;height:100%;background:var(--stift);overflow:hidden;overscroll-behavior:none;position:fixed;inset:0}
 body{font:22px/1.2 var(--schrift),sans-serif;color:var(--stift);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
 #spiel,#ui{position:absolute;left:0;top:0}#ui{transform-origin:0 0;overflow:hidden}
 #ui [hidden],#quer[hidden]{display:none!important}
@@ -30,7 +30,7 @@ h1,h2{font:var(--dicke) 38px/1 var(--titel);margin:0}
 .blatt{background:var(--papier);border:3px solid var(--stift);border-radius:var(--rund)}
 @font-face{font-family:Outfit;font-weight:500;src:url(schrift/outfit-500.woff2)}@font-face{font-family:Outfit;font-weight:800;src:url(schrift/outfit-800.woff2)}
 @font-face{font-family:"Tilt Neon";src:url(schrift/tilt-neon.woff2)}@font-face{font-family:VT323;size-adjust:122%;src:url(schrift/vt323.woff2)}@font-face{font-family:"Share Tech Mono";src:url(schrift/share-tech-mono.woff2)}
-.frage{font:var(--dicke) 30px/1 var(--titel)}#stil{min-height:52px;font-size:22px}
+.frage{font:var(--dicke) 30px/1 var(--titel)}#stil,#vollbild{min-height:52px;font-size:22px}#vollbild{padding:0 11px;display:grid;place-items:center}#vollbild svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:3.4;pointer-events:none}
 .stile{flex:1;min-height:0;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:1fr 1fr;gap:12px}.stile button{grid-column:span 2;padding:0;overflow:hidden;display:flex;flex-direction:column;text-align:left}.stile button:nth-child(n+4){grid-column:span 3}
 .stile img{flex:1;min-height:0;width:100%;object-fit:cover;display:block;pointer-events:none}.stile span{padding:6px 10px 8px}.stile b{display:block;font-weight:400;font-size:25px;line-height:1.05}.stile small{display:block;font-size:17px;line-height:1.1}.flach .stile small{display:none}.flach .stile img{object-fit:contain;background:var(--zu)}.stile .an{outline:5px solid var(--orange);outline-offset:-1px}
 /* Garage */
@@ -75,26 +75,27 @@ nav{display:flex;gap:5px;padding:10px 10px 0}nav button{flex:1;padding:0 4px;min
 <div id="spiel"></div>
 <div id="ui">
   <section id="garage" hidden>
-    <header><h1>Simson Simolator (2.0)</h1><button id="stil">Stil</button><div class="stern"><span id="level"></span><i id="sterne"></i></div><div class="geld" id="geld"></div></header>
+    <header><h1>Simson Simolator (2.0)</h1><button id="vollbild" aria-label="Vollbild" hidden><svg viewBox="0 0 28 28"><path d="M3 10V3h7M18 3h7v7M25 18v7h-7M10 25H3v-7"/></svg></button><button id="stil">Stil</button><div class="stern"><span id="level"></span><i id="sterne"></i></div><div class="geld" id="geld"></div></header>
     <div id="tafel" class="blatt"><nav id="reiter"></nav><div id="inhalt"></div></div>
     <button class="los" id="los">Zum Rennen</button>
   </section>
-  <section id="rennen" hidden>
+  <section id="rennen" data-spielfeld hidden>
     <div id="anzeige"><div class="balken" id="ausdauer">Ausdauer<i></i></div><div id="weg"><i class="g"></i><i class="p"></i><i class="ich"></i></div><div id="tempo"></div><button id="pause" aria-label="Pause"></button></div>
     <div id="meldung" class="blatt" hidden></div><div id="mitte"></div>
     <div id="griffe">
-      <button class="griff" id="g-zurueck" data-k="zurueck"><svg viewBox="0 0 46 32"><path d="M40 27C38 12 22 5 8 12M18 3 7 12l12 8"/></svg>Zurück</button>
-      <button class="griff" id="g-vor" data-k="vor"><svg viewBox="0 0 46 32"><path d="M6 27C8 12 24 5 38 12M28 3l11 9-12 8"/></svg>Vor</button>
-      <button class="griff" id="g-boost">Boost<span class="punkte"><i></i><i></i><i></i></span></button>
-      <button class="griff" id="g-bremse" data-k="bremse">Bremse</button>
-      <button class="griff" id="g-gas" data-k="gas" style="font-size:40px">Gas</button>
-      <button class="griff" id="g-tarn"><span class="schalter"></span><span id="tarntext">Tuning verstecken</span></button>
+      <button class="griff" data-spielknopf id="g-zurueck" data-k="zurueck"><svg viewBox="0 0 46 32"><path d="M40 27C38 12 22 5 8 12M18 3 7 12l12 8"/></svg>Zurück</button>
+      <button class="griff" data-spielknopf id="g-vor" data-k="vor"><svg viewBox="0 0 46 32"><path d="M6 27C8 12 24 5 38 12M28 3l11 9-12 8"/></svg>Vor</button>
+      <button class="griff" data-spielknopf id="g-boost">Boost<span class="punkte"><i></i><i></i><i></i></span></button>
+      <button class="griff" data-spielknopf id="g-bremse" data-k="bremse">Bremse</button>
+      <button class="griff" data-spielknopf id="g-gas" data-k="gas" style="font-size:40px">Gas</button>
+      <button class="griff" data-spielknopf id="g-tarn"><span class="schalter"></span><span id="tarntext">Tuning verstecken</span></button>
     </div>
     <div id="karte" class="blatt" hidden></div>
   </section>
   <div id="erfolg" hidden></div>
 </div>
 <div id="quer" hidden>Dreh das Tablet quer,<br>dann ist Platz zum Rennen.</div>
+<script src="kein-zoom.js"></script>
 <script src="phaser.min.js"></script>
 <script src="werkzeug.js"></script>
 <script src="fahrt.js"></script>

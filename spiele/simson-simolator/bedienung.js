@@ -54,6 +54,16 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { if (tasten.delete(e.code)) griffe(); });
 addEventListener('blur', loslassen);
 document.addEventListener('visibilitychange', () => { if (document.hidden) { pausieren(); Klang.ctx?.suspend(); } });
+// Vollbild, wo der Browser es kann (Android, Tablets, Computer). Auf dem iPhone fehlt der Knopf je nach Version.
+const vollbild = { el: document.documentElement, get kann() { return !!(document.fullscreenEnabled || document.webkitFullscreenEnabled); }, get an() { return !!(document.fullscreenElement || document.webkitFullscreenElement); } };
+$('vollbild').hidden = !vollbild.kann;
+$('vollbild').onclick = async () => {
+  try {
+    if (vollbild.an) return await (document.exitFullscreen ?? document.webkitExitFullscreen).call(document);
+    await (vollbild.el.requestFullscreen ?? vollbild.el.webkitRequestFullscreen).call(vollbild.el, { navigationUI: 'hide' });
+    await screen.orientation?.lock?.('landscape');
+  } catch { /* nicht erlaubt: normal weiterspielen */ }
+};
 function tonSchalten() { Klang.aus = Stand.tonAus = !Klang.aus; sichern(); }
 
 // ---------- Karten: Pause und Ergebnis ----------
