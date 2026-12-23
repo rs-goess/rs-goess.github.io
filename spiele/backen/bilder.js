@@ -101,6 +101,12 @@ const MAL = {
   stiefel(c) { for (const x of [0, 13]) keks(c, Weg(`M${7 + x} 9H${16 + x}V24Q${24 + x} 25 ${24 + x} 32H${7 + x}Z`), x ? '#E8437F' : '#C72F68', 1.5); spritz(c, Weg('M22 14H28M22 19H28'), 1.5); },
   boot(c) { strich(c, Weg('M20 26V5'), '#96592A', 2.4); keks(c, Weg('M22 6L34 22H22Z'), '#F9B4CD', 1.2); keks(c, Weg('M4 25H36Q33 35 27 35H13Q7 35 4 25Z'), '#E8437F', 1.6); perlen(c, 9, 29, 31, 29, 5, 1.3); }
 };
+Object.assign(MAL, {
+  streuer(c) { keks(c, Weg('M12 14H28L31 36H9Z'), '#FFF7FA', 1.8); keks(c, Weg('M11 14Q12 4 20 4Q28 4 29 14Z'), '#E8437F', 1.6); for (const x of [16, 20, 24]) fuell(c, Kreis(x, 9, 1.2), '#FFF7FA'); mini(c, 'herz', 20, 26, .35); },
+  streusel_bunt(c) { ['#E8437F', '#3B47A6', '#F2B035', '#8DBF95', '#D7263D', '#E98A35', '#8F98D8'].forEach((f, i) => { c.save(); c.translate([11, 28, 20, 9, 30, 18, 26][i], [11, 10, 20, 25, 23, 32, 33][i]); c.rotate(i * 1.3); keks0(c, Eck(-5.5, -2, 11, 4, 2), f); c.restore(); }); },
+  streusel_zucker(c) { for (const [x, y] of [[11, 12], [22, 9], [30, 17], [16, 22], [26, 27], [10, 30], [20, 34]]) keks(c, Kreis(x, y, 2.8), '#FFFFFF', .8); },
+  streusel_stern(c) { for (const [x, y, g] of [[13, 13, .55], [28, 15, .45], [20, 28, .6]]) mini(c, 'rang', x, y, g); }
+});
 const symbol = (s, k) => bild(s, 'sy_' + k, 40, 40, c => MAL[k](c), 3);
 
 // ---------- Backwaren, 64 × 60 ----------
@@ -131,6 +137,9 @@ const WAREBILD = {
   kokos(c) { for (const [x, y] of [[18, 38], [46, 38], [32, 18]]) { keks(c, Weg(`M${x - 13} ${y + 10}Q${x - 13} ${y - 13} ${x} ${y - 13}Q${x + 13} ${y - 13} ${x + 13} ${y + 10}Z`), LAGE < 2 ? '#E8C08C' : '#FFFDF8', 1.600); if (LAGE > 1) spritz(c, Weg(`M${x - 8} ${y}l4 -3M${x} ${y - 6}l4 3M${x + 3} ${y + 3}l4 -3M${x - 5} ${y + 6}l4 1`), 1.500, '#EAD9C6'); if (LAGE > 2) keks(c, Weg(`M${x - 13} ${y + 10}V${y + 5}q6 4 13 0t13 0V${y + 10}Z`), '#6B3A1E', .8); } }
 };
 const warenbild = (s, k, lage = 3) => bild(s, `wa_${k}_${lage}`, 64, 60, c => { LAGE = lage; WAREBILD[k](c); LAGE = 3; }, 5);
+// Glasurfarben zum Aussuchen, die erste ist die vom Rezept
+const GLASUR = [null, '#F58DB3', '#9DBBF0', '#A9DDB5', '#7B4323'];
+const glasurbild = (s, i) => bild(s, 'glasur_' + i, 40, 40, c => { keks(c, Weg('M6 18Q8 35 20 35Q32 35 34 18Z'), '#FFF7FA', 1.8); if (i) keks(c, Kreis(20, 17, 14, 6), GLASUR[i], 1.4); else { keks(c, Kreis(20, 17, 14, 6), '#FFF3E0', 1.4); mini(c, 'herz', 20, 17, .32); } });
 const teigling = (s, form) => bild(s, 'form_' + form, 150, 60, c => {
   const o = '#8f8f8f';
   if (form === 'torte') { const p = Weg('M15 55V34Q18 12 75 10Q132 12 135 34V55Q75 62 15 55Z'); strich(c, p, o, 3); fuell(c, p, '#fff'); fuell(c, Kreis(62, 24, 30, 6), 'rgba(255,255,255,.9)'); strich(c, Weg('M40 40Q75 46 110 38'), '#d8d8d8', 3); }
@@ -138,35 +147,40 @@ const teigling = (s, form) => bild(s, 'form_' + form, 150, 60, c => {
 }, 3);
 
 // ---------- Figuren, 72 × 104, Füße unten ----------
+const jeans = L => L.kleidung === 1 ? '#7B4323' : '#3B4A8C';
 function malFigur(c, L, extra, ohneGesicht) {
-  const haut = LOOK.haut[L.haut], haar = LOOK.haar[L.haar], stoff = LOOK.kleidung[L.kleidung], hose = L.kleidung % 2 === 1;
-  if (L.frisur === 2) keks(c, Weg('M17 34Q15 8 36 8Q57 8 55 34L58 62Q36 70 14 62Z'), haar, 1.6);
-  if (L.frisur === 1) for (const x of [11, 61]) { keks(c, Kreis(x, 42, 6.5, 9), haar, 1.5); keks(c, Kreis(x, 55, 5, 7), haar, 1.5); fuell(c, Kreis(x, 49, 3), '#D7263D'); }
-  if (L.frisur === 3) keks(c, Kreis(36, 10.500, 7.500), haar, 1.6);
-  for (const x of [28, 44]) { keks(c, Eck(x - 4, 82, 8, 14, 3), hose ? stoff : haut, 1.4); keks(c, Kreis(x, 98, 6.5, 3.5), '#7A1440', 1); }
+  const haut = LOOK.haut[L.haut], haar = LOOK.haar[L.haar], stoff = LOOK.kleidung[L.kleidung], junge = L.figur === 1, hose = L.kleidung % 2 === 1, frisur = junge ? -1 : L.frisur;   // Frisuren hinter dem Kopf gibt es nur beim Mädchen
+  if (frisur === 2) keks(c, Weg('M17 34Q15 8 36 8Q57 8 55 34L58 62Q36 70 14 62Z'), haar, 1.6);
+  if (frisur === 1) for (const x of [11, 61]) { keks(c, Kreis(x, 42, 6.5, 9), haar, 1.5); keks(c, Kreis(x, 55, 5, 7), haar, 1.5); fuell(c, Kreis(x, 49, 3), '#D7263D'); }
+  if (frisur === 3) keks(c, Kreis(36, 10.500, 7.500), haar, 1.6);
+  for (const x of [28, 44]) { keks(c, Eck(x - 4, 82, 8, 14, 3), hose ? stoff : junge ? jeans(L) : haut, 1.4); keks(c, Kreis(x, 98, 6.5, 3.5), '#7A1440', 1); }
   for (const [a, b] of [[22, 12], [50, 60]]) { const p = Weg(`M${a} 62L${b} 75`); strich(c, p, '#96592A', 10); strich(c, p, haut, 7); }
   if (hose) { keks(c, Weg('M36 52Q22 52 21 64L20 88H52L51 64Q50 52 36 52Z'), '#FFF7FA', 1.6); keks(c, Weg('M25 66H47L52 89H37L36 84L35 89H20Z'), stoff, 1.4); strich(c, Weg('M27 66V55M45 66V55'), stoff, 3.4); }
+  else if (junge) { keks(c, Weg('M21 76H51L52 89H37L36 84L35 89H20Z'), jeans(L), 1.4); keks(c, Weg('M36 52Q21 52 20 65L20 79Q36 83 52 79L52 65Q51 52 36 52Z'), stoff, 1.6); spritz(c, Weg('M21 68Q36 72 51 68'), 2.6); }
   else { keks(c, Weg('M36 52Q25 52 23 62L15 86Q36 95 57 86L49 62Q47 52 36 52Z'), stoff, 1.6); spritz(c, Weg('M17 84Q22 88 26 85.500Q31 90 36 87Q41 90 46 85.500Q50 88 55 84'), 2.6); }
   if (extra === 'schuerze') { keks(c, Weg('M28 60H44L49 84Q36 88 23 84Z'), '#FFF7FA', 1); mini(c, 'herz', 36, 73, .3); }
   keks(c, Kreis(36, 34, 18, 17.5), haut, 1.8);
   const vorn = [ 'M17 33Q14 12 36 12Q58 12 55 33Q50 22 40 22Q30 28 17 33Z', 'M17 34Q14 13 36 13Q58 13 55 34Q52 22 36 19Q20 22 17 34Z', 'M17 36Q14 12 36 12Q58 12 55 36Q54 24 32 21Q24 28 17 36Z', 'M17 32Q16 12 36 12Q56 12 55 32Q46 20 36 21Q26 20 17 32Z' ][L.frisur];
-  keks(c, Weg(vorn), haar, 1.2);
+  if (!junge) keks(c, Weg(vorn), haar, 1.2);
+  else if (L.frisur === 2) for (const [x, y] of [[19, 27], [21, 19], [28, 14], [36, 12], [44, 14], [51, 19], [53, 27], [29, 21], [37, 20], [45, 21]]) { keks(c, Kreis(x, y, 5.6), haar, 1); strich(c, Weg(`M${x - 2.5} ${y + 1}q2.5 -4 5 0`), 'rgba(255,255,255,.3)', 1.2); }
+  else if (L.frisur === 3) { for (const v of [-1, 1]) keks(c, Eck(36 + v * 17 - 2.5, 25, 5, 12, 2.5), haar, 1); keks(c, Weg('M18 27Q16 9 36 9Q56 9 54 27Q36 22 18 27Z'), stoff, 1.6); keks(c, Weg('M33 23Q50 20 62 27Q63 31 56 31Q46 26 33 28Z'), stoff, 1.4); fuell(c, Kreis(36, 9, 2.4), '#FFF7FA'); }
+  else keks(c, Weg(L.frisur ? 'M17 34Q13 12 34 11Q58 9 55 34Q53 26 48 22Q36 27 26 19Q21 25 17 34Z' : 'M17 33Q14 22 19 18L17 10L26 13L30 6L36 11L44 6L46 13L55 11L53 18Q58 24 55 33Q52 26 47 23L42 28L37 22L31 28L27 23Q20 26 17 33Z'), haar, 1.3);
   if (L.hut) mini(c, L.hut, 36, 9, .85);
   if (extra === 'muetze') { keks(c, Weg('M22 16Q12 2 26 1Q36 -6 46 1Q60 2 50 16Z'), '#FFF7FA', 1.5); keks(c, Eck(21, 13, 30, 6, 3), '#F9B4CD', 1); }
-  if (!ohneGesicht) malGesicht(c, 'mitte', 'laecheln');
+  if (!ohneGesicht) malGesicht(c, 'mitte', 'laecheln', 0, junge);
   if (extra === 'bart') keks(c, Weg('M36 42Q30 39 26 43.500Q31 47 36 44Q41 47 46 43.500Q42 39 36 42Z'), haar, .8);
 }
-const figurbild = (s, L, extra = '') => bild(s, `fig_${L.frisur}${L.haar}${L.haut}${L.kleidung}${L.hut ?? ''}${extra}`, 72, 106, c => malFigur(c, L, extra, true), 4);
+const figurbild = (s, L, extra = '') => bild(s, `fig_${L.figur ? 'j' : ''}${L.frisur}${L.haar}${L.haut}${L.kleidung}${L.hut ?? ''}${extra}`, 72, 106, c => malFigur(c, L, extra, true), 4);
 
 // Gesicht als eigene Lage, damit es blinzeln, schauen und lachen kann. Ausschnitt 44 × 34, Mitte bei (36, 40).
 // augen: mitte, links, rechts, halb, zu, froh, gross, traurig   mund: laecheln, lachen, o, traurig, reden
-function malGesicht(c, augen, mund, tief = 0) {
+function malGesicht(c, augen, mund, tief = 0, junge = false) {
   for (const v of [-1, 1]) {
     const x = 36 + v * 7.500, y = 37;
     const rot = c.createRadialGradient(36 + v * 11.500, 43.500, 0, 36 + v * 11.500, 43.500, 5); rot.addColorStop(0, 'rgba(240,90,130,.5)'); rot.addColorStop(1, 'rgba(240,90,130,0)');
     fuell(c, Kreis(36 + v * 11.500, 43.500, 5, 4), rot);
     const braue = augen === 'traurig' ? `M${x - 3} ${30 - v}Q${x} 29.400 ${x + 3} ${30 + v}` : `M${x - 3} ${30.500 + (v < 0 ? .6 : -.2)}Q${x} ${augen === 'gross' || augen === 'froh' ? 27.400 : 28.600} ${x + 3} ${30.500 + (v < 0 ? -.2 : .6)}`;
-    strich(c, Weg(braue), 'rgba(90,45,25,.65)', 1.200);
+    strich(c, Weg(braue), 'rgba(90,45,25,.65)', junge ? 1.900 : 1.200);
     if (augen === 'zu') { strich(c, Weg(`M${x - 3.200} ${y + .5}Q${x} ${y + 3} ${x + 3.200} ${y + .5}`), '#5A2A1C', 1.500); continue; }
     if (augen === 'froh') { strich(c, Weg(`M${x - 3.300} ${y + 1.200}Q${x} ${y - 3.600} ${x + 3.300} ${y + 1.200}`), '#5A2A1C', 1.700); continue; }
     const g = augen === 'gross' ? 1.180 : 1, blick = { links: -1, rechts: 1 }[augen] ?? 0;
@@ -178,7 +192,7 @@ function malGesicht(c, augen, mund, tief = 0) {
     fuell(c, Kreis(x + blick * 1.100, y + .2, 1.500 * g, 1.900 * g), '#2B120C');
     fuell(c, Kreis(x + blick * .8 - 1, y - 1.500, 1.200 * g), '#fff'); fuell(c, Kreis(x + blick * .8 + 1.100, y + 1.700, .6 * g), '#fff'); c.restore(); c.restore();
     const o = augen === 'halb' ? y - .2 : y - 2.600 * g, b = augen === 'halb' ? 0 : 2.600;
-    strich(c, Weg(`M${x - 3.300 * g} ${o}Q${x} ${o - b} ${x + 3.300 * g} ${o}`), '#5A2A1C', 1.300); strich(c, Weg(`M${x + v * 3.200 * g} ${o}l${v * 1.200} -.900`), '#5A2A1C', 1.100);
+    strich(c, Weg(`M${x - 3.300 * g} ${o}Q${x} ${o - b} ${x + 3.300 * g} ${o}`), '#5A2A1C', 1.300); if (!junge) strich(c, Weg(`M${x + v * 3.200 * g} ${o}l${v * 1.200} -.900`), '#5A2A1C', 1.100);
   }
   strich(c, Weg('M35.300 41.200Q36 41.900 36.700 41.200'), 'rgba(150,70,45,.55)', 1);
   const y = 44.500 + tief, lippe = '#A33A4C';
@@ -187,7 +201,7 @@ function malGesicht(c, augen, mund, tief = 0) {
   if (mund === 'lachen' || mund === 'reden') { const h = mund === 'lachen' ? 7 : 4, p = Weg(`M32 ${y - .6}Q36 ${y + .4} 40 ${y - .6}Q39.500 ${y + h - 1} 36 ${y + h - 1}Q32.500 ${y + h - 1} 32 ${y - .6}Z`); fuell(c, p, '#8C2338'); c.save(); c.clip(p); fuell(c, Kreis(36, y + h, 3.200, 2.600), '#F48BA0'); c.restore(); strich(c, p, lippe, 1.100); }
   if (mund === 'o') { fuell(c, Kreis(36, y + 1.500, 1.900, 2.400), '#8C2338'); strich(c, Kreis(36, y + 1.500, 1.900, 2.400), lippe, 1); }
 }
-const gesichtsbild = (s, augen, mund, tief = 0) => bild(s, `ges_${augen}_${mund}_${tief}`, 44, 34, c => { c.translate(-14, -23); malGesicht(c, augen, mund, tief); }, 6);
+const gesichtsbild = (s, augen, mund, tief = 0, junge = false) => bild(s, `ges_${augen}_${mund}_${tief}${junge ? 'j' : ''}`, 44, 34, c => { c.translate(-14, -23); malGesicht(c, augen, mund, tief, junge); }, 6);
 // Augenlider der Tiere, liegen nur beim Blinzeln und Freuen über den gemalten Augen
 const lidbild = (s, k, froh) => bild(s, `lid_${k}_${froh ? 1 : 0}`, 62, 54, c => {
   const [x, y, f] = { katze: [40, 24, '#FFF7FA'], hase: [41, 25, '#F3CFE0'], hund: [40, 23, '#D79A62'] }[k];
