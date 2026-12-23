@@ -6,9 +6,17 @@ export const ERFOLGE = [
   ['fackeln', 'Brandmeister', 'Zünde alle Fackeln an und hol dafür nur einmal Feuer.'],
   ['sieg', 'Unterwelt zu', 'Besieg den Menschen aus der Unterwelt.'],
   ['kratzer', 'Kein Kratzer', 'Besieg ihn, ohne einmal getroffen zu werden.'],
-  ['blitz', 'Blitzdrache', 'Schaff das ganze Spiel in unter vier Minuten.'],
+  ['blitz', 'Blitzdrache', 'Schaff das ganze Abenteuer in unter zehn Minuten.'],
   ['abwehr', 'Return to Sender', 'Schieß in einem Kampf acht rote Kugeln ab.'],
   ['unten', 'Unten durch', 'Flieg unter allen vier Inseln hindurch.'],
+  ['vorn', 'Vogel frei', 'Gewinn den Wettflug gegen die Sturmvögel.'],
+  ['eis', 'Eisbrecher', 'Tau die Riesenmöhre aus dem Eis.'],
+  ['licht', 'Licht an', 'Bring alle Kristalle in der Höhle zum Leuchten.'],
+  ['stern10', 'Sternengucker', 'Finde im freien Flug zehn Sterne.'],
+  ['stern20', 'Sternenfänger', 'Finde alle zwanzig Sterne.'],
+  ['mit', 'Einer von uns', 'Bleib fünf Sekunden lang mitten im Vogelschwarm.'],
+  ['meister', 'Meisterschüler', 'Schaff alle sechs Meisterprüfungen.'],
+  ['goldig', 'Alles Gold', 'Hol in allen sechs Meisterprüfungen Gold.'],
   // geheim: im Album steht nur der Hinweis
   ['dreh', 'Drehwurm', 'Fünf Runden im Kreis geflogen. Ist dir schlecht?', 'Manchen wird dabei schwindlig.'],
   ['husten', 'Reizhusten', 'Zwanzigmal gefaucht, und es kam nur Rauch.', 'Da kommt doch nichts raus. Oder doch? Oder doch?'],
@@ -17,12 +25,15 @@ export const ERFOLGE = [
   ['tief', 'Wolkenbad', 'Acht Sekunden lang mit dem Bauch in den Wolken.', 'Wie tief geht es da eigentlich runter?'],
   ['kitzel', 'Das kitzelt', 'Zehn Feuerbälle auf ein Schild, das Feuer abhält.', 'Wer nicht hören will, schießt weiter.'],
   ['vogel', 'Vogelschreck', 'Mitten durch den Vogelschwarm geflogen.', 'Die anderen da oben haben Vorfahrt.'],
-  ['flummi', 'Flummi', 'Sechsmal in dreißig Sekunden gelandet.', 'Rauf, runter, rauf, runter, rauf, runter.']
+  ['flummi', 'Flummi', 'Sechsmal in dreißig Sekunden gelandet.', 'Rauf, runter, rauf, runter, rauf, runter.'],
+  ['nass', 'Gewaschen und geföhnt', 'Mitten durch den Wasserfall geflogen.', 'Wann hat der Drache eigentlich zuletzt gebadet?'],
+  ['dunkel', 'Wer hat das Licht ausgemacht?', 'Fünfzehn Sekunden im Dunkeln gesessen, ohne Feuer zu machen.', 'Ganz schön finster da unten. Und wenn man einfach wartet?']
 ];
 // [ab wie vielen Erfolgen, Art, Schlüssel, Name, Farbe für das Muster]
 export const PREISE = [
   [2, 'hut', 'party', 'Partyhut'], [4, 'farbe', 'pflaume', 'Pflaumendrache', '#74507F'], [6, 'hut', 'zylinder', 'Zylinder'], [8, 'farbe', 'blau', 'Regendrache', '#3A6EA5'],
-  [11, 'hut', 'moehre', 'Möhre auf dem Kopf'], [14, 'farbe', 'zebra', 'Zebradrache', '#F6F3E6'], [16, 'farbe', 'gold', 'Golddrache', '#E0A526'], [16, 'hut', 'krone', 'Krone']
+  [11, 'hut', 'moehre', 'Möhre auf dem Kopf'], [14, 'farbe', 'zebra', 'Zebradrache', '#F6F3E6'], [16, 'farbe', 'gold', 'Golddrache', '#E0A526'], [16, 'hut', 'krone', 'Krone'],
+  [20, 'farbe', 'nacht', 'Nachtdrache', '#2B2F55'], [23, 'farbe', 'eis', 'Eisdrache', '#9FD3E3'], [26, 'farbe', 'lava', 'Lavadrache', '#C8442B']
 ];
 let S = { hat: [], hut: '', farbe: '' }, anziehen = () => {}, schliessen = () => {};
 try { const g = JSON.parse(localStorage.getItem(KEY)); if (g) S = { hat: (g.hat ?? []).filter(i => ERFOLGE.some(e => e[0] === i)), hut: g.hut ?? '', farbe: g.farbe ?? '' }; } catch { /* ohne Speichern weiter */ }

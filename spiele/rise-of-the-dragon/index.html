@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Rise of the Dragon">
 <link rel="apple-touch-icon" href="symbol.png">
-<meta name="description" content="3D-Browserspiel für Tablets mit fünf wählbaren Zeichenstilen (Tinte, Karoheft, Pixel, Modern, Neon): Man reitet auf einem Drachen zwischen vier schwebenden Inseln, erledigt auf jeder eine Aufgabe (Möhren füttern, Ringe, Fackeln), macht ihn stärker und besiegt den Menschen aus der Unterwelt. Steuerung mit Touch oder Tastatur.">
+<meta name="description" content="3D-Browserspiel für Tablets mit fünf wählbaren Zeichenstilen (Tinte, Karoheft, Pixel, Modern, Neon): Man reitet auf einem Drachen zwischen sieben schwebenden Inseln, erledigt Aufgaben (Möhren füttern, Ringe, Fackeln, Wettflug, Eis, Höhle), macht ihn stärker und besiegt den Menschen aus der Unterwelt. Danach freier Flug mit versteckten Sternen und Meisterprüfungen. Steuerung mit Touch oder Tastatur.">
 <link rel="stylesheet" href="schrift.css">
 <link rel="stylesheet" href="schrift-stile.css">
 <style>
@@ -31,10 +31,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#DDE7DC;color:var(--ti
 .schrift{-webkit-text-stroke:5px var(--hell);paint-order:stroke fill;line-height:1.15}
 #ziel{left:var(--l);top:var(--o);font-size:clamp(20px,3.4vh,32px);max-width:56vw}
 #mitte{left:50%;top:var(--o);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px}
-#herz,#boss{display:flex;gap:7px}
+#herz{display:flex;gap:7px}
+#boss{display:flex;flex-wrap:wrap;gap:4px;width:min(42vw,460px)}#boss span{width:100%;text-align:center;font-size:clamp(17px,2.6vh,24px)}
+#zielring{left:0;top:0;border:4px dashed var(--rot);border-radius:50%;opacity:.85}#zielring.schild{border-style:solid;opacity:.4}
 #herz svg{width:34px;height:34px;overflow:visible}
-#boss i{width:6px;height:32px;background:var(--rot);transform:rotate(6deg);border-radius:3px}
-#boss i:nth-child(3n){margin-right:14px}#boss i:last-child{margin-right:0}
+#boss i{flex:1;height:20px;background:var(--rot);border:2px solid var(--tinte);border-radius:5px 4px 6px 4px}
+#boss i:nth-of-type(3n){margin-right:10px}#boss i:last-child{margin-right:0}
 #boss i.weg{opacity:.2}
 #zeit{width:min(38vw,300px);height:14px;border:3px solid var(--tinte);border-radius:9px 7px 8px 10px;background:var(--hell);overflow:hidden}
 #zeit b{display:block;height:100%;background:var(--gelb);transform-origin:left}
@@ -102,6 +104,7 @@ button:active,button.an{background:var(--gelb)}
 <div class="ui schrift" id="ziel"></div>
 <div class="ui" id="mitte"><div id="boss" hidden></div><div id="herz" hidden></div><div id="zeit" hidden><b></b></div></div>
 <svg class="ui" id="pfeil" viewBox="-23 -23 46 46" hidden><path d="M20 0L-12 -15L-5 0L-12 15Z" fill="#F2B632" stroke="#1F2A37" stroke-width="3" stroke-linejoin="round"/></svg>
+<div class="ui" id="zielring" hidden></div>
 <div class="ui schrift" id="gelernt"></div>
 <div class="ui schrift" id="hinweis" role="status"></div>
 <div class="ui" id="stick"><b></b></div>
