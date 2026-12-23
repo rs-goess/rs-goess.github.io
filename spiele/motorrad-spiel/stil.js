@@ -1,5 +1,5 @@
 // Stile zum Umschalten: Die Szene wird erst in ein Zwischenbild gerechnet und dann eingefärbt, umrandet oder gerastert.
-import * as THREE from './three.module.js?v=1755fdaf';
+import * as THREE from './three.module.js?v=c86dfd12';
 
 export const STILE = [
   { id: 'modell', name: 'Modellbau', text: 'Schaumflocken, Blech und Pappe', farbe: '#8d9f5c' },
