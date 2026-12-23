@@ -91,7 +91,7 @@ const TEILE = {};   // Name → [Breite, Höhe, Malfunktion], damit ein Stilwech
 function setzeStil(szene, k) {
   stilWerte(k);
   for (const n in TEILE) { szene.textures.remove(n); delete TEILE[n]; }
-  maleAlles(szene); maleOrte(szene); maleOrden(szene);
+  maleAlles(szene); maleOrte(szene); maleImperium(szene); maleOrden(szene);
   speicher.schreiben(STILBRETT, k);
 }
 // Kleine Szene in jedem Stil als Vorschau. Wird einmal beim Start gemalt.
