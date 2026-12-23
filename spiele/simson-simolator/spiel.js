@@ -87,6 +87,7 @@ class Garage extends Szene {
 
 const ERGEBNIS = {
   sieg: n => [`Gewonnen${n}!`, 'Du warst vor dem Gegner im Ziel.'], zweiter: n => [`Zweiter Platz${n}`, 'Der Gegner war schneller. Heb dir Boost für den Schluss auf.'],
+  tank: n => [`Tank leer${n}!`, 'Hol die Kanister. Das Schild vor der Schanze zeigt dir das Tempo.'], schluss: n => [`Feierabend${n}!`, 'Schöne Tour.'],
   ueberschlag: n => [`Überschlag${n}!`, 'Halte in der Luft mit Vor und Zurück das Gleichgewicht.'], leer: n => [`Puste weg${n}!`, 'Sammle mehr Paulaner Spezi für deine Ausdauer.'],
   polizei: n => [`Erwischt${n}!`, 'Dein Tuning war sichtbar. Versteck es vor der Kontrolle.']
 };
@@ -95,9 +96,12 @@ const GEGNER = [['hemd', 4], ['hemd', 2], ['hemd', 3]];
 class RennSzene extends Szene {
   constructor() { super('Rennen'); }
   create() {
-    const s = Stand.strecke, L = this.L = landVon(s);
+    // Die Endlostour nutzt das Bild vom Feldweg, mit wechselnder Tageszeit und Dingen aus allen Gegenden
+    const endlos = Stand.strecke === 'endlos', s = endlos ? 'feld' : Stand.strecke, L = this.L = landVon(s);
+    if (endlos) L.deko = ['ballen', 'baum', 'haus', 'scheuche', 'baum', 'zaun', 'mast'];
     this.neuErfolg = []; this.pruefZeit = 0;
-    this.r = window.rennen = new Rennen({ siege: Stand.siege[s], tuning: Stand.mopeds[Stand.moped], moped: Stand.moped, strecke: s });
+    this.r = window.rennen = new Rennen({ siege: Stand.siege[s], tuning: Stand.mopeds[Stand.moped], moped: Stand.moped, strecke: Stand.strecke });
+    this.alterRekord = Stand.rekord; this.rekordDa = !endlos || !Stand.rekord;
     this.vor = 2.4; this.vorbei = this.halt = false; this.serie = 0; this.takt = 0; this.kipp = 0; this.bilder = [0, 0]; this.nachlauf = 0;
     dinge(this); landschaft(this, s);
     const fest = (o, d) => o.setScrollFactor(0).setDepth(d);
@@ -110,33 +114,58 @@ class RennSzene extends Szene {
     this.boden = this.add.graphics(); this.licht = this.add.graphics().setDepth(2);
     this.korn = fest(this.add.tileSprite(0, 0, 10, 10, 'korn').setOrigin(0), 50);
     // Dinge am Rand, mit festem Zufall je Strecke
-    const w = wuerfel(s.length * 31 + 5), S = this.r.s; this.deko = [];
-    for (let x = 500, i = 0; x < this.r.art.laenge + 900; x += 330 + w() * 420, i++) {
+    const w = this.zufall = wuerfel(s.length * 31 + 5), S = this.r.s; this.deko = [];
+    if (!endlos) for (let x = 500; x < this.r.art.laenge + 900; x += 330 + w() * 420) {
       const k = L.deko[Math.floor(w() * L.deko.length)], breit = DEKO[k][0] * .4;
       const d = setze(this, k, x, Math.max(S.hoehe(x - breit), S.hoehe(x + breit)) + 6).setDepth(-10).setVisible(false); this.deko.push(d.setScale(d.scale * (.85 + w() * .3)));
     }
     const zx = this.r.art.laenge; // Zuschauer am Start, am Ziel und an jeder dritten Schanze, Warnschilder vor den Schanzen
-    this.leute = [-230, -160, 330, 390, 450, zx - 210, zx - 150, zx + 120, zx + 170, zx + 230, ...this.r.s.rampen.filter((_, i) => i % 3 === 1).flatMap(q => [q.x + 190, q.x + 240])].filter(x => !this.r.flaschen.some(f => Math.abs(f.x - x) < 45)).map((x, i) => { const z = setze(this, 'zuschauer' + i * 3 % 4, x, 0).setDepth(-8); z.setScale(z.scale * .62).setData('y', S.hoehe(x) + 3); return z; });
-    for (const q of S.rampen) setze(this, 'schild', q.x - 430, S.hoehe(q.x - 430) + 6).setDepth(-7);
+    this.leute = [-230, -160, 330, 390, 450, ...(endlos ? [] : [zx - 210, zx - 150, zx + 120, zx + 170, zx + 230, ...this.r.s.rampen.filter((_, i) => i % 3 === 1).flatMap(q => [q.x + 190, q.x + 240])])].filter(x => !this.r.flaschen.some(f => Math.abs(f.x - x) < 45)).map((x, i) => { const z = setze(this, 'zuschauer' + i * 3 % 4, x, 0).setDepth(-8); z.setScale(z.scale * .62).setData('y', S.hoehe(x) + 3); return z; });
+    if (!endlos) for (const q of S.rampen) setze(this, 'schild', q.x - 430, S.hoehe(q.x - 430) + 6).setDepth(-7);
     // Kleines, das durch die Luft schwebt
     this.schweben = Array.from({ length: 12 }, (_, i) => fest(setze(this, s === 'bruch' ? 'glut' : 'blatt'), 7).setData('x', i * 137).setData('y', w()));
     this.spur = []; this.namen = ART.kraefte ? [['Tempo', '#FFE066'], ['Gewicht', '#FFA59A'], ['Boden', '#9CFFC0'], ['Antrieb', '#FFFFFF'], ['Boost', '#FFC46B']].map(([t, f]) => this.add.text(0, 0, t, { fontFamily: schriftIn(18).replace(/^.*?px /, ''), fontSize: 19, color: f, resolution: Bild.fein, stroke: '#123F7A', strokeThickness: 4 }).setOrigin(.5).setDepth(9)) : null;
     this.pfeile = this.add.graphics().setDepth(8);
-    setze(this, 'ziel', zx - 60, S.hoehe(zx) + 4).setDepth(-5);
-    this.flaschen = this.r.flaschen.map(f => setze(this, 'flasche', f.x, f.y).setDepth(2));
+    if (!endlos) setze(this, 'ziel', zx - 60, S.hoehe(zx) + 4).setDepth(-5);
+    else if (Stand.rekord) setze(this, 'rekord', Stand.rekord * WERTE.pxProMeter, S.hoehe(Stand.rekord * WERTE.pxProMeter) + 5).setDepth(-5);
+    this.sachen = []; this.dekoBis = 500; this.schanze = 0; this.nachbauen();
     const an = zeichenAn(), n = Stand.siege[s], gf = { ...NEUE_FIGUR, haut: n % 4, hose: 4, frisur: 1, [GEGNER[n % 3][0]]: GEGNER[n % 3][1] };
     this.schatten = [0, 1, 2].map(() => setze(this, 'schatten').setDepth(1));
-    this.gegner = baueMoped(this, { typ: 'gegner', figur: gf, an: { kopf: 'helm', helmfarbe: F.helm }, name: 'gegner' }).setDepth(3);
+    this.gegner = endlos ? null : baueMoped(this, { typ: 'gegner', figur: gf, an: { kopf: 'helm', helmfarbe: F.helm }, name: 'gegner' }).setDepth(3);
     this.polizei = this.add.container(0, 0, [this.blau = this.add.rectangle(-4, -49, 22, 9, zahl(F.licht)).setStrokeStyle(2, zahl(F.stift)), this.wagen = setze(this, 'polizei')]).setDepth(4).setVisible(false);
     this.moped = baueMoped(this, { typ: Stand.moped, tuning: Stand.mopeds[Stand.moped], figur: Stand.figur, an }).setDepth(5);
     this.teile = Array.from({ length: 36 }, () => ({ b: setze(this, 'kringel').setDepth(6).setVisible(false), t: 0 }));
     this.motor = new Motor(); this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.motor.ende());
     // Oberfläche
     loslassen(); $('garage').hidden = true; $('rennen').hidden = false; $('karte').hidden = true; $('griffe').hidden = false; $('mitte').textContent = '';
-    $('rennen').classList.toggle('nacht', s === 'bruch'); $('g-tarn').className = 'griff'; $('tarntext').textContent = 'Tuning verstecken'; this.alt = {};
-    this.meldung(Stand.rennen ? '' : 'Gas halten. In der Luft mit Vor und Zurück ausbalancieren.', 6);
+    $('rennen').classList.toggle('nacht', s === 'bruch'); $('rennen').classList.toggle('tour', endlos); $('g-tarn').hidden = endlos; $('g-sprung').hidden = !endlos; $('ausdauer').firstChild.data = endlos ? 'Tank' : 'Ausdauer'; $('g-tarn').className = 'griff'; $('tarntext').textContent = 'Tuning verstecken'; this.alt = {};
+    if (endlos) this.meldung(Stand.rekord ? '' : 'Hol dir die Kanister, bevor der Tank leer ist.', 6);
+    else this.meldung(Stand.rennen ? '' : 'Gas halten. In der Luft mit Vor und Zurück ausbalancieren.', 6);
     this.passen(); this.malen(0); this.blende();
   }
+  // Flaschen und Kanister ins Bild setzen. Auf der Endlostour wächst alles mit, weit Zurückliegendes verschwindet.
+  nachbauen() {
+    const r = this.r, S = r.s, da = this.sachen;
+    const neu = (key, x, y, tiefe) => { const o = setze(this, key, x, y).setDepth(tiefe); da.push(o); return o; };
+    for (const f of r.flaschen) if (f.da && !f.b) { f.b = neu('flasche', f.x, f.y, 2); if (f.klein) f.b.setScale(f.b.scale * .86); }
+    if (!r.endlos) return;
+    for (const k of r.kanister) if (k.da && !k.b) k.b = neu(k.tempo ? 'kanister-ballon' : 'kanister', k.x, k.y, 2);
+    const w = this.zufall, L = this.L;
+    for (; this.dekoBis < r.gebaut; this.dekoBis += 330 + w() * 420) {
+      const k = L.deko[Math.floor(w() * L.deko.length)], breit = DEKO[k][0] * .4, x = this.dekoBis, d = setze(this, k, x, Math.max(S.hoehe(x - breit), S.hoehe(x + breit)) + 6).setDepth(-10).setVisible(false);
+      this.deko.push(d.setScale(d.scale * (.85 + w() * .3)));
+    }
+    for (let q; (q = S.rampen[this.schanze]) && q.x <= r.gebaut; this.schanze++) {
+      const key = q.tempo ? tempoSchild(this, Math.round(q.tempo * 3.6 / WERTE.pxProMeter / 5) * 5) : null, x = q.x - (q.tempo ? 560 : 430);
+      neu(key ? 'tempo-' + Math.round(q.tempo * 3.6 / WERTE.pxProMeter / 5) * 5 : 'schild', x, S.hoehe(x) + 6, -7);
+      if (this.schanze % 3 === 1) for (const x of [q.x + 200, q.x + 250]) { const z = setze(this, 'zuschauer' + this.schanze * 3 % 4, x, 0).setDepth(-8); this.leute.push(z.setScale(z.scale * .62).setData('y', S.hoehe(x) + 3)); }
+    }
+    const alt = r.weitester - 7000, weg = l => l.filter(o => o.active && (o.x > alt || (o.destroy(), false)));
+    this.sachen = weg(da); this.deko = weg(this.deko); this.leute = weg(this.leute);
+  }
+  huepfen() { if (this.vor <= 0 && !this.halt && !this.vorbei) this.r.huepfen(); }
+  // Eingesammeltes steigt auf und verblasst
+  nehmen(liste) { for (const f of liste) if (!f.da && f.b) { const b = f.b; f.b = null; this.tweens.add({ targets: b, y: b.y - 50, alpha: 0, duration: 260, onComplete: () => b.destroy() }); } }
   passen() {
     this.kamera(); const { b, h } = Bild;
     this.himmel.setDisplaySize(b, h); this.himmel2?.setDisplaySize(b, h);
@@ -188,13 +217,15 @@ class RennSzene extends Szene {
   }
   erfolge(leise) { for (const e of erfolgePruefen(this.r)) { this.neuErfolg.push(e); if (!leise) erfolgZeigen(e); } }
   ereignis(x) {
-    const zaehl = { flasche: 'flaschen', freigabe: 'kontrollen', abgehaengt: 'abgehaengt', ueberschlag: 'stuerze' }[x];
+    const zaehl = { kanister: 'kanister', flasche: 'flaschen', freigabe: 'kontrollen', abgehaengt: 'abgehaengt', ueberschlag: 'stuerze' }[x];
     if (zaehl) Stand.zaehler[zaehl]++;
     const m = this.r.moped, p = m.punkt(-44, 34);
     if (x === 'flasche') {
-      this.r.flaschen.forEach((f, i) => { const b = this.flaschen[i]; if (!f.da && b.active && !b.weg) { b.weg = true; this.tweens.add({ targets: b, y: b.y - 50, alpha: 0, duration: 260, onComplete: () => b.destroy() }); } });
+      this.nehmen(this.r.flaschen);
       ton({ form: 'rauschen', dauer: .18, laut: .05 }); ton({ von: 500 + 60 * this.serie, bis: 900 + 60 * this.serie, dauer: .15 }); this.serie = Math.min(8, this.serie + 1);
     }
+    if (x === 'kanister') { this.nehmen(this.r.kanister); this.meldung('Tank voll!'); [392, 523, 784].forEach((t, i) => this.time.delayedCall(i * 90, () => ton({ von: t, dauer: .16 }))); }
+    if (x === 'huepfer') { ton({ von: 220, bis: 520, dauer: .14 }); this.streuen('staub', p.x, p.y, 3, { wild: 80 }); }
     if (x === 'landung') { ton({ form: 'rauschen', dauer: .12, laut: .1 }); this.streuen('staub', p.x, p.y, 5, { wild: 120 }); this.kipp = .16; }
     if (x === 'boost') { ton({ form: 'rauschen', dauer: .5, laut: .12 }); ton({ von: 120, bis: 420, dauer: .5, form: 'sawtooth', laut: .06 }); }
     if (x === 'salto') { ton({ von: 600, bis: 1400, dauer: .3 }); this.meldung(`Salto! +${WERTE.saltoGeld} € und ein Boost`); }
@@ -206,7 +237,8 @@ class RennSzene extends Szene {
   }
   malen(dt) {
     const r = this.r, m = r.moped, cam = this.cameras.main, S = r.s, { b, h } = Bild, zeit = this.takt += dt, L = this.L;
-    const weit = klemme(m.x / r.art.laenge, 0, 1), abend = L.himmel2 ? klemme((weit - .15) / .7, 0, 1) : 0, nacht = r.art === STRECKEN.bruch;
+    if (r.endlos && r.gebaut !== this.gebaut) { this.gebaut = r.gebaut; this.nachbauen(); }
+    const weit = r.endlos ? .5 - .5 * Math.cos(m.x / 11000) : klemme(m.x / r.art.laenge, 0, 1), abend = L.himmel2 ? klemme((weit - .15) / .7, 0, 1) : 0, nacht = r.art === STRECKEN.bruch;
     // Kamera
     const zx = m.x - b * .34 + m.vx * .1, zy = Math.min(m.y, S.hoehe(m.x) - 30) * .5 + m.y * .5 - h * (h < 620 ? .44 : .5);
     cam.setScroll(dt ? cam.scrollX + (zx - cam.scrollX) * (1 - Math.exp(-14 * dt)) : zx, dt ? cam.scrollY + (zy - cam.scrollY) * (1 - Math.exp(-6 * dt)) : zy);
@@ -239,8 +271,9 @@ class RennSzene extends Szene {
     an.decke.setVisible(r.tarnung > 0).setAlpha(r.tarnung / WERTE.tarnZeit).setPosition(0, ruettel * .5 - (1 - r.tarnung / WERTE.tarnZeit) * 40);
     const fs = an.flamme.texture.ursprung[2]; an.flamme.setVisible(m.boost > 0).setScale(fs * (1 + Math.random() * .4), fs);
     // Gegner, Polizei
-    const geg = r.gegner; if (this.vorbei) geg.schritt(dt);
-    this.gegner.setPosition(geg.x, geg.y - 38 + Math.sin(zeit * 50) * .4).setRotation(geg.a); this.gegner.raeder.forEach(q => { q.rotation = geg.x / 20; });
+    const geg = r.gegner; if (this.vorbei) geg?.schritt(dt);
+    if (geg) this.gegner.setPosition(geg.x, geg.y - 38 + Math.sin(zeit * 50) * .4).setRotation(geg.a).raeder.forEach(q => { q.rotation = geg.x / 20; });
+    for (const k of r.kanister) if (k.b && k.tempo) k.b.rotation = Math.sin(zeit * 1.6 + k.x) * .06;
     const p = r.polizei; this.polizei.setVisible(!!p);
     if (p) {
       this.polizei.setPosition(p.x, p.y - 18).setRotation(p.a); if (this.wagen.texture.key !== (p.dreht ? 'polizei-links' : 'polizei')) this.wagen.setTexture('polizei-links');
@@ -249,10 +282,10 @@ class RennSzene extends Szene {
       if (!p.dreht && !r.kontrolle && !this.vorbei && this.meldZeit < .3) this.meldung(`Polizei hinter dir: ${Math.max(0, Math.round((m.x - 125 - p.x) / WERTE.pxProMeter))} m`, .3);
     }
     const o0 = this.schatten[0].texture.ursprung[2];
-    [[m.x, m.y + 38], [geg.x, geg.y], [p?.x ?? -9999, p?.y ?? 0]].forEach(([x, y], i) => { const o = S.hoehe(x), luft = Math.max(0, o - y); this.schatten[i].setPosition(x - abend * 26, o + 2).setRotation(Math.atan(S.steigung(x))).setScale(o0 * (1 + abend * .9) * klemme(1 - luft / 400, .4, 1), o0).setAlpha(nacht ? .5 : 1); });
+    [[m.x, m.y + 38], [geg?.x ?? -9999, geg?.y ?? 0], [p?.x ?? -9999, p?.y ?? 0]].forEach(([x, y], i) => { const o = S.hoehe(x), luft = Math.max(0, o - y); this.schatten[i].setPosition(x - abend * 26, o + 2).setRotation(Math.atan(S.steigung(x))).setScale(o0 * (1 + abend * .9) * klemme(1 - luft / 400, .4, 1), o0).setAlpha(nacht ? .5 : 1); });
     // Scheinwerfer bei Dämmerung und Nacht
     const hell = nacht ? .3 : klemme((abend - .55) * .9, 0, .3), l = this.licht.clear();
-    if (hell > 0) for (const [o, w, y] of [...(this.vorbei === 'sturz' ? [] : [[m, m.a, m.y]]), [geg, geg.a, geg.y - 38]]) {
+    if (hell > 0) for (const [o, w, y] of [...(this.vorbei === 'sturz' ? [] : [[m, m.a, m.y]]), ...(geg ? [[geg, geg.a, geg.y - 38]] : [])]) {
       const c = Math.cos(w), s = Math.sin(w), q = (lx, ly) => ({ x: o.x + lx * c - ly * s, y: y + lx * s + ly * c });
       l.fillStyle(0xF7E7A8, hell).fillPoints([q(50, -36), q(330, -58), q(340, 60)], true).fillStyle(0xF7E7A8, hell * .8).fillPoints([q(50, -36), q(200, -46), q(206, 22)], true);
     }
@@ -325,9 +358,17 @@ class RennSzene extends Szene {
     const r = this.r, m = r.moped, W = WERTE, weg = $('weg'), w = this.breite ??= weg.offsetWidth, ort = x => Math.round(klemme(x / r.art.laenge, 0, 1) * w);
     this.setz('a', Math.round(r.ausdauer), v => { $('ausdauer').lastChild.style.setProperty('--v', v + '%'); $('ausdauer').classList.toggle('leer', v < 25); });
     this.setz('t', Math.round(Math.abs(m.vx) * 3.6 / W.pxProMeter), v => { $('tempo').textContent = v + ' km/h'; });
+    if (r.endlos) {
+      const k = r.naechsterKanister, d = k ? Math.round((k.x - m.x) / W.pxProMeter) : 0;
+      this.setz('m', r.meter, v => { $('meter').textContent = v + ' m'; });
+      this.setz('r', Math.max(this.alterRekord, r.meter), v => { $('rekord').textContent = 'Rekord ' + v + ' m'; });
+      this.setz('k', d > 0 ? d : 0, v => { $('sprit').textContent = v ? `Kanister in ${v} m` : 'Kanister hier!'; });
+      if (!this.rekordDa && r.meter > this.alterRekord) { this.rekordDa = true; this.meldung('Neuer Rekord!', 3); [523, 659, 784, 1047].forEach((t, i) => this.time.delayedCall(i * 100, () => ton({ von: t, dauer: .2 }))); this.streuen('zettel', m.x, m.y - 90, 14, { vx: m.vx, vy: -120, wild: 300, zeit: 1.4, fall: 300 }); }
+    } else {
     this.setz('i', ort(m.x), v => { weg.children[2].style.transform = `translateX(${v}px)`; });
     this.setz('g', ort(r.gegner.x), v => { weg.children[0].style.transform = `translateX(${v}px)`; });
     this.setz('p', p ? ort(p.x) : -1, v => { weg.children[1].hidden = v < 0; weg.children[1].style.transform = `translateX(${v}px)`; });
+    }
     this.setz('b', `${r.boost.toFixed(2)}${r.tarnt}`, () => { [...$('g-boost').querySelectorAll('i')].forEach((e, i) => e.style.setProperty('--v', klemme(r.boost - i, 0, 1) * 100 + '%')); $('g-boost').classList.toggle('leer', r.boost < 1 || r.tarnt); });
   }
   schluss() {
@@ -335,7 +376,8 @@ class RennSzene extends Szene {
     this.vorbei = st === 'ueberschlag' ? 'sturz' : true; loslassen(); $('griffe').hidden = true; this.meldung(''); $('mitte').textContent = '';
     r.warPleite = Stand.geld <= 0;
     const geld = Math.max(-Stand.geld, r.geld()); Stand.geld += geld; Stand.rennen++; Stand.stile[stilName()] = 1; if (sieg) Stand.siege[Stand.strecke]++;
-    const neu = sterneGeben(sieg ? 3 : st === 'zweiter' ? 2 : 1); sichern(); this.erfolge(true);
+    const rekord = r.endlos && r.meter > this.alterRekord; rekordMerken(r);
+    const neu = sterneGeben(r.endlos ? 1 + Math.min(2, Math.floor(r.meter / 800)) : sieg ? 3 : st === 'zweiter' ? 2 : 1); sichern(); this.erfolge(true);
     if (sieg) { an.fahrer.setVisible(false); an.jubel.setVisible(true); [523, 659, 784, 1047].forEach((t, i) => this.time.delayedCall(i * 130, () => ton({ von: t, dauer: .25 }))); this.streuen('zettel', m.x, m.y - 120, 24, { vx: m.vx * .5, vy: -160, wild: 420, zeit: 1.8, fall: 300 }); }
     else ton({ von: 300, bis: 80, dauer: .5, form: 'sawtooth' });
     if (st === 'ueberschlag') {                            // Fahrer fliegt im Bogen ins Gras
@@ -352,7 +394,8 @@ class RennSzene extends Szene {
       const liste = [...neu, ...this.neuErfolg.map(e => `${e.geheim ? 'Geheimer Erfolg' : 'Erfolg'}: ${e.name}, ${e.lohn}`)], mehr = liste.length - 2;
       if (mehr > 1) liste.splice(2, mehr, `und ${mehr} weitere, schau in der Garage`);
       stempel.length = 0; $('erfolg').hidden = true;
-      karte(k.outerHTML + `<p>${u}</p><div class="plus" style="justify-content:center">${geld < 0 ? '−' : geld ? '+' : ''}${Math.abs(geld)} €</div>${r.saltos ? `<p>${r.saltos} Salto${r.saltos > 1 ? 's' : ''} geschafft</p>` : ''}${liste.map(n => `<p class="neu">${n}</p>`).join('')}`,
+      const tour = r.endlos ? `<div class="plus" style="justify-content:center">${r.meter} m</div><p>${rekord ? this.alterRekord ? `Neuer Rekord! Bisher waren es ${this.alterRekord} m.` : 'Dein erster Rekord steht.' : `Dein Rekord: ${Stand.rekord} m`}</p>` : '';
+      karte(k.outerHTML + `<p>${u}</p>${tour}<div class="plus" style="justify-content:center">${geld < 0 ? '−' : geld ? '+' : ''}${Math.abs(geld)} €</div>${r.saltos ? `<p>${r.saltos} Salto${r.saltos > 1 ? 's' : ''} geschafft</p>` : ''}${liste.map(n => `<p class="neu">${n}</p>`).join('')}`,
         [['Garage', 'los', zurGarage], ['Gleich nochmal', '', () => this.scene.restart()]]);
     });
   }

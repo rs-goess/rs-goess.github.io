@@ -11,6 +11,8 @@ const LEVEL = {
   2: { geld: 50, text: 'Neue Strecke: Feldweg. Dazu 50 €' }, 3: { ding: 'brille', text: 'Geschenk: Sonnenbrille' },
   4: { geld: 100, text: 'Neue Strecke: Steinbruch. Dazu 100 €' }, 5: { ding: 'fuchs', text: 'Geschenk: Fuchsschwanz' }
 };
+// Rekord auf der Endlostour in Metern
+function rekordMerken(r) { if (r?.endlos && r.meter > Stand.rekord) { Stand.rekord = r.meter; sichern(); } }
 const levelLohn = l => LEVEL[l] ?? { geld: 150, text: '150 € Prämie' };
 const sterneBis = l => 2 + l;                             // Sterne bis zum nächsten Level
 const ohneTuning = () => ({ motor: 0, reifen: 0, federung: 0 });
@@ -18,7 +20,7 @@ const ohneTuning = () => ({ motor: 0, reifen: 0, federung: 0 });
 const Stand = {
   geld: 0, level: 1, sterne: 0, siege: { dorf: 0, feld: 0, bruch: 0 }, strecke: 'dorf', moped: 'flitzer', mopeds: { flitzer: ohneTuning() },
   figur: { ...NEUE_FIGUR }, besitz: [], an: { kopf: null, brille: false, schal: false, fuchs: false, zwerg: false, blume: false, gold: false },
-  erfolge: {}, zaehler: { flaschen: 0, stuerze: 0, kontrollen: 0, abgehaengt: 0 }, tonAus: false, rennen: 0, stile: {}, stil: 'gemalt'
+  erfolge: {}, zaehler: { flaschen: 0, stuerze: 0, kontrollen: 0, abgehaengt: 0, kanister: 0 }, tonAus: false, rennen: 0, rekord: 0, stile: {}, stil: 'gemalt'
 };
 try {
   const a = JSON.parse(localStorage.getItem('simson-stand')) ?? {};

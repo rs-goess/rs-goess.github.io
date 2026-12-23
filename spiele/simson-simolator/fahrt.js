@@ -17,6 +17,10 @@ const WERTE = {
   gegnerPlus: 13, gegnerMehr: 165,
   // Polizei: Einsatz irgendwo zwischen diesen Anteilen der Strecke, Startabstand, Tempo, Dauer
   polizeiAb: [.22, .5], polizeiAbstand: 560, polizeiPlus: 7, polizeiMehr: 90, polizeiDauer: 16,
+  // Spezi im Sprungbogen: kleinere Portion, dafür viele. Im Rennen für die Ausdauer, auf der Endlostour gibt ein ganzer Bogen einen Boost
+  bogenBoost: .12, bogenAusdauer: 7, tourBoost: .2,
+  // Endlostour: Tank je Sekunde mit und ohne Gas, Abstand der Kanister am Anfang und später, Hüpfer
+  tankGas: 3.6, tankRollen: 1.3, kanisterErster: 4200, kanisterAb: 5000, kanisterBis: 6300, huepfen: 215, huepfPause: 1, meterProEuro: 14,
   // Geld
   sieg: 100, siegPlus: 10, niederlage: 30, strafe: 40, preise: [80, 160, 300]
 };
@@ -32,6 +36,8 @@ const STRECKEN = {
   feld: { name: 'Feldweg', text: 'Rennen in den Sonnenuntergang', ab: 2, laenge: 22000, huegel: .85, rampe: 82, gegner: 336, polizei: 356, geld: 1.5 },
   bruch: { name: 'Steinbruch', text: 'Steil und mitten in der Nacht', ab: 4, laenge: 23000, huegel: 1, rampe: 96, gegner: 346, polizei: 352, geld: 2.2 }
 };
+// Die Endlostour ist für alle dieselbe Strecke, damit man Rekorde vergleichen kann.
+const ENDLOS = { name: 'Endlostour', laenge: Infinity, saat: 1974 };
 const TEILE = {
   motor: { name: 'Motor', wirkung: 'mehr Tempo' },
   reifen: { name: 'Reifen', wirkung: 'mehr Halt am Berg' },
@@ -66,6 +72,64 @@ class Strecke {
   steigung(x) { return (this.hoehe(x + 14) - this.hoehe(x - 14)) / 28; }
 }
 
+// Endlose Strecke: wächst beim Fahren nach vorn. Hügel und Schanzen werden langsam größer.
+class Endlosstrecke {
+  constructor() {
+    Object.assign(this, { laenge: Infinity, dx: 20, start: -1200, y: [], rampen: [] });
+    let n = ENDLOS.saat; this.wuerfel = () => (n = (n * 16807 + 11) % 2147483647) / 2147483647;
+    this.wachsen(4000);
+  }
+  wachsen(bis) {
+    const schwer = x => 1 - Math.exp(-Math.max(0, x) / 45000);
+    for (let x = this.start + this.y.length * this.dx; x <= bis; x += this.dx) {
+      for (let l; (l = this.rampen.at(-1)?.x ?? 0) < x + 1500;) { const x1 = l ? l + 1500 + this.wuerfel() * 700 : 1900; this.rampen.push({ x: x1, h: 72 + 62 * schwer(x1) + this.wuerfel() * 16 }); }
+      let ruhe = 1, y = 0;
+      for (let i = this.rampen.length - 1; i >= 0 && this.rampen[i].x > x - 900; i--) {
+        const k = x - this.rampen[i].x, h = this.rampen[i].h;
+        if (k > -340 && k <= 0) y -= h * ((k + 340) / 340) ** 1.7; else if (k > 0 && k < 90) y -= h * (1 - k / 90) ** 2;
+        ruhe = Math.min(ruhe, .5 + .5 * klemme((k < 0 ? -k - 300 : k - 350) / 300, 0, 1));   // um die Schanzen herum flacher
+      }
+      y += (Math.sin(x / 410) * 62 + Math.sin(x / 173 + 1) * 20) * ruhe * (.6 + .5 * schwer(x)) + Math.sin(x / 1130) * 80;
+      // nie steiler bergauf, als das erste Moped ohne Tuning schafft
+      this.y.push(Math.max(420 + y * klemme((x - 300) / 900, 0, 1), (this.y.at(-1) ?? 420) - this.dx * .56));
+    }
+  }
+  hoehe(x) {
+    if (x > this.start + (this.y.length - 3) * this.dx) this.wachsen(x + 2000);
+    const f = Math.max(0, (x - this.start) / this.dx), i = Math.floor(f);
+    return this.y[i] + (this.y[i + 1] - this.y[i]) * (f - i);
+  }
+  steigung(x) { return (this.hoehe(x + 14) - this.hoehe(x - 14)) / 28; }
+}
+// Flugbahn eines Mopeds, das eine Schanze mit diesem Tempo nimmt. Daraus entstehen die Bögen aus Flaschen und die Plätze der Kanister.
+function flugbahn(s, kante, tempo) {
+  const m = new Moped(s, { motor: 0, reifen: 3, federung: 1 }), bahn = [];
+  m.x = kante - 400; m.a = Math.atan(s.steigung(m.x)); m.y = s.hoehe(m.x) - 34; m.vx = tempo; m.vy = tempo * Math.tan(m.a);
+  for (let t = 0; t < 4; t += WERTE.schritt) {
+    if (!bahn.length) { const k = tempo / Math.hypot(m.vx, m.vy); m.vx *= k; m.vy *= k; }
+    const d = m.a - Math.atan(s.steigung(m.x + m.vx * .3));
+    if (m.schritt(WERTE.schritt, { vor: d < -.15, zurueck: d > .15 })) break;
+    if (m.boden ? bahn.length > 12 : m.x > kante - 30) { if (m.boden) break; bahn.push({ x: m.x, y: m.y - 15 }); }
+  }
+  return bahn;
+}
+
+// Kommt das erste Moped ohne Tuning mit einem Boost an diesen Platz hinter der Schanze?
+function schaffbar(s, kante, p) {
+  for (const ab of [650, 500, 380, 260, 150]) {
+    const m = new Moped(s, { motor: 0, reifen: 0, federung: 0 }); let boost = 1;
+    m.x = kante - 1300; m.a = Math.atan(s.steigung(m.x)); m.y = s.hoehe(m.x) - 34; m.vx = 230;
+    for (let t = 0; t < 14 && m.x < p.x + 60; t += WERTE.schritt) {
+      if (boost && kante - m.x < ab) { boost = 0; m.boost = WERTE.boostDauer; }
+      m.boost = Math.max(0, m.boost - WERTE.schritt);
+      const d = m.a + m.w * .22 - Math.atan(s.steigung(m.x + Math.max(60, m.vx * .35)));
+      if (m.schritt(WERTE.schritt, { gas: true, vor: d < -.12, zurueck: d > .12 })) break;
+      if (Math.abs(p.x - m.x) < 48 && Math.abs(p.y - (m.y - 15)) < 54) return true;
+    }
+  }
+  return false;
+}
+
 class Moped {
   constructor(strecke, tuning, art = MOPEDS.flitzer) {
     this.s = strecke;
@@ -83,6 +147,7 @@ class Moped {
     const c = Math.cos(this.a), s = Math.sin(this.a);
     return { x: this.x + lx * c - ly * s, y: this.y + lx * s + ly * c };
   }
+  huepfen() { const c = Math.cos(this.a), s = Math.sin(this.a); this.vx += s * WERTE.huepfen; this.vy -= c * WERTE.huepfen; }
   schritt(dt, { gas, bremse, vor, zurueck } = {}) {
     const W = WERTE;
     let fx = 0, fy = W.schwerkraft, m = 0;
@@ -138,21 +203,59 @@ class Verfolger {
 class Rennen {
   constructor({ siege = 0, tuning = { motor: 0, reifen: 0, federung: 0 }, moped = 'flitzer', strecke = 'dorf', zufall = Math.random } = {}) {
     const W = WERTE;
-    const S = this.art = STRECKEN[strecke];
-    this.siege = siege; this.s = new Strecke(S); this.moped = new Moped(this.s, tuning, MOPEDS[moped]);
-    this.polizeiAb = S.laenge * (W.polizeiAb[0] + (W.polizeiAb[1] - W.polizeiAb[0]) * zufall());
-    this.gegner = new Verfolger(this.s, 60, S.gegner + Math.min(W.gegnerMehr, siege * W.gegnerPlus));
+    const endlos = this.endlos = strecke === 'endlos', S = this.art = endlos ? ENDLOS : STRECKEN[strecke];
+    this.siege = siege; this.s = endlos ? new Endlosstrecke() : new Strecke(S); this.moped = new Moped(this.s, tuning, MOPEDS[moped]);
+    this.polizeiAb = endlos ? Infinity : S.laenge * (W.polizeiAb[0] + (W.polizeiAb[1] - W.polizeiAb[0]) * zufall());
+    this.gegner = endlos ? null : new Verfolger(this.s, 60, S.gegner + Math.min(W.gegnerMehr, siege * W.gegnerPlus));
     this.polizei = null; this.polizeiWar = false; this.polizeiZeit = 0;
     this.boost = W.boostStart; this.salto = 0; this.saltos = 0; this.luftWinkel = 0;
     this.tarnt = false; this.tarnung = 0; this.kontrolle = 0; this.kontrollen = 0;
     // Messwerte für die Erfolge
     this.werte = { tempo: 0, luft: 0, flug: 0, rad: 0, einrad: 0, saltoMax: 0, decken: 0, steht: 0, rueckwaerts: false };
     this.ausdauer = W.ausdauer; this.zeit = 0; this.rest = 0; this.stand = 0;
-    this.status = 'faehrt';                            // sieg, zweiter, ueberschlag, leer, polizei
-    this.flaschen = [];
-    for (let x = 1100, i = 0; x < S.laenge - 600; x += W.flaschenAbstand, i++)
-      this.flaschen.push({ x, y: this.s.hoehe(x) - (i % 3 === 2 ? 95 : 45), da: true });
+    this.status = 'faehrt';                            // sieg, zweiter, ueberschlag, leer, polizei, auf der Endlostour auch tank
+    this.flaschen = []; this.kanister = []; this.weitester = 0; this.huepfZeit = 0;
+    if (endlos) { this.gebaut = 0; this.naechster = W.kanisterErster; this.nachschub(); }
+    else {
+      for (let x = 1100, i = 0; x < S.laenge - 600; x += W.flaschenAbstand, i++)
+        this.flaschen.push({ x, y: this.s.hoehe(x) - (i % 3 === 2 ? 95 : 45), da: true });
+      this.s.rampen.forEach((q, i) => { if (i % 2) this.bogen(flugbahn(this.s, q.x, 430), 3); });
+    }
     this.meldungen = [];                               // Ereignisse für Klang und Anzeige
+  }
+  // Flaschen gleichmäßig auf eine Flugbahn legen. Wer sie alle will, muss genau so springen.
+  bogen(bahn, n) {
+    for (let i = 0; i < n; i++) { const p = bahn[Math.round(bahn.length * (.12 + .76 * i / (n - 1)))]; if (p && !this.flaschen.some(f => Math.hypot(f.x - p.x, f.y - p.y) < 42)) this.flaschen.push({ ...p, da: true, klein: true }); }
+  }
+  // Endlostour: Flaschen und Kanister für die nächsten Schanzen legen
+  nachschub() {
+    const W = WERTE, s = this.s;
+    while (this.gebaut < this.weitester + 4500 || !this.kanister.some(k => k.x > this.weitester + 60)) {
+      const i = this.schanze = (this.schanze ?? -1) + 1; s.hoehe((s.rampen[i]?.x ?? this.gebaut + 2200) + 2200);
+      const q = s.rampen[i], n = this.kanister.length;
+      if (q.x > this.naechster) {
+        // Die ersten zwei stehen am Boden. Danach hängen sie in der Luft, und das nötige Tempo steigt bis zu einem, das nur mit Boost geht.
+        let tempo = n < 2 ? 0 : Math.min(560, 400 + (n - 2) * 24), bahn, p = { x: q.x - 620, y: s.hoehe(q.x - 620) - 40 };
+        for (; tempo; tempo -= 30) {
+          bahn = flugbahn(s, q.x, tempo); p = bahn[Math.floor(bahn.length * Math.min(.58, .4 + n * .025))];
+          if (tempo < 400 || schaffbar(s, q.x, p)) break;       // zu schwer fürs erste Moped: näher an die Schanze hängen
+        }
+        q.tempo = tempo;                                         // für das Schild vor der Schanze
+        this.kanister.push({ ...p, tempo, kante: q.x, da: true });
+        this.naechster = q.x + W.kanisterAb + (W.kanisterBis - W.kanisterAb) * (1 - Math.exp(-n / 6));
+        if (tempo) this.bogen(bahn.filter(b => b.x < p.x - 60), 2); else this.bogen(flugbahn(s, q.x, 400), 5);
+      } else this.bogen(flugbahn(s, q.x, [380, 440, 410, 480][i % 4]), 5);
+      const x = q.x - 760; if (i % 2 === 0) this.flaschen.push({ x, y: s.hoehe(x) - 45, da: true });
+      this.gebaut = q.x;
+    }
+    // Weit hinten Liegengebliebenes vergessen
+    const alt = this.weitester - 6000; if (this.flaschen[0]?.x < alt) this.flaschen = this.flaschen.filter(f => f.x > alt);
+  }
+  get meter() { return Math.max(0, Math.floor(this.weitester / WERTE.pxProMeter)); }
+  get naechsterKanister() { return this.kanister.find(k => k.da && k.x > this.moped.x - 200); }
+  huepfen() {
+    if (this.status !== 'faehrt' || this.huepfZeit > 0 || !this.moped.boden) return false;
+    this.huepfZeit = WERTE.huepfPause; this.moped.huepfen(); this.werte.huepfer = (this.werte.huepfer ?? 0) + 1; this.meldungen.push('huepfer'); return true;
   }
   // e = { gas, bremse, vor, zurueck }
   weiter(sekunden, e) {
@@ -196,15 +299,25 @@ class Rennen {
       m.a = Math.atan2(Math.sin(m.a), Math.cos(m.a));
     }
     if (m.x < -300) { w.rueckwaerts = true; m.x = -300; m.vx = Math.max(0, m.vx); }
-    if (!this.kontrolle) this.ausdauer = Math.max(0, this.ausdauer - (e.gas ? W.verbrauchGas : W.verbrauchRollen) * dt);
-    for (const f of this.flaschen) if (f.da && Math.abs(f.x - m.x) < 62 && Math.abs(f.y - (m.y - 15)) < 72) {
-      f.da = false; this.ausdauer = Math.min(W.ausdauer, this.ausdauer + W.flasche);
-      this.boost = Math.min(W.boostMax, this.boost + W.boostFlasche); this.meldungen.push('flasche');
+    // Auf der Endlostour ist this.ausdauer der Tank
+    if (!this.kontrolle) this.ausdauer = Math.max(0, this.ausdauer - (this.endlos ? e.gas ? W.tankGas : W.tankRollen : e.gas ? W.verbrauchGas : W.verbrauchRollen) * dt);
+    this.huepfZeit = Math.max(0, this.huepfZeit - dt);
+    if (this.endlos) {
+      if (m.x > this.weitester) { this.weitester = m.x; if (this.gebaut < m.x + 3500) this.nachschub(); }
+      for (const k of this.kanister) if (k.da && Math.abs(k.x - m.x) < 58 && Math.abs(k.y - (m.y - 15)) < 64) {
+        k.da = false; if (this.ausdauer <= 3) w.reserve = true; w.kanister = (w.kanister ?? 0) + 1; this.ausdauer = W.ausdauer; this.meldungen.push('kanister'); this.nachschub();
+      }
     }
-    this.gegner.schritt(dt);
+    for (const f of this.flaschen) if (f.da && Math.abs(f.x - m.x) < 62 && Math.abs(f.y - (m.y - 15)) < 72) {
+      f.da = false; if (!this.endlos) this.ausdauer = Math.min(W.ausdauer, this.ausdauer + (f.klein ? W.bogenAusdauer : W.flasche));
+      this.boost = Math.min(W.boostMax, this.boost + (this.endlos ? W.tourBoost : f.klein ? W.bogenBoost : W.boostFlasche)); this.meldungen.push('flasche');
+    }
+    this.gegner?.schritt(dt);
     this.streife(dt);
     this.stand = this.ausdauer <= 0 && Math.abs(m.vx) < 12 ? this.stand + dt : 0;
-    if (this.status === 'faehrt' && this.stand > .8) return this.ende('leer');
+    // Tank leer: vorbei, sobald es 2 Sekunden nicht mehr vorwärts geht. Sonst schaukelt das Moped ewig im Tal.
+    if (this.endlos && this.ausdauer <= 0) { if (m.vx > 12) this.rollt = this.zeit; if (this.zeit - (this.rollt ??= this.zeit) > 2 || this.zeit - (this.leerSeit ??= this.zeit) > 12) this.stand = 1; } else this.leerSeit = this.rollt = undefined;
+    if (this.status === 'faehrt' && this.stand > .8) return this.ende(this.endlos ? 'tank' : 'leer');
     if (this.status === 'faehrt' && m.x >= this.art.laenge) this.ende(this.gegner.x < this.art.laenge ? 'sieg' : 'zweiter');
   }
   streife(dt) {
@@ -235,7 +348,8 @@ class Rennen {
   ende(status) { this.status = status; this.meldungen.push(status); }
   geld() {
     const W = WERTE;
+    if (this.endlos) return this.saltos * W.saltoGeld + Math.floor(this.meter / W.meterProEuro / 5) * 5;
     return this.status === 'polizei' ? -W.strafe : this.saltos * W.saltoGeld + Math.round(this.art.geld * ({ sieg: W.sieg + Math.min(10, this.siege) * W.siegPlus, zweiter: W.niederlage }[this.status] ?? W.niederlage / 2) / 5) * 5;
   }
 }
-if (typeof module !== 'undefined') module.exports = { WERTE, MOPEDS, STRECKEN, Strecke, Moped, Rennen };
+if (typeof module !== 'undefined') module.exports = { WERTE, MOPEDS, STRECKEN, ENDLOS, Strecke, Endlosstrecke, Moped, Rennen };
