@@ -46,18 +46,20 @@ button:disabled{opacity:.55;cursor:default}
 #level i{position:absolute;inset:0 auto 0 0;background:var(--messing)}
 #auftraege{display:grid;gap:3px;justify-items:start;font-size:20px;color:var(--schrift);-webkit-text-stroke:4px var(--kontur);paint-order:stroke fill}
 #auftraege .fertig{color:var(--messing)}
-#knapp{position:fixed;left:0;right:0;top:43%;text-align:center;font-size:32px;color:var(--messing);-webkit-text-stroke:7px var(--kontur);paint-order:stroke fill;pointer-events:none}
+/* Meldungen stehen klein am rechten Rand, damit die Fahrbahn frei bleibt. Nur Warnungen kommen oben in die Mitte. */
+#neues{position:fixed;z-index:5;right:16px;top:140px;display:grid;gap:8px;justify-items:end;text-align:right;max-width:min(290px,34vw);pointer-events:none}
+#knapp{font-size:22px;line-height:1.15;color:var(--messing);-webkit-text-stroke:5px var(--kontur);paint-order:stroke fill;pointer-events:none}
 #knapp.hopp{animation:hopp .3s}
 #liste.auftrag{height:261px;grid-auto-rows:max-content;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;gap:5px;padding-right:4px}
 #liste.auftrag button{grid-template-columns:minmax(0,1fr) auto;min-height:48px;padding:4px 10px;gap:0 10px;touch-action:pan-y;white-space:normal;line-height:1.1}
 #liste small{grid-column:1/3;font-size:17px}
 #liste.stil button{min-height:48px;gap:0 12px;padding:3px 12px}#liste.stil small{grid-column:2/4;white-space:normal;line-height:1.05}#liste.stil{gap:4px}#liste.stil i{border-radius:4px}
 h2{margin:6px 0 0;font-size:21px;line-height:1.1}
-#erfolg{position:fixed;z-index:5;left:50%;top:18px;translate:-50% 0;display:grid;grid-template-columns:50px auto;gap:0 12px;align-items:center;width:max-content;max-width:min(480px,92vw);padding:8px 18px 8px 10px;background:var(--papier);border:4px solid var(--dunkel);border-radius:6px;pointer-events:none;animation:herein .35s ease-out}
-#erfolg svg{width:50px;grid-row:span 2;fill:var(--messing);stroke:var(--dunkel);stroke-width:2;stroke-linejoin:round}
+#erfolg{display:grid;grid-template-columns:36px auto;gap:0 10px;align-items:center;text-align:left;padding:6px 12px 6px 8px;background:var(--papier);border:4px solid var(--dunkel);border-radius:6px;pointer-events:none;animation:herein .35s ease-out}
+#erfolg svg{width:36px;grid-row:span 2;fill:var(--messing);stroke:var(--dunkel);stroke-width:2;stroke-linejoin:round}
 #erfolg path{fill:#2b4f86}#erfolg .stern{fill:var(--papier);stroke:none}
-#erfolg b{font-size:24px;line-height:1.1}#erfolg span{font-size:18px;line-height:1.15}
-@keyframes herein{from{transform:translateY(-130%)}}
+#erfolg b{font-size:20px;line-height:1.1}#erfolg span{font-size:16px;line-height:1.15}
+@keyframes herein{from{transform:translateX(120%)}}
 #halt{width:56px;height:56px;padding:0;display:grid;place-items:center;background:var(--papier)}
 #halt svg{width:26px;fill:var(--dunkel)}
 #rechts{position:fixed;right:16px;top:16px;gap:14px;text-align:center;font-size:20px;line-height:1.1;color:var(--schrift);-webkit-text-stroke:4px var(--kontur);paint-order:stroke fill}
@@ -74,7 +76,7 @@ h2{margin:6px 0 0;font-size:21px;line-height:1.1}
 .hopp .behaelter{animation:hopp .35s}
 @keyframes wippen{to{transform:rotate(4deg)}}
 @keyframes hopp{40%{transform:scale(1.22)}}
-#meldung{white-space:pre-line;line-height:1.15;position:fixed;left:0;right:0;top:21%;text-align:center;font-size:44px;color:var(--schrift);-webkit-text-stroke:8px var(--kontur);paint-order:stroke fill;pointer-events:none}
+#meldung{white-space:pre-line;line-height:1.15;font-size:22px;color:var(--schrift);-webkit-text-stroke:5px var(--kontur);paint-order:stroke fill;pointer-events:none}
 
 /* Pfeile: Kreuz unten rechts (zweite Skizze) oder auf beide Daumen verteilt (erste Skizze) */
 #pfeile{position:fixed;right:20px;bottom:20px;width:228px;height:228px;touch-action:none}
@@ -82,6 +84,7 @@ h2{margin:6px 0 0;font-size:21px;line-height:1.1}
 .pfeil svg{display:block;width:100%;height:100%;fill:var(--papier);stroke:var(--dunkel);stroke-width:2.6;stroke-linejoin:round;opacity:.82}
 .pfeil.an svg{fill:var(--messing);opacity:1;scale:.93}
 .pfeil span{display:none}
+#meldung.warnung{position:fixed;left:0;right:0;top:14px;text-align:center;font-size:32px;-webkit-text-stroke-width:7px}
 #hoch{left:76px;top:0}#runter{left:76px;bottom:0}#links{left:0;top:76px}#rechtsab{right:0;top:76px}
 #runter svg{transform:rotate(180deg)}#links svg{transform:rotate(-90deg)}#rechtsab svg{transform:rotate(90deg)}
 #pfeile.weit{left:0;right:0;bottom:0;width:auto;height:min(300px,62vh)}
@@ -128,9 +131,9 @@ p{margin:8px 0 14px;line-height:1.3}
   #zahlen{margin-bottom:6px}#zahlen div{display:flex;gap:8px;align-items:baseline;font-size:16px}#zahlen b{font-size:20px;order:2}
   #liste{grid-template-columns:1fr 1fr;gap:5px;margin-bottom:6px;min-height:0}#liste.tuning button{min-height:36px;grid-template-columns:1fr auto}#text{display:none}#reiter{margin-bottom:5px}#reiter button{min-height:36px;font-size:15px}#liste button{min-height:44px;font-size:16px;gap:1px 7px;padding:3px 7px;grid-template-columns:18px 1fr auto}#liste i{width:18px;height:18px}#liste em{font-size:14px}
   #los{min-height:46px;font-size:22px}.klein{margin-top:5px}.klein button{min-height:40px;font-size:15px}
-  #pfeile:not(.weit){scale:.75;transform-origin:100% 100%}.behaelter,.karte{height:66px;min-width:56px}.behaelter{width:56px}.behaelter b,.karte b{font-size:19px;bottom:4px}#meldung{font-size:30px;top:16%}#knapp{font-size:24px}#auftraege{font-size:14px;gap:0}#liste.auftrag{grid-template-columns:1fr;height:118px}#liste.stil small{display:none}#liste.stil button{min-height:36px}#liste.stil i{grid-row:auto}#liste.auftrag button{grid-template-columns:1fr auto;min-height:34px}#liste small{font-size:14px}h2{font-size:17px}#erfolg{top:6px}#erfolg b{font-size:19px}#erfolg span{font-size:15px}#reiter button{padding:2px}
+  #pfeile:not(.weit){scale:.75;transform-origin:100% 100%}.behaelter,.karte{height:66px;min-width:56px}.behaelter{width:56px}.behaelter b,.karte b{font-size:19px;bottom:4px}#neues{top:8px;right:144px;gap:2px;max-width:min(290px,37vw)}#meldung,#knapp{font-size:17px}#meldung.warnung{position:static;text-align:right;font-size:22px}#neues:has(#erfolg:not([hidden])) :is(#knapp,#meldung:not(.warnung)),#meldung.warnung:not([hidden])~#erfolg,#knapp:has(~.warnung:not([hidden])){display:none}#auftraege{font-size:14px;gap:0}#liste.auftrag{grid-template-columns:1fr;height:118px}#liste.stil small{display:none}#liste.stil button{min-height:36px}#liste.stil i{grid-row:auto}#liste.auftrag button{grid-template-columns:1fr auto;min-height:34px}#liste small{font-size:14px}h2{font-size:17px}#erfolg b{font-size:17px}#erfolg span{font-size:14px}#reiter button{padding:2px}
 }
-@media(max-width:480px){.weit .pfeil{width:72px;height:72px}.weit #rechtsab{left:100px}.weit #runter{right:100px}#best{font-size:17px;padding:4px 8px}#auftraege{font-size:15px;margin-top:14px}#level{min-width:112px}#meldung{font-size:30px}#knapp{font-size:25px}#rechts{gap:8px}#oben{gap:6px}.klein{flex-wrap:wrap}}
+@media(max-width:480px){.weit .pfeil{width:72px;height:72px}.weit #rechtsab{left:100px}.weit #runter{right:100px}#best{font-size:17px;padding:4px 8px}#auftraege{font-size:15px;margin-top:14px}#level{min-width:112px}#neues{right:10px;max-width:40vw}#neues:has(#erfolg:not([hidden])) :is(#knapp,#meldung:not(.warnung)){display:none}#meldung,#knapp{font-size:17px}#meldung.warnung{top:225px;font-size:26px}#rechts{gap:8px}#oben{gap:6px}.klein{flex-wrap:wrap}}
 @media(max-width:480px) and (orientation:portrait){#pfeile.weit .pfeil{bottom:135px}#pfeile.weit{height:400px}#pfeile:not(.weit){bottom:125px}#tafel{padding:12px 16px}h1{font-size:30px}#text{font-size:17px;line-height:1.15;margin:4px 0 8px}#zahlen{margin-bottom:8px}#zahlen div{display:flex;gap:8px;align-items:baseline;font-size:16px}#zahlen b{font-size:20px;order:2}#liste{gap:5px;margin-bottom:8px;min-height:0}#liste.strecke em{font-size:14px}#tafel:not([data-r=rad]) #text{display:none}#reiter button{min-height:42px;font-size:16px}#liste button{min-height:46px;padding:3px 10px}#los{min-height:54px;font-size:24px}.klein{margin-top:6px}.klein button{min-height:44px;font-size:16px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -151,9 +154,11 @@ p{margin:8px 0 14px;line-height:1.3}
   <div class="pfeil" id="links"><svg viewBox="0 0 40 40"><path d="M20 3 36 20H27V37H13V20H4Z"/></svg></div>
   <div class="pfeil" id="rechtsab"><svg viewBox="0 0 40 40"><path d="M20 3 36 20H27V37H13V20H4Z"/></svg></div>
 </div>
-<div id="meldung" hidden></div>
+<div id="neues">
 <div id="knapp" hidden></div>
+<div id="meldung" hidden></div>
 <div id="erfolg" role="status" hidden><svg viewBox="0 0 40 40"><path d="M10 2h8l4 12h-6zM30 2h-8l-4 12h6z"/><circle cx="20" cy="25" r="12"/><path class="stern" d="m20 17 2.4 5.2 5.6.6-4.2 3.8 1.2 5.6-5-2.9-5 2.9 1.2-5.6-4.2-3.8 5.6-.6z"/></svg><b></b><span></span></div>
+</div>
 <div id="menue"><div id="tafel">
   <h1 id="titel">Motorrad-Spiel</h1>
   <p id="text">Das Spiel lädt.</p>
