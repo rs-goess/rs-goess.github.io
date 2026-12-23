@@ -71,7 +71,7 @@ nav{display:flex;gap:5px;padding:10px 10px 0}nav button{flex:1;padding:0 4px;min
 #g-boost.leer{background:var(--zu);color:var(--matt)}.punkte{display:flex;gap:6px}.punkte i{width:20px;height:20px;border:2.5px solid currentColor;border-radius:50%;background:linear-gradient(0deg,var(--weiss) var(--v,0%),transparent 0)}
 .schalter{width:66px;height:36px;border:2.5px solid currentColor;border-radius:18px;position:relative;flex:none}.schalter::after{content:"";position:absolute;left:3px;top:3px;width:25px;height:25px;border-radius:50%;background:currentColor;transition:left .25s}.tarnt .schalter::after{left:33px}#g-tarn.tarnt{background:#C8D3A6}#g-tarn.ruf{animation:r .5s infinite alternate}@keyframes r{to{box-shadow:0 0 0 8px var(--rot)}}
 #karte{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:620px;padding:20px 30px;text-align:center}#karte h2{font-size:54px}#karte p{margin:8px 0;font-size:24px}#karte .plus{font:var(--dicke) 46px/1 var(--titel)}#karte .neu{background:var(--orange);border:2.5px solid var(--stift);border-radius:var(--rund);padding:5px 8px}#karte div{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px}#karte button{flex:1 1 170px;min-height:68px;font-size:28px;font-family:var(--schrift)}
-#quer{position:fixed;inset:0;background:var(--papier);display:grid;place-content:center;text-align:center;font-size:30px;padding:30px;z-index:9}
+#quer{position:fixed;inset:0;background:var(--papier);display:grid;place-content:center;justify-items:center;gap:24px;text-align:center;font-size:30px;padding:30px;z-index:9}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -98,7 +98,7 @@ nav{display:flex;gap:5px;padding:10px 10px 0}nav button{flex:1;padding:0 4px;min
   </section>
   <div id="erfolg" hidden></div>
 </div>
-<div id="quer" hidden>Dreh das Tablet quer,<br>dann ist Platz zum Rennen.</div>
+<div id="quer" hidden><div>Dreh das Tablet quer,<br>dann ist Platz zum Rennen.</div><button id="querweiter">Hochkant weiter</button></div>
 <script src="kein-zoom.js"></script>
 <script src="phaser.min.js"></script>
 <script src="werkzeug.js"></script>
