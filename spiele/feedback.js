@@ -48,6 +48,14 @@
 
   function lies() { try { return JSON.parse(localStorage.getItem(ORT)) || {}; } catch (e) { return {}; } }
   function merk(k, neu) { var a = lies(); a[k] = Object.assign(a[k] || {}, neu); try { localStorage.setItem(ORT, JSON.stringify(a)); } catch (e) {} }
+  /* Zufallskennung für genau ein Spiel: Die Datenbank lässt damit je Gerät und Spiel nur eine Bewertung zu, die man ändern kann.
+     Sie entsteht erst beim ersten Abschicken. Ohne Browserspeicher bleibt sie leer. */
+  function kennung(k) {
+    var id = (lies()[k] || {}).id; if (id) return id;
+    var b = crypto.getRandomValues(new Uint8Array(16)); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128;
+    id = Array.prototype.map.call(b, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('').replace(/^(.{8})(.{4})(.{4})(.{4})/, '$1-$2-$3-$4-');
+    merk(k, { id: id }); return (lies()[k] || {}).id;
+  }
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   function sterne(n) { var s = el('span', 'fb-sterne'); s.setAttribute('role', 'img'); s.setAttribute('aria-label', n + ' von 5 Sternen'); s.appendChild(el('b', null, '★★★★★'.slice(0, n))); s.appendChild(document.createTextNode('★★★★★'.slice(n))); return s; }
 
@@ -81,33 +89,37 @@
 
   function dialog(k, stand, fertig) {
     css();
-    var d = el('dialog', 'fb-dialog'), wert = 0, titel = el('h2', null, 'Wie findest du „' + SPIELE[k].name + '“?'); titel.id = 'fb-titel';
+    var ich = lies()[k] || {}, aendern = !!(ich.bewertet && ich.id), vorbei = !!(ich.bewertet && !ich.id); /* vorbei: bewertet, bevor es die Kennung gab */
+    var d = el('dialog', 'fb-dialog'), wert = 0, titel = el('h2', null, vorbei ? 'Du hast „' + SPIELE[k].name + '“ schon bewertet' : aendern ? 'Deine Bewertung für „' + SPIELE[k].name + '“' : 'Wie findest du „' + SPIELE[k].name + '“?'); titel.id = 'fb-titel';
     d.setAttribute('aria-labelledby', 'fb-titel');
     var zu = el('button', 'fb-zu', '×'); zu.type = 'button'; zu.setAttribute('aria-label', 'Schließen'); zu.onclick = function () { d.close(); };
     var form = el('form'), wahl = el('fieldset', 'fb-wahl'); wahl.setAttribute('aria-label', 'Sterne');
+    function waehlen(n) { wert = n; Array.prototype.forEach.call(wahl.children, function (c, i) { c.classList.toggle('an', i < n); }); los.disabled = false; }
     [1, 2, 3, 4, 5].forEach(function (n) {
       var l = el('label', null, '★'), r = el('input'); r.type = 'radio'; r.name = 'fb-sterne'; r.value = n; r.setAttribute('aria-label', n === 1 ? '1 Stern' : n + ' Sterne');
-      r.onchange = function () { wert = n; Array.prototype.forEach.call(wahl.children, function (c, i) { c.classList.toggle('an', i < n); }); los.disabled = false; };
+      r.onchange = function () { waehlen(n); };
       l.appendChild(r); wahl.appendChild(l);
     });
     var frage = el('label', null, 'Was könnte man noch besser machen? (freiwillig)'), feld = el('textarea'); feld.maxLength = 300; frage.appendChild(feld);
-    var klein = el('p', 'fb-klein', 'Bitte ohne Namen. Herr Gößmann liest deinen Text und entscheidet, ob er hier für alle erscheint. '), ds = el('a', null, 'Datenschutz');
+    var klein = el('p', 'fb-klein', (aendern ? 'Du kannst Sterne und Text ändern. Ein neuer Text ersetzt den alten. ' : 'Pro Gerät zählt eine Bewertung, du kannst sie später ändern. ') + 'Bitte ohne Namen. Herr Gößmann liest deinen Text und entscheidet, ob er hier für alle erscheint. '), ds = el('a', null, 'Datenschutz');
     ds.href = (uebersicht ? '../' : '../../') + 'datenschutz.html#spiele-feedback'; ds.target = '_blank'; klein.appendChild(ds);
     var meldung = el('p', 'fb-meldung'); meldung.setAttribute('role', 'alert');
-    var los = el('button', 'fb-los', 'Abschicken'); los.disabled = true;
+    var los = el('button', 'fb-los', aendern ? 'Ändern' : 'Abschicken'); los.disabled = true;
     form.append(wahl, frage, klein, meldung, los);
+    if (aendern && ich.sterne) { wahl.children[ich.sterne - 1].querySelector('input').checked = true; waehlen(ich.sterne); feld.value = ich.text || ''; }
     form.onsubmit = function (e) {
       e.preventDefault(); if (!wert || los.disabled) return;
+      var text = feld.value.trim(), id = kennung(k);
+      if (!id) { meldung.textContent = 'Dein Browser darf hier nichts speichern, zum Beispiel im privaten Modus. Dann geht das Bewerten leider nicht.'; return; }
       los.disabled = true; meldung.textContent = '';
-      var text = feld.value.trim();
-      rpc('feedback_senden', { p_spiel: k, p_sterne: wert, p_text: text || null }).then(function () {
-        merk(k, { bewertet: true });
-        titel.textContent = 'Danke für deine Bewertung!';
+      rpc('feedback_senden', { p_spiel: k, p_sterne: wert, p_text: text || null, p_geraet: id }).then(function () {
+        merk(k, { bewertet: true, sterne: wert, text: text });
+        titel.textContent = aendern ? 'Deine Bewertung ist geändert.' : 'Danke für deine Bewertung!';
         form.replaceWith(el('p', null, text ? 'Deine Idee ist bei Herrn Gößmann angekommen.' : 'Deine Sterne sind gezählt.'));
         if (fertig) fertig();
       }, function (f) { los.disabled = false; meldung.textContent = TEXTE[f.message] || 'Das hat nicht geklappt. Probier es gleich nochmal.'; });
     };
-    d.append(zu, titel, form);
+    d.append(zu, titel, vorbei ? el('p', null, 'Pro Gerät zählt eine Bewertung für jedes Spiel. Deine ist schon gespeichert.') : form);
     var liste = (stand && stand.kommentare) || [];
     if (liste.length) {
       d.appendChild(el('h3', null, 'Das sagen andere'));
@@ -148,8 +160,9 @@
         var s = stand[k] || { anzahl: 0, kommentare: [] };
         var alt = box.querySelector('.fb-zeile'), b = el('button', 'fb-zeile'), n = s.kommentare.length; b.type = 'button';
         b.appendChild(el('i', null, '★'));
-        if (s.schnitt != null) b.append(el('b', null, Number(s.schnitt).toLocaleString('de-DE', { minimumFractionDigits: 1 })), el('span', null, '(' + s.anzahl + ')' + (n ? ' · ' + n + (n === 1 ? ' Kommentar' : ' Kommentare') : '') + ' · Bewerten'));
-        else b.appendChild(el('span', null, n ? n + (n === 1 ? ' Kommentar' : ' Kommentare') + ' · Bewerten' : 'Bewerten'));
+        var ich = lies()[k] || {}, tun = !ich.bewertet ? 'Bewerten' : ich.id && ich.sterne ? 'Deine Sterne: ' + ich.sterne : 'Schon bewertet';
+        if (s.schnitt != null) b.append(el('b', null, Number(s.schnitt).toLocaleString('de-DE', { minimumFractionDigits: 1 })), el('span', null, '(' + s.anzahl + ')' + (n ? ' · ' + n + (n === 1 ? ' Kommentar' : ' Kommentare') : '') + ' · ' + tun));
+        else b.appendChild(el('span', null, n ? n + (n === 1 ? ' Kommentar' : ' Kommentare') + ' · ' + tun : tun));
         b.setAttribute('aria-label', SPIELE[k].name + ': ' + b.textContent.slice(1));
         b.onclick = function () { dialog(k, s, uebersichtZeigen); };
         if (alt) alt.replaceWith(b); else box.appendChild(b);

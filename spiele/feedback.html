@@ -82,7 +82,7 @@
     var l = $('liste'); l.textContent = '';
     gefiltert.filter(function (e) { return art(e) === tab; }).forEach(function (e) {
       var li = el('li', 'eintrag'), h = el('header'), st = el('span', 'st', '★'.repeat(e.sterne) + '☆'.repeat(5 - e.sterne)); st.setAttribute('aria-label', e.sterne + ' von 5 Sternen'); st.setAttribute('role', 'img');
-      h.append(el('b', null, name(e.spiel)), st, el('span', null, new Date(e.erstellt).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' })));
+      h.append(el('b', null, name(e.spiel)), st, el('span', null, new Date(e.erstellt).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }) + (e.geaendert ? ' · geändert ' + new Date(e.geaendert).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }) : '')));
       li.appendChild(h); if (e.text) li.appendChild(el('p', null, e.text));
       if (e.hinweis) li.appendChild(el('div', 'warn', 'Bitte genau ansehen: ' + e.hinweis.replace('pruefen: ', '')));
       var r = el('div', 'reihe');
