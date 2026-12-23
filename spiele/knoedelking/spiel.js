@@ -36,13 +36,15 @@ const CLIPS = [
     art(t, b, d) { const u = Math.abs(Math.sin(t * 2)); d.setX(110); b.setPosition(-90 + u * 145, 0).setAngle(u * 200).gr(u > .97 ? .7 : 1, u > .97 ? 1.15 : 1); d.setAngle(u > .97 ? 3 : 0); } },
   { konto: '@fliegenfan', titel: 'Knödel trifft Fliege.\nFliege gewinnt.', farbe: 0xb7d3a0, ding: 'brummer', dy: -90,
     art(t, b, d) { const h = Math.max(0, Math.sin(t * 1.2)) * 110; b.setPosition(0, 40 - h).gr(.9); d.setPosition(0, -48 - h + 6 * Math.sin(t * 20)); } },
+  { konto: '@streamfliege', titel: 'LIVE: Ich esse Knödel.\nStunde 9', farbe: 0xf0b48a, ding: 'streamfliege', dy: -40,
+    art(t, b, d) { d.setPosition(-20, -40 + 8 * Math.sin(t * 3)).gr(1.8).setAngle(4 * Math.sin(t * 2)); const u = t % 1.5 / 1.5; b.setPosition(120 - u * 130, 40 - u * 40).gr(.5 * (1 - u * .5)); } },
   { konto: '@faltanleitung', titel: 'So faltest du einen Knödel.\nSchritt 1: Geht nicht.', farbe: 0xe6c2c9, ding: null,
     art(t, b) { const u = Math.max(0, Math.sin(t * 2.4)); b.setPosition(0, u * 34).gr(1.4 + u * .4, 1.4 - u * .7); } },
   { konto: '@nur_noch_einer', titel: 'Nur noch ein Clip,\ndann höre ich auf', farbe: 0x9ccfd8, ding: 'minihandy', dy: -30,
     art(t, b, d) { d.setAngle(5 * Math.sin(t * 2)).gr(1.25); b.setPosition(-1000, 0); } }
 ];
 const ORT = { maschine: 100, ofen: 255, kasse: 400, feld: 600 };
-const BRETT = 'knoedelking-stand', BESTZEIT = 'knoedelking-bestzeit';
+const BRETT = 'knoedelking-stand', BESTZEIT = 'knoedelking-bestzeit', KAISERZEIT = 'knoedelking-kaiserzeit';
 const MASS = { hoehe: 540, boden: 400, tisch: 432 };
 function messen() {
   const h = Math.round(Phaser.Math.Clamp(960 * innerHeight / Math.max(1, innerWidth), 540, 720));
@@ -54,7 +56,7 @@ const speicher = {
   weg(k) { try { localStorage.removeItem(k); } catch { /* egal */ } }
 };
 const FENSTER = { flaeche: '#fbf3df', text: '#2b2a33', knopf: '#ffffff', haupt: '#f0b429', hauptText: '#2b2a33', rand: '#8a5f38', schrift: 'Text, sans-serif' };
-Spielstand.einrichten({ spiel: 'knoedelking', titel: 'Knödel King', schluessel: [BRETT, BESTZEIT, 'knoedelking-orden', 'knoedelking-stil'],
+Spielstand.einrichten({ spiel: 'knoedelking', titel: 'Knödel King', schluessel: [BRETT, BESTZEIT, KAISERZEIT, 'knoedelking-orden', 'knoedelking-stil'],
   lohnt: d => !!(d[BRETT] || d[BESTZEIT] || Object.keys(JSON.parse(d['knoedelking-orden'] ?? '{}').da ?? {}).length),
   kurz: d => { const s = JSON.parse(d[BRETT] ?? 'null'), n = Object.keys(JSON.parse(d['knoedelking-orden'] ?? '{}').da ?? {}).length; return `${s ? `${Math.floor(s.taler)} Taler, ` : ''}${n} Orden`; },
   farben: FENSTER });
@@ -88,6 +90,7 @@ function landschaft(szene, stuecke = 0) {
   szene.wolken = [haengt('wolke', 330, b * .33), haengt('wolke', 590, b * .24)];
   bild(szene, 'huegel1', 480, b + 14, 500, 150);
   schloss(szene, stuecke); bild(szene, 'huegel2', 480, b + 20, 500, 120);
+  szene.children.list.forEach(o => o.setScrollFactor(0));   // der Hintergrund bleibt beim Ortswechsel stehen
   bild(szene, 'boden', 480, b, 500, 0);
 }
 function pendeln(szene, t) { szene.sonne.rotation = Math.sin(t * .7) * .02; szene.wolken.forEach((w, i) => { w.rotation = Math.sin(t * .5 + i * 2) * .035; }); }
@@ -97,6 +100,7 @@ function vorhang(szene, zu, danach) {
   szene.vorhangLaeuft = zu;
   const [a, e] = zu ? [-505, 0] : [0, -505], y = MASS.hoehe - 760;
   const l = bild(szene, 'vorhang', a, y, 0, 0).setDepth(900), r = bild(szene, 'vorhang', 960 - a, y, 500, 0).setDepth(900);
+  l.setScrollFactor(0); r.setScrollFactor(0);
   ton({ form: 'rauschen', dauer: .5, laut: .04 });
   szene.tweens.add({ targets: l, x: e, duration: 520, ease: 'Sine.easeInOut' });
   szene.tweens.add({ targets: r, x: 960 - e, duration: 520, ease: 'Sine.easeInOut', onComplete: () => { if (zu) danach(); else { l.destroy(); r.destroy(); } } });
@@ -116,7 +120,7 @@ function baecker(szene, x, y) {
   c.nimm = w => {
     c.werkzeug.setVisible(w !== 'hand');
     if (w === 'hand') return;
-    const px = { klatsche: 19, laser: 13 }[w] ?? 12;
+    const px = { klatsche: 19, laser: 13, schaufel: 18, kanne: 24 }[w] ?? 12;
     c.werkzeug.setTexture(w); c.werkzeug.setOrigin((px + RAND) * K / c.werkzeug.width, (6 + RAND) * K / c.werkzeug.height);
   };
   c.kleide();
@@ -149,7 +153,9 @@ class Titel extends Phaser.Scene {
     this.figur = baecker(this, 770, MASS.boden + 70).setScale(1.95);
     this.figur.nimm('sichel'); this.figur.blick(-1);
     knopf(this, 310, 345 + o * 1.3, 340, 74, this.stand ? 'Weiterspielen' : 'Los geht’s', () => this.los(this.stand), 'gold', 30);
-    if (this.stand) knopf(this, 310, 425 + o * 1.3, 250, 54, 'Neu anfangen', () => this.los(null), 'hell', 20);
+    const king = !this.stand?.king && (Orden.hat('king') || speicher.lesen(BESTZEIT));   // wer schon King war, darf gleich ins zweite Kapitel
+    if (this.stand) knopf(this, king ? 205 : 310, 425 + o * 1.3, king ? 200 : 250, 54, 'Neu anfangen', () => this.los(null), 'hell', king ? 17 : 20);
+    if (king) knopf(this, this.stand ? 415 : 310, 425 + o * 1.3, this.stand ? 200 : 300, 54, 'Als King weiter', () => { if (this.vorhangLaeuft) return; Spielstand.aufheben(); this.los(kingStand()); }, 'shirt', this.stand ? 17 : 20);
     this.ordenKnopf = knopf(this, 692, 40, 170, 48, `Orden ${Orden.zahl()}/${ORDENZAHL}`, () => { if (!this.vorhangLaeuft) this.scene.start('Orden'); }, 'gold', 18);
     knopf(this, istTouch && document.fullscreenEnabled ? 692 : 868, istTouch && document.fullscreenEnabled ? 96 : 40, istTouch && document.fullscreenEnabled ? 170 : 160, 48, 'Stil', () => { if (!this.vorhangLaeuft) this.scene.start('Stil'); }, 'shirt', 18);
     knopf(this, 868, 96, 160, 48, 'Spielstand', () => { if (!this.vorhangLaeuft) Spielstand.oeffnen(); }, 'hell', 18);
@@ -176,19 +182,22 @@ class Titel extends Phaser.Scene {
 class Spiel extends Phaser.Scene {
   constructor() { super('Spiel'); }
   create({ stand }) {
-    this.s = { weizen: 0, inMaschine: 0, brei: 0, imOfen: 0, ofenRest: 0, tisch: 0, taler: 0, zeit: 0, geklaut: 0, hat: [], ...stand };
+    this.s = { weizen: 0, inMaschine: 0, brei: 0, imOfen: 0, ofenRest: 0, tisch: 0, taler: 0, zeit: 0, geklaut: 0, hat: [], ...stand }; this.richteStandEin();
     Object.assign(this, { maschinenZeit: 0, sperre: 0, naechsteFliege: 4, schwung: 0, art: '', laufPhase: 0, summen: 0, sichern: 0, stopp: 0, bauchZeit: 9, takt: 0, taktZeit: 0, rauchZeit: 0, neuesStueck: null,
       faulenzt: 0, ordenSchild: null, fliegen: [], ladenOffen: false, handyOffen: false, clip: 0, fertig: false, ruht: false, finger: {}, inHand: null, gemalt: -1, zeigtTaler: null });
     kamera(this);
-    this.szenerie(); this.anzeigen(); this.baueLaden(); this.baueHandy(); this.steuerung();
+    this.szenerie(); this.baueOrte(); this.anzeigen(); this.baueLaden(); this.baueHandy(); this.steuerung();
+    this.children.list.forEach(o => { if (o.depth >= 85) o.setScrollFactor(0, 0, true); });
     this.zeigeAusbau(); this.zeichne();
+    if (this.s.ortX) { this.figur.x = Phaser.Math.Clamp(this.s.ortX, ...this.grenzen()); this.cameras.main.scrollX = ORTE[this.ort()].x; }
     vorhang(this, false); Orden.zeige(this);
+    if (this.s.king && !this.s.begruesst) { this.s.begruesst = true; this.time.delayedCall(1500, () => { this.melde('Der Hof hat Hunger', 'Geh zum Schloss, dort wartet ein Festmahl', 'schloss-knoedel'); this.melde('Neu im Laden', '12 neue Sachen, zum Beispiel die Füllspritze', 'spritze'); }); }
   }
   hat(k) { return this.s.hat.includes(k); }
   menge() { return Math.max(1, ...this.s.hat.map(k => KAUF[k].menge ?? 1)); }
   hacke() { return ['sichel', 'dia', 'gold'].find(k => this.hat(k)) ?? 'anfang'; }
   waffe() { return ['laser', 'klatsche'].find(k => this.hat(k)) ?? 'hand'; }
-  ofenPlatz() { return WERTE.ofenPlatz + (this.hat('mehr') ? WERTE.ofenMehr : 0); }
+  ofenPlatz() { return WERTE.ofenPlatz + (this.hat('mehr') ? WERTE.ofenMehr : 0) + (this.hat('grossofen') ? 20 : 0); }
   ofenDauer() { return this.hat('feuer') ? WERTE.ofenSuper : WERTE.ofen; }
 
   szenerie() {
@@ -226,7 +235,7 @@ class Spiel extends Phaser.Scene {
     this.schloss.stuecke.slice(this.neuesStueck, this.s.hat.length).filter(b => !b.visible).forEach((b, i) => { const y = b.y; b.setVisible(true).setY(y - 90).setAlpha(0); this.tweens.add({ targets: b, y, alpha: 1, duration: 550, delay: 150 + i * 200, ease: 'Bounce.easeOut' }); });
     this.neuesStueck = null; ton({ von: 90, bis: 60, dauer: .25, laut: .12 });
   }
-  zeigeAusbau() { this.ruehrer.setVisible(this.hat('teig')); this.zauberstern.setVisible(this.hat('zauber')); this.feuerschild.setVisible(this.hat('feuer')); this.platzschild.setVisible(this.hat('mehr')); }
+  zeigeAusbau() { this.ruehrer.setVisible(this.hat('teig')); this.zauberstern.setVisible(this.hat('zauber')); this.feuerschild.setVisible(this.hat('feuer')); this.platzschild.setVisible(this.hat('mehr')); this.zeigeOrte(); }
   anzeigen() {
     const wert = (x, was, g) => { bild(this, was, x, 27).gr(g).setDepth(100); return gross(this, x + 22, 27, '', 22).setOrigin(0, .5).setDepth(101); };
     bild(this, 'leiste', 480, 0, 490, 2).setDepth(99);
@@ -262,13 +271,15 @@ class Spiel extends Phaser.Scene {
   zone(x, y) {
     if (y < 62 || this.ladenOffen) return 'ui';
     if (this.handyOffen) return x < 420 ? 'ui' : 'weg';
+    if (this.tippeOrt(x, y)) return 'ui';
     if (this.taster) for (const n in this.taster) if (Math.hypot(x - this.taster[n][0], y - this.taster[n][1]) < 64) return n === 'aktion' ? n : 'lauf';
     return 'welt';
   }
   // Finger auf der Bühne: hinlaufen, dann dort arbeiten, solange er liegt.
   zeigen(px, py) {
     const f = this.figur.x, w = SCHLAG[this.waffe()].weite - 15, fliege = this.fliegen.find(o => Math.hypot(o.x - px, o.y - py) < 70);
-    const ziel = fliege ? (Math.abs(fliege.x - f) < w ? f : fliege.x) : px < 178 ? 132 : px < 335 ? ORT.ofen : px < 480 ? ORT.kasse : px < 585 ? px : Phaser.Math.Clamp(px, 612, 925);
+    const spritze = this.hat('spritze') && px > 480 && px < 582 ? SPRITZE : px;
+    const ziel = this.ort() !== 'kueche' ? this.zeigenOrt(px) : fliege ? (Math.abs(fliege.x - f) < w ? f : fliege.x) : px < 178 ? 132 : px < 335 ? ORT.ofen : px < 480 ? ORT.kasse : px < 585 ? spritze : Phaser.Math.Clamp(px, 612, 925);
     const d = ziel - f;
     return Math.abs(d) > 9 ? [Math.sign(d), false] : [0, true];
   }
@@ -277,10 +288,10 @@ class Spiel extends Phaser.Scene {
   baueLaden() {
     const h = MASS.hoehe, o = (h - 540) / 2, c = this.ladenBild = this.add.container(0, 0).setDepth(160).setVisible(false);
     c.add(this.add.rectangle(480, h / 2, 960, h, zahl(STIL.grund), .97).setInteractive());
-    this.karten = {}; this.wahl = 'feuer';
-    GRUPPEN.forEach((g, i) => c.add(gross(this, 126 + i * 236, 100 + o * .6, g, 25)));
+    this.karten = {}; this.wahl = this.waren()[0];
+    (this.s.king ? GRUPPEN2 : GRUPPEN).forEach((g, i) => c.add(gross(this, 126 + i * 236, 100 + o * .6, g, 25)));
     const reihe = [0, 0, 0, 0];
-    for (const [k, u] of Object.entries(KAUF)) {
+    for (const [k, u] of this.waren().map(k => [k, KAUF[k]])) {
       const x = 126 + u.gruppe * 236, y = 180 + o * .8 + reihe[u.gruppe] * (118 + o * .16);
       u.reihe = reihe[u.gruppe]++;
       const farben = Object.fromEntries(['brei', 'gold', 'gruen'].map(f => [f, bild(this, schild(this, 222, 106, f), x, y)]));
@@ -300,28 +311,27 @@ class Spiel extends Phaser.Scene {
   }
   maleKarten() {
     for (const [k, { farben, preis, wahl }] of Object.entries(this.karten)) {
-      const da = this.hat(k), geht = this.s.taler >= KAUF[k].preis;
+      const da = this.hat(k), darf = this.darf(k), geht = darf && this.s.taler >= KAUF[k].preis;
       farben.gold.setVisible(!da && geht); farben.gruen.setVisible(da); wahl.setVisible(k === this.wahl && !istTouch);
-      preis.setText(da ? 'gekauft' : `${KAUF[k].preis} Taler`).setAlpha(da || geht ? 1 : .55);
+      preis.setText(da ? 'gekauft' : darf ? `${KAUF[k].preis} Taler` : `erst ${KAUF[KAUF[k].braucht].name}`).setAlpha(da || geht ? 1 : .55);
     }
   }
   waehle(dx, dy) {
-    const u = KAUF[this.wahl], g = Phaser.Math.Clamp(u.gruppe + dx, 0, 3), in_ = Object.keys(KAUF).filter(k => KAUF[k].gruppe === g);
+    const u = KAUF[this.wahl], g = Phaser.Math.Clamp(u.gruppe + dx, 0, 3), in_ = this.waren().filter(k => KAUF[k].gruppe === g);
     this.wahl = in_[Phaser.Math.Clamp(u.reihe + dy, 0, in_.length - 1)];
     this.maleKarten();
   }
   kaufe(k) {
-    if (this.hat(k) || this.s.taler < KAUF[k].preis) { ton({ von: 160, bis: 110, form: 'square', laut: .06 }); return false; }
+    if (this.hat(k) || !this.darf(k) || this.s.taler < KAUF[k].preis) { ton({ von: 160, bis: 110, form: 'square', laut: .06 }); return false; }
     this.s.taler -= KAUF[k].preis; this.s.hat.push(k);
     [523, 659, 784].forEach((f, i) => this.time.delayedCall(i * 80, () => ton({ von: f, dauer: .2 })));
     this.maleKarten(); this.zeigeAusbau(); this.speichern(); this.neuesStueck = this.s.hat.length - 1;
-    this.konfetti(480, 200, 14, 200);
-    if (this.s.hat.length === Object.keys(KAUF).length) this.ende();
+    this.konfetti(480 + this.cameras.main.scrollX, 200, 14, 200);
+    if (!this.s.king && kapitel1.every(k => this.hat(k))) this.ende();
     return true;
   }
   ende() {
-    this.fertig = true;
-    speicher.weg(BRETT);
+    this.s.king = true; this.speichern(); this.fertig = true;
     const alt = speicher.lesen(BESTZEIT), neu = !alt || this.s.zeit < alt;
     if (neu) speicher.schreiben(BESTZEIT, this.s.zeit);
     this.time.delayedCall(600, () => vorhang(this, true, () => this.scene.start('Ende', { zeit: this.s.zeit, geklaut: this.s.geklaut, neu })));
@@ -361,6 +371,7 @@ class Spiel extends Phaser.Scene {
   moeglich() {
     const s = this.s, x = this.figur.x;
     if (this.nahe().length) return ['zuschlagen!', () => this.schlage(), WERTE.schlagen];
+    if (x < 0 || x > 960 || this.hat('spritze') && x >= 480 && x < 580) return this.ortMoeglich(x);
     if (x >= ORT.feld - 20) return ['hacken', () => this.hackeWeizen(), WERTE.hacken];
     if (x < 178) {
       if (s.weizen) return ['Weizen einfüllen', () => { s.inMaschine += s.weizen; s.weizen = 0; this.griff(); ton({ form: 'rauschen', dauer: .25, laut: .08 }); }, WERTE.griff];
@@ -372,7 +383,7 @@ class Spiel extends Phaser.Scene {
       if (s.brei) return ['Brei in den Ofen', () => { const n = Math.min(s.brei, this.ofenPlatz()); s.brei -= n; s.imOfen = n; s.ofenRest = this.ofenDauer(); this.griff(); ton({ von: 120, bis: 260, dauer: .3 }); }, WERTE.griff];
       return ['kein Brei da'];
     }
-    if (x < 480) return s.tisch ? ['verkaufen', () => this.verkaufe(), WERTE.griff] : ['noch keine Knödel'];
+    if (x < 480) return s.tisch || this.besteFrucht(s.gefuellt) ? ['verkaufen', () => this.verkaufe(), WERTE.griff] : ['noch keine Knödel'];
     return null;
   }
   griff() { this.schwung = 1; this.art = 'griff'; }
@@ -389,6 +400,8 @@ class Spiel extends Phaser.Scene {
   verkaufe() {
     let geld = 0, extra = 0;
     for (let i = 0; i < this.s.tisch; i++) { const z = this.hat('zauber') && Math.random() < WERTE.chance; geld += z ? WERTE.bonusTaler : 1; extra += z ? 1 : 0; }
+    for (const a of OBSTARTEN) for (; this.s.gefuellt[a] > 0; this.s.gefuellt[a]--) { const z = this.hat('zauber') && Math.random() < WERTE.chance; geld += OBST[a].wert * (z ? 2 : 1); extra += z ? 1 : 0; }
+    if (this.s.fest >= 2) { geld *= WERTE2.kanone; this.schiesse(geld); }
     this.s.taler += geld; this.s.tisch = 0; this.griff();
     Orden.gib(this, 'erster'); if (this.s.taler >= 300) Orden.gib(this, 'reich');
     for (let i = 0; i < Math.min(geld, 10); i++) {
@@ -407,7 +420,7 @@ class Spiel extends Phaser.Scene {
     for (const f of w.alle ? ziele : ziele.slice(0, 1)) {
       f.leben -= w.kraft; if (this.waffe() !== 'hand') f.waffeBenutzt = true; this.konfetti(f.x, f.y, 5, 70);
       if (f.leben > 0) { f.y -= 45; f.x += f.x < x ? -30 : 30; f.sitzt = 0; continue; }
-      this.s.tisch += f.beute; Orden.zaehle(this, 'fliegen'); if (f.gross && !f.waffeBenutzt) Orden.gib(this, 'faust');
+      this.s.tisch += f.beute; Orden.zaehle(this, 'fliegen'); if (f.stream) Orden.zaehle(this, 'stream'); if (f.gross && !f.stream && !f.waffeBenutzt) Orden.gib(this, 'faust');
       this.fliegen.splice(this.fliegen.indexOf(f), 1);
       f.faden.destroy();   // Faden reißt, die Pappfliege klappt um
       this.tweens.add({ targets: f, y: MASS.boden + 40, angle: 180, scaleY: .25, duration: 420, ease: 'Bounce.easeOut', onComplete: () => this.tweens.add({ targets: f, alpha: 0, duration: 400, onComplete: () => f.destroy() }) });
@@ -416,7 +429,9 @@ class Spiel extends Phaser.Scene {
     if (this.waffe() === 'laser') { ton({ von: 320, bis: 90, dauer: .28, form: 'sawtooth', laut: .06 }); ton({ von: 90, bis: 180, dauer: .3, form: 'square', laut: .03 }); } else ton({ von: 200, bis: 70, form: 'square', laut: .08 });
     if (!ruhig) this.cameras.main.shake(70, .003);
   }
-  neueFliege(gross = this.s.hat.length >= WERTE.brummerAb && Math.random() < WERTE.brummerChance) {
+  neueFliege(gross) {
+    if (gross === undefined && this.s.hat.length >= 3 && Math.random() < .3 && !this.fliegen.some(f => f.stream)) return this.neueStreamfliege();
+    gross ??= this.s.hat.length >= WERTE.brummerAb && Math.random() < WERTE.brummerChance;
     const m = gross ? 1.6 : 1, fl = [-1, 1].map(r => bild(this, 'fluegel', (4 + r * 5) * m, -10 * m, 9, 31).gr(m));
     const koerper = bild(this, gross ? 'brummer' : 'fliege', 0, 0), ladung = Array.from({ length: gross ? WERTE.brummerBeute : 1 }, (_, i, n = gross ? 3 : 1) => bild(this, 'knoedel', (i - (n - 1) / 2) * 20, 26 * m).setVisible(false));
     const f = this.add.container(Math.random() < .5 ? -50 : 560, 130, [fl[0], koerper, fl[1], ...ladung]).setDepth(40);
@@ -433,12 +448,13 @@ class Spiel extends Phaser.Scene {
     }
     for (const f of [...this.fliegen]) {
       f.takt += dt * 9;
-      const zx = f.beute || !duft ? f.ziel + 200 : f.ziel, zy = f.beute || !duft ? -60 : MASS.tisch - (f.gross ? 46 : 34);
+      const zx = f.beute || !duft ? f.ziel + 200 : f.ziel, zy = f.beute || !duft ? -60 : MASS.tisch - (f.stream ? 66 : f.gross ? 46 : 34);
       const dx = zx - f.x, dy = zy - f.y, d = Math.hypot(dx, dy), v = f.tempo * dt;
       if (d > v) { f.x += dx / d * v; f.y += dy / d * v + Math.sin(f.takt) * .8; f.setScale(dx > 0 ? -1 : 1, 1); }
       else if (zy < 0) { this.s.geklaut += f.beute; if (this.s.geklaut >= 10) Orden.gib(this, 'buffet'); this.fliegen.splice(this.fliegen.indexOf(f), 1); f.faden.destroy(); f.destroy(); continue; }
       else if (this.s.tisch && (f.sitzt += dt) > WERTE.fliegeSitzt) { f.beute = Math.min(this.s.tisch, f.ladung.length); this.s.tisch -= f.beute; f.ladung.forEach((l, i) => l.setVisible(i < f.beute)); ton({ von: 400, bis: 180, dauer: .2, form: 'square', laut: .05 }); }
       f.fluegel.forEach((g, i) => g.setAngle((i ? 1 : -1) * (15 + 30 * Math.abs(Math.sin(f.takt * 3)))));
+      f.blase?.setPosition(Phaser.Math.Clamp(f.x, 150, 800), Math.max(150, f.y - 72));
       f.faden.setPosition(f.x, 0).setSize(1.5, Math.max(1, f.y));
     }
     if (this.fliegen.length && (this.summen -= dt) <= 0) {
@@ -451,13 +467,15 @@ class Spiel extends Phaser.Scene {
     const s = this.s;
     s.zeit += dt;
     this.sperre -= dt;
-    if (x && this.sperre <= .1) this.figur.x = Phaser.Math.Clamp(this.figur.x + x * WERTE.tempo * dt, 50, 925);
+    if (x && this.sperre <= .1) this.figur.x = Phaser.Math.Clamp(this.figur.x + x * WERTE.tempo * (this.hat('schuhe') ? WERTE2.rollschuhe : 1) * dt, ...this.grenzen());
+    s.ortX = this.figur.x;
     const was = this.moeglich();
     if (aktion && this.sperre <= 0 && was?.[1]) { was[1](); this.sperre = was[2]; }
     if (s.inMaschine) {
       this.maschinenZeit += dt;
-      if (this.maschinenZeit >= WERTE.maschine) {
-        this.maschinenZeit -= WERTE.maschine;
+      const takt = WERTE.maschine / (this.hat('rohr') ? 2 : 1);
+      if (this.maschinenZeit >= takt) {
+        this.maschinenZeit -= takt;
         const n = Math.min(s.inMaschine, this.hat('teig') ? 5 : 1);
         s.inMaschine -= n; s.brei += n; ton({ von: 220, bis: 160, dauer: .08, laut: .07 });
       }
@@ -471,7 +489,7 @@ class Spiel extends Phaser.Scene {
     if (s.tisch >= 40) Orden.gib(this, 'berg');
     this.faulenzt = x || aktion || this.handyOffen ? 0 : this.faulenzt + dt;
     if (this.faulenzt > 45) Orden.gib(this, 'faul');
-    this.bewegeFliegen(dt);
+    this.orteSchritt(dt); this.bewegeFliegen(dt);
     if ((this.sichern += dt) > 2) { this.sichern = 0; this.speichern(); }
   }
   plus(x, y, t) {
@@ -522,15 +540,17 @@ class Spiel extends Phaser.Scene {
       if (z === 'weg') { this.handy(false); delete this.finger[p.id]; }
       else if (z === 'aktion') { aktion = true; an.aktion = 1; }
       else if (z === 'lauf') { const n = p.x / K < 126 ? 'links' : 'rechts'; an[n] = 1; x ||= n === 'links' ? -1 : 1; }
-      else if (!x && !this.handyOffen) { const [zx, za] = this.zeigen(p.x / K, p.y / K); x = zx; aktion ||= za; }
+      else if (!x && !this.handyOffen) { const [zx, za] = this.zeigen(p.x / K + this.cameras.main.scrollX, p.y / K); x = zx; aktion ||= za; }
     }
+    if (x || aktion) this.laufZiel = null;
+    else if (this.laufZiel != null) { const d = this.laufZiel - this.figur.x; if (Math.abs(d) < 14) this.laufZiel = null; else x = Math.sign(d); }
     for (const n in this.taster) this.taster[n].bild.gr(an[n] ? .88 : .98);
     if (this.handyOffen && (x || aktion)) this.handy(false);
     if ((this.stopp -= dt) > 0) return;             // kurzer Zeitstopp beim Treffer
     if (this.neuesStueck != null) this.bauSchloss();
     this.schritt(dt, x, aktion);
     this.musik(dt);
-    this.bewege(dt, x, zeit / 1000);
+    this.bewege(dt, x, zeit / 1000); this.kameraFolgt(dt); this.zeichneOrte(zeit / 1000);
     this.zeichne();
   }
 
@@ -549,10 +569,11 @@ class Spiel extends Phaser.Scene {
     if (this.inHand === 'sichel') [ra, ru] = [-1.05 + p * .15, -.75];   // zu groß, um sie hängen zu lassen
     if (this.handyOffen) [la, lu] = [-.7, -1.5];
     if (kneten) [la, lu, ra, ru] = [-1 + a * .35, -.5 + a * .4, -1.2 + a * .35, -.4 + a * .4];
+    else if (this.schwung && this.art === 'giessen') [ra, ru] = [-1.1 - .25 * a, -.2 + .5 * a];
     else if (this.schwung && this.art === 'griff') [ra, ru] = [-1.5 * a, -.3];
     else if (this.schwung) [ra, ru] = [-2.7 + a * 2.1, -.5 + a * .5];
     f.armL.rotation = la; f.armL.unten.rotation = lu; f.armR.rotation = ra; f.armR.unten.rotation = ru;
-    const w = this.nahe().length || this.art === 'schlagen' && this.schwung ? this.waffe() : f.x > 480 ? this.hacke() : 'hand';
+    const w = this.nahe().length || this.art === 'schlagen' && this.schwung ? this.waffe() : f.x < 0 || f.x > 960 ? this.ortWerkzeug(f.x) : f.x > (this.hat('spritze') ? 580 : 480) ? this.hacke() : 'hand';
     if (w !== this.inHand) f.nimm(this.inHand = w);
     this.teig.setVisible(this.s.inMaschine > 0 && this.s.tisch < 5).gr(kneten ? 1 + a * .35 : 1, kneten ? 1 - a * .5 : 1);
     if (this.s.inMaschine) { this.rad.angle += dt * 220; this.trichter.x = ORT.maschine + Math.sin(t * 40) * .8; this.ruehrer.gr(Math.cos(t * 7), 1); }
@@ -572,36 +593,36 @@ class Spiel extends Phaser.Scene {
     this.maschinenText.setText(s.inMaschine ? `noch ${s.inMaschine}` : s.brei ? `${s.brei} Brei fertig` : 'leer');
     this.ofenText.setText(s.imOfen ? `${s.imOfen} Stück, ${Math.max(1, Math.ceil(s.ofenRest))} s` : `Platz für ${this.ofenPlatz()}`);
     this.flammen.forEach(f => f.setVisible(s.imOfen > 0));
-    this.ladenHell.setVisible(this.ladenOffen || Object.keys(KAUF).some(k => !this.hat(k) && s.taler >= KAUF[k].preis));
+    this.ladenHell.setVisible(this.ladenOffen || this.waren().some(k => !this.hat(k) && this.darf(k) && s.taler >= KAUF[k].preis));
     if (this.gemalt !== s.tisch) { this.gemalt = s.tisch; this.knoedel.forEach((k, i) => k.setVisible(i < s.tisch)); this.mehrText.setText(s.tisch > this.knoedel.length ? `+ ${s.tisch - this.knoedel.length}` : ''); }
     const was = this.moeglich();
     this.hinweis.setVisible(!!was && !this.handyOffen);
-    if (was) { this.hinweis.list[1].setText(was[0]); this.hinweis.setAlpha(was[1] ? 1 : .7).setPosition(Phaser.Math.Clamp(this.figur.x, 122, 838), MASS.boden - 172); }
+    if (was) { this.hinweis.list[1].setText(was[0]); this.hinweis.setAlpha(was[1] ? 1 : .7).setPosition(Phaser.Math.Clamp(this.figur.x, ORTE[this.ort()].x + 122, ORTE[this.ort()].x + 838), MASS.boden - 172); }
   }
 }
 
 class Ende extends Phaser.Scene {
   constructor() { super('Ende'); }
-  create({ zeit = 0, geklaut = 0, neu = false }) {
+  create({ zeit = 0, geklaut = 0, neu = false, kaiser = false }) {
     const h = MASS.hoehe, o = (h - 540) / 2, fuss = MASS.boden + 90;
-    this.daten = { zeit, geklaut, neu }; this.ordenSchild = null;
+    this.daten = { zeit, geklaut, neu, kaiser }; this.ordenSchild = null;
     kamera(this); landschaft(this, 9);
     this.schloss.setPosition(392, MASS.boden - 58).setScale(.72); this.sonne.x = 66; this.wolken.forEach(w => w.setVisible(false));
     const f = this.figur = baecker(this, 225, fuss).setScale(2.05); f.kleide(['hut']);   // Platz für die Krone
     for (let i = 0; i < 15; i++) bild(this, 'knoedel', 60 + i * 24, fuss + 2 + (i % 3) * 6).gr(1.3);
-    const krone = bild(this, 'krone', 225, -120, 55, 60);
+    const krone = kaiser ? bild(this, 'kaiserkrone', 225, -120, 65, 82) : bild(this, 'krone', 225, -120, 55, 60);
     this.tweens.add({ targets: krone, y: fuss - 2.05 * 163, duration: 900, delay: 600, ease: 'Bounce.easeOut' });
-    gross(this, 660, 130 + o, 'Du bist der\nKnödel King!', 54, STIL.dunkel, { stroke: STIL.hell, strokeThickness: 14 });
+    gross(this, 660, 130 + o, kaiser ? 'Du bist der\nKnödel Kaiser!' : 'Du bist der\nKnödel King!', 54, STIL.dunkel, { stroke: STIL.hell, strokeThickness: 14 });
     bild(this, schild(this, 400, 120, 'hell'), 660, 285 + o);
-    schrift(this, 660, 285 + o, `Zeit: ${zeitText(zeit)}${neu ? ', neue Bestzeit!' : `\nBestzeit: ${zeitText(speicher.lesen(BESTZEIT) ?? zeit)}`}\nVon Fliegen geklaut: ${geklaut} Knödel`, 25);
+    schrift(this, 660, 285 + o, `Zeit: ${zeitText(zeit)}${neu ? ', neue Bestzeit!' : `\nBestzeit: ${zeitText(speicher.lesen(kaiser ? KAISERZEIT : BESTZEIT) ?? zeit)}`}\nVon Fliegen geklaut: ${geklaut} Knödel`, 25);
     [392, 523, 659, 784, 1046].forEach((t, i) => this.time.delayedCall(700 + i * 130, () => ton({ von: t, dauer: .35 })));
-    const los = () => vorhang(this, true, () => this.scene.start('Titel'));
+    const los = () => vorhang(this, true, () => this.scene.start('Spiel', { stand: speicher.lesen(BRETT) })), heim = () => vorhang(this, true, () => this.scene.start('Titel'));
     this.time.delayedCall(1300, () => {
-      knopf(this, 660, 410 + o, 290, 70, 'Noch einmal', los, 'gold', 26);
+      knopf(this, 590, 410 + o, 250, 70, 'Weiterspielen', los, 'gold', 24); knopf(this, 815, 410 + o, 170, 70, 'Startbild', heim, 'hell', 20);
       this.input.keyboard?.once(Phaser.Input.Keyboard.Events.KEY_DOWN + 'SPACE', los);
     });
     this.krone = krone; this.ordenOrt = [690, Math.min(h - 46, 495 + o)]; vorhang(this, false);
-    this.time.delayedCall(1900, () => { Orden.gib(this, 'king'); if (zeit < 420) Orden.gib(this, 'schnell'); if (!geklaut) Orden.gib(this, 'sauber'); f.kleide(['hut']); Orden.zeige(this); });
+    this.time.delayedCall(1900, () => { if (kaiser) { Orden.gib(this, 'kaiser'); f.kleide(['hut']); return; } Orden.gib(this, 'king'); if (zeit < 420) Orden.gib(this, 'schnell'); if (!geklaut) Orden.gib(this, 'sauber'); f.kleide(['hut']); Orden.zeige(this); });
   }
   update(t) { t /= 1000; pendeln(this, t); const f = this.figur; f.armL.rotation = 2.6 + Math.sin(t * 6) * .15; f.armR.rotation = -2.6 - Math.sin(t * 6) * .15; f.bauch.y = -66 + Math.sin(t * 12) * 1.2; }
 }
