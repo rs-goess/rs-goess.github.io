@@ -1,6 +1,6 @@
 // Modelle für Sturminsel, Eisinsel, Höhle und die Sterne im freien Flug.
-import * as T from './three.module.js';
-import { FARBE, Bauer, tintenStoff, flach, kugel, leucht, baueMoehre } from './bau.js';
+import * as T from './three.module.js?v=272bb4f5';
+import { FARBE, Bauer, tintenStoff, flach, kugel, leucht, baueMoehre } from './bau.js?v=272bb4f5';
 
 const KU = kugel(), zyl = (o, u, h, n = 8) => new T.CylinderGeometry(o, u, h, n), kegel = (r, h, n = 6) => new T.ConeGeometry(r, h, n), kasten = (x, y, z) => new T.BoxGeometry(x, y, z);
 const fest = i => { const v = Math.sin(i * 91.7 + 4.1) * 43758.5; return v - Math.floor(v); };

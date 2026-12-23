@@ -1,13 +1,13 @@
 // Rise of the Dragon. Sechs Inseln mit je einer Aufgabe, jede macht den Drachen stärker, dann der Endkampf und der freie Flug.
 // Z.stufe zählt die geschafften Aufgaben: 1 gefüttert (fliegt höher), 2 Schub, 3 Feuerball, 4 Schub lädt schneller, 5 großes Feuer, 6 Drachenherz und Endkampf, 7 freier Flug
 // Z.aufgabe: welche Aufgabe gerade läuft (0 Möhren, 1 Ringe, 2 Fackeln, 3 Wettflug, 4 Eis, 5 Höhle, -1 keine). Z.pruefung: dieselbe Aufgabe als Meisterprüfung auf Zeit.
-import * as T from './three.module.js';
-import { FARBE, LINIEN, RAND, leucht, mitRand, baueDrache, baueInsel, baueBeet, baueKiste, baueMoehre, baueMensch, baueWindrad, baueSchale, baueFackel, baum, blumen, wolkenmeer, voegel, baueWasserfall, baueGras, baueSpur } from './bau.js';
-import { baueSturmvogel, baueNest, baueEis, eisZapfen, hoehlenTor, baueHoehle, baueSterne } from './neuland.js';
-import { U, STILE, baueHimmel, stilLesen, stilMerken } from './stile.js';
-import { E, eingabeStart, lesen, loslassen, stickZeigen, tasten, stick } from './eingabe.js';
-import { erfolg, erfolgeStart, album, stand, offen } from './erfolge.js';
-import { wecken, klangSchritt, melodie } from './klang.js';
+import * as T from './three.module.js?v=272bb4f5';
+import { FARBE, LINIEN, RAND, leucht, mitRand, baueDrache, baueInsel, baueBeet, baueKiste, baueMoehre, baueMensch, baueWindrad, baueSchale, baueFackel, baum, blumen, wolkenmeer, voegel, baueWasserfall, baueGras, baueSpur } from './bau.js?v=272bb4f5';
+import { baueSturmvogel, baueNest, baueEis, eisZapfen, hoehlenTor, baueHoehle, baueSterne } from './neuland.js?v=272bb4f5';
+import { U, STILE, baueHimmel, stilLesen, stilMerken } from './stile.js?v=272bb4f5';
+import { E, eingabeStart, lesen, loslassen, stickZeigen, tasten, stick } from './eingabe.js?v=272bb4f5';
+import { erfolg, erfolgeStart, album, stand, offen } from './erfolge.js?v=272bb4f5';
+import { wecken, klangSchritt, melodie } from './klang.js?v=272bb4f5';
 
 const WERTE = {
   tempo: 13, tempoSturz: 17, tempoSteig: 11.5, drehen: 1.7, sog: .5, neigen: .62, laufen: 8,
