@@ -105,7 +105,7 @@ class Menue extends Tafel {
     const boni = PFLEGE.filter(p => gepflegt(p.id)), P = meinPferd();
     this.karte(578, y3, 363, 64, () => this.wechseln('Pflege'), () => false);
     schrift(this, 594, y3 + 21, boni.length ? `${P.name}: ${boni.map(p => p.kurz).join(', ')}` : `${P.name} braucht Pflege`, 19, STIL.tinte).setOrigin(0, .5);
-    schrift(this, 594, y3 + 45, boni.length === 3 ? 'Alle drei Boni fürs Rennen' : boni.length ? `${boni.length} von 3 Boni fürs Rennen` : 'Tippen und pflegen: Bonus fürs Rennen', 16, 0x6b4527).setOrigin(0, .5);
+    schrift(this, 594, y3 + 45, boni.length ? `${boni.length === 3 ? 'Alle drei' : boni.length + ' von 3'} Boni, noch für ${reichtAlles()} Rennen` : 'Tippen und pflegen: Bonus fürs Rennen', 16, 0x6b4527).setOrigin(0, .5);
     knopf(this, 480, u - 44, 420, 66, 'Losreiten', () => this.losreiten(), STIL.gefahr, 30);
     this.auffrischen();
     this.tasten(['SPACE', 'ENTER'], () => this.losreiten()); this.tasten(['ESC'], () => this.zurueck());
@@ -237,9 +237,10 @@ class Ende extends Tafel {
       schrift(this, 480, 194, zahl(punkte), 72, STIL.tinte, 'titel');
       schrift(this, 480, 248, `Punkte, Bestwert ${zahl(best)}`, 22, STIL.tinte);
       schrift(this, 480, 290, `${zahl(verdient)} Münzen gesammelt, längste perfekte Serie ${serie}`, 20, STIL.tinte);
-      const fehlt = PFLEGE.filter(p => !gepflegt(p.id)).length;
-      if (fehlt) schrift(this, 480, 326, `${meinPferd().name} freut sich jetzt auf Pflege`, 20, 0x6b4527);
     }
+    const boni = PFLEGE.filter(p => gepflegt(p.id)).length;
+    if (boni) schrift(this, 480, platz ? 363 : 326, `${boni === 3 ? 'Alle drei Pflegeboni halten' : boni === 2 ? 'Zwei Pflegeboni halten' : 'Ein Pflegebonus hält'} noch ${reichtAlles()} Rennen`, 20, 0x6b4527);
+    else if (!platz) schrift(this, 480, 326, `${meinPferd().name} freut sich jetzt auf Pflege`, 20, 0x6b4527);
     knopf(this, 288, 410, 180, 60, 'Nochmal', () => this.losreiten(), STIL.gefahr, 23);
     knopf(this, 480, 410, 180, 60, 'Pferd pflegen', () => this.zumTitel('Pflege'), STIL.huegel, 23);
     knopf(this, 672, 410, 180, 60, 'Rennen', () => this.zumTitel('Menue'), STIL.muenze, 23);
