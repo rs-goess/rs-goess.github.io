@@ -144,6 +144,7 @@ Object.assign(Spiel.prototype, {
     s.gefuellt = { erdbeere: 0, zwetschge: 0, marille: 0, ...s.gefuellt };
     s.beete = Array.from({ length: 5 }, (_, i) => s.beete?.[i] ?? null);
     s.fest ??= 0; s.festDa ??= {};
+    s.ladungen ??= s.hat.length || s.king ? WERTE.ersteLadungen : 0; s.gepumpt ??= 0;
     this.richteImperium();
     Object.assign(this, { laufZiel: null, maehZeit: 0, maehWeg: 0, fresserZeit: 0, kundeZeit: 0, kunden: [null, null, null], festVoll: 0 });
   },
@@ -191,8 +192,10 @@ Object.assign(Spiel.prototype, {
   },
   baueLeisten() {
     // links: Vorräte, rechts: Orte
-    this.vorrat = [['samen', () => Object.values(this.s.samen).reduce((a, n) => a + n, 0)], ...OBSTARTEN.map(a => [a, () => this.s.obst[a], a]), ...MACHBAR.map(a => [a, () => this.s.zutaten[a], null, a]), ...OBSTARTEN.map(a => ['knoedel-' + a, () => this.s.gefuellt[a], a])].map(([n, zahl_, art, zutat]) => {
-      const c = this.add.container(0, 92, [bild(this, schild(this, 62, 36, 'hell'), 0, 0), bild(this, n, -16, 0).gr(.85), gross(this, 13, 0, '', 15)]).setDepth(98); return Object.assign(c, { zahl_, art, zutat, obst: n === art }); });
+    this.vorrat = [['knoedel', () => this.s.tisch], ['samen', () => Object.values(this.s.samen).reduce((a, n) => a + n, 0)], ...OBSTARTEN.map(a => [a, () => this.s.obst[a], a]), ...MACHBAR.map(a => [a, () => this.s.zutaten[a], null, a]), ...OBSTARTEN.map(a => ['knoedel-' + a, () => this.s.gefuellt[a], a])].map(([n, zahl_, art, zutat]) => {
+      const c = this.add.container(0, 92, [bild(this, schild(this, 62, 36, 'hell'), 0, 0), bild(this, n, -16, 0).gr(.85), gross(this, 13, 0, '', 15)]).setDepth(98); return Object.assign(c, { zahl_, art, zutat, obst: n === art, pur: n === 'knoedel' }); });
+    // darunter: wie weit es bis zum nächsten Titel ist
+    this.zielBild = this.add.container(144, 131, [bild(this, schild(this, 270, 30, 'hell'), 0, 0), this.zielBalken = this.add.rectangle(-132, 0, 264, 24, zahl(FARBE.gold)).setOrigin(0, .5), this.zielText = gross(this, 0, 0, '', 15)]).setDepth(97);
     this.ortKnoepfe = Object.keys(ORTE).map((o, i) => {
       const c = this.add.container(604 + i * 100, 94, [bild(this, schild(this, 94, 42, 'hell'), 0, 0), bild(this, schild(this, 94, 42, 'gold'), 0, 0), gross(this, 0, 0, ORTE[o].name, 14.5)]).setDepth(98);
       return Object.assign(c, { ort: o });
@@ -368,7 +371,7 @@ Object.assign(Spiel.prototype, {
       this.maehWeg += dt;
       if ((this.maehZeit += dt) > WERTE2.maehTakt) { this.maehZeit = 0; if (s.inMaschine + s.brei < WERTE2.maehGrenze + this.ofenPlatz() * 2) s.inMaschine += WERTE2.maehMenge * (this.hat('vulkan') ? 2 : 1); }
     }
-    if (this.hat('rohr') && !s.imOfen && s.brei) { const n = Math.min(s.brei, this.ofenPlatz()); s.brei -= n; s.imOfen = n; s.ofenRest = this.ofenDauer(); }
+    if (this.hat('rohr') && !s.imOfen && s.brei) this.fuelleOfen();
     this.imperiumSchritt(dt);
     if (this.hat('fresser') && !this.hat('sofa') && (this.fresserZeit += dt) > WERTE2.fresserTakt) { const f = this.fliegen.find(f => f.y > MASS.boden - 130); if (f) { this.fresserZeit = 0; this.schnappe(f); } }
     if (this.ort() === 'markt' && this.hat('markt')) {
