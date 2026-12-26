@@ -66,6 +66,14 @@ window.LNW = (function () {
   return { termin: termin, naechster: naechster, stoff: stoff, alle: alle };
 })();
 
+/* Stunden, die erst ab einem Datum erscheinen: <template data-zeigen-ab="2027-01-29T07:00">…</template> (Ortszeit).
+   Aufruf auf der Material-Seite direkt nach diesem Skript, in app.js für die Suche. */
+window.FREIGEBEN = function (doc) {
+  [].forEach.call(doc.querySelectorAll('template[data-zeigen-ab]'), function (t) {
+    if (new Date() >= new Date(t.getAttribute('data-zeigen-ab'))) t.replaceWith(t.content.cloneNode(true));
+  });
+};
+
 /* Alter Countdown-Kasten: nur noch auf Seiten ohne app.js */
 (function () {
   try {

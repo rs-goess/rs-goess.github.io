@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3B47">
+<title>4.12 Licht mischen und 4.13 Filter – Simulation</title>
+<link rel="stylesheet" href="../assets/sim.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237A2E8E'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23fff' stroke-width='5'/%3E%3Cpath d='M32 32 L45 19' stroke='%23FFD23F' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<noscript><p style="color:#fff;padding:16px">Für die Simulation muss JavaScript eingeschaltet sein.</p></noscript>
+<script src="../assets/sim.js"></script>
+<script>
+/* 4.12 Farbiges Licht mischen, 4.13 Filter und Farben von Dingen. Modell: Weißes Licht = Rot + Grün + Blau.
+   Mischung am Bildschirm echt additiv (mix-blend-mode: screen); Dinge: Farbe = Licht × zurückgeworfener Anteil je Farbe.
+   Echte Farbfolien und Farbstoffe sind weniger rein als hier. */
+(function () {
+  var z = SIM.z, t = SIM.text, L = SIM.linie, c = SIM.clamp;
+  var FA = [['Rot', '#FF0000', 'rotes'], ['Grün', '#00FF00', 'grünes'], ['Blau', '#0000FF', 'blaues']], HELL = ['#FF3B30', '#2FD158', '#4A7DFF'];
+  var MIX = { '000': 'Schwarz (kein Licht)', '100': 'Rot', '010': 'Grün', '001': 'Blau', '110': 'Gelb', '101': 'Magenta (Pink)', '011': 'Cyan (Hellblau)', '111': 'Weiß' };
+  function liste(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' und ' + a[a.length - 1]; }
+
+  /* ---------- Teil 1: Licht mischen ---------- */
+  var A = { modus: 'kreise', r: 100, g: 100, b: 100, abst: 60, pos: [[305, 122], [455, 122], [380, 218]], probe: null };
+  var GR = [[-72, 0], [72, 0], [0, 72]], RAD = 104, MI = [380, 170], RG = 158;
+  function hellen() { return [A.r, A.g, A.b]; }
+  function mitte(i) { return A.modus === 'kreise' ? A.pos[i] : MI; }
+  function versatz(i) { return [A.abst, 0, -A.abst][i]; }              // Lampe links → Schatten rechts
+  function imSchatten(x, y, i) { var dx = x - MI[0] - versatz(i), dy = y - MI[1]; return Math.hypot(dx, dy + 62) < 22 || (Math.abs(dx) < 24 && dy > -38 && dy < 158); }
+  function kommtAn(x, y) {
+    return [0, 1, 2].map(function (i) { var m = mitte(i); if (Math.hypot(x - m[0], y - m[1]) > (A.modus === 'kreise' ? RAD : RG)) return 0; return A.modus === 'figur' && imSchatten(x, y, i) ? 0 : hellen()[i]; });
+  }
+  function rgb(v) { return 'rgb(' + v.map(function (q) { return Math.round(q * 2.55); }).join(',') + ')'; }
+  var teil1 = {
+    name: 'Licht mischen', h: 345,
+    ziel: 'Sag zuerst voraus, welche Farbe entsteht, wenn sich zwei Lichtkreise überlappen. Prüfe es dann.',
+    tipp: 'Zieh die Kreise an den Griffen R, G und B. Tipp auf die Wand, dann siehst du unten, welches Licht dort ankommt.',
+    weiter: 'Und was macht eine farbige Folie mit dem Licht? Weiter zu Teil 2.',
+    bedien: [
+      SIM.auswahl(A, 'modus', 'An der Wand', [['kreise', 'drei Lichtkreise'], ['figur', 'Figur im Licht (farbige Schatten)']], function () { A.probe = null; }),
+      SIM.regler(A, 'r', 'Rote Lampe', 0, 100, 5, function (v) { return z(v) + ' %'; }, 'aus', 'hell'),
+      SIM.regler(A, 'g', 'Grüne Lampe', 0, 100, 5, function (v) { return z(v) + ' %'; }, 'aus', 'hell'),
+      SIM.regler(A, 'b', 'Blaue Lampe', 0, 100, 5, function (v) { return z(v) + ' %'; }, 'aus', 'hell'),
+      Object.assign(SIM.regler(A, 'abst', 'Abstand der Figur zur Wand', 0, 100, 2, function () { return ''; }, 'nah', 'weit'), { wenn: function () { return A.modus === 'figur'; } })
+    ],
+    zieh: function (n, x, y) { var i = +n; A.pos[i] = [c(x - GR[i][0], 90, 670), c(y - GR[i][1], 80, 262)]; },
+    tippe: function (n, q) { A.probe = q; },
+    bild: function () {
+      var s = '<rect x="6" y="6" width="748" height="333" rx="10" fill="#000"/><defs><clipPath id="wand"><rect x="6" y="6" width="748" height="333" rx="10"/></clipPath></defs><g clip-path="url(#wand)" style="isolation:isolate">';
+      [0, 1, 2].forEach(function (i) {
+        var m = mitte(i), v = [0, 0, 0]; v[i] = hellen()[i];
+        s += '<g style="mix-blend-mode:screen"><circle cx="' + m[0] + '" cy="' + m[1] + '" r="' + (A.modus === 'kreise' ? RAD : RG) + '" fill="' + rgb(v) + '"/>';
+        if (A.modus === 'figur') { var x = MI[0] + versatz(i); s += '<circle cx="' + x + '" cy="' + (MI[1] - 62) + '" r="22"/><path d="M' + (x - 24) + ' ' + (MI[1] + 158) + 'V' + (MI[1] - 20) + 'Q' + (x - 24) + ' ' + (MI[1] - 38) + ' ' + (x - 8) + ' ' + (MI[1] - 38) + 'H' + (x + 8) + 'Q' + (x + 24) + ' ' + (MI[1] - 38) + ' ' + (x + 24) + ' ' + (MI[1] - 20) + 'V' + (MI[1] + 158) + 'Z"/>'; }
+        s += '</g>';
+      });
+      s += '</g><rect data-tipp="wand" x="6" y="6" width="748" height="333" fill="transparent" style="cursor:crosshair"/>';
+      if (A.modus === 'kreise') [0, 1, 2].forEach(function (i) { var x = A.pos[i][0] + GR[i][0], y = A.pos[i][1] + GR[i][1]; s += '<g data-zieh="' + i + '"><circle cx="' + x + '" cy="' + y + '" r="22" fill="#0008" stroke="#fff" stroke-width="2.5" stroke-dasharray="6 5"/>' + t(x, y + 7, 'RGB'[i], 'lbl hell fett') + '</g>'; });
+      if (A.probe) s += '<g style="pointer-events:none" fill="none"><circle cx="' + A.probe[0] + '" cy="' + A.probe[1] + '" r="10" stroke="#fff" stroke-width="5"/><circle cx="' + A.probe[0] + '" cy="' + A.probe[1] + '" r="10" stroke="#111" stroke-width="2"/></g>';
+      return s;
+    },
+    info: function () {
+      if (!A.probe) return 'Tipp auf eine Stelle an der Wand.';
+      var v = kommtAn(A.probe[0], A.probe[1]), an = v.map(function (q) { return q > 0 ? 1 : 0; }), namen = [0, 1, 2].filter(function (i) { return an[i]; }).map(function (i) { return FA[i][0]; });
+      if (!namen.length) return 'Hier kommt kein Licht an: <b>Schwarz</b>.';
+      var da = v.filter(function (q) { return q; }), gleich = Math.min.apply(0, da) / Math.max.apply(0, da) > 0.74;
+      return 'Hier kommt Licht an: <b>' + liste(namen) + '</b>. Wir sehen ' + (gleich ? '<b>' + MIX[an.join('')] + '</b>.' : 'eine Mischfarbe, denn die Lampen sind verschieden hell.');
+    },
+    auftr: [
+      ['Welche Farbe entsteht aus Rot und Grün? Und aus allen dreien?', 'Rot + Grün = <b>Gelb</b>, Rot + Blau = <b>Magenta</b>, Grün + Blau = <b>Cyan</b>. Alle drei zusammen ergeben <b>Weiß</b>. Mit Licht wird es beim Mischen immer heller, nicht dunkler wie im Malkasten.'],
+      ['Stell die Figur ins Licht. Warum sind ihre Schatten bunt?', 'Jede Lampe steht an einer anderen Stelle und macht einen eigenen Schatten. Dort fehlt <b>nur ihre</b> Farbe. Im Schatten der roten Lampe kommen noch Grün und Blau an: Er sieht cyan aus.'],
+      ['Wo findest du Schwarz?', 'Dort, wo sich <b>alle drei Schatten</b> überlappen. Es kommt kein Licht an. Schieb dafür die Figur nah an die Wand.'],
+      ['Wie macht ein Bildschirm Gelb? Schau ihn dir mit einer Lupe an.', 'Er hat nur rote, grüne und blaue Lämpchen. Für Gelb leuchten <b>Rot und Grün</b> ganz dicht nebeneinander. Das Auge mischt sie.']
+    ],
+    merke: '<ol><li>Aus <b>rotem, grünem und blauem Licht</b> kann man alle Bildschirmfarben mischen.</li><li>Rot + Grün = Gelb, Rot + Blau = Magenta, Grün + Blau = Cyan, alle drei = Weiß.</li><li>Kein Licht = Schwarz.</li></ol>'
+  };
+
+  /* ---------- Teil 2: Filter ---------- */
+  var FI = { keiner: ['kein Filter', [1, 1, 1], '#fff'], rot: ['rot', [1, 0, 0], '#E53935'], gruen: ['grün', [0, 1, 0], '#2EAD4B'], blau: ['blau', [0, 0, 1], '#2F62E0'], gelb: ['gelb', [1, 1, 0], '#F5D000'] };
+  var LA = { weiss: [1, 1, 1], rot: [1, 0, 0], gruen: [0, 1, 0], blau: [0, 0, 1] };
+  var B = { lampe: 'weiss', f1: 'rot', f2: 'keiner' };
+  function mal(a, b) { return a.map(function (q, i) { return q * b[i]; }); }
+  var FW = Object.keys(FI).map(function (k) { return [k, FI[k][0]]; });
+  var teil2 = {
+    name: 'Filter', h: 330,
+    ziel: 'Finde heraus, was ein Farbfilter mit weißem Licht macht. Färbt er das Licht?',
+    tipp: 'Im Modell besteht weißes Licht aus drei Bündeln: Rot, Grün und Blau. Echte Folien lassen auch etwas von den anderen Farben durch.',
+    weiter: 'Auch Dinge verschlucken Licht. Darum haben sie Farben. Weiter zu Teil 3.',
+    bedien: [
+      SIM.auswahl(B, 'lampe', 'Lampe', [['weiss', 'weiß'], ['rot', 'rot'], ['gruen', 'grün'], ['blau', 'blau']]),
+      SIM.auswahl(B, 'f1', 'Filter 1', FW), SIM.auswahl(B, 'f2', 'Filter 2', FW)
+    ],
+    bild: function () {
+      var s = '<rect x="6" y="6" width="748" height="318" rx="10" fill="#1C2730"/>', l0 = LA[B.lampe], l1 = mal(l0, FI[B.f1][1]), l2 = mal(l1, FI[B.f2][1]);
+      var X = [110, 300, 480, 672], Yb = [100, 160, 220];
+      [0, 1, 2].forEach(function (i) {
+        var bis = !l0[i] ? 0 : !l1[i] ? X[1] : !l2[i] ? X[2] : X[3]; if (!bis) return;
+        s += '<rect x="' + X[0] + '" y="' + (Yb[i] - 20) + '" width="' + (bis - X[0]) + '" height="40" fill="' + HELL[i] + '"/>';
+        for (var x = X[0] + 70; x < bis - 14; x += 120) s += '<path d="M' + (x - 9) + ' ' + (Yb[i] - 9) + 'L' + x + ' ' + Yb[i] + 'L' + (x - 9) + ' ' + (Yb[i] + 9) + '" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>';
+        if (bis < X[3]) s += '<path d="M' + (bis - 9) + ' ' + (Yb[i] - 9) + 'l18 18m0 -18l-18 18" stroke="#fff" stroke-width="4" stroke-linecap="round"/>';
+      });
+      s += '<path d="M24 120H70L112 72V248L70 200H24Z" fill="#8A949C" stroke="#fff" stroke-width="2"/>' + t(66, 278, 'Lampe', 'lblk hell fett') + t(66, 298, { weiss: 'weiß', rot: 'rot', gruen: 'grün', blau: 'blau' }[B.lampe], 'lblk hell');
+      [['f1', X[1]], ['f2', X[2]]].forEach(function (q, k) {
+        var f = FI[B[q[0]]], leer = B[q[0]] === 'keiner';
+        s += '<rect x="' + (q[1] - 13) + '" y="62" width="26" height="196" rx="5" fill="' + f[2] + '" fill-opacity="' + (leer ? 0 : 0.55) + '" stroke="#fff" stroke-width="2" ' + (leer ? 'stroke-dasharray="5 6" opacity=".5"' : '') + '/>' + t(q[1], 278, 'Filter ' + (k + 1), 'lblk hell fett') + t(q[1], 298, f[0], 'lblk hell');
+      });
+      s += '<rect x="' + X[3] + '" y="50" width="62" height="214" rx="4" fill="' + rgb(l2.map(function (q) { return q * 100; })) + '" stroke="#fff" stroke-width="3"/>' + t(X[3] + 31, 284, 'Schirm', 'lblk hell fett');
+      return s + t(200, 42, 'von der Lampe', 'lblk hell') + t(390, 42, 'nach Filter 1', 'lblk hell') + t(575, 42, 'nach Filter 2', 'lblk hell');
+    },
+    info: function () {
+      var l0 = LA[B.lampe], l1 = mal(l0, FI[B.f1][1]), l2 = mal(l1, FI[B.f2][1]);
+      var weg = [0, 1, 2].filter(function (i) { return l0[i] && !l2[i]; }).map(function (i) { return FA[i][0]; }), da = [0, 1, 2].filter(function (i) { return l2[i]; });
+      return (weg.length ? 'Verschluckt: <b>' + liste(weg) + '</b>. ' : 'Es wird nichts verschluckt. ') + 'Auf dem Schirm siehst du <b>' + MIX[l2.join('')] + '</b>' + (da.length ? '.' : ', denn alles Licht wurde verschluckt.');
+    },
+    auftr: [
+      ['Weiße Lampe, roter Filter: Färbt der Filter das Licht rot?', 'Nein. Rot war schon im weißen Licht enthalten. Der Filter <b>verschluckt</b> Grün und Blau und lässt nur Rot durch. Er fügt nichts hinzu.'],
+      ['Vermute: Was siehst du mit einem roten und einem grünen Filter hintereinander?', '<b>Schwarz.</b> Der rote Filter lässt nur Rot durch, und genau das verschluckt der grüne.'],
+      ['Nimm eine rote Lampe und einen blauen Filter. Warum hilft auch eine hellere Lampe nicht?', 'Im Licht der roten Lampe ist gar kein Blau. Ein Filter kann nur durchlassen, was schon da ist.'],
+      ['Welche Farben lässt ein gelber Filter durch?', '<b>Rot und Grün.</b> Zusammen sehen wir sie als Gelb. Verschluckt wird Blau.']
+    ],
+    merke: '<ol><li>Ein Farbfilter <b>nimmt Farben weg</b>. Er fügt nichts hinzu.</li><li>Er lässt seine eigene Farbe durch und verschluckt die anderen.</li></ol>'
+  };
+
+  /* ---------- Teil 3: Farben von Dingen ---------- */
+  var C = { lampe: 'weiss', ding: 'pulli', namen: true };
+  var LD = { weiss: [1, 1, 1], rot: [1, 0, 0], gruen: [0, 1, 0], blau: [0, 0, 1], gelb: [1, 1, 0] };
+  var LW = { weiss: 'weißem', rot: 'rotem', gruen: 'grünem', blau: 'blauem', gelb: 'gelbem' };
+  var DI = { tomate: ['Tomate', 'der Tomate', [0.9, 0.12, 0.08], 90], zitrone: ['Zitrone', 'der Zitrone', [0.98, 0.88, 0.1], 230], blatt: ['Salatblatt', 'dem Salatblatt', [0.18, 0.72, 0.15], 375], pulli: ['blauer Pulli', 'dem blauen Pulli', [0.08, 0.2, 0.88], 530], papier: ['weißes Papier', 'dem weißen Papier', [1, 1, 1], 675] };
+  function farbe(r, hell) { var l = LD[C.lampe]; return rgb(r.map(function (q, i) { return Math.min(1, q * (hell || 1)) * l[i] * 100; })); }
+  function zeichne(k, x, y) {
+    var r = DI[k][2], f = farbe(r), d = farbe(r, 0.65), g = farbe([0.18, 0.72, 0.15], 0.7);
+    if (k === 'tomate') return '<circle cx="' + x + '" cy="' + y + '" r="42" fill="' + f + '"/><path d="M' + x + ' ' + (y - 34) + 'l-20 -8l14 -2l-4 -12l10 8l10 -8l-4 12l14 2z" fill="' + g + '"/>';
+    if (k === 'zitrone') return '<path d="M' + (x - 54) + ' ' + y + 'Q' + (x - 40) + ' ' + (y - 36) + ' ' + x + ' ' + (y - 36) + 'Q' + (x + 40) + ' ' + (y - 36) + ' ' + (x + 54) + ' ' + y + 'Q' + (x + 40) + ' ' + (y + 36) + ' ' + x + ' ' + (y + 36) + 'Q' + (x - 40) + ' ' + (y + 36) + ' ' + (x - 54) + ' ' + y + 'Z" fill="' + f + '"/>';
+    if (k === 'blatt') return '<path d="M' + x + ' ' + (y + 46) + 'Q' + (x - 58) + ' ' + (y + 10) + ' ' + (x - 30) + ' ' + (y - 26) + 'Q' + (x - 6) + ' ' + (y - 58) + ' ' + (x + 28) + ' ' + (y - 30) + 'Q' + (x + 58) + ' ' + (y + 8) + ' ' + x + ' ' + (y + 46) + 'Z" fill="' + f + '"/><path d="M' + x + ' ' + (y + 44) + 'V' + (y - 30) + 'M' + x + ' ' + (y + 18) + 'l-24 -18M' + x + ' ' + (y + 18) + 'l24 -18" fill="none" stroke="' + d + '" stroke-width="4"/>';
+    if (k === 'pulli') return '<path d="M' + (x - 26) + ' ' + (y - 44) + 'Q' + x + ' ' + (y - 28) + ' ' + (x + 26) + ' ' + (y - 44) + 'L' + (x + 62) + ' ' + (y - 18) + 'L' + (x + 46) + ' ' + (y + 6) + 'L' + (x + 32) + ' ' + (y - 4) + 'V' + (y + 46) + 'H' + (x - 32) + 'V' + (y - 4) + 'L' + (x - 46) + ' ' + (y + 6) + 'L' + (x - 62) + ' ' + (y - 18) + 'Z" fill="' + f + '"/><path d="M' + (x - 32) + ' ' + (y + 36) + 'H' + (x + 32) + '" stroke="' + d + '" stroke-width="4"/>';
+    return '<path d="M' + (x - 34) + ' ' + (y - 46) + 'H' + (x + 34) + 'V' + (y + 46) + 'H' + (x - 34) + 'Z" fill="' + f + '"/><path d="M' + (x - 22) + ' ' + (y - 24) + 'h44M' + (x - 22) + ' ' + (y - 6) + 'h44M' + (x - 22) + ' ' + (y + 12) + 'h30" stroke="' + d + '" stroke-width="3"/>';
+  }
+  var teil3 = {
+    name: 'Farben von Dingen', h: 440,
+    ziel: 'Finde heraus, warum ein blauer Pulli in rotem Licht fast schwarz aussieht.',
+    tipp: 'Wechsle die Lampe und tipp auf die Dinge. Unten siehst du, welches Licht sie zurückwerfen.',
+    weiter: 'Mit diesem Wissen kannst du Geheimschriften lesen. Weiter zu Teil 4.',
+    bedien: [
+      SIM.auswahl(C, 'lampe', 'Lampe', [['weiss', 'weiß'], ['rot', 'rot'], ['gruen', 'grün'], ['blau', 'blau'], ['gelb', 'gelb']]),
+      SIM.auswahl(C, 'ding', 'Genauer ansehen', Object.keys(DI).map(function (k) { return [k, DI[k][0].replace('blauer ', '').replace('weißes ', '')]; })),
+      SIM.schalter(C, 'Anzeigen', [['namen', 'Namen der Dinge']])
+    ],
+    tippe: function (n) { C.ding = n; },
+    bild: function () {
+      var l = LD[C.lampe], s = '<rect x="6" y="6" width="748" height="250" rx="10" fill="' + farbe([0.3, 0.3, 0.3]) + '"/>';
+      s += '<path d="M340 6H420L446 38H314Z" fill="#111"/><ellipse cx="380" cy="38" rx="60" ry="8" fill="' + rgb(l.map(function (q) { return q * 100; })) + '"/>';
+      Object.keys(DI).forEach(function (k) {
+        var x = DI[k][3]; s += zeichne(k, x, 140);
+        if (C.ding === k) s += '<rect x="' + (x - 66) + '" y="76" width="132" height="124" rx="12" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="7 5"/>';
+        if (C.namen) s += '<text x="' + x + '" y="228" text-anchor="middle" class="lblk fett" style="fill:#fff;stroke:#000;stroke-width:3.5px;paint-order:stroke">' + DI[k][0] + '</text>';
+        s += '<rect data-tipp="' + k + '" x="' + (x - 68) + '" y="70" width="136" height="170" fill="transparent" style="cursor:pointer"/>';
+      });
+      // Bündel auf das gewählte Ding
+      var r = DI[C.ding][2];
+      s += '<rect x="6" y="266" width="748" height="168" rx="10" fill="#1C2730"/>' + t(150, 292, 'kommt an', 'lblk hell fett') + t(610, 292, 'wird zurückgeworfen', 'lblk hell fett');
+      [0, 1, 2].forEach(function (i) {
+        var y = 318 + i * 40, an = l[i] > 0, zur = an && r[i] > 0.5;
+        var pf = function (x0, an) { return an ? '<rect x="' + x0 + '" y="' + (y - 13) + '" width="190" height="26" fill="' + HELL[i] + '"/><path d="M' + (x0 + 90) + ' ' + (y - 8) + 'l9 8l-9 8" fill="none" stroke="#fff" stroke-width="3.5"/>' : '<rect x="' + x0 + '" y="' + (y - 13) + '" width="190" height="26" fill="none" stroke="#5d6b77" stroke-dasharray="4 5"/>'; };
+        s += pf(55, an) + pf(515, zur);
+        if (an && !zur) s += t(610, y + 6, 'verschluckt', 'lblk hell');
+      });
+      return s + '<g>' + zeichne(C.ding, 380, 352) + '</g>';
+    },
+    info: function () {
+      var l = LD[C.lampe], r = DI[C.ding][2], an = [0, 1, 2].filter(function (i) { return l[i] && r[i] > 0.5; }), b = [0, 1, 2].map(function (i) { return an.indexOf(i) >= 0 ? 1 : 0; }).join('');
+      return 'In ' + LW[C.lampe] + ' Licht: Von ' + DI[C.ding][1] + ' kommt ' + (an.length ? '<b>' + liste(an.map(function (i) { return FA[i][2]; })) + '</b> Licht in dein Auge. Du siehst ' + MIX[b] + '.' : 'fast <b>kein Licht</b> in dein Auge. Du siehst fast Schwarz.');
+    },
+    auftr: [
+      ['Schau dir den Pulli in weißem und in rotem Licht an. Was passiert?', 'In weißem Licht wirft er das <b>blaue</b> Licht zurück und verschluckt den Rest. In rotem Licht ist kein Blau dabei. Er verschluckt fast alles und sieht <b>fast schwarz</b> aus.'],
+      ['Blende die Namen aus und stell die rote Lampe ein. Welche Dinge kannst du kaum unterscheiden?', 'Tomate, Zitrone und weißes Papier sehen alle rot aus: Alle drei werfen <b>rotes Licht</b> zurück. Salatblatt und Pulli sind fast schwarz.'],
+      ['Warum legt man im Supermarkt Fleisch manchmal unter rötliches Licht?', 'In rötlichem Licht wirkt das Fleisch <b>röter</b> und damit frischer. Die Farbe, die wir sehen, hängt eben auch von der Lampe ab.']
+    ],
+    merke: '<ol><li>Dinge haben keine feste Farbe. Wir sehen das Licht, das sie <b>zurückwerfen</b>.</li><li>Fehlt ihre Farbe im Licht der Lampe, sehen sie <b>fast schwarz</b> aus.</li><li>Quelle → Gegenstand → Auge: Alle drei bestimmen, was wir sehen.</li></ol>'
+  };
+
+  /* ---------- Teil 4: Geheimschrift ---------- */
+  var D = { folie: 'rot', x: 60, y: 210, n: 0 };
+  var TX = ['LICHT IST BUNT', 'ROT SCHLUCKT CYAN', 'PHYSIK MACHT SPASS'], FO = { keine: null, rot: '#FF0000', gruen: '#00FF00', blau: '#0000FF' };
+  var krakel = (function () { var s = '', a = 7; var zu = function () { a = (a * 16807) % 2147483647; return a / 2147483647; }; for (var i = 0; i < 90; i++) { var x = 60 + zu() * 640, y = 95 + zu() * 110; s += 'M' + SIM.p(x) + ' ' + SIM.p(y) + 'q' + SIM.p(zu() * 60 - 30) + ' ' + SIM.p(zu() * 60 - 30) + ' ' + SIM.p(zu() * 90 - 45) + ' ' + SIM.p(zu() * 50 - 25); } return s; })();
+  var teil4 = {
+    name: 'Geheimschrift', h: 330,
+    ziel: 'Lies die versteckte Botschaft. Welche Folie hilft und warum?',
+    tipp: 'Zieh die Folie über das Blatt.',
+    weiter: 'Fertig! Schreib jetzt selbst eine Geheimbotschaft: Schrift in Hellblau, Krakel in Rot.',
+    bedien: [
+      SIM.auswahl(D, 'folie', 'Folie', [['keine', 'keine'], ['rot', 'rot'], ['gruen', 'grün'], ['blau', 'blau']]),
+      SIM.knopf('Neue Botschaft', function () { D.n = (D.n + 1) % TX.length; D.x = 60; D.y = 210; }, 'Noch eine?')
+    ],
+    zieh: function (n, x, y) { D.x = c(x - 170, 0, 420); D.y = c(y - 60, 10, 210); },
+    bild: function () {
+      var s = '<g style="isolation:isolate"><rect x="20" y="20" width="720" height="290" rx="6" fill="#fff" stroke="#cfd8de" stroke-width="2"/>';
+      s += '<text x="380" y="168" text-anchor="middle" style="font-size:58px;font-weight:bold;letter-spacing:2px;fill:#7FE3E8">' + TX[D.n] + '</text><path d="' + krakel + '" fill="none" stroke="#FF6A6A" stroke-width="6" stroke-linecap="round" style="mix-blend-mode:multiply"/>';
+      if (FO[D.folie]) s += '<rect x="' + D.x + '" y="' + D.y + '" width="340" height="120" rx="8" fill="' + FO[D.folie] + '" style="mix-blend-mode:multiply"/>';
+      s += '</g>';
+      if (FO[D.folie]) s += '<rect data-zieh="folie" x="' + D.x + '" y="' + D.y + '" width="340" height="120" rx="8" fill="transparent" stroke="#1f2f3d" stroke-width="3" stroke-dasharray="8 6"/>';
+      return s;
+    },
+    info: function () { return { keine: 'Ohne Folie stören die roten Krakel.', rot: 'Rote Folie: Papier und Krakel werfen beide rotes Licht zurück und sehen <b>gleich</b> aus. Die hellblaue Schrift wird <b>dunkel</b>.', gruen: 'Grüne Folie: Die roten Krakel werden dunkel, die Schrift verschwindet fast.', blau: 'Blaue Folie: Die roten Krakel werden dunkel, die Schrift verschwindet fast.' }[D.folie]; },
+    auftr: [
+      ['Warum verschwinden die roten Krakel unter der roten Folie?', 'Durch die Folie kommt nur rotes Licht. Das weiße Papier wirft Rot zurück, die roten Krakel auch. Beide sehen <b>gleich rot</b> aus.'],
+      ['Warum wird die hellblaue Schrift dunkel?', 'Hellblau (Cyan) wirft vor allem Grün und Blau zurück, aber wenig Rot. Durch die rote Folie kommt von der Schrift also <b>weniger Licht</b> als vom Papier.']
+    ],
+    merke: '<ol><li>Eine Folie lässt nur ihre eigene Farbe durch.</li><li>Gleiche Farbe wie die Folie: verschwindet auf weißem Papier. Andere Farbe: wird dunkel.</li></ol>'
+  };
+  SIM.start({ klein: 'Physik 7a · 4.12 Licht mischen und 4.13 Filter', titel: 'Woher kommen die Farben?', teile: [teil1, teil2, teil3, teil4] });
+})();
+</script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7;color:#fff"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>

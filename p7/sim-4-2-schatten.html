@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3B47">
+<title>4.2 Schatten und Finsternisse – Simulation</title>
+<link rel="stylesheet" href="../assets/sim.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237A2E8E'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23fff' stroke-width='5'/%3E%3Cpath d='M32 32 L45 19' stroke='%23FFD23F' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<noscript><p style="color:#fff;padding:16px">Für die Simulation muss JavaScript eingeschaltet sein.</p></noscript>
+<script src="../assets/sim.js"></script>
+<script>
+/* 4.2 Schatten und Finsternisse. Teil 1: Punktlampe(n), Schattengröße nach dem Strahlensatz, 5 px = 1 cm.
+   Teil 2: Sonne links, Erde, Mond auf der Bahn (Blick von Norden, gegen den Uhrzeigersinn), nicht maßstäblich. */
+(function () {
+  var z = SIM.z, t = SIM.text, L = SIM.linie, F = SIM.flaeche, c = SIM.clamp;
+  /* ---------- Teil 1 ---------- */
+  var A = { lampe: 20, ding: 70, zwei: false, strahlen: true };        // cm auf der Schiene, Schirm bei 126 cm
+  var X0 = 40, SCH = 126, Y = 175, HD = 25, OB = 14, UN = 336;          // halbe Höhe des Gegenstands 25 px = 5 cm
+  function lampen() { return A.zwei ? [Y - 45, Y + 45] : [Y]; }
+  function ordne(wer) { if (A.ding < A.lampe + 25) { if (wer === 'lampe') A.lampe = A.ding - 25; else A.ding = A.lampe + 25; } }
+  function schatten(ly) {                                              // Schattenrand auf dem Schirm (px)
+    var k = (SCH - A.lampe) / (A.ding - A.lampe);
+    return [ly + (Y - HD - ly) * k, ly + (Y + HD - ly) * k];
+  }
+  var schattenCm = function () { var s = schatten(Y); return (s[1] - s[0]) / 5; };
+  var teil1 = {
+    name: 'Schatten', h: 372,
+    ziel: 'Finde heraus, wovon die Größe des Schattens abhängt.',
+    tipp: 'Zieh die Lampe oder die Figur nach links und rechts, oder benutze die Regler.',
+    weiter: 'Und wenn der Schatten riesig ist, zum Beispiel der Schatten der Erde?',
+    bedien: [
+      SIM.regler(A, 'lampe', 'Lampe', 0, 75, 1, function (v) { ordne('lampe'); return 'Abstand zur Figur: ' + z(A.ding - A.lampe) + ' cm'; }),
+      SIM.regler(A, 'ding', 'Figur', 25, 115, 1, function (v) { return 'Abstand zum Schirm: ' + z(SCH - A.ding) + ' cm'; }),
+      SIM.auswahl(A, 'zwei', 'Wie viele Lampen?', [[false, 'eine Lampe'], [true, 'zwei Lampen']]),
+      SIM.schalter(A, 'Anzeigen', [['strahlen', 'Randstrahlen']])
+    ],
+    zieh: function (n, x) {
+      var v = Math.round((x - X0) / 5);
+      if (n === 'lampe') A.lampe = c(v, 0, Math.min(75, A.ding - 25)); else A.ding = c(v, A.lampe + 25, 115);
+    },
+    bild: function () {
+      ordne('ding');
+      var xs = X0 + SCH * 5, xl = X0 + A.lampe * 5, xd = X0 + A.ding * 5, ls = lampen(), s = '';
+      s += '<defs><clipPath id="raum"><rect x="10" y="' + OB + '" width="' + (xs - 10) + '" height="' + (UN - OB) + '"/></clipPath></defs>';
+      s += '<rect x="10" y="' + OB + '" width="740" height="' + (UN - OB) + '" rx="10" fill="#4A5863"/><g clip-path="url(#raum)">';
+      ls.forEach(function (ly) {
+        var r = schatten(ly), w = 2000;                                // alles beleuchtet außer dem Schattenraum
+        s += F([[xd, Y - HD], [xs, r[0]], [xs, -w], [-w, -w], [-w, w], [xs, w], [xs, r[1]], [xd, Y + HD]], '', 'fill="#fff" opacity="' + (A.zwei ? 0.42 : 0.66) + '"');
+      });
+      if (A.strahlen) ls.forEach(function (ly) { var r = schatten(ly); s += SIM.strahl([[xl, ly], [xs, r[0]]], 'strahl duenn') + SIM.strahl([[xl, ly], [xs, r[1]]], 'strahl duenn'); });
+      s += '</g>';
+      // Schirm: Streifen je nach Zahl der Lampen, die dort hinleuchten
+      var stufe = function (y) { var n = 0; ls.forEach(function (ly) { var r = schatten(ly); if (y < r[0] || y > r[1]) n++; }); return n / ls.length; };
+      var von = OB, akt = stufe(OB + 0.5), kern = null, halb = null;
+      for (var y = OB + 1; y <= UN; y++) {
+        var n = y === UN ? -1 : stufe(y + 0.5);
+        if (n !== akt) {
+          s += '<rect x="' + xs + '" y="' + von + '" width="44" height="' + (y - von) + '" fill="' + (akt === 1 ? '#FFFFFF' : akt === 0 ? '#26313A' : '#98A2AA') + '"/>';
+          if (akt === 0) kern = [von, y]; if (akt === 0.5 && !halb && y - von > 14) halb = [von, y];
+          von = y; akt = n;
+        }
+      }
+      s += '<rect x="' + xs + '" y="' + OB + '" width="44" height="' + (UN - OB) + '" fill="none" stroke="#1f2f3d" stroke-width="2.5"/>';
+      if (A.zwei) {
+        if (kern && kern[1] - kern[0] > 16) s += t(xs - 6, (kern[0] + kern[1]) / 2 + 6, 'Kernschatten', 'lblk hell fett', 'end');
+        if (halb) s += t(xs - 6, (halb[0] + halb[1]) / 2 + 6, 'Halbschatten', 'lblk hell fett', 'end');
+      } else s += t(xs - 8, Y + 6, 'Schattenraum', 'lblk hell fett', 'end');
+      // Figur und Lampen
+      s += '<g data-zieh="ding"><rect x="' + (xd - 26) + '" y="' + (Y - 38) + '" width="52" height="' + (UN - Y + 38) + '" rx="8" class="griffRahmen"/><rect x="' + (xd - 5) + '" y="' + (Y - HD) + '" width="10" height="' + 2 * HD + '" rx="2" fill="#0E7490" stroke="#fff" stroke-width="1.5"/>' + L(xd, Y + HD, xd, UN, '', 'stroke="#fff" stroke-width="3"') + '</g>';
+      s += '<g data-zieh="lampe"><rect x="' + (xl - 28) + '" y="' + (ls[0] - 26) + '" width="56" height="' + (UN - ls[0] + 26) + '" rx="8" class="griffRahmen"/>' + L(xl, ls[0], xl, UN, '', 'stroke="#fff" stroke-width="3"') + ls.map(function (ly) { return '<circle cx="' + xl + '" cy="' + ly + '" r="11" fill="#fff" stroke="#E8822A" stroke-width="4"/>'; }).join('') + '</g>';
+      s += t(xl, UN + 24, A.zwei ? 'Lampen' : 'Lampe', 'lblk fett') + t(xd, UN + 24, 'Figur', 'lblk fett') + t(xs + 20, UN + 24, 'Schirm', 'lblk fett');
+      return s;
+    },
+    info: function () {
+      if (A.zwei) return 'Im <b>Kernschatten</b> kommt von keiner Lampe Licht an, im <b>Halbschatten</b> nur von einer.';
+      return 'Die Figur ist 10 cm hoch. Ihr Schatten auf dem Schirm ist <b>' + z(schattenCm()) + ' cm</b> hoch.';
+    },
+    auftr: [
+      ['Lass die Figur stehen und schieb nur die Lampe. Wann wird der Schatten größer?', 'Der Schatten wird größer, wenn die Lampe <b>näher an die Figur</b> kommt. Die Randstrahlen laufen dann stärker auseinander.'],
+      ['Lass die Lampe stehen und schieb nur die Figur. Wann ist der Schatten fast so groß wie die Figur?', 'Wenn die Figur <b>nah am Schirm</b> steht. Hinter der Figur haben die Randstrahlen dann kaum noch Platz, um auseinanderzulaufen.'],
+      ['Schalte die zweite Lampe ein. Warum gibt es jetzt zwei verschieden dunkle Schatten?', 'Jede Lampe macht einen eigenen Schattenraum. Wo sich beide überlappen, kommt gar kein Lampenlicht hin: <b>Kernschatten</b>. Daneben leuchtet noch eine Lampe hin: <b>Halbschatten</b>. Je nach Abstand überlappen sie sich auf dem Schirm auch gar nicht mehr.']
+    ],
+    merke: '<ol><li>Licht breitet sich geradlinig aus. Hinter der Figur entsteht ein <b>Schattenraum</b>: Dorthin kommt weniger Licht.</li><li>Lampe näher an der Figur: Der Schatten wird größer.</li><li>Figur näher am Schirm: Der Schatten wird kleiner.</li></ol>'
+  };
+
+  /* ---------- Teil 2: Finsternisse ---------- */
+  var B = { e: 60, lage: 'ueber', lauf: false };                        // e: Winkel seit Neumond in Grad
+  var EX = 430, EY = 165, RB = 118, RE = 24, RM = 9;
+  function mond() { var w = (180 + B.e) * Math.PI / 180; return [EX + RB * Math.cos(w), EY - RB * Math.sin(w)]; }
+  function nahe(a) { return Math.abs(((B.e - a + 540) % 360) - 180); }
+  function lageJetzt() { return B.lage === 'in' ? 'in' : 'ueber'; }
+  function finsternis() { if (B.lage !== 'in') return ''; if (nahe(180) < 9) return 'mond'; if (nahe(0) < 6) return 'sonne'; return ''; }
+  function phase() {
+    var e = ((B.e % 360) + 360) % 360;
+    if (nahe(0) < 6) return 'Neumond'; if (nahe(180) < 9) return 'Vollmond';
+    if (nahe(90) < 5) return 'Halbmond (zunehmend)'; if (nahe(270) < 5) return 'Halbmond (abnehmend)';
+    return e < 180 ? 'zunehmender Mond' : 'abnehmender Mond';
+  }
+  function mondbild(cx, cy, R) {
+    var e = ((B.e % 360) + 360) % 360, f = finsternis(), s = '';
+    if (f === 'sonne') {
+      var d = (((B.e + 180) % 360) - 180) / 6 * 1.2 * R;               // Mond schiebt sich vor die Sonne
+      if (Math.abs(d) < R * 0.12) s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + R * 1.35 + '" fill="#fff" opacity=".35"/>';
+      return s + '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="#FFD23F"/><circle cx="' + SIM.p(cx - d) + '" cy="' + cy + '" r="' + R * 1.04 + '" fill="#111A22"/>';
+    }
+    s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="#33414C"/>';
+    var k = Math.cos(e * Math.PI / 180), re = e < 180, rx = Math.abs(k) * R;
+    // beleuchtete Hälfte (rechts bei zunehmendem Mond) und Ellipse als Lichtgrenze
+    var halb = re ? 1 : 0, ell = (k > 0) === re ? 0 : 1;
+    s += '<path d="M' + cx + ' ' + (cy - R) + 'A' + R + ' ' + R + ' 0 0 ' + halb + ' ' + cx + ' ' + (cy + R) + 'A' + SIM.p(rx) + ' ' + R + ' 0 0 ' + ell + ' ' + cx + ' ' + (cy - R) + 'Z" fill="#F4F1E4"/>';
+    if (f === 'mond') {
+      var v = (B.e - 180) / 9 * 3.6 * R, voll = Math.abs(v) < 1.6 * R;
+      s += '<defs><clipPath id="mk"><circle cx="' + cx + '" cy="' + cy + '" r="' + R + '"/></clipPath></defs><circle clip-path="url(#mk)" cx="' + SIM.p(cx + v) + '" cy="' + cy + '" r="' + 2.6 * R + '" fill="' + (voll ? '#8E3B22' : '#3A2620') + '"/>';
+    }
+    return s;
+  }
+  var teil2 = {
+    name: 'Finsternisse', h: 430,
+    ziel: 'Finde heraus, wann es eine Mondfinsternis oder eine Sonnenfinsternis gibt. Und wann nicht.',
+    tipp: 'Zieh den Mond um die Erde. Größen und Abstände sind nicht maßstäblich.',
+    weiter: 'Fertig! Halte deine Ergebnisse auf dem Arbeitsblatt fest.',
+    bedien: [
+      SIM.regler(B, 'e', 'Mond auf seiner Bahn', 0, 359, 1, function () { return phase(); }),
+      SIM.auswahl(B, 'lage', 'Der Mond steht zur Linie Sonne–Erde …', [['ueber', 'über der Linie (meistens)'], ['in', 'genau auf der Linie (selten)']]),
+      SIM.knopf(function () { return B.lauf ? '⏸ Mond anhalten' : '▶ Mond laufen lassen'; }, function () { B.lauf = !B.lauf; })
+    ],
+    zieh: function (n, x, y) { B.lauf = false; B.e = Math.round((Math.atan2(EY - y, x - EX) * 180 / Math.PI + 180 + 360) % 360); },
+    lauf: function (dt) { if (!B.lauf) return false; B.e = (B.e + dt * 24) % 360; return true; },
+    bild: function () {
+      var m = mond(), f = finsternis(), s = '<rect x="6" y="6" width="748" height="418" rx="10" fill="#0F1A24"/>';
+      s += t(20, 32, 'Von oben gesehen', 'lblk hell fett', 'start');
+      s += '<path d="M6 ' + (EY - 96) + 'A100 100 0 0 1 6 ' + (EY + 96) + 'Z" fill="#FFD23F"/>' + t(42, EY + 6, 'Sonne', 'lbl fett');
+      [70, 130, 200, 260].forEach(function (y) { s += SIM.strahl([[96, y], [270, y]], 'strahl duenn', 'opacity=".75" style="stroke:#fff"'); });
+      // Schattenräume
+      s += F([[EX, EY - RE], [748, EY - 15], [748, EY + 15], [EX, EY + RE]], '', 'fill="#000" stroke="#5d6b77" stroke-width="1.2"');
+      s += t(742, EY - 24, 'Schatten der Erde', 'lblk hell', 'end');
+      s += F([[m[0], m[1] - RM], [m[0] + 100, m[1] - 1.5], [m[0] + 100, m[1] + 1.5], [m[0], m[1] + RM]], '', 'fill="#000" stroke="#5d6b77" stroke-width="1"');
+      s += '<circle cx="' + EX + '" cy="' + EY + '" r="' + RB + '" fill="none" stroke="#8b98a3" stroke-width="1.5" stroke-dasharray="5 6"/>';
+      var kugel = function (x, y, r, hell, dunkel) { return '<circle cx="' + SIM.p(x) + '" cy="' + SIM.p(y) + '" r="' + r + '" fill="' + dunkel + '"/><path d="M' + SIM.p(x) + ' ' + SIM.p(y - r) + 'A' + r + ' ' + r + ' 0 0 0 ' + SIM.p(x) + ' ' + SIM.p(y + r) + 'Z" fill="' + hell + '"/>'; };
+      s += kugel(EX, EY, RE, '#4C9BE0', '#1B3B5A') + t(EX, EY + 44, 'Erde', 'lblk hell fett');
+      s += kugel(m[0], m[1], RM, f === 'mond' ? '#8E3B22' : '#F4F1E4', f === 'mond' ? '#5E2414' : '#46535E');
+      s += '<circle data-zieh="mond" cx="' + SIM.p(m[0]) + '" cy="' + SIM.p(m[1]) + '" r="24" class="griffRahmen"/>';
+      // Seitenansicht
+      s += '<rect x="16" y="304" width="440" height="112" rx="10" fill="#1B2A37"/>' + t(28, 326, 'Von der Seite gesehen', 'lblk hell fett', 'start');
+      var ys = 372, xe = 16 + (EX - 16) * 0.55, xm = xe + (m[0] - EX) * 0.95, ym = ys - (lageJetzt() === 'in' ? 0 : 27);
+      s += '<path d="M16 350A34 34 0 0 1 16 394Z" fill="#FFD23F"/>' + F([[xe, ys - 12], [452, ys - 7], [452, ys + 7], [xe, ys + 12]], '', 'fill="#000" stroke="#5d6b77"');
+      var erde = kugel(xe, ys, 12, '#4C9BE0', '#1B3B5A'), mo = kugel(xm, ym, 6, f === 'mond' ? '#8E3B22' : '#F4F1E4', '#46535E') + F([[xm, ym - 6], [xm + 60, ym], [xm, ym + 6]], '', 'fill="#000" opacity=".6"');
+      s += (m[1] > EY ? erde + mo : mo + erde);
+      // Blick von der Erde
+      s += '<rect x="470" y="304" width="274" height="112" rx="10" fill="#1B2A37"/>' + t(482, 326, 'So siehst du es', 'lblk hell fett', 'start') + mondbild(694, 362, 34);
+      s += t(482, 354, f === 'sonne' ? 'Sonnenfinsternis' : f === 'mond' ? 'Mondfinsternis' : phase().split(' (')[0], 'lbl hell', 'start');
+      if (/Halbmond/.test(phase())) s += t(482, 380, B.e < 180 ? 'zunehmend' : 'abnehmend', 'lblk hell', 'start');
+      return s;
+    },
+    info: function () {
+      var f = finsternis();
+      if (f === 'mond') return '<b>Mondfinsternis:</b> Der Mond steht im Schatten der Erde. Reihenfolge: Sonne, Erde, Mond.';
+      if (f === 'sonne') return '<b>Sonnenfinsternis:</b> Der Schatten des Mondes trifft die Erde. Reihenfolge: Sonne, Mond, Erde.';
+      if (nahe(180) < 9) return 'Vollmond ohne Finsternis: Der Mond läuft <b>am Erdschatten vorbei</b>.';
+      if (nahe(0) < 6) return 'Neumond ohne Finsternis: Der Schatten des Mondes geht <b>an der Erde vorbei</b>. Die helle Seite zeigt von uns weg.';
+      return 'Die Sonne beleuchtet immer eine Hälfte des Mondes. Von der Erde aus siehst du davon einen Teil.';
+    },
+    auftr: [
+      ['Stell einen Halbmond ein. Wo ist jetzt der Schatten der Erde?', 'Ganz woanders! Der Erdschatten zeigt immer von der Sonne weg und trifft den Mond hier nicht. Der Halbmond entsteht, weil du von der Seite auf die <b>beleuchtete Hälfte</b> des Mondes schaust.'],
+      ['Stell „genau auf der Linie“ ein. Wo muss der Mond für eine Mondfinsternis stehen und wo für eine Sonnenfinsternis?', '<b>Mondfinsternis:</b> Der Mond ist hinter der Erde, in ihrem Schatten (bei Vollmond).<br><b>Sonnenfinsternis:</b> Der Mond ist zwischen Sonne und Erde (bei Neumond).'],
+      ['Warum gibt es nicht jeden Monat eine Finsternis?', 'Die Bahn des Mondes ist ein wenig gekippt. Meistens läuft er deshalb etwas <b>über oder unter</b> der Linie Sonne–Erde vorbei. Dann treffen die Schatten nicht.']
+    ],
+    merke: '<ol><li>Mondfinsternis: Der Mond steht im <b>Schatten der Erde</b>.</li><li>Sonnenfinsternis: Der <b>Schatten des Mondes</b> trifft die Erde.</li><li>Mondphasen (zum Beispiel Halbmond) haben mit dem Erdschatten nichts zu tun.</li></ol>'
+  };
+  SIM.start({ klein: 'Physik 7a · 4.2 Schatten und Finsternisse', titel: 'Wohin kommt weniger Licht?', teile: [teil1, teil2] });
+})();
+</script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7;color:#fff"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>

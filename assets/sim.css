@@ -1,0 +1,83 @@
+/* Simulationen im Petrol-Design – gemeinsames Aussehen (herausgelöst aus p7/sim-3-3, Stand 26.12.2026).
+   Gehört zu assets/sim.js. Genutzt von den Optik-Simulationen p7/sim-4-*.html. */
+:root{--petrol:#0B3B47;--petrol2:#0E7490;--orange:#E8822A;--merke:#C2410C;--merke-hell:#FFF1E8;--dunkel:#1f2f3d;--grau:#f2f4f5;
+      --gelb:#ffd23f;--gelb-hell:#FFF6D6;--text2:#55606a;--teil:#5B9BD5;--teilR:#2F6FAE}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--petrol);color:var(--dunkel);font-family:Calibri,Carlito,"Segoe UI",Roboto,Arial,sans-serif;
+     font-size:17px;line-height:1.45;padding-bottom:30px;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--gelb);outline-offset:2px}
+header{color:#fff;max-width:1120px;margin:0 auto;padding:12px 16px 6px}
+header small{opacity:.85;display:block;font-size:13px}
+header h1{margin:2px 0 10px;font-size:21px;line-height:1.25}
+.zurStart{display:inline-block;margin:0 0 6px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.22);color:#fff;
+          font-size:14px;font-weight:bold;text-decoration:none}
+.modi{display:flex;background:rgba(255,255,255,.14);border-radius:18px;padding:4px;gap:4px;flex-wrap:wrap}
+.modi button{flex:1 1 0;min-width:120px;border:0;border-radius:14px;padding:6px 10px;font-size:15px;font-weight:bold;background:transparent;color:#fff;min-height:48px;
+             display:flex;align-items:center;gap:8px;justify-content:center;text-align:left;line-height:1.15}
+.modi button .lv{flex:none;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.22);display:inline-flex;align-items:center;justify-content:center;font-size:14px}
+.modi button.an{background:var(--gelb);color:#222}
+.modi button.an .lv{background:#222;color:var(--gelb)}
+main{max-width:1120px;margin:0 auto;padding:6px 12px}
+.karte{background:#fff;border-radius:16px;padding:12px;box-shadow:0 4px 14px rgba(0,0,0,.18);margin-bottom:12px;position:relative}
+.ziel{margin:0 0 10px;font-size:16px;color:var(--text2)} .ziel b{color:var(--petrol2)}
+#stage{position:relative;background:#fbfcfd;border:2px solid #e6ebef;border-radius:14px}
+#stage svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.tipp2{font-size:13.5px;color:#7b8a95;margin:2px 10px 6px}
+#fs{position:absolute;top:8px;right:8px;z-index:2;border:0;border-radius:10px;background:#eef1f3;font-size:13.5px;padding:5px 9px;opacity:.85}
+#karte:fullscreen{border-radius:0;overflow:auto;padding:14px}
+.bedien{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 18px;margin-top:10px;
+        border:2px solid #e6ebef;border-radius:14px;padding:4px 12px 6px}
+.zeile{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:7px 0}
+.zeile .lab{font-size:14px;font-weight:bold;color:var(--text2);width:100%}
+.regler{flex:1;min-width:200px;display:flex;flex-direction:column}
+.regler input{width:100%;accent-color:var(--orange);height:34px}
+.regler .rw{font-size:15.5px;display:flex;justify-content:space-between}
+.regler .rw b{font-variant-numeric:tabular-nums;font-size:18px}
+.knopf{border:0;border-radius:12px;padding:8px 14px;font-weight:bold;font-size:15px;background:#e1e6ea;color:var(--dunkel);min-height:44px}
+.chip{border:2px solid #d5dde3;background:#fff;border-radius:999px;padding:6px 12px;font-size:15px;min-height:44px;display:inline-flex;align-items:center;gap:7px}
+.chip .led{width:11px;height:11px;border-radius:50%;background:#c9d2d8}
+.chip.an{border-color:var(--petrol2);background:#EAF6F9;font-weight:bold}
+.chip.an .led{background:var(--petrol2)}
+.seg{display:inline-flex;border:2px solid #d5dde3;border-radius:12px;overflow:hidden;background:#fff;flex-wrap:wrap}
+.seg button{border:0;background:#fff;padding:7px 11px;font-size:15px;min-height:42px}
+.seg button+button{border-left:2px solid #d5dde3}
+.seg button.an{background:var(--petrol2);color:#fff;font-weight:bold}
+.auftraege h2{margin:2px 0 8px;font-size:19px;color:var(--petrol2)}
+.auftraege details{border:2px solid #e3e8ec;border-radius:12px;margin:8px 0;padding:0 12px;background:#fff}
+.auftraege summary{cursor:pointer;padding:10px 0;font-weight:bold;list-style:none;display:flex;gap:10px;align-items:baseline}
+.auftraege summary::-webkit-details-marker{display:none}
+.auftraege summary .nr{flex:none;background:var(--petrol2);color:#fff;border-radius:999px;font-size:13px;padding:1px 9px}
+.auftraege summary .mehr{margin-left:auto;flex:none;font-size:13px;color:var(--petrol2);font-weight:bold}
+.auftraege details[open] summary .mehr{visibility:hidden}
+.auftraege .erkl{border-top:1px dashed #d5dde3;padding:8px 0 12px;font-size:16px}
+.auftraege details.mk{border:2.5px solid var(--merke);background:var(--merke-hell)}
+.auftraege details.mk summary{color:var(--merke)}
+.auftraege details.mk summary .nr{background:var(--merke)}
+.auftraege details.mk .erkl{border-top-color:#f0c6ab}
+.erkl ol{margin:4px 0 0;padding-left:24px} .erkl li{margin:3px 0}
+.weiter{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.weiter p{margin:0;flex:1;min-width:220px}
+.los{display:inline-block;border:0;border-radius:999px;min-height:50px;padding:12px 22px;font-size:18px;font-weight:bold;color:#fff;text-decoration:none;
+     background:linear-gradient(135deg,#8E3BA6,#5B3FC4)}
+.los.zweit{background:#e1e6ea;color:var(--dunkel);font-size:16px}
+
+.bedien > div{min-width:0}
+.info{margin:8px 0 0;padding:8px 12px;border-radius:12px;background:#EAF6F9;font-size:16.5px;min-height:44px}
+.info b{color:var(--petrol2)}
+.eingabe{font:inherit;width:96px;min-height:44px;border:2px solid #d5dde3;border-radius:12px;padding:4px 10px;text-align:right}
+.gut{color:#1B7F3B;font-weight:bold} .nochmal{color:#B3401A;font-weight:bold}
+.chip:disabled,.knopf:disabled,.seg button:disabled{opacity:.45;cursor:default}
+/* Grafik */
+#stage text{font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif}
+.lbl{font-size:19px;fill:#1f2f3d} .lblk{font-size:16.5px;fill:#55606a} .fett{font-weight:bold} .hell{fill:#fff}
+.strahl{fill:none;stroke:#D62828;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.strahl.duenn{stroke-width:2}
+.rueck{fill:none;stroke:#D62828;stroke-width:2;stroke-dasharray:7 6}
+.lot{stroke:#5f6b74;stroke-width:1.8;stroke-dasharray:8 6}
+.achse{stroke:#9aa5ad;stroke-width:1.5}
+.buendel{fill:#fff;opacity:.62}
+[data-zieh]{cursor:grab;touch-action:none}
+.griffRahmen{fill:rgba(255,210,63,.14);stroke:var(--orange);stroke-width:2.5;stroke-dasharray:6 5}
+@media (max-width:480px){ #fs{display:none} .lblk{font-size:20px} .lbl{font-size:22px} }

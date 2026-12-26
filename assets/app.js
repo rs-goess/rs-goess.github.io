@@ -187,6 +187,7 @@
   /* ---------- Suche über alle Stunden ---------- */
   var sheet, schleier, feld, treffer, daten = null;
   function stundenLesen(doc) {
+    if (window.FREIGEBEN) FREIGEBEN(doc);
     var lnw = window.LNW ? LNW.stoff(klasse) : null, r = [];
     var kap = '';
     [].forEach.call(doc.querySelectorAll('.abschnitt, .stunde'), function (el) {

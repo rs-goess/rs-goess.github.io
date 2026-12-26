@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3B47">
+<title>4.4 Brechung und Totalreflexion – Simulation</title>
+<link rel="stylesheet" href="../assets/sim.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237A2E8E'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23fff' stroke-width='5'/%3E%3Cpath d='M32 32 L45 19' stroke='%23FFD23F' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<noscript><p style="color:#fff;padding:16px">Für die Simulation muss JavaScript eingeschaltet sein.</p></noscript>
+<script src="../assets/sim.js"></script>
+<script>
+/* 4.4 Brechung und 4.5 Totalreflexion. Alle Strahlen mit dem Brechungsgesetz gerechnet: Wasser 1,33 · Glas 1,50 · Diamant 2,42.
+   Bild der Münze und des Fisches: rückwärtige Verlängerung des Strahls bis senkrecht über den Gegenstand (Schulbuch-Näherung). */
+(function () {
+  var z = SIM.z, t = SIM.text, L = SIM.linie, c = SIM.clamp, N = 1.33;
+  /* ---------- Teil 1: Münze in der Tasse ---------- */
+  var A = { wasser: 0, auge: 290, zeige: true };                       // Wasserhöhe in %, Augenhöhe über dem Tisch in px
+  var TL = 270, TR = 470, TO = 280, TU = 370, MX = 330, MR = 22, AX = 690;
+  function augeY() { return TU - A.auge; }
+  function spiegel() { return TU - (TU - TO - 6) * A.wasser / 100; }
+  function weg(px, ziel) {                                             // Lichtweg Münzpunkt → Ziel
+    var P = [px, TU - 4], ys = spiegel();
+    if (A.wasser < 4) return [P, ziel];
+    return [P, [SIM.brechpunkt(P, ziel, ys, N, 1), ys], ziel];
+  }
+  function frei(px) {                                                  // geht der Weg am rechten Tassenrand vorbei?
+    var w = weg(px, [AX, augeY()]), a = w[w.length - 2], b = w[w.length - 1];
+    if (a[0] >= TR) return false;
+    return a[1] + (b[1] - a[1]) * (TR - a[0]) / (b[0] - a[0]) < TO;
+  }
+  function sichtbar() { var n = 0; for (var i = 0; i <= 40; i++) if (frei(MX - MR + 2 * MR * i / 40)) n++; return n / 41; }
+  var teil1 = {
+    name: 'Münze in der Tasse', h: 410,
+    ziel: 'Stell dein Auge so ein, dass du die Münze gerade nicht mehr siehst. Gieß dann Wasser in die Tasse.',
+    tipp: 'Zieh das Auge nach oben oder unten. Das Wasser stellst du mit dem Regler ein.',
+    weiter: 'Wie stark knickt das Licht ab? Das misst du in Teil 2.',
+    bedien: [
+      SIM.regler(A, 'wasser', 'Wasser eingießen', 0, 100, 1, function (v) { return v < 4 ? 'leer' : z(v) + ' %'; }, 'leer', 'voll'),
+      SIM.regler(A, 'auge', 'Höhe deines Auges', 60, 330, 1, function (v) { return ''; }, 'tief', 'hoch'),
+      SIM.schalter(A, 'Anzeigen', [['zeige', 'Lichtweg']])
+    ],
+    zieh: function (n, x, y) { A.auge = Math.round(c(TU - y, 60, 330)); },
+    bild: function () {
+      var ys = spiegel(), voll = A.wasser >= 4, f = sichtbar(), E = [AX, augeY()], s = '';
+      s += '<rect x="0" y="' + (TU + 10) + '" width="760" height="30" fill="#C9A77C"/>';
+      if (voll) s += '<rect x="' + TL + '" y="' + SIM.p(ys) + '" width="' + (TR - TL) + '" height="' + SIM.p(TU - ys) + '" fill="#CBE6F7"/>' + L(TL, ys, TR, ys, '', 'stroke="#5FA8D8" stroke-width="2.5"');
+      s += '<path d="M' + (TL - 5) + ' ' + TO + 'V' + (TU + 5) + 'H' + (TR + 5) + 'V' + TO + '" fill="none" stroke="#7B4B2A" stroke-width="10" stroke-linejoin="round"/>';
+      s += '<rect x="' + (MX - MR) + '" y="' + (TU - 7) + '" width="' + 2 * MR + '" height="7" rx="2" fill="#D9A300" stroke="#8a6700"/>';
+      // Lampe → Münze
+      s += '<path d="M205 20h50l14 34h-78z" fill="#5f6b74"/><circle cx="230" cy="58" r="10" fill="#fff" stroke="#E8822A" stroke-width="3"/>' + t(180, 46, 'Lampe', 'lblk fett', 'end');
+      if (A.zeige) {
+        var lw = weg(MX, [238, 66]).reverse(); s += SIM.strahl(lw, 'strahl duenn', 'opacity=".55"');
+        // Strahl zum Auge: durch den am besten sichtbaren Punkt, sonst Strahl knapp über den Tassenrand
+        if (f > 0) {
+          var px = MX; if (!frei(MX)) { for (px = MX - MR; px < MX; px += 0.5) if (frei(px)) break; }
+          var w = weg(px, E); s += SIM.strahl(w);
+          if (voll) {
+            var g = w[1], yb = g[1] + (E[1] - g[1]) * (px - g[0]) / (E[0] - g[0]);
+            s += '<path d="M' + SIM.p(g[0]) + ' ' + SIM.p(g[1]) + 'L' + SIM.p(px) + ' ' + SIM.p(yb) + '" class="rueck"/>';
+            s += '<rect x="' + (MX - MR) + '" y="' + SIM.p(yb - 3) + '" width="' + 2 * MR + '" height="7" rx="2" fill="#D9A300" opacity=".45" stroke="#8a6700" stroke-dasharray="3 3"/>';
+            if (TU - yb > 14) s += t(TL - 16, yb + 5, 'hier siehst du sie', 'lblk', 'end') + L(TL - 13, yb, MX - MR - 3, yb, '', 'stroke="#55606a" stroke-width="1.2"');
+          }
+        } else {
+          var r = [TR + 6, TO - 3], v = weg(MX, r), a = v[v.length - 2], k = (740 - a[0]) / (r[0] - a[0]);
+          v[v.length - 1] = [740, a[1] + (r[1] - a[1]) * k];
+          if (v[v.length - 1][1] < 8) { k = (8 - a[1]) / (r[1] - a[1]); v[v.length - 1] = [a[0] + (r[0] - a[0]) * k, 8]; }
+          s += SIM.strahl(v);
+        }
+      }
+      s += SIM.auge(AX, E[1], 24, true) + '<rect data-zieh="auge" x="' + (AX - 34) + '" y="' + (E[1] - 28) + '" width="68" height="56" rx="10" class="griffRahmen"/>';
+      // Blick in die Tasse
+      s += '<rect x="14" y="78" width="188" height="140" rx="12" fill="#fff" stroke="#cfd8de" stroke-width="2"/>' + t(108, 100, 'Das siehst du', 'lblk fett');
+      s += '<defs><clipPath id="oeff"><ellipse cx="108" cy="152" rx="72" ry="34"/></clipPath></defs><path d="M36 152Q40 208 80 212H136Q176 208 180 152Z" fill="#7B4B2A"/><ellipse cx="108" cy="152" rx="72" ry="34" fill="' + (voll ? '#CBE6F7' : '#A87C58') + '" stroke="#5E3719" stroke-width="4"/>';
+      s += '<ellipse clip-path="url(#oeff)" cx="108" cy="' + SIM.p(186 + 11 - 24 * f) + '" rx="24" ry="11" fill="#E9B91E" stroke="#8a6700" stroke-width="2"/>';
+      return s;
+    },
+    info: function () {
+      var f = sichtbar(), voll = A.wasser >= 4;
+      if (f === 0) return 'Du siehst die Münze <b>nicht</b>: Das Licht von der Münze, das am Rand vorbeikommt, geht über dein Auge hinweg.';
+      return 'Du siehst ' + (f > 0.99 ? 'die <b>ganze</b> Münze' : 'einen <b>Teil</b> der Münze') + (voll ? '. Dein Gehirn verlängert den Strahl gerade nach hinten: Die Münze scheint <b>höher</b> zu liegen.' : ': Licht von der Münze kommt geradlinig in dein Auge.');
+    },
+    auftr: [
+      ['Leere Tasse: Warum verschwindet die Münze, wenn du das Auge tiefer hältst?', 'Licht läuft in Luft geradlinig. Der Tassenrand ist im Weg, darum kommt <b>kein Licht von der Münze</b> in dein Auge.'],
+      ['Gieß jetzt Wasser ein, ohne das Auge zu bewegen. Was passiert?', 'Die Münze taucht wieder auf. Das Licht <b>knickt an der Wasseroberfläche ab</b> und kommt so über den Rand in dein Auge. Diesen Knick nennt man <b>Brechung</b>.'],
+      ['Warum sieht es so aus, als läge die Münze höher?', 'Dein Gehirn weiß nichts vom Knick. Es verlängert den Strahl <b>gerade nach hinten</b> (gestrichelt). Dort siehst du die Münze.']
+    ],
+    merke: '<ol><li>Beim Übergang von Wasser in Luft ändert Licht seine Richtung: Es wird <b>gebrochen</b>.</li><li>Wir sehen den Gegenstand dort, wo der Strahl gerade herzukommen scheint. Darum wirkt er höher.</li></ol>'
+  };
+
+  /* ---------- Teil 2: Winkel und Stoffe ---------- */
+  var B = { a: 45, stoff: 'wasser', rein: true, refl: true, winkel: true };
+  var ST = { wasser: ['Wasser', 1.33, '#CBE6F7'], glas: ['Glas', 1.5, '#D5EBE4'], diamant: ['Diamant', 2.42, '#E3DEF5'] };
+  var MX2 = 380, MY = 205, R = 185, grad = Math.PI / 180;
+  function beta() { var n = ST[B.stoff][1], s = Math.sin(B.a * grad) * (B.rein ? 1 / n : n); return s >= 1 ? null : Math.asin(s) / grad; }
+  function grenz() { return Math.asin(1 / ST[B.stoff][1]) / grad; }
+  function fresnel(b) {                                                // zurückgeworfener Anteil
+    if (b === null) return 1; var n1 = B.rein ? 1 : ST[B.stoff][1], n2 = B.rein ? ST[B.stoff][1] : 1, x = Math.cos(B.a * grad), y = Math.cos(b * grad);
+    return (Math.pow((n1 * x - n2 * y) / (n1 * x + n2 * y), 2) + Math.pow((n1 * y - n2 * x) / (n1 * y + n2 * x), 2)) / 2;
+  }
+  function bogen(von, bis, r) { var q = function (w) { return SIM.p(MX2 + r * Math.sin(w * grad)) + ' ' + SIM.p(MY - r * Math.cos(w * grad)); }; return '<path d="M' + q(von) + 'A' + r + ' ' + r + ' 0 0 ' + (bis > von ? 1 : 0) + ' ' + q(bis) + '" fill="none" stroke="#1f2f3d" stroke-width="2.2"/>'; }
+  var teil2 = {
+    name: 'Winkel messen', h: 410,
+    ziel: 'Untersuche, wohin der Strahl knickt: zum Lot hin oder vom Lot weg?',
+    tipp: 'Zieh die Lampe am Halbkreis entlang. Gemessen wird immer zum Lot, nicht zur Oberfläche.',
+    weiter: 'Kannst du damit einen Fisch treffen? Probiere es in Teil 3.',
+    bedien: [
+      SIM.regler(B, 'a', 'Einfallswinkel α', 0, 85, 1, function (v) { return 'α = ' + z(v) + '°'; }, '0°', '85°'),
+      SIM.auswahl(B, 'stoff', 'Stoff unten', [['wasser', 'Wasser'], ['glas', 'Glas'], ['diamant', 'Diamant']]),
+      SIM.auswahl(B, 'rein', 'Das Licht kommt …', [[true, 'aus der Luft'], [false, 'von unten aus dem Stoff']]),
+      SIM.schalter(B, 'Anzeigen', [['winkel', 'Winkel'], ['refl', 'zurückgeworfenes Licht']])
+    ],
+    zieh: function (n, x, y) { var dy = B.rein ? MY - y : y - MY; B.a = Math.round(c(Math.atan2(MX2 - x, Math.max(dy, 0.01)) / grad, 0, 85)); },
+    bild: function () {
+      var st = ST[B.stoff], b = beta(), v = B.rein ? 1 : -1, s = '';
+      var pol = function (w, oben, r) { return [MX2 + r * Math.sin(w * grad), MY - (oben ? 1 : -1) * r * Math.cos(w * grad)]; };
+      s += '<rect x="0" y="0" width="760" height="' + MY + '" fill="#fff"/><rect x="0" y="' + MY + '" width="760" height="205" fill="' + st[2] + '"/>';
+      s += '<circle cx="' + MX2 + '" cy="' + MY + '" r="' + R + '" fill="none" stroke="#b8c3cb" stroke-width="1.5"/>';
+      for (var w = 0; w < 360; w += 10) { var k = w % 30 ? 6 : 12; s += L(MX2 + (R - k) * Math.sin(w * grad), MY - (R - k) * Math.cos(w * grad), MX2 + R * Math.sin(w * grad), MY - R * Math.cos(w * grad), '', 'stroke="#9aa7b1" stroke-width="1.4"'); }
+      s += L(0, MY, 760, MY, '', 'stroke="#4a5863" stroke-width="2.5"') + L(MX2, 8, MX2, 402, 'lot') + t(MX2 + 10, 34, 'Lot', 'lblk fett', 'start');
+      s += t(20, 34, 'Luft', 'lbl fett', 'start') + t(20, 392, st[0], 'lbl fett', 'start');
+      var ein = pol(-B.a, B.rein, R + 4);
+      s += SIM.strahl([ein, [MX2, MY]]);
+      if (b !== null) s += SIM.strahl([[MX2, MY], pol(b, !B.rein, R)]);
+      if (B.refl || b === null) s += SIM.strahl([[MX2, MY], pol(B.a, B.rein, R)], 'strahl', 'opacity="' + (b === null ? 1 : Math.max(0.16, Math.sqrt(fresnel(b)))).toFixed(2) + '"');
+      if (B.winkel) {
+        var g = function (w1, w2, r, name) { var m = (w1 + w2) / 2; return bogen(w1, w2, r) + t(MX2 + (r + 17) * Math.sin(m * grad), MY - (r + 17) * Math.cos(m * grad) + 6, name, 'lbl fett'); };
+        if (B.a > 3) s += B.rein ? g(-B.a, 0, 52, 'α') : g(180 + B.a, 180, 52, 'α');
+        if (b !== null && b > 3) s += B.rein ? g(180, 180 - b, 62, 'β') : g(0, b, 62, 'β');
+      }
+      // Lampe
+      s += '<g transform="translate(' + SIM.p(ein[0]) + ' ' + SIM.p(ein[1]) + ') rotate(' + (B.rein ? 90 - B.a : -90 + B.a) + ')"><rect x="-44" y="-11" width="42" height="22" rx="5" fill="#26313A"/><rect x="-6" y="-7" width="6" height="14" fill="#D62828"/></g>';
+      s += '<circle data-zieh="lampe" cx="' + SIM.p(ein[0]) + '" cy="' + SIM.p(ein[1]) + '" r="32" class="griffRahmen"/>';
+      return s;
+    },
+    info: function () {
+      var b = beta(), n = ST[B.stoff][0];
+      if (B.a === 0) return 'Der Strahl trifft genau auf dem Lot auf. Er geht <b>ohne Knick</b> weiter.';
+      if (b === null) return 'α = ' + z(B.a) + '°. <b>Totalreflexion:</b> Kein Licht kommt mehr heraus, alles wird zurückgeworfen. Bei ' + n + ' passiert das ab etwa ' + z(grenz()) + '°.';
+      return 'α = ' + z(B.a) + '°, β = ' + z(b) + '°. Der Strahl knickt <b>' + (B.rein ? 'zum Lot hin' : 'vom Lot weg') + '</b>.';
+    },
+    auftr: [
+      ['Das Licht kommt aus der Luft. Miss β für α = 30° und α = 60°. Was fällt dir auf?', 'Bei Wasser ist β = 22° und β = 41°. β ist immer <b>kleiner</b> als α: Der Strahl knickt <b>zum Lot hin</b>. Doppelter Winkel heißt aber nicht genau doppeltes β.'],
+      ['Vergleiche Wasser, Glas und Diamant bei α = 60°. Welcher Stoff bricht am stärksten?', 'Diamant (β = 21°), dann Glas (35°), dann Wasser (41°).'],
+      ['Lass das Licht von unten kommen und mach α immer größer. Was passiert?', 'Zuerst knickt der Strahl <b>vom Lot weg</b>. Ab einem bestimmten Winkel kommt gar kein Licht mehr heraus: <b>Totalreflexion</b>. Bei Wasser ist das ab etwa 49°, bei Glas ab etwa 42°.'],
+      ['Wo wird Totalreflexion benutzt?', 'In der <b>Glasfaser</b>: Das Licht trifft immer sehr flach auf den Rand, wird zurückgeworfen und bleibt so in der Faser. Damit kommt zum Beispiel das Internet ins Haus.']
+    ],
+    merke: '<ol><li>Von Luft in Wasser oder Glas: Brechung <b>zum Lot hin</b>.</li><li>Von Wasser oder Glas in Luft: Brechung <b>vom Lot weg</b>.</li><li>Ist der Winkel im Wasser oder Glas zu groß, wird alles Licht zurückgeworfen: <b>Totalreflexion</b>.</li></ol>'
+  };
+
+  /* ---------- Teil 3: Fisch treffen ---------- */
+  var C = { zy: 250, fisch: [250, 330], wurf: null, treffer: 0, versuche: 0, echt: false };
+  var AU = [650, 70], WS = 180, UG = 400;
+  function neuerFisch() { C.fisch = [140 + Math.random() * 260, 285 + Math.random() * 75]; C.wurf = null; C.zy = WS + 18; }
+  function bildfisch() { var g = SIM.brechpunkt(C.fisch, AU, WS, N, 1); return [C.fisch[0], WS + (WS - AU[1]) * (C.fisch[0] - g) / (g - AU[0]), g]; }
+  function abstand() { var x = C.fisch[0], y = C.zy, dx = x - AU[0], dy = y - AU[1]; return Math.abs(dy * (C.fisch[0] - AU[0]) - dx * (C.fisch[1] - AU[1])) / Math.hypot(dx, dy); }
+  function fisch(x, y, op, strich) { return '<g transform="translate(' + SIM.p(x) + ' ' + SIM.p(y) + ')" opacity="' + op + '"><path d="M-30 0Q-6 -20 22 -2L36 -13V13L22 2Q-6 20 -30 0Z" fill="#E8822A" stroke="#8a4a10" stroke-width="2" ' + (strich ? 'stroke-dasharray="4 3"' : '') + '/><circle cx="-17" cy="-3" r="2.6" fill="#111"/></g>'; }
+  var teil3 = {
+    name: 'Fisch treffen', h: 420,
+    ziel: 'Ein Fischer wirft einen Speer. Wohin muss er zielen, damit er den Fisch trifft?',
+    tipp: 'Zieh das Zielkreuz nach oben oder unten und wirf dann. Der Speer fliegt im Modell genau geradeaus.',
+    weiter: 'Fertig! Halte auf dem Arbeitsblatt fest, wohin man zielen muss und warum.',
+    bedien: [
+      SIM.regler(C, 'zy', 'Ziel', WS + 5, UG - 5, 1, function () { return ''; }, 'höher', 'tiefer'),
+      SIM.knopf(function () { return C.wurf ? 'Nächster Fisch' : 'Speer werfen'; }, function () {
+        if (C.wurf) { neuerFisch(); return; }
+        C.versuche++; C.wurf = abstand() < 13 ? 'ja' : 'nein'; if (C.wurf === 'ja') C.treffer++;
+      }, 'Los geht’s')
+    ],
+    start: function () { neuerFisch(); },
+    zieh: function (n, x, y) { if (!C.wurf) C.zy = Math.round(c(y, WS + 5, UG - 5)); },
+    bild: function () {
+      var b = bildfisch(), s = '<rect x="0" y="' + WS + '" width="760" height="' + (420 - WS) + '" fill="#CBE6F7"/><rect x="0" y="' + UG + '" width="760" height="20" fill="#C9A77C"/>' + L(0, WS, 760, WS, '', 'stroke="#5FA8D8" stroke-width="3"');
+      // Steg und Fischer
+      s += '<rect x="610" y="150" width="150" height="10" fill="#8A5A34"/><rect x="722" y="160" width="10" height="240" fill="#8A5A34"/><circle cx="672" cy="68" r="22" fill="#F2C9A0" stroke="#7a5a3a" stroke-width="2"/><path d="M646 58Q672 30 700 58Z" fill="#0E7490"/><path d="M660 90H690L694 150H656Z" fill="#0B3B47"/>' + SIM.auge(AU[0] + 6, AU[1], 8, true);
+      s += fisch(b[0], b[1], C.wurf ? 0.45 : 1, !!C.wurf);
+      if (C.wurf) {
+        s += fisch(C.fisch[0], C.fisch[1], 1) + SIM.strahl([C.fisch, [b[2], WS], AU]) + '<path d="M' + SIM.p(b[2]) + ' ' + WS + 'L' + SIM.p(b[0]) + ' ' + SIM.p(b[1]) + '" class="rueck"/>';
+        s += t(b[0] - 42, b[1] + 6, 'so sah er aus', 'lblk', 'end') + t(C.fisch[0] - 42, C.fisch[1] + 6, 'echter Fisch', 'lblk fett', 'end');
+        // Speer bis zum Fisch oder bis zum Grund
+        var dx = C.fisch[0] - AU[0], dy = C.zy - AU[1], k = C.wurf === 'ja' ? 1 : Math.min((UG - AU[1]) / dy, (10 - AU[0]) / dx);
+        var e = [AU[0] + dx * k, AU[1] + dy * k], l = Math.hypot(dx, dy), u = [dx / l, dy / l];
+        s += L(e[0] - u[0] * 170, e[1] - u[1] * 170, e[0], e[1], '', 'stroke="#4a3018" stroke-width="6" stroke-linecap="round"') + L(AU[0], AU[1], e[0], e[1], '', 'stroke="#4a3018" stroke-width="1.5" stroke-dasharray="3 6"');
+      } else {
+        s += L(AU[0], AU[1], C.fisch[0], C.zy, '', 'stroke="#4a3018" stroke-width="2" stroke-dasharray="3 6"');
+        s += '<g data-zieh="ziel"><circle cx="' + SIM.p(C.fisch[0]) + '" cy="' + C.zy + '" r="24" class="griffRahmen"/><path d="M' + SIM.p(C.fisch[0] - 14) + ' ' + C.zy + 'h28M' + SIM.p(C.fisch[0]) + ' ' + (C.zy - 14) + 'v28" stroke="#111" stroke-width="2.5"/></g>';
+      }
+      return s + t(20, 34, 'Treffer: ' + C.treffer + ' von ' + C.versuche, 'lbl fett', 'start');
+    },
+    info: function () {
+      if (!C.wurf) return 'Du siehst den Fisch so wie der Fischer. Wohin zielst du?';
+      if (C.wurf === 'ja') return '<span class="gut">Getroffen!</span> Der Fisch war <b>tiefer</b>, als er aussah.';
+      return '<span class="nochmal">Daneben.</span> Der Speer ging ' + (C.zy < C.fisch[1] ? '<b>über</b> den Fisch hinweg.' : '<b>unter</b> dem Fisch durch.') + ' Schau dir den roten Strahl an.';
+    },
+    auftr: [
+      ['Ziel zuerst genau auf den Fisch, den du siehst. Triffst du?', 'Nein. Der Speer geht über den Fisch hinweg. Du siehst nicht den Fisch selbst an seinem Platz, sondern ein <b>Bild</b>, das höher liegt.'],
+      ['Wohin musst du zielen?', '<b>Unter</b> den Fisch, den du siehst. Je tiefer der Fisch schwimmt, desto weiter darunter.'],
+      ['Der Graureiher fängt Fische mit dem Schnabel. Was muss er können?', 'Auch er muss <b>tiefer</b> zustoßen, als der Fisch zu sein scheint. Blickt er senkrecht von oben, liegt der Fisch genau unter ihm. Dann stimmt wenigstens die Richtung.']
+    ],
+    merke: '<ol><li>Licht vom Fisch wird an der Wasseroberfläche <b>vom Lot weg</b> gebrochen.</li><li>Das Gehirn verlängert den Strahl gerade. Darum sehen wir den Fisch <b>höher</b>, als er ist.</li><li>Man muss also tiefer zielen.</li></ol>'
+  };
+  SIM.start({ klein: 'Physik 7a · 4.4 Brechung und Totalreflexion', titel: 'Warum knickt das Licht?', teile: [teil1, teil2, teil3] });
+})();
+</script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7;color:#fff"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3B47">
+<title>4.7 Bilder mit der Linse – Simulation</title>
+<link rel="stylesheet" href="../assets/sim.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237A2E8E'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23fff' stroke-width='5'/%3E%3Cpath d='M32 32 L45 19' stroke='%23FFD23F' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<noscript><p style="color:#fff;padding:16px">Für die Simulation muss JavaScript eingeschaltet sein.</p></noscript>
+<script src="../assets/sim.js"></script>
+<script>
+/* 4.6/4.7 Linsen. Dünne Linse mit f = 10 cm (wie die Phywe-Linse +100 mm), 8 px = 1 cm, Bildweite b = f·g/(g − f). */
+(function () {
+  var z = SIM.z, t = SIM.text, L = SIM.linie, F = SIM.flaeche, f = 10, P = 8;
+  function bw(g) { return f * g / (g - f); }
+  function linse(x, y, h) { return '<path d="M' + x + ' ' + (y - h) + 'Q' + (x + 26) + ' ' + y + ' ' + x + ' ' + (y + h) + 'Q' + (x - 26) + ' ' + y + ' ' + x + ' ' + (y - h) + 'Z" fill="#BFE3F2" fill-opacity=".75" stroke="#0E7490" stroke-width="2.5"/>'; }
+  function buchstabeF(cx, cy, h, dreh, mehr) {                         // F mit Höhe h, Mitte bei cx/cy
+    return '<g transform="translate(' + cx + ' ' + cy + ') rotate(' + (dreh ? 180 : 0) + ') scale(' + SIM.p(h * 10) / 1000 + ')" ' + (mehr || '') + '><path d="M-30 -50H32V-28H-5V-9H22V12H-5V50H-30Z"/></g>';
+  }
+  /* ---------- Teil 1 ---------- */
+  var A = { g: 20, s: 32, halb: false, punkt: 'oben', strahlen: true };
+  var LX = 340, Y = 142, H = 84, G = 5;
+  function scharf() { return Math.abs(A.s - bw(A.g)) <= 0.3; }
+  var teil1 = {
+    name: 'Scharfes Bild', h: 440,
+    ziel: 'Stell ein scharfes Bild vom leuchtenden F ein. Was passiert, wenn die halbe Linse zugedeckt ist?',
+    tipp: 'Zieh das F oder den Schirm. Die Brennweite der Linse ist 10 cm.',
+    weiter: 'Wo das Bild entsteht, kannst du auch zeichnen. Das übst du in Teil 2.',
+    bedien: [
+      SIM.regler(A, 'g', 'Abstand F – Linse', 13, 38, 0.5, function (v) { return z(v, 1) + ' cm'; }),
+      SIM.regler(A, 's', 'Abstand Linse – Schirm', 5, 48, 0.5, function (v) { return z(v, 1) + ' cm'; }),
+      SIM.auswahl(A, 'halb', 'Linse', [[false, 'ganz frei'], [true, 'obere Hälfte zugedeckt']]),
+      SIM.auswahl(A, 'punkt', 'Licht zeigen von', [['oben', 'der Spitze des F'], ['unten', 'dem Fuß des F']])
+    ],
+    zieh: function (n, x) {
+      if (n === 'ding') A.g = SIM.clamp(Math.round((LX - x) / P * 2) / 2, 13, 38); else A.s = SIM.clamp(Math.round((x - LX) / P * 2) / 2, 5, 48);
+    },
+    bild: function () {
+      var xo = LX - A.g * P, xs = LX + A.s * P, b = bw(A.g), xb = LX + b * P, v = A.punkt === 'oben' ? -1 : 1, hg = G * P / 2, s = '';
+      s += '<rect x="6" y="6" width="748" height="272" rx="10" fill="#33414C"/>' + L(6, Y, 754, Y, 'achse', 'stroke-dasharray="2 5"');
+      var O = [xo, Y + v * hg], B = [xb, Y - v * hg * b / A.g], o1 = Y - (A.halb ? 0 : H), o2 = Y + H;
+      var auf = function (yl, x) { return yl + (B[1] - yl) * (x - LX) / (xb - LX); };
+      // Bündel vor der Linse, dahinter bis zum Schirm (im Bildpunkt gekreuzt)
+      s += F([O, [LX, Y - H], [LX, o2]], 'buendel');
+      if (xs <= xb) s += F([[LX, o1], [LX, o2], [xs, auf(o2, xs)], [xs, auf(o1, xs)]], 'buendel');
+      else s += F([[LX, o1], [LX, o2], B], 'buendel') + F([B, [xs, auf(o1, xs)], [xs, auf(o2, xs)]], 'buendel');
+      [Y - H + 3, Y, Y + H - 3].forEach(function (yl) {
+        if (A.halb && yl <= Y - 1) { s += SIM.strahl([O, [LX - 6, yl]], 'strahl duenn'); return; }
+        s += SIM.strahl([O, [LX, yl], [xs, auf(yl, xs)]], 'strahl duenn');
+      });
+      s += linse(LX, Y, H);
+      if (A.halb) s += '<rect x="' + (LX - 11) + '" y="' + (Y - H - 8) + '" width="7" height="' + (H + 6) + '" fill="#111" stroke="#fff" stroke-width="1.5"/>';
+      s += '<rect data-zieh="ding" x="' + (xo - 26) + '" y="' + (Y - 40) + '" width="52" height="80" rx="8" class="griffRahmen"/><g style="pointer-events:none">' + buchstabeF(xo, Y, hg * 2, false, 'fill="#fff"') + '</g>';
+      s += '<rect data-zieh="schirm" x="' + (xs - 16) + '" y="20" width="32" height="244" rx="8" class="griffRahmen"/><rect x="' + (xs - 2) + '" y="26" width="6" height="232" fill="#E3E8EB" style="pointer-events:none"/>';
+      s += t(LX, 268, 'Linse', 'lblk hell fett');
+      // Ansichten von vorne
+      var box = function (x, name, dunkel) { return '<rect x="' + x + '" y="290" width="230" height="142" rx="10" fill="' + dunkel + '"/>' + t(x + 12, 312, name, 'lblk hell fett', 'start'); };
+      s += box(120, 'Das F', '#1B2A37') + buchstabeF(255, 370, G * 7, false, 'fill="#fff"');
+      var d = scharf() ? 0 : Math.min(26, 2 * H / P * Math.abs(A.s - b) / b * 7 / 4 * (A.halb ? 0.5 : 1));
+      s += '<defs><filter id="uf" x="-3" y="-3" width="7" height="7"><feGaussianBlur stdDeviation="' + d.toFixed(2) + '"/></filter><clipPath id="sf"><rect x="410" y="290" width="230" height="142" rx="10"/></clipPath></defs>';
+      s += box(410, 'Auf dem Schirm', '#1B2A37') + '<g clip-path="url(#sf)" opacity="' + (A.halb ? 0.5 : 1) + '"><g filter="url(#uf)">' + buchstabeF(560, 362, G * 7 * A.s / A.g, true, 'fill="#fff"') + '</g></g>';
+      return s;
+    },
+    info: function () {
+      var b = bw(A.g);
+      if (scharf()) return '<span class="gut">Scharf!</span> Das Bild ist umgedreht und ' + (Math.abs(b - A.g) < 0.6 ? 'genauso groß wie das F' : b > A.g ? '<b>größer</b> als das F' : '<b>kleiner</b> als das F') + (A.halb ? '. Es ist das <b>ganze</b> F, nur dunkler.' : '.');
+      return 'Noch unscharf: Das Licht von einem Punkt des F trifft den Schirm als <b>Fleck</b>. Schieb den Schirm ' + (A.s < b ? 'weiter weg von der Linse' : 'näher an die Linse') + '.';
+    },
+    auftr: [
+      ['Such das scharfe Bild. Was ist im Bildpunkt mit den Strahlen los?', 'Alles Licht, das von <b>einem Punkt</b> des F auf die Linse trifft, kommt hinter der Linse wieder in <b>einem Punkt</b> zusammen. Steht der Schirm genau dort, ist das Bild scharf. Danach laufen die Strahlen weiter auseinander.'],
+      ['Vermute zuerst: Was siehst du, wenn die obere Hälfte der Linse zugedeckt ist? Probiere es dann aus.', 'Du siehst das <b>ganze F</b>, nur dunkler. Von jedem Punkt des F geht Licht auf die ganze Linse. Die untere Hälfte reicht also für das ganze Bild.'],
+      ['Schieb das F näher an die Linse und stell wieder scharf. Was ändert sich?', 'Das Bild entsteht <b>weiter weg</b> von der Linse und wird <b>größer</b>. So arbeitet ein Beamer.']
+    ],
+    merke: '<ol><li>Eine Sammellinse lenkt das Licht von einem Punkt wieder in einem Punkt zusammen: So entsteht das Bild.</li><li>Das Bild ist umgedreht: oben und unten, links und rechts.</li><li>Halbe Linse: ganzes Bild, aber dunkler.</li></ol>'
+  };
+
+  /* ---------- Teil 2 ---------- */
+  var B = { g: 24, par: true, mit: false, bre: false, bild: false };
+  var X2 = 400, Y2 = 190, G2 = 32;
+  var teil2 = {
+    name: 'Bild zeichnen', h: 385,
+    ziel: 'Zeichne das Bild mit den besonderen Strahlen. Finde auch die Stelle, an der die Linse zur Lupe wird.',
+    tipp: 'Schalte die Strahlen nacheinander ein. Zieh dann den Pfeil näher an die Linse.',
+    weiter: 'Fertig! Zeichne jetzt selbst einen Strahlengang auf dem Arbeitsblatt.',
+    bedien: [
+      SIM.regler(B, 'g', 'Abstand Pfeil – Linse', 4, 42, 0.5, function (v) { return z(v, 1) + ' cm'; }),
+      SIM.schalter(B, 'Strahlen', [['par', '1 Parallelstrahl'], ['mit', '2 Mittelpunktstrahl'], ['bre', '3 Brennpunktstrahl']]),
+      SIM.schalter(B, 'Ergebnis', [['bild', 'Bild zeigen']])
+    ],
+    zieh: function (n, x) { B.g = SIM.clamp(Math.round((X2 - x) / P * 2) / 2, 4, 42); },
+    bild: function () {
+      var xo = X2 - B.g * P, yo = Y2 - G2, s = '', kein = Math.abs(B.g - f) < 0.01, b = kein ? Infinity : bw(B.g), xb = X2 + b * P, yb = Y2 + G2 * b / B.g, virt = B.g < f, EN = 800;
+      s += '<defs><clipPath id="z2"><rect x="0" y="0" width="760" height="385"/></clipPath></defs><g clip-path="url(#z2)">';
+      s += L(0, Y2, 760, Y2, 'achse') + t(8, Y2 + 44, 'optische Achse', 'lblk', 'start') + linse(X2, Y2, 168) + L(X2, 16, X2, 368, 'lot');
+      [-1, 1].forEach(function (v) { s += '<circle cx="' + (X2 + v * f * P) + '" cy="' + Y2 + '" r="5" fill="#1f2f3d"/>' + t(X2 + v * f * P + (v > 0 ? 14 : 0), Y2 + (v > 0 ? -10 : 24), 'F', 'lbl fett'); });
+      var ab = function (yl, m) {                                       // Strahl hinter der Linse mit Steigung m, dazu Verlängerung nach hinten
+        var r = SIM.strahl([[xo, yo], [X2, yl]]) + SIM.strahl([[X2, yl], [X2 + 240, yl + 240 * m]]) + L(X2 + 240, yl + 240 * m, EN, yl + (EN - X2) * m, 'strahl');
+        if (virt) r += L(X2, yl, Math.max(-50, xb), yl + (Math.max(-50, xb) - X2) * m, 'rueck');
+        return r;
+      };
+      if (B.par) s += ab(yo, G2 / (f * P));
+      if (B.mit) s += ab(Y2, G2 / (B.g * P));
+      var h = kein ? 1e6 : Y2 + G2 * f / (B.g - f);                      // Höhe des Brennpunktstrahls an der Linse
+      var geht = Math.abs(h - Y2) < 166;
+      if (B.bre && geht) { if (virt) s += L(X2 - f * P, Y2, xo, yo, 'rueck'); s += ab(h, 0); }
+      if (B.bild && !kein) {
+        s += '<g opacity=".95">' + L(xb, Y2, xb, yb, '', 'stroke="#0E7490" stroke-width="6" ' + (virt ? 'stroke-dasharray="9 6"' : '')) + F([[xb - 11, yb + (virt ? 14 : -14)], [xb + 11, yb + (virt ? 14 : -14)], [xb, yb]], '', 'fill="#0E7490"') + '</g>';
+        if (xb > 40 && xb < 730) s += t(xb + (virt ? -14 : 0), virt ? (yb + Y2) / 2 : Math.min(376, yb + 22), 'Bild', 'lblk fett', virt ? 'end' : 'middle');
+      }
+      if (virt) s += SIM.auge(725, Y2 + 2, 22, true);
+      s += '<rect data-zieh="ding" x="' + (xo - 24) + '" y="' + (yo - 14) + '" width="48" height="' + (G2 + 28) + '" rx="8" class="griffRahmen"/><g style="pointer-events:none">' + L(xo, Y2, xo, yo + 8, '', 'stroke="#1f2f3d" stroke-width="6"') + F([[xo - 11, yo + 14], [xo + 11, yo + 14], [xo, yo]], '', 'fill="#1f2f3d"') + '</g>';
+      return s + '</g>';
+    },
+    info: function () {
+      var b = bw(B.g), zu = B.bre && Math.abs(B.g - f) > 0.01 && G2 * f / Math.abs(B.g - f) >= 166 ? ' Der Brennpunktstrahl geht hier an der Linse vorbei.' : '';
+      if (Math.abs(B.g - f) < 0.01) return 'Der Pfeil steht genau im Brennpunkt: Die Strahlen laufen hinter der Linse <b>parallel</b>. Es entsteht kein Bild.' + (B.bre ? ' Den Brennpunktstrahl gibt es hier nicht.' : '');
+      if (B.g < f) return '<b>Lupe:</b> Die Strahlen laufen auseinander. Das Auge verlängert sie nach hinten und sieht ein aufrechtes, vergrößertes, <b>virtuelles</b> Bild.' + zu;
+      var gr = Math.abs(b - B.g) < 0.6 ? 'gleich groß' : b > B.g ? 'vergrößert' : 'verkleinert';
+      return 'Das Bild ist <b>reell</b> (man kann es auf einem Schirm auffangen), umgekehrt und ' + gr + '. Es steht ' + z(b, 1) + ' cm hinter der Linse.' + zu;
+    },
+    auftr: [
+      ['Schalte Strahl 1 und 2 ein. Wie laufen sie hinter der Linse weiter?', '<b>Parallelstrahl:</b> kommt parallel zur Achse an und geht dann durch den Brennpunkt F.<br><b>Mittelpunktstrahl:</b> geht gerade durch die Mitte der Linse.'],
+      ['Zwei Strahlen reichen für das Bild. Wofür ist der dritte gut?', 'Zur <b>Kontrolle</b>. Der Brennpunktstrahl geht durch F vor der Linse und läuft danach parallel zur Achse. Alle drei treffen sich in einem Punkt.'],
+      ['Schieb den Pfeil zwischen F und die Linse. Was passiert mit dem Bild?', 'Hinter der Linse treffen sich die Strahlen nicht mehr. Das Bild lässt sich nicht auffangen, aber du siehst es <b>durch die Linse</b>: aufrecht und größer. So benutzt du eine <b>Lupe</b>.']
+    ],
+    merke: '<ol><li>Pfeil weiter weg als F: reelles Bild, umgekehrt.</li><li>Pfeil genau in F: kein Bild.</li><li>Pfeil näher als F: virtuelles Bild, aufrecht und vergrößert (Lupe).</li></ol>'
+  };
+  SIM.start({ klein: 'Physik 7a · 4.7 Bilder mit der Linse', titel: 'Wie macht die Linse ein Bild?', teile: [teil1, teil2] });
+})();
+</script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7;color:#fff"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>

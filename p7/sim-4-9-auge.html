@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3B47">
+<title>4.9 Sehfehler und 4.10 Optikwerkstatt – Simulation</title>
+<link rel="stylesheet" href="../assets/sim.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237A2E8E'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23fff' stroke-width='5'/%3E%3Cpath d='M32 32 L45 19' stroke='%23FFD23F' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<noscript><p style="color:#fff;padding:16px">Für die Simulation muss JavaScript eingeschaltet sein.</p></noscript>
+<script src="../assets/sim.js"></script>
+<script>
+/* 4.9 Sehfehler und 4.10 Optikwerkstatt. Rechnung in Dioptrien: Das Auge muss 1/g + R − D ausgleichen (R Sehfehler, D Brille).
+   Die Augenlinse schafft 0 bis 4 dpt. Der Rest ist die Unschärfe. Zeichnung: 1 dpt = 6,67 px, Abweichungen stark vergrößert.
+   Optikwerkstatt: Messung mit entspanntem Auge und Blick in die Ferne, dann passt nur die richtige Brille. Alle Kunden sind erfunden. */
+(function () {
+  var z = SIM.z, t = SIM.text, L = SIM.linie, F = SIM.flaeche, K = 20 / 3, AX = 520, Y = 142, NAH = 3.3;
+  function rechne(o) {                                                  // o: R, D, nah, ruhe
+    var d = (o.nah ? NAH : 0) + o.R - o.D, a = o.ruhe ? 0 : SIM.clamp(d, 0, 4);
+    return { a: a, rest: Math.abs(d - a) < 0.01 ? 0 : d - a };
+  }
+  function auge(o) {
+    var r = rechne(o), lang = 150 - o.R * K, nh = AX + lang, br = nh + r.rest * K, s = '', h = 24, gx = 430, ox = 230;
+    s += L(0, Y, 760, Y, 'achse', 'stroke-dasharray="2 5"');
+    // Augapfel
+    var mx = (AX - 22 + nh) / 2, rx = (nh - AX + 22) / 2;
+    s += '<ellipse cx="' + SIM.p(mx) + '" cy="' + Y + '" rx="' + SIM.p(rx) + '" ry="78" fill="#fff" stroke="#8A949C" stroke-width="4"/>';
+    s += '<path d="M' + (AX - 12) + ' ' + (Y - 34) + 'Q' + (AX - 44) + ' ' + Y + ' ' + (AX - 12) + ' ' + (Y + 34) + '" fill="#E8F4FA" stroke="#8A949C" stroke-width="3"/>';
+    var nw = 0.5, nx = mx + rx * Math.cos(nw), ny = 78 * Math.sin(nw);
+    s += '<path d="M' + SIM.p(nx) + ' ' + SIM.p(Y - ny) + 'A' + SIM.p(rx) + ' 78 0 0 1 ' + SIM.p(nx) + ' ' + SIM.p(Y + ny) + '" fill="none" stroke="#E07A9A" stroke-width="8"/>';
+    var dick = 13 + r.a * 3;
+    s += '<path d="M' + AX + ' ' + (Y - 32) + 'Q' + (AX + dick) + ' ' + Y + ' ' + AX + ' ' + (Y + 32) + 'Q' + (AX - dick) + ' ' + Y + ' ' + AX + ' ' + (Y - 32) + 'Z" fill="#BFE3F2" stroke="#0E7490" stroke-width="2.5"/>';
+    s += t(AX + 4, Y - 88, 'Augenlinse', 'lblk') + t(nh + 2, Y + 100, 'Netzhaut', 'lblk');
+    // Gegenstand und Strahlen
+    var hg = (o.nah ? h * (gx - ox) / (AX - ox) : h) + o.D * 1.6;
+    if (o.nah) s += '<g transform="translate(' + ox + ' ' + Y + ')"><path d="M-10 -38L6 -46V38L-10 46Z" fill="#fff" stroke="#1f2f3d" stroke-width="2.5"/></g>' + t(ox - 2, Y + 68, 'Heft, 30 cm entfernt', 'lblk');
+    else s += '<rect x="16" y="' + (Y - 42) + '" width="12" height="84" fill="#0E7490"/>' + t(14, Y + 68, 'weit entfernt', 'lblk', 'start');
+    [-1, 1].forEach(function (v) {
+      var a = o.nah ? [ox, Y] : [60, Y + v * (o.D ? hg : h)], pts = [a];
+      if (o.D) pts.push([gx, Y + v * hg]);
+      pts.push([AX, Y + v * h]); s += SIM.strahl(pts, 'strahl duenn');
+      var yn = Y + v * h * (1 - (nh - AX) / (br - AX));
+      if (br <= nh + 0.01) s += SIM.strahl([[AX, Y + v * h], [br, Y]], 'strahl duenn') + (r.rest ? L(br, Y, nh, yn, 'strahl duenn') : '');
+      else s += SIM.strahl([[AX, Y + v * h], [nh, yn]], 'strahl duenn') + L(nh, yn, Math.min(750, br), Y, 'rueck');
+    });
+    if (o.D) {
+      var w = Math.min(15, 5 + Math.abs(o.D) * 2), q = o.D > 0
+        ? 'M' + gx + ' ' + (Y - 48) + 'Q' + (gx + w * 1.4) + ' ' + Y + ' ' + gx + ' ' + (Y + 48) + 'Q' + (gx - w * 1.4) + ' ' + Y + ' ' + gx + ' ' + (Y - 48) + 'Z'
+        : 'M' + (gx - w) + ' ' + (Y - 48) + 'H' + (gx + w) + 'Q' + (gx - w + 4) + ' ' + Y + ' ' + (gx + w) + ' ' + (Y + 48) + 'H' + (gx - w) + 'Q' + (gx + w - 4) + ' ' + Y + ' ' + (gx - w) + ' ' + (Y - 48) + 'Z';
+      s += '<path d="' + q + '" fill="#FFE9B8" fill-opacity=".8" stroke="#E8822A" stroke-width="2.5"/>' + t(gx, Y - 58, 'Brille', 'lblk fett');
+    }
+    return s;
+  }
+  function sicht(x, y, o) {                                             // Was die Person sieht
+    var r = Math.abs(rechne(o).rest) * 1.7, id = 'us';
+    var s = '<defs><filter id="' + id + '" x="-.5" y="-.5" width="2" height="2"><feGaussianBlur stdDeviation="' + r.toFixed(2) + '"/></filter><clipPath id="uk"><rect x="' + x + '" y="' + y + '" width="250" height="140" rx="10"/></clipPath></defs>';
+    s += '<g clip-path="url(#uk)"><rect x="' + x + '" y="' + y + '" width="250" height="140" fill="' + (o.nah ? '#F7F1E3' : '#CFE4EE') + '"/><g filter="url(#' + id + ')">';
+    if (o.nah) s += t(x + 125, y + 62, 'Licht wird an der', 'lbl') + t(x + 125, y + 90, 'Linse gebrochen.', 'lbl') + L(x + 30, y + 100, x + 220, y + 100, '', 'stroke="#7FA8C9" stroke-width="2"') + L(x + 30, y + 72, x + 220, y + 72, '', 'stroke="#7FA8C9" stroke-width="2"');
+    else s += '<rect x="' + x + '" y="' + (y + 118) + '" width="250" height="30" fill="#7FA873"/><rect x="' + (x + 121) + '" y="' + (y + 90) + '" width="8" height="40" fill="#5f6b74"/><rect x="' + (x + 58) + '" y="' + (y + 38) + '" width="134" height="56" rx="6" fill="#FFD23F" stroke="#111" stroke-width="3"/>' + t(x + 125, y + 62, 'Schule', 'lbl fett') + t(x + 125, y + 84, '300 m', 'lbl');
+    s += '</g></g><rect x="' + x + '" y="' + y + '" width="250" height="140" rx="10" fill="none" stroke="#1f2f3d" stroke-width="2.5"/>';
+    return s + '<rect x="' + (x + 1) + '" y="' + (y + 1) + '" width="248" height="27" rx="9" fill="#1f2f3d"/>' + t(x + 12, y + 20, o.ruhe ? 'Bild im Messgerät' : 'Das sieht die Person', 'lblk hell fett', 'start');
+  }
+  var ART = { gesund: 0, kurz: -3, weit: 3 };
+  function lageText(o) { var r = rechne(o).rest; return r === 0 ? 'Die Strahlen treffen sich <b>auf der Netzhaut</b>: Das Bild ist scharf.' : r < 0 ? 'Die Strahlen treffen sich <b>vor der Netzhaut</b>: Das Bild ist unscharf.' : 'Die Strahlen würden sich erst <b>hinter der Netzhaut</b> treffen: Das Bild ist unscharf.'; }
+  function linsenText(o) { var a = rechne(o).a; return a < 0.2 ? 'Augenlinse: entspannt und flach' : a > 3.9 ? 'Augenlinse: so rund wie möglich' : 'Augenlinse: angespannt und runder'; }
+  function skizze(x, o) { return t(x, 290, linsenText(o), 'lblk fett', 'start'); }
+
+  /* ---------- Teil 1 ---------- */
+  var A = { art: 'gesund', nah: false };
+  var oA = function () { return { R: ART[A.art], D: 0, nah: A.nah }; };
+  var teil1 = {
+    name: 'Sehfehler', h: 430,
+    ziel: 'Vergleiche ein gesundes, ein kurzsichtiges und ein weitsichtiges Auge.',
+    tipp: 'Wähle unten das Auge und wohin es blickt. Die Unterschiede sind übertrieben gezeichnet.',
+    weiter: 'Welche Linse hilft bei welchem Sehfehler? Das probierst du in Teil 2 aus.',
+    bedien: [
+      SIM.auswahl(A, 'art', 'Auge', [['gesund', 'gesund'], ['kurz', 'kurzsichtig'], ['weit', 'weitsichtig']]),
+      SIM.auswahl(A, 'nah', 'Blick', [[false, 'in die Ferne'], [true, 'ins Heft (nah)']])
+    ],
+    bild: function () {
+      var s = auge(oA()) + sicht(496, 278, oA()) + skizze(20, oA());
+      return s + t(20, 322, 'Augapfel: ' + { gesund: 'passt genau', kurz: 'etwas zu lang', weit: 'etwas zu kurz' }[A.art], 'lblk fett', 'start');
+    },
+    info: function () { return lageText(oA()); },
+    auftr: [
+      ['Gesundes Auge: Was macht die Augenlinse, wenn du von der Ferne ins Heft schaust?', 'Sie wird <b>runder</b> und bricht das Licht stärker. So treffen sich die Strahlen auch bei nahen Dingen auf der Netzhaut.'],
+      ['Was sieht ein kurzsichtiges Auge scharf und was nicht?', '<b>Nahes</b> sieht es scharf, Fernes unscharf. Der Augapfel ist etwas zu lang: Beim Blick in die Ferne treffen sich die Strahlen schon <b>vor</b> der Netzhaut.'],
+      ['Und das weitsichtige Auge?', '<b>Fernes</b> sieht es scharf, wenn sich die Augenlinse anstrengt. Nahes wird unscharf: Der Augapfel ist etwas zu kurz, die Strahlen würden sich erst <b>hinter</b> der Netzhaut treffen.']
+    ],
+    merke: '<ol><li>Scharf sehen wir, wenn sich die Strahlen <b>auf der Netzhaut</b> treffen.</li><li>Kurzsichtig: in der Nähe scharf, Bild bei fernen Dingen vor der Netzhaut.</li><li>Weitsichtig: in der Ferne scharf, Bild bei nahen Dingen hinter der Netzhaut.</li></ol>'
+  };
+  /* ---------- Teil 2 ---------- */
+  var B = { art: 'kurz', nah: false, D: 0 };
+  var oB = function () { return { R: ART[B.art], D: B.D, nah: B.nah }; };
+  var teil2 = {
+    name: 'Brille probieren', h: 430,
+    ziel: 'Finde für jeden Sehfehler die Linse, die hilft.',
+    tipp: 'Die Brille muss in der Ferne und in der Nähe scharf machen. Probiere beides.',
+    weiter: 'Jetzt kommen Kunden! In Teil 3 arbeitest du in der Optikwerkstatt.',
+    bedien: [
+      SIM.auswahl(B, 'art', 'Auge', [['kurz', 'kurzsichtig'], ['weit', 'weitsichtig']], function () { B.D = 0; }),
+      SIM.auswahl(B, 'nah', 'Blick', [[false, 'in die Ferne'], [true, 'ins Heft (nah)']]),
+      SIM.auswahl(B, 'D', 'Brille', [[0, 'keine'], [3, 'Sammellinse'], [-3, 'Zerstreuungslinse']])
+    ],
+    bild: function () { return auge(oB()) + sicht(496, 278, oB()) + skizze(20, oB()); },
+    info: function () {
+      var o = oB(), nahS = rechne({ R: o.R, D: o.D, nah: true }).rest === 0, fernS = rechne({ R: o.R, D: o.D, nah: false }).rest === 0;
+      return lageText(o) + (B.D && nahS && fernS ? ' <span class="gut">Mit dieser Brille klappt es in der Ferne und in der Nähe.</span>' : '');
+    },
+    auftr: [
+      ['Welche Linse hilft bei Kurzsichtigkeit? Warum?', 'Die <b>Zerstreuungslinse</b>. Sie lenkt die Strahlen etwas auseinander. Dadurch treffen sie sich weiter hinten, genau auf der Netzhaut.'],
+      ['Welche Linse hilft bei Weitsichtigkeit? Warum?', 'Die <b>Sammellinse</b>. Sie lenkt die Strahlen schon vor dem Auge etwas zusammen. Dadurch treffen sie sich weiter vorne, genau auf der Netzhaut.'],
+      ['Was passiert mit der falschen Brille?', 'Das Bild wird noch unschärfer: Die Strahlen treffen sich noch weiter weg von der Netzhaut.']
+    ],
+    merke: '<ol><li>Kurzsichtig: <b>Zerstreuungslinse</b> (in der Mitte dünner).</li><li>Weitsichtig: <b>Sammellinse</b> (in der Mitte dicker).</li></ol>'
+  };
+  /* ---------- Teil 3: Optikwerkstatt ---------- */
+  var KU = [
+    { name: 'Frau Luchs, Busfahrerin', R: -2, glas: 'kunst', text: ['„Mein Handy lese ich gut. Aber', 'Schilder in der Ferne sind', 'verschwommen. Und meine alte', 'Brille war viel zu schwer.“'], haar: '#7B3F1D', pulli: '#0E7490', warum: 'Kunststoff ist leicht. Das passt, denn die alte Brille war Frau Luchs zu schwer.' },
+    { name: 'Herr Maulwurf, Uhrmacher', R: 2.5, glas: 'mineral', text: ['„In der Ferne sehe ich gut. Aber', 'die kleinen Zahnräder sind ganz', 'unscharf. Und in der Werkstatt', 'verkratzen meine Gläser schnell.“'], haar: '#5B5F66', pulli: '#8E3BA6', warum: 'Mineralglas ist sehr kratzfest. Das passt für die Werkstatt.' },
+    { name: 'Mia Falke, Torhüterin', R: -4, glas: 'kunst', text: ['„Ich sehe den Ball erst, wenn er', 'fast da ist. Zum Lesen brauche', 'ich keine Brille. Beim Sport darf', 'sie auf keinen Fall zerbrechen!“'], haar: '#C98A1B', pulli: '#C92D47', warum: 'Kunststoff bricht kaum. Beim Sport ist das wichtig.' }
+  ].map(function (k) { k.a = { fehler: null, D: 0, f: '', wahl: null, erg: null, fertig: false }; return k; });
+  var C = { k: 0 };
+  /* Die Bedienelemente schreiben über W in den Auftrag des gewählten Kunden; jede Änderung löscht die alte Rückmeldung */
+  var W = {};
+  ['fehler', 'D', 'wahl'].forEach(function (n) { Object.defineProperty(W, n, { get: function () { return KU[C.k].a[n]; }, set: function (v) { KU[C.k].a[n] = v; KU[C.k].a.erg = null; } }); });
+  var oC = function () { var k = KU[C.k]; return { R: k.R, D: k.a.D, nah: false, ruhe: true }; };
+  function pruefe() {
+    var k = KU[C.k], a = k.a, fehl = [], fs = parseFloat(String(a.f).replace(',', '.')), soll = 100 / Math.abs(k.R);
+    if (!a.fehler) fehl.push('Wähle zuerst den Sehfehler.');
+    else if ((a.fehler === 'kurz') !== (k.R < 0)) fehl.push('Lies noch einmal, was ' + k.name.split(',')[0] + ' erzählt: Was ist unscharf, Nahes oder Fernes?');
+    if (a.D !== k.R) fehl.push(a.D === 0 ? 'Stell die Stärke der Brille ein, bis das Bild scharf ist.' : 'Das Bild ist noch nicht ganz scharf.');
+    if (isNaN(fs)) fehl.push('Trag die Brennweite ein.');
+    else if (a.D === k.R && Math.abs(Math.abs(fs) - soll) > 1) fehl.push(Math.abs(Math.abs(fs) - soll / 100) < 0.02 ? 'Das ist die Brennweite in Metern. Gefragt ist sie in Zentimetern.' : 'Rechne die Brennweite nach: 1 geteilt durch die Stärke ergibt Meter. Dann in cm umrechnen.');
+    if (!a.wahl) fehl.push('Such ein Material aus.');
+    else if (a.wahl !== k.glas) fehl.push('Passt das Material zu dem, was der Kundin oder dem Kunden wichtig ist?');
+    a.fertig = !fehl.length; a.erg = fehl.length ? '<span class="nochmal">Noch nicht fertig.</span> ' + fehl.join(' ') : '<span class="gut">Auftrag fertig!</span> ' + (k.R < 0 ? 'Zerstreuungslinse' : 'Sammellinse') + ' mit ' + z(k.R, 1).replace(/^(?!−)/, '+') + ' dpt, Brennweite ' + z(soll) + ' cm. ' + k.warum;
+  }
+  function gesicht(x, y, k) {
+    return '<g transform="translate(' + x + ' ' + y + ')"><path d="M-34 58Q-34 28 0 28Q34 28 34 58Z" fill="' + k.pulli + '"/><circle r="27" fill="#F2C9A0"/><path d="M-28 -2Q-30 -32 0 -32Q30 -32 28 -2Q18 -18 0 -17Q-18 -18 -28 -2Z" fill="' + k.haar + '"/><circle cx="-9" cy="2" r="2.8"/><circle cx="9" cy="2" r="2.8"/><path d="M-8 ' + (k.a.fertig ? 12 : 15) + 'Q0 ' + (k.a.fertig ? 20 : 12) + ' 8 ' + (k.a.fertig ? 12 : 15) + '" fill="none" stroke="#7a3b2a" stroke-width="2.5"/>' + (k.a.fertig ? '<g fill="none" stroke="#111" stroke-width="2.4"><circle cx="-10" cy="2" r="8"/><circle cx="10" cy="2" r="8"/></g>' : '') + '</g>';
+  }
+  var teil3 = {
+    name: 'Optikwerkstatt', h: 430,
+    ziel: 'Berate drei erfundene Kunden: Welcher Sehfehler? Welche Brille? Welches Material?',
+    tipp: 'Im Messgerät ist das Auge ganz entspannt und blickt in die Ferne. Es kann also nicht mithelfen.',
+    weiter: 'Fertig! Übertrag deine Ergebnisse auf die Kundenkarten.',
+    hash: function (h) { var m = /^kunde([1-3])$/.exec(h); if (!m) return false; C.k = m[1] - 1; return true; },
+    bedien: [
+      SIM.auswahl(C, 'k', 'Kundin oder Kunde', KU.map(function (k, i) { return [i, k.name.split(',')[0]]; })),
+      SIM.auswahl(W, 'fehler', '1. Sehfehler', [['kurz', 'kurzsichtig'], ['weit', 'weitsichtig']]),
+      SIM.regler(W, 'D', '2. Stärke der Brille', -6, 6, 0.5, function (v) { return v === 0 ? 'keine Brille' : (v > 0 ? '+' : '') + z(v, 1) + ' dpt'; }, 'Zerstreuungslinse', 'Sammellinse'),
+      { html: '<span class="lab">3. Brennweite f = 1 : D (ohne Vorzeichen)</span><input class="eingabe" type="text" inputmode="decimal" autocomplete="off" aria-label="Brennweite in Zentimetern"> cm',
+        an: function (e) { e.querySelector('input').oninput = function () { var a = KU[C.k].a; a.f = this.value; a.erg = null; SIM.neu(); }; },
+        neu: function (e) { var i = e.querySelector('input'); if (i.value !== KU[C.k].a.f) i.value = KU[C.k].a.f; } },
+      SIM.auswahl(W, 'wahl', '4. Material (Kunststoff: leicht, bricht kaum · Mineralglas: schwerer, sehr kratzfest)', [['kunst', 'Kunststoff'], ['mineral', 'Mineralglas']]),
+      SIM.knopf('Auftrag prüfen', pruefe, 'Alles ausgefüllt?')
+    ],
+    bild: function () {
+      var k = KU[C.k], s = auge(oC()) + sicht(496, 278, oC());
+      s += '<rect x="14" y="278" width="466" height="140" rx="12" fill="#FFF6D6" stroke="#E8822A" stroke-width="2"/>' + gesicht(74, 330, k) + t(136, 304, k.name, 'lbl fett', 'start');
+      k.text.forEach(function (q, i) { s += t(136, 330 + i * 25, q, 'lbl', 'start'); });
+      for (var i = 0; i < 3; i++) s += '<circle cx="' + (22 + i * 30) + '" cy="24" r="11" fill="' + (KU[i].a.fertig ? '#1B7F3B' : '#fff') + '" stroke="#8A949C" stroke-width="2"/>' + (KU[i].a.fertig ? '<path d="M' + (17 + i * 30) + ' 24l4 5l7 -9" fill="none" stroke="#fff" stroke-width="3"/>' : '');
+      return s + t(112, 30, 'fertige Aufträge', 'lblk', 'start');
+    },
+    info: function () { var a = KU[C.k].a; return a.erg || lageText(oC()); },
+    auftr: [
+      ['Wie rechnest du die Brennweite aus?', 'Die Stärke in Dioptrien ist D = 1 : f, mit f in Metern. Umgekehrt gilt f = 1 : D.<br>Beispiel mit +5 dpt: f = 1 : 5 m = 0,20 m = 20 cm.'],
+      ['Was bedeutet das Minus bei der Brillenstärke?', 'Minus steht für eine <b>Zerstreuungslinse</b>, Plus für eine <b>Sammellinse</b>. Im Brillenpass steht deshalb zum Beispiel −1,5 oder +2,0.'],
+      ['Herr Maulwurf sieht in der Ferne gut. Warum ist das Bild im Messgerät trotzdem unscharf?', 'Im Alltag strengt sich seine Augenlinse an und gleicht den Fehler in der Ferne aus. Im Messgerät ist sie <b>entspannt</b> und hilft nicht mit. Nur so misst man den ganzen Sehfehler.'],
+      ['Mia sagt, sie kann ohne Brille lesen. Hätte dir das schon für die Diagnose gereicht?', 'Fast. Wer Nahes scharf und Fernes unscharf sieht, ist <b>kurzsichtig</b>. Wie stark, zeigt aber erst die Messung.']
+    ],
+    merke: '<ol><li>Erst fragen, dann messen: Was ist unscharf, Nahes oder Fernes?</li><li>Je mehr Dioptrien, desto stärker bricht die Linse und desto <b>kürzer</b> ist ihre Brennweite.</li><li>Das Material wählt man danach aus, wofür die Brille gebraucht wird.</li></ol>'
+  };
+  SIM.start({ klein: 'Physik 7a · 4.9 Sehfehler und 4.10 Optikwerkstatt', titel: 'Welche Brille passt?', teile: [teil1, teil2, teil3] });
+})();
+</script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7;color:#fff"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>
