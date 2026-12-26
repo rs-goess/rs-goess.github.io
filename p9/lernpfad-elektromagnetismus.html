@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3B47">
+<title>Elektromagnetismus – Selbstlernpfad</title>
+<link href="../assets/schriften/schriften.css" rel="stylesheet">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<script src="../assets/katex/katex.min.js"></script>
+<link rel="stylesheet" href="../assets/lernpfad.css">
+</head>
+<body>
+<noscript><p style="color:#fff;padding:20px">Für den Lernpfad muss JavaScript eingeschaltet sein.</p></noscript>
+<script src="../assets/lernpfad-labor.js"></script>
+<script src="../assets/lernpfad-labor-elehre.js"></script>
+<script>
+/* Physik 9b · Selbstlernpfad zu 3.1 bis 3.5 (Elektromagnetismus). Aufbau siehe assets/lernpfad.js */
+var EL = ELEHRE;
+window.LERNPFAD = {
+  id: 'p9-elektromagnetismus', klasse: 'Physik 9b', titel: 'Elektromagnetismus',
+  text: 'Sechs Stationen vom Strom im Draht bis zum Lautsprecher. Am besten der Reihe nach. Was du schon kannst, ist schnell erledigt.',
+  stationen: [
+  { name: 'Magnetfeld eines Leiters', kann: 'Ich kann die Feldlinien um einen Leiter mit Richtung angeben.', schritte: [
+    { art: 'wahl', check: true, frage: 'Du schaust von vorne auf einen Leiter. Der Punkt bedeutet: Die Elektronen fließen auf dich zu. Welches Bild zeigt das Magnetfeld?',
+      a: [{ t: EL.leiterfeld('uhr', true, 'Kreise im Uhrzeigersinn'), ok: true }, { t: EL.leiterfeld('gegen', true, 'Kreise gegen den Uhrzeigersinn'), fb: 'Die Form stimmt. Prüfe die Richtung mit der <b>linken</b> Hand: Der Daumen zeigt zu dir.' }, { t: EL.leiterfeld('strahlen', true, 'Strahlen vom Leiter weg'), fb: 'Feldlinien um einen Leiter haben keinen Anfang und kein Ende.' }],
+      warum: 'Der Daumen der linken Hand zeigt zu dir. Die gekrümmten Finger zeigen im Uhrzeigersinn.' },
+    { art: 'info', titel: 'Zur Erinnerung: Strom erzeugt ein Magnetfeld', html: '<ul><li>Die Feldlinien sind <b>geschlossene Kreise</b> um den Leiter.</li><li>Das Magnetfeld ist stärker, je <b>größer die Stromstärke</b> und je <b>näher</b> man am Leiter ist.</li></ul><div class="merk"><b>Linke-Hand-Regel:</b> Daumen in Flussrichtung der Elektronen (von − nach +). Die gekrümmten Finger zeigen die Richtung der Feldlinien.</div>' },
+    { art: 'sortieren', frage: 'Ein Kompass steht unter einem Leiter, die Nadel ist abgelenkt. Du änderst immer nur eine Sache. Was macht die Nadel?', sorten: ['stärker abgelenkt', 'schwächer abgelenkt', 'andere Seite'],
+      dinge: [{ t: 'Du vergrößerst die Stromstärke.', s: 0, fb: 'Mehr Strom bedeutet ein stärkeres Magnetfeld.' }, { t: 'Du hältst den Kompass weiter weg.', s: 1, fb: 'Wie ändert sich das Magnetfeld mit dem Abstand?' }, { t: 'Du vertauschst die Anschlüsse.', s: 2, fb: 'Dann fließen die Elektronen andersherum.' }, { t: 'Du hältst den Kompass gleich weit über den Leiter.', s: 2, fb: 'Die Feldlinien sind Kreise. Oben zeigen sie anders als unten.' }] },
+    { art: 'wahl', frage: 'Im Kabel einer Autolampe liegen zwei Drähte dicht nebeneinander: einer zur Lampe hin, einer zurück. Ein Kompass daneben wird kaum abgelenkt, obwohl viel Strom fließt. Warum?',
+      a: [{ t: 'Die Isolierung hält das Magnetfeld zurück.', fb: 'Kunststoff schirmt ein Magnetfeld nicht ab.' }, { t: 'Die beiden Magnetfelder heben sich fast auf.', ok: true }, { t: 'In der Lampe wird der Strom verbraucht.', fb: 'In beiden Drähten ist die Stromstärke gleich groß.' }, { t: 'Kupfer ist nicht magnetisch.', fb: 'Das stimmt, aber auch ein Kupferdraht mit Strom hat ein Magnetfeld.' }],
+      warum: 'Die Elektronen fließen in den beiden Drähten entgegengesetzt. Deshalb sind auch die Magnetfelder entgegengesetzt gerichtet.' }
+  ] },
+  { name: 'Der Elektromagnet', kann: 'Ich kann Messwerte zum Elektromagneten auswerten und Geräte damit erklären.', schritte: [
+    { art: 'wahl', check: true, frage: 'Welche zwei Messungen musst du vergleichen, um den Einfluss des Eisenkerns zu untersuchen?', fest: true,
+      html: '<div class="tab"><table><tr><th>Messung</th><th>A</th><th>B</th><th>C</th><th>D</th></tr><tr><th>Windungszahl</th><td>40</td><td>40</td><td>80</td><td>40</td></tr><tr><th>Stromstärke in A</th><td>1,0</td><td>1,0</td><td>1,0</td><td>2,0</td></tr><tr><th>Eisenkern</th><td>nein</td><td>ja</td><td>ja</td><td>ja</td></tr><tr><th>Büroklammern</th><td>1</td><td>16</td><td>31</td><td>33</td></tr></table></div>',
+      a: [{ t: 'A und B', ok: true }, { t: 'A und D', fb: 'Hier ist auch die Stromstärke anders. Dann weißt du nicht, woran es liegt.' }, { t: 'B und C', fb: 'Beide haben einen Eisenkern. Hier siehst du den Einfluss der Windungszahl.' }, { t: 'B und D', fb: 'Beide haben einen Eisenkern. Hier siehst du den Einfluss der Stromstärke.' }],
+      warum: 'Nur der Eisenkern ist anders, alles andere bleibt gleich.' },
+    { art: 'info', titel: 'Zur Erinnerung: der Elektromagnet', html: '<p>Eine Spule mit Strom hat ein Magnetfeld wie ein Stabmagnet, mit Nordpol und Südpol.</p><p><b>Stärker</b> wird sie durch</p><ul><li>einen Eisenkern,</li><li>mehr Windungen,</li><li>eine größere Stromstärke.</li></ul><p>Strom aus: Das Magnetfeld verschwindet. Anschlüsse vertauscht: Nordpol und Südpol tauschen.</p>' },
+    { art: 'zahl', frage: 'Ein Elektromagnet mit 30 Windungen hebt 12 Büroklammern. Die Zahl der Büroklammern ist direkt proportional zur Windungszahl. Wie viele hebt er bei gleicher Stromstärke mit 75 Windungen?', einh: 'Büroklammern', ok: 30,
+      fehler: [{ w: 57, t: 'Du hast 45 dazugezählt. Direkt proportional heißt: doppelte Windungszahl, doppelte Anzahl.' }, { w: 4.8, t: 'Mehr Windungen müssen mehr Büroklammern heben. Du hast falsch herum geteilt.' }, { w: 24, t: 'Das wäre die Anzahl bei 60 Windungen.' }],
+      tipp: 'Wie viele Büroklammern hebt eine einzige Windung?', warum: '75 Windungen sind 2,5-mal so viele wie 30, also hebt er auch 2,5-mal so viele Büroklammern.',
+      loesung: { geg: ['$N_1 = 30$', '$K_1 = 12$', '$N_2 = 75$'], ges: '$K_2$', re: [{ z: '$\\dfrac{K_2}{N_2} = \\dfrac{K_1}{N_1}$', cmd: '\\cdot N_2', tipp: 'Bei direkter Proportionalität ist der Quotient immer gleich.' }, { z: '$K_2 = \\dfrac{K_1}{N_1} \\cdot N_2$' }, { z: '$K_2 = \\dfrac{12}{30} \\cdot 75$' }, { z: '$K_2 = 30$' }], antwort: 'Der Elektromagnet hebt 30 Büroklammern.' } },
+    { art: 'reihe', frage: 'So arbeitet eine elektrische Klingel. Bringe die Sätze in die richtige Reihenfolge.',
+      saetze: ['Du drückst den Knopf. Durch die Spule fließt Strom.', 'Der Elektromagnet zieht den Klöppel an, er schlägt gegen die Glocke.', 'Dabei öffnet der Klöppel einen Kontakt und unterbricht den Strom.', 'Das Magnetfeld verschwindet, eine Feder zieht den Klöppel zurück.', 'Der Kontakt schließt sich wieder und alles beginnt von vorne.'], tipp: 'Beginne beim Knopf. Überlege, was den Strom unterbricht.', warum: 'Die Klingel schaltet sich selbst immer wieder aus und ein. Deshalb rattert sie.' }
+  ] },
+  { name: 'Kraft auf einen Leiter', kann: 'Ich kann mit der UVW-Regel der linken Hand die Richtung der Kraft bestimmen.', schritte: [
+    { art: 'wahl', check: true, frage: 'Das Kreuz bedeutet: Die Elektronen fließen von dir weg. In welche Richtung wirkt die Kraft auf den Leiter?', html: function () { return EL.leiterImFeld('l', false); }, fest: true,
+      a: [{ t: 'nach oben', ok: true }, { t: 'nach unten', fb: 'Hast du die <b>linke</b> Hand genommen? Der Zeigefinger zeigt vom Nordpol zum Südpol.' }, { t: 'zum Nordpol', fb: 'Der Magnet zieht den Leiter nicht an. Die Kraft steht senkrecht auf dem Magnetfeld.' }, { t: 'zum Südpol', fb: 'Der Magnet zieht den Leiter nicht an. Die Kraft steht senkrecht auf dem Magnetfeld.' }],
+      warum: 'Daumen nach hinten, Zeigefinger nach rechts: Der Mittelfinger zeigt nach oben.' },
+    { art: 'info', titel: 'Zur Erinnerung: UVW-Regel der linken Hand', html: function () { return '<div class="tab"><table><tr><th>Ursache</th><td>Daumen</td><td>Elektronen</td></tr><tr><th>Vermittlung</th><td>Zeigefinger</td><td>Magnetfeld</td></tr><tr><th>Wirkung</th><td>Mittelfinger</td><td>Kraft</td></tr></table></div>' + EL.dreifinger() + '<div class="merk"><b>Lorentzkraft:</b> Auf Elektronen, die sich quer zu einem Magnetfeld bewegen, wirkt eine Kraft. Sie steht senkrecht auf der Bewegung und auf dem Magnetfeld.</div>'; } },
+    { art: 'labor', labor: 'uvw', frage: 'Bestimme viermal die Richtung der Kraft.', warum: 'Du hast vier Fälle gelöst.' },
+    { art: 'sortieren', frage: 'Ein Aluminiumstreifen hängt im Magnetfeld. Bei Strom schwingt er nach rechts. Was passiert nach der Änderung?', sorten: ['nach rechts', 'nach links', 'keine Kraft'],
+      dinge: [{ t: 'Nur die Batterie wird umgepolt.', s: 1, fb: 'Der Daumen zeigt jetzt in die andere Richtung.' }, { t: 'Nur der Magnet wird umgedreht.', s: 1, fb: 'Der Zeigefinger zeigt jetzt in die andere Richtung.' }, { t: 'Batterie umgepolt und Magnet umgedreht.', s: 0, fb: 'Zwei Änderungen: Jede kehrt die Kraft einmal um.' }, { t: 'Der Schalter wird geöffnet.', s: 2, fb: 'Aluminium selbst wird vom Magneten nicht angezogen.' }, { t: 'Die Stromstärke wird größer.', s: 0, fb: 'Dabei ändert sich die Größe der Kraft, nicht ihre Richtung.' }] },
+    { art: 'schreiben', frage: 'In einer luftleeren Glasröhre fliegt ein Strahl aus Elektronen geradeaus. Du hältst einen Magneten daneben und der Strahl biegt sich nach unten. Erkläre das und sage voraus, was beim Umdrehen des Magneten passiert.',
+      muster: 'Die Elektronen bewegen sich quer zum Magnetfeld. Deshalb wirkt auf sie die Lorentzkraft. Sie steht senkrecht auf der Bewegung und lenkt die Elektronen nach unten ab. Dreht man den Magneten um, kehrt sich das Magnetfeld um. Dann biegt sich der Strahl nach oben.',
+      punkte: ['Die Elektronen bewegen sich im Magnetfeld.', 'Auf sie wirkt die Lorentzkraft.', 'Mit umgedrehtem Magneten biegt sich der Strahl nach oben.'] }
+  ] },
+  { name: 'Spule und Zeigermessgerät', kann: 'Ich kann erklären, warum sich eine Spule im Magnetfeld dreht und wie ein Drehspulinstrument misst.', schritte: [
+    { art: 'wahl', check: true, frage: 'Eine drehbare Spule liegt zwischen den Polen. Was passiert, wenn der Strom eingeschaltet wird?', html: function () { return B9(0, false, false); },
+      a: [{ t: 'Sie dreht sich.', ok: true }, { t: 'Die ganze Spule wird nach oben gehoben.', fb: 'Bestimme die Kraft links <b>und</b> rechts. Die Elektronen fließen dort entgegengesetzt.' }, { t: 'Sie wird zum Nordpol gezogen.', fb: 'Die Kraft steht senkrecht auf dem Magnetfeld.' }, { t: 'Nichts, die beiden Kräfte heben sich auf.', fb: 'Die Kräfte sind gleich groß, greifen aber an verschiedenen Seiten an.' }],
+      warum: 'Links zeigt die Kraft nach unten, rechts nach oben. Zusammen drehen sie die Spule.' },
+    { art: 'info', titel: 'Zur Erinnerung: zwei Kräfte, eine Drehung', html: function () { return B9(0, false, true) + '<p>Auf den beiden Seiten der Spule fließen die Elektronen entgegengesetzt. Deshalb wirken auch die Kräfte entgegengesetzt.</p><div class="merk"><b>Drehspulinstrument:</b> An der Spule sitzen ein Zeiger und eine Spiralfeder. Je größer die Stromstärke, desto größer die Kraft und desto weiter der Ausschlag.</div>'; } },
+    { art: 'reihe', frage: 'Wie misst ein Drehspulinstrument die Stromstärke? Bringe die Sätze in die richtige Reihenfolge.',
+      saetze: ['Durch die drehbare Spule fließt Strom.', 'Im Magnetfeld wirken auf die beiden Seiten der Spule entgegengesetzte Kräfte.', 'Die Spule dreht sich und nimmt den Zeiger mit.', 'Dabei wird die Spiralfeder immer stärker gespannt.', 'Sind beide Drehwirkungen gleich groß, bleibt der Zeiger stehen.'], tipp: 'Beginne beim Strom. Was hält den Zeiger am Ende fest?' },
+    { art: 'wahl', mehr: true, frage: 'Ein Drehspulinstrument hat die Null am linken Rand. Beim Einschalten drückt der Zeiger nach links gegen den Anschlag. Was hilft?',
+      a: [{ t: 'die beiden Anschlüsse vertauschen', ok: true }, { t: 'die Stromstärke vergrößern', fb: 'Dann drückt der Zeiger nur noch stärker nach links.' }, { t: 'den Dauermagneten im Gerät umdrehen', ok: true }, { t: 'die Spiralfeder herausnehmen', fb: 'Ohne Feder gibt es keinen festen Ausschlag mehr.' }],
+      warum: 'Beides kehrt die Kraft um. In der Praxis vertauscht man natürlich die Anschlüsse.' }
+  ] },
+  { name: 'Elektromotor und Kommutator', kann: 'Ich kann erklären, warum sich ein Gleichstrommotor immer weiter dreht.', schritte: [
+    { art: 'wahl', check: true, frage: 'Welche Aufgabe hat der Kommutator im Gleichstrommotor?',
+      a: [{ t: 'Er vertauscht nach jeder halben Umdrehung die Stromrichtung in der Spule.', ok: true }, { t: 'Er macht den Strom stärker.', fb: 'Die Stromstärke ändert er nicht. Er ist ein automatischer Umschalter.' }, { t: 'Er dreht den Dauermagneten um.', fb: 'Der Dauermagnet bleibt fest. Umgeschaltet wird die Spule.' }, { t: 'Er bremst den Motor, damit er nicht zu schnell wird.', fb: 'Ohne Kommutator würde sich der Motor gar nicht weiterdrehen.' }],
+      warum: 'So drehen die Kräfte die Spule immer in dieselbe Richtung.' },
+    { art: 'info', titel: 'Zur Erinnerung: Aufbau des Motors', html: '<ul><li><b>Rotor:</b> der drehbare Teil, die Spule mit Eisenkern</li><li><b>Stator:</b> der feste Teil, der Dauermagnet</li><li><b>Kommutator:</b> zwei Halbringe an der Achse, die sich mitdrehen</li><li><b>Schleifkontakte:</b> bringen den Strom auf die Halbringe</li></ul><div class="merk"><b>Totpunkt:</b> Hier drehen die Kräfte die Spule nicht mehr. Mit Schwung kommt sie darüber hinweg, dann schaltet der Kommutator um.</div>' },
+    { art: 'labor', labor: 'kommutator', frage: 'Drehe die Spule von Hand und beobachte die Kräfte (lila Pfeile).', warum: 'Ohne Kommutator pendelt die Spule zum Totpunkt zurück. Mit Kommutator zeigen die Kräfte immer in die passende Richtung.' },
+    { art: 'sortieren', frage: 'Welches Teil ist das?', sorten: ['Rotor', 'Stator', 'Kommutator'],
+      dinge: [{ t: 'die Spule in deinem Mini-Motor', s: 0, fb: 'Dieses Teil hat sich gedreht.' }, { t: 'der Magnet auf der Batterie', s: 1, fb: 'Dieses Teil blieb an seinem Platz.' }, { t: 'das nur oben blank geschmirgelte Drahtende', s: 2, fb: 'Es schaltet den Strom bei jeder Umdrehung aus und wieder ein.' }, { t: 'die Magnete am Gehäuse eines Spielzeugmotors', s: 1, fb: 'Das Gehäuse steht still.' }], warum: 'Genau genommen unterbricht die Lackseite den Strom nur. Ein echter Kommutator kehrt ihn um.' }
+  ] },
+  { name: 'Motoren und Lautsprecher', kann: 'Ich kann Fehler am Motor finden und einen Lautsprecher erklären.', schritte: [
+    { art: 'wahl', check: true, frage: 'Ein Motor mit nur einer Spule ist richtig angeschlossen, steht aber still. Du stupst ihn an und er läuft. Woran lag es?',
+      a: [{ t: 'Die Spule stand im Totpunkt.', ok: true }, { t: 'Die Batterie war leer.', fb: 'Dann würde er auch nach dem Anstupsen nicht laufen.' }, { t: 'Die Anschlüsse waren vertauscht.', fb: 'Dann würde er sich nur andersherum drehen.' }, { t: 'Der Strom braucht Zeit, bis er in der Spule ankommt.', fb: 'Der Strom fließt beim Einschalten praktisch sofort.' }],
+      warum: 'Motoren mit mehreren Spulen haben dieses Problem nicht: Eine Spule steht immer günstig.' },
+    { art: 'info', titel: 'Zur Erinnerung: Technik mit der Lorentzkraft', html: '<ul><li><b>Mehrere Spulen:</b> Der Motor läuft in jeder Stellung an und dreht sich gleichmäßiger.</li><li><b>Wechselstrommotor:</b> Statt des Dauermagneten hat er einen Elektromagneten. Stator und Rotor werden gleichzeitig umgepolt.</li><li><b>Lautsprecher:</b> Eine Spule sitzt an einer Membran im Feld eines Dauermagneten. Der Strom wechselt ständig die Richtung, die Membran schwingt mit.</li></ul>' },
+    { art: 'sortieren', frage: 'Ein Gleichstrommotor mit Dauermagnet dreht sich im Uhrzeigersinn. Was passiert nach der Änderung?', sorten: ['im Uhrzeigersinn', 'gegen den Uhrzeigersinn'],
+      dinge: [{ t: 'Nur die Anschlüsse werden vertauscht.', s: 1, fb: 'Alle Kräfte kehren sich um.' }, { t: 'Der Dauermagnet wird durch einen stärkeren ersetzt, die Pole bleiben gleich.', s: 0, fb: 'Die Kraft wird größer, ihre Richtung bleibt.' }, { t: 'Anschlüsse vertauscht und Dauermagnet umgedreht.', s: 0, fb: 'Zwei Änderungen: Jede kehrt die Drehrichtung einmal um.' }, { t: 'Die Stromstärke wird größer.', s: 0, fb: 'Die Kraft wird größer, ihre Richtung bleibt.' }] },
+    { art: 'wahl', frage: 'Der Motor einer Bohrmaschine läuft mit Wechselstrom. Rotor und Stator sind Elektromagnete im selben Stromkreis. Warum bleibt die Drehrichtung gleich?',
+      a: [{ t: 'Beim Wechsel ändern sich Strom im Rotor und Magnetfeld des Stators gleichzeitig.', ok: true }, { t: 'Der Wechselstrom ist zu schnell, der Motor merkt ihn nicht.', fb: 'Die Kraft reagiert sofort. Prüfe mit der UVW-Regel, was sich alles umkehrt.' }, { t: 'Der Stator bleibt immer gleich gepolt.', fb: 'Er ist ein Elektromagnet. Was passiert, wenn sein Strom die Richtung wechselt?' }],
+      warum: 'Daumen und Zeigefinger drehen sich beide um. Der Mittelfinger zeigt wieder in dieselbe Richtung.' },
+    { art: 'schreiben', frage: 'Dein Handy schickt Wechselstrom in einen Lautsprecher. Erkläre in nummerierten Schritten, wie daraus ein Ton wird.',
+      muster: '1. Der Strom fließt durch die Spule an der Membran.<br>2. Die Spule sitzt im Feld eines Dauermagneten, deshalb wirkt auf sie eine Kraft.<br>3. Der Strom wechselt die Richtung, also wechselt auch die Kraft die Richtung.<br>4. Spule und Membran schwingen hin und her.<br>5. Die Membran bringt die Luft zum Schwingen. Das hören wir als Ton.',
+      punkte: ['Die Spule sitzt im Magnetfeld und wird von Strom durchflossen.', 'Mit der Stromrichtung wechselt die Richtung der Kraft.', 'Die Membran schwingt und bewegt die Luft.'] }
+  ] }
+  ],
+  ende: ''
+};
+function B9(d, komm, kraefte) { return BILD.abb(EL.spule(d, komm, { kraefte: kraefte })); }
+</script>
+<script src="../assets/lernpfad.js"></script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>

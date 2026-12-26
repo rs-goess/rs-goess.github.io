@@ -568,6 +568,73 @@ window.QUIZZE = {
         a: ['Kohle und Erdgas', 'Biomasse und Geothermie', 'Erdgas und Biomasse', 'Kohle und Geothermie'], r: 1,
         info: 'Holz wächst nach und Erdwärme ist fast unbegrenzt da. Kohle und Erdgas sind fossil.' }
     ]
+  },
+  'p9-motor': {
+    klasse: 'Physik 9b', titel: 'Der Elektromotor', text: 'Kommutator, Totpunkt, Drehrichtung', titelbild: 'nabenmotor', an: false,
+    fragen: [
+      { art: 'wahl', bild: 'nabenmotor', zeit: 20, f: 'Was macht der Kommutator?',
+        a: ['Er macht den Strom stärker.', 'Er dreht den Dauermagneten um.', 'Er kehrt den Strom in der Spule um.', 'Er bremst den Rotor.'], r: 2,
+        info: 'Nach jeder halben Umdrehung schaltet er um. So drehen die Kräfte die Spule immer in dieselbe Richtung.' },
+      { art: 'wahl', zeit: 25, f: 'Dein Mini-Motor steht still. Nach einem kleinen Stups läuft er. Was war los?',
+        a: ['Die Spule stand im Totpunkt.', 'Die Batterie war leer.', 'Der Magnet lag falsch herum.', 'Plus und Minus waren vertauscht.'], r: 0,
+        info: 'Im Totpunkt drehen die Kräfte die Spule nicht. Mit Schwung kommt sie darüber hinweg.' },
+      { art: 'wahl', bild: 'nabenmotor', zeit: 25, f: 'Du vertauschst die Anschlüsse UND drehst den Dauermagneten um. Was macht der Motor?',
+        a: ['Er bleibt stehen.', 'Er dreht sich andersherum.', 'Er dreht sich doppelt so schnell.', 'Er dreht sich wie vorher.'], r: 3,
+        info: 'Jede der beiden Änderungen kehrt die Drehrichtung um. Zusammen heben sie sich auf.' },
+      { art: 'wahl', bild: 'zug', zeit: 20, f: 'Warum haben gute Elektromotoren mehrere Spulen?',
+        a: ['Damit sie leichter sind.', 'Damit sie in jeder Stellung anlaufen.', 'Damit sie keinen Strom brauchen.', 'Damit sie keinen Magneten brauchen.'], r: 1,
+        info: 'Eine der Spulen steht immer günstig. Der Motor läuft außerdem gleichmäßiger.' },
+      { art: 'schaetzen', zeit: 35, f: 'Ein Motor mit einer Spule macht 1500 Umdrehungen pro Minute. Wie oft schaltet der Kommutator in einer Sekunde um?',
+        wert: 50, einheit: 'Mal', spanne: 1, log: true,
+        info: '1500 pro Minute sind 25 Umdrehungen pro Sekunde. Bei jeder schaltet er zweimal um, also 50-mal.' }
+    ]
+  },
+  'p9-wiederholung': {
+    klasse: 'Physik 9b', titel: 'Wärme trifft Magnet', text: 'Schmelzen, Motoren, Kraftwerke, Elektromagnetismus', titelbild: 'blitz', an: false,
+    fragen: [
+      { art: 'wahl', bild: 'eiswuerfel', zeit: 25, f: 'Im Glas schwimmen Eis und Wasser. Beide haben 0 °C. Du führst langsam Wärme zu. Was passiert zuerst?',
+        a: ['Das Wasser wird wärmer.', 'Das Eis schmilzt bei 0 °C.', 'Das Eis wird wärmer als 0 °C.', 'Beide werden gleich schnell warm.'], r: 1,
+        info: 'Solange noch Eis da ist, wird die Wärme zum Schmelzen gebraucht. Die Temperatur bleibt bei 0 °C.' },
+      { art: 'wahl', bild: 'dampfkessel', zeit: 45, f: 'Wie viel Wärme brauchst du, um 0,50 kg Wasser (100 °C) zu verdampfen? (w_v = 2257 {kJ|kg})',
+        a: ['4514 kJ', '2257 kJ', '1129 kJ', '113 kJ'], r: 2,
+        info: 'W_v = w_v · *m* = 2257 {kJ|kg} · 0,50 kg ≈ 1129 kJ' },
+      { art: 'wahl', bild: 'laeufer', zeit: 25, f: 'Du kommst nass aus dem Freibad. Wann frierst du am meisten?',
+        a: ['bei Wind', 'bei Windstille', 'bei sehr feuchter Luft', 'im trockenen Bademantel'], r: 0,
+        info: 'Wind trägt den Wasserdampf weg. Das Wasser verdunstet schneller und nimmt mehr Wärme von der Haut auf.' },
+      { art: 'wahl', bild: 'motorschnitt', zeit: 25, f: 'Was saugt ein Dieselmotor im ersten Takt an?',
+        a: ['Luft und Diesel', 'nur Diesel', 'Abgas', 'nur Luft'], r: 3,
+        info: 'Der Diesel wird erst nach dem Verdichten in die heiße Luft eingespritzt und entzündet sich von selbst.' },
+      { art: 'schaetzen', bild: 'motorraum', zeit: 45, f: 'Ein Dieselmotor bekommt 250 kJ Energie. Sein Wirkungsgrad ist 40 %. Wie viele kJ gehen als Wärme verloren?',
+        wert: 150, einheit: 'kJ', spanne: 100,
+        info: '40 % von 250 kJ sind 100 kJ mechanische Arbeit. Es bleiben 150 kJ Wärme.' },
+      { art: 'wahl', bild: 'kohlekraftwerk', zeit: 25, f: 'Welche Aufgabe hat der Kondensator im Kohlekraftwerk?',
+        a: ['Er macht aus Dampf wieder Wasser.', 'Er filtert die Abgase.', 'Er dreht den Generator.', 'Er macht den Dampf heißer.'], r: 0,
+        info: 'Der Dampf gibt seine Wärme an das Kühlwasser ab und kondensiert. Das Wasser geht zurück in den Kessel.' },
+      { art: 'wahl', bild: 'kompass', lage: 60, zeit: 25, f: 'Die Elektronen fließen genau auf dich zu. Wie verlaufen die Feldlinien um den Leiter?',
+        a: ['Strahlen nach außen', 'Kreise gegen den Uhrzeigersinn', 'Kreise im Uhrzeigersinn', 'Geraden zu dir hin'], r: 2,
+        info: 'Linke Hand: Der Daumen zeigt zu dir. Die gekrümmten Finger zeigen im Uhrzeigersinn.' },
+      { art: 'wahl', bild: 'nagelmagnet', zeit: 25, f: 'Du willst zeigen, dass die Windungszahl den Elektromagneten stärker macht. Was musst du gleich lassen?',
+        a: ['nur die Windungszahl', 'nichts', 'die Zahl der Büroklammern', 'Stromstärke und Eisenkern'], r: 3,
+        info: 'Du veränderst nur eine Größe. Sonst weißt du nicht, woran es liegt.' },
+      { art: 'wahl', zeit: 30, f: 'Der Nordpol ist links, der Südpol rechts. Die Elektronen fließen von dir weg. Wohin zeigt die Kraft auf den Leiter?',
+        a: ['nach oben', 'nach unten', 'zum Nordpol', 'zum Südpol'], r: 0,
+        info: 'Linke Hand: Daumen nach hinten, Zeigefinger nach rechts. Der Mittelfinger zeigt nach oben.' },
+      { art: 'wahl', zeit: 20, f: 'UVW-Regel: Welcher Finger zeigt die Richtung des Magnetfelds an?',
+        a: ['Daumen', 'Zeigefinger', 'Mittelfinger', 'kleiner Finger'], r: 1,
+        info: 'Daumen: Elektronen. Zeigefinger: Magnetfeld von N nach S. Mittelfinger: Kraft.' },
+      { art: 'wahl', zeit: 25, f: 'Warum bleibt der Zeiger eines Drehspulinstruments bei einem Wert stehen?',
+        a: ['Der Strom ist verbraucht.', 'Der Magnet wird schwächer.', 'Eine Spiralfeder hält dagegen.', 'Der Kommutator schaltet ab.'], r: 2,
+        info: 'Je weiter der Ausschlag, desto stärker zieht die Feder zurück. Bei Gleichgewicht steht der Zeiger.' },
+      { art: 'wahl', bild: 'nabenmotor', zeit: 25, f: 'Ein Gleichstrommotor ohne Kommutator bekommt Strom. Was macht die Spule?',
+        a: ['Sie dreht sich immer schneller.', 'Sie pendelt und bleibt im Totpunkt stehen.', 'Sie dreht sich andersherum.', 'Sie bewegt sich gar nicht.'], r: 1,
+        info: 'Hinter dem Totpunkt drehen die Kräfte die Spule zurück. Erst das Umpolen hält sie in Bewegung.' },
+      { art: 'wahl', zeit: 25, f: 'Warum schwingt die Membran eines Lautsprechers hin und her?',
+        a: ['Der Dauermagnet dreht sich.', 'Die Spule wird heiß und kalt.', 'Die Luft drückt sie hin und her.', 'Der Strom wechselt ständig die Richtung.'], r: 3,
+        info: 'Mit der Stromrichtung wechselt die Richtung der Kraft auf die Spule. Sie bewegt die Membran.' },
+      { art: 'schaetzen', bild: 'zug', zeit: 30, f: 'Wie viel Prozent der elektrischen Energie macht ein großer Elektromotor ungefähr zu Bewegungsenergie?',
+        wert: 95, einheit: '%', spanne: 50,
+        info: 'Etwa 95 %. Ein Dieselmotor im Lkw schafft nur etwa 45 %, der Rest ist Wärme.' }
+    ]
   }
 };
 

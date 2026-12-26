@@ -76,6 +76,7 @@
     box.appendChild(d); if (start != null) an(start); return an;
   }
 
+  B.regler = regler; B.auftraege = auftraege; B.wahlleiste = wahlleiste;   /* auch für lernpfad-labor-elehre.js */
   var LAB = window.LABOR = {};
 
   /* ---------- Dichte: Masse und Volumen einstellen, Körper schwimmt, schwebt oder sinkt ---------- */
