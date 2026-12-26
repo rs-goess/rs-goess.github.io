@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3B47">
+<title>3.1 Magnetfeld eines geraden Leiters – Simulation</title>
+<link rel="stylesheet" href="../assets/sim.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237A2E8E'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23fff' stroke-width='5'/%3E%3Cpath d='M32 32 L45 19' stroke='%23FFD23F' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<noscript><p style="color:#fff;padding:16px">Für die Simulation muss JavaScript eingeschaltet sein.</p></noscript>
+<script src="../assets/sim.js"></script>
+<script src="../assets/sim-em.js"></script>
+<script src="../assets/sim-3d.js"></script>
+<script>
+/* 3.1 Magnetfeld eines geraden Leiters. Norden ist hinten (−z), Osten rechts (+x). Der Leiter liegt in Nord-Süd-Richtung.
+   Teil 1 rechnet echt: Feld des Leiters 2·10⁻⁷ · I : d, waagrechtes Erdfeld 20 µT, Ausschlag = Winkel der Summe. */
+(function () {
+  var t = SIM.text, W = D3.wort, g1 = {}, g2 = {};
+  /* Feldrichtung im Punkt r (senkrecht zum Leiter) bei Elektronenrichtung e: B ~ r × e */
+  var um = function (e, r) { return EM.kreuz(r, e); };
+  /* ---------- Teil 1: Ørsteds Entdeckung ---------- */
+  var A = { e: 1, unter: true, tipp: null, an: false, I: 3, d: 2, feld: false, w: 0, dw: 0, weg: 0, ok: {}, erg: null };
+  var ost = function () { return um([0, 0, -A.e], [0, A.unter ? -1 : 1, 0])[0]; };            // +1 = Osten
+  var ziel1 = function () { return A.an ? Math.atan(ost() * 20 * A.I / A.d / 20) : 0; };       // 2e-7·I/(d cm) = 20 µT · I/d
+  function schalte() { A.an = !A.an; A.erg = null; if (A.an && A.tipp !== null) { A.erg = A.tipp === ost(); if (A.erg) A.ok[A.e + '' + A.unter] = true; } }
+  function aus() { A.an = false; A.erg = null; }
+  function neuerFall() { aus(); A.tipp = null; }
+  var hoehe = function () { return (A.unter ? -1 : 1) * (0.32 + A.d * 0.2); };
+  var teil1 = D3.teil({
+    name: 'Ørsteds Entdeckung', h: 420, kamera: { ziel: [0, 0.05, 0], ab: 12.4, az: 18, el: 34, elMin: 3 },
+    ziel: 'Kopenhagen, 1820: Hans Christian Ørsted schließt einen Stromkreis. Daneben steht zufällig ein Kompass, und seine Nadel zuckt! Sag vorher, wohin sie ausschlägt.',
+    tipp: 'Norden ist hinten, Osten ist rechts. Die rote Spitze der Nadel ist der Nordpol. Ziehen dreht das Bild.',
+    weiter: 'Die Nadel richtet sich nach einem Magnetfeld. Wie sieht es rund um den Leiter aus?',
+    bedien: [
+      SIM.auswahl(A, 'unter', 'Der Kompass steht …', [[true, 'unter dem Leiter'], [false, 'über dem Leiter']], neuerFall),
+      SIM.auswahl(A, 'e', 'Elektronen fließen nach …', [[1, 'Norden (hinten)'], [-1, 'Süden (vorne)']], neuerFall),
+      SIM.auswahl(A, 'tipp', 'Deine Vermutung: Der Nordpol dreht sich …', [[-1, 'nach Westen'], [0, 'gar nicht'], [1, 'nach Osten']], aus),
+      SIM.knopf(function () { return A.an ? 'Strom ausschalten' : 'Strom einschalten'; }, schalte, 'Dann testen'),
+      SIM.regler(A, 'I', 'Stromstärke', 1, 5, 1, function (v) { return v + ' A'; }, 'klein', 'groß'),
+      SIM.regler(A, 'd', 'Abstand zwischen Leiter und Nadel', 1, 6, 1, function (v) { return v + ' cm'; }, 'nah', 'weit weg'),
+      D3.ansichten(function () { return teil1; }, [['schräg', 18, 34], ['von oben', 0, 89], ['von vorne', 0, 4]]),
+      SIM.schalter(A, 'Erst nach dem Vermuten', [['feld', 'Feldlinien zeigen']])
+    ],
+    baue: function (s, T) {
+      s.add(D3.stab([0, 0, -3.4], [0, 0, 3.4], 0.07, D3.mat('#B87333', { metalness: 0.5 })));
+      [-3.4, 3.4].forEach(function (z) { s.add(D3.quader(0.35, 1.9, 0.2, D3.mat('#C9A77C'), [0, -0.85, z])); });
+      s.add(D3.quader(5.4, 0.12, 7.4, D3.mat('#EADFCB'), [0, -1.86, 0]));
+      g1.e = D3.elektronen(D3.kurve([[0, 0, 3.3], [0, 0, 0], [0, 0, -3.3]]), 0.42, 0.1); s.add(g1.e);
+      var k = g1.k = new T.Group(); s.add(k);
+      k.add(D3.mesh(new T.CylinderGeometry(1.05, 1.05, 0.1, 48), D3.mat('#FBFCFD'), [0, -0.12, 0]), D3.mesh(new T.TorusGeometry(1.05, 0.06, 10, 48).rotateX(Math.PI / 2), D3.mat('#8A6A2F', { metalness: 0.6 }), [0, -0.06, 0]));
+      for (var i = 0; i < 24; i++) { var a = i * Math.PI / 12, l = i % 6 ? 0.1 : 0.2; k.add(D3.stab([Math.cos(a) * 0.95, -0.065, Math.sin(a) * 0.95], [Math.cos(a) * (0.95 - l), -0.065, Math.sin(a) * (0.95 - l)], 0.012, D3.mat('#55606a'), 6)); }
+      g1.n = D3.nadel(1.5); k.add(g1.n);
+      g1.st = D3.stab([0, 0, 0], [0, 1, 0], 0.06, D3.mat('#C5CED4')); s.add(g1.st);
+      g1.f = new T.Group(); s.add(g1.f);
+    },
+    stelle: function (T) {
+      var h = hoehe(), boden = -1.8; g1.k.position.y = h; g1.n.richte([Math.sin(A.w), 0, -Math.cos(A.w)]);
+      g1.st.scale.y = Math.max(0.01, h - 0.17 - boden); g1.st.position.y = (h - 0.17 + boden) / 2; if (!A.unter) g1.st.position.x = 0.8; else g1.st.position.x = 0;
+      g1.e.visible = A.an; g1.e.stelle(A.weg);
+      var s = [A.feld, A.e, A.an].join(); if (g1.s !== s) {
+        g1.s = s; D3.leeren(g1.f);
+        if (A.feld && A.an) [0.5, 0.85, 1.3].forEach(function (r) { g1.f.add(kreis([0, 0, 0], [0, 0, -A.e], r)); });
+      }
+    },
+    lauf: function (dt) {
+      A.dw += ((ziel1() - A.w) * 40 - A.dw * 3) * dt; A.w += A.dw * dt; if (A.an) A.weg += dt * 0.35 * A.I * A.e;
+      if (!A.an && Math.abs(A.w) < 1e-3 && Math.abs(A.dw) < 1e-3) { if (A.w === 0) return false; A.w = A.dw = 0; }
+      return true;
+    },
+    ueber: function (p) {
+      var s = '', h = hoehe(), q = p([0, 0.1, -3.7]), v = p([0, 0.1, 3.75]);
+      s += W([q[0], q[1] - 8], 'Norden', 'lblk') + W([v[0], v[1] + 8], 'Süden', 'lblk') + W(p([1.45, h, 0]), 'O', 'lbl fett') + W(p([-1.45, h, 0]), 'W', 'lbl fett');
+      if (A.an) { var a = p([0, 0.28, 2.4 * A.e]), b = p([0, 0.28, 1.3 * A.e]); s += EM.pfeil(a[0] - 22, a[1], b[0] - 22, b[1], EM.ELEK, 5) + W([a[0] - 30, (a[1] + b[1]) / 2 + 4], 'Elektronen', 'lblk', 'end'); }
+      ['1true', '1false', '-1true', '-1false'].forEach(function (f, k) { var cx = 26 + k * 30, ok = A.ok[f]; s += '<circle cx="' + cx + '" cy="28" r="11" fill="' + (ok ? '#1B7F3B' : '#fff') + '" stroke="#8A949C" stroke-width="2"/>' + (ok ? '<path d="M' + (cx - 5) + ' 28l4 5l7 -9" fill="none" stroke="#fff" stroke-width="3"/>' : ''); });
+      return s + t(14, 62, 'richtig vorhergesagt', 'lblk', 'start');
+    },
+    info: function () {
+      if (!A.an) return A.tipp === null ? 'Der Strom ist aus. Die Nadel zeigt nach <b>Norden</b>, wie immer. Was passiert, wenn Strom fließt? Vermute zuerst.' : 'Deine Vermutung steht. Jetzt den Strom einschalten.';
+      var gr = Math.round(Math.abs(ziel1()) * 180 / Math.PI);
+      return (A.erg === null ? '' : A.erg ? '<span class="gut">Richtig vermutet!</span> ' : '<span class="nochmal">Anders als vermutet.</span> ') + 'Der Nordpol der Nadel dreht sich um etwa ' + gr + '° nach <b>' + (ost() > 0 ? 'Osten' : 'Westen') + '</b>.' + (Object.keys(A.ok).length === 4 && A.erg ? ' <span class="gut">Alle vier Fälle geschafft.</span>' : '');
+    },
+    auftr: [
+      ['Was hat Ørsted entdeckt?', 'Strom und Magnetismus hängen zusammen: Fließt Strom durch einen Leiter, entsteht um ihn herum ein <b>Magnetfeld</b>. Der Leiter ist aus Kupfer. Ohne Strom ist er nicht magnetisch.'],
+      ['Stelle den Kompass erst unter, dann über den Leiter. Was fällt dir auf?', 'Die Nadel schlägt zur <b>anderen Seite</b> aus. Unter und über dem Leiter zeigt das Magnetfeld in entgegengesetzte Richtungen.'],
+      ['Was passiert, wenn du umpolst?', 'Auch dann schlägt die Nadel zur anderen Seite aus.'],
+      ['Wie wird der Ausschlag besonders groß?', 'Bei <b>großer Stromstärke</b> und <b>kleinem Abstand</b>. Ganz quer zum Leiter steht die Nadel trotzdem nie, denn das Magnetfeld der Erde zieht sie immer noch nach Norden.']
+    ],
+    merke: '<ol><li>Ein Leiter mit Strom hat ein <b>Magnetfeld</b>.</li><li>Es ist nah am Leiter und bei großer Stromstärke am stärksten.</li><li>Beim Umpolen kehrt sich die Richtung um.</li></ol>'
+  });
+  function kreis(m, e, r, ar) {                                                              // Feldlinie um den Leiter, Achse e
+    var a = Math.abs(e[1]) > 0.5 ? [1, 0, 0] : [0, 1, 0], b = um(e, a), pts = [];
+    for (var i = 0; i < 48; i++) { var w = i * Math.PI / 24; pts.push([0, 1, 2].map(function (k) { return m[k] + r * (Math.cos(w) * a[k] + Math.sin(w) * b[k]); })); }
+    return D3.feldlinie(pts, true, ar || (r > 1 ? [0, 0.25, 0.5, 0.75] : [0.1, 0.6]), false, 0.022);
+  }
+  /* ---------- Teil 2: Das Magnetfeld im Raum ---------- */
+  var B = { e: 1, I: 3, linien: true, nadeln: false, spaene: false, hand: false, weg: 0 };
+  var teil2 = D3.teil({
+    name: 'Das Magnetfeld im Raum', h: 440, kamera: { ziel: [0, 0.1, 0], ab: 13, az: 25, el: 28 },
+    ziel: 'Schau dir das Magnetfeld von allen Seiten an. Welche Form haben die Feldlinien?',
+    tipp: 'Ziehe im Bild, um es zu drehen. Der Leiter steht hier senkrecht und geht durch eine Glasplatte.',
+    weiter: 'Kannst du die Richtung auch ohne Hilfe angeben? Übe in Teil 3.',
+    bedien: [
+      SIM.schalter(B, 'Anzeigen', [['linien', 'Feldlinien'], ['nadeln', 'Kompassnadeln'], ['spaene', 'Eisenspäne'], ['hand', 'linke Hand']]),
+      D3.ansichten(function () { return teil2; }, [['schräg', 25, 28], ['von oben', 0, 89], ['von der Seite', 0, 3]]),
+      SIM.regler(B, 'I', 'Stromstärke', 0, 5, 1, function (v) { return v ? v + ' A' : 'aus'; }, 'aus', 'groß'),
+      SIM.auswahl(B, 'e', 'Elektronen fließen nach …', [[1, 'oben'], [-1, 'unten']])
+    ],
+    baue: function (s, T) {
+      s.add(D3.stab([0, -2.7, 0], [0, 2.9, 0], 0.1, D3.mat('#B87333', { metalness: 0.5 })));
+      g2.e = D3.elektronen(D3.kurve([[0, -2.7, 0], [0, 0, 0], [0, 2.9, 0]]), 0.45, 0.13); s.add(g2.e);
+      s.add(D3.quader(6.2, 0.05, 6.2, D3.glas('#9CCFE0', 0.28), [0, -0.06, 0]));
+      g2.f = new T.Group(); g2.n = new T.Group(); g2.s = new T.Group(); s.add(g2.f, g2.n, g2.s);
+      for (var i = -2; i <= 2; i++) for (var j = -2; j <= 2; j++) if (i || j) { var n = D3.nadel(0.72); n.position.set(i * 1.2, 0.08, j * 1.2); g2.n.add(n); }
+      g2.h = D3.faust(0.42); s.add(g2.h);
+      // Eisenspäne: feste, zufällige Orte; je näher am Leiter, desto genauer liegen sie in Feldrichtung
+      var z = 7, zuf = function () { z = z * 16807 % 2147483647; return z / 2147483647; }; g2.o = [];
+      for (i = 0; i < 1100; i++) { var x = (zuf() - 0.5) * 6, y = (zuf() - 0.5) * 6; if (Math.hypot(x, y) > 0.2) g2.o.push([x, y, zuf() * Math.PI, zuf() - 0.5]); }
+      g2.im = new T.InstancedMesh(new T.BoxGeometry(0.17, 0.02, 0.022), D3.mat('#3a434a'), g2.o.length); g2.im.frustumCulled = false; g2.s.add(g2.im);
+    },
+    stelle: function (T) {
+      var e = [0, B.e, 0], oben = teil2.k.el > 60, s = [B.linien, B.e, B.I, oben].join();
+      g2.e.visible = B.I > 0; g2.e.stelle(B.weg); g2.n.visible = B.nadeln; g2.s.visible = B.spaene; g2.h.visible = B.hand; g2.h.rotation.z = B.e > 0 ? 0 : Math.PI;
+      g2.h.position.y = B.e > 0 ? 1.1 : -1.1;
+      g2.n.children.forEach(function (n) { var q = n.position, v = um(e, [q.x, 0, q.z]), r2 = q.x * q.x + q.z * q.z, k = B.I * 1.6 / r2; n.richte([v[0] * k, 0, v[2] * k - 0.28]); });   // dazu das Erdfeld nach Norden (hinten)
+      if (g2.sig === s) return; g2.sig = s; D3.leeren(g2.f);
+      if (B.linien && B.I) (oben ? [0] : [-1.7, 0, 1.7]).forEach(function (y) { for (var r = 0.45, n = 0; n < B.I + 1; n++) { g2.f.add(kreis([0, y, 0], e, r)); r *= 1.42; } });
+      var M = new T.Matrix4();
+      g2.o.forEach(function (o, i) { var w = -Math.atan2(o[1], o[0]) + Math.PI / 2, c = Math.exp(-2.4 * B.I / Math.hypot(o[0], o[1])); M.makeRotationY(w + (B.I ? c : 1) * (B.I ? o[3] * 3 : o[2])); M.setPosition(o[0], 0.0, o[1]); g2.im.setMatrixAt(i, M); }); g2.im.instanceMatrix.needsUpdate = true;
+    },
+    lauf: function (dt) { if (!B.I) return false; B.weg += dt * 0.3 * B.I * B.e; return true; },
+    ueber: function (p) {
+      var s = '', a = p([0, 2.95, 0]), o = teil2.k.el > 60, v = p([0, B.e > 0 ? 3.0 : -2.8, 0]), u = p([0, B.e > 0 ? 2.2 : -2, 0]);
+      if (B.I && !o) s += EM.pfeil(u[0] + 20, u[1], v[0] + 20, v[1], EM.ELEK, 5) + W([v[0] + 32, (u[1] + v[1]) / 2 + 6], 'Elektronen', 'lblk', 'start');
+      if (o && B.I) s += '<circle cx="' + a[0] + '" cy="' + a[1] + '" r="15" fill="#fff" stroke="#B87333" stroke-width="4"/>' + EM.symbol(a[0], a[1], 13, B.e < 0, EM.ELEK, 3.5) + W([380, 428], B.e > 0 ? 'Elektronen kommen auf dich zu' : 'Elektronen fließen von dir weg', 'lblk');
+      return s;
+    },
+    info: function () {
+      if (!B.I) return 'Ohne Strom gibt es kein Magnetfeld. Kompassnadeln zeigen dann alle nach Norden (hinten).';
+      if (B.hand) return '<b>Linke-Hand-Regel:</b> Der Daumen zeigt in Flussrichtung der Elektronen. Die gekrümmten Finger zeigen die Richtung der Feldlinien.';
+      return 'Die Feldlinien sind geschlossene <b>Kreise</b> um den Leiter. Von oben gesehen verlaufen sie <b>' + (B.e > 0 ? 'im' : 'gegen den') + ' Uhrzeigersinn</b>.';
+    },
+    auftr: [
+      ['Welche Form haben die Feldlinien? Wo beginnen sie?', 'Es sind <b>Kreise</b> um den Leiter. Sie haben keinen Anfang und kein Ende. Einen Nordpol oder Südpol gibt es hier nicht.'],
+      ['Schalte die Kompassnadeln ein und erhöhe die Stromstärke. Was beobachtest du?', 'Bei kleiner Stromstärke drehen sich nur die Nadeln nah am Leiter. Bei großer Stromstärke richten sich auch weiter entfernte Nadeln im Kreis aus. Außen gewinnt noch das Magnetfeld der Erde.'],
+      ['Prüfe mit deiner linken Hand: Stimmt die Richtung der Feldlinien?', 'Daumen in Flussrichtung der Elektronen, dann zeigen die Finger die Richtung der Feldlinien. Polst du um, drehst du die Hand auf den Kopf, und auch die Finger zeigen andersherum.'],
+      ['Gibt es das Magnetfeld nur auf der Glasplatte?', 'Nein, es umgibt den Leiter auf seiner <b>ganzen Länge</b>. Die Platte zeigt nur einen Schnitt.']
+    ],
+    merke: '<ol><li>Die Feldlinien sind geschlossene <b>Kreise</b> um den Leiter.</li><li><b>Linke-Hand-Regel:</b> Daumen in Flussrichtung der Elektronen, die gekrümmten Finger zeigen die Richtung der Feldlinien.</li></ol>'
+  });
+  /* ---------- Teil 3: Blick auf den Leiter ---------- */
+  var C = { zu: true, art: 'feld', wahl: null, geloest: false, erster: true, serie: 0, ort: 0 };
+  /* rechts vom Leiter: Feld nach unten = im Uhrzeigersinn */
+  var uhr = function () { return um([0, 0, C.zu ? 1 : -1], [1, 0, 0])[1] < 0; };
+  function aufgabe() { var a = C.zu + C.art + C.ort; do { C.zu = Math.random() < 0.5; C.art = ['feld', 'elek', 'nadel'][Math.floor(Math.random() * 3)]; C.ort = Math.floor(Math.random() * 4); } while (a === C.zu + C.art + C.ort); C.wahl = null; C.geloest = false; C.erster = true; }
+  var richt = function () { var q = [[0, 1], [1, 0], [0, -1], [-1, 0]][C.ort], v = um([0, 0, C.zu ? 1 : -1], [q[0], q[1], 0]); return v[0] > 0.5 ? 'rechts' : v[0] < -0.5 ? 'links' : v[1] > 0 ? 'oben' : 'unten'; };
+  var loesung = function () { return C.art === 'feld' ? (uhr() ? 'im' : 'gegen') : C.art === 'elek' ? (C.zu ? 'zu' : 'weg') : richt(); };
+  var X = {}; Object.defineProperty(X, 'w', { get: function () { return C.wahl; }, set: function (v) { if (C.geloest) return; C.wahl = v; if (v === loesung()) { C.geloest = true; if (C.erster) C.serie++; } else { C.erster = false; C.serie = 0; } } });
+  var nur = function (q, a) { q.wenn = function () { return C.art === a; }; return q; };
+  aufgabe();
+  var teil3 = {
+    name: 'Blick auf den Leiter', h: 380,
+    ziel: 'Der Leiter zeigt genau auf dich. Bestimme die fehlende Richtung mit der <b>linken Hand</b>.',
+    tipp: 'Punkt: Die Elektronen kommen auf dich zu. Kreuz: Die Elektronen fließen von dir weg.',
+    weiter: 'Fertig! Fünf richtige Antworten hintereinander? Dann sitzt die Regel.',
+    bedien: [
+      nur(SIM.auswahl(X, 'w', 'Die Feldlinien verlaufen …', [['im', 'im Uhrzeigersinn'], ['gegen', 'gegen den Uhrzeigersinn']]), 'feld'),
+      nur(SIM.auswahl(X, 'w', 'Die Elektronen fließen …', [['zu', 'auf dich zu'], ['weg', 'von dir weg']]), 'elek'),
+      nur(SIM.auswahl(X, 'w', 'Der Nordpol der Nadel zeigt nach …', [['oben', 'oben'], ['rechts', 'rechts'], ['unten', 'unten'], ['links', 'links']]), 'nadel'),
+      SIM.knopf(function () { return C.geloest ? 'Nächste Aufgabe' : 'Andere Aufgabe'; }, aufgabe, 'Weiter')
+    ],
+    bild: function () {
+      var s = '', cx = 380, cy = 190, zeigF = C.art === 'elek' || C.geloest, zeigE = C.art !== 'elek' || C.geloest, u = uhr();
+      [62, 100, 150].forEach(function (r) {
+        s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#8A949C" stroke-width="2.4"' + (zeigF ? '' : ' stroke-dasharray="3 8"') + '/>';
+        if (zeigF) [45, 165, 285].forEach(function (g) { var a = g * Math.PI / 180, x = cx + r * Math.cos(a), y = cy - r * Math.sin(a), k = u ? 1 : -1, tx = Math.sin(a) * k, ty = Math.cos(a) * k; s += '<path d="M' + SIM.p(x - tx * 9 - ty * 7) + ' ' + SIM.p(y - ty * 9 + tx * 7) + 'L' + SIM.p(x + tx * 5) + ' ' + SIM.p(y + ty * 5) + 'L' + SIM.p(x - tx * 9 + ty * 7) + ' ' + SIM.p(y - ty * 9 - tx * 7) + '" fill="none" stroke="#66717A" stroke-width="3.4"/>'; });
+      });
+      s += '<circle cx="' + cx + '" cy="' + cy + '" r="30" fill="#F6E3D0" stroke="#B87333" stroke-width="5"/>' + (zeigE ? EM.symbol(cx, cy, 26, !C.zu, EM.ELEK, 6) : t(cx, cy + 10, '?', 'lbl fett').replace('class=', 'style="font-size:30px" class='));
+      if (C.art === 'nadel') {
+        var q = [[0, -1], [1, 0], [0, 1], [-1, 0]][C.ort], x = cx + q[0] * 100, y = cy + q[1] * 100, w = { rechts: 0, unten: 90, links: 180, oben: 270 }[richt()];
+        s += '<circle cx="' + x + '" cy="' + y + '" r="33" fill="#fff" stroke="#8A6A2F" stroke-width="4"/>' + (C.geloest ? '<g transform="translate(' + x + ' ' + y + ') rotate(' + w + ')"><path d="M27 0L0 8V-8Z" fill="#D8433B"/><path d="M-27 0L0 8V-8Z" fill="#3E9B57"/></g>' : t(x, y + 9, '?', 'lbl fett'));
+      }
+      return s + t(16, 360, 'Serie: ' + C.serie, 'lbl fett', 'start');
+    },
+    info: function () {
+      var f = C.art === 'feld' ? 'Die Elektronen ' + (C.zu ? 'kommen <b>auf dich zu</b>' : 'fließen <b>von dir weg</b>') + '. Wie verlaufen die Feldlinien?'
+        : C.art === 'elek' ? 'Die Feldlinien verlaufen <b>' + (uhr() ? 'im' : 'gegen den') + ' Uhrzeigersinn</b>. Wohin fließen die Elektronen?'
+        : 'Die Elektronen ' + (C.zu ? 'kommen <b>auf dich zu</b>' : 'fließen <b>von dir weg</b>') + '. Wohin zeigt der Nordpol der Kompassnadel?';
+      if (C.geloest) return '<span class="gut">Richtig!</span> ' + (C.zu ? 'Daumen auf dich zu: Die Finger zeigen im Uhrzeigersinn.' : 'Daumen von dir weg: Die Finger zeigen gegen den Uhrzeigersinn.');
+      return C.wahl === null ? f : '<span class="nochmal">Noch nicht.</span> Nimm die linke Hand, Daumen in Richtung der Elektronen. ' + f;
+    },
+    auftr: [
+      ['Woran erkennst du im Bild, wohin die Elektronen fließen?', 'Stell dir einen Pfeil vor. Kommt er auf dich zu, siehst du die Spitze: <b>Punkt</b>. Fliegt er weg, siehst du die Federn: <b>Kreuz</b>.'],
+      ['Wie zeigt eine Kompassnadel die Feldrichtung an?', 'Ihr <b>Nordpol</b> zeigt immer in Richtung der Feldlinie, also am Kreis entlang.']
+    ],
+    merke: '<ol><li>Elektronen auf dich zu (Punkt): Feldlinien <b>im</b> Uhrzeigersinn.</li><li>Elektronen von dir weg (Kreuz): Feldlinien <b>gegen</b> den Uhrzeigersinn.</li></ol>'
+  };
+  D3.start({ klein: 'Physik 9b · 3.1 Magnetfeld eines geraden Leiters', titel: 'Was lenkt die Kompassnadel ab?', teile: [teil1, teil2, teil3] });
+})();
+</script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7;color:#fff"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>

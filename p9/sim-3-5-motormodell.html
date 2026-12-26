@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3B47">
+<title>3.5 Motormodell in 3D – Simulation</title>
+<link rel="stylesheet" href="../assets/sim.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237A2E8E'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23fff' stroke-width='5'/%3E%3Cpath d='M32 32 L45 19' stroke='%23FFD23F' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<noscript><p style="color:#fff;padding:16px">Für die Simulation muss JavaScript eingeschaltet sein.</p></noscript>
+<script src="../assets/sim.js"></script>
+<script src="../assets/sim-em.js"></script>
+<script src="../assets/sim-3d.js"></script>
+<script>
+/* 3.5 Das Gleichstrom-Motormodell aus der Physiksammlung in 3D: Stabmagnet oben, zwei Eisenbügel führen das Feld nach links (N) und rechts (S),
+   Rotor mit Eisenkern, Kommutatorscheibe mit zwei Halbringen, zwei Schleifkontakte von vorne, Buchsen blau und rot.
+   w = Lage von Spulenseite 1 (0 = rechts), dir = +1: Minuspol rechts. Kräfte aus EM.kraft, Drehwirkung ~ cos w (wie sim-3-5-elektromotor). */
+(function () {
+  var t = SIM.text, W = D3.wort, PI = Math.PI, K = EM.KRAFT, KU = ['#A65A1E', '#E0A96D'];
+  var tot = function (w) { return Math.abs(Math.cos(w)) < 0.13; };
+  /* ---------- Das Modell. Liefert die beweglichen Teile zurück. ---------- */
+  function modell(s, T) {
+    var g = { teile: {} }, eisen = function () { return D3.mat('#3A434A', { metalness: 0.4 }); }, teil = function (n) { var q = new T.Group(); s.add(q); g.teile[n] = q; return q; };
+    var acryl = D3.glas('#CFE6EF', 0.3), m = teil('magnet');
+    m.add(D3.quader(2.3, 0.75, 0.9, D3.mat(EM.POL.N[0]), [-1.15, 2.75, 0]), D3.quader(2.3, 0.75, 0.9, D3.mat(EM.POL.S[0]), [1.15, 2.75, 0]));
+    var b = teil('buegel');
+    [-1, 1].forEach(function (k) {
+      var l = [[2.36, 3.0], [2.36, 2.3], [2.2, 1.8], [1.98, 1.1], [1.86, 0.3], [1.86, -0.4], [1.98, -1.1], [1.75, -1.6], [1.2, -1.95]], h = new T.Shape(), c = new T.CatmullRomCurve3(l.map(function (q) { return new T.Vector3(q[0] * k, q[1], 0); })), p = c.getPoints(40), a = [], i;
+      for (i = 0; i <= 40; i++) { var q = p[i], v = c.getTangent(i / 40); a.push([q.x - v.y * 0.08, q.y + v.x * 0.08, q.x + v.y * 0.08, q.y - v.x * 0.08]); }
+      a.forEach(function (q, j) { h[j ? 'lineTo' : 'moveTo'](q[0], q[1]); }); a.reverse().forEach(function (q) { h.lineTo(q[2], q[3]); });
+      var o = D3.mesh(new T.ExtrudeGeometry(h, { depth: 0.9, bevelEnabled: false }), eisen(), [0, 0, -0.45]); o.material.side = T.DoubleSide; b.add(o);
+    });
+    var r = g.rotor = new T.Group(); s.add(r);
+    var kern = g.teile.kern = new T.Group(), sp = g.teile.spule = new T.Group(), ko = g.teile.kommutator = new T.Group(); r.add(kern, sp, ko);
+    r.add(D3.stab([0, 0, -1.7], [0, 0, 2.75], 0.07, D3.mat('#C9B26B', { metalness: 0.7 })));
+    /* Bei w = 0 steht der Kern senkrecht: Spulenseite 1 rechts, Seite 2 links */
+    kern.add(D3.quader(0.42, 2.5, 0.75, D3.mat('#7C8790', { metalness: 0.6 })));
+    [-1, 1].forEach(function (k) {
+      var h = new T.Shape(), i; for (i = 0; i <= 16; i++) { var a = PI / 2 - 0.5 + i / 16; h[i ? 'lineTo' : 'moveTo'](1.58 * Math.cos(a), 1.58 * Math.sin(a)); } for (i = 16; i >= 0; i--) { a = PI / 2 - 0.5 + i / 16; h.lineTo(1.36 * Math.cos(a), 1.36 * Math.sin(a)); }
+      var o = D3.mesh(new T.ExtrudeGeometry(h, { depth: 0.8, bevelEnabled: false }), D3.mat('#7C8790', { metalness: 0.6 }), [0, 0, -0.4]); if (k < 0) o.rotation.z = PI; kern.add(o);
+    });
+    var l = [[0.44, 0.1, 1.42], [0.3, 0.9, 0.75]], n = 9, i; for (i = 0; i < n; i++) { var y = 1.05 - i * 2.1 / (n - 1); l.push([0.36, y, 0.52], [0.36, y, -0.52], [-0.36, y - 0.08, -0.52], [-0.36, y - 0.08, 0.52]); } l.push([-0.3, -0.9, 0.75], [-0.44, -0.1, 1.42]);
+    var c = g.weg = D3.kurve(l, false, 0.12); g.draht = D3.rohr(c, 0.075, D3.mat('#C07A35', { metalness: 0.5 }), 420, 8); sp.add(g.draht);
+    g.e = D3.elektronen(c, 0.4, 0.095); r.add(g.e);
+    ko.add(D3.mesh(new T.CylinderGeometry(0.86, 0.86, 0.08, 48).rotateX(PI / 2), D3.mat('#D8CFA8'), [0, 0, 1.42]));
+    [0, 1].forEach(function (k) { ko.add(D3.mesh(new T.RingGeometry(0.38, 0.78, 40, 1, k * PI - PI / 2 + 0.13, PI - 0.26), D3.mat(KU[k], { metalness: 0.5, side: T.DoubleSide }), [0, 0, 1.475])); });
+    var sk = teil('kontakt'), silber = D3.mat('#DDE3E7', { metalness: 0.8, roughness: 0.25 }); g.bu = [-1, 1].map(function (k) { var o = new T.Group(); o.add(D3.stab([k * 0.58, 0, 1.5], [k * 0.58, 0, 1.75], 0.09, silber), D3.stab([k * 0.58, 0, 1.75], [k * 0.58, 0, 2.7], 0.17, silber)); sk.add(o); return o; });
+    var an = teil('buchsen'); g.kabel = [-1, 1].map(function (k) {
+      var f = D3.mat(k < 0 ? '#2F6FAE' : '#D8433B'), o = new T.Group(); an.add(D3.stab([k * 0.58, -1.45, 2.45], [k * 0.58, -1.45, 2.85], 0.16, silber), D3.stab([k * 0.58, -0.15, 2.6], [k * 0.58, -1.45, 2.6], 0.03, silber));
+      o.add(D3.quader(0.42, 0.42, 0.85, f, [k * 0.58, -1.45, 3.2]), D3.rohr(D3.kurve([[k * 0.58, -1.45, 3.6], [k * 0.62, -1.7, 4.1], [k * 1.0, -2.15, 4.3], [k * 1.9, -2.25, 4.4]]), 0.07, f, 30, 8)); an.add(o); return o;
+    });
+    s.add(D3.quader(2.4, 2.3, 0.08, acryl, [0, -1.1, 2.55]), D3.quader(4.6, 0.12, 4.6, acryl, [0, -2.3, 0.6]), D3.quader(1.6, 2.6, 0.08, acryl, [0, -0.95, -1.5]), D3.quader(4.9, 0.1, 1.1, acryl, [0, 2.32, 0]));
+    return g;
+  }
+  function feld(gr) { [-0.95, -0.3, 0.35, 1.0].forEach(function (y) { [-0.25, 0.25].forEach(function (z) { gr.add(D3.feldlinie([[-1.8, y, z], [0, y, z], [1.8, y, z]], false, [0.09, 0.93], false, 0.02)); }); }); }
+  /* ---------- Teil 1: Bauteile ---------- */
+  var A = { teil: 'keins' }, g1;
+  var TEILE = [
+    ['magnet', 'Stabmagnet', [0.0, 2.75, 0.45], 'Der <b>Stabmagnet</b> gehört zum <b>Stator</b>, dem feststehenden Teil. Er liefert das Magnetfeld.'],
+    ['buegel', 'Eisenbügel', [-1.95, 0.6, 0.45], 'Die beiden <b>Eisenbügel</b> gehören auch zum Stator. Sie leiten das Magnetfeld nach unten. Links vom Rotor entsteht so ein Nordpol, rechts ein Südpol.'],
+    ['spule', 'Spule', [0.42, 0.8, 0.55], 'Die <b>Spule</b> aus Kupferdraht gehört zum <b>Rotor</b>, dem drehbaren Teil. Fließt Strom, wirken auf sie Lorentzkräfte.'],
+    ['kern', 'Eisenkern', [-0.1, 1.5, 0.45], 'Um den <b>Eisenkern</b> ist die Spule gewickelt. Er verstärkt das Magnetfeld. Spule und Eisenkern bilden zusammen den <b>Rotor</b>.'],
+    ['kommutator', 'Kommutator', [-0.55, 0.4, 1.5], 'Der <b>Kommutator</b> dreht sich mit. Er besteht aus zwei Halbringen mit Lücken. Jeder ist mit einem Ende der Spule verbunden. Er polt den Strom um.'],
+    ['kontakt', 'Schleifkontakte', [0.58, 0, 2.7], 'Die <b>Schleifkontakte</b> (auch Bürsten) stehen fest. Federn drücken sie auf den Kommutator. So kommt der Strom auf den drehenden Rotor.'],
+    ['buchsen', 'Anschlüsse', [-0.58, -1.2, 3.3], 'An die <b>Anschlüsse</b> kommt das Netzgerät mit höchstens <b>9 V</b>. Blau ist hier der Minuspol, rot der Pluspol.']
+  ];
+  var ANS = [['wie im Foto', 0, 38], ['schräg', 20, 22], ['von vorne', 0, 4], ['von der Seite', 78, 10]];
+  function abdunkeln(g, n) {
+    Object.keys(g.teile).forEach(function (k) { g.teile[k].traverse(function (o) { if (!o.material) return; var m = o.material, an = n === 'keins' || n === k; if (m.userData.o === undefined) m.userData.o = m.opacity; m.transparent = !an || m.userData.o < 1; m.opacity = an ? m.userData.o : 0.13; m.depthWrite = an; m.needsUpdate = true; }); });
+  }
+  var teil1 = D3.teil({
+    name: 'Die Bauteile', h: 470, kamera: { ziel: [0, 0.2, 0.7], ab: 15.5, az: 20, el: 22 },
+    ziel: 'Lerne unser Motormodell kennen. Welches Teil hat welche Aufgabe?',
+    tipp: 'Tippe auf eine Nummer. Ziehe im Bild, um das Modell zu drehen.',
+    weiter: 'Du kennst alle Teile. Jetzt schalten wir den Motor ein.',
+    bedien: [SIM.auswahl(A, 'teil', 'Bauteil hervorheben', [['keins', 'alle']].concat(TEILE.map(function (q, i) { return [q[0], (i + 1) + ' ' + q[1]]; }))), D3.ansichten(function () { return teil1; }, ANS)],
+    tippe: function (n) { A.teil = A.teil === n ? 'keins' : n; },
+    baue: function (s, T) { g1 = modell(s, T); g1.e.visible = false; g1.rotor.rotation.z = 0.25; },
+    stelle: function () { if (g1.an !== A.teil) { g1.an = A.teil; abdunkeln(g1, A.teil); } },
+    ueber: function (p) {
+      return TEILE.map(function (q, i) { return [q, i]; }).sort(function (a, b) { return (a[0][0] === A.teil) - (b[0][0] === A.teil); }).map(function (z) { var q = z[0], i = z[1], o = p(q[2]), an = A.teil === q[0]; return '<g data-tipp="' + q[0] + '" style="cursor:pointer"><circle cx="' + SIM.p(o[0]) + '" cy="' + SIM.p(o[1]) + '" r="24" fill="transparent"/><circle cx="' + SIM.p(o[0]) + '" cy="' + SIM.p(o[1]) + '" r="15" fill="' + (an ? '#FFD23F' : '#fff') + '" stroke="#1f2f3d" stroke-width="2.4"/>' + t(o[0], o[1] + 7, i + 1, 'lbl fett') + '</g>' + (an ? W([o[0] + 22, o[1] + 7], q[1], 'lbl fett', 'start') : ''); }).join('');
+    },
+    info: function () { var q = TEILE.filter(function (k) { return k[0] === A.teil; })[0]; return q ? q[3] : 'Das ist unser Motormodell aus der Physiksammlung. Findest du schon Rotor, Stator, Kommutator und Schleifkontakte?'; },
+    auftr: [
+      ['Welche Teile drehen sich, welche stehen fest?', 'Es drehen sich: Spule, Eisenkern und Kommutator. Es stehen fest: Stabmagnet, Eisenbügel und Schleifkontakte.'],
+      ['Der Magnet liegt oben. Warum wirkt sein Feld trotzdem links und rechts vom Rotor?', 'Die <b>Eisenbügel</b> leiten das Magnetfeld weiter. Sie werden selbst zu Magnetpolen: links Nordpol, rechts Südpol.'],
+      ['Warum sind die Anschlüsse nicht direkt mit der Spule verlötet?', 'Der Draht würde sich beim Drehen aufwickeln und abreißen. Außerdem könnte der Strom dann nicht umgepolt werden.']
+    ],
+    merke: '<ol><li><b>Stator:</b> der feststehende Magnet</li><li><b>Rotor:</b> drehbare Spule mit Eisenkern</li><li><b>Kommutator:</b> zwei Halbringe auf der Achse</li><li><b>Schleifkontakte:</b> bringen den Strom auf den Kommutator</li></ol>'
+  });
+  /* ---------- Antrieb, gemeinsam für Teil 2 und 3 ---------- */
+  var seite1 = function (S) { return S.fliesst && !tot(S.w) ? S.dir * Math.sign(Math.cos(S.w)) : 0; };   // Elektronen in Spulenseite 1: +1 nach hinten
+  var drehung = function (S) { return EM.kraft([0, 0, -1], [1, 0, 0])[1] * seite1(S) * Math.cos(S.w); };
+  function bewege(S, dt, kraft) {
+    var m = drehung(S) * kraft;
+    if (Math.abs(S.dw) < 0.06 && Math.abs(m) < 0.25) S.dw = 0; else { S.dw += (m - S.dw * 0.8 - Math.sign(S.dw) * 0.12) * dt; S.w += S.dw * dt; }
+  }
+  function zeichne(g, S) {
+    var h = seite1(S); g.rotor.rotation.z = S.w; g.e.visible = h !== 0; g.e.stelle(S.weg);
+    g.pf.forEach(function (q, j) { q.visible = false; if (h && S.kraft) { var k = j ? -1 : 1, f = EM.kraft([0, 0, -h * k], [1, 0, 0])[1] * 1.35, x = 0.42 * k * Math.cos(S.w), y = 0.42 * k * Math.sin(S.w); q.setze([x, y, 0.6], [x, y + f, 0.6]); } });
+  }
+  /* Nordpol des Rotors liegt auf der Seite h · (sin w, −cos w) */
+  function pole(p, S) {
+    var h = seite1(S), s = ''; if (!h) return s;
+    [[h, 'N'], [-h, 'S']].forEach(function (q) { var o = p([q[0] * 1.48 * Math.sin(S.w), -q[0] * 1.48 * Math.cos(S.w), 0.42]); s += '<circle cx="' + SIM.p(o[0]) + '" cy="' + SIM.p(o[1]) + '" r="14" fill="' + EM.POL[q[1]][0] + '" stroke="#fff" stroke-width="2"/>' + t(o[0], o[1] + 7, q[1], 'lbl fett hell'); });
+    return s;
+  }
+  function plusminus(p, S) { return [-1, 1].map(function (k) { var o = p([k * 0.58, -1.1, 3.3]); return W([o[0], o[1]], k === S.dir ? '−' : '+', 'lbl fett').replace('class=', 'style="font-size:32px" class='); }).join(''); }
+  function statorpole(p) { return [[-1.86, 'N'], [1.86, 'S']].map(function (q) { var o = p([q[0], 0, 0.5]); return '<circle cx="' + SIM.p(o[0]) + '" cy="' + SIM.p(o[1]) + '" r="16" fill="' + EM.POL[q[1]][0] + '"/>' + t(o[0], o[1] + 8, q[1], 'lbl fett hell').replace('class=', 'style="font-size:22px" class='); }).join(''); }
+  /* ---------- Teil 2: Betrieb ---------- */
+  var B = { U: 6, dir: -1, an: false, kraft: true, feld: true, pole: false, w: 0.35, dw: 0, weg: 0, zeit: 0.35 }, g2;
+  Object.defineProperty(B, 'fliesst', { get: function () { return B.an && B.U > 0; } });
+  Object.defineProperty(B, 'g', { get: function () { return ((Math.round(B.w * 180 / PI) % 360) + 360) % 360; }, set: function (v) { B.w = v * PI / 180; B.dw = 0; } });
+  var teil2 = D3.teil({
+    name: 'So läuft der Motor', h: 470, kamera: { ziel: [0, 0.2, 0.7], ab: 14.5, az: 20, el: 22 },
+    ziel: 'Dreh den Rotor erst langsam von Hand und schau auf den Kommutator. Schalte dann den Motor frei.',
+    tipp: 'Die Elektronen fließen vom Minuspol über Schleifkontakt, Halbring und Spule zum Pluspol.',
+    weiter: 'Und wenn der Motor nicht läuft? In Teil 3 bist du der Reparaturdienst.',
+    bedien: [
+      SIM.knopf(function () { return B.an ? 'Netzgerät ausschalten' : 'Netzgerät einschalten'; }, function () { B.an = !B.an; B.dw = 0; }, 'Strom'),
+      SIM.auswahl(B, 'hand', 'Der Rotor …', [[true, 'wird von Hand gedreht'], [false, 'dreht sich frei']], function () { if (B.hand) B.dw = 0; }),
+      SIM.regler(B, 'g', 'Stellung des Rotors (von Hand)', 0, 359, 1, function (v) { return v + '°'; }, '', ''),
+      SIM.regler(B, 'U', 'Spannung (höchstens 9 V)', 3, 9, 1, function (v) { return v + ' V'; }, 'klein', 'groß'),
+      SIM.auswahl(B, 'dir', 'Minuspol', [[-1, 'links (blau)'], [1, 'rechts (umgepolt)']]),
+      SIM.auswahl(B, 'zeit', 'Tempo im Bild', [[0.35, 'Zeitlupe'], [1, 'schneller']]),
+      SIM.schalter(B, 'Anzeigen', [['kraft', 'Lorentzkräfte'], ['feld', 'Magnetfeld'], ['pole', 'Pole des Rotors']]),
+      D3.ansichten(function () { return teil2; }, ANS)
+    ],
+    baue: function (s, T) { g2 = modell(s, T); g2.pf = [D3.pfeil(K, 0.07), D3.pfeil(K, 0.07)]; g2.f = new T.Group(); feld(g2.f); g2.pf.forEach(function (q) { q.traverse(function (o) { if (o.material) { o.material.depthTest = false; o.renderOrder = 5; } }); }); s.add(g2.pf[0], g2.pf[1], g2.f); },
+    stelle: function () { g2.f.visible = B.feld; zeichne(g2, B); },
+    lauf: function (dt) {
+      dt *= B.zeit; if (B.fliesst) B.weg += dt * 2.2 * seite1(B); if (!B.hand) bewege(B, dt, B.U * 1.5); return B.fliesst || B.dw !== 0;
+    },
+    ueber: function (p) { return statorpole(p) + (B.pole ? pole(p, B) : '') + plusminus(p, B); },
+    info: function () {
+      if (!B.an) return 'Das Netzgerät ist aus. Schalte es ein und dreh den Rotor langsam mit dem Regler.';
+      if (tot(B.w) && !B.dw) return '<b>Totpunkt:</b> Die Schleifkontakte stehen an den Lücken des Kommutators. Es fließt kein Strom.' + (B.hand ? '' : ' Dreh den Rotor mit dem Regler ein Stück weiter, dann läuft er los.');
+      if (!B.hand) return 'Der Motor dreht sich <b>' + (drehung(B) >= 0 && B.dw >= 0 ? 'gegen den' : 'im') + ' Uhrzeigersinn</b>. Zweimal pro Umdrehung polt der Kommutator den Strom in der Spule um.';
+      var c = Math.cos(B.w) > 0;
+      return 'Der rechte Schleifkontakt berührt den <b>' + (c ? 'dunklen' : 'hellen') + '</b> Halbring, der linke den <b>' + (c ? 'hellen' : 'dunklen') + '</b>. Die Kräfte drehen den Rotor ' + (drehung(B) > 0 ? 'gegen den' : 'im') + ' Uhrzeigersinn.';
+    },
+    auftr: [
+      ['Dreh den Rotor von Hand über den Totpunkt. Was passiert mit den Elektronen in der Spule?', 'Sie fließen danach <b>andersherum</b> durch die Spule. Jeder Schleifkontakt berührt jetzt den anderen Halbring.'],
+      ['Blende die Pole des Rotors ein. Erkläre die Drehung mit Anziehung und Abstoßung.', 'Der Rotor ist ein <b>Elektromagnet</b>. Sein Nordpol wird vom Südpol des Stators angezogen. Kurz bevor er dort ankommt, polt der Kommutator um. Jetzt ist dort ein Südpol und wird abgestoßen.'],
+      ['Wie änderst du die Drehrichtung, wie die Drehzahl?', 'Umpolen ändert die <b>Drehrichtung</b>. Eine größere Spannung bewirkt eine größere Stromstärke und damit größere Kräfte: Der Motor dreht <b>schneller</b>.'],
+      ['Vergleiche mit dem echten Modell: Was ist in der Simulation anders?', 'Der echte Motor dreht viel schneller. Kräfte, Feldlinien und Elektronen kann man dort nicht sehen. Die Spule hat in Wirklichkeit viel mehr Windungen.']
+    ],
+    merke: '<ol><li>Strom fließt durch die Spule im Magnetfeld, <b>Lorentzkräfte</b> drehen den Rotor.</li><li>Der <b>Kommutator</b> polt den Strom in der Spule nach jeder halben Drehung um.</li><li>So drehen die Kräfte immer in dieselbe Richtung weiter.</li></ol>'
+  });
+  B.hand = true;
+  /* ---------- Teil 3: Fehlersuche ---------- */
+  var FE = {
+    kabel: ['Kabel einstecken', 'Ein Kabel war nicht eingesteckt. Der Stromkreis war offen.'],
+    kontakt: ['Schleifkontakt nachstellen', 'Ein Schleifkontakt berührte den Kommutator nicht. Es konnte kein Strom fließen.'],
+    totpunkt: ['Rotor anstoßen', 'Der Rotor stand im Totpunkt. Mit etwas Schwung kommt er darüber hinweg.'],
+    magnet: ['Magnet einsetzen', 'Der Stabmagnet fehlte. Ohne Magnetfeld gibt es keine Lorentzkräfte, obwohl Strom fließt.']
+  };
+  var C = { f: 'kabel', geheilt: false, versuche: 0, erg: '', w: 0.6, dw: 0, dir: -1, weg: 0, kraft: false, seite: 1, fertig: {} }, g3;
+  Object.defineProperty(C, 'fliesst', { get: function () { return C.geheilt || C.f === 'magnet' || C.f === 'totpunkt'; } });
+  function kaputt() {
+    var l = Object.keys(FE).filter(function (k) { return k !== C.f && !C.fertig[k]; }); if (!l.length) { C.fertig = {}; l = Object.keys(FE).filter(function (k) { return k !== C.f; }); }
+    C.f = l[Math.floor(Math.random() * l.length)]; C.geheilt = false; C.versuche = 0; C.erg = ''; C.dw = 0; C.seite = Math.random() < 0.5 ? 0 : 1; C.w = C.f === 'totpunkt' ? PI / 2 : [0.5, 0.9, -0.6, 2.4][Math.floor(Math.random() * 4)];
+  }
+  function repariere(k) {
+    if (C.geheilt) return; C.versuche++;
+    if (k === C.f) { C.geheilt = true; C.fertig[k] = true; C.dw = k === 'totpunkt' ? -2.4 : 0; C.erg = '<span class="gut">Er läuft!</span> ' + FE[k][1] + (C.versuche === 1 ? ' <span class="gut">Gleich beim ersten Versuch gefunden.</span>' : ''); }
+    else C.erg = '<span class="nochmal">Der Motor läuft immer noch nicht.</span> ' + { kabel: 'Beide Kabel stecken fest.', kontakt: 'Beide Schleifkontakte liegen gut an.', totpunkt: 'Er dreht sich kurz und bleibt wieder stehen.', magnet: 'Der Magnet sitzt schon richtig.' }[k] + ' Schau noch einmal genau hin.';
+  }
+  kaputt();
+  var teil3 = D3.teil({
+    name: 'Fehlersuche', h: 470, kamera: { ziel: [0, 0.2, 0.7], ab: 14.5, az: 30, el: 18 },
+    ziel: 'Das Netzgerät ist an, aber der Motor läuft nicht. Schau genau hin, bevor du etwas reparierst!',
+    tipp: 'Dreh das Modell und sieh dir alle Teile an. Fließen Elektronen? Es gibt vier verschiedene Fehler.',
+    weiter: 'Fertig! Prüfe beim echten Motor in derselben Reihenfolge: Strom, Kontakte, Stellung, Magnet.',
+    bedien: [
+      { html: '<span class="lab">Was reparierst du?</span>' + Object.keys(FE).map(function (k) { return '<button type="button" class="knopf" data-k="' + k + '">' + FE[k][0] + '</button>'; }).join(' '), an: function (e) { e.querySelectorAll('button').forEach(function (b) { b.onclick = function () { repariere(b.dataset.k); SIM.neu(); }; }); }, neu: function (e) { e.querySelectorAll('button').forEach(function (b) { b.disabled = C.geheilt; }); } },
+      SIM.knopf(function () { return C.geheilt ? 'Nächster Motor' : 'Anderer Motor'; }, kaputt, 'Weiter'),
+      D3.ansichten(function () { return teil3; }, ANS)
+    ],
+    baue: function (s, T) { g3 = modell(s, T); g3.pf = []; },
+    stelle: function () {
+      var heil = C.geheilt; zeichne(g3, C); g3.teile.magnet.visible = heil || C.f !== 'magnet';
+      g3.bu.forEach(function (o, i) { o.position.z = !heil && C.f === 'kontakt' && i === C.seite ? 0.42 : 0; });
+      g3.kabel.forEach(function (o, i) { var ab = !heil && C.f === 'kabel' && i === C.seite; o.position.set(ab ? (i ? 0.6 : -0.6) : 0, ab ? -0.55 : 0, ab ? 0.7 : 0); });
+    },
+    lauf: function (dt) { dt *= 0.6; if (C.fliesst) C.weg += dt * 2.2 * seite1(C); if (C.geheilt) bewege(C, dt, 9); return C.fliesst; },
+    ueber: function (p) { return (C.geheilt || C.f !== 'magnet' ? statorpole(p) : '') + t(16, 34, 'Gefundene Fehler: ' + Object.keys(C.fertig).length + ' von 4', 'lbl fett halo', 'start'); },
+    info: function () { return C.erg || (C.fliesst && !tot(C.w) ? 'Im Rotor bewegen sich Elektronen, trotzdem dreht er sich nicht.' : 'Im Rotor bewegen sich keine Elektronen. Woran kann das liegen?'); },
+    auftr: [
+      ['Woran erkennst du, ob es am Stromkreis liegt?', 'Wenn sich in der Spule keine Elektronen bewegen, ist der Stromkreis irgendwo <b>offen</b>: am Kabel, am Schleifkontakt oder an den Lücken des Kommutators (Totpunkt).'],
+      ['Wie findest du das am echten Motor heraus, wo man keine Elektronen sieht?', 'Mit einer <b>Lampe</b> oder einem Amperemeter im Stromkreis. Leuchtet die Lampe, fließt Strom.']
+    ],
+    merke: 'Damit ein Gleichstrommotor läuft, braucht er: einen <b>geschlossenen Stromkreis</b>, anliegende <b>Schleifkontakte</b>, ein <b>Magnetfeld</b> und etwas Schwung über den <b>Totpunkt</b>.'
+  });
+  D3.start({ klein: 'Physik 9b · 3.5 Der Elektromotor', titel: 'Unser Motormodell in 3D', teile: [teil1, teil2, teil3] });
+})();
+</script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7;color:#fff"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>

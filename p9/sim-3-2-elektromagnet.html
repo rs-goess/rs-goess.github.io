@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3B47">
+<title>3.2 Spule und Elektromagnet – Simulation</title>
+<link rel="stylesheet" href="../assets/sim.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237A2E8E'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23fff' stroke-width='5'/%3E%3Cpath d='M32 32 L45 19' stroke='%23FFD23F' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<noscript><p style="color:#fff;padding:16px">Für die Simulation muss JavaScript eingeschaltet sein.</p></noscript>
+<script src="../assets/sim.js"></script>
+<script src="../assets/sim-em.js"></script>
+<script src="../assets/sim-3d.js"></script>
+<script>
+/* 3.2 Spule und Elektromagnet. Spulenachse = x. s = +1: Elektronen fließen vorne nach oben, dann liegt der Nordpol rechts (linke Faust).
+   Die Feldlinien sind berechnet (Biot-Savart über Kreisringe) und um die Achse gedreht. Klammern: 0,4 · Windungen · Stromstärke wie im AB. */
+(function () {
+  var t = SIM.text, W = D3.wort, R = 1, kup = '#B87333', PI = Math.PI;
+  /* Feld der Ringe (Orte xs, Radius R) im Punkt (x, y) der Ebene z = 0 für s = +1 */
+  function feld(xs, x, y) {
+    var bx = 0, by = 0, n = 28;
+    xs.forEach(function (x0) {
+      for (var i = 0; i < n; i++) {
+        var a = (i + 0.5) * 2 * PI / n, py = -R * Math.cos(a), pz = R * Math.sin(a), dy = -Math.sin(a), dz = -Math.cos(a), rx = x - x0, ry = y - py, rz = -pz, q = Math.pow(rx * rx + ry * ry + rz * rz + 0.004, 1.5);
+        bx += (dy * rz - dz * ry) / q; by += dz * rx / q;
+      }
+    });
+    return [bx, by];
+  }
+  /* Feldlinie ab der Mitte (0, y0) bis zurück zur Mittelebene, dann gespiegelt; offen, wenn sie das Bild verlässt */
+  function linie(xs, y0, max) {
+    var x = 0, y = y0, l = [[0, y0]], h = 0.05, zu = false;
+    for (var i = 0; i < 900; i++) {
+      var f = feld(xs, x, y), b = Math.hypot(f[0], f[1]), g = feld(xs, x + f[0] / b * h / 2, y + f[1] / b * h / 2), c = Math.hypot(g[0], g[1]);
+      x += g[0] / c * h; y += g[1] / c * h; if (i % 3 === 2) l.push([x, y]);
+      if (x < 0) { zu = true; l.push([0, y]); break; } if (Math.abs(x) > max || y > max * 0.75) break;
+    }
+    var sp = l.slice(1, zu ? -1 : undefined).reverse().map(function (q) { return [-q[0], q[1]]; });
+    return { zu: zu, p: zu ? l.concat(sp) : sp.concat(l) };
+  }
+  var lager = {};
+  var FORM = { schleife: [0], drei: [-0.7, 0, 0.7], acht: [-1.75, -1.25, -0.75, -0.25, 0.25, 0.75, 1.25, 1.75] };
+  function linien(form, starts, max) {
+    var k = form + starts.join(); if (!lager[k]) lager[k] = starts.map(function (y) { return linie(FORM[form], y, max); }); return lager[k];
+  }
+  function feldbild(g, form, starts, s, ebenen, max) {
+    linien(form, starts, max).forEach(function (l) {
+      for (var i = 0; i < ebenen; i++) { var a = i * 2 * PI / ebenen; g.add(D3.feldlinie(l.p.map(function (q) { return [q[0], q[1] * Math.cos(a), q[1] * Math.sin(a)]; }), l.zu, l.zu ? [0, 0.5] : [0.5, 0.12, 0.88], s < 0, 0.02)); }
+    });
+    g.add(D3.feldlinie([[-max, 0, 0], [0, 0, 0], [max, 0, 0]], false, [0.12, 0.5, 0.88], s < 0, 0.02));
+  }
+  /* Draht als Schraubenlinie von x1 bis x2 mit n Windungen, Anschlüsse nach unten */
+  function wendel(x1, x2, n, r, lang) {
+    var l = [[x1, -r - lang, 0]], m = n * 20; for (var i = 0; i <= m; i++) { var a = i * PI / 10; l.push([x1 + (x2 - x1) * i / m, -r * Math.cos(a), r * Math.sin(a)]); } l.push([x2, -r - lang, 0]); return l;
+  }
+  /* ---------- Teil 1: Vom Draht zur Spule ---------- */
+  var A = { form: 'draht', s: 1, an: true, linien: true, nadeln: false, weg: 0 }, g1 = {};
+  var STARTS = { schleife: [0.35, 0.65, 0.84], drei: [0.35, 0.62, 0.82], acht: [0.3, 0.58, 0.82] };
+  function feldA(x, z) {                                                                    // Feld in der waagrechten Ebene y = 0
+    if (A.form === 'draht') return [0, EM.kreuz([0, 0, z], [A.s, 0, 0])[1] / (z * z), 0];
+    var f = feld(FORM[A.form], x, Math.abs(z)); return [f[0] * A.s, 0, f[1] * (z < 0 ? -1 : 1) * A.s];
+  }
+  var teil1 = D3.teil({
+    name: 'Vom Draht zur Spule', h: 430, kamera: { ziel: [0, 0, 0], ab: 14.5, az: 28, el: 22 },
+    ziel: 'Biege den Draht zur Schleife und wickle dann eine Spule. Wie verändert sich das Magnetfeld?',
+    tipp: 'Ziehe im Bild, um es zu drehen. Die Feldlinien sind berechnet.',
+    weiter: 'Eine Spule wirkt wie ein Stabmagnet. Wie wird sie richtig stark?',
+    bedien: [
+      SIM.auswahl(A, 'form', 'Form des Leiters', [['draht', 'gerader Draht'], ['schleife', '1 Schleife'], ['drei', '3 Windungen'], ['acht', '8 Windungen']]),
+      SIM.schalter(A, 'Anzeigen', [['an', 'Strom an'], ['linien', 'Feldlinien'], ['nadeln', 'Kompassnadeln']]),
+      SIM.auswahl(A, 's', 'Anschlüsse', [[1, 'normal'], [-1, 'umgepolt']]),
+      D3.ansichten(function () { return teil1; }, [['schräg', 28, 22], ['von vorne', 0, 3], ['in die Spule', 86, 8], ['von oben', 0, 89]])
+    ],
+    baue: function (s, T) {
+      g1.d = new T.Group(); g1.f = new T.Group(); g1.n = new T.Group(); s.add(g1.d, g1.f, g1.n);
+      for (var i = -3; i <= 3; i++) for (var j = -2; j <= 2; j++) { var n = D3.nadel(0.62); n.position.set(i * 1.25, 0, j * 0.95 + (j ? Math.sign(j) * 0.5 : 0)); g1.n.add(n); }
+    },
+    stelle: function () {
+      if (g1.form !== A.form) {
+        g1.form = A.form; D3.leeren(g1.d);
+        var n = { schleife: 1, drei: 3, acht: 8 }[A.form], xs = FORM[A.form], hw = n === 1 ? 0.13 : xs && (xs[xs.length - 1] + (xs[1] - xs[0]) / 2), c = A.form === 'draht' ? D3.kurve([[-5, 0, 0], [0, 0, 0], [5, 0, 0]]) : D3.kurve(wendel(-hw, hw, n, R, 1.5), false, 0.5);
+        g1.d.add(D3.rohr(c, 0.075, D3.mat(kup, { metalness: 0.5 }), 60 + (n || 0) * 50, 10)); g1.e = D3.elektronen(c, 0.75, 0.115); g1.d.add(g1.e);
+      }
+      g1.e.visible = A.an; g1.e.stelle(A.weg);
+      g1.n.visible = A.nadeln; g1.n.children.forEach(function (n) {
+        var q = n.position; n.visible = !(A.form === 'draht' && Math.abs(q.z) < 0.1); if (!A.an) return n.richte([0, 0, -1]);
+        if (n.visible) { var v = feldA(q.x, q.z); n.richte(v); }
+      });
+      var k = [A.form, A.s, A.an, A.linien].join(); if (g1.k === k) return; g1.k = k; D3.leeren(g1.f); if (!A.an || !A.linien) return;
+      if (A.form === 'draht') [-3.4, -1.15, 1.15, 3.4].forEach(function (x) {
+        [0.6, 1.05, 1.7].forEach(function (r) { var l = []; for (var i = 0; i < 40; i++) { var w = i * PI / 20; l.push([x, r * Math.cos(w), r * Math.sin(w)]); } g1.f.add(D3.feldlinie(l, true, [0, 0.5], EM.kreuz([0, 1, 0], [A.s, 0, 0])[2] < 0, 0.02)); });
+      });
+      else feldbild(g1.f, A.form, STARTS[A.form], A.s, 6, 5);
+    },
+    lauf: function (dt) { if (!A.an) return false; A.weg += dt * 0.8 * A.s; return true; },
+    ueber: function (p) {
+      if (!A.an || A.form === 'draht') return '';
+      var x = A.form === 'acht' ? 2.55 : A.form === 'drei' ? 1.65 : 0.95, s = '';
+      [[x * A.s, 'N', EM.POL.N[0]], [-x * A.s, 'S', EM.POL.S[0]]].forEach(function (q) { var o = p([q[0], 0, 0]); s += '<circle cx="' + SIM.p(o[0]) + '" cy="' + SIM.p(o[1]) + '" r="17" fill="' + q[2] + '" fill-opacity=".92"/>' + t(o[0], o[1] + 8, q[1], 'lbl fett hell').replace('class=', 'style="font-size:24px" class='); });
+      return s;
+    },
+    info: function () {
+      if (!A.an) return 'Kein Strom, kein Magnetfeld. Alle Kompassnadeln zeigen nach Norden (hinten).';
+      return { draht: 'Gerader Draht: Die Feldlinien sind <b>Kreise</b> um den Leiter. Es gibt keinen Nordpol und keinen Südpol.', schleife: 'Eine Schleife: Alle Feldlinien gehen in derselben Richtung <b>durch die Schleife hindurch</b>. Jetzt gibt es eine Nordseite und eine Südseite.', drei: 'Drei Windungen: Die Felder der Windungen <b>verstärken sich</b> im Inneren.', acht: 'Eine Spule: Innen verlaufen die Feldlinien fast parallel. Außen sieht das Feld aus wie bei einem <b>Stabmagneten</b>.' }[A.form];
+    },
+    auftr: [
+      ['Vergleiche das Feld der Spule mit dem eines Stabmagneten.', 'Außen sehen beide gleich aus: Die Feldlinien verlaufen vom <b>Nordpol zum Südpol</b>. Anders als beim Stabmagneten kannst du in die Spule hineinschauen: Innen verlaufen die Linien vom Südpol zum Nordpol weiter. Sie sind geschlossen.'],
+      ['Schau in die Spule hinein. Was siehst du?', 'Im Inneren verlaufen die Feldlinien fast <b>parallel</b> und dicht beieinander. Dort ist das Magnetfeld am stärksten.'],
+      ['Warum ist das Feld einer Spule stärker als das eines einzelnen Drahts?', 'Jede Windung hat ihr eigenes Magnetfeld. Im Inneren zeigen alle in dieselbe Richtung und <b>verstärken sich</b>.'],
+      ['Was passiert beim Umpolen?', 'Nordpol und Südpol <b>tauschen</b> die Plätze.']
+    ],
+    merke: '<ol><li>Eine Spule mit Strom hat ein Magnetfeld wie ein <b>Stabmagnet</b>.</li><li>Die Felder der einzelnen Windungen verstärken sich.</li><li>Anschlüsse vertauscht: Nordpol und Südpol vertauschen sich.</li></ol>'
+  });
+  /* ---------- Teil 2: Elektromagnet ---------- */
+  var B = { n: 20, I: 1, kern: 'eisen', an: false, linien: true, weg: 0 }, g2 = { v: [] };
+  var klammern = function () { return B.an ? Math.floor(0.4 * B.n * B.I * (B.kern === 'eisen' ? 1 : 0.04) + 0.01) : 0; };
+  var teil2 = D3.teil({
+    name: 'Der Elektromagnet', h: 450, kamera: { ziel: [0, -0.55, 0], ab: 13.5, az: 20, el: 8 },
+    ziel: 'Heb möglichst viele Büroklammern. Wovon hängt die Stärke ab?',
+    tipp: 'Verändere immer nur eine Größe. Schalte den Strom auch einmal aus, wenn Klammern am Nagel hängen.',
+    weiter: 'Wo ist eigentlich der Nordpol? Das verrät dir in Teil 3 deine linke Hand.',
+    bedien: [
+      SIM.knopf(function () { return B.an ? 'Strom ausschalten' : 'Strom einschalten'; }, function () { B.an = !B.an; }, 'Schalter'),
+      SIM.auswahl(B, 'n', 'Zahl der Windungen', [[10, '10'], [20, '20'], [40, '40']]),
+      SIM.regler(B, 'I', 'Stromstärke', 0.5, 3, 0.5, function (v) { return SIM.z(v, 1) + ' A'; }, 'klein', 'groß'),
+      SIM.auswahl(B, 'kern', 'In der Spule steckt …', [['eisen', 'ein Eisennagel'], ['holz', 'ein Holzstab'], ['luft', 'nichts']]),
+      SIM.schalter(B, 'Anzeigen', [['linien', 'Feldlinien']])
+    ],
+    baue: function (s, T) {
+      var e = D3.mat('#8E98A0', { metalness: 0.7, roughness: 0.35 });
+      g2.eisen = new T.Group(); g2.eisen.add(D3.stab([0, -1.1, 0], [0, 2.1, 0], 0.26, e), D3.stab([0, 2.1, 0], [0, 2.28, 0], 0.52, e)); var sp = D3.mesh(new T.ConeGeometry(0.26, 0.4, 20), e, [0, -1.3, 0]); sp.rotation.x = PI; g2.eisen.add(sp);
+      g2.holz = D3.stab([0, -1.4, 0], [0, 2.2, 0], 0.26, D3.mat('#C99A5B'));
+      g2.w = new T.Group(); g2.f = new T.Group(); s.add(g2.eisen, g2.holz, g2.w, g2.f, D3.quader(5.4, 0.1, 3.6, D3.mat('#EADFCB'), [0, -3.35, 0]));
+      var kl = []; [[0.12, 0.31], [0.08, 0.22]].forEach(function (q, k) { for (var i = 0; i < 8; i++) { var a = i * PI / 4; kl.push([q[0] * Math.cos(a), q[1] * Math.sin(a) + k * 0.03, 0]); } });
+      var geo = new T.TubeGeometry(D3.kurve(kl), 48, 0.018, 6), m = D3.mat('#C2CBD1', { metalness: 0.7, roughness: 0.3 }), z = 11, zuf = function () { z = z * 16807 % 2147483647; return z / 2147483647; }, i = 0;
+      for (var lage = 0; i < 48; lage++) { var n = [3, 6, 7, 8, 8, 8, 8][lage]; for (var j = 0; j < n && i < 48; j++, i++) { var a = j * 2 * PI / n + lage, r = lage === 0 ? 0.13 : 0.12 + 0.3 * (j % 2) + 0.05 * zuf(), o = D3.mesh(geo, m); o.rotation.set((zuf() - 0.5) * 0.5, zuf() * PI, (zuf() - 0.5) * 0.5); o.userData = { oben: [r * Math.cos(a), -1.45 - lage * 0.2, r * Math.sin(a)], unten: [(zuf() - 0.5) * 3.4, -3.26, (zuf() - 0.5) * 2.4], u: 0, v: 0, dreh: o.rotation.clone() }; s.add(o); g2.v.push(o); } }
+    },
+    stelle: function (T) {
+      g2.eisen.visible = B.kern === 'eisen'; g2.holz.visible = B.kern === 'holz';
+      if (g2.n !== B.n) {
+        g2.n = B.n; D3.leeren(g2.w); var l = [[-2.6, 1.75, 0.3]], lagen = B.n === 40 ? 2 : 1, je = B.n / lagen;
+        for (var k = 0; k < lagen; k++) for (var i = 0; i <= je * 16; i++) { var u = i / (je * 16), a = i * PI / 8, r = 0.33 + k * 0.12, hoch = B.n === 10 ? 0.9 : 1.7; l.push([r * Math.cos(a), (k ? -0.85 + 1.75 * u : hoch - (hoch + 0.85) * u), r * Math.sin(a)]); }
+        l.push(lagen === 2 ? [-2.6, 1.2, 0.5] : [-2.6, -0.85, 0.3]); var c = D3.kurve(l); g2.w.add(D3.rohr(c, 0.052, D3.mat(kup, { metalness: 0.5 }), B.n * 20, 8)); g2.e = D3.elektronen(c, 0.7, 0.08); g2.w.add(g2.e);
+      }
+      g2.e.visible = B.an; g2.e.stelle(B.weg);
+      g2.v.forEach(function (o) { var d = o.userData, u = d.u; o.position.set(d.unten[0] + (d.oben[0] - d.unten[0]) * u, d.fall === undefined ? d.unten[1] + (d.oben[1] - d.unten[1]) * u : d.fall, d.unten[2] + (d.oben[2] - d.unten[2]) * u); o.rotation.x = u > 0.5 ? d.dreh.x : PI / 2; });
+      var st = B.an ? B.n * B.I * (B.kern === 'eisen' ? 1 : 0.04) : 0, zahl = !B.linien || !B.an ? 0 : st < 6 ? 1 : st < 30 ? 2 : st < 70 ? 3 : 4, kk = zahl + '';
+      if (g2.k !== kk) { g2.k = kk; D3.leeren(g2.f); if (zahl) { var g = new T.Group(); feldbild(g, 'acht', [0.35, 0.7, 0.86, 0.55].slice(0, zahl), 1, zahl === 1 ? 4 : 6, 4.4); g.rotation.z = -PI / 2; g.scale.set(0.72, 0.42, 0.42); g.position.y = 0.4; g2.f.add(g); } }
+    },
+    lauf: function (dt) {
+      var n = klammern(), los = B.an; if (B.an) B.weg += dt * B.I * 0.7;
+      g2.v.forEach(function (o, i) {
+        var d = o.userData, h = i < n;
+        if (h && d.u < 1) { d.fall = undefined; d.v = 0; d.u = Math.min(1, d.u + dt * 2.2); los = true; }
+        else if (!h && d.u > 0) { if (d.fall === undefined) { d.fall = o.position.y; d.v = 0; } d.v += dt * 14; d.fall -= d.v * dt; d.u = Math.max(0.02, d.u - dt * 0.8); if (d.fall <= d.unten[1]) { d.fall = undefined; d.u = 0; } los = true; }
+      });
+      return los;
+    },
+    ueber: function (p) { return t(16, 34, 'Büroklammern am Magneten: ' + klammern(), 'lbl fett halo', 'start') + (B.an ? W(p([-1.7, 2.0, 0.3]), 'Elektronen', 'lblk') : ''); },
+    info: function () {
+      var n = klammern(); if (!B.an) return 'Ohne Strom hängt keine Klammer am Nagel. Ein Elektromagnet lässt sich <b>abschalten</b>.';
+      if (B.kern !== 'eisen') return (B.kern === 'holz' ? 'Mit Holzstab' : 'Ohne Kern') + ' ist das Magnetfeld zwar da, aber viel zu <b>schwach</b>. ' + (n ? 'Es reicht für ' + (n === 1 ? 'eine Klammer.' : n + ' Klammern.') : 'Es hebt keine einzige Klammer.');
+      return B.n + ' Windungen, ' + SIM.z(B.I, 1) + ' A, Eisenkern: Der Elektromagnet hält <b>' + n + ' Klammern</b>.';
+    },
+    auftr: [
+      ['Verdopple die Windungszahl. Was passiert mit der Zahl der Klammern?', 'Sie wird etwa <b>doppelt</b> so groß. Die Stromstärke muss dabei gleich bleiben, sonst ist der Vergleich nicht fair.'],
+      ['Verdopple die Stromstärke. Was passiert jetzt?', 'Auch dann hängen etwa <b>doppelt</b> so viele Klammern am Nagel.'],
+      ['Tausche den Eisennagel gegen einen Holzstab. Erkläre die Beobachtung.', 'Ein <b>Eisenkern</b> wird im Feld der Spule selbst zum Magneten und verstärkt das Feld stark. Holz kann das nicht.'],
+      ['Warum benutzt ein Schrottkran keinen Dauermagneten?', 'Er könnte den Schrott nicht mehr loslassen. Beim Elektromagneten schaltet man einfach den Strom aus.']
+    ],
+    merke: '<ol><li>Ein <b>Elektromagnet</b> besteht aus einer Spule mit Weicheisenkern.</li><li>Er wird stärker durch mehr Windungen und größere Stromstärke.</li><li>Ohne Strom verschwindet das Magnetfeld.</li></ol><p>Im echten Versuch schwanken die Werte etwas. Bei sehr großen Stromstärken nimmt die Zahl auch nicht mehr gleichmäßig zu.</p>'
+  });
+  /* ---------- Teil 3: Linke Faust ---------- */
+  var C = { s: 1, wahl: null, geloest: false, hand: false, serie: 0, erster: true, weg: 0 }, g3 = {};
+  function aufgabe() { C.s = Math.random() < 0.5 ? 1 : -1; C.wahl = null; C.geloest = false; C.hand = false; C.erster = true; teil3.k.az = [-24, -10, 12, 26][Math.floor(Math.random() * 4)]; }
+  var X = {}; Object.defineProperty(X, 'w', { get: function () { return C.wahl; }, set: function (v) { if (C.geloest) return; C.wahl = v; if (v === C.s) { C.geloest = true; if (C.erster && !C.hand) C.serie++; } else { C.erster = false; C.serie = 0; } } });
+  var hilfe = SIM.schalter(C, 'Hilfe', [['hand', 'Hand zeigen']]); hilfe.wenn = function () { return !C.geloest; };
+  var teil3 = D3.teil({
+    name: 'Wo ist der Nordpol?', h: 420, kamera: { ziel: [0, 0.1, 0], ab: 13, az: 12, el: 14 },
+    ziel: 'Beobachte die Elektronen vorne an der Spule. Wo liegt der Nordpol?',
+    tipp: 'Linke-Faust-Regel: Finger in Flussrichtung der Elektronen, der Daumen zeigt zum Nordpol.',
+    weiter: 'Fertig! Dreh die Spule im Kopf mit: Die Regel klappt aus jeder Richtung.',
+    bedien: [
+      SIM.auswahl(X, 'w', 'Der Nordpol ist …', [[-1, 'links'], [1, 'rechts']]),
+      SIM.knopf(function () { return C.geloest ? 'Nächste Aufgabe' : 'Andere Aufgabe'; }, aufgabe, 'Weiter'), hilfe
+    ],
+    baue: function (s) {
+      var c = D3.kurve(wendel(-2, 2, 6, R, 1.3)); g3.e = D3.elektronen(c, 0.5, 0.14);
+      s.add(D3.stab([-2.3, 0, 0], [2.3, 0, 0], 0.72, D3.mat('#A9B3BA', { metalness: 0.5 }), 40), D3.rohr(c, 0.09, D3.mat(kup, { metalness: 0.5 }), 360, 10), g3.e);
+      g3.p = D3.pfeil(EM.ELEK, 0.07); s.add(g3.p);
+      g3.h = D3.faust(1.28); s.add(g3.h);
+    },
+    stelle: function () {
+      g3.e.stelle(C.weg); g3.p.setze([0.35, -0.75 * C.s, 1.35], [0.35, 0.75 * C.s, 1.35]);
+      g3.h.visible = C.hand || C.geloest; g3.h.rotation.z = -C.s * PI / 2; g3.h.position.x = 0; g3.p.visible = !g3.h.visible;
+    },
+    lauf: function (dt) { C.weg += dt * 0.8 * C.s; return true; },
+    ueber: function (p) {
+      var s = t(16, 34, 'Serie: ' + C.serie, 'lbl fett', 'start');
+      [[-1, -2.7], [1, 2.7]].forEach(function (q) { var o = p([q[1], 0, 0]), n = q[0] === C.s; s += '<circle cx="' + SIM.p(o[0]) + '" cy="' + SIM.p(o[1]) + '" r="19" fill="' + (C.geloest ? EM.POL[n ? 'N' : 'S'][0] : '#fff') + '" stroke="#5f6b74" stroke-width="2"/>' + t(o[0], o[1] + 9, C.geloest ? (n ? 'N' : 'S') : '?', 'lbl fett' + (C.geloest ? ' hell' : '')).replace('class=', 'style="font-size:25px" class='); });
+      return s;
+    },
+    info: function () {
+      var f = 'Vorne an der Spule fließen die Elektronen nach <b>' + (C.s > 0 ? 'oben' : 'unten') + '</b>.';
+      if (C.geloest) return '<span class="gut">Richtig!</span> ' + f + ' Der Daumen der linken Hand zeigt nach ' + (C.s > 0 ? 'rechts' : 'links') + ' zum Nordpol.';
+      return (C.wahl === null ? '' : '<span class="nochmal">Noch nicht.</span> Umfasse die Spule mit der <b>linken</b> Hand. ') + f + ' Wo ist der Nordpol?';
+    },
+    auftr: [
+      ['Vergleiche mit der Regel für den geraden Leiter. Was ist vertauscht?', 'Beim geraden Leiter zeigt der <b>Daumen</b> die Elektronen und die Finger das Feld. Bei der Spule zeigen die <b>Finger</b> die Elektronen und der Daumen den Nordpol.'],
+      ['Wie könntest du deine Antwort im Versuch prüfen?', 'Mit einem Kompass: Der Nordpol der Spule zieht den <b>Südpol</b> der Nadel an.']
+    ],
+    merke: '<b>Linke-Faust-Regel für die Spule:</b><ol><li>Gekrümmte Finger: Flussrichtung der Elektronen</li><li>Daumen: zeigt zum <b>Nordpol</b></li></ol>'
+  });
+  aufgabe();
+  D3.start({ klein: 'Physik 9b · 3.2 Der Elektromagnet', titel: 'Wie wird aus Draht ein starker Magnet?', teile: [teil1, teil2, teil3] });
+})();
+</script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7;color:#fff"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>

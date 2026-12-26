@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3B47">
+<title>3.4 Drehspulinstrument – Simulation</title>
+<link rel="stylesheet" href="../assets/sim.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237A2E8E'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23fff' stroke-width='5'/%3E%3Cpath d='M32 32 L45 19' stroke='%23FFD23F' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<noscript><p style="color:#fff;padding:16px">Für die Simulation muss JavaScript eingeschaltet sein.</p></noscript>
+<script src="../assets/sim.js"></script>
+<script src="../assets/sim-em.js"></script>
+<script src="../assets/sim-3d.js"></script>
+<script>
+/* 3.4 Drehspulinstrument. Achse = z (zu dir hin). a = Ausschlag von der Null (links) aus, im Uhrzeigersinn, 90° = Vollausschlag 5 A.
+   Im Spalt um den Eisenkern ist das Feld überall gleich stark: Drehwirkung der Lorentzkräfte ~ I, Feder ~ a. */
+(function () {
+  var t = SIM.text, W = D3.wort, PI = Math.PI, g = {}, K = EM.KRAFT, FED = '#E8822A';
+  var A = { I: 0, s: 1, feder: true, kraft: true, a: 0, da: 0, weg: 0 };
+  var moment = function () { return A.I * A.s / 5; };                                       // 1 = Vollausschlag
+  var spule = function () { return PI / 4 - A.a * PI / 2; };                                // Lage von Seite 1 (rechts) gegen die Waagrechte, positiv = oben
+  var teil1 = D3.teil({
+    name: 'Wie misst ein Zeiger Strom?', h: 440, kamera: { ziel: [0, 0.45, 0], ab: 13.5, az: 14, el: 14 },
+    ziel: 'Erhöhe die Stromstärke. Warum bleibt der Zeiger bei einem bestimmten Wert stehen?',
+    tipp: 'Ziehe im Bild, um das Messgerät von der Seite anzusehen.',
+    weiter: 'Jetzt weißt du, wie das Gerät funktioniert. Kannst du es auch schnell ablesen?',
+    bedien: [
+      SIM.regler(A, 'I', 'Stromstärke', 0, 5, 0.5, function (v) { return SIM.z(v, 1) + ' A'; }, 'aus', 'groß'),
+      SIM.auswahl(A, 's', 'Anschlüsse', [[1, 'richtig'], [-1, 'vertauscht']]),
+      SIM.auswahl(A, 'feder', 'Spiralfeder', [[true, 'eingebaut'], [false, 'ausgebaut']]),
+      SIM.schalter(A, 'Anzeigen', [['kraft', 'Kräfte auf die Spule']]),
+      D3.ansichten(function () { return teil1; }, [['schräg', 14, 14], ['von vorne', 0, 0], ['von der Seite', 62, 16]])
+    ],
+    baue: function (s, T) {
+      var ps = function (k, f) {                                                            // Polschuh mit runder Aussparung
+        var h = new T.Shape(); h.moveTo(k * 2.5, -1.35); h.lineTo(k * 2.5, 1.35); h.lineTo(k * 0.8, 1.35); for (var i = 0; i <= 24; i++) { var a = 0.95 - i * 1.9 / 24; h.lineTo(k * 1.38 * Math.cos(a), 1.38 * Math.sin(a)); } h.lineTo(k * 0.8, -1.35); h.closePath();
+        var o = D3.mesh(new T.ExtrudeGeometry(h, { depth: 1.7, bevelEnabled: false, curveSegments: 24 }), D3.mat(f), [0, 0, -0.85]); o.material.side = T.DoubleSide; return o;
+      };
+      s.add(ps(-1, EM.POL.N[0]), ps(1, EM.POL.S[0]), D3.quader(5, 0.5, 1.7, D3.mat('#8E98A0', { metalness: 0.5 }), [0, -1.62, 0]));
+      s.add(D3.stab([0, 0, -0.8], [0, 0, 0.8], 0.82, D3.mat('#B4BEC5', { metalness: 0.5 }), 48), D3.stab([0, 0, -1.25], [0, 0, 1.75], 0.06, D3.mat('#4A555D')));
+      g.r = new T.Group(); s.add(g.r);
+      var pts = []; for (var i = 0; i < 4; i++) { var d = i * 0.055 - 0.08; pts.push([1.08, d, 1.0], [1.08, d, -1.0], [-1.08, d, -1.0], [-1.08, d, 1.0]); }
+      var c = D3.kurve(pts, false, 0.08); g.r.add(D3.rohr(c, 0.045, D3.mat('#B87333', { metalness: 0.5 }), 260, 8)); g.e = D3.elektronen(c, 0.5, 0.085); g.r.add(g.e);
+      g.z = new T.Group(); s.add(g.z); g.z.add(D3.stab([0, -0.45, 1.6], [0, 2.75, 1.6], 0.035, D3.mat('#1f2f3d')), D3.mesh(new T.ConeGeometry(0.09, 0.3, 14), D3.mat('#1f2f3d'), [0, 2.85, 1.6]));
+      g.f = new T.Group(); s.add(g.f); g.k = [D3.pfeil(K, 0.07), D3.pfeil(K, 0.07)]; s.add(g.k[0], g.k[1]);
+      var tafel = new T.Shape(), n; for (n = 0; n <= 30; n++) { var w = PI * 0.8 - n * PI * 0.6 / 30; tafel[n ? 'lineTo' : 'moveTo'](3.5 * Math.cos(w), 3.5 * Math.sin(w)); } for (n = 30; n >= 0; n--) { w = PI * 0.8 - n * PI * 0.6 / 30; tafel.lineTo(2.35 * Math.cos(w), 2.35 * Math.sin(w)); }
+      s.add(D3.mesh(new T.ShapeGeometry(tafel), new T.MeshBasicMaterial({ color: '#FFFDF4', side: T.DoubleSide }), [0, 0, 1.45]));
+      for (n = 0; n <= 25; n++) { w = PI * 0.75 - n * PI / 50; var l = n % 5 ? 0.14 : 0.27; s.add(D3.stab([2.6 * Math.cos(w), 2.6 * Math.sin(w), 1.47], [(2.6 + l) * Math.cos(w), (2.6 + l) * Math.sin(w), 1.47], 0.015, D3.mat('#1f2f3d'), 6)); }
+    },
+    stelle: function () {
+      var w = spule(), i; g.r.rotation.z = w; g.z.rotation.z = PI / 4 - A.a * PI / 2; g.e.visible = A.I > 0; g.e.stelle(A.weg);
+      D3.leeren(g.f);
+      if (A.feder) { var l = [], ende = PI * 1.25; for (i = 0; i <= 80; i++) { var u = i / 80, r = 0.1 + 0.55 * u; var ww = ende + 6 * PI * (1 - u) + (1 - u) * (-A.a * PI / 2); l.push([r * Math.cos(ww), r * Math.sin(ww), 1.25]); } g.f.add(D3.rohr(D3.kurve(l), 0.028, D3.mat(FED), 160, 6), D3.stab([0.65 * Math.cos(ende), 0.65 * Math.sin(ende), 1.25], [1.2 * Math.cos(ende), 1.2 * Math.sin(ende), 1.25], 0.05, D3.mat('#4A555D'))); }
+      /* Seite 1 rechts, Seite 2 links; Feld überall von N (links) nach S (rechts); Elektronen in Seite 2 nach hinten = Kraft nach oben */
+      [1, -1].forEach(function (k, j) {
+        var x = 1.08 * k * Math.cos(w), y = 1.08 * k * Math.sin(w), f = EM.kraft([0, 0, k * A.s], [1, 0, 0])[1] * A.I * 0.28;
+        g.k[j].visible = false; if (A.kraft && A.I) g.k[j].setze([x, y, 1.08], [x, y + f, 1.08]);
+      });
+    },
+    lauf: function (dt) {
+      var m = moment() - (A.feder ? A.a : 0); A.da += (m * 34 - A.da * 5) * dt; A.a += A.da * dt; if (A.I) A.weg += dt * 0.3 * A.I * -A.s;
+      if (A.a < -0.09) { A.a = -0.09; A.da = 0; } if (A.a > 1.09) { A.a = 1.09; A.da = 0; }
+      if (!A.I && Math.abs(A.da) < 0.002 && (!A.feder || Math.abs(A.a) < 0.002)) { var b = A.da !== 0; A.da = 0; if (A.feder) A.a = 0; return b; }
+      return true;
+    },
+    ueber: function (p) {
+      var s = '', n; for (n = 0; n <= 5; n++) { var w = PI * 0.75 - n * PI / 10; var q = p([3.13 * Math.cos(w), 3.13 * Math.sin(w), 1.47]); s += t(q[0], q[1] + 7, n, 'lbl fett'); }
+      q = p([0, 1.95, 1.47]); var N = p([-1.95, 0, 0.9]), S = p([1.95, 0, 0.9]);
+      if (Math.abs(((teil1.k.az + 180) % 360 + 360) % 360 - 180) < 50) s += t(N[0], N[1] + 11, 'N', 'lbl fett hell').replace('class=', 'style="font-size:32px" class=') + t(S[0], S[1] + 11, 'S', 'lbl fett hell').replace('class=', 'style="font-size:32px" class=');
+      s += W(p([3.0, 2.62, 1.47]), 'A', 'lbl fett');
+      var bal = function (y, wert, f, txt) { return t(14, y - 8, txt, 'lblk halo', 'start') + '<rect x="14" y="' + y + '" width="130" height="14" rx="7" fill="#E6EBEF"/>' + (wert > 0.02 ? '<rect x="14" y="' + y + '" width="' + SIM.p(Math.max(14, 130 * Math.min(1, wert))) + '" height="14" rx="7" fill="' + f + '"/>' : ''); };
+      return s + bal(34, Math.abs(moment()), K, 'Lorentzkräfte drehen') + bal(84, A.feder ? Math.abs(A.a) : 0, FED, 'Feder dreht zurück');
+    },
+    info: function () {
+      var still = Math.abs(A.da) < 0.03;
+      if (!A.feder) return A.I ? '<b>Ohne Feder</b> dreht schon ein kleiner Strom den Zeiger bis zum Anschlag. So kann man nichts messen.' : 'Ohne Feder dreht nichts den Zeiger auf null zurück. Er bleibt einfach stehen.';
+      if (!A.I) return still ? 'Es fließt kein Strom. Die Spiralfeder hält den Zeiger auf <b>null</b>.' : 'Keine Lorentzkräfte mehr: Die Spiralfeder dreht den Zeiger zurück.';
+      if (A.s < 0) return 'Die Anschlüsse sind vertauscht. Die Kräfte drehen den Zeiger in die <b>falsche Richtung</b> an den Anschlag. Das kann ein echtes Messgerät beschädigen.';
+      return still ? 'Der Zeiger steht bei <b>' + SIM.z(A.I, 1) + ' A</b>. Die Lorentzkräfte und die Feder drehen jetzt <b>gleich stark</b> gegeneinander.' : 'Die Lorentzkräfte drehen die Spule. Dabei wird die Feder gespannt.';
+    },
+    auftr: [
+      ['Welche Aufgaben haben Drehspule, Dauermagnet und Spiralfeder?', 'Der <b>Dauermagnet</b> erzeugt das Magnetfeld. In der <b>Drehspule</b> fließt der Strom, auf sie wirken die Lorentzkräfte. Die <b>Spiralfeder</b> hält dagegen und dreht den Zeiger auf null zurück.'],
+      ['Verdopple die Stromstärke. Was macht der Zeiger?', 'Er schlägt <b>doppelt</b> so weit aus. Deshalb haben die Striche auf der Skala überall den gleichen Abstand.'],
+      ['Baue die Feder aus. Was passiert schon bei 0,5 A?', 'Der Zeiger dreht sich bis zum Anschlag. Ohne Feder gibt es kein Gleichgewicht, also auch keinen Messwert.'],
+      ['Warum muss man bei Gleichstrom auf Plus und Minus achten?', 'Vertauschst du die Anschlüsse, kehren sich die Lorentzkräfte um. Der Zeiger schlägt in die falsche Richtung aus.']
+    ],
+    merke: '<ol><li>Eine drehbare Spule sitzt im Feld eines Dauermagneten.</li><li>Je größer die Stromstärke, desto größer die Drehwirkung und desto weiter schlägt der Zeiger aus.</li><li>Die Spiralfeder hält dagegen und dreht den Zeiger zurück auf null.</li></ol>'
+  });
+  /* ---------- Teil 2: Ablesen ---------- */
+  var S = [{ e: 'A', max: 5, zw: 5, n: 1 }, { e: 'mA', max: 100, zw: 5, g: 5, n: 0 }, { e: 'V', max: 10, zw: 5, g: 5, n: 1 }, { e: 'mA', max: 500, zw: 5, g: 5, n: 0 }, { e: 'V', max: 30, zw: 5, g: 3, n: 0 }];
+  var C = { k: 0, v: 0, f: '', erg: null, geloest: false, erster: true, serie: 0 };
+  var teile = function (s) { return (s.g || s.max) * s.zw; };
+  function aufgabe() { var k = C.k, v = C.v; do { C.k = Math.floor(Math.random() * S.length); C.v = 2 + Math.floor(Math.random() * (teile(S[C.k]) - 3)); } while (k === C.k && v === C.v); C.f = ''; C.erg = null; C.geloest = false; C.erster = true; }
+  var wert = function () { var s = S[C.k]; return C.v * s.max / teile(s); };
+  function pruefe() {
+    if (C.geloest) return;
+    var s = S[C.k], v = parseFloat(C.f.replace(',', '.')), sch = s.max / teile(s), so = wert();
+    if (isNaN(v)) { C.erg = 'Trag zuerst einen Wert ein.'; return; }
+    if (Math.abs(v - so) < sch * 0.3) { C.geloest = true; if (C.erster) C.serie++; C.erg = '<span class="gut">Richtig!</span> Der Zeiger steht auf ' + SIM.z(so, s.n) + ' ' + s.e + '.'; return; }
+    C.erster = false; C.serie = 0;
+    C.erg = '<span class="nochmal">Noch nicht.</span> ' + (Math.abs(v - so) < sch * 1.4 ? 'Knapp daneben, zähl die kleinen Striche noch einmal.' : 'Von einer Zahl zur nächsten sind es ' + SIM.z(s.max / (s.g || s.max), 0) + ' ' + s.e + ', dazwischen liegen ' + s.zw + ' Schritte.') + ' Ein kleiner Schritt ist ' + SIM.z(sch, s.n) + ' ' + s.e + '.';
+  }
+  aufgabe();
+  var teil2 = {
+    name: 'Messgerät ablesen', h: 360,
+    ziel: 'Lies den Wert ab und achte auf den Messbereich.',
+    tipp: 'Frag dich zuerst: Wie viel ist ein kleiner Schritt?',
+    weiter: 'Fertig! Fünf richtige Werte hintereinander? Dann kannst du ein Zeigermessgerät sicher ablesen.',
+    bedien: [
+      { html: '<span class="lab">Der Zeiger zeigt</span><input class="eingabe" type="text" inputmode="decimal" autocomplete="off" aria-label="Messwert"> <b class="einh"></b> <button type="button" class="knopf">Prüfen</button>',
+        an: function (e) { var i = e.querySelector('input'); i.oninput = function () { C.f = this.value; }; i.onkeydown = function (ev) { if (ev.key === 'Enter') { pruefe(); SIM.neu(); } }; e.querySelector('button').onclick = function () { pruefe(); SIM.neu(); }; },
+        neu: function (e) { var i = e.querySelector('input'); if (i.value !== C.f) i.value = C.f; e.querySelector('.einh').textContent = S[C.k].e; } },
+      SIM.knopf(function () { return C.geloest ? 'Nächste Aufgabe' : 'Andere Aufgabe'; }, aufgabe, 'Weiter')
+    ],
+    bild: function () {
+      var s = S[C.k], n = teile(s), cx = 380, cy = 312, r = 236, i, o = '<rect x="96" y="14" width="568" height="334" rx="22" fill="#1f2f3d"/><rect x="114" y="32" width="532" height="298" rx="12" fill="#FFFDF4"/>';
+      var pk = function (w, q) { return SIM.p(cx + q * Math.cos(w)) + ' ' + SIM.p(cy - q * Math.sin(w)); };
+      for (i = 0; i <= n; i++) { var w = PI * 0.8 - i / n * PI * 0.6, gr = i % s.zw === 0; o += '<path d="M' + pk(w, r) + 'L' + pk(w, r - (gr ? 24 : 13)) + '" stroke="#1f2f3d" stroke-width="' + (gr ? 3.4 : 2) + '"/>'; if (gr) o += t(cx + (r - 44) * Math.cos(w), cy - (r - 44) * Math.sin(w) + 8, Math.round(i / n * s.max), 'lbl fett').replace('class=', 'style="font-size:24px" class='); }
+      w = PI * 0.8 - C.v / n * PI * 0.6;
+      return o + t(cx, 232, s.e, 'lbl fett').replace('class=', 'style="font-size:34px" class=') + '<path d="M' + pk(w, 0) + 'L' + pk(w, r - 6) + '" stroke="#D62828" stroke-width="4"/><circle cx="' + cx + '" cy="' + cy + '" r="15" fill="#1f2f3d"/>' + t(16, 40, 'Serie: ' + C.serie, 'lbl fett', 'start').replace('x="16"', 'x="4"');
+    },
+    info: function () { return C.erg || 'Messbereich: 0 bis ' + S[C.k].max + ' ' + S[C.k].e + '. Welchen Wert zeigt das Messgerät an?'; },
+    auftr: [['Wie gehst du beim Ablesen vor?', '<ol><li>Einheit und größten Wert der Skala ansehen.</li><li>Überlegen: Wie viel ist ein kleiner Schritt?</li><li>Von der nächstkleineren Zahl aus weiterzählen.</li></ol>']],
+    merke: 'Erst den Wert eines <b>kleinen Schritts</b> bestimmen, dann ablesen. Zum Messwert gehört immer die <b>Einheit</b>.'
+  };
+  D3.start({ klein: 'Physik 9b · 3.4 Drehspulinstrument', titel: 'Was bewegt den Zeiger?', teile: [teil1, teil2] });
+})();
+</script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7;color:#fff"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>
