@@ -227,7 +227,7 @@ window.QUIZZE = {
     fragen: [
       { art: 'wahl', zeit: 20, f: 'Was davon ist KEINE Lichtquelle?',
         a: ['die Sonne', 'ein Glühwürmchen', 'der Mond', 'eine Kerzenflamme'], r: 2,
-        info: 'Der Mond leuchtet nicht selbst. Er lenkt Sonnenlicht zu uns.' },
+        info: 'Der Mond leuchtet nicht selbst. Er streut Sonnenlicht, ein Teil davon gelangt in unser Auge.' },
       { art: 'wahl', zeit: 25, f: 'Ein Raum ist völlig dunkel, kein einziger Lichtstrahl kommt hinein. Wann siehst du die Katze?',
         a: ['nach zehn Minuten', 'nie', 'wenn sie dich ansieht', 'nur wenn sie weiß ist'], r: 1,
         info: 'Ohne Licht sieht niemand etwas. Auch Katzenaugen leuchten nicht selbst, sie werfen nur Licht zurück.' },
