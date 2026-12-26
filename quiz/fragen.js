@@ -113,6 +113,21 @@ window.QUIZZE = {
         a: ['Es stimmt, minus und minus ist plus.', 'Das Ergebnis ist −1.', 'Das Ergebnis ist 1.', 'Die Zeichen stehen nicht direkt nebeneinander.'], r: 3, info: '−5 − 4 = −9: Es sind −5 °C und es wird 4 Grad kälter.' }
     ]
   },
+  'm5-mal-geteilt': {
+    klasse: 'Mathe 5a', titel: 'Mal und Geteilt', text: 'Ganze Zahlen multiplizieren und dividieren', an: false,
+    fragen: [
+      { art: 'wahl', zeit: 25, f: 'Berechne: −7 · 8',
+        a: ['56', '−15', '−56', '−54'], r: 2, info: 'Verschiedene Vorzeichen: Das Ergebnis ist negativ.' },
+      { art: 'wahl', zeit: 25, f: 'Berechne: (−36) : (−4)',
+        a: ['−9', '9', '−40', '8'], r: 1, info: 'Gleiche Vorzeichen: Das Ergebnis ist positiv. Probe: 9 · (−4) = −36' },
+      { art: 'wahl', zeit: 25, f: 'Welche Rechnung hat ein positives Ergebnis?',
+        a: ['−3 · (−5)', '−3 − 5', '−3 · 5', '15 : (−3)'], r: 0, info: '−3 · (−5) = 15. Die anderen: −8, −15 und −5' },
+      { art: 'wahl', zeit: 35, f: 'Berechne: 6 − 2 · (−5)',
+        a: ['−20', '−4', '4', '16'], r: 3, info: 'Punkt vor Strich: 6 − (−10) = 6 + 10 = 16' },
+      { art: 'wahl', zeit: 35, f: 'Welches Vorzeichen hat (−2) · (−3) · (−4)?',
+        a: ['plus, weil Minus mal Minus Plus ergibt', 'minus, weil es drei negative Faktoren sind', 'keines, das Ergebnis ist 0'], r: 1, info: '(−2) · (−3) = 6 und 6 · (−4) = −24' }
+    ]
+  },
   'm6-rationale': {
     klasse: 'Mathe 6c', titel: 'Exit-Quiz: Rationale Zahlen', text: 'Ordnen und Rechnen mit Minuszahlen', an: false,
     fragen: [
