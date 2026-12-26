@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3B47">
+<title>5.5 Halbwertszeit – Simulation</title>
+<link rel="stylesheet" href="../assets/sim.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230E7490'/%3E%3Cpath d='M12 50 L30 34 L40 40 L54 14' fill='none' stroke='%23FFD23F' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<noscript><p style="color:#fff;padding:16px">Für die Simulation muss JavaScript eingeschaltet sein.</p></noscript>
+<script src="../assets/sim.js"></script>
+<script>
+/* 5.5 Radioaktiver Zerfall (10c). 400 Kerne, jeder zerfällt zufällig: p = 1 − 0,5^(dt/T). Zeit in Halbwertszeiten je 2,5 s. */
+(function () {
+  var z = SIM.z, t = SIM.text, L = SIM.linie, N0 = 400;
+  /* Achsenkreuz: Ursprung (x, y), Breite b, Höhe h, Höchstwerte xm, ym, Schritte dx, dy */
+  function achsen(x, y, b, h, xm, ym, dx, dy, xn, yn) {
+    var s = "", i, X = function (v) { return x + v / xm * b; }, Y = function (v) { return y - v / ym * h; };
+    for (i = dx; i <= xm + 1e-6; i += dx) s += L(X(i), y, X(i), y - h, "", "stroke=\"#dfe5ea\" stroke-width=\"1\"") + t(X(i), y + 18, z(i, dx % 1 ? 1 : 0), "lbl");
+    for (i = dy; i <= ym + 1e-6; i += dy) s += L(x, Y(i), x + b, Y(i), "", "stroke=\"#dfe5ea\" stroke-width=\"1\"") + t(x - 7, Y(i) + 5, z(i, dy % 1 ? 1 : 0), "lbl", "end");
+    s += L(x, y, x + b + 14, y, "", "stroke=\"#1f2f3d\" stroke-width=\"2\"") + L(x, y, x, y - h - 12, "", "stroke=\"#1f2f3d\" stroke-width=\"2\"");
+    return s + t(x + b + 12, y + 36, xn, "lbl fett", "end") + t(x + 6, y - h - 14, yn, "lbl fett", "start") + t(x - 7, y + 18, "0", "lbl");
+  }
+  function kurve(x, y, b, h, xm, ym, pts, farbe, mehr) {
+    if (pts.length < 2) return "";
+    return "<polyline fill=\"none\" stroke=\"" + farbe + "\" stroke-width=\"4\" stroke-linejoin=\"round\" " + (mehr || "") + " points=\"" + pts.map(function (q) { return SIM.p(x + q[0] / xm * b) + "," + SIM.p(y - q[1] / ym * h); }).join(" ") + "\"/>";
+  }
+  function kasten(x, y, b, titel, wert, farbe) {
+    return "<rect x=\"" + x + "\" y=\"" + y + "\" width=\"" + b + "\" height=\"52\" rx=\"9\" fill=\"#fff\" stroke=\"" + (farbe || "#0E7490") + "\" stroke-width=\"2.5\"/>" + t(x + b / 2, y + 19, titel, "lbl") + t(x + b / 2, y + 42, wert, "lblk fett");
+  }
+  var STOFF = { i131: ['Iod-131', 8, 'Tage'], cs137: ['Cäsium-137', 30, 'Jahre'], rn220: ['Radon-220', 56, 's'] };
+  var A = { stoff: 'i131', zeit: 0, lauf: false, theorie: false, kerne: [], pts: [], bis: 1 };
+  function neuA() { A.zeit = 0; A.lauf = false; A.bis = 1; A.kerne = []; for (var i = 0; i < N0; i++) A.kerne.push(1); A.pts = [[0, N0]]; }
+  function zahl() { var n = 0; A.kerne.forEach(function (k) { n += k; }); return n; }
+  neuA();
+  var teil = {
+    name: 'Zufall und Halbwertszeit', h: 400,
+    ziel: 'Beobachte, wie 400 Atomkerne nach und nach zerfallen.',
+    tipp: 'Orange: noch nicht zerfallen. Grau: zerfallen. Welcher Kern als Nächstes dran ist, entscheidet der Zufall.',
+    weiter: 'Fertig! Vergleiche mit eurem Würfelversuch.',
+    bedien: [
+      SIM.auswahl(A, 'stoff', 'Stoff', [['i131', 'Iod-131'], ['cs137', 'Cäsium-137'], ['rn220', 'Radon-220']], neuA), SIM.schalter(A, 'Diagramm', [['theorie', 'Halbwertszeiten zeigen']]),
+      SIM.knopf(function () { return A.lauf ? '⏸ Pause' : '▶ Eine Halbwertszeit weiter'; }, function () { if (A.lauf) A.lauf = false; else { if (A.zeit >= 6) neuA(); A.bis = Math.min(6, Math.floor(A.zeit + 1e-6) + 1); A.lauf = true; } }), SIM.knopf('↺ Neue Probe', neuA)
+    ],
+    lauf: function (dt) {
+      if (!A.lauf) return false; var d = Math.min(dt / 2.5, A.bis - A.zeit), pz = 1 - Math.pow(0.5, d);
+      A.zeit += d; A.kerne = A.kerne.map(function (k) { return k && Math.random() < pz ? 0 : k; }); A.pts.push([A.zeit, zahl()]); if (A.zeit >= A.bis - 1e-9) { A.zeit = A.bis; A.lauf = false; } return true;
+    },
+    bild: function () {
+      var s = '', q = STOFF[A.stoff], i;
+      A.kerne.forEach(function (k, j) { s += '<circle cx="' + (26 + (j % 20) * 14) + '" cy="' + (50 + Math.floor(j / 20) * 14) + '" r="5.6" fill="' + (k ? '#E8822A' : '#d3dade') + '"/>'; });
+      s += t(159, 352, zahl() + ' von 400 Kernen übrig', 'lbl fett');
+      s += achsen(385, 330, 340, 270, 6 * q[1], 400, q[1], 100, 't in ' + q[2], 'Kerne');
+      if (A.theorie) for (i = 1; i <= 4; i++) s += '<path d="M385 ' + SIM.p(330 - 270 / Math.pow(2, i)) + 'H' + SIM.p(385 + i * 340 / 6) + 'V330" fill="none" stroke="#0E7490" stroke-width="2" stroke-dasharray="6 5"/>';
+      return s + kurve(385, 330, 340, 270, 6, 400, A.pts, '#E8822A');
+    },
+    info: function () { var q = STOFF[A.stoff]; return 'Vergangen: <b>' + z(A.zeit * q[1], A.zeit % 1 ? 1 : 0) + ' ' + q[2] + '</b> · Halbwertszeit von ' + q[0] + ': <b>' + q[1] + ' ' + q[2] + '</b>'; },
+    auftr: [
+      ['Lass eine Halbwertszeit vergehen. Wie viele Kerne sind übrig? Wiederhole mit einer neuen Probe.', 'Ungefähr <b>200</b>, aber fast nie genau. Der Zerfall ist Zufall.'],
+      ['Sind nach zwei Halbwertszeiten alle Kerne zerfallen?', 'Nein. Es zerfällt immer die Hälfte vom <b>Rest</b>: 400, 200, 100, 50, 25 …'],
+      ['Schau nur auf einen einzigen Kern. Kannst du vorhersagen, wann er zerfällt?', 'Nein. Für einen einzelnen Kern geht das nicht, für sehr viele Kerne aber sehr genau.']
+    ],
+    merke: '<ol><li>Nach einer <b>Halbwertszeit</b> ist die Hälfte der Kerne zerfallen.</li><li>Danach zerfällt wieder die Hälfte vom Rest.</li><li>Wann ein einzelner Kern zerfällt, ist Zufall.</li></ol>'
+  };
+  SIM.start({ klein: 'Physik 10c · 5 Atom- und Kernphysik', titel: '5.5 Halbwertszeit', teile: [teil] });
+})();
+</script>
+</body>
+</html>

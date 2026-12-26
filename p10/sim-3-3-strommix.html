@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3B47">
+<title>3.3 Strom für einen Tag – Simulation</title>
+<link rel="stylesheet" href="../assets/sim.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230E7490'/%3E%3Cpath d='M12 50 L30 34 L40 40 L54 14' fill='none' stroke='%23FFD23F' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<noscript><p style="color:#fff;padding:16px">Für die Simulation muss JavaScript eingeschaltet sein.</p></noscript>
+<script src="../assets/sim.js"></script>
+<script>
+/* 3.3 Strommix (10c). Ein Tag in Viertelstunden, vereinfachtes Modell für Deutschland (Leistung in GW).
+   Verbrauch 45 bis 68 GW, Rest-Mangel nur, wenn Wind + Sonne + Speicher + Gas nicht reichen. Speicher: Wirkungsgrad 80 %, Start halb voll. */
+(function () {
+  var z = SIM.z, t = SIM.text, L = SIM.linie, N = 96;
+  var S = { wind: 70, sonne: 110, gas: 30, sp: 50, wetter: 'sonnig', std: 24, lauf: false };
+  var WET = { sonnig: { w: 0.12, s: 0.62, auf: 5.5, un: 20.5, n: 'Sommertag, wenig Wind' }, wind: { w: 0.55, s: 0.20, auf: 7, un: 18, n: 'windiger Herbsttag' }, dunkel: { w: 0.05, s: 0.07, auf: 8, un: 16.5, n: 'Dunkelflaute im Winter' } };
+  function bedarf(h) { var g = function (m, b) { var d = Math.min(Math.abs(h - m), 24 - Math.abs(h - m)); return Math.exp(-d * d / (2 * b * b)); }; return 45 + 22 * g(11.5, 3.2) + 17 * g(18.8, 2.2); }
+  function sonne(h, w) { return h <= w.auf || h >= w.un ? 0 : Math.pow(Math.sin(Math.PI * (h - w.auf) / (w.un - w.auf)), 1.4); }
+  function rechne() {
+    var w = WET[S.wetter], voll = S.sp / 2, r = [], q = { mangel: 0, gas: 0, ueber: 0, ges: 0, gruen: 0 };
+    for (var i = 0; i < N; i++) {
+      var h = (i + 0.5) / 4, b = bedarf(h), wi = S.wind * w.w * (1 + 0.18 * Math.sin(h * 0.9 + 1)), so = S.sonne * w.s * sonne(h, w), rest = b - wi - so, aus = 0, ein = 0, gas = 0, m = 0, u = 0;
+      if (rest < 0) { ein = Math.min(-rest, (S.sp - voll) / 0.8 * 4); voll += ein * 0.8 / 4; u = -rest - ein; rest = 0; }
+      else { aus = Math.min(rest, voll * 4); voll -= aus / 4; rest -= aus; gas = Math.min(rest, S.gas); rest -= gas; m = rest; }
+      r.push({ b: b, wi: Math.min(wi, b), so: Math.min(so, Math.max(0, b - wi)), aus: aus, gas: gas, m: m, ueber: wi + so - b, voll: voll });
+      q.mangel += m / 4; q.gas += gas / 4; q.ueber += u / 4; q.ges += b / 4;
+    }
+    q.co2 = q.gas * 0.36; q.anteil = 100 * (q.ges - q.gas - q.mangel) / q.ges; q.r = r; return q;
+  }
+  var gw = function (v) { return z(v) + ' GW'; };
+  var teil = {
+    name: 'Ein Tag im Stromnetz', h: 440,
+    ziel: 'Plane die Stromversorgung so, dass zu jeder Uhrzeit genug Strom da ist. Und mit möglichst wenig CO₂.',
+    tipp: 'Vereinfachtes Modell für Deutschland. Schwarze Linie: Verbrauch. Rot: Hier fehlt Strom.',
+    weiter: 'Fertig! Vergleicht euren Plan mit den anderen Gruppen.',
+    bedien: [
+      SIM.auswahl(S, 'wetter', 'Wetter', [['sonnig', 'Sommer'], ['wind', 'Wind'], ['dunkel', 'Dunkelflaute']]),
+      SIM.regler(S, 'wind', 'Windräder (Höchstleistung)', 0, 200, 10, gw), SIM.regler(S, 'sonne', 'Photovoltaik (Höchstleistung)', 0, 300, 10, gw),
+      SIM.regler(S, 'sp', 'Speicher (Pumpspeicher, Batterien)', 0, 400, 25, function (v) { return z(v) + ' GWh'; }), SIM.regler(S, 'gas', 'Gaskraftwerke', 0, 80, 5, gw),
+      SIM.knopf(function () { return S.lauf ? '⏸ Pause' : '▶ Tag ablaufen lassen'; }, function () { if (S.lauf) S.lauf = false; else { if (S.std >= 24) S.std = 0; S.lauf = true; } })
+    ],
+    lauf: function (dt) { if (!S.lauf) return false; S.std = Math.min(24, S.std + dt * 3); if (S.std >= 24) S.lauf = false; return true; },
+    bild: function () {
+      var q = rechne(), s = '', x0 = 62, b = 520, y = 372, h = 300, M = 100, X = function (st) { return SIM.p(x0 + st / 24 * b); }, Y = function (v) { return SIM.p(y - Math.min(v, M) / M * h); }, i, n = Math.max(1, Math.round(S.std * 4));
+      for (i = 0; i <= 24; i += 3) s += L(X(i), y, X(i), y - h, '', 'stroke="#e3e8ec"') + t(X(i), y + 20, i, 'lbl');
+      for (i = 20; i <= 100; i += 20) s += L(x0, Y(i), x0 + b, Y(i), '', 'stroke="#e3e8ec"') + t(x0 - 7, +Y(i) + 6, i, 'lbl', 'end');
+      var stufen = [['wi', '#3E9BC9'], ['so', '#FFD23F'], ['aus', '#7AC79A'], ['gas', '#9AA3AA'], ['m', '#D32F2F']], unten = []; for (i = 0; i < N; i++) unten.push(0);
+      stufen.forEach(function (st) {
+        var o = [], u = [], da = false; for (i = 0; i < n; i++) { var v = q.r[i][st[0]]; if (v > 0.05) da = true; var x = X((i + 0.5) / 4); if (i === 0) { o.push(X(0) + ',' + Y(unten[0] + v)); u.push(X(0) + ',' + Y(unten[0])); } o.push(x + ',' + Y(unten[i] + v)); u.push(x + ',' + Y(unten[i])); if (i === n - 1) { o.push(X(n / 4) + ',' + Y(unten[i] + v)); u.push(X(n / 4) + ',' + Y(unten[i])); } unten[i] += v; }
+        if (da) s += '<polygon points="' + o.join(' ') + ' ' + u.reverse().join(' ') + '" fill="' + st[1] + '"/>';
+      });
+      var ue = [X(0) + ',' + Y(bedarf(0.125))], uu = [X(0) + ',' + Y(bedarf(0.125))], hat = false;                  // Überschuss über der Verbrauchslinie
+      for (i = 0; i < n; i++) { var e = Math.max(0, q.r[i].ueber); if (e > 0.5) hat = true; ue.push(X((i + 0.5) / 4) + ',' + Y(q.r[i].b + e)); uu.push(X((i + 0.5) / 4) + ',' + Y(q.r[i].b)); }
+      if (hat) s += '<polygon points="' + ue.join(' ') + ' ' + uu.reverse().join(' ') + '" fill="#FFD23F" opacity=".35" stroke="#B88A00" stroke-dasharray="4 4"/>';
+      var li = []; for (i = 0; i < N; i++) li.push(X((i + 0.5) / 4) + ',' + Y(bedarf((i + 0.5) / 4)));
+      s += '<polyline points="' + li.join(' ') + '" fill="none" stroke="#1f2f3d" stroke-width="4"/>' + L(x0, y, x0 + b + 12, y, '', 'stroke="#1f2f3d" stroke-width="2"') + L(x0, y, x0, y - h - 12, '', 'stroke="#1f2f3d" stroke-width="2"');
+      s += t(x0 + b, y + 44, 'Uhrzeit', 'lbl fett', 'end') + t(x0 + 6, y - h - 16, 'Leistung in GW', 'lbl fett', 'start');
+      [['Verbrauch', '#1f2f3d'], ['Überschuss', '#FFE99A'], ['Mangel', '#D32F2F'], ['Gas', '#9AA3AA'], ['Speicher', '#7AC79A'], ['Sonne', '#FFD23F'], ['Wind', '#3E9BC9']].forEach(function (k, j) { s += '<rect x="606" y="' + (76 + j * 27) + '" width="18" height="' + (j ? 18 : 5) + '" fill="' + k[1] + '"/>' + t(632, 91 + j * 27 - (j ? 0 : 7), k[0], 'lblk', 'start'); });
+      var f = S.sp ? q.r[n - 1].voll / S.sp : 0; s += '<rect x="616" y="290" width="70" height="78" rx="6" fill="#fff" stroke="#1f2f3d" stroke-width="3"/><rect x="636" y="282" width="30" height="8" fill="#1f2f3d"/><rect x="620" y="' + SIM.p(364 - 70 * f) + '" width="62" height="' + SIM.p(70 * f) + '" fill="#7AC79A"/>' + t(651, 336, z(f * 100) + ' %', 'lblk fett') + t(651, 392, 'Füllstand', 'lblk');
+      return s;
+    },
+    info: function () {
+      var q = rechne(); if (S.std < 24) return WET[S.wetter].n + ', <b>' + Math.floor(S.std) + ' Uhr</b>';
+      return (q.mangel > 0.5 ? '<b style="color:#C62828">Es fehlen ' + z(q.mangel) + ' GWh.</b> ' : '<b style="color:#1E8449">Immer genug Strom!</b> ') + 'Wind, Sonne und Speicher: <b>' + z(q.anteil) + ' %</b> · CO₂ aus Gas: <b>' + z(q.co2) + ' 000 t</b> · nicht genutzt: <b>' + z(q.ueber) + ' GWh</b>';
+    },
+    rechne: rechne, S: S,
+    auftr: [
+      ['Lass den Sommertag ablaufen. Wann gibt es zu viel Strom, wann zu wenig?', 'Mittags liefert die Photovoltaik viel, da entsteht <b>Überschuss</b>. Am Abend steigt der Verbrauch, aber die Sonne ist weg.'],
+      ['Verdopple beim Sommertag nur die Photovoltaik. Löst das das Problem am Abend?', 'Nicht allein. Nachts scheint keine Sonne, egal wie viele Module es gibt. Erst mit <b>größeren Speichern</b> hilft der Überschuss vom Mittag am Abend.'],
+      ['Stelle deinen besten Plan auf „Dunkelflaute“. Was passiert?', 'Wind und Sonne liefern fast nichts, und der Speicher ist schnell leer. Dann braucht man <b>Kraftwerke, die immer laufen können</b>, oder Strom aus Nachbarländern.']
+    ],
+    merke: '<ol><li>Es muss immer genau so viel Strom erzeugt werden, wie gerade verbraucht wird.</li><li>Wind und Sonne schwanken mit Wetter und Tageszeit.</li><li>Speicher überbrücken Stunden, aber keine Wochen.</li></ol>'
+  };
+  window.MODELL = { S: S, rechne: rechne };
+  SIM.start({ klein: 'Physik 10c · 3 Energieversorgung', titel: '3.3 Strom für einen Tag', teile: [teil] });
+})();
+</script>
+</body>
+</html>

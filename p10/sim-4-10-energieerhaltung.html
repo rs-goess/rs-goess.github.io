@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3B47">
+<title>4.10 Energieerhaltung – Simulation</title>
+<link rel="stylesheet" href="../assets/sim.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230E7490'/%3E%3Cpath d='M12 50 L30 34 L40 40 L54 14' fill='none' stroke='%23FFD23F' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<noscript><p style="color:#fff;padding:16px">Für die Simulation muss JavaScript eingeschaltet sein.</p></noscript>
+<script src="../assets/sim.js"></script>
+<script>
+/* 4.10 Energieerhaltung (10c). Teil 1: Halfpipe, m = 50 kg, Höhe h aus der Bahnform, v = Wurzel(2·E_kin/m).
+   Teil 2: Looping, Wagen gleitet ohne Reibung; oben nötig v² ≥ g·r, also h ≥ 2,5·r. */
+(function () {
+  var z = SIM.z, t = SIM.text, L = SIM.linie, G = 9.81;
+  function balken(x, y, h, w, max, farbe, name) {
+    var b = SIM.clamp(w / max, 0, 1) * h;
+    return '<rect x="' + x + '" y="' + (y - h) + '" width="46" height="' + h + '" fill="#eef1f3"/><rect x="' + x + '" y="' + SIM.p(y - b) + '" width="46" height="' + SIM.p(b) + '" fill="' + farbe + '"/>' + t(x + 23, y + 20, name, 'lbl fett') + t(x + 23, y - h - 8, z(w), 'lblk');
+  }
+  /* ---------- Teil 1: Halfpipe (Kreisbogen R = 4 m, Winkel w) ---------- */
+  var A = { h: 3, reib: false, zeige: true, m: 50, w: 0, om: 0, verl: 0, lauf: false };
+  var R = 4, PX = 55, MX = 294, MY = 78;
+  function startA() { A.w = -Math.acos(1 - A.h / R); A.om = 0; A.verl = 0; A.lauf = false; }
+  function hoehe() { return R * (1 - Math.cos(A.w)); }
+  function ges() { return A.m * G * A.h; }
+  function ekin() { return Math.max(0, ges() - A.verl - A.m * G * hoehe()); }
+  startA();
+  var rH = SIM.regler(A, 'h', 'Starthöhe', 1, 4, 0.5, function (v) { return z(v, 1) + ' m'; }), anH = rH.an;
+  rH.an = function (e) { anH(e); var i = e.querySelector('input'), o = i.oninput; i.oninput = function () { A.h = +i.value; startA(); o.call(i); }; };
+  var teil1 = {
+    name: 'Halfpipe', h: 400,
+    ziel: 'Beobachte, wie sich Höhenenergie und Bewegungsenergie ineinander umwandeln.',
+    tipp: 'Die Skaterin hat eine Masse von 50 kg. Alle Energien stehen in Joule.',
+    weiter: 'Du siehst, dass die Summe gleich bleibt? Dann ab in den Looping.',
+    bedien: [rH, SIM.schalter(A, 'Einstellungen', [['reib', 'Reibung'], ['zeige', 'Balken zeigen']]),
+      SIM.knopf(function () { return A.lauf ? '⏸ Anhalten' : '▶ Los'; }, function () { A.lauf = !A.lauf; }), SIM.knopf('↺ Zurück an den Start', startA)],
+    lauf: function (dt) {
+      if (!A.lauf) return false;
+      for (var i = 0; i < 20; i++) {
+        var d = dt / 20; A.om -= G / R * Math.sin(A.w) * d; A.w += A.om * d;
+        var kin = 0.5 * A.m * Math.pow(A.om * R, 2);
+        if (A.reib) { A.verl = Math.min(ges(), A.verl + Math.abs(A.om) * R * 22 * d); }
+        var soll = Math.max(0, ges() - A.verl - A.m * G * hoehe()), v = Math.sqrt(2 * soll / A.m) / R;   // Energie exakt halten
+        if (kin > 1) A.om = (A.om < 0 ? -1 : 1) * v;
+      }
+      if (A.reib && ges() - A.verl < 4) { A.lauf = false; A.w = 0; A.om = 0; A.verl = ges(); }
+      return true;
+    },
+    bild: function () {
+      var s = '', P = function (w, r) { return [MX + r * Math.sin(w) * PX, MY + r * Math.cos(w) * PX]; }, i, d = [];
+      for (i = -90; i <= 90; i += 5) d.push(P(i * Math.PI / 180, R).map(SIM.p).join(' '));
+      s += '<path d="M' + d.join('L') + 'V342H' + (MX - R * PX) + 'Z" fill="#dfe5ea"/><path d="M' + d.join('L') + '" fill="none" stroke="#1f2f3d" stroke-width="6"/>';
+      s = '<path d="M' + (MX - R * PX - 26) + ' ' + MY + 'H' + (MX - R * PX) + 'M' + (MX + R * PX) + ' ' + MY + 'H' + (MX + R * PX + 26) + '" stroke="#1f2f3d" stroke-width="6"/>' + s.replace(/<path d="M[^"]*Z" fill="#dfe5ea"\/>/, '');
+      for (i = 0; i <= 4; i++) s += L(16, MY + (R - i) * PX, 24, MY + (R - i) * PX, '', 'stroke="#55606a" stroke-width="2"') + (i ? t(12, MY + (R - i) * PX - 5, i + ' m', 'lbl', 'start') : '');
+      s += L(24, MY, 24, MY + R * PX, '', 'stroke="#55606a" stroke-width="2"');
+      var hh = MY + (R - A.h) * PX; s += L(28, hh, 536, hh, '', 'stroke="#E8822A" stroke-width="2" stroke-dasharray="7 6"');
+      var q = P(A.w, R), g = -A.w * 180 / Math.PI;
+      s += '<g transform="translate(' + SIM.p(q[0]) + ' ' + SIM.p(q[1]) + ') rotate(' + SIM.p(g) + ')"><circle cx="-11" cy="-8" r="5" fill="#26313A"/><circle cx="11" cy="-8" r="5" fill="#26313A"/><path d="M-22 -17L-17 -14H17L22 -17" stroke="#E8822A" stroke-width="5" fill="none"/><path d="M-7 -15L-3 -32V-46M9 -15L-3 -32M-3 -43L-14 -34M-3 -43L10 -38" stroke="#0E7490" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="-3" cy="-54" r="8" fill="#F3C9A5" stroke="#1f2f3d" stroke-width="1.5"/></g>';
+      s += t(MX, 372, 'Höhe ' + z(hoehe(), 1) + ' m   ·   ' + z(Math.sqrt(2 * ekin() / A.m) * 3.6) + ' km/h', 'lbl fett');
+      if (A.zeige) {
+        var mx = A.m * G * 4;
+        s += balken(546, 330, 260, A.m * G * hoehe(), mx, '#5B9BD5', 'E<tspan dy="5" font-size="13">H</tspan>') + balken(600, 330, 260, ekin(), mx, '#E8822A', 'E<tspan dy="5" font-size="13">kin</tspan>') + balken(654, 330, 260, A.verl, mx, '#8a98a0', 'E<tspan dy="5" font-size="13">i</tspan>') + '';
+        s += '<rect x="712" y="' + SIM.p(330 - ges() / mx * 260) + '" width="30" height="' + SIM.p(ges() / mx * 260) + '" fill="none" stroke="#1f2f3d" stroke-width="2"/>' + t(727, 350, 'Σ', 'lbl fett');
+        var u = 330, k = 260 / mx; [[A.m * G * hoehe(), '#5B9BD5'], [ekin(), '#E8822A'], [A.verl, '#8a98a0']].forEach(function (b) { u -= b[0] * k; s += '<rect x="712" y="' + SIM.p(u) + '" width="30" height="' + SIM.p(b[0] * k) + '" fill="' + b[1] + '"/>'; });
+      }
+      return s;
+    },
+    info: function () { return 'Summe aller Energien: <b>' + z(ges()) + ' J</b>' + (A.reib ? '. Davon sind <b>' + z(A.verl) + ' J</b> durch Reibung in innere Energie umgewandelt.' : '. Sie ändert sich nicht.'); },
+    auftr: [
+      ['Schalte die Balken aus. Wo ist die Skaterin am schnellsten? Prüfe dann mit den Balken.', 'Ganz unten. Dort ist die Höhenenergie null und die ganze Energie ist <b>Bewegungsenergie</b>.'],
+      ['Wie hoch kommt sie ohne Reibung auf der anderen Seite?', '<b>Genau so hoch</b> wie beim Start. Höher geht es nicht, denn dafür fehlt die Energie.'],
+      ['Schalte die Reibung ein. Verschwindet die Energie?', 'Nein. Die Skaterin kommt immer weniger hoch, aber die Energie steckt danach als <b>innere Energie</b> in Rollen, Bahn und Luft. Die Summe bleibt gleich.'],
+      ['Starte aus 1,0 m und aus 4,0 m. Ist sie aus vierfacher Höhe auch viermal so schnell?', 'Nein, nur <b>doppelt</b> so schnell: 16 km/h und 32 km/h. Die Geschwindigkeit steht im Quadrat.']
+    ],
+    merke: '<ol><li>Höhenenergie und Bewegungsenergie wandeln sich ineinander um.</li><li>Ohne Reibung bleibt ihre Summe gleich.</li><li>Mit Reibung entsteht innere Energie. Verloren geht nichts.</li></ol>'
+  };
+
+  /* ---------- Teil 2: Looping. Weg s in m: Rampe (Gerade), Boden, Kreis, Auslauf ---------- */
+  var B = { h: 20, r: 10, s: 0, v: 0, lauf: false, fall: null, ende: false };
+  var K = 7.6, BY = 330, X0 = 40;                                     // px je m
+  function bahn() { var hx = 28, lr = Math.hypot(hx, B.h); return { hx: hx, lr: lr, l1: lr + 24, um: 2 * Math.PI * B.r }; }
+  function ort(s) {
+    var b = bahn(); if (s < b.lr) return [s / b.lr * b.hx, B.h * (1 - s / b.lr), Math.atan2(B.h, b.hx)];
+    if (s < b.l1) return [b.hx + s - b.lr, 0, 0];
+    if (s < b.l1 + b.um) { var w = (s - b.l1) / B.r; return [b.hx + 24 + B.r * Math.sin(w), B.r * (1 - Math.cos(w)), -w]; }
+    return [b.hx + 24 + s - b.l1 - b.um, 0, 0];
+  }
+  function neuB() { B.s = 0; B.v = 0; B.lauf = false; B.fall = null; B.ende = false; }
+  function reglerB(f, titel, a, b, c) { var q = SIM.regler(B, f, titel, a, b, c, function (v) { return z(v, 0) + ' m'; }), an = q.an; q.an = function (e) { an(e); var i = e.querySelector('input'), o = i.oninput; i.oninput = function () { neuB(); o.call(i); }; }; return q; }
+  var teil2 = {
+    name: 'Looping', h: 380,
+    ziel: 'Finde heraus, wie hoch der Start sein muss, damit der Wagen den Looping schafft.',
+    tipp: 'Reibung gibt es hier nicht. Der Wagen ist nicht an der Schiene befestigt.',
+    weiter: 'Fertig! Halte dein Ergebnis auf dem Arbeitsblatt fest.',
+    bedien: [reglerB('h', 'Starthöhe', 10, 38, 1), reglerB('r', 'Radius des Loopings', 6, 12, 1), SIM.knopf(function () { return B.lauf ? '⏸ Anhalten' : B.ende ? '↺ Noch einmal' : '▶ Los'; }, function () { if (B.ende) neuB(); else B.lauf = !B.lauf; })],
+    lauf: function (dt) {
+      if (!B.lauf) return false;
+      if (B.fall) { var f = B.fall; f.vy -= G * dt; f.x += f.vx * dt; f.y = Math.max(0, f.y + f.vy * dt); if (f.y === 0) { B.lauf = false; B.ende = true; } return true; }
+      for (var i = 0; i < 10; i++) {
+        var q = ort(B.s), b = bahn(); B.v = Math.sqrt(Math.max(0.02, 2 * G * (B.h - q[1])));
+        if (B.s > b.l1 && B.s < b.l1 + b.um) {
+          var w = (B.s - b.l1) / B.r;                                    // Anpresskraft je kg: v²/r + g·cos(w)
+          if (B.v * B.v / B.r + G * Math.cos(w) < 0 || (B.h <= q[1] + 0.01)) { B.fall = { x: q[0], y: q[1], vx: B.v * Math.cos(w), vy: B.v * Math.sin(w) }; return true; }
+        }
+        B.s += B.v * dt / 10;
+      }
+      if (ort(B.s)[0] > 88) { B.lauf = false; B.ende = true; }
+      return true;
+    },
+    bild: function () {
+      var b = bahn(), X = function (x) { return SIM.p(X0 + x * K); }, Y = function (y) { return SIM.p(BY - y * K); }, s = '', cx = b.hx + 24;
+      s += '<path d="M' + X(0) + ' ' + Y(B.h) + 'L' + X(b.hx) + ' ' + Y(0) + 'H' + X(92) + '" fill="none" stroke="#1f2f3d" stroke-width="5"/><circle cx="' + X(cx) + '" cy="' + Y(B.r) + '" r="' + B.r * K + '" fill="none" stroke="#1f2f3d" stroke-width="5"/>';
+      s += L(X(0), Y(0), X(0), Y(B.h), '', 'stroke="#5B9BD5" stroke-width="3"') + t(X0 + 8, BY - 14, 'h = ' + B.h + ' m', 'lbl fett', 'start');
+      s += L(X(0), Y(B.h), X(90), Y(B.h), '', 'stroke="#5B9BD5" stroke-width="1.5" stroke-dasharray="6 6"');
+      s += L(X(cx), Y(B.r), X(cx + B.r), Y(B.r), '', 'stroke="#0E7490" stroke-width="2"') + t(X0 + (cx + B.r / 2) * K, BY - B.r * K - 8, 'r = ' + B.r + ' m', 'lblk fett');
+      var q = B.fall ? [B.fall.x, B.fall.y, 0] : ort(B.s);
+      s += '<g transform="translate(' + X(q[0]) + ' ' + Y(q[1]) + ') rotate(' + SIM.p(q[2] * 180 / Math.PI) + ')"><rect x="-15" y="-18" width="30" height="13" rx="4" fill="' + (B.fall ? '#C62828' : '#E8822A') + '" stroke="#1f2f3d" stroke-width="1.5"/><circle cx="-9" cy="-4" r="4" fill="#26313A"/><circle cx="9" cy="-4" r="4" fill="#26313A"/></g>';
+      return s + t(X0, 366, 'Tempo: ' + z((B.fall ? Math.hypot(B.fall.vx, B.fall.vy) : B.v) * 3.6) + ' km/h', 'lbl fett', 'start');
+    },
+    info: function () {
+      if (B.fall) return '<b style="color:#C62828">Der Wagen löst sich von der Schiene.</b> Er ist zu langsam. Starte höher.';
+      if (B.ende) return '<b style="color:#1E8449">Geschafft!</b> Der Start lag ' + z(B.h / B.r, 1) + '-mal so hoch wie der Radius.';
+      return 'Der höchste Punkt des Loopings liegt bei <b>' + 2 * B.r + ' m</b>.';
+    },
+    auftr: [
+      ['Radius 10 m: Vermute, ob eine Starthöhe von 20 m reicht. Probiere es aus.', 'Nein. In 20 m Höhe hätte der Wagen <b>keine Bewegungsenergie</b> mehr. Er löst sich schon vorher von der Schiene.'],
+      ['Suche die kleinste Starthöhe, die für 10 m Radius reicht.', 'Es müssen <b>25 m</b> sein. Die 5 m zusätzliche Höhe werden oben zu Bewegungsenergie.'],
+      ['Prüfe auch 6 m und 12 m Radius. Findest du eine Regel?', '15 m und 30 m. Der Start muss mindestens <b>2,5-mal so hoch</b> liegen wie der Radius.']
+    ],
+    merke: '<ol><li>Im Looping wird Bewegungsenergie wieder zu Höhenenergie.</li><li>Oben muss der Wagen noch schnell genug sein. Darum startet jede Achterbahn höher als ihr Looping.</li></ol>'
+  };
+  SIM.start({ klein: 'Physik 10c · 4 Bewegungslehre', titel: '4.10 Energieerhaltung', teile: [teil1, teil2] });
+})();
+</script>
+</body>
+</html>

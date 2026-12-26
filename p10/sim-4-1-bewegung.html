@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3B47">
+<title>4 Bewegungen – Simulation</title>
+<link rel="stylesheet" href="../assets/sim.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230E7490'/%3E%3Cpath d='M12 50 L30 34 L40 40 L54 14' fill='none' stroke='%23FFD23F' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<noscript><p style="color:#fff;padding:16px">Für die Simulation muss JavaScript eingeschaltet sein.</p></noscript>
+<script src="../assets/sim.js"></script>
+<script>
+/* Kapitel 4 Bewegungslehre (10c). Teil 1: Weg-Zeit-Diagramm live, Teil 2: Blitzer und Abschnittskontrolle (3 x 1 km),
+   Teil 3: Reaktionsweg + Bremsweg (v in m/s, a konstant), Teil 4: a = F/m ohne Reibung. */
+(function () {
+  var z = SIM.z, t = SIM.text, L = SIM.linie;
+  /* Achsenkreuz: Ursprung (x, y), Breite b, Höhe h, Höchstwerte xm, ym, Schritte dx, dy */
+  function achsen(x, y, b, h, xm, ym, dx, dy, xn, yn) {
+    var s = "", i, X = function (v) { return x + v / xm * b; }, Y = function (v) { return y - v / ym * h; };
+    for (i = dx; i <= xm + 1e-6; i += dx) s += L(X(i), y, X(i), y - h, "", "stroke=\"#dfe5ea\" stroke-width=\"1\"") + t(X(i), y + 18, z(i, dx % 1 ? 1 : 0), "lbl");
+    for (i = dy; i <= ym + 1e-6; i += dy) s += L(x, Y(i), x + b, Y(i), "", "stroke=\"#dfe5ea\" stroke-width=\"1\"") + t(x - 7, Y(i) + 5, z(i, dy % 1 ? 1 : 0), "lbl", "end");
+    s += L(x, y, x + b + 14, y, "", "stroke=\"#1f2f3d\" stroke-width=\"2\"") + L(x, y, x, y - h - 12, "", "stroke=\"#1f2f3d\" stroke-width=\"2\"");
+    return s + t(x + b + 12, y + 36, xn, "lbl fett", "end") + t(x + 6, y - h - 14, yn, "lbl fett", "start") + t(x - 7, y + 18, "0", "lbl");
+  }
+  function kurve(x, y, b, h, xm, ym, pts, farbe, mehr) {
+    if (pts.length < 2) return "";
+    return "<polyline fill=\"none\" stroke=\"" + farbe + "\" stroke-width=\"4\" stroke-linejoin=\"round\" " + (mehr || "") + " points=\"" + pts.map(function (q) { return SIM.p(x + q[0] / xm * b) + "," + SIM.p(y - q[1] / ym * h); }).join(" ") + "\"/>";
+  }
+  function kasten(x, y, b, titel, wert, farbe) {
+    return "<rect x=\"" + x + "\" y=\"" + y + "\" width=\"" + b + "\" height=\"52\" rx=\"9\" fill=\"#fff\" stroke=\"" + (farbe || "#0E7490") + "\" stroke-width=\"2.5\"/>" + t(x + b / 2, y + 19, titel, "lbl") + t(x + b / 2, y + 42, wert, "lblk fett");
+  }
+  function auto(x, y, k, farbe) {   /* x = Front, y = Fahrbahn, fährt nach rechts */
+    return "<g transform=\"translate(" + SIM.p(x) + " " + y + ") scale(" + k + ")\"><path d=\"M-100 -18V-30L-84 -33L-70 -46H-40L-26 -33L-6 -29L0 -23V-8H-100Z\" fill=\"" + farbe + "\" stroke=\"#1f2f3d\" stroke-width=\"1.5\"/><path d=\"M-79 -33L-67 -43H-57V-33ZM-53 -33V-43H-42L-32 -33Z\" fill=\"#fff\"/><circle cx=\"-79\" cy=\"-8\" r=\"8.5\" fill=\"#26313A\"/><circle cx=\"-21\" cy=\"-8\" r=\"8.5\" fill=\"#26313A\"/><circle cx=\"-79\" cy=\"-8\" r=\"3.5\" fill=\"#cfd6db\"/><circle cx=\"-21\" cy=\"-8\" r=\"3.5\" fill=\"#cfd6db\"/></g>";
+  }
+
+  /* ---------- Teil 1: laufen und zeichnen ---------- */
+  var ZIELE = { frei: null, a: [[0, 0], [4, 8], [7, 8], [10, 2]], b: [[0, 10], [5, 5], [8, 5], [10, 9]], c: [[0, 1], [3, 2.5], [6, 8.5], [10, 8.5]] };
+  var A = { v: 0, s: 0, zeit: 0, lauf: false, ziel: 'frei', pts: [[0, 0]] };
+  function zurueckA() { var q = ZIELE[A.ziel]; A.s = q ? q[0][1] : 0; A.zeit = 0; A.lauf = false; A.v = 0; A.pts = [[0, A.s]]; }
+  function person(x, y, v) {
+    var k = A.lauf ? Math.sin(A.zeit * 7 * Math.min(1, Math.abs(v))) * 11 : 0;
+    return '<g stroke="#1f2f3d" stroke-width="4" stroke-linecap="round" fill="none"><circle cx="' + SIM.p(x) + '" cy="' + (y - 58) + '" r="9" fill="#F3C9A5"/><path d="M' + SIM.p(x) + ' ' + (y - 49) + 'V' + (y - 24) + 'L' + SIM.p(x - 5 - k) + ' ' + y + 'M' + SIM.p(x) + ' ' + (y - 24) + 'L' + SIM.p(x + 5 + k) + ' ' + y + 'M' + SIM.p(x - 9 + k / 2) + ' ' + (y - 30) + 'L' + SIM.p(x) + ' ' + (y - 44) + 'L' + SIM.p(x + 9 - k / 2) + ' ' + (y - 30) + '"/></g>';
+  }
+  var teil1 = {
+    name: 'Laufen und zeichnen', h: 460,
+    ziel: 'Steuere die Person und beobachte, wie dabei das Diagramm entsteht.',
+    tipp: 'Starte und verändere die Geschwindigkeit mit dem Regler, während die Zeit läuft.',
+    weiter: 'Du liest Bewegungen aus dem Diagramm ab? Dann weiter zum Blitzer.',
+    bedien: [
+      SIM.regler(A, 'v', 'Geschwindigkeit', -2, 2, 0.5, function (v) { return (v > 0 ? '+' : '') + z(v, 1) + ' m/s'; }, 'zurück', 'vorwärts'),
+      SIM.auswahl(A, 'ziel', 'Laufe diese Linie nach:', [['frei', 'freies Laufen'], ['a', 'Linie 1'], ['b', 'Linie 2'], ['c', 'Linie 3']], zurueckA),
+      SIM.knopf(function () { return A.lauf ? '⏸ Pause' : A.zeit >= 10 ? '↺ Noch einmal' : '▶ Start'; }, function () { if (A.zeit >= 10) zurueckA(); else A.lauf = !A.lauf; }),
+      SIM.knopf('↺ Zurück auf Anfang', zurueckA)
+    ],
+    lauf: function (dt) {
+      if (!A.lauf) return false;
+      var d = Math.min(dt, 10 - A.zeit); A.zeit += d; A.s = SIM.clamp(A.s + A.v * d, 0, 10); A.pts.push([A.zeit, A.s]);
+      if (A.zeit >= 10 - 1e-9) { A.zeit = 10; A.lauf = false; }
+      return true;
+    },
+    abw: function () {
+      var q = ZIELE[A.ziel], su = 0, n = 0; if (!q) return null;
+      A.pts.forEach(function (p) { for (var i = 1; i < q.length; i++) if (p[0] <= q[i][0] + 1e-9) { su += Math.abs(p[1] - q[i - 1][1] - (p[0] - q[i - 1][0]) / (q[i][0] - q[i - 1][0]) * (q[i][1] - q[i - 1][1])); n++; break; } });
+      return su / Math.max(1, n);
+    },
+    bild: function () {
+      var s = '', x0 = 70, b = 620, i;
+      s += L(x0 - 20, 92, x0 + b + 30, 92, '', 'stroke="#1f2f3d" stroke-width="3"');
+      for (i = 0; i <= 10; i++) s += L(x0 + i * b / 10, 92, x0 + i * b / 10, 100, '', 'stroke="#1f2f3d" stroke-width="2"') + t(x0 + i * b / 10, 117, i + (i === 10 ? ' m' : ''), 'lbl');
+      s += person(x0 + A.s * b / 10, 90, A.v);
+      s += achsen(x0, 410, b, 240, 10, 10, 1, 2, 't in s', 's in m');
+      if (ZIELE[A.ziel]) s += kurve(x0, 410, b, 240, 10, 10, ZIELE[A.ziel], '#9AA7B1', 'stroke-dasharray="9 7"');
+      s += kurve(x0, 410, b, 240, 10, 10, A.pts, '#E8822A');
+      return s + '<circle cx="' + SIM.p(x0 + A.zeit * b / 10) + '" cy="' + SIM.p(410 - A.s * 24) + '" r="7" fill="#E8822A" stroke="#fff" stroke-width="2"/>';
+    },
+    info: function () {
+      var d = teil1.abw();
+      if (A.zeit >= 10 && d !== null) return 'Mittlere Abweichung von der Linie: <b>' + z(d, 1) + ' m</b>. ' + (d < 0.35 ? 'Sehr gut getroffen!' : 'Versuche es noch einmal.');
+      return 'Zeit: <b>' + z(A.zeit, 1) + ' s</b> · Ort: <b>' + z(A.s, 1) + ' m</b>';
+    },
+    auftr: [
+      ['Laufe erst langsam, dann schnell. Was ändert sich am Diagramm?', 'Bei größerer Geschwindigkeit verläuft die Linie <b>steiler</b>.'],
+      ['Stelle den Regler auf 0. Wie sieht Stehenbleiben im Diagramm aus?', 'Die Linie verläuft <b>waagrecht</b>. Die Zeit läuft weiter, der Ort bleibt gleich.'],
+      ['Laufe zurück. Warum kann die Linie nie nach links gehen?', 'Beim Zurückgehen <b>fällt</b> die Linie. Nach links ginge sie nur, wenn die Zeit rückwärts laufen würde.'],
+      ['Wähle Linie 1 und beschreibe zuerst mit Worten, wie du laufen musst.', '4 s lang mit 2 m/s vorwärts, 3 s stehen bleiben, 3 s lang mit 2 m/s zurück.']
+    ],
+    merke: '<ol><li>Steile Linie: schnelle Bewegung.</li><li>Waagrechte Linie: Stillstand.</li><li>Fallende Linie: Bewegung zurück.</li></ol>'
+  };
+
+  /* ---------- Teil 2: Blitzer ---------- */
+  var B = { v1: 130, v2: 80, v3: 130, zeit: 0, lauf: false };
+  function zeiten() { return [3600 / B.v1, 3600 / B.v2, 3600 / B.v3]; }
+  function ortB(tt) { var q = zeiten(), s = 0; for (var i = 0; i < 3; i++) { if (tt <= q[i]) return s + tt / q[i]; tt -= q[i]; s++; } return 3; }
+  function schnitt() { var q = zeiten(); return 3 / ((q[0] + q[1] + q[2]) / 3600); }
+  function stoppB() { B.zeit = 0; B.lauf = false; }
+  var km = function (v) { return z(v) + ' km/h'; };
+  function reglerB(f, titel) { var r = SIM.regler(B, f, titel, 50, 180, 10, km); return r; }
+  var teil2 = {
+    name: 'Blitzer oder Abschnitt', h: 440,
+    ziel: 'Erlaubt sind 100 km/h. Prüfe, wer erwischt wird: vom Blitzer oder von der Abschnittskontrolle.',
+    tipp: 'Der Blitzer steht in der Mitte der Strecke. Die Abschnittskontrolle misst nur die Zeit für alle 3 km.',
+    weiter: 'Durchschnitt und Moment sitzen? Dann weiter zum Bremsen.',
+    bedien: [reglerB('v1', '1. Kilometer'), reglerB('v2', '2. Kilometer (Blitzer)'), reglerB('v3', '3. Kilometer'),
+      SIM.knopf(function () { return B.lauf ? '⏸ Pause' : ortB(B.zeit) >= 3 ? '↺ Noch einmal' : '▶ Losfahren'; }, function () { if (ortB(B.zeit) >= 3) stoppB(); else B.lauf = !B.lauf; })],
+    lauf: function (dt) { if (!B.lauf) return false; var q = zeiten(), g = q[0] + q[1] + q[2]; B.zeit = Math.min(g, B.zeit + dt * 20); if (B.zeit >= g) B.lauf = false; return true; },
+    bild: function () {
+      var s = '', x0 = 80, b = 600, o = ortB(B.zeit), q = zeiten(), g = q[0] + q[1] + q[2], x = x0 + o * b / 3, i;
+      s += '<rect x="20" y="92" width="720" height="34" fill="#55606a"/>' + L(20, 109, 740, 109, '', 'stroke="#fff" stroke-width="3" stroke-dasharray="22 16"');
+      [[0, 'Start'], [3, 'Ende']].forEach(function (k) { var u = x0 + k[0] * b / 3; s += L(u, 30, u, 126, '', 'stroke="#0E7490" stroke-width="5"') + '<rect x="' + (u - 34) + '" y="16" width="68" height="26" rx="6" fill="#0E7490"/>' + t(u, 34, k[1], 'lblk hell fett'); });
+      var ub = x0 + b / 2, blitz = Math.abs(o - 1.5) < 0.05 && B.v2 > 100 && B.lauf;
+      s += L(ub, 60, ub, 92, '', 'stroke="#1f2f3d" stroke-width="5"') + '<rect x="' + (ub - 15) + '" y="38" width="30" height="26" rx="5" fill="#8a98a0" stroke="#1f2f3d" stroke-width="2"/><circle cx="' + ub + '" cy="51" r="8" fill="' + (blitz ? '#FF3B30' : '#fff') + '"/>' + (blitz ? '<circle cx="' + ub + '" cy="51" r="34" fill="#FF3B30" opacity=".45"/>' : '') + t(ub, 30, 'Blitzer', 'lbl fett');
+      s += auto(x + 24, 122, 0.55, '#E8822A');
+      var fertig = o >= 3, vorbei = o >= 1.5;
+      s += kasten(40, 140, 210, 'Tacho im Moment', km([B.v1, B.v2, B.v3][Math.min(2, Math.floor(o))]), '#E8822A');
+      s += kasten(275, 140, 210, 'Blitzer misst', vorbei ? km(B.v2) + (B.v2 > 100 ? ' ⚡' : ' ✓') : '…', vorbei ? (B.v2 > 100 ? '#C62828' : '#1E8449') : '#8a98a0');
+      s += kasten(510, 140, 210, 'Abschnittskontrolle', fertig ? km(schnitt()) + (schnitt() > 100.5 ? ' ⚡' : ' ✓') : '…', fertig ? (schnitt() > 100.5 ? '#C62828' : '#1E8449') : '#8a98a0');
+      var tm = 220, pts = [[0, 0]], su = 0; for (i = 0; i < 3; i++) { su += q[i]; pts.push([su, i + 1]); }
+      var gz = []; for (i = 0; i < pts.length && pts[i][0] <= B.zeit; i++) gz.push(pts[i]); gz.push([B.zeit, o]);
+      s += achsen(x0, 390, b, 150, tm, 3, 20, 1, 't in s', 's in km') + kurve(x0, 390, b, 150, tm, 3, gz, '#E8822A');
+      if (fertig) s += kurve(x0, 390, b, 150, tm, 3, [[0, 0], [g, 3]], '#0E7490', 'stroke-dasharray="9 7"') + t(x0 + g / tm * b * 0.62 + 14, 390 - 0.5 * 150, 'Durchschnitt', 'lbl fett', 'start');
+      return s;
+    },
+    info: function () { return ortB(B.zeit) >= 3 ? 'Für 3,0 km brauchte das Auto <b>' + z(zeiten()[0] + zeiten()[1] + zeiten()[2]) + ' s</b>. Das sind im Durchschnitt <b>' + z(schnitt()) + ' km/h</b>.' : 'Zeit: <b>' + z(B.zeit) + ' s</b> · Weg: <b>' + z(ortB(B.zeit), 1) + ' km</b>'; },
+    auftr: [
+      ['Fahre 130, dann 80 am Blitzer, dann wieder 130 km/h. Wer erwischt das Auto?', 'Der Blitzer misst nur 80 km/h. Die Abschnittskontrolle rechnet <b>108 km/h</b> aus und erwischt das Auto.'],
+      ['Warum ist der Durchschnitt nicht (130 + 80 + 130) : 3 = 113 km/h?', 'Für den langsamen Kilometer braucht das Auto <b>länger</b>. Darum zählt die kleine Geschwindigkeit stärker. Richtig ist: ganzer Weg durch ganze Zeit.'],
+      ['Finde Einstellungen, bei denen nur der Blitzer auslöst.', 'Zum Beispiel 80, 120, 80 km/h: Am Blitzer ist das Auto zu schnell, im Durchschnitt sind es nur 90 km/h.']
+    ],
+    merke: '<ol><li>Der Tacho und der Blitzer zeigen die <b>Momentangeschwindigkeit</b>.</li><li>Die <b>Durchschnittsgeschwindigkeit</b> ist der ganze Weg geteilt durch die ganze Zeit.</li></ol>'
+  };
+  B.v1 = B.v3 = 130;
+
+  /* ---------- Teil 3: Anhalteweg ---------- */
+  var C = { v: 50, tr: 1, a: 7.5, hin: 40, zeit: 0, lauf: false };
+  function wegC() { var v = C.v / 3.6; return { v: v, r: v * C.tr, b: v * v / (2 * C.a), tb: v / C.a }; }
+  function zustand(tt) {
+    var w = wegC(), s, v; if (tt <= C.tr) { s = w.v * tt; v = w.v; } else { var u = Math.min(tt - C.tr, w.tb); s = w.r + w.v * u - C.a / 2 * u * u; v = w.v - C.a * u; }
+    if (s >= C.hin) { var re = C.hin - w.r, va = re <= 0 ? w.v : Math.sqrt(Math.max(0, w.v * w.v - 2 * C.a * re)); return { s: C.hin, v: va, knall: va > 0.05 }; }
+    return { s: s, v: Math.max(0, v), knall: false };
+  }
+  function endeC() { return C.tr + wegC().tb; }
+  function fertigC() { return C.zeit >= endeC() || zustand(C.zeit).knall; }
+  function reglerC(f, titel, a, b, c, w, l, r) { return SIM.regler(C, f, titel, a, b, c, w, l, r); }
+  var teil3 = {
+    name: 'Bremsen', h: 450,
+    ziel: 'Ein Kind läuft auf die Straße. Finde heraus, wovon der Anhalteweg abhängt.',
+    tipp: 'Orange: Reaktionsweg. Blau: Bremsweg.',
+    weiter: 'Jetzt weißt du, wie lang Bremswege sind. Weiter geht es mit der Ursache: der Kraft.',
+    bedien: [
+      reglerC('v', 'Geschwindigkeit', 10, 130, 10, km), reglerC('tr', 'Reaktionszeit', 0.5, 3, 0.5, function (v) { return z(v, 1) + ' s'; }, 'wach', 'Handy'),
+      SIM.auswahl(C, 'a', 'Straße (Bremsverzögerung)', [[7.5, 'trocken 7,5 m/s²'], [5, 'nass 5,0 m/s²'], [1.5, 'Eis 1,5 m/s²']]), reglerC('hin', 'Abstand zum Kind', 10, 150, 5, function (v) { return z(v) + ' m'; }),
+      SIM.knopf(function () { return C.lauf ? '⏸ Pause' : fertigC() ? '↺ Noch einmal' : '▶ Los'; }, function () { if (fertigC()) { C.zeit = 0; C.lauf = false; } else C.lauf = !C.lauf; })
+    ],
+    lauf: function (dt) { if (!C.lauf) return false; C.zeit = Math.min(endeC(), C.zeit + dt); if (fertigC()) C.lauf = false; return true; },
+    bild: function () {
+      var s = '', w = wegC(), g = zustand(C.zeit), x0 = 90, k = 620 / 160, i, r = Math.min(w.r, 160), br = Math.min(w.b, 160 - r);
+      s += '<rect x="20" y="92" width="720" height="30" fill="' + (C.a > 7 ? '#55606a' : C.a > 4 ? '#3d5a70' : '#cfe6f2') + '"/>';
+      for (i = 0; i <= 160; i += 20) s += L(x0 + i * k, 122, x0 + i * k, 129, '', 'stroke="#1f2f3d" stroke-width="2"') + t(x0 + i * k, 146, i + (i === 160 ? ' m' : ''), 'lbl');
+      s += '<rect x="' + x0 + '" y="156" width="' + SIM.p(r * k) + '" height="20" fill="#E8822A"/><rect x="' + SIM.p(x0 + r * k) + '" y="156" width="' + SIM.p(br * k) + '" height="20" fill="#5B9BD5"/>';
+      if (w.r + w.b > 160) s += t(716, 171, '▶', 'lbl fett', 'start');
+      var xk = x0 + C.hin * k; s += '<g stroke="#C62828" stroke-width="4" stroke-linecap="round" fill="none"><circle cx="' + (xk + 9) + '" cy="68" r="7" fill="#F3C9A5"/><path d="M' + (xk + 9) + ' 76V96L' + (xk + 4) + ' 112M' + (xk + 9) + ' 96L' + (xk + 15) + ' 112M' + (xk + 2) + ' 86H' + (xk + 17) + '"/></g>';
+      s += auto(x0 + g.s * k, 116, 0.6, g.knall ? '#C62828' : '#E8822A');
+      s += kasten(90, 192, 190, 'Reaktionsweg', z(w.r, 1) + ' m', '#E8822A') + kasten(300, 192, 190, 'Bremsweg', z(w.b, 1) + ' m', '#5B9BD5') + kasten(510, 192, 200, 'Anhalteweg', z(w.r + w.b, 1) + ' m', '#0B3B47');
+      var tm = Math.max(6, Math.ceil(endeC() / 2) * 2), st = tm > 12 ? 4 : 1; if (tm % st) tm += st - tm % st;
+      var pts = [[0, C.v], [C.tr, C.v], [endeC(), 0]], gz = []; pts.forEach(function (q) { if (q[0] <= C.zeit) gz.push(q); }); if (C.zeit > 0) gz.push([C.zeit, C.zeit <= C.tr ? C.v : Math.max(0, C.v - C.a * (C.zeit - C.tr) * 3.6)]);
+      s += achsen(x0, 408, 620, 110, tm, 150, st, 50, 't in s', 'v in km/h') + kurve(x0, 408, 620, 110, tm, 150, pts, '#c9d2d8') + kurve(x0, 408, 620, 110, tm, 150, gz, '#E8822A');
+      return s;
+    },
+    info: function () { var g = zustand(C.zeit); if (g.knall) return '<b style="color:#C62828">Zusammenstoß mit ' + z(g.v * 3.6) + ' km/h.</b> Der Anhalteweg ist länger als der Abstand.'; return fertigC() ? '<b style="color:#1E8449">Das Auto steht rechtzeitig.</b> Es bleiben ' + z(C.hin - g.s, 1) + ' m Abstand.' : 'Zeit: <b>' + z(C.zeit, 1) + ' s</b> · Geschwindigkeit: <b>' + z(g.v * 3.6) + ' km/h</b>'; },
+    auftr: [
+      ['Vergleiche den Bremsweg bei 50 km/h und bei 100 km/h.', 'Er steigt von 12,9 m auf 51,4 m. Bei <b>doppelter</b> Geschwindigkeit ist der Bremsweg <b>viermal</b> so lang.'],
+      ['Verdopple die Reaktionszeit. Welcher Weg ändert sich?', 'Nur der <b>Reaktionsweg</b>. Er verdoppelt sich. In dieser Zeit fährt das Auto ungebremst weiter.'],
+      ['Das Kind ist 25 m entfernt. Fahre 30 und dann 50 km/h (trocken, 1,0 s).', 'Bei 30 km/h steht das Auto nach 13,0 m. Bei 50 km/h trifft es das Kind noch mit etwa <b>18 km/h</b>.']
+    ],
+    merke: '<ol><li>Anhalteweg = Reaktionsweg + Bremsweg.</li><li>Doppelte Geschwindigkeit: doppelter Reaktionsweg, aber <b>vierfacher</b> Bremsweg.</li></ol>'
+  };
+
+  /* ---------- Teil 4: Kraft und Beschleunigung ---------- */
+  var D = { F: 2, m: 1, zeit: 0, lauf: false, alt: [] };
+  function aD() { return D.F / D.m; }
+  function tE() { return Math.sqrt(2 * 10 / aD()); }                   // Bahn 10 m
+  function wegD() { D.zeit = 0; D.lauf = false; }
+  function reglerD(f, titel, a, b, c, w) { var r = SIM.regler(D, f, titel, a, b, c, w), an = r.an; r.an = function (e) { an(e); var i = e.querySelector('input'), o = i.oninput; i.oninput = function () { wegD(); o.call(i); }; }; return r; }
+  var teil4 = {
+    name: 'Kraft und Masse', h: 450,
+    ziel: 'Ziehe einen Wagen mit gleich bleibender Kraft. Wie hängt die Beschleunigung von Kraft und Masse ab?',
+    tipp: 'Reibung gibt es hier nicht. Die letzten drei Fahrten bleiben im Diagramm stehen.',
+    weiter: 'Fertig! Halte dein Ergebnis auf dem Arbeitsblatt fest.',
+    bedien: [
+      reglerD('F', 'Zugkraft', 1, 6, 1, function (v) { return z(v, 1) + ' N'; }), reglerD('m', 'Masse', 1, 4, 1, function (v) { return z(v, 1) + ' kg'; }),
+      SIM.knopf(function () { return D.lauf ? '⏸ Pause' : D.zeit >= tE() ? '↺ Noch einmal' : '▶ Loslassen'; }, function () { if (D.zeit >= tE()) wegD(); else D.lauf = !D.lauf; }), SIM.knopf('Diagramm leeren', function () { D.alt = []; wegD(); })
+    ],
+    lauf: function (dt) {
+      if (!D.lauf) return false; D.zeit = Math.min(tE(), D.zeit + dt);
+      if (D.zeit >= tE()) { D.lauf = false; D.alt = D.alt.filter(function (q) { return q.F !== D.F || q.m !== D.m; }).concat([{ F: D.F, m: D.m }]).slice(-3); }
+      return true;
+    },
+    bild: function () {
+      var s = '', x0 = 80, a = aD(), x = x0 + Math.min(10, a / 2 * D.zeit * D.zeit) * 58, i, gr = ['#5B9BD5', '#1E8449', '#8E44AD'];
+      s += L(20, 120, 740, 120, '', 'stroke="#1f2f3d" stroke-width="4"'); for (i = 0; i <= 10; i += 2) s += t(x0 + 40 + i * 58, 140, i + (i === 10 ? ' m' : ''), 'lbl');
+      for (i = 0; i < D.m; i++) s += '<rect x="' + SIM.p(x - 54 + (i % 2) * 42) + '" y="' + (62 - Math.floor(i / 2) * 26) + '" width="38" height="24" rx="3" fill="#8a98a0" stroke="#1f2f3d" stroke-width="2"/>' + t(x - 35 + (i % 2) * 42, 79 - Math.floor(i / 2) * 26, '1 kg', 'lbl');
+      s += '<rect x="' + SIM.p(x - 60) + '" y="88" width="96" height="18" rx="5" fill="#0E7490" stroke="#1f2f3d" stroke-width="2"/><circle cx="' + SIM.p(x - 40) + '" cy="110" r="9" fill="#26313A"/><circle cx="' + SIM.p(x + 16) + '" cy="110" r="9" fill="#26313A"/>';
+      var l = 14 * D.F, xx = Math.min(x + 36, 744 - l - 14); s += L(xx, 97, xx + l, 97, '', 'stroke="#C62828" stroke-width="6"') + SIM.flaeche([[xx + l, 88], [xx + l + 14, 97], [xx + l, 106]], '', 'fill="#C62828"') + t(xx + l / 2, 82, 'F', 'lblk fett');
+      s += achsen(80, 400, 460, 200, 7, 12, 1, 2, 't in s', 'v in m/s');
+      D.alt.forEach(function (q, k) { var aa = q.F / q.m, te = Math.sqrt(20 / aa); s += kurve(80, 400, 460, 200, 7, 12, [[0, 0], [te, aa * te]], gr[k]) + '<rect x="566" y="' + (222 + k * 34) + '" width="18" height="18" fill="' + gr[k] + '"/>' + t(592, 237 + k * 34, z(q.F) + ' N, ' + z(q.m) + ' kg', 'lblk', 'start'); });
+      s += kurve(80, 400, 460, 200, 7, 12, [[0, 0], [D.zeit, a * D.zeit]], '#E8822A');
+      s += kasten(566, 336, 170, 'Beschleunigung a', D.zeit >= tE() ? z(a, 2) + ' m/s²' : '…', '#E8822A');
+      return s;
+    },
+    info: function () { return 'Zeit: <b>' + z(D.zeit, 1) + ' s</b> · Geschwindigkeit: <b>' + z(aD() * D.zeit, 1) + ' m/s</b>'; },
+    auftr: [
+      ['Lass die Masse gleich (1 kg) und verdopple die Kraft. Was passiert mit a?', 'Doppelte Kraft: <b>doppelte Beschleunigung</b>. Zum Beispiel 2 N: 2,00 m/s², 4 N: 4,00 m/s².'],
+      ['Lass die Kraft gleich (4 N) und verdopple die Masse. Was passiert mit a?', 'Doppelte Masse: nur noch <b>halbe Beschleunigung</b>. 1 kg: 4,00 m/s², 2 kg: 2,00 m/s².'],
+      ['Finde zwei verschiedene Einstellungen mit derselben Beschleunigung.', 'Zum Beispiel 1 N und 1 kg oder 2 N und 2 kg: beide Male 1,00 m/s². Kraft und Masse wurden beide verdoppelt.']
+    ],
+    merke: '<ol><li>Eine Kraft beschleunigt den Wagen: Er wird immer schneller.</li><li>Mehr Kraft: mehr Beschleunigung. Mehr Masse: weniger Beschleunigung.</li><li><b>F = m · a</b></li></ol>'
+  };
+  SIM.start({ klein: 'Physik 10c · 4 Bewegungslehre', titel: '4 Bewegungen im Straßenverkehr', teile: [teil1, teil2, teil3, teil4] });
+})();
+</script>
+</body>
+</html>
