@@ -25,7 +25,7 @@ window.PFAD = {
    "chip": "Start",
    "start": true,
    "titel": "3.1 AB: Rotationskörper",
-   "html": "<p>Mit <span class=\"mini\" style=\"background:var(--petrol2);color:#fff\">Nächster Schritt<\/span> erscheint die Lösung <b>Zeile für Zeile<\/b> in Blau.<\/p><ol class=\"start\"><li>Rechne zuerst <b>selbst<\/b>.<\/li><li>Hängst du fest? <span class=\"mini\" style=\"background:var(--gelb)\">Tipp<\/span> hilft beim nächsten Schritt.<\/li><li><span class=\"mini\" style=\"background:var(--orange);color:#fff\">Glühbirne<\/span> erklärt eine schwierige Stelle.<\/li><\/ol><div class=\"box\"><b>Axialschnitt:<\/b> Der Schnitt durch die Rotationsachse. Dort rechnest du wie in einer ebenen Figur: Pythagoras und Tangens.<\/div><div class=\"box\">📱 Am Handy: <b>quer halten<\/b> oder die <b>Lupe<\/b> nehmen.<\/div>"
+   "html": "<p>Mit <span class=\"mini\" style=\"background:var(--petrol2);color:#fff\">Nächster Schritt<\/span> erscheint die Lösung <b>Zeile für Zeile<\/b> in Blau.<\/p><ol class=\"start\"><li>Rechne zuerst <b>selbst<\/b>.<\/li><li>Hängst du fest? <span class=\"mini\" style=\"background:var(--gelb)\">Tipp<\/span> hilft beim nächsten Schritt.<\/li><li><span class=\"mini\" style=\"background:var(--orange);color:#fff\">Glühbirne<\/span> erklärt eine schwierige Stelle.<\/li><\/ol><div class=\"box\"><b>Axialschnitt:<\/b> Der Schnitt durch die Rotationsachse. Beim Kegel ist er ein gleichschenkliges Dreieck mit der Grundseite $2\\cdot r$. Es gilt $s^2=r^2+h^2$. An der Spitze liegt im rechtwinkligen Dreieck der halbe Winkel.<\/div><div class=\"box\">📱 Am Handy: <b>quer halten<\/b> oder die <b>Lupe<\/b> nehmen.<\/div>"
   },
   {
    "chip": "1",
@@ -34,8 +34,8 @@ window.PFAD = {
     {
      "bild": "bilder/ab-3-1/s1.webp",
      "top": 0,
-     "y0": 2.69,
-     "y1": 9.44,
+     "y0": 8.14,
+     "y1": 14.49,
      "zeilen": []
     },
     {
@@ -98,8 +98,8 @@ window.PFAD = {
     {
      "bild": "bilder/ab-3-1/s1.webp",
      "top": 0,
-     "y0": 14.34,
-     "y1": 15.99,
+     "y0": 14.59,
+     "y1": 16.24,
      "zeilen": []
     },
     {
@@ -118,7 +118,7 @@ window.PFAD = {
          },
          {
           "tl": "b)",
-          "z": "Gleichschenkliges Dreieck: Grundseite 3 cm, Höhe 4 cm",
+          "z": "Gleichschenkliges Dreieck: Grundseite 3 cm, Höhe 3 cm",
           "cls": "satz",
           "s": "b) Kegel",
           "tipp": "Die Grundseite ist der Durchmesser.",
@@ -143,23 +143,28 @@ window.PFAD = {
    "chip": "3",
    "name": "Aufgabe 3 – Ein Rechteck, zwei Zylinder",
    "check": {
-    "frage": "Ergebnis prüfen: Wie groß ist das größere Volumen (zwei Stellen nach dem Komma)?",
-    "einh": "cm³",
+    "frage": "a) Ergebnis prüfen: Welchen Radius hat der zweite Zylinder (waagrechte Achse)?",
+    "einh": "cm",
     "ok": [
-     113.1
+     2
     ],
-    "exakt": 113.0973,
-    "bsp": "56,55",
+    "exakt": 2,
+    "bsp": "5",
     "fehler": [
      {
-      "w": 75.4,
+      "w": 4,
       "rel": 0.002,
-      "t": "Das ist der andere Zylinder."
+      "t": "4 cm ist der Durchmesser. Miss vom Rand bis zur Achse."
      },
      {
-      "w": 452.39,
+      "w": 3,
       "rel": 0.002,
-      "t": "Du hast mit dem Durchmesser 6 cm gerechnet. Der Radius ist 3 cm."
+      "t": "Das ist der Radius des ersten Zylinders."
+     },
+     {
+      "w": 6,
+      "rel": 0.002,
+      "t": "6 cm ist die Höhe dieses Zylinders."
      }
     ]
    },
@@ -167,8 +172,8 @@ window.PFAD = {
     {
      "bild": "bilder/ab-3-1/s1.webp",
      "top": 0,
-     "y0": 22.14,
-     "y1": 24.84,
+     "y0": 21.19,
+     "y1": 27.14,
      "zeilen": []
     },
     {
@@ -178,33 +183,27 @@ window.PFAD = {
         "x": 1.4,
         "zeilen": [
          {
+          "tl": "a)",
           "z": "Achse senkrecht: $r=3$ cm; $h=4$ cm",
           "cls": "satz",
-          "s": "Erster Zylinder",
-          "tipp": "Der Radius ist die halbe Länge.",
-          "p": 1
-         },
-         {
-          "z": "$V=\\pi\\cdot3^2\\cdot4\\,\\mathrm{cm^3}\\approx113{,}10\\,\\mathrm{cm^3}$",
-          "s": "Volumen",
-          "tipp": "$V=\\pi\\cdot r^2\\cdot h$",
+          "s": "a) Erster Zylinder",
+          "tipp": "Der Radius ist der Abstand vom Rand bis zur Achse.",
           "p": 1
          },
          {
           "z": "Achse waagrecht: $r=2$ cm; $h=6$ cm",
           "cls": "satz",
-          "s": "Zweiter Zylinder",
-          "tipp": "Der Radius ist die halbe Breite.",
+          "s": "a) Zweiter Zylinder",
+          "tipp": "Jetzt liegt die Höhe waagrecht.",
           "p": 1
          },
          {
-          "z": "$V=\\pi\\cdot2^2\\cdot6\\,\\mathrm{cm^3}\\approx75{,}40\\,\\mathrm{cm^3}$",
-          "s": "Volumen",
+          "tl": "b)",
+          "z": "Beide Axialschnitte sind gleich groß, weil jedes Mal das ganze Rechteck 6 cm mal 4 cm entsteht.",
+          "cls": "satz",
+          "s": "b) Vergleich",
+          "tipp": "Was siehst du, wenn du durch die Achse schneidest?",
           "p": 1
-         },
-         {
-          "z": "<span class=\"unter\">$\\text{Der erste ist größer, weil der Radius quadriert wird.}$<\/span>",
-          "s": "Vergleich"
          }
         ]
        }
@@ -348,8 +347,8 @@ window.PFAD = {
     {
      "bild": "bilder/ab-3-1/s2.webp",
      "top": 0,
-     "y0": 12.15,
-     "y1": 16.35,
+     "y0": 14.0,
+     "y1": 18.2,
      "zeilen": []
     },
     {
