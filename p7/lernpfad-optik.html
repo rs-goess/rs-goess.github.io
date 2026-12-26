@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3B47">
+<title>Wiederholung: Optik – Selbstlernpfad</title>
+<link href="../assets/schriften/schriften.css" rel="stylesheet">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<script src="../assets/katex/katex.min.js"></script>
+<link rel="stylesheet" href="../assets/lernpfad.css">
+</head>
+<body>
+<noscript><p style="color:#fff;padding:20px">Für den Lernpfad muss JavaScript eingeschaltet sein.</p></noscript>
+<script src="../assets/lernpfad-labor.js"></script>
+<script>
+/* Physik 7a · Selbstlernpfad zur Wiederholung von Kapitel 4 (Optik), Schwerpunkt Farben (4.11 bis 4.13). Aufbau siehe assets/lernpfad.js */
+window.LERNPFAD = {
+  id: 'p7-optik', klasse: 'Physik 7a', titel: 'Wiederholung: Optik',
+  text: 'Sieben Stationen zu Kapitel 4. Beginne dort, wo du dich am unsichersten fühlst.',
+  stationen: [
+  { name: 'Sehen und Schatten', kann: 'Ich kann Sehen, Schatten und Finsternisse mit Lichtstrahlen erklären.', schritte: [
+    { art: 'wahl', check: true, frage: 'Ein Radfahrer ohne Licht trägt nachts eine Weste mit Reflektoren. Warum sieht ihn der Autofahrer?',
+      a: [{ t: 'Die Reflektoren leuchten selbst.', fb: 'Dann würde die Weste auch im dunklen Schrank leuchten.' }, { t: 'Die Reflektoren lenken Scheinwerferlicht zurück zum Autofahrer.', ok: true }, { t: 'Das Auge des Fahrers schickt Licht zur Weste.', fb: 'Augen empfangen Licht, sie senden keines aus.' }], warum: 'Scheinwerfer, Reflektor, Auge: So läuft das Licht.' },
+    { art: 'info', titel: 'Zur Erinnerung: Licht und Schatten', html: '<ol><li>Wir sehen etwas nur, wenn Licht davon in unser Auge kommt.</li><li>Licht breitet sich geradlinig aus.</li><li>Hinter einem undurchsichtigen Körper entsteht Schatten. Seine Grenze zeichnen die Randstrahlen.</li></ol><p>Ausführlich üben: <a href="lernpfad-licht.html">Lernpfad „Licht, Schatten und Spiegel“</a></p>' },
+    { art: 'wahl', frage: 'Beim Schattentheater soll der Drache riesig werden. Was tust du?',
+      a: [{ t: 'Ich halte ihn näher an die Lampe.', ok: true }, { t: 'Ich halte ihn näher an die Leinwand.', fb: 'Dann wird der Schatten kleiner und schärfer.' }, { t: 'Ich nehme eine hellere Lampe.', fb: 'Dann wird die Leinwand heller, der Schatten aber nicht größer.' }], warum: 'Nahe an der Lampe hält der Drache mehr Licht auf.' },
+    { art: 'reihe', frage: 'Bei einer Mondfinsternis liegen drei Himmelskörper in einer Reihe. Ordne sie, beginne bei der Lichtquelle.', saetze: ['Sonne', 'Erde', 'Mond'], tipp: 'Wessen Schatten fällt auf wen?', warum: 'Der Mond steht im Schatten der Erde.' }
+  ] },
+  { name: 'Spiegel', kann: 'Ich kann das Reflexionsgesetz anwenden.', schritte: [
+    { art: 'zahl', check: true, frage: 'Ein Laserstrahl trifft auf einen Spiegel. Zwischen Strahl und Spiegel liegen 50°. Wie groß ist der Reflexionswinkel?', label: 'Reflexionswinkel:', einh: '°', ok: 40, tipp: 'Winkel misst man zum Lot. Das Lot steht senkrecht auf dem Spiegel.',
+      fehler: [{ w: 50, t: '50° ist der Winkel zum Spiegel. Gemessen wird zum Lot.' }, { w: 80, t: 'Das ist der Winkel zwischen beiden Strahlen.' }], warum: '90° − 50° = 40°. Einfallswinkel und Reflexionswinkel sind gleich groß.' },
+    { art: 'info', titel: 'Zur Erinnerung: Spiegel', html: '<ol><li>Einfallswinkel und Reflexionswinkel sind gleich groß, beide zum Lot gemessen.</li><li>Das Spiegelbild liegt gleich weit hinter dem Spiegel wie der Gegenstand davor.</li></ol>' },
+    { art: 'zahl', frage: 'Du stehst 2,0 m vor einem Spiegel und gehst 0,50 m auf ihn zu. Wie weit ist dein Spiegelbild jetzt von dir weg?', label: 'Entfernung:', einh: 'm', ok: 3, tipp: 'Wie weit stehst du jetzt vor dem Spiegel? Dein Bild ist genauso weit dahinter.',
+      fehler: [{ w: 1.5, t: 'So weit ist es bis zum Spiegel. Das Bild liegt noch dahinter.' }, { w: 3.5, t: 'Dein Bild kommt dir auch entgegen.' }, { w: 4, t: 'So war es vorher.' }], warum: '1,5 m vor dem Spiegel und 1,5 m dahinter ergibt 3,0 m.' },
+    { art: 'wahl', frage: 'Weißes Papier und ein Spiegel werfen beide viel Licht zurück. Warum siehst du dich nur im Spiegel?',
+      a: [{ t: 'Papier ist rau und lenkt das Licht in alle Richtungen.', ok: true }, { t: 'Papier verschluckt das Licht.', fb: 'Dann wäre es schwarz.' }, { t: 'Das Reflexionsgesetz gilt nur für Spiegel.', fb: 'Es gilt an jeder winzigen Stelle des Papiers, aber jede Stelle steht anders.' }] }
+  ] },
+  { name: 'Brechung', kann: 'Ich kann Brechung und Totalreflexion vorhersagen.', schritte: [
+    { art: 'sortieren', check: true, frage: 'Was passiert mit dem Licht?', sorten: ['zum Lot hin gebrochen', 'vom Lot weg gebrochen', 'total reflektiert'],
+      dinge: [{ t: 'von Luft schräg in Glas', s: 0, fb: 'In Glas oder Wasser hinein: zum Lot hin.' }, { t: 'von Wasser leicht schräg in Luft', s: 1, fb: 'Aus Wasser heraus: vom Lot weg.' }, { t: 'in der Glasfaser, sehr schräg auf den Rand', s: 2, fb: 'Das Licht soll in der Faser bleiben.' }] },
+    { art: 'info', titel: 'Zur Erinnerung: Brechung', html: '<ol><li>Luft in Wasser oder Glas: zum Lot hin.</li><li>Wasser oder Glas in Luft: vom Lot weg.</li><li>Trifft das Licht dabei sehr schräg auf, kommt keines heraus: Totalreflexion.</li></ol><p>Ausführlich üben: <a href="lernpfad-linsen.html">Lernpfad „Brechung, Linsen und Brille“</a></p>' },
+    { art: 'schreiben', frage: 'Ein Strohhalm steht schräg im Wasserglas und sieht an der Oberfläche geknickt aus. Erkläre.',
+      muster: 'Das Licht vom unteren Teil des Halms wird an der Wasseroberfläche vom Lot weg gebrochen. Das Gehirn nimmt an, dass das Licht geradeaus gelaufen ist. Darum sehen wir den unteren Teil an einer anderen Stelle, höher als er wirklich ist.',
+      punkte: ['Das Licht wird beim Austritt aus dem Wasser gebrochen.', 'Das Gehirn verlängert den Lichtweg geradeaus.', 'Der Teil im Wasser erscheint verschoben.'] }
+  ] },
+  { name: 'Linsen und Brille', kann: 'Ich kann Linsen auswählen und Sehfehler erklären.', schritte: [
+    { art: 'sortieren', check: true, frage: 'Kurzsichtig oder weitsichtig?', sorten: ['kurzsichtig', 'weitsichtig'],
+      dinge: [{ t: 'Die Tafel ist unscharf.', s: 0, fb: 'Die Tafel ist weit weg. Wer sieht nur auf kurze Entfernung gut?' }, { t: 'Die Brille hat Sammellinsen.', s: 1, fb: 'Dieses Auge bricht das Licht zu wenig.' }, { t: 'Die Strahlen treffen sich vor der Netzhaut.', s: 0, fb: 'Dieses Auge bricht das Licht zu stark.' }, { t: 'Das Buch ist unscharf.', s: 1, fb: 'Das Buch ist nah.' }] },
+    { art: 'info', titel: 'Zur Erinnerung: Brillen', html: '<ol><li>Kurzsichtig: Treffpunkt vor der Netzhaut, Brille mit <b>Zerstreuungslinsen</b>.</li><li>Weitsichtig: Treffpunkt hinter der Netzhaut, Brille mit <b>Sammellinsen</b>.</li><li>Die Stärke heißt Brechwert: $D = \\dfrac{1}{f}$ in Dioptrien (dpt), dabei steht $f$ in Metern.</li></ol>' },
+    { art: 'zahl', frage: 'Eine Lesebrille hat Linsen mit der Brennweite 50 cm. Berechne den Brechwert.', label: 'Brechwert:', einh: 'dpt', ok: 2, tipp: 'Rechne die Brennweite zuerst in Meter um.',
+      fehler: [{ w: 0.02, t: 'Du hast mit Zentimetern gerechnet. Die Brennweite muss in Metern stehen.' }, { w: 0.5, t: 'Das ist die Brennweite in Metern. Rechne noch 1 geteilt durch 0,50.' }],
+      loesung: { geg: ['$f = 50\\,\\mathrm{cm} = 0,50\\,\\mathrm{m}$'], ges: '$D$', re: [{ z: '$D = \\dfrac{1}{f}$' }, { z: '$D = \\dfrac{1}{0,50\\,\\mathrm{m}}$', tipp: 'Wie oft passt 0,50 in 1?' }, { z: '$D = 2,0\\,\\mathrm{dpt}$' }], antwort: 'Die Brille hat 2,0 Dioptrien.' } },
+    { art: 'wahl', frage: 'Ein Beamer wirft das Bild falsch herum auf die Wand, wenn man die Folie aufrecht einlegt. Welche Linse steckt im Beamer?',
+      a: [{ t: 'eine Sammellinse', ok: true }, { t: 'eine Zerstreuungslinse', fb: 'Sie lässt die Strahlen auseinanderlaufen. Dann entsteht kein Bild an der Wand.' }, { t: 'gar keine, nur eine Lampe', fb: 'Eine Lampe allein macht die Wand nur hell.' }], warum: 'Das Bild an der Wand ist reell, vergrößert und umgekehrt.' }
+  ] },
+  { name: 'Weißes Licht zerlegen', kann: 'Ich kann erklären, wie ein Farbband entsteht.', schritte: [
+    { art: 'wahl', check: true, frage: 'Weißes Licht geht durch ein Prisma. Dahinter siehst du ein Farbband. Woher kommen die Farben?',
+      a: [{ t: 'Das Prisma färbt das Licht.', fb: 'Das Glas ist farblos. Rotes Licht kommt hinten auch wieder rot heraus, nicht bunt.' }, { t: 'Die Farben stecken schon im weißen Licht.', ok: true }, { t: 'Unser Auge erfindet die Farben.', fb: 'Auch eine Kamera nimmt das Farbband auf.' }], warum: 'Das Prisma trennt die Farben nur. Mit einer Sammellinse kann man sie wieder zu Weiß vereinen.' },
+    { art: 'info', titel: 'Zur Erinnerung: das Spektrum', html: '<ol><li>Weißes Licht ist ein Gemisch aus allen Spektralfarben.</li><li>Jede Farbe wird im Prisma unterschiedlich stark gebrochen: Rot am wenigsten, Violett am stärksten.</li><li>So entsteht das <b>Spektrum</b>: Rot, Orange, Gelb, Grün, Blau, Violett.</li></ol>' },
+    { art: 'reihe', frage: 'Ordne die Farben danach, wie stark sie gebrochen werden. Beginne mit der am wenigsten gebrochenen.', saetze: ['Rot', 'Gelb', 'Grün', 'Blau', 'Violett'], tipp: 'Denk an den Regenbogen: Rot liegt ganz außen.' },
+    { art: 'schreiben', frage: 'Erkläre, warum man bei Sonne und Regen einen Regenbogen sehen kann.',
+      muster: 'Das weiße Sonnenlicht enthält alle Farben. In den Regentropfen wird es gebrochen, jede Farbe unterschiedlich stark. So werden die Farben getrennt, ähnlich wie im Prisma.', punkte: ['Sonnenlicht enthält alle Farben.', 'In den Tropfen wird das Licht gebrochen.', 'Jede Farbe wird unterschiedlich stark gebrochen.'] }
+  ] },
+  { name: 'Farben mischen und filtern', kann: 'Ich kann Mischfarben vorhersagen und erklären, was ein Filter tut.', schritte: [
+    { art: 'wahl', check: true, frage: 'Ein rotes und ein grünes Licht leuchten auf dieselbe Stelle einer weißen Wand. Welche Farbe siehst du dort?',
+      a: [{ t: 'Braun', fb: 'So wäre es ungefähr bei Farben aus dem Malkasten. Bei Licht kommt immer etwas dazu, es wird heller.' }, { t: 'Gelb', ok: true }, { t: 'Schwarz', fb: 'Zwei Lampen machen die Wand heller, nicht dunkler.' }, { t: 'Blau', fb: 'Im roten und im grünen Licht steckt kein Blau.' }], warum: 'Ein Bildschirm macht Gelb genauso: Rote und grüne Lichtpunkte leuchten eng nebeneinander.' },
+    { art: 'info', titel: 'Zur Erinnerung: mischen und filtern', html: '<p><b>Farbiges Licht mischen:</b> Aus Rot, Grün und Blau entstehen alle Farben. Alle drei zusammen ergeben Weiß.</p><p><b>Filter:</b> Ein roter Filter lässt nur rotes Licht durch. Die anderen Farben verschluckt er.</p><p><b>Farben von Dingen:</b> Ein roter Apfel wirft rotes Licht zurück und verschluckt den Rest.</p><p>Zum Ausprobieren: <a href="sim-4-12-farben.html#l1" target="_blank" rel="noopener">Simulation „Farben mischen und filtern“</a></p>' },
+    { art: 'labor', labor: 'mischen', frage: 'Schalte die Lampen so, dass in der Mitte die gesuchte Farbe entsteht.', warum: 'Aus nur drei Lampenfarben macht jedes Display Millionen Farben.' },
+    { art: 'wahl', frage: 'Weißes Licht trifft zuerst auf einen roten, dann auf einen grünen Filter. Was kommt dahinter an?',
+      a: [{ t: 'gelbes Licht', fb: 'Gelb entsteht, wenn rotes und grünes Licht <b>zusammenkommen</b>. Filter nehmen aber Licht weg.' }, { t: 'fast kein Licht', ok: true }, { t: 'grünes Licht', fb: 'Hinter dem roten Filter ist gar kein grünes Licht mehr da.' }], warum: 'Der rote Filter lässt nur Rot durch. Der grüne Filter verschluckt genau dieses Rot.' },
+    { art: 'labor', labor: 'kleider', frage: 'Vier Hemden hängen in der Disco. Wähle das passende Licht.', warum: 'Ein Hemd kann nur Farben zurückwerfen, die im Licht enthalten sind.' },
+    { art: 'schreiben', frage: 'Ein blauer Pulli sieht in rotem Licht fast schwarz aus. Erkläre.',
+      muster: 'Der Pulli wirft nur blaues Licht zurück, andere Farben verschluckt er. Im roten Licht ist kein Blau enthalten. Der Pulli verschluckt also fast alles, und es kommt kaum Licht in unser Auge.', punkte: ['Der blaue Pulli wirft nur blaues Licht zurück.', 'Im roten Licht ist kein blaues enthalten.', 'Es kommt fast kein Licht ins Auge, darum sieht er schwarz aus.'] }
+  ] },
+  { name: 'Bunt gemischt', kann: 'Ich kann entscheiden, welche Idee aus der Optik weiterhilft.', schritte: [
+    { art: 'sortieren', frage: 'Womit erklärst du die Beobachtung?', sorten: ['Reflexion', 'Brechung', 'geradliniges Licht'],
+      dinge: [{ t: 'Ein Pool wirkt flacher, als er ist.', s: 1, fb: 'Das Licht kommt aus dem Wasser in die Luft.' }, { t: 'Du siehst dein Gesicht im Schaufenster.', s: 0, fb: 'Die Scheibe wirft Licht zurück.' }, { t: 'Hinter einem Baum ist Schatten.', s: 2, fb: 'Das Licht kommt nicht um den Stamm herum.' }, { t: 'Eine Lupe vergrößert die Schrift.', s: 1, fb: 'Was macht eine Linse mit dem Licht?' }, { t: 'Man kann nicht um die Ecke schauen.', s: 2, fb: 'Wie läuft das Licht?' }] },
+    { art: 'wahl', mehr: true, frage: 'Welche dieser Bilder kann man mit einem Schirm auffangen?',
+      a: [{ t: 'das Bild einer Kerze hinter einer Sammellinse, weit außerhalb der Brennweite', ok: true }, { t: 'das Bild auf der Netzhaut', ok: true }, { t: 'das Spiegelbild im Badezimmer', fb: 'Hinter dem Spiegel ist kein Licht.' }, { t: 'das Bild in der Lupe', fb: 'Die Strahlen scheinen nur von dort zu kommen.' }], warum: 'Solche Bilder heißen reell.' },
+    { art: 'wahl', frage: 'Auf der Bühne soll ein grünes Kostüm leuchtend grün aussehen, der rote Vorhang dahinter fast schwarz. Welches Licht nimmst du?',
+      a: [{ t: 'weißes Licht', fb: 'Dann leuchtet auch der Vorhang rot.' }, { t: 'grünes Licht', ok: true }, { t: 'rotes Licht', fb: 'Dann ist es genau umgekehrt.' }, { t: 'gelbes Licht', fb: 'Gelbes Licht enthält Rot und Grün. Der Vorhang bleibt rot.' }], warum: 'Das Kostüm wirft das grüne Licht zurück, der rote Vorhang verschluckt es.' }
+  ] }
+  ],
+  ende: ''
+};
+</script>
+<script src="../assets/lernpfad.js"></script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>

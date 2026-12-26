@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3B47">
+<title>Brechung, Linsen und Brille – Selbstlernpfad</title>
+<link href="../assets/schriften/schriften.css" rel="stylesheet">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<script src="../assets/katex/katex.min.js"></script>
+<link rel="stylesheet" href="../assets/lernpfad.css">
+</head>
+<body>
+<noscript><p style="color:#fff;padding:20px">Für den Lernpfad muss JavaScript eingeschaltet sein.</p></noscript>
+<script src="../assets/lernpfad-labor.js"></script>
+<script>
+/* Physik 7a · Selbstlernpfad zu 4.4 bis 4.9 (Brechung, Totalreflexion, Linsen, Auge, Brille). Aufbau siehe assets/lernpfad.js */
+function wasser(a, name) {   /* a = Winkel im Wasser zum Lot, Einfall 50° */
+  var B = BILD, w = 50 * Math.PI / 180, b = a * Math.PI / 180, s = B.R(0, 110, 360, 100, '#BFE0F7') + B.L(0, 110, 360, 110, '#3B8FCB', 3) + B.L(180, 8, 180, 202, '#6B7780', 2, 'stroke-dasharray="8 7"') + B.T(190, 24, 'Lot', { a: 'start' });
+  s += B.strahl(180 - 125 * Math.sin(w), 110 - 125 * Math.cos(w), 180, 110) + B.strahl(180, 110, 180 + 98 * Math.tan(b), 208, '#C0392B');
+  return '<span style="display:block;width:100%;max-width:260px">' + B.svg(360, 212, s, name) + '</span>';
+}
+function linsenform() {
+  var B = BILD, F = '#CFE6F5', R = '#3B8FCB', s = '<path d="M90 20 Q125 90 90 160 Q55 90 90 20 Z" fill="' + F + '" stroke="' + R + '" stroke-width="2.5"/><path d="M225 20 H275 Q240 90 275 160 H225 Q260 90 225 20 Z" fill="' + F + '" stroke="' + R + '" stroke-width="2.5"/>' + B.R(396, 20, 24, 140, F, R);
+  return B.abb(B.svg(500, 200, s + B.T(90, 190, 'A', { b: 1 }) + B.T(250, 190, 'B', { b: 1 }) + B.T(408, 190, 'C', { b: 1 }), 'A in der Mitte dick, B am Rand dick, C überall gleich dick'));
+}
+window.LERNPFAD = {
+  id: 'p7-linsen', klasse: 'Physik 7a', titel: 'Brechung, Linsen und Brille',
+  text: 'Sechs Stationen von der Münze im Wasser bis zur passenden Brille. Die Reihenfolge ist frei.',
+  stationen: [
+  { name: 'Lichtbrechung', kann: 'Ich kann vorhersagen, in welche Richtung Licht gebrochen wird.', schritte: [
+    { art: 'wahl', check: true, frage: 'Licht geht schräg von Luft in Wasser. Welches Bild stimmt?',
+      a: [{ t: wasser(35, 'Strahl wird zum Lot hin gebrochen'), ok: true }, { t: wasser(50, 'Strahl läuft gerade weiter'), fb: 'Schräg auftreffendes Licht ändert an der Wasseroberfläche seine Richtung.' }, { t: wasser(66, 'Strahl wird vom Lot weg gebrochen'), fb: 'So ist es beim umgekehrten Weg, von Wasser in Luft.' }],
+      warum: 'Beim Übergang von Luft in Wasser wird das Licht zum Lot hin gebrochen.' },
+    { art: 'info', titel: 'Zur Erinnerung: die Lichtbrechung', html: '<p>An der Grenze zweier durchsichtiger Stoffe ändert schräg einfallendes Licht seine Richtung.</p><div class="tab"><table><tr><th>Weg des Lichts</th><th>Brechung</th></tr><tr><td>Luft in Wasser oder Glas</td><td><b>zum Lot hin</b></td></tr><tr><td>Wasser oder Glas in Luft</td><td><b>vom Lot weg</b></td></tr><tr><td>senkrecht auf die Grenze</td><td>keine</td></tr></table></div><p>Zum Ausprobieren: <a href="sim-4-4-brechung.html#l1" target="_blank" rel="noopener">Simulation „Münze in der Tasse“</a></p>' },
+    { art: 'sortieren', frage: 'Wie wird das Licht gebrochen?', sorten: ['zum Lot hin', 'vom Lot weg', 'gar nicht'],
+      dinge: [{ t: 'Sonnenlicht fällt schräg in einen Pool.', s: 0, fb: 'Der Weg geht von Luft in Wasser.' }, { t: 'Licht kommt schräg aus einem Aquarium heraus.', s: 1, fb: 'Der Weg geht aus dem Wasser in die Luft.' }, { t: 'Eine Taschenlampe leuchtet senkrecht von oben auf einen See.', s: 2, fb: 'Der Strahl liegt genau auf dem Lot.' }, { t: 'Licht verlässt schräg eine Glaskugel.', s: 1, fb: 'Der Weg geht von Glas in Luft.' }] },
+    { art: 'reihe', frage: 'Eine Münze liegt im Wasser und scheint höher zu liegen, als sie ist. Bringe die Erklärung in die richtige Reihenfolge.',
+      saetze: ['Licht läuft von der Münze durch das Wasser nach oben.', 'An der Wasseroberfläche wird es vom Lot weg gebrochen.', 'Das gebrochene Licht kommt ins Auge.', 'Das Gehirn verlängert den Lichtweg gerade nach hinten.', 'Wir sehen die Münze höher, als sie wirklich liegt.'], tipp: 'Beginne bei der Münze und folge dem Licht.' },
+    { art: 'wahl', frage: 'Ein Fischreiher will einen Fisch im See fangen. Er blickt schräg ins Wasser. Wohin muss er stoßen?',
+      a: [{ t: 'genau dorthin, wo er den Fisch sieht', fb: 'Dort ist nur das Bild. Der Fisch scheint höher zu liegen.' }, { t: 'etwas tiefer', ok: true }, { t: 'etwas höher', fb: 'Denk an die Münze: Liegt sie höher oder tiefer, als sie aussieht?' }], warum: 'Der Fisch schwimmt tiefer, als er aussieht. Reiher haben das gelernt.' }
+  ] },
+  { name: 'Totalreflexion', kann: 'Ich kann erklären, warum Licht in einer Glasfaser bleibt.', schritte: [
+    { art: 'wahl', check: true, frage: 'Wann kann Licht an der Wasseroberfläche vollständig zurückgeworfen werden?',
+      a: [{ t: 'wenn es sehr schräg von Wasser in Luft gehen soll', ok: true }, { t: 'wenn es sehr schräg von Luft in Wasser gehen soll', fb: 'In diese Richtung kommt immer ein Teil des Lichts ins Wasser.' }, { t: 'wenn es senkrecht auf die Oberfläche trifft', fb: 'Senkrecht geht das Licht gerade hindurch.' }], warum: 'Das nennt man Totalreflexion. Die Oberfläche wirkt dann von unten wie ein Spiegel.' },
+    { art: 'info', titel: 'Zur Erinnerung: Totalreflexion', html: '<p>Von Wasser in Luft wird Licht vom Lot weg gebrochen. Je schräger es ankommt, desto flacher tritt es aus. Ab einem bestimmten Winkel kommt <b>gar kein Licht</b> mehr heraus. Alles wird reflektiert.</p><div class="merk"><b>Merke:</b> Totalreflexion gibt es nur auf dem Weg von Wasser oder Glas in Luft und nur bei großem Einfallswinkel.</div><p>Zum Ausprobieren: <a href="sim-4-4-brechung.html#l2" target="_blank" rel="noopener">Simulation „Winkel messen“</a></p>' },
+    { art: 'labor', labor: 'brechung', frage: 'Untersuche, wie das Licht an der Wasseroberfläche abknickt.', warum: 'Ab etwa 49° bleibt das Licht im Wasser. Bei Glas passiert das schon ab etwa 42°.' },
+    { art: 'wahl', mehr: true, frage: 'Warum kommt das Licht auch durch eine gebogene Glasfaser?',
+      a: [{ t: 'Es trifft immer sehr schräg auf den Rand.', ok: true }, { t: 'Am Rand wird es jedes Mal total reflektiert.', ok: true }, { t: 'In Glas läuft Licht in Kurven.', fb: 'Auch in Glas läuft das Licht geradeaus, von Rand zu Rand.' }, { t: 'Die Faser ist innen mit Metall verspiegelt.', fb: 'Ein Metallspiegel ist gar nicht nötig.' }], warum: 'So kommt das Internet über Glasfaserkabel ins Haus.' }
+  ] },
+  { name: 'Linsen', kann: 'Ich kann Sammel- und Zerstreuungslinsen unterscheiden.', schritte: [
+    { art: 'wahl', check: true, frage: 'Mit welcher Linse kannst du Sonnenlicht in einem Punkt sammeln?', html: function () { return linsenform(); }, fest: true,
+      a: [{ t: 'Linse A', ok: true }, { t: 'Linse B', fb: 'Sie ist am Rand dicker als in der Mitte und zerstreut das Licht.' }, { t: 'Scheibe C', fb: 'Sie ist überall gleich dick und sammelt nichts.' }], warum: 'Linse A ist in der Mitte dicker als am Rand. Das ist eine Sammellinse.' },
+    { art: 'info', titel: 'Zur Erinnerung: zwei Arten von Linsen', html: '<div class="tab"><table><tr><th></th><th>Sammellinse</th><th>Zerstreuungslinse</th></tr><tr><th>Form</th><td>in der Mitte dicker</td><td>am Rand dicker</td></tr><tr><th>paralleles Licht</th><td>trifft sich im Brennpunkt</td><td>läuft auseinander</td></tr></table></div><p>Der Abstand von der Linse zum <b>Brennpunkt F</b> heißt <b>Brennweite f</b>.</p>' },
+    { art: 'sortieren', frage: 'Welche Linse ist gemeint?', sorten: ['Sammellinse', 'Zerstreuungslinse'],
+      dinge: [{ t: 'Lupe', s: 0, fb: 'Mit einer Lupe kann man Sonnenlicht bündeln.' }, { t: 'fühlt sich in der Mitte dünner an als am Rand', s: 1, fb: 'Schau dir die Tabelle noch einmal an.' }, { t: 'macht ein Lichtbündel breiter', s: 1, fb: 'Breiter heißt: Die Strahlen laufen auseinander.' }, { t: 'erzeugt ein Bild auf der Leinwand im Kino', s: 0, fb: 'Dafür müssen sich Strahlen treffen.' }] },
+    { art: 'wahl', frage: 'Mia hält eine Sammellinse in die Sonne. 12 cm hinter der Linse ist der Lichtfleck auf dem Boden am kleinsten. Was hat sie gemessen?',
+      a: [{ t: 'die Dicke der Linse', fb: 'Sie hat einen Abstand hinter der Linse gemessen.' }, { t: 'die Brennweite: f = 12 cm', ok: true }, { t: 'die doppelte Brennweite: f = 6,0 cm', fb: 'Sonnenlicht kommt fast parallel an. Wo trifft es sich?' }], warum: 'Das Sonnenlicht trifft sich im Brennpunkt. Achtung: Dort kann es brennen!' },
+    { art: 'wahl', frage: 'Welche Sammellinse bricht das Licht stärker?',
+      a: [{ t: 'die mit der Brennweite 5,0 cm', ok: true }, { t: 'die mit der Brennweite 20 cm', fb: 'Bei ihr treffen sich die Strahlen erst weit weg. Sie knickt das Licht also nur wenig.' }, { t: 'beide gleich', fb: 'Dann würden sich die Strahlen gleich weit hinter der Linse treffen.' }], warum: 'Kurze Brennweite bedeutet: Das Licht wird stark geknickt und trifft sich früh.' }
+  ] },
+  { name: 'Bilder mit der Linse', kann: 'Ich kann vorhersagen, welches Bild eine Sammellinse erzeugt.', schritte: [
+    { art: 'wahl', check: true, frage: 'Eine Linse bildet eine Kerze auf einen Schirm ab. Du deckst die obere Hälfte der Linse ab. Was siehst du auf dem Schirm?',
+      a: [{ t: 'nur noch die halbe Kerze', fb: 'Von jedem Punkt der Kerze geht Licht auch durch die freie Hälfte der Linse.' }, { t: 'die ganze Kerze, aber dunkler', ok: true }, { t: 'gar nichts mehr', fb: 'Durch die freie Hälfte kommt weiterhin Licht.' }], warum: 'Jeder Teil der Linse erzeugt das ganze Bild. Es kommt nur weniger Licht an.' },
+    { art: 'info', titel: 'Zur Erinnerung: zwei Strahlen reichen', html: '<ol><li>Der Strahl <b>parallel</b> zur Achse geht hinter der Linse durch den Brennpunkt F.</li><li>Der Strahl durch die <b>Mitte</b> der Linse geht gerade weiter.</li></ol><p>Wo sich beide treffen, liegt der Bildpunkt.</p><div class="merk"><b>Reelles Bild:</b> Die Strahlen treffen sich wirklich, ein Schirm fängt es auf.<br><b>Virtuelles Bild:</b> Die Strahlen scheinen nur von dort zu kommen, wie beim Spiegel.</div><p>Zum Ausprobieren: <a href="sim-4-7-linse.html#l2" target="_blank" rel="noopener">Simulation „Bild zeichnen“</a></p>' },
+    { art: 'labor', labor: 'linse', frage: 'Verschiebe die Kerze. Die Linse hat die Brennweite 10 cm.', warum: 'In der doppelten Brennweite (20 cm) ist das Bild gleich groß. Steht die Kerze näher als F, wird die Linse zur Lupe.' },
+    { art: 'sortieren', frage: 'Reelles oder virtuelles Bild?', sorten: ['reell', 'virtuell'],
+      dinge: [{ t: 'Film auf der Kinoleinwand', s: 0, fb: 'Die Leinwand ist ein Schirm.' }, { t: 'dein Spiegelbild im Bad', s: 1, fb: 'Hinter dem Spiegel ist kein Licht.' }, { t: 'vergrößerte Schrift in der Lupe', s: 1, fb: 'Kannst du dieses Bild mit einem Blatt Papier auffangen?' }, { t: 'Bild auf dem Sensor der Handykamera', s: 0, fb: 'Der Sensor fängt das Licht auf.' }], warum: 'Prüffrage: Lässt sich das Bild mit einem Schirm auffangen?' }
+  ] },
+  { name: 'Auge und Kamera', kann: 'Ich kann den Aufbau von Auge und Kamera vergleichen.', schritte: [
+    { art: 'sortieren', check: true, frage: 'Welcher Teil der Kamera hat dieselbe Aufgabe?', sorten: ['Objektiv', 'Blende', 'Sensor'],
+      dinge: [{ t: 'Hornhaut und Augenlinse', s: 0, fb: 'Sie brechen das Licht, damit ein scharfes Bild entsteht.' }, { t: 'Iris mit Pupille', s: 1, fb: 'Sie regelt, wie viel Licht hineinkommt.' }, { t: 'Netzhaut', s: 2, fb: 'Hier entsteht das Bild.' }] },
+    { art: 'info', titel: 'Zur Erinnerung: Auge und Kamera', html: '<div class="tab"><table><tr><th>Aufgabe</th><th>Auge</th><th>Kamera</th></tr><tr><td>Licht brechen</td><td>Hornhaut und Augenlinse</td><td>Objektiv</td></tr><tr><td>Lichtmenge regeln</td><td>Iris mit Pupille</td><td>Blende</td></tr><tr><td>Bild auffangen</td><td>Netzhaut</td><td>Sensor</td></tr></table></div><p>Das Bild auf der Netzhaut ist verkleinert und steht auf dem Kopf. Das Gehirn dreht es um.</p>' },
+    { art: 'wahl', frage: 'Du kommst aus der Sonne in ein dunkles Zimmer. Was macht deine Pupille?',
+      a: [{ t: 'Sie wird größer.', ok: true }, { t: 'Sie wird kleiner.', fb: 'Dann käme noch weniger Licht ins Auge.' }, { t: 'Sie bleibt gleich.', fb: 'Schau in den Spiegel und halte kurz die Hand vor das Auge.' }], warum: 'So kommt mehr Licht auf die Netzhaut.' },
+    { art: 'wahl', frage: 'Du schaust von der Tafel auf dein Heft. Wie stellt dein Auge scharf?',
+      a: [{ t: 'Die Augenlinse wird dicker und bricht das Licht stärker.', ok: true }, { t: 'Die Netzhaut rückt nach hinten.', fb: 'Die Netzhaut bleibt, wo sie ist.' }, { t: 'Die Pupille wird größer.', fb: 'Sie regelt nur die Lichtmenge.' }], warum: 'Viele Kameras machen es anders: Sie verschieben die Linse.' }
+  ] },
+  { name: 'Kurzsichtig, weitsichtig', kann: 'Ich kann die passende Brille auswählen und das begründen.', schritte: [
+    { art: 'wahl', check: true, frage: 'Ben liest ohne Probleme, kann aber die Tafel nicht scharf sehen. Was braucht er?',
+      a: [{ t: 'eine Brille mit Zerstreuungslinsen', ok: true }, { t: 'eine Brille mit Sammellinsen', fb: 'Sein Auge bricht das Licht schon zu stark. Eine Sammellinse macht das noch schlimmer.' }, { t: 'eine Lupe', fb: 'Eine Lupe hilft nur bei Dingen in der Nähe.' }], warum: 'Ben ist kurzsichtig: In der Nähe sieht er gut, in der Ferne unscharf.' },
+    { art: 'info', titel: 'Zur Erinnerung: Sehfehler und Brillen', html: '<div class="tab"><table><tr><th></th><th>kurzsichtig</th><th>weitsichtig</th></tr><tr><th>unscharf ist</th><td>die Ferne</td><td>die Nähe</td></tr><tr><th>Strahlen treffen sich</th><td>vor der Netzhaut</td><td>hinter der Netzhaut</td></tr><tr><th>Brille</th><td>Zerstreuungslinse</td><td>Sammellinse</td></tr></table></div><p>Eselsbrücke: Kurzsichtige sehen auf <b>kurze</b> Entfernung gut.</p><p>Zum Ausprobieren: <a href="sim-4-9-auge.html#l2" target="_blank" rel="noopener">Simulation „Brille probieren“</a></p>' },
+    { art: 'labor', labor: 'brille', frage: 'Zwei Kunden kommen in deine Optikwerkstatt. Finde die passende Brille.', warum: 'Die Brille verschiebt den Treffpunkt der Strahlen genau auf die Netzhaut.' },
+    { art: 'schreiben', frage: 'Oma hält die Zeitung mit ausgestreckten Armen, um sie lesen zu können. Berate sie: Welche Brille braucht sie und warum?',
+      muster: 'Oma sieht in der Nähe unscharf. Das Licht von der Zeitung würde sich erst hinter der Netzhaut treffen. Sie braucht eine Lesebrille mit Sammellinsen. Die bricht das Licht zusätzlich, damit es sich genau auf der Netzhaut trifft.',
+      punkte: ['In der Nähe sieht sie unscharf.', 'Die Strahlen treffen sich erst hinter der Netzhaut.', 'Sie braucht Sammellinsen.'] }
+  ] }
+  ],
+  ende: ''
+};
+</script>
+<script src="../assets/lernpfad.js"></script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>

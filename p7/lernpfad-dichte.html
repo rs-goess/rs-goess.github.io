@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3B47">
+<title>Die Dichte – Selbstlernpfad</title>
+<link href="../assets/schriften/schriften.css" rel="stylesheet">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<script src="../assets/katex/katex.min.js"></script>
+<link rel="stylesheet" href="../assets/lernpfad.css">
+</head>
+<body>
+<noscript><p style="color:#fff;padding:20px">Für den Lernpfad muss JavaScript eingeschaltet sein.</p></noscript>
+<script src="../assets/lernpfad-labor.js"></script>
+<script>
+/* Physik 7a · Selbstlernpfad zu 3.6/3.7 (Volumen, Dichte). Alles ohne Taschenrechner. Aufbau siehe assets/lernpfad.js */
+var GC = '\\,\\dfrac{\\mathrm{g}}{\\mathrm{cm^3}}', KD = '\\,\\dfrac{\\mathrm{kg}}{\\mathrm{dm^3}}', G = '\\,\\mathrm{g}', CM = '\\,\\mathrm{cm^3}', DM = '\\,\\mathrm{dm^3}', KG = '\\,\\mathrm{kg}';
+var gc = '$\\tfrac{\\mathrm{g}}{\\mathrm{cm^3}}$';
+window.LERNPFAD = {
+  id: 'p7-dichte', klasse: 'Physik 7a', titel: 'Die Dichte',
+  text: 'Sechs Stationen, die Reihenfolge ist frei. Jede beginnt mit einer Frage: Kannst du sie schon, geht es gleich ans Üben.',
+  stationen: [
+  { name: 'Was ist Dichte?', kann: 'Ich kann erklären, was die Dichte angibt.', schritte: [
+    { art: 'wahl', check: true, frage: 'Du halbierst eine Kugel aus Knete. Was gilt für die Dichte der halben Kugel?',
+      a: [{ t: 'Sie ist halb so groß.', fb: 'Die Masse ist halb so groß, das stimmt. Aber das Volumen auch.' }, { t: 'Sie ist gleich geblieben.', ok: true }, { t: 'Sie ist doppelt so groß.', fb: 'Dann müsste in jedem Kubikzentimeter doppelt so viel Masse stecken.' }],
+      warum: 'Masse und Volumen halbieren sich beide. In jedem Kubikzentimeter steckt noch genauso viel Knete.' },
+    { art: 'info', titel: 'Zur Erinnerung: die Dichte', html:
+      '<p>Die Dichte gibt an, welche <b>Masse 1 cm³</b> eines Stoffes hat.</p><p class="formel">$\\rho = \\dfrac{m}{V}$</p>' +
+      '<p>Stell dir gleich große Würfel mit 1 cm Kantenlänge vor:</p><div class="tab"><table><tr><th>Stoff</th><td>Holz</td><td>Wasser</td><td>Aluminium</td><td>Eisen</td><td>Gold</td></tr><tr><th>Masse von 1 cm³</th><td>0,70 g</td><td>1,0 g</td><td>2,7 g</td><td>7,8 g</td><td>19,3 g</td></tr></table></div>' +
+      '<div class="merk"><b>Merke:</b> Die Dichte hängt nur vom Stoff ab, nicht davon, wie viel du davon hast. Deshalb kann man einen Stoff an seiner Dichte erkennen.</div>' },
+    { art: 'sortieren', frage: 'Du trinkst eine volle Wasserflasche halb leer. Was passiert mit dem Wasser in der Flasche?', sorten: ['wird kleiner', 'bleibt gleich'],
+      dinge: [{ t: 'Masse des Wassers', s: 0, fb: 'Es ist weniger Wasser da.' }, { t: 'Volumen des Wassers', s: 0, fb: 'Das Wasser füllt weniger Platz aus.' }, { t: 'Dichte des Wassers', s: 1, fb: 'Es ist immer noch Wasser: 1 cm³ hat 1,0 g.' }, { t: 'Masse von 1 cm³ Wasser', s: 1, fb: 'Genau das ist die Dichte. Sie hängt nicht von der Menge ab.' }],
+      warum: 'Masse und Volumen hängen von der Menge ab, die Dichte nur vom Stoff.' },
+    { art: 'wahl', frage: 'Beide Kästen sind gleich groß und enthalten die gleichen Teilchen. In welchem Kasten ist die Dichte größer?', html: function () { return BILD.teilchen(['gas', 'fest']); }, fest: true,
+      a: [{ t: 'In Kasten A', fb: 'Zähle nach: Hier sind viel weniger Teilchen im gleichen Volumen.' }, { t: 'In Kasten B', ok: true }, { t: 'In beiden gleich, es sind ja dieselben Teilchen.', fb: 'Die Teilchen sind gleich schwer. Aber wie viele sind jeweils im Kasten?' }],
+      warum: 'In Kasten B sind mehr Teilchen im gleichen Volumen. Also ist dort die Masse größer und damit auch die Dichte.' },
+    { art: 'schreiben', frage: 'Lea sagt: „1,0 kg Eisen hat eine größere Dichte als 100 g Eisen.“ Erkläre, was daran falsch ist.',
+      muster: 'Beide Stücke sind aus Eisen, darum ist ihre Dichte gleich. Das große Stück hat zwar mehr Masse, aber auch mehr Volumen. Masse geteilt durch Volumen ergibt bei beiden 7,8 ' + gc + '.',
+      punkte: ['Die Dichte ist gleich, weil es derselbe Stoff ist.', 'Das große Stück hat mehr Masse und auch mehr Volumen.'] }
+  ] },
+  { name: 'Volumen messen', kann: 'Ich kann das Volumen eines Körpers mit Wasser bestimmen.', schritte: [
+    { art: 'zahl', check: true, frage: 'Ein Stein wird in den Messzylinder gelegt. Welches Volumen hat der Stein?', label: 'Volumen des Steins:', einh: 'cm³', ok: 30, html: function () { return BILD.zylinder([{ max: 100, strich: 10, zahl: 20, stand: 40, text: 'vorher' }, { max: 100, strich: 10, zahl: 20, stand: 70, stein: 1, text: 'nachher' }]); },
+      fehler: [{ w: 70, t: 'Das ist das Wasser <b>und</b> der Stein zusammen.' }, { w: 110, t: 'Du hast zusammengezählt. Um wie viel ist das Wasser gestiegen?' }, { w: 40, t: 'Das ist nur das Wasser vorher.' }],
+      warum: 'Das Wasser steigt von 40 ml auf 70 ml, also um 30 ml. Und 1 ml ist dasselbe wie 1 cm³.' },
+    { art: 'info', titel: 'Zur Erinnerung: Volumen mit Wasser messen', html: function () { return BILD.zylinder([{ max: 100, strich: 10, zahl: 20, stand: 50, text: '50 ml' }, { max: 100, strich: 10, zahl: 20, stand: 80, stein: 1, text: '80 ml' }]) +
+      '<ol><li>Wasser einfüllen und ablesen: 50 ml</li><li>Körper ganz untertauchen und wieder ablesen: 80 ml</li><li>Abziehen: 80 ml − 50 ml = 30 ml = 30 cm³</li></ol><div class="merk"><b>Merke:</b> 1 ml = 1 cm³ und 1 l = 1 dm³</div>'; } },
+    { art: 'zahl', frage: 'Achte auf die Skala: Wie viel Wasser ist im Messzylinder?', label: 'Volumen:', einh: 'ml', ok: 35, html: function () { return BILD.zylinder([{ max: 50, strich: 5, zahl: 10, stand: 35 }]); },
+      fehler: [{ w: 31, t: 'Ein Strich ist hier nicht 1 ml. Zähle die Striche von 30 bis 40.' }, { w: 30.5, t: 'Zwischen 30 und 40 ist nur ein kleiner Strich. Er steht genau in der Mitte.' }],
+      warum: 'Zwischen 30 und 40 liegt ein kleiner Strich. Jeder Strich bedeutet also 5 ml.' },
+    { art: 'sortieren', frage: 'Welche Angaben sind gleich viel wie 1 cm³, welche gleich viel wie 1 dm³?', sorten: ['1 cm³', '1 dm³'],
+      dinge: [{ t: '1 ml', s: 0, fb: 'Denk an den Messzylinder: 1 ml = 1 cm³.' }, { t: '1 l', s: 1, fb: 'Eine Milchpackung ist etwa ein Würfel mit 10 cm Kantenlänge.' }, { t: '1000 cm³', s: 1, fb: 'In einen Würfel mit 10 cm Kantenlänge passen 10 · 10 · 10 kleine Würfel.' }, { t: 'ein Würfel mit 1 cm Kantenlänge', s: 0, fb: '1 cm · 1 cm · 1 cm = 1 cm³' }, { t: 'ein Würfel mit 10 cm Kantenlänge', s: 1, fb: '10 cm = 1 dm' }] },
+    { art: 'reihe', frage: 'Eine Kartoffel passt nicht in den Messzylinder. Du nimmst ein Überlaufgefäß. In welcher Reihenfolge gehst du vor?',
+      saetze: ['Das Überlaufgefäß bis zum Ausguss mit Wasser füllen.', 'Den leeren Messzylinder unter den Ausguss stellen.', 'Die Kartoffel langsam ganz untertauchen.', 'Das Wasser im Messzylinder ablesen.'],
+      tipp: 'Was muss vorbereitet sein, bevor die Kartoffel ins Wasser kommt?', warum: 'Es läuft genau so viel Wasser über, wie die Kartoffel Platz braucht.' }
+  ] },
+  { name: 'Dichte berechnen', kann: 'Ich kann die Dichte berechnen und damit den Stoff bestimmen.', schritte: [
+    { art: 'zahl', check: true, frage: 'Ein Schlüssel hat die Masse 42 g und das Volumen 5,0 cm³. Berechne die Dichte.', label: 'Dichte:', einh: 'g/cm³', ok: 8.4, tipp: 'Teile die Masse durch das Volumen. 42 : 5 rechnest du leicht als 84 : 10.',
+      fehler: [{ w: 210, t: 'Du hast mal genommen. Dichte heißt: Masse <b>geteilt durch</b> Volumen.' }, { w: 0.119, tol: 0.003, t: 'Der Bruch steht falsch herum. Oben steht die Masse.' }],
+      loesung: { geg: ['$m = 42' + G + '$', '$V = 5,0' + CM + '$'], ges: '$\\rho$', re: [{ z: '$\\rho = \\dfrac{m}{V}$' }, { z: '$\\rho = \\dfrac{42' + G + '}{5,0' + CM + '}$', tipp: 'Verdopple oben und unten: aus 42 durch 5 wird 84 durch 10.' }, { z: '$\\rho = 8,4' + GC + '$' }], antwort: 'Der Schlüssel hat die Dichte $8,4' + '\\,\\tfrac{\\mathrm{g}}{\\mathrm{cm^3}}$. Er ist aus Messing.' },
+      warum: 'Der Schlüssel ist aus Messing, das hat die Dichte 8,4 ' + gc + '.' },
+    { art: 'info', titel: 'Zur Erinnerung: So schreibst du die Rechnung auf', html:
+      '<p>Beispiel: Ein Holzklotz hat die Masse 24 g und das Volumen 30 cm³.</p><div class="karo"><div class="li"><div><div class="z"><i>geg.:</i>$m = 24' + G + '$</div><div class="z">$V = 30' + CM + '$</div></div><div class="z"><i>ges.:</i>$\\rho$</div></div>' +
+      '<div class="re"><div class="z bruch">$\\rho = \\dfrac{m}{V}$</div><div class="z bruch">$\\rho = \\dfrac{24' + G + '}{30' + CM + '}$</div><div class="z bruch">$\\rho = 0,80' + GC + '$</div></div><div class="an">Der Holzklotz hat die Dichte $0,80\\,\\tfrac{\\mathrm{g}}{\\mathrm{cm^3}}$.</div></div>' +
+      '<p>Links stehen die Angaben, ganz unten das Gesuchte. Rechts: Formel, einsetzen mit Einheiten, Ergebnis.</p>' },
+    { art: 'zahl', frage: 'Ein Kieselstein hat die Masse 75 g. Sein Volumen siehst du im Bild. Berechne die Dichte.', label: 'Dichte:', einh: 'g/cm³', ok: 2.5, html: function () { return BILD.zylinder([{ max: 100, strich: 10, zahl: 20, stand: 50, text: 'vorher' }, { max: 100, strich: 10, zahl: 20, stand: 80, stein: 1, text: 'nachher' }]); },
+      tipp: 'Bestimme zuerst das Volumen des Steins: Um wie viel steigt das Wasser?',
+      fehler: [{ w: 0.94, tol: 0.01, t: 'Du hast durch 80 geteilt. Das ist Wasser und Stein zusammen.' }, { w: 1.5, t: 'Du hast durch 50 geteilt. Das ist nur das Wasser vorher.' }, { w: 0.4, t: 'Der Bruch steht falsch herum. Oben steht die Masse.' }],
+      loesung: { geg: ['$m = 75' + G + '$', '$V = 80\\,\\mathrm{ml} - 50\\,\\mathrm{ml}$', '$V = 30\\,\\mathrm{ml} = 30' + CM + '$'], ges: '$\\rho$', re: [{ z: '$\\rho = \\dfrac{m}{V}$' }, { z: '$\\rho = \\dfrac{75' + G + '}{30' + CM + '}$' }, { z: '$\\rho = 2,5' + GC + '$', tipp: '30 passt zweimal in 75, es bleiben 15. Das ist die Hälfte von 30.' }], antwort: 'Der Kieselstein hat die Dichte $2,5\\,\\tfrac{\\mathrm{g}}{\\mathrm{cm^3}}$.' } },
+    { art: 'zahl', frage: 'Ein Glas Honig enthält 0,50 l Honig mit der Masse 700 g. Berechne die Dichte in g/cm³.', label: 'Dichte:', einh: 'g/cm³', ok: 1.4, tipp: 'Rechne zuerst um: 1 l = 1000 cm³.',
+      fehler: [{ w: 1400, t: 'Du hast durch 0,50 l geteilt. Rechne die Liter zuerst in cm³ um.' }, { w: 14, t: 'Prüfe die Umrechnung: 0,50 l sind 500 cm³.' }, { w: 350, t: 'Du hast mal genommen. Dichte heißt: Masse geteilt durch Volumen.' }],
+      loesung: { geg: ['$m = 700' + G + '$', '$V = 0,50\\,\\mathrm{l} = 500' + CM + '$'], ges: '$\\rho$', re: [{ z: '$\\rho = \\dfrac{m}{V}$' }, { z: '$\\rho = \\dfrac{700' + G + '}{500' + CM + '}$', tipp: 'Kürze mit 100: Dann steht da 7 durch 5.' }, { z: '$\\rho = 1,4' + GC + '$' }], antwort: 'Honig hat die Dichte $1,4\\,\\tfrac{\\mathrm{g}}{\\mathrm{cm^3}}$.' },
+      warum: 'Honig sinkt deshalb in Wasser nach unten.' }
+  ] },
+  { name: 'Masse und Volumen berechnen', kann: 'Ich kann die Formel umstellen und Masse oder Volumen berechnen.', schritte: [
+    { art: 'zahl', check: true, frage: 'Eine Leiste aus Aluminium hat das Volumen 20 cm³. Die Dichte ist 2,7 g/cm³. Berechne die Masse.', label: 'Masse:', einh: 'g', ok: 54, tipp: '1 cm³ hat 2,7 g. Wie viel haben dann 20 cm³?',
+      fehler: [{ w: 7.4, tol: 0.1, t: 'Du hast geteilt. Jeder der 20 Kubikzentimeter hat 2,7 g.' }, { w: 0.135, tol: 0.002, t: 'Du hast geteilt. Jeder der 20 Kubikzentimeter hat 2,7 g.' }],
+      loesung: { geg: ['$V = 20' + CM + '$', '$\\rho = 2,7' + GC + '$'], ges: '$m$', re: [{ z: '$\\rho = \\dfrac{m}{V}$', cmd: '\\cdot V' }, { z: '$m = \\rho \\cdot V$', tipp: 'Beide Seiten mit V malnehmen. Rechts kürzt sich V weg.' }, { z: '$m = 2,7' + GC + ' \\cdot 20' + CM + '$' }, { z: '$m = 54' + G + '$' }], antwort: 'Die Leiste hat die Masse 54 g.' } },
+    { art: 'info', titel: 'Zur Erinnerung: die Formel umstellen', html:
+      '<p>Du willst die <b>Masse</b>: Nimm beide Seiten mit $V$ mal.</p><p class="formel">$\\rho = \\dfrac{m}{V} \\quad |\\,\\cdot V \\qquad\\Rightarrow\\qquad m = \\rho \\cdot V$</p><p>Du willst das <b>Volumen</b>: Teile danach noch durch $\\rho$.</p><p class="formel">$\\rho \\cdot V = m \\quad |\\,:\\rho \\qquad\\Rightarrow\\qquad V = \\dfrac{m}{\\rho}$</p>' +
+      '<div class="merk"><b>Kurze Probe im Kopf:</b> 1 cm³ Eisen hat 7,8 g. Dann haben 10 cm³ zehnmal so viel, also 78 g. Passt deine Rechnung dazu?</div>' },
+    { art: 'zahl', frage: 'Eine Goldkette hat die Masse 38,6 g. Gold hat die Dichte 19,3 g/cm³. Berechne das Volumen.', label: 'Volumen:', einh: 'cm³', ok: 2, tipp: 'Wie oft passen 19,3 g in 38,6 g?',
+      fehler: [{ w: 745, tol: 1, t: 'Du hast mal genommen. So groß wäre fast eine Milchpackung.' }, { w: 0.5, t: 'Der Bruch steht falsch herum: Oben steht die Masse.' }],
+      loesung: { geg: ['$m = 38,6' + G + '$', '$\\rho = 19,3' + GC + '$'], ges: '$V$', re: [{ z: '$\\rho = \\dfrac{m}{V}$', cmd: '\\cdot V' }, { z: '$\\rho \\cdot V = m$', cmd: ':\\rho' }, { z: '$V = \\dfrac{m}{\\rho}$' }, { z: '$V = \\dfrac{38,6' + G + '}{19,3\\,\\tfrac{\\mathrm{g}}{\\mathrm{cm^3}}}$', tipp: '38,6 ist genau das Doppelte von 19,3.' }, { z: '$V = 2,00' + CM + '$' }], antwort: 'Die Kette hat das Volumen $2,00\\,\\mathrm{cm^3}$.' } },
+    { art: 'zahl', frage: 'Ein leeres Aquarium hat die Masse 14 kg. Es wird mit 50 l Wasser gefüllt. Berechne, welche Masse der Tisch tragen muss.', label: 'Gesamte Masse:', einh: 'kg', ok: 64, tipp: '1 l Wasser hat die Masse 1 kg. Und das Aquarium selbst?',
+      fehler: [{ w: 50, t: 'Das ist nur das Wasser. Das Aquarium steht auch auf dem Tisch.' }, { w: 14, t: 'Das ist nur das leere Aquarium.' }],
+      loesung: { geg: ['$V = 50\\,\\mathrm{l} = 50' + DM + '$', '$\\rho = 1,0' + KD + '$', '$m_{\\mathrm{leer}} = 14' + KG + '$'], ges: '$m_{\\mathrm{gesamt}}$', re: [{ z: '$\\rho = \\dfrac{m}{V}$', cmd: '\\cdot V' }, { z: '$m = \\rho \\cdot V$' }, { z: '$m = 1,0' + KD + ' \\cdot 50' + DM + '$' }, { z: '$m = 50' + KG + '$' }, { z: '$m_{\\mathrm{gesamt}} = 50' + KG + ' + 14' + KG + ' = 64' + KG + '$' }], antwort: 'Der Tisch muss 64 kg tragen.' } }
+  ] },
+  { name: 'Schwimmen oder sinken?', kann: 'Ich kann mit der Dichte vorhersagen, ob ein Körper schwimmt.', schritte: [
+    { art: 'wahl', check: true, frage: 'Ein Holzklotz schwimmt im Wasser. Du sägst ihn in ein großes und ein kleines Stück. Was passiert mit den Stücken im Wasser?',
+      a: [{ t: 'Beide schwimmen.', ok: true }, { t: 'Nur das kleine schwimmt, denn es ist leichter.', fb: 'Auf die Masse allein kommt es nicht an. Der ganze Klotz war ja noch schwerer und ist geschwommen.' }, { t: 'Nur das große schwimmt, denn es wird stärker getragen.', fb: 'Hat sich der Stoff geändert?' }, { t: 'Beide sinken.', fb: 'Durch das Sägen ändert sich der Stoff nicht.' }],
+      warum: 'Beide Stücke sind aus demselben Holz und haben dieselbe Dichte. Sie ist kleiner als die von Wasser.' },
+    { art: 'info', titel: 'Zur Erinnerung: Vergleiche mit Wasser', html:
+      '<p>Wasser hat die Dichte 1,0 ' + gc + '.</p><div class="tab"><table><tr><th>Dichte des Körpers</th><th>Der Körper …</th></tr><tr><td>kleiner als die von Wasser</td><td>schwimmt</td></tr><tr><td>gleich groß</td><td>schwebt</td></tr><tr><td>größer als die von Wasser</td><td>sinkt</td></tr></table></div><p>Nicht die Masse allein entscheidet, sondern Masse und Volumen zusammen.</p>' },
+    { art: 'labor', labor: 'schwimmen', frage: 'Stelle Masse und Volumen ein und lege den Körper ins Wasser. Schaffst du alle drei?', warum: 'Beim Schweben sind die Zahlen für Masse (in g) und Volumen (in cm³) gleich. Dann ist die Dichte genau 1,0 ' + gc + '.' },
+    { art: 'sortieren', frage: 'Schwimmt oder sinkt der Körper in Wasser? Entscheide mit der Dichte.', sorten: ['schwimmt', 'sinkt'],
+      dinge: [{ t: 'Kerzenwachs: 0,90 ' + gc, s: 0, fb: 'Vergleiche mit 1,0.' }, { t: 'Bernstein: 1,1 ' + gc, s: 1, fb: '1,1 ist größer als 1,0.' }, { t: 'Ebenholz: 1,2 ' + gc, s: 1, fb: 'Nicht jedes Holz schwimmt. Entscheidend ist die Dichte.' }, { t: 'Bimsstein: 0,60 ' + gc, s: 0, fb: 'Nicht jeder Stein sinkt. Entscheidend ist die Dichte.' }, { t: 'Eis: 0,92 ' + gc, s: 0, fb: 'Vergleiche mit 1,0.' }],
+      warum: 'Es gibt also Holz, das sinkt, und Stein, der schwimmt.' },
+    { art: 'wahl', frage: 'Bernstein sinkt in Leitungswasser. In stark gesalzenem Wasser schwimmt er. Warum?',
+      a: [{ t: 'Salzwasser hat eine größere Dichte als Bernstein.', ok: true }, { t: 'Das Salz macht den Bernstein leichter.', fb: 'Der Bernstein hat sich nicht verändert. Was hat sich verändert?' }, { t: 'Die Salzkörner halten den Bernstein oben fest.', fb: 'Das Salz ist im Wasser gelöst, da sind keine Körner mehr.' }],
+      warum: 'So trennt man am Strand Bernstein von Steinen: Im Salzwasser schwimmt der Bernstein, die Steine sinken.' }
+  ] },
+  { name: 'Knobelstation', kann: 'Ich kann mein Wissen über die Dichte auf Neues anwenden.', schritte: [
+    { art: 'labor', labor: 'schichten', frage: 'Vier Flüssigkeiten kommen vorsichtig in ein Glas. In welcher Reihenfolge liegen sie?', opt: { stoffe: [{ t: 'Milch', d: 1.03, f: '#F4F1E6' }, { t: 'Speiseöl', d: 0.92, f: '#F3D36B' }, { t: 'Sirup', d: 1.3, z: '1,30', f: '#C77B3A' }, { t: 'Spiritus', d: 0.8, z: '0,80', f: '#B9D8F0' }] }, warum: 'Der Stoff mit der größten Dichte liegt ganz unten, der mit der kleinsten ganz oben.' },
+    { art: 'zahl', frage: 'Ein König zweifelt: Ist seine Krone aus reinem Gold? Sie hat die Masse 1200 g und verdrängt 75 cm³ Wasser. Berechne die Dichte.', label: 'Dichte:', einh: 'g/cm³', ok: 16, tipp: 'Kürze zuerst mit 25: Aus 75 wird 3, aus 1200 wird 48.',
+      fehler: [{ w: 90000, t: 'Du hast mal genommen. Dichte heißt: Masse geteilt durch Volumen.' }, { w: 0.0625, tol: 0.001, t: 'Der Bruch steht falsch herum. Oben steht die Masse.' }],
+      loesung: { geg: ['$m = 1200' + G + '$', '$V = 75' + CM + '$'], ges: '$\\rho$', re: [{ z: '$\\rho = \\dfrac{m}{V}$' }, { z: '$\\rho = \\dfrac{1200' + G + '}{75' + CM + '}$' }, { z: '$\\rho = 16' + GC + '$', tipp: 'Mit 25 gekürzt: 48 durch 3 ergibt 16.' }], antwort: 'Die Krone hat die Dichte $16\\,\\tfrac{\\mathrm{g}}{\\mathrm{cm^3}}$.' } },
+    { art: 'wahl', mehr: true, frage: 'Reines Gold hat 19,3 g/cm³, die Krone nur 16 g/cm³. Was kann der König daraus schließen?',
+      a: [{ t: 'Die Krone ist nicht aus reinem Gold.', ok: true }, { t: 'Im Gold ist ein Stoff mit kleinerer Dichte, zum Beispiel Silber.', ok: true }, { t: 'Die Krone ist zu klein für reines Gold.', fb: 'Die Dichte hängt nicht von der Größe ab.' }, { t: 'Im Gold ist ein Stoff mit größerer Dichte.', fb: 'Dann wäre die Dichte der Krone größer als 19,3.' }],
+      warum: 'Diese Geschichte erzählt man seit über 2000 Jahren von Archimedes.' },
+    { art: 'schreiben', frage: 'Stahl hat die Dichte 7,8 g/cm³. Trotzdem schwimmt ein Schiff aus Stahl. Erkläre.',
+      muster: 'Das Schiff besteht nicht nur aus Stahl. In seinem Rumpf ist sehr viel Luft. Teilt man die Masse des ganzen Schiffs durch sein ganzes Volumen, kommt weniger als 1,0 ' + gc + ' heraus. Darum schwimmt es.',
+      punkte: ['Im Schiff ist viel Luft.', 'Es zählt die Dichte des ganzen Schiffs, also mit der Luft.', 'Sie ist kleiner als die Dichte von Wasser.'] }
+  ] }
+  ],
+  ende: '<div class="kn-r"><a class="haupt" href="lernpfad-materie.html">Zum Lernpfad „Materie“</a></div>'
+};
+</script>
+<script src="../assets/lernpfad.js"></script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>

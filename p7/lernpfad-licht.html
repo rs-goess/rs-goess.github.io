@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3B47">
+<title>Licht, Schatten und Spiegel – Selbstlernpfad</title>
+<link href="../assets/schriften/schriften.css" rel="stylesheet">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<script src="../assets/katex/katex.min.js"></script>
+<link rel="stylesheet" href="../assets/lernpfad.css">
+</head>
+<body>
+<noscript><p style="color:#fff;padding:20px">Für den Lernpfad muss JavaScript eingeschaltet sein.</p></noscript>
+<script src="../assets/lernpfad-labor.js"></script>
+<script>
+/* Physik 7a · Selbstlernpfad zu 4.1 bis 4.3 (Sehen, Schatten, Finsternisse, Spiegel). Aufbau siehe assets/lernpfad.js */
+function sehen(art) {
+  var B = BILD, s = B.lampe(80, 50) + B.C(270, 200, 24, '#C0392B', '#7A1F15') + B.auge(460, 60, true) + B.T(80, 100, 'Lampe') + B.T(270, 250, 'Ball') + B.T(462, 105, 'Auge');
+  if (art === 'A') s += B.strahl(440, 74, 292, 186);
+  if (art === 'B') s += B.strahl(100, 65, 250, 183) + B.strahl(290, 185, 438, 75);
+  if (art === 'C') s += B.strahl(108, 50, 430, 58) + B.strahl(438, 75, 292, 186);
+  return '<span style="display:block;width:100%;max-width:330px">' + B.svg(540, 262, s, 'Lampe, Ball und Auge, Lichtweg ' + art) + '</span>';
+}
+function lochkarten() {
+  var B = BILD, s = B.lampe(50, 110) + B.auge(510, 110, true);
+  [[160, 0], [270, -34], [380, 0]].forEach(function (k, i) { s += B.L(k[0], 25, k[0], 101 + k[1], '#1F2F3D', 8) + B.L(k[0], 119 + k[1], k[0], 195, '#1F2F3D', 8) + B.T(k[0], 220, i + 1); });
+  return B.abb(B.svg(560, 230, s, 'Lampe, drei Lochkarten, Auge. Das Loch der mittleren Karte sitzt höher.'));
+}
+function spiegelbild(w, art) {
+  var B = BILD, a = w * Math.PI / 180, x = 270 - 200 * Math.sin(a), y = 210 - 200 * Math.cos(a), s = B.R(60, 210, 420, 12, '#C9D8E0', '#1F2F3D') + B.T(70, 246, 'Spiegel', { a: 'start' }) + B.L(270, 210, 270, 14, '#6B7780', 2, 'stroke-dasharray="8 7"') + B.T(280, 24, 'Lot', { a: 'start' }) + B.strahl(x, y, 270, 210);
+  if (art === 'lot') s += '<path d="M270 135 A75 75 0 0 0 ' + (270 - 75 * Math.sin(a)) + ' ' + (210 - 75 * Math.cos(a)) + '" fill="none" stroke="#1F2F3D" stroke-width="2"/>' + B.T(270 - 100 * Math.sin(a / 2), 210 - 100 * Math.cos(a / 2) + 6, w + '°');
+  else s += '<path d="M195 210 A75 75 0 0 1 ' + (270 - 75 * Math.sin(a)) + ' ' + (210 - 75 * Math.cos(a)) + '" fill="none" stroke="#1F2F3D" stroke-width="2"/>' + B.T(270 - 104 * Math.sin((a + Math.PI / 2) / 2), 210 - 104 * Math.cos((a + Math.PI / 2) / 2) + 8, (90 - w) + '°');
+  return B.abb(B.svg(540, 256, s, 'Lichtstrahl trifft auf einen Spiegel'));
+}
+window.LERNPFAD = {
+  id: 'p7-licht', klasse: 'Physik 7a', titel: 'Licht, Schatten und Spiegel',
+  text: 'Sechs Stationen, die Reihenfolge ist frei. Jede beginnt mit einer Frage: Kannst du sie schon, geht es gleich ans Üben.',
+  stationen: [
+  { name: 'Wie sehen wir?', kann: 'Ich kann den Weg des Lichts beim Sehen beschreiben.', schritte: [
+    { art: 'wahl', check: true, frage: 'Du siehst einen roten Ball. Welches Bild zeigt den Weg des Lichts richtig?',
+      a: [{ t: sehen('A'), fb: 'Aus dem Auge kommt kein Licht. Sonst könntest du im Dunkeln sehen.' }, { t: sehen('B'), ok: true }, { t: sehen('C'), fb: 'So blendet dich nur die Lampe. Wie kommt Licht vom Ball zu dir?' }],
+      warum: 'Die Lampe beleuchtet den Ball. Der Ball lenkt einen Teil des Lichts in dein Auge.' },
+    { art: 'info', titel: 'Zur Erinnerung: Sender und Empfänger', html:
+      '<ol><li><b>Lichtquellen</b> erzeugen selbst Licht, zum Beispiel Sonne, Kerze und Lampe.</li><li><b>Beleuchtete Körper</b> lenken nur fremdes Licht weiter.</li><li>Wir sehen etwas nur, wenn Licht davon in unser <b>Auge</b> kommt.</li></ol>' },
+    { art: 'sortieren', frage: 'Lichtquelle oder beleuchteter Körper?', sorten: ['Lichtquelle', 'beleuchteter Körper'],
+      dinge: [{ t: 'Sonne', s: 0 }, { t: 'Mond', s: 1, fb: 'Der Mond erzeugt kein Licht. Wer beleuchtet ihn?' }, { t: 'eingeschaltetes Tablet', s: 0, fb: 'Das Display leuchtet auch in einem dunklen Zimmer.' }, { t: 'Reflektor am Schulranzen', s: 1, fb: 'Leuchtet er auch, wenn kein Auto kommt?' }, { t: 'Glühwürmchen', s: 0, fb: 'Es leuchtet mitten in der Nacht von selbst.' }],
+      warum: 'Der Mond leuchtet nicht selbst. Wir sehen Sonnenlicht, das er zu uns lenkt.' },
+    { art: 'wahl', frage: 'Du sitzt in einem Raum ohne jedes Licht. Vor dir sitzt eine weiße Katze. Was siehst du nach zehn Minuten?',
+      a: [{ t: 'Die Katze, denn die Augen haben sich an das Dunkel gewöhnt.', fb: 'Gewöhnen hilft nur, wenn wenigstens ein bisschen Licht da ist.' }, { t: 'Nur die Katzenaugen, denn die leuchten.', fb: 'Katzenaugen lenken Licht nur zurück. Hier gibt es keines.' }, { t: 'Nichts', ok: true }],
+      warum: 'Ohne Lichtquelle kommt kein Licht zur Katze und keines in dein Auge.' }
+  ] },
+  { name: 'Licht unterwegs', kann: 'Ich kann mit der geradlinigen Ausbreitung des Lichts argumentieren.', schritte: [
+    { art: 'wahl', check: true, frage: 'Drei Karten haben je ein Loch. Das Loch in Karte 2 sitzt etwas höher. Sieht das Auge die Lampe?', html: function () { return lochkarten(); },
+      a: [{ t: 'Nein, denn Licht breitet sich geradlinig aus.', ok: true }, { t: 'Ja, das Licht geht durch jedes Loch.', fb: 'Lege in Gedanken ein Lineal an: Kommst du gerade durch alle drei Löcher?' }, { t: 'Ja, aber die Lampe ist schwächer.', fb: 'Dafür müsste das Licht einen Knick machen.' }],
+      warum: 'Nur wenn alle Löcher auf einer geraden Linie liegen, kommt das Licht durch.' },
+    { art: 'info', titel: 'Zur Erinnerung: Licht läuft geradeaus', html: '<ol><li>Licht breitet sich <b>geradlinig</b> und in alle Richtungen aus.</li><li>Den Weg zeichnen wir als <b>Lichtstrahl</b>: ein gerader Strich mit Pfeil.</li></ol><div class="merk"><b>Merke:</b> Der Lichtstrahl ist ein Modell. In Wirklichkeit gibt es immer ein ganzes Bündel Licht.</div>' },
+    { art: 'wahl', frage: 'Von der Seite siehst du den Lichtkegel einer Taschenlampe nicht. Bei Nebel siehst du ihn. Warum?',
+      a: [{ t: 'Nebeltröpfchen lenken Licht zur Seite in dein Auge.', ok: true }, { t: 'Im Nebel leuchtet die Lampe stärker.', fb: 'Die Lampe ist dieselbe. Was ist neu in der Luft?' }, { t: 'Der Nebel leuchtet selbst.', fb: 'Schalte in Gedanken die Lampe aus: Siehst du den Nebel dann noch?' }],
+      warum: 'Ohne Nebel läuft das Licht an dir vorbei. Du siehst nur Licht, das in dein Auge kommt.' },
+    { art: 'wahl', mehr: true, frage: 'Was stimmt über den Lichtstrahl?',
+      a: [{ t: 'Er ist ein Modell für den Weg des Lichts.', ok: true }, { t: 'Man zeichnet ihn mit dem Lineal.', ok: true }, { t: 'Der Pfeil zeigt vom Auge zur Lampe.', fb: 'Der Pfeil zeigt, wohin das Licht läuft.' }, { t: 'Eine Lampe sendet genau einen Lichtstrahl aus.', fb: 'Eine Lampe leuchtet in alle Richtungen.' }] }
+  ] },
+  { name: 'Schatten', kann: 'Ich kann erklären, wie ein Schatten entsteht und wann er größer wird.', schritte: [
+    { art: 'wahl', check: true, frage: 'Du stehst zwischen einer Lampe und einer Wand. Jetzt gehst du näher zur Lampe. Was passiert mit deinem Schatten an der Wand?',
+      a: [{ t: 'Er wird größer.', ok: true }, { t: 'Er wird kleiner.', fb: 'Zeichne die Strahlen, die gerade noch an dir vorbeigehen. Wo treffen sie die Wand?' }, { t: 'Er bleibt gleich groß.', fb: 'Probiere es gleich mit der Grafik aus.' }],
+      warum: 'Nahe an der Lampe versperrst du einem größeren Teil des Lichts den Weg.' },
+    { art: 'info', titel: 'Zur Erinnerung: So entsteht ein Schatten', html: '<ol><li>Licht breitet sich geradlinig aus.</li><li>Ein undurchsichtiger Körper hält einen Teil des Lichts auf.</li><li>Dahinter ist ein Raum, in den kein oder weniger Licht kommt: der <b>Schatten</b>.</li></ol><p>Seine Grenze zeichnest du mit den <b>Randstrahlen</b>. Das sind die Strahlen, die den Körper gerade noch berühren.</p><p>Zum Ausprobieren: <a href="sim-4-2-schatten.html#l1" target="_blank" rel="noopener">Simulation „Schatten ausprobieren“</a></p>' },
+    { art: 'labor', labor: 'schatten', frage: 'Verschiebe Lampe und Figur, bis der Schatten passt.', warum: 'Der Schatten wächst, wenn die Figur näher an der Lampe steht.' },
+    { art: 'wahl', frage: 'Beim Fußball unter Flutlicht hat jeder Spieler vier Schatten. Warum?',
+      a: [{ t: 'Das Flutlicht ist besonders hell.', fb: 'Eine sehr helle Lampe macht trotzdem nur einen Schatten.' }, { t: 'Es gibt vier Lichtmasten, jeder erzeugt einen Schatten.', ok: true }, { t: 'Das Gras spiegelt das Licht.', fb: 'Zähle die Lichtquellen.' }],
+      warum: 'Jede Lichtquelle erzeugt einen eigenen Schatten. Die Schatten sind nur grau, denn die anderen drei Masten leuchten hinein.' },
+    { art: 'schreiben', frage: 'Mittags ist dein Schatten kurz, abends lang. Erkläre.',
+      muster: 'Mittags steht die Sonne hoch. Das Licht kommt steil von oben, der Schatten auf dem Boden ist kurz. Abends steht die Sonne tief. Das Licht kommt flach von der Seite, darum trifft es erst weit hinter mir wieder auf den Boden.',
+      punkte: ['Mittags steht die Sonne hoch, abends tief.', 'Bei flachem Licht reicht der Schattenraum am Boden weiter.'] }
+  ] },
+  { name: 'Finsternisse', kann: 'Ich kann Sonnen- und Mondfinsternis unterscheiden.', schritte: [
+    { art: 'wahl', check: true, frage: 'Warum sehen wir manchmal nur einen halben Mond?',
+      a: [{ t: 'Die Erde wirft ihren Schatten auf den Mond.', fb: 'Das ist eine Mondfinsternis. Sie ist selten. Halbmond gibt es zweimal in jedem Monat.' }, { t: 'Wir sehen die beleuchtete Hälfte von der Seite.', ok: true }, { t: 'Wolken verdecken eine Hälfte.', fb: 'Der Halbmond ist auch bei klarem Himmel zu sehen.' }],
+      warum: 'Die Sonne beleuchtet immer eine Hälfte des Mondes. Je nach Stellung sehen wir davon mehr oder weniger.' },
+    { art: 'info', titel: 'Zur Erinnerung: Wer steht in der Mitte?', html: '<div class="tab"><table><tr><th></th><th>Reihenfolge</th><th>Schatten fällt</th></tr><tr><th>Sonnenfinsternis</th><td>Sonne, <b>Mond</b>, Erde</td><td>auf die Erde</td></tr><tr><th>Mondfinsternis</th><td>Sonne, <b>Erde</b>, Mond</td><td>auf den Mond</td></tr></table></div><p>Zum Ausprobieren: <a href="sim-4-2-schatten.html#l2" target="_blank" rel="noopener">Simulation „Finsternisse ausprobieren“</a></p>' },
+    { art: 'labor', labor: 'finsternis', frage: 'Verschiebe den Mond auf seiner Bahn. Tippe dann auf die passende Frage.', warum: 'In Wirklichkeit ist die Mondbahn leicht schräg. Darum gibt es nicht jeden Monat eine Finsternis.' },
+    { art: 'sortieren', frage: 'Sonnenfinsternis oder Mondfinsternis?', sorten: ['Sonnenfinsternis', 'Mondfinsternis'],
+      dinge: [{ t: 'Es wird mitten am Tag dunkel.', s: 0, fb: 'Welche Lichtquelle ist verdeckt?' }, { t: 'Der Mond steht im Schatten der Erde.', s: 1, fb: 'Wer wird hier verdunkelt?' }, { t: 'Man braucht zum Hinsehen eine Schutzbrille.', s: 0, fb: 'Bei welcher Finsternis schaust du zur Sonne?' }, { t: 'Sie ist nur bei Vollmond möglich.', s: 1, fb: 'Bei Vollmond steht die Erde zwischen Sonne und Mond.' }, { t: 'Man sieht sie überall, wo gerade Nacht ist.', s: 1, fb: 'Der Mondschatten trifft nur einen kleinen Fleck der Erde.' }] }
+  ] },
+  { name: 'Reflexion am Spiegel', kann: 'Ich kann vorhersagen, wohin ein Spiegel das Licht lenkt.', schritte: [
+    { art: 'zahl', check: true, frage: 'Wie groß ist der Reflexionswinkel?', label: 'Reflexionswinkel:', einh: '°', ok: 35, html: function () { return spiegelbild(35, 'lot'); },
+      fehler: [{ w: 55, t: 'Das wäre der Winkel zum Spiegel. Gemessen wird zum Lot.' }, { w: 70, t: 'Das ist der Winkel zwischen beiden Strahlen.' }], warum: 'Einfallswinkel und Reflexionswinkel sind gleich groß.' },
+    { art: 'info', titel: 'Zur Erinnerung: das Reflexionsgesetz', html: '<ol><li>Das <b>Lot</b> steht senkrecht auf dem Spiegel, dort, wo der Strahl auftrifft.</li><li>Alle Winkel misst man <b>zum Lot</b>, nicht zum Spiegel.</li><li>Einfallswinkel und Reflexionswinkel sind gleich groß.</li></ol>' },
+    { art: 'zahl', frage: 'Achtung, hier ist ein anderer Winkel eingezeichnet. Wie groß ist der Reflexionswinkel?', label: 'Reflexionswinkel:', einh: '°', ok: 60, html: function () { return spiegelbild(60, 'spiegel'); }, tipp: 'Zwischen Spiegel und Lot liegen genau 90°.',
+      fehler: [{ w: 30, t: '30° ist der Winkel zwischen Strahl und <b>Spiegel</b>. Gemessen wird zum Lot.' }, { w: 120, t: 'Das ist der Winkel zwischen beiden Strahlen.' }], warum: '90° − 30° = 60°. So groß sind Einfallswinkel und Reflexionswinkel.' },
+    { art: 'labor', labor: 'spiegel', frage: 'Lenke das Licht über den Spiegel auf den Stern.', warum: 'Beim zweiten Stern waren 25° zum Spiegel eingezeichnet, also 65° zum Lot.' },
+    { art: 'wahl', frage: 'In einem See spiegeln sich die Berge. Sobald Wind aufkommt, verschwindet das Spiegelbild. Warum?',
+      a: [{ t: 'Der Wind bläst das Licht weg.', fb: 'Wind verändert den Weg des Lichts nicht. Was verändert er am See?' }, { t: 'Die Wellen lenken das Licht in viele verschiedene Richtungen.', ok: true }, { t: 'Raues Wasser verschluckt das ganze Licht.', fb: 'Dann wäre der See schwarz.' }],
+      warum: 'An jeder Stelle gilt weiter das Reflexionsgesetz. Aber jede Stelle steht anders, wie bei Papier.' }
+  ] },
+  { name: 'Das Spiegelbild', kann: 'Ich kann begründen, wo das Spiegelbild liegt.', schritte: [
+    { art: 'zahl', check: true, frage: 'Du stehst 1,5 m vor einem Spiegel. Wie weit ist dein Spiegelbild von dir entfernt?', label: 'Entfernung:', einh: 'm', ok: 3, tipp: 'Das Bild liegt nicht auf dem Spiegel, sondern dahinter.',
+      fehler: [{ w: 1.5, t: 'So weit ist es bis zum Spiegel. Das Bild liegt aber noch dahinter.' }], warum: '1,5 m bis zum Spiegel und noch einmal 1,5 m dahinter ergibt 3,0 m.' },
+    { art: 'info', titel: 'Zur Erinnerung: Das Bild liegt hinter dem Spiegel', html: '<ol><li>Der Spiegel lenkt das Licht in dein Auge.</li><li>Dein Gehirn glaubt, dass Licht immer geradeaus gelaufen ist.</li><li>Darum siehst du das Bild <b>hinter</b> dem Spiegel, genauso weit weg wie der Gegenstand davor.</li></ol><p>Dort ist in Wirklichkeit kein Licht. Man kann das Bild nicht mit einem Schirm auffangen.</p>' },
+    { art: 'wahl', frage: 'Du fotografierst dich im Spiegel. Du stehst 2,0 m davor. Auf welche Entfernung stellt die Kamera scharf?',
+      a: [{ t: 'auf 1,0 m', fb: 'Das Bild liegt hinter dem Spiegel.' }, { t: 'auf 2,0 m', fb: 'Dann wäre der Spiegelrahmen scharf, aber nicht du.' }, { t: 'auf 4,0 m', ok: true }], warum: 'Das Licht läuft von dir zum Spiegel und wieder zurück: 2,0 m + 2,0 m.' },
+    { art: 'schreiben', frage: 'Vor einer Glasscheibe brennt eine Kerze. Genau gleich weit hinter der Scheibe steht ein Glas Wasser. Von vorne sieht es aus, als würde die Kerze im Wasser brennen. Erkläre.',
+      muster: 'Die Glasscheibe wirkt wie ein Spiegel. Das Spiegelbild der Kerze liegt genauso weit hinter der Scheibe wie die Kerze davor. Genau dort steht das Glas. Durch die Scheibe sieht man beides zugleich.',
+      punkte: ['Die Scheibe spiegelt einen Teil des Lichts.', 'Das Spiegelbild liegt gleich weit hinter der Scheibe.', 'Man sieht das Wasserglas durch die Scheibe hindurch.'] }
+  ] }
+  ],
+  ende: ''
+};
+</script>
+<script src="../assets/lernpfad.js"></script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>

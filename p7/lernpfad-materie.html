@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3B47">
+<title>Wiederholung: Materie – Selbstlernpfad</title>
+<link href="../assets/schriften/schriften.css" rel="stylesheet">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<script src="../assets/katex/katex.min.js"></script>
+<link rel="stylesheet" href="../assets/lernpfad.css">
+</head>
+<body>
+<noscript><p style="color:#fff;padding:20px">Für den Lernpfad muss JavaScript eingeschaltet sein.</p></noscript>
+<script src="../assets/lernpfad-labor.js"></script>
+<script>
+/* Physik 7a · Selbstlernpfad zur Wiederholung von Kapitel 3 (3.1 bis 3.8). Aufbau siehe assets/lernpfad.js */
+var GC = '\\,\\dfrac{\\mathrm{g}}{\\mathrm{cm^3}}', KD = '\\,\\dfrac{\\mathrm{kg}}{\\mathrm{dm^3}}', G = '\\,\\mathrm{g}', CM = '\\,\\mathrm{cm^3}', DM = '\\,\\mathrm{dm^3}', KG = '\\,\\mathrm{kg}';
+var gc = '$\\tfrac{\\mathrm{g}}{\\mathrm{cm^3}}$';
+/* Diagramm Masse über Volumen: 1 cm³ = 3,2 px, 1 g = 1,2 px */
+function diagramm() {
+  var B = BILD, s = '', X = function (v) { return 70 + v * 3.2; }, Y = function (m) { return 270 - m * 1.2; }, i;
+  for (i = 20; i <= 100; i += 20) s += B.L(X(i), 270, X(i), 30, '#DDE4E8', 1.5) + B.T(X(i), 292, i, { g: 16 });
+  for (i = 50; i <= 200; i += 50) s += B.L(70, Y(i), 390, Y(i), '#DDE4E8', 1.5) + B.T(62, Y(i) + 5, i, { a: 'end', g: 16 });
+  s += B.L(70, 270, 410, 270, '#1F2F3D', 2.5) + B.L(70, 270, 70, 20, '#1F2F3D', 2.5) + B.T(60, 288, '0', { g: 16, a: 'end' }) + B.T(400, 314, 'V in cm³', { g: 16 }) + B.T(78, 18, 'm in g', { a: 'start', g: 16 });
+  s += B.L(70, 270, X(70), Y(189), '#C0392B', 4) + B.L(70, 270, X(100), Y(100), '#0E7490', 4) + B.T(X(70) + 14, Y(189) + 6, 'A', { a: 'start', b: 1, f: '#C0392B', g: 22 }) + B.T(X(100) + 8, Y(100) + 4, 'B', { a: 'start', b: 1, f: '#0E7490', g: 22 });
+  return B.abb(B.svg(440, 322, s, 'Diagramm Masse über Volumen mit zwei Geraden A und B, A ist steiler'));
+}
+window.LERNPFAD = {
+  id: 'p7-materie', klasse: 'Physik 7a', titel: 'Wiederholung: Materie',
+  text: 'Sechs Stationen zu Kapitel 3. Beginne dort, wo du dich am unsichersten fühlst.',
+  stationen: [
+  { name: 'Fest, flüssig, gasförmig', kann: 'Ich kann die Aggregatzustände mit dem Teilchenmodell beschreiben.', schritte: [
+    { art: 'wahl', check: true, frage: 'Welches Bild zeigt eine Flüssigkeit?', html: function () { return BILD.teilchen(['fest', 'gas', 'fluessig']); }, fest: true,
+      a: [{ t: 'Bild A', fb: 'Hier sitzen die Teilchen ordentlich auf festen Plätzen.' }, { t: 'Bild B', fb: 'Hier sind die Abstände sehr groß.' }, { t: 'Bild C', ok: true }],
+      warum: 'In einer Flüssigkeit sind die Teilchen dicht beieinander, aber ungeordnet. Sie haben keine festen Plätze.' },
+    { art: 'info', titel: 'Zur Erinnerung: die drei Aggregatzustände', html:
+      '<div class="tab"><table><tr><th></th><th>fest</th><th>flüssig</th><th>gasförmig</th></tr><tr><th>Abstand</th><td>sehr klein</td><td>klein</td><td>sehr groß</td></tr><tr><th>Bewegung</th><td>schwingen am festen Platz</td><td>verschieben sich gegeneinander</td><td>bewegen sich frei und schnell</td></tr></table></div><p>Schau es dir in Bewegung an: <a href="sim-3-3-aggregatzustaende.html" target="_blank" rel="noopener">Simulation Aggregatzustände</a></p>' },
+    { art: 'sortieren', frage: 'Zu welchem Aggregatzustand passt der Satz?', sorten: ['fest', 'flüssig', 'gasförmig'],
+      dinge: [{ t: 'Die Teilchen schwingen nur an ihrem Platz.', s: 0, fb: 'Feste Plätze gibt es nur in einem Zustand.' }, { t: 'Der Stoff lässt sich leicht zusammendrücken.', s: 2, fb: 'Dafür müssen zwischen den Teilchen große Abstände sein.' }, { t: 'Der Stoff passt sich dem Gefäß an, behält aber sein Volumen.', s: 1, fb: 'Denk an Wasser im Glas.' }, { t: 'Die Teilchen verteilen sich im ganzen Raum.', s: 2, fb: 'Denk an den Geruch von Parfüm.' }] },
+    { art: 'sortieren', frage: 'Welcher Übergang ist das?', sorten: ['Schmelzen', 'Erstarren', 'Verdampfen', 'Kondensieren'],
+      dinge: [{ t: 'Deine Brille beschlägt, wenn du im Winter ins Haus kommst.', s: 3, fb: 'Aus unsichtbarem Wasserdampf werden Tröpfchen.' }, { t: 'Flüssige Schokolade wird im Kühlschrank hart.', s: 1, fb: 'Flüssig wird fest.' }, { t: 'Im Topf brodelt das Nudelwasser.', s: 2, fb: 'Flüssig wird gasförmig.' }, { t: 'Die Butter läuft in der heißen Pfanne auseinander.', s: 0, fb: 'Fest wird flüssig.' }] }
+  ] },
+  { name: 'Mit dem Teilchenmodell erklären', kann: 'Ich kann Beobachtungen mit dem Teilchenmodell erklären.', schritte: [
+    { art: 'wahl', check: true, frage: 'Ein Stahlseil einer Brücke wird im Sommer länger. Was passiert mit den Teilchen?',
+      a: [{ t: 'Sie werden größer.', fb: 'Die Teilchen selbst ändern sich nie. Was ändert sich beim Erwärmen dann?' }, { t: 'Es werden mehr Teilchen.', fb: 'Dann müsste das Seil auch schwerer werden.' }, { t: 'Sie bewegen sich stärker und brauchen mehr Platz.', ok: true }, { t: 'Sie lösen sich voneinander und fliegen umher.', fb: 'Dann wäre der Stahl gasförmig.' }],
+      warum: 'Die Teilchen bleiben gleich groß und gleich viele. Nur ihre Bewegung und ihr Abstand ändern sich.' },
+    { art: 'info', titel: 'Zur Erinnerung: das Teilchenmodell', html:
+      '<ol><li>Alle Stoffe bestehen aus winzigen Teilchen.</li><li>Die Teilchen sind immer in Bewegung.</li><li>Je höher die Temperatur, desto stärker bewegen sie sich.</li></ol><div class="merk"><b>Merke:</b> Ein Modell zeigt nur das Wichtige. In Wirklichkeit sind die Teilchen keine blauen Kugeln.</div>' },
+    { art: 'wahl', mehr: true, frage: 'Du gibst Zucker in Tee und rührst. Nach kurzer Zeit siehst du ihn nicht mehr. Welche Aussagen stimmen?',
+      a: [{ t: 'Die Zuckerteilchen sind noch da.', ok: true }, { t: 'Die Zuckerteilchen haben sich zwischen den Wasserteilchen verteilt.', ok: true }, { t: 'Der Zucker ist verschwunden.', fb: 'Probiere den Tee: Er schmeckt süß.' }, { t: 'Der Tee ist jetzt um die Masse des Zuckers schwerer.', ok: true }, { t: 'Die Zuckerteilchen sind geschmolzen.', fb: 'Der Zucker wird gelöst, nicht geschmolzen. Und ein einzelnes Teilchen kann nicht schmelzen.' }] },
+    { art: 'schreiben', frage: 'Ein Tropfen Tinte verteilt sich in heißem Wasser schneller als in kaltem. Erkläre mit dem Teilchenmodell.',
+      muster: 'In heißem Wasser bewegen sich die Teilchen schneller als in kaltem. Sie stoßen die Tintenteilchen öfter und stärker an. Darum verteilt sich die Tinte schneller.',
+      punkte: ['Bei höherer Temperatur bewegen sich die Teilchen schneller.', 'Wasserteilchen stoßen die Tintenteilchen an, beide mischen sich.'] }
+  ] },
+  { name: 'Reibung', kann: 'Ich kann die Reibungsarten unterscheiden und sagen, wann Reibung nützt.', schritte: [
+    { art: 'sortieren', check: true, frage: 'Welche Reibung wirkt hier?', sorten: ['Haftreibung', 'Gleitreibung', 'Rollreibung'],
+      dinge: [{ t: 'Eine Kiste steht auf einer schrägen Rampe und rutscht nicht.', s: 0, fb: 'Die Kiste bewegt sich nicht. Welche Reibung hält sie fest?' }, { t: 'Ein Schlitten saust den Hang hinunter.', s: 1, fb: 'Die Kufen rutschen über den Schnee.' }, { t: 'Du fährst Skateboard.', s: 2, fb: 'Was machen die Räder?' }, { t: 'Beim Gehen rutscht dein Schuh nicht weg.', s: 0, fb: 'Der Schuh steht beim Abstoßen fest auf dem Boden.' }] },
+    { art: 'info', titel: 'Zur Erinnerung: Reibung', html:
+      '<p>Reibung wirkt zwischen zwei Körpern, die sich berühren. Sie wirkt der Bewegung entgegen.</p><p class="formel">Haftreibung &gt; Gleitreibung &gt; Rollreibung</p><p>Raue Flächen verhaken sich stärker als glatte. Öl füllt die Lücken und verringert die Reibung.</p>' },
+    { art: 'sortieren', frage: 'Soll die Reibung hier groß oder klein sein?', sorten: ['groß', 'klein'],
+      dinge: [{ t: 'Fußballschuhe auf nassem Rasen', s: 0, fb: 'Was passiert, wenn du wegrutschst?' }, { t: 'quietschendes Türscharnier', s: 1, fb: 'Was tut man dagegen?' }, { t: 'Ski auf Schnee', s: 1, fb: 'Warum wachst man Ski?' }, { t: 'Kletterhände am Fels', s: 0, fb: 'Dafür nimmt man sogar Pulver für die Hände.' }, { t: 'Bremsen am Fahrrad', s: 0, fb: 'Ohne Reibung keine Bremswirkung.' }] },
+    { art: 'wahl', mehr: true, frage: 'Tim will prüfen, ob ein schwerer Klotz stärker reibt als ein leichter. Was muss er bei jeder Messung gleich lassen?',
+      a: [{ t: 'den Tisch, auf dem er zieht', ok: true }, { t: 'die Seite, auf der der Klotz liegt', ok: true }, { t: 'dass er gleichmäßig zieht', ok: true }, { t: 'die Masse des Klotzes', fb: 'Genau die Masse will er ja verändern.' }],
+      warum: 'Bei einem fairen Versuch verändert man nur eine Sache.' },
+    { art: 'schreiben', frage: 'Bei Regen brauchen Autos einen längeren Bremsweg. Erkläre.',
+      muster: 'Das Wasser füllt die Lücken der rauen Straße, ähnlich wie Öl. Reifen und Straße verhaken sich weniger, die Reibung wird kleiner. Darum bremst das Auto schwächer und braucht einen längeren Weg.',
+      punkte: ['Das Wasser liegt zwischen Reifen und Straße.', 'Die Reibung ist kleiner als auf trockener Straße.', 'Kleinere Reibung bedeutet schwächeres Bremsen.'] }
+  ] },
+  { name: 'Volumen', kann: 'Ich kann das Volumen berechnen und mit Wasser messen.', schritte: [
+    { art: 'zahl', check: true, frage: 'Welches Volumen hat der Stein?', label: 'Volumen des Steins:', einh: 'cm³', ok: 15, html: function () { return BILD.zylinder([{ max: 50, strich: 5, zahl: 10, stand: 25, text: 'vorher' }, { max: 50, strich: 5, zahl: 10, stand: 40, stein: 1, text: 'nachher' }]); },
+      fehler: [{ w: 40, t: 'Das ist das Wasser <b>und</b> der Stein zusammen.' }, { w: 65, t: 'Du hast zusammengezählt. Um wie viel ist das Wasser gestiegen?' }, { w: 19, t: 'Ein kleiner Strich bedeutet hier 5 ml, nicht 1 ml.' }],
+      warum: '40 ml − 25 ml = 15 ml = 15 cm³' },
+    { art: 'info', titel: 'Zur Erinnerung: zwei Wege zum Volumen', html:
+      '<p><b>Quader:</b> Länge mal Breite mal Höhe</p><p class="formel">$V = l \\cdot b \\cdot h$</p><p><b>Unregelmäßiger Körper:</b> ins Wasser tauchen und messen, um wie viel das Wasser steigt.</p><div class="merk"><b>Merke:</b> 1 ml = 1 cm³ und 1 l = 1 dm³ = 1000 cm³</div>' },
+    { art: 'zahl', frage: 'Ein Holzquader ist 8,0 cm lang, 5,0 cm breit und 4,0 cm hoch. Berechne sein Volumen.', label: 'Volumen:', einh: 'cm³', ok: 160, tipp: 'Rechne zuerst 5 · 4, dann mal 8.',
+      fehler: [{ w: 17, t: 'Du hast zusammengezählt. Beim Volumen wird malgenommen.' }, { w: 40, t: 'Das ist nur die Grundfläche. Es fehlt die Höhe.' }, { w: 184, t: 'Das ist die Oberfläche. Gesucht ist, wie viel hineinpasst.' }],
+      loesung: { geg: ['$l = 8,0\\,\\mathrm{cm}$', '$b = 5,0\\,\\mathrm{cm}$', '$h = 4,0\\,\\mathrm{cm}$'], ges: '$V$', re: [{ z: '$V = l \\cdot b \\cdot h$' }, { z: '$V = 8,0\\,\\mathrm{cm} \\cdot 5,0\\,\\mathrm{cm} \\cdot 4,0\\,\\mathrm{cm}$' }, { z: '$V = 160' + CM + '$' }], antwort: 'Der Quader hat das Volumen $160\\,\\mathrm{cm^3}$.' } },
+    { art: 'wahl', frage: 'Eine Trinkflasche fasst 0,75 l. Wie viele cm³ sind das?',
+      a: [{ t: '75 cm³', fb: '1 l sind 1000 cm³, nicht 100 cm³.' }, { t: '750 cm³', ok: true }, { t: '7,5 cm³', fb: 'So viel passt auf einen Esslöffel.' }, { t: '7500 cm³', fb: 'Das wären 7,5 Liter.' }], warum: '1 l = 1000 cm³, also 0,75 l = 750 cm³.' }
+  ] },
+  { name: 'Dichte', kann: 'Ich kann mit der Dichte rechnen und Diagramme deuten.', schritte: [
+    { art: 'zahl', check: true, frage: 'Ein Angelgewicht hat die Masse 113 g und das Volumen 10 cm³. Berechne die Dichte.', label: 'Dichte:', einh: 'g/cm³', ok: 11.3, tipp: 'Masse geteilt durch Volumen. Geteilt durch 10: Das Komma rückt eine Stelle nach links.',
+      fehler: [{ w: 1130, t: 'Du hast mal genommen. Dichte heißt: Masse geteilt durch Volumen.' }, { w: 0.088, tol: 0.002, t: 'Der Bruch steht falsch herum. Oben steht die Masse.' }],
+      loesung: { geg: ['$m = 113' + G + '$', '$V = 10' + CM + '$'], ges: '$\\rho$', re: [{ z: '$\\rho = \\dfrac{m}{V}$' }, { z: '$\\rho = \\dfrac{113' + G + '}{10' + CM + '}$' }, { z: '$\\rho = 11,3' + GC + '$' }], antwort: 'Das Angelgewicht ist aus Blei.' }, warum: 'Das ist die Dichte von Blei.' },
+    { art: 'info', titel: 'Zur Erinnerung: Rechnen mit der Dichte', html:
+      '<p class="formel">$\\rho = \\dfrac{m}{V} \\qquad m = \\rho \\cdot V \\qquad V = \\dfrac{m}{\\rho}$</p><p>Die Einheiten müssen zusammenpassen: g mit cm³ oder kg mit dm³.</p><p>Du willst ausführlich üben? <a href="lernpfad-dichte.html">Zum Lernpfad „Die Dichte“</a></p>' },
+    { art: 'zahl', frage: 'Eine Granitplatte hat das Volumen 20 dm³ und die Dichte 2,7 kg/dm³. Berechne ihre Masse.', label: 'Masse:', einh: 'kg', ok: 54, tipp: '1 dm³ hat 2,7 kg. Wie viel haben 20 dm³?',
+      fehler: [{ w: 7.4, tol: 0.1, t: 'Du hast geteilt. Jeder der 20 Kubikdezimeter hat 2,7 kg.' }, { w: 22.7, t: 'Du hast zusammengezählt.' }],
+      loesung: { geg: ['$V = 20' + DM + '$', '$\\rho = 2,7' + KD + '$'], ges: '$m$', re: [{ z: '$\\rho = \\dfrac{m}{V}$', cmd: '\\cdot V' }, { z: '$m = \\rho \\cdot V$' }, { z: '$m = 2,7' + KD + ' \\cdot 20' + DM + '$' }, { z: '$m = 54' + KG + '$' }], antwort: 'Die Granitplatte hat die Masse 54 kg.' }, warum: 'Die trägst du besser zu zweit.' },
+    { art: 'wahl', frage: 'Von zwei Stoffen A und B wurden mehrere Stücke gemessen. Welcher Stoff hat die größere Dichte?', html: function () { return diagramm(); }, fest: true,
+      a: [{ t: 'Stoff A', ok: true }, { t: 'Stoff B, die Linie ist länger.', fb: 'Eine längere Linie heißt nur: Es wurden größere Stücke gemessen.' }, { t: 'Beide gleich, beide sind Geraden.', fb: 'Lies bei 40 cm³ ab: Welche Masse hat A, welche hat B?' }],
+      warum: 'Bei gleichem Volumen hat A die größere Masse. Je steiler die Gerade, desto größer die Dichte.' }
+  ] },
+  { name: 'Schwimmen und erklären', kann: 'Ich kann Versuche mit der Dichte erklären.', schritte: [
+    { art: 'wahl', check: true, frage: 'Eine Mandarine schwimmt. Schält man sie, sinkt sie. Warum?',
+      a: [{ t: 'Ohne Schale ist sie schwerer.', fb: 'Du hast etwas weggenommen. Sie ist also leichter als vorher.' }, { t: 'In der Schale steckt viel Luft. Mit Schale ist die Dichte kleiner als die von Wasser.', ok: true }, { t: 'Ohne Schale ist sie kleiner, und kleine Dinge sinken.', fb: 'Ein winziges Stück Holz schwimmt auch.' }],
+      warum: 'Die Schale wirkt wie eine Schwimmweste: wenig Masse, viel Volumen.' },
+    { art: 'info', titel: 'Zur Erinnerung: So erklärst du es', html:
+      '<ol><li>Nenne beide Dichten: vom Körper und von der Flüssigkeit.</li><li>Vergleiche sie: Welche ist größer?</li><li>Schließe daraus: schwimmt, schwebt oder sinkt.</li></ol><p>Beispiel: Eis hat die Dichte 0,92 ' + gc + ', Wasser 1,0 ' + gc + '. Eis hat die kleinere Dichte. Darum schwimmt es.</p>' },
+    { art: 'labor', labor: 'schwimmen', frage: 'Stelle Masse und Volumen ein und lege den Körper ins Wasser. Schaffst du alle drei?', warum: 'Masse und Volumen entscheiden zusammen.' },
+    { art: 'reihe', frage: 'Ein U-Boot will tauchen. Bringe die Sätze in die richtige Reihenfolge.', saetze: ['Das U-Boot lässt Wasser in seine Tanks laufen.', 'Seine Masse wird größer, sein Volumen bleibt gleich.', 'Seine Dichte wird größer als die des Meerwassers.', 'Das U-Boot sinkt.'], warum: 'Zum Auftauchen drückt es das Wasser mit Luft wieder aus den Tanks.' },
+    { art: 'schreiben', frage: 'Bei einem Heißluftballon wird die Luft im Ballon erhitzt. Der Ballon steigt. Erkläre mit Teilchen und Dichte.',
+      muster: 'In der heißen Luft bewegen sich die Teilchen schneller und brauchen mehr Platz. Ein Teil der Luft wird unten aus dem Ballon gedrückt. Im gleichen Volumen sind jetzt weniger Teilchen, die Dichte ist kleiner als außen. Darum steigt der Ballon.',
+      punkte: ['Die Teilchen bewegen sich schneller und haben größere Abstände.', 'Im Ballon ist die Dichte der Luft kleiner als außen.', 'Ein Körper mit kleinerer Dichte steigt auf.'] }
+  ] }
+  ],
+  ende: ''
+};
+</script>
+<script src="../assets/lernpfad.js"></script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>
