@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3B47">
+<title>3.4 Spule im Magnetfeld und 3.5 Elektromotor – Simulation</title>
+<link rel="stylesheet" href="../assets/sim.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237A2E8E'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23fff' stroke-width='5'/%3E%3Cpath d='M32 32 L45 19' stroke='%23FFD23F' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<noscript><p style="color:#fff;padding:16px">Für die Simulation muss JavaScript eingeschaltet sein.</p></noscript>
+<script src="../assets/sim.js"></script>
+<script src="../assets/sim-em.js"></script>
+<script>
+/* 3.4 Spule im Magnetfeld und 3.5 Elektromotor. w = Winkel der Spule in rad: 0 = Spule liegt waagrecht (längs zum Feld, größte Drehwirkung),
+   ±90° = Totpunkt. Seite 1 liegt bei w, Seite 2 gegenüber. Kräfte aus EM.kraft; Drehwirkung ~ cos w. Bewegung mit Reibung, stark verlangsamt. */
+(function () {
+  var t = SIM.text, p = SIM.p, K = EM.KRAFT, PI = Math.PI, FA = ['#A65A1E', '#E0A96D'], X0 = 232, Y0 = 200, SP = 95;
+  var P = function (x, y, tief) { return [X0 + x + tief * 0.16, Y0 - y - tief * 0.4]; };
+  var kraftY = function (hin, nLinks) { return EM.kraft([0, 0, -hin], [nLinks ? 1 : -1, 0, 0])[1]; };        // hin = 1: Elektronen nach hinten; +1 = Kraft nach oben
+  var grad = function (w) { return ((Math.round(w * 180 / PI) % 360) + 360) % 360; };
+  var tot = function (w) { return Math.abs(Math.cos(w)) < 0.13; };
+  var bogen = function (cx, cy, r, a, b) { return 'M' + p(cx + r * Math.cos(a)) + ' ' + p(cy - r * Math.sin(a)) + 'A' + r + ' ' + r + ' 0 ' + (b - a > PI ? 1 : 0) + ' 0 ' + p(cx + r * Math.cos(b)) + ' ' + p(cy - r * Math.sin(b)); };
+  var strich = function (d, f, b) { return '<path d="' + d + '" fill="none" stroke="' + f + '" stroke-width="' + b + '"/>'; };
+  var ring = function (cx, cy, r, f, b) { return '<circle cx="' + p(cx) + '" cy="' + p(cy) + '" r="' + r + '" fill="none" stroke="' + f + '" stroke-width="' + b + '"/>'; };
+  function block(x, breite, pol) {
+    var f = EM.POL[pol], F = function (q, c) { return SIM.flaeche(q, '', 'fill="' + c + '" stroke="#26323a" stroke-width="1.6" stroke-linejoin="round"'); }, m = P(x + breite / 2, 0, 0);
+    return F([P(x, 75, 0), P(x + breite, 75, 0), P(x + breite, 75, 190), P(x, 75, 190)], f[2]) + F([P(x + breite, -75, 0), P(x + breite, 75, 0), P(x + breite, 75, 190), P(x + breite, -75, 190)], f[1]) +
+      F([P(x, -75, 0), P(x + breite, -75, 0), P(x + breite, 75, 0), P(x, 75, 0)], f[0]) + t(m[0], m[1] + 11, pol, 'lbl fett hell').replace('class=', 'style="font-size:34px" class=');
+  }
+  /* Kontakte von vorne. art: 'komm' (2n Stücke), 'schleif' (zwei ganze Ringe), 'lack' (halb blank, halb lackiert) */
+  function kontakte(cx, cy, r, b, w, art, n) {
+    var s = '', i, lu = 0.13;
+    if (art === 'komm') for (i = 0; i < 2 * n; i++) { var m = w + i * PI / n; s += strich(bogen(cx, cy, r, m - PI / 2 / n + lu, m + PI / 2 / n - lu), n === 1 ? FA[i] : FA[i % 2], b); }
+    else { s += art === 'schleif' ? ring(cx, cy, r, FA[0], b) : strich(bogen(cx, cy, r, w - PI / 2, w + PI / 2), FA[0], b) + strich(bogen(cx, cy, r, w + PI / 2, w + 1.5 * PI), '#4A4F55', b); s += ring(cx, cy, r - b - 3, FA[1], b * 0.8); }
+    return s;
+  }
+  var buerste = function (x, y, l, h) { return '<rect x="' + p(x) + '" y="' + p(y - h / 2) + '" width="' + p(l) + '" height="' + h + '" rx="2" fill="#2B3238"/>'; };
+  /* Räumliches Bild. o: w, hin (Richtung der Elektronen in Seite 1), nL, weg, art, plusLinks, strom, kraft */
+  function raum(o) {
+    var c = Math.cos(o.w), si = Math.sin(o.w), s = '', S = [[SP * c, SP * si], [-SP * c, -SP * si]], i;
+    var e = function (k, tief) { return P(S[k][0], S[k][1], tief); };
+    s += block(-220, 70, o.nL ? 'N' : 'S');
+    for (i = -1; i <= 1; i++) { var a = P(-150, i * 52, 95), b = P(150, i * 52, 95); s += o.nL ? EM.feldlinie(a[0], a[1], b[0], b[1]) : EM.feldlinie(b[0], b[1], a[0], a[1]); }
+    s += EM.zug([P(0, 0, -95), P(0, 0, 235)], '#C5CED4', 6);
+    var hinten = P(0, 0, 190), vk = P(0, 0, -45), rk = [vk[0] + 24 * c, vk[1] - 24 * si], lk = [vk[0] - 24 * c, vk[1] + 24 * si];
+    s += EM.zug([e(0, 190), hinten], FA[0], 7) + EM.zug([hinten, e(1, 190)], FA[1], 7);
+    var oben = S[0][1] > S[1][1] ? 0 : 1;
+    [1 - oben, oben].forEach(function (k) { s += EM.zug([e(k, 0), e(k, 190)], FA[k], 8); });
+    s += block(150, 70, o.nL ? 'S' : 'N');
+    [1 - oben, oben].forEach(function (k) { s += EM.zug([k ? lk : rk, P(S[k][0] * 0.25, S[k][1] * 0.25, 0), e(k, 0)], FA[k], 6); });
+    if (o.art) {
+      var unten = 366, br = o.art === 'komm' ? 30 : 30, li = o.art === 'komm' ? 30 : 17;
+      s += '<circle cx="' + p(vk[0]) + '" cy="' + p(vk[1]) + '" r="30" fill="#fff" stroke="#8A949C" stroke-width="1"/>' + kontakte(vk[0], vk[1], 24, 9, o.w, o.art, 1);
+      var rechts = [[vk[0] + 54, unten], [vk[0] + 54, vk[1] + 0], [vk[0] + br, vk[1]]], links = [[vk[0] - li, vk[1]], [vk[0] - 54, vk[1]], [vk[0] - 54, unten]];
+      s += EM.zug(rechts, '#5f6b74', 3) + EM.zug(links, '#5f6b74', 3) + buerste(vk[0] + br, vk[1], 14, 14) + buerste(vk[0] - 44, vk[1], 44 - li, o.art === 'komm' ? 14 : 8) + EM.batterie(vk[0], unten + 6, o.plusLinks ? 'l' : 'r');
+      if (o.strom) s += EM.kette(o.plusLinks ? rechts : rechts.slice().reverse(), o.weg, 26, 4.5) + EM.kette(o.plusLinks ? links : links.slice().reverse(), o.weg, 26, 4.5);
+    }
+    if (o.hin) { var weg = [e(0, 0), e(0, 190), hinten, e(1, 190), e(1, 0)]; s += EM.kette(o.hin > 0 ? weg : weg.slice().reverse(), o.weg, 30, 5.5); }
+    if (o.hin && o.kraft) [0, 1].forEach(function (k) { var m = e(k, 95), f = kraftY(k ? -o.hin : o.hin, o.nL); s += EM.pfeil(m[0], m[1], m[0], m[1] - f * 54, K, 7); });
+    [0, 1].forEach(function (k) { var m = e(k, 14); s += '<circle cx="' + p(m[0]) + '" cy="' + p(m[1]) + '" r="12" fill="#fff" stroke="' + FA[0] + '" stroke-width="2.4"/>' + t(m[0], m[1] + 6, k + 1, 'lblk fett'); });
+    return s;
+  }
+  /* Blick von vorne. o wie oben, dazu n (Zahl der Spulen), aktiv (Nummer der versorgten Spule) */
+  function vorne(cx, cy, r, o) {
+    var n = o.n || 1, s = '', i, kn = r * 0.2, pw = r * 1.32, fN = EM.POL.N[0], fS = EM.POL.S[0], g = n > 1 ? 13 : 14;
+    s += strich(bogen(cx, cy, pw, PI - 0.7, PI + 0.7), o.nL ? fN : fS, 12) + strich(bogen(cx, cy, pw, -0.7, 0.7), o.nL ? fS : fN, 12);
+    for (i = -1; i <= 1; i++) { var h = i * r * 0.62, q = Math.sqrt(pw * pw - h * h) - 9; s += o.nL ? EM.feldlinie(cx - q, cy + h, cx + q, cy + h) : EM.feldlinie(cx + q, cy + h, cx - q, cy + h); }
+    s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#C5CED4" stroke-width="1.5" stroke-dasharray="4 5"/>';
+    var seiten = '';
+    for (i = 0; i < n; i++) {
+      var w = o.w + i * PI / n, an = n === 1 || i === o.aktiv, x = r * Math.cos(w), y = -r * Math.sin(w);
+      s += '<path d="M' + p(cx - x) + ' ' + p(cy - y) + 'L' + p(cx + x) + ' ' + p(cy + y) + '" stroke="' + (an ? FA[0] : '#D9C3AE') + '" stroke-width="' + (an ? 7 : 5) + '"/>';
+      [1, -1].forEach(function (k) {
+        var hin = an ? o.hin * k : 0, sx = cx + k * x, sy = cy + k * y;
+        if (hin && o.kraft) seiten += EM.pfeil(sx, sy, sx, sy - kraftY(hin, o.nL) * r * 0.62, K, 6);
+        seiten += '<circle cx="' + p(sx) + '" cy="' + p(sy) + '" r="' + g + '" fill="#fff" stroke="' + (an ? FA[k > 0 || n > 1 ? 0 : 1] : '#D9C3AE') + '" stroke-width="4"/>' + (hin ? EM.symbol(sx, sy, g - 2, hin > 0, EM.ELEK, 3.4) : '');
+        if (n === 1) { var a = w + (k > 0 ? 0 : PI) + 0.42; seiten += '<text x="' + p(cx + r * 0.8 * Math.cos(a)) + '" y="' + p(cy - r * 0.8 * Math.sin(a) + 6) + '" class="lblk fett" text-anchor="middle">' + (k > 0 ? 1 : 2) + '</text>'; }
+      });
+    }
+    if (o.art) {
+      var b = Math.max(9, r * 0.12), rk = r * 0.34, ko = o.art === 'komm';
+      s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + p(rk + b / 2 + 2) + '" fill="#fff"/>' + kontakte(cx, cy, p(rk), b, o.w, o.art, n) + buerste(cx + rk + b / 2, cy, r * 0.17, 16) + buerste(cx - rk - b / 2 - r * 0.17, cy, r * 0.17 + (ko ? 0 : b + 3), ko ? 16 : 7);
+      if (r > 100) s += t(cx + rk + r * 0.15, cy + 30, o.plusLinks ? '−' : '+', 'lbl fett') + t(cx - rk - r * 0.15, cy + 30, o.plusLinks ? '+' : '−', 'lbl fett');
+    } else s += '<circle cx="' + cx + '" cy="' + cy + '" r="5" fill="#5f6b74"/>';
+    return s + seiten;
+  }
+  function balken(x, y, b, wert) {
+    var v = Math.abs(wert);
+    return t(x, y - 10, 'Drehwirkung', 'lblk', 'start') + '<rect x="' + x + '" y="' + y + '" width="' + b + '" height="16" rx="8" fill="#E6EBEF"/>' + (v > 0.03 ? '<rect x="' + x + '" y="' + y + '" width="' + p(Math.max(16, b * v)) + '" height="16" rx="8" fill="' + K + '"/>' : '');
+  }
+  var titel = function () { return t(632, 26, 'Blick von vorne', 'lbl fett'); };
+  /* ---------- Teil 1: Spule im Magnetfeld ---------- */
+  var A = { dir: 1, nL: true, an: false, fest: false, kraft: true, w: 0, dw: 0, weg: 0 };
+  Object.defineProperty(A, 'g', { get: function () { return grad(A.w); }, set: function (v) { A.w = v * PI / 180; A.dw = 0; } });
+  var hinA = function () { return A.an ? A.dir : 0; }, drehA = function () { return kraftY(1, A.nL) * hinA() * Math.cos(A.w); };
+  function dreh(S, x, y) { var vorn = x > 500, cx = vorn ? 632 : X0, cy = vorn ? 178 : Y0; S.w = Math.atan2(cy - y, x - cx) + (S.greif === 2 ? PI : 0); S.dw = 0; }
+  var griff = function (o) { return ['1', '2'].map(function (n, k) { var q = k ? -1 : 1, a = P(q * SP * Math.cos(o.w), q * SP * Math.sin(o.w), 14), x = 632 + q * 74 * Math.cos(o.w), y = 178 - q * 74 * Math.sin(o.w); return '<circle data-zieh="s' + n + '" cx="' + p(a[0]) + '" cy="' + p(a[1]) + '" r="26" fill="transparent"/><circle data-zieh="s' + n + '" cx="' + p(x) + '" cy="' + p(y) + '" r="26" fill="transparent"/>'; }).join(''); };
+  var teil1 = {
+    name: 'Spule im Magnetfeld', h: 400,
+    ziel: 'Finde heraus, wie weit sich eine Spule im Magnetfeld dreht.',
+    tipp: 'Kreuz: Elektronen fließen nach hinten. Punkt: Elektronen fließen nach vorne. Du kannst die Spule an 1 oder 2 ziehen.',
+    weiter: 'Die Spule bleibt stehen. Wie wird daraus ein Motor, der sich immer weiter dreht?',
+    bedien: [
+      SIM.knopf(function () { return A.an ? 'Strom ausschalten' : 'Strom einschalten'; }, function () { A.an = !A.an; }, 'Vermute zuerst, dann testen'),
+      SIM.regler(A, 'g', 'Stellung der Spule', 0, 359, 1, function (v) { return v + '°'; }, '0° waagrecht', ''),
+      SIM.auswahl(A, 'dir', 'Elektronen fließen in Seite 1', [[1, 'nach hinten'], [-1, 'nach vorne']]),
+      SIM.auswahl(A, 'nL', 'Magnet', [[true, 'Nordpol links'], [false, 'Südpol links']]),
+      SIM.schalter(A, 'Außerdem', [['kraft', 'Kräfte zeigen'], ['fest', 'Spule festhalten']])
+    ],
+    zieh: function (n, x, y) { A.greif = +n[1]; dreh(A, x, y); A.zieht = performance.now(); },
+    lauf: function (dt) {
+      if (!A.an && Math.abs(A.dw) < 0.002) return false;
+      if (A.an) A.weg += dt * 42;
+      if (A.fest || performance.now() - (A.zieht || -999) < 200) A.dw = 0;
+      else { A.dw += (drehA() * 9 - A.dw * 1.3) * dt; A.w += A.dw * dt; }
+      return true;
+    },
+    bild: function () {
+      var o = { w: A.w, hin: hinA(), nL: A.nL, weg: A.weg, kraft: A.kraft };
+      return raum(o) + titel() + vorne(632, 178, 74, o) + balken(546, 340, 172, drehA()) + griff(A);
+    },
+    info: function () {
+      if (!A.an) return 'Der Strom ist aus, es wirkt keine Kraft. Was passiert, wenn du einschaltest?';
+      var d = drehA(), h = kraftY(A.dir, A.nL) > 0;
+      if (tot(A.w)) return Math.abs(A.dw) > 0.4 ? 'Die Spule schwingt über die senkrechte Stellung hinaus und wird zurückgedreht.' : Math.sin(A.w) * (h ? 1 : -1) > 0 ? 'Die Spule steht senkrecht. Beide Kräfte ziehen nur noch nach außen. Sie <b>bleibt stehen</b>.' : 'Die Spule steht senkrecht. Beide Kräfte drücken nach innen. Schon ein kleiner Stoß kippt sie herum.';
+      return 'Auf Seite 1 wirkt die Kraft nach <b>' + (h ? 'oben' : 'unten') + '</b>, auf Seite 2 nach <b>' + (h ? 'unten' : 'oben') + '</b>. Zusammen drehen sie die Spule ' + (d > 0 ? 'gegen den' : 'im') + ' Uhrzeigersinn.';
+    },
+    auftr: [
+      ['Warum wirken auf die beiden Seiten der Spule entgegengesetzte Kräfte?', 'In Seite 1 fließen die Elektronen nach hinten, in Seite 2 wieder nach vorne. Das Magnetfeld ist gleich. Nach der UVW-Regel zeigt die Kraft deshalb einmal nach oben und einmal nach unten.'],
+      ['Schalte den Strom ein. Dreht sich die Spule immer weiter?', 'Nein. Sie schwingt ein paarmal hin und her und bleibt <b>senkrecht</b> stehen.'],
+      ['Halte die Spule fest und drehe sie von 0° nach 90°. Was ändert sich, was bleibt gleich?', 'Die beiden Kräfte bleiben gleich groß. Die <b>Drehwirkung</b> wird aber immer kleiner. Bei 90° ist sie null, weil die Kräfte dann genau auseinanderziehen.'],
+      ['Wie erreichst du, dass sich die Spule andersherum dreht?', 'Stromrichtung umkehren <b>oder</b> Magnetpole vertauschen. Macht man beides, dreht sie sich wie vorher.']
+    ],
+    merke: '<ol><li>Auf die beiden Seiten der Spule wirken entgegengesetzte Kräfte. Sie <b>drehen</b> die Spule.</li><li>Die Spule dreht sich nur, bis sie senkrecht zu den Feldlinien steht. Diese Stellung heißt <b>Totpunkt</b>.</li></ol>'
+  };
+  /* ---------- Teil 2: Motor mit Kommutator ---------- */
+  var B = { art: 'komm', dir: 1, nL: true, kraft: true, laeuft: false, w: 0, dw: 0, ziel: null, weg: 0 };
+  var strom = function (w) {                                                              // Richtung der Elektronen in Seite 1
+    var c = Math.cos(w);
+    if (B.art === 'schleif') return B.dir;
+    if (B.art === 'lack') return c > 0.13 ? B.dir : 0;
+    return tot(w) ? 0 : B.dir * Math.sign(c);
+  };
+  var sinn = function () { return kraftY(B.dir, B.nL); }, drehB = function () { return kraftY(1, B.nL) * strom(B.w) * Math.cos(B.w); };
+  function anfang() { B.laeuft = false; B.w = 0; B.dw = 0; B.ziel = null; }
+  function schritt() { B.laeuft = false; B.dw = 0; B.ziel = (Math.round((B.ziel === null ? B.w : B.ziel) / (PI / 4)) + sinn()) * PI / 4; }
+  var teil2 = {
+    name: 'Motor mit Kommutator', h: 412,
+    ziel: 'Geh eine Umdrehung Schritt für Schritt durch: Was macht der Kommutator?',
+    tipp: 'Die dunklen Schleifkontakte stehen fest. Der geteilte Ring (Kommutator) dreht sich mit der Spule mit.',
+    weiter: 'Eine Stelle ist heikel: der Totpunkt. Darum geht es in Teil 3.',
+    bedien: [
+      SIM.knopf('Nächster Schritt', schritt, 'Langsam'),
+      SIM.knopf(function () { return B.laeuft ? 'Motor anhalten' : 'Motor laufen lassen'; }, function () { B.laeuft = !B.laeuft; B.ziel = null; B.dw = 0; }, 'In Bewegung'),
+      SIM.auswahl(B, 'art', 'Anschluss der Spule', [['komm', 'Kommutator'], ['schleif', 'zwei ganze Ringe'], ['lack', 'halb blanker Draht (Mini-Motor)']], anfang),
+      SIM.auswahl(B, 'dir', 'Pluspol der Batterie', [[1, 'links'], [-1, 'rechts']], anfang),
+      SIM.auswahl(B, 'nL', 'Magnet', [[true, 'Nordpol links'], [false, 'Südpol links']], anfang),
+      SIM.schalter(B, 'Anzeigen', [['kraft', 'Kräfte zeigen']])
+    ],
+    lauf: function (dt) {
+      B.weg += dt * 42;
+      if (B.ziel !== null) { var d = B.ziel - B.w, v = 1.3 * dt; if (Math.abs(d) <= v) { B.w = B.ziel; B.ziel = null; } else B.w += Math.sign(d) * v; }
+      else if (B.laeuft) { B.dw += (drehB() * 7 - B.dw * 0.8) * dt; B.w += B.dw * dt; }
+      return true;
+    },
+    bild: function () {
+      var o = { w: B.w, hin: strom(B.w), nL: B.nL, weg: B.weg, kraft: B.kraft, art: B.art, plusLinks: B.dir > 0, strom: strom(B.w) !== 0 };
+      return raum(o) + titel() + vorne(632, 178, 74, o) + balken(546, 340, 172, drehB());
+    },
+    info: function () {
+      var c = Math.cos(B.w), re = c > 0 ? 1 : 2, h = strom(B.w) * Math.sign(c), hoch = kraftY(h || 1, B.nL) > 0;
+      if (B.laeuft) return B.art === 'schleif' ? 'Mit zwei ganzen Ringen wechselt der Strom in der Spule nie die Richtung. Sie pendelt und <b>bleibt senkrecht stehen</b>.' : B.art === 'lack' ? 'Wie beim Mini-Motor: Nur eine halbe Umdrehung lang fließt Strom. Die andere Hälfte schafft die Spule mit <b>Schwung</b>.' : 'Der Kommutator polt den Strom in der Spule nach jeder <b>halben Umdrehung</b> um. Der Motor dreht sich immer weiter.';
+      if (tot(B.w)) return B.art === 'schleif' ? 'Die Spule steht senkrecht. Die Drehwirkung ist null. Was passiert beim nächsten Schritt?' : B.art === 'komm' ? '<b>Totpunkt:</b> Die Schleifkontakte stehen genau an den Lücken. Kurz fließt kein Strom. Die Spule dreht sich mit Schwung weiter.' : '<b>Totpunkt:</b> Hier wechselt der Kontakt zwischen blankem und lackiertem Draht. Die Spule braucht Schwung.';
+      if (!h) return 'Der Kontakt liegt auf dem <b>Lack</b>. Es fließt kein Strom, es wirkt keine Kraft. Die Spule dreht sich mit Schwung weiter.';
+      var s = 'Rechts ist gerade Seite ' + re + '. Dort fließen die Elektronen nach <b>' + (h > 0 ? 'hinten' : 'vorne') + '</b>, die Kraft zeigt nach <b>' + (hoch ? 'oben' : 'unten') + '</b>. ';
+      if (B.art === 'schleif' && c < 0) return s + '<span class="nochmal">Jetzt drehen die Kräfte die Spule zurück!</span>';
+      return s + (Math.abs(c) > 0.95 ? 'Die Drehwirkung ist jetzt am größten.' : B.art === 'komm' && Math.sin(B.w) * Math.cos(B.w) * sinn() < 0 ? 'Der Kommutator hat die Spule umgepolt, deshalb geht es in derselben Richtung weiter.' : 'Die Drehwirkung ist kleiner als in waagrechter Lage.');
+    },
+    auftr: [
+      ['Achte nur auf die rechte Seite des Bildes. Was fällt dir bei den Elektronen auf?', 'Rechts fließen die Elektronen <b>immer in dieselbe Richtung</b>, egal welche Seite der Spule gerade dort ist. Deshalb zeigt auch die Kraft rechts immer in dieselbe Richtung.'],
+      ['Was passiert im Totpunkt?', 'Die Schleifkontakte wechseln von einem Halbring zum anderen. Dadurch kehrt sich der Strom <b>in der Spule</b> um. Über die Lücke hilft der Schwung.'],
+      ['Tausche den Kommutator gegen zwei ganze Ringe. Was passiert?', 'Der Strom wird nicht umgepolt. Hinter dem Totpunkt drehen die Kräfte die Spule zurück. Sie pendelt und bleibt stehen.'],
+      ['Wozu war beim Mini-Motor die Lackseite gut?', 'Sie schaltet den Strom für eine halbe Umdrehung <b>aus</b>. So können die Kräfte die Spule nicht zurückdrehen. Der Kommutator kann mehr: Er polt um und nutzt beide Hälften.'],
+      ['Macht der Kommutator den Strom stärker?', 'Nein. Er ändert nur die <b>Richtung</b> des Stroms in der Spule.']
+    ],
+    merke: '<ol><li>Der <b>Rotor</b> (Spule) dreht sich, der <b>Stator</b> (Magnet) steht fest.</li><li>Der <b>Kommutator</b> polt den Strom in der Spule nach jeder halben Umdrehung um.</li><li>Dadurch wirken die Kräfte immer in derselben Drehrichtung.</li></ol>'
+  };
+  /* ---------- Teil 3: Totpunkt und mehrere Spulen ---------- */
+  var C = { n: 1, an: false, w: PI / 2, dw: 0 };
+  Object.defineProperty(C, 'g', { get: function () { return grad(C.w); }, set: function (v) { C.w = v * PI / 180; C.dw = 0; } });
+  var aktiv = function (w, n) { var b = 0; for (var i = 1; i < n; i++) if (Math.abs(Math.cos(w + i * PI / n)) > Math.abs(Math.cos(w + b * PI / n)) + 1e-9) b = i; return b; };
+  var wirk = function (w, n) { var c = Math.abs(Math.cos(w + aktiv(w, n) * PI / n)); return c < 0.13 ? 0 : c; };
+  function kurve(n, f, b) { var d = ''; for (var g = 0; g <= 360; g += 3) d += (g ? 'L' : 'M') + p(420 + g * 0.86) + ' ' + p(300 - 200 * wirk(g * PI / 180, n)); return strich(d, f, b); }
+  var teil3 = {
+    name: 'Totpunkt und mehrere Spulen', h: 412,
+    ziel: 'Der Motor springt nicht an! Finde den Fehler und baue einen besseren Motor.',
+    tipp: 'Zieh den Rotor oder nimm den Regler. Nur die Spule, die gerade günstig liegt, bekommt Strom.',
+    weiter: 'Fertig! Schau dir einen zerlegten Motor an: Wie viele Spulen hat er?',
+    bedien: [
+      SIM.knopf(function () { return C.an ? 'Strom ausschalten' : 'Strom einschalten'; }, function () { C.an = !C.an; }, 'Motor'),
+      SIM.knopf('Rotor anschubsen', function () { C.dw = Math.max(C.dw, 2.2); }, 'Von Hand'),
+      SIM.auswahl(C, 'n', 'Zahl der Spulen', [[1, '1 Spule'], [2, '2 Spulen'], [3, '3 Spulen']]),
+      SIM.regler(C, 'g', 'Stellung des Rotors', 0, 359, 1, function (v) { return v + '°'; }, '0°', '')
+    ],
+    zieh: function (n, x, y) { var a = Math.atan2(206 - y, x - 192); if (C.letzt === undefined || performance.now() - C.zeit > 300) C.letzt = a; C.w += a - C.letzt; C.letzt = a; C.dw = 0; C.zeit = performance.now(); },
+    lauf: function (dt) {
+      if (C.zeit && performance.now() - C.zeit < 200) return false;
+      var m = C.an ? wirk(C.w, C.n) : 0;
+      if (Math.abs(C.dw) < 0.05 && m < 0.2) { if (C.dw === 0) return false; C.dw = 0; return true; }   // Haftreibung
+      C.dw += (m * 5.5 - C.dw * 0.8 - 0.15) * dt; if (C.dw < 0) C.dw = 0; C.w += C.dw * dt; return true;
+    },
+    bild: function () {
+      var k = aktiv(C.w, C.n), m = wirk(C.w, C.n), hin = C.an && m ? Math.sign(Math.cos(C.w + k * PI / C.n)) : 0, g = ((C.w * 180 / PI) % 360 + 360) % 360;
+      var s = vorne(192, 206, 118, { w: C.w, n: C.n, aktiv: k, hin: hin, nL: true, kraft: true, art: 'komm', plusLinks: true });
+      s += t(52, 100, 'N', 'lbl fett') + t(332, 100, 'S', 'lbl fett') + '<circle data-zieh="rotor" cx="192" cy="206" r="134" fill="transparent"/>';
+      s += t(420, 64, 'Drehwirkung', 'lbl fett', 'start') + EM.pfeil(420, 300, 420, 76, '#5f6b74', 2) + EM.pfeil(420, 300, 748, 300, '#5f6b74', 2);
+      [0, 90, 180, 270, 360].forEach(function (q) { s += '<path d="M' + p(420 + q * 0.86) + ' 296v8" stroke="#5f6b74" stroke-width="2"/>' + t(420 + q * 0.86, 326, q + '°', 'lblk'); });
+      if (C.n > 1) s += kurve(1, '#D3C2DB', 2.5) + t(574, 256, 'zum Vergleich:', 'lblk') + t(574, 278, '1 Spule', 'lblk');
+      return s + kurve(C.n, K, 4) + '<circle cx="' + p(420 + g * 0.86) + '" cy="' + p(300 - 200 * m) + '" r="9" fill="' + (C.an ? '#FFD23F' : '#fff') + '" stroke="#1f2f3d" stroke-width="2.5"/>' + t(574, 358, 'Stellung des Rotors', 'lblk');
+    },
+    info: function () {
+      var m = wirk(C.w, C.n);
+      if (!C.an) return 'Der Strom ist aus. ' + (m < 0.2 ? 'Der Rotor steht gerade im <b>Totpunkt</b>. Springt der Motor an?' : 'Schalte ein: Springt der Motor aus dieser Stellung an?');
+      if (C.dw === 0 && m < 0.2) return '<span class="nochmal">Der Motor springt nicht an.</span> Im Totpunkt gibt es keine Drehwirkung. Schubs ihn an oder ändere den Motor.';
+      return C.n === 1 ? 'Der Motor läuft, aber ungleichmäßig: Zweimal pro Umdrehung fällt die Drehwirkung auf null.' : 'Der Motor läuft an, <b>egal wie er steht</b>. Eine der ' + C.n + ' Spulen liegt immer günstig.';
+    },
+    auftr: [
+      ['Warum springt der Motor am Anfang nicht an?', 'Der Rotor steht im <b>Totpunkt</b>. Die Schleifkontakte liegen an den Lücken, es fließt kein Strom. Selbst mit Strom gäbe es in dieser Lage keine Drehwirkung.'],
+      ['Nenne zwei Wege, wie der Motor trotzdem läuft.', 'Man schubst ihn an, dann hilft der <b>Schwung</b> über den Totpunkt. Oder man baut <b>mehrere Spulen</b> ein.'],
+      ['Vergleiche die Kurven für 1, 2 und 3 Spulen.', 'Mit einer Spule schwankt die Drehwirkung zwischen null und dem größten Wert. Je mehr Spulen, desto <b>gleichmäßiger</b> wird sie. Null wird sie dann nie mehr.'],
+      ['Wie viele Teile braucht der Kommutator bei 3 Spulen?', 'Hier im Modell zwei pro Spule, also <b>sechs</b>. Kleine Motoren im Spielzeug verschalten drei Spulen geschickter und kommen mit nur drei Teilen aus.']
+    ],
+    merke: '<ol><li>Im <b>Totpunkt</b> hat ein Motor mit einer Spule keine Drehwirkung. Er kommt nur mit Schwung darüber.</li><li>Mit <b>mehreren Spulen</b> läuft der Motor aus jeder Stellung an und dreht gleichmäßiger.</li></ol>'
+  };
+  SIM.start({ klein: 'Physik 9b · 3.4 Spule im Magnetfeld und 3.5 Elektromotor', titel: 'Wie dreht sich ein Elektromotor?', teile: [teil1, teil2, teil3] });
+})();
+</script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7;color:#fff"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>

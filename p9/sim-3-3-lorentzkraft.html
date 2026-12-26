@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3B47">
+<title>3.3 Lorentzkraft – Simulation</title>
+<link rel="stylesheet" href="../assets/sim.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237A2E8E'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23fff' stroke-width='5'/%3E%3Cpath d='M32 32 L45 19' stroke='%23FFD23F' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<noscript><p style="color:#fff;padding:16px">Für die Simulation muss JavaScript eingeschaltet sein.</p></noscript>
+<style>.seg button{padding:7px 9px}@media (max-width:480px){.seg button{padding:7px 6px}}.halo{paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}</style>
+<script src="../assets/sim.js"></script>
+<script src="../assets/sim-em.js"></script>
+<script>
+/* 3.3 Lorentzkraft. Die Kraftrichtung wird überall aus EM.kraft (Elektronen × Feld) berechnet, nichts ist von Hand eingetragen.
+   Teil 1: Leiterschaukel, 3° Auslenkung je Ampere (starker Magnet 1,6-mal). Teil 2: Kreisbahn mit r ~ v : B. Größen im Bild nicht maßstäblich. */
+(function () {
+  var t = SIM.text, p = SIM.p, K = EM.KRAFT;
+  /* ---------- Teil 1: Leiter zwischen den Magnetpolen ---------- */
+  var A = { s: 1, nOben: true, I: 3, stark: 1, an: false, tipp: null, feld: true, pfeile: false, w: 0, dw: 0, weg: 0, ok: {}, erg: null };
+  var X0 = 330, Y0 = 268, SL = 190;
+  var P = function (x, y, z) { return [X0 + x - 0.62 * z, Y0 - y + 0.42 * z]; };           // schräger Blick, z zu dir hin
+  var seite = function () { return EM.kraft([0, 0, -A.s], [0, A.nOben ? -1 : 1, 0])[0]; };   // +1 rechts, −1 links
+  var soll = function () { return A.an ? seite() * A.I * A.stark * 3 * Math.PI / 180 : 0; };
+  var fall = function () { return (A.s > 0 ? 'h' : 'v') + (A.nOben ? 'N' : 'S'); };
+  var F = function (pts, f) { return SIM.flaeche(pts.map(function (q) { return P(q[0], q[1], q[2]); }), '', 'fill="' + f + '" stroke="#26323a" stroke-width="1.6" stroke-linejoin="round"'); };
+  function aus() { A.an = false; A.erg = null; }
+  function neuerFall() { aus(); A.tipp = null; }
+  function schalte() {
+    A.an = !A.an; A.erg = null;
+    if (A.an && A.tipp !== null) { A.erg = A.tipp === seite(); if (A.erg) A.ok[fall()] = true; }
+  }
+  function schenkel(o, unten, oben) {                                                      // ein Pol mit halbem Bogen
+    var f = EM.POL[o], a = -150, i = -100, r = 85, y1 = unten ? -120 : 0, y2 = unten ? 0 : 120, pi = unten ? -65 : 65, s = '';
+    if (unten) s += F([[i, pi, 50], [r, pi, 50], [r, pi, -50], [i, pi, -50]], f[2]) + F([[i, pi, 50], [i, 0, 50], [i, 0, -50], [i, pi, -50]], f[1]) + F([[r, y1, 50], [r, pi, 50], [r, pi, -50], [r, y1, -50]], f[1]);
+    else s += F([[a, y2, 50], [r, y2, 50], [r, y2, -50], [a, y2, -50]], f[2]) + F([[i, 0, 50], [i, pi, 50], [i, pi, -50], [i, 0, -50]], f[1]) + F([[r, pi, 50], [r, y2, 50], [r, y2, -50], [r, pi, -50]], f[1]);
+    s += unten ? F([[a, 0, 50], [i, 0, 50], [i, pi, 50], [r, pi, 50], [r, y1, 50], [a, y1, 50]], f[0]) : F([[a, 0, 50], [i, 0, 50], [i, pi, 50], [r, pi, 50], [r, y2, 50], [a, y2, 50]], f[0]);
+    var q = P(20, unten ? -92 : 92, 50);
+    return s + t(q[0], q[1] + 11, o, 'lbl fett hell', 'middle').replace('class=', 'style="font-size:32px" class=');
+  }
+  var teil1 = {
+    name: 'Leiter zwischen Magnetpolen', h: 432,
+    ziel: 'Sag vorher, wohin der Leiter schwingt. Schaffst du alle vier Fälle?',
+    tipp: 'Der Leiter ist aus Aluminium und hängt beweglich zwischen den Polen. Die Elektronen fließen von − nach +.',
+    weiter: 'Warum wirkt überhaupt eine Kraft? Im nächsten Teil siehst du ein einzelnes Elektron.',
+    bedien: [
+      SIM.auswahl(A, 's', 'Elektronen im Leiter fließen', [[1, 'nach hinten'], [-1, 'nach vorne']], neuerFall),
+      SIM.auswahl(A, 'nOben', 'Magnet', [[true, 'Nordpol oben'], [false, 'Südpol oben']], neuerFall),
+      SIM.auswahl(A, 'tipp', 'Deine Vermutung: Der Leiter schwingt …', [[-1, 'nach links'], [0, 'gar nicht'], [1, 'nach rechts']], aus),
+      SIM.knopf(function () { return A.an ? 'Strom ausschalten' : 'Strom einschalten'; }, schalte, 'Dann testen'),
+      SIM.regler(A, 'I', 'Stromstärke', 1, 5, 1, function (v) { return v + ' A'; }, 'klein', 'groß'),
+      SIM.auswahl(A, 'stark', 'Magnetfeld', [[1, 'schwach'], [1.6, 'stark']]),
+      SIM.schalter(A, 'Anzeigen', [['feld', 'Feldlinien'], ['pfeile', 'Pfeile: Elektronen, Feld, Kraft']])
+    ],
+    tippe: function (n) { if (n === 'schalter') schalte(); },
+    lauf: function (dt) {
+      A.dw += ((soll() - A.w) * 22 - A.dw * 2.4) * dt; A.w += A.dw * dt;
+      if (A.an) A.weg += dt * 16 * A.I * A.s;
+      if (!A.an && Math.abs(A.w) < 1e-4 && Math.abs(A.dw) < 1e-4) { if (A.w === 0) return false; A.w = A.dw = 0; }
+      return true;
+    },
+    bild: function () {
+      var x = SL * Math.sin(A.w), y = SL - SL * Math.cos(A.w), v = P(x, y, 120), h = P(x, y, -120), pv = P(0, SL, 120), ph = P(0, SL, -120), s = '', i;
+      var draht = '#5f6b74', re = 668, alle = [[re, 380], [re, 420], [36, 420], [36, pv[1]], pv, v, h, ph, [re, ph[1]], [re, 272]];
+      s += EM.zug(alle.slice(6, 10), draht, 3) + EM.zug([ph, pv], '#B98A55', 9);
+      s += schenkel(A.nOben ? 'S' : 'N', true);
+      if (A.feld) for (i = 0; i < 4; i++) { var fx = -70 + i * 45, o = P(fx, 65, 0), u = P(fx, -65, 0); s += A.nOben ? EM.feldlinie(o[0], o[1], u[0], u[1]) : EM.feldlinie(u[0], u[1], o[0], o[1]); }
+      s += EM.zug([v, h], '#6E7980', 11) + EM.zug([v, h], '#D3DBE0', 7);
+      if (A.an) s += EM.kette(alle, A.weg, 30);
+      s += schenkel(A.nOben ? 'N' : 'S', false);
+      s += EM.zug(alle.slice(0, 6), draht, 3) + EM.zug([v, P(x, y, 52)], '#6E7980', 11) + EM.zug([v, P(x, y, 52)], '#D3DBE0', 7);
+      s += EM.batterie(re, 326, A.s > 0 ? 'o' : 'u');
+      // Schalter
+      s += '<g data-tipp="schalter" style="cursor:pointer"><rect class="griffRahmen" x="' + (re - 46) + '" y="106" width="92" height="96" rx="12"/><rect x="' + (re - 6) + '" y="128" width="12" height="52" fill="#fbfcfd"/>' + EM.zug(A.an ? [[re, 180], [re, 128]] : [[re, 180], [re - 30, 136]], '#1f2f3d', 5) + '<circle cx="' + re + '" cy="180" r="5"/><circle cx="' + re + '" cy="128" r="5"/></g>' + t(re - 10, 224, 'antippen', 'lblk', 'end');
+      if (A.an) s += EM.kette(alle.slice(0, 6).concat([P(x, y, 52)]), A.weg, 30);
+      var m = P(x, y, 0);
+      if (A.an) { var l = seite() * (26 + 8 * A.I * A.stark); s += EM.pfeil(m[0], m[1], m[0] + l, m[1], K, 7) + t(m[0] + l + seite() * 10, m[1] + 7, 'Kraft', 'lbl fett', seite() > 0 ? 'start' : 'end'); }
+      if (A.pfeile) {
+        var e1 = P(x, y, 100 * A.s), e2 = P(x, y, 40 * A.s), n = [0, 14];
+        s += EM.pfeil(e1[0] + n[0], e1[1] + n[1] + 6, e2[0], e2[1] + n[1] + 6, EM.ELEK, 5) + t(v[0] + 4, v[1] + 42, 'Elektronen', 'lbl halo', 'middle');
+        s += A.nOben ? EM.pfeil(520, 150, 520, 210, EM.FELD, 5) : EM.pfeil(520, 210, 520, 150, EM.FELD, 5); s += t(532, 187, 'Feld', 'lbl', 'start');
+      }
+      s += t(v[0] - 12, v[1] + 6, 'vorne', 'lblk halo', 'end');
+      ['hN', 'vN', 'hS', 'vS'].forEach(function (f, k) { var cx = 66 + k * 30, ok = A.ok[f]; s += '<circle cx="' + cx + '" cy="28" r="11" fill="' + (ok ? '#1B7F3B' : '#fff') + '" stroke="#8A949C" stroke-width="2"/>' + (ok ? '<path d="M' + (cx - 5) + ' 28l4 5l7 -9" fill="none" stroke="#fff" stroke-width="3"/>' : ''); });
+      return s + t(54, 62, 'richtig vorhergesagt', 'lblk', 'start');
+    },
+    info: function () {
+      var r = seite() > 0 ? 'rechts' : 'links', n = Object.keys(A.ok).length;
+      if (!A.an) return A.tipp === null ? 'Der Strom ist aus. Der Leiter hängt ruhig: Aluminium wird vom Magneten nicht angezogen. <b>Vermute zuerst</b>, wohin er schwingt.' : 'Deine Vermutung steht. Jetzt den Strom einschalten.';
+      return (A.erg === null ? '' : A.erg ? '<span class="gut">Richtig vermutet!</span> ' : '<span class="nochmal">Anders als vermutet.</span> ') + 'Der Leiter schwingt nach <b>' + r + '</b>.' + (n === 4 && A.erg ? ' <span class="gut">Alle vier Fälle geschafft.</span>' : A.erg !== null ? ' Ändere jetzt die Elektronenrichtung oder den Magneten.' : '');
+    },
+    auftr: [
+      ['Zieht der Magnet den Leiter an? Begründe.', 'Nein. Ohne Strom passiert nichts, denn Aluminium ist nicht magnetisch. Mit Strom schwingt der Leiter zur Seite, also weder zum Nordpol noch zum Südpol. Die Kraft steht <b>quer</b> zum Magnetfeld und quer zum Leiter.'],
+      ['Vertausche nur die Pole. Vertausche dann nur die Richtung der Elektronen. Was passiert jeweils?', 'Die Kraft kehrt sich jedes Mal um.'],
+      ['Was passiert, wenn du beides gleichzeitig vertauschst?', 'Die Kraft zeigt wieder in die alte Richtung. Zweimal umgedreht ist wie gar nicht umgedreht.'],
+      ['Wie kannst du die Kraft größer machen?', 'Mit einer größeren Stromstärke oder einem stärkeren Magnetfeld.']
+    ],
+    merke: '<ol><li>Auf einen Leiter mit Strom wirkt im Magnetfeld eine <b>Kraft</b>.</li><li>Sie steht senkrecht zum Leiter und senkrecht zum Magnetfeld.</li><li>Vertauscht man die Pole <b>oder</b> die Stromrichtung, kehrt sich die Kraft um.</li></ol>'
+  };
+  /* ---------- Teil 2: Ein Elektron im Magnetfeld ---------- */
+  var B = { feld: -1, v: 3, B: 2, ruht: false, x: 0, y: 0, a: 0, fliegt: false, halt: false, spur: [], alt: [] };
+  var FX = 190, FY = 16, FW = 554, FH = 388;
+  function zurueck() { B.x = 76; B.y = 210; B.a = 0; B.fliegt = false; B.halt = false; B.spur = []; }
+  function ruhe() { B.alt = []; zurueck(); }
+  function los() { if (B.spur.length > 1) { B.alt.push(B.spur); if (B.alt.length > 2) B.alt.shift(); } B.ruht = false; zurueck(); B.fliegt = true; }
+  var imFeld = function () { return B.feld !== 0 && B.x > FX && B.x < FX + FW && B.y > FY && B.y < FY + FH; };
+  var kr = function () { return EM.kraft([Math.cos(B.a), Math.sin(B.a), 0], [0, 0, B.feld]); };    // y nach oben
+  zurueck();
+  var teil2 = {
+    name: 'Ein einzelnes Elektron', h: 420,
+    ziel: 'Schick ein Elektron ins Magnetfeld. Wohin wird es abgelenkt?',
+    tipp: 'Kreuz: Das Feld zeigt von dir weg. Punkt: Das Feld zeigt zu dir hin. Alte Bahnen bleiben zum Vergleich blass stehen.',
+    weiter: 'Du siehst: Kraft, Feld und Bewegung stehen immer senkrecht zueinander. Die passende Regel übst du in Teil 3.',
+    start: zurueck,
+    bedien: [
+      SIM.auswahl(B, 'feld', 'Magnetfeld', [[-1, 'von dir weg'], [1, 'zu dir hin'], [0, 'kein Feld']], ruhe),
+      SIM.knopf('Elektron losschicken', los, 'Start'),
+      SIM.regler(B, 'v', 'Geschwindigkeit der Elektronen', 1, 5, 1, function (v) { return 'Stufe ' + v; }, 'langsam', 'schnell'),
+      SIM.regler(B, 'B', 'Stärke des Magnetfelds', 1, 5, 1, function (v) { return 'Stufe ' + v; }, 'schwach', 'stark'),
+      SIM.knopf(function () { return B.halt ? 'Weiter fliegen' : 'Anhalten'; }, function () { if (B.fliegt) B.halt = !B.halt; }, 'Genau hinschauen'),
+      SIM.auswahl(B, 'ruht', 'Was, wenn sich das Elektron nicht bewegt?', [[false, 'fliegt hinein'], [true, 'ruht im Feld']], function () { ruhe(); if (B.ruht) { B.x = 460; } })
+    ],
+    lauf: function (dt) {
+      if (!B.fliegt || B.halt) return false;
+      for (var i = 0; i < 4; i++) {
+        var h = dt / 4, v = 85 * B.v, r = 130 * B.v / B.B;
+        if (imFeld()) { var f = kr(), d = Math.cos(B.a) * f[1] - Math.sin(B.a) * f[0]; B.a += d * v / r * h; }
+        B.x += Math.cos(B.a) * v * h; B.y -= Math.sin(B.a) * v * h;
+      }
+      B.spur.push([B.x, B.y]);
+      if (B.x < 100 && Math.cos(B.a) < 0 || B.x < -12 || B.x > 772 || B.y < -12 || B.y > 432) B.fliegt = false;
+      return true;
+    },
+    bild: function () {
+      var s = '', i, j;
+      if (B.feld) {
+        s += '<rect x="' + FX + '" y="' + FY + '" width="' + FW + '" height="' + FH + '" rx="10" fill="#F1F4F6" stroke="#C5CED4" stroke-width="2"/>';
+        var g = 88 - B.B * 8, nx = Math.floor((FW - 30) / g), ny = Math.floor((FH - 30) / g);
+        for (i = 0; i <= nx; i++) for (j = 0; j <= ny; j++) s += EM.symbol(FX + FW / 2 + (i - nx / 2) * g, FY + FH / 2 + (j - ny / 2) * g, 9, B.feld < 0, EM.FELD, 2.4);
+      }
+      s += '<rect x="8" y="180" width="58" height="60" rx="8" fill="#1f2f3d"/><rect x="62" y="200" width="16" height="20" fill="#1f2f3d"/>' + t(8, 264, 'Elektronen-', 'lblk', 'start') + t(8, 284, 'quelle', 'lblk', 'start');
+      B.alt.forEach(function (q) { s += EM.zug(q, '#C3DCE9', 3); });
+      if (B.spur.length > 1) s += EM.zug(B.spur, EM.ELEK, 3);
+      if (!B.ruht && (B.fliegt || !B.spur.length)) { var l = 34 + 12 * B.v; s += EM.pfeil(B.x, B.y, B.x + Math.cos(B.a) * l, B.y - Math.sin(B.a) * l, EM.ELEK, 5); }
+      if (!B.ruht && imFeld()) { var f = kr(), k = 24 + 4.5 * B.v * B.B; s += EM.pfeil(B.x, B.y, B.x + f[0] * k, B.y - f[1] * k, K, 7); }
+      s += EM.elektron(B.x, B.y, 11);
+      return s + EM.pfeil(14, 340, 48, 340, EM.ELEK, 5) + t(56, 346, 'Bewegung', 'lblk', 'start') + EM.pfeil(14, 372, 48, 372, K, 6) + t(56, 378, 'Kraft', 'lblk', 'start');
+    },
+    info: function () {
+      if (B.ruht) return B.feld ? 'Das Elektron ruht. Es wirkt <b>keine</b> Kraft, obwohl das Magnetfeld da ist.' : 'Kein Feld, keine Bewegung: Es wirkt keine Kraft.';
+      if (!B.feld) return 'Ohne Magnetfeld fliegt das Elektron <b>geradeaus</b>.';
+      if (!B.fliegt && !B.spur.length) return 'Vermute zuerst: Wird das Elektron nach oben, nach unten oder gar nicht abgelenkt?';
+      return 'Die Kraft steht immer <b>senkrecht</b> zur Bewegung. Deshalb fliegt das Elektron eine Kurve, wird dabei aber nicht schneller.';
+    },
+    auftr: [
+      ['Wohin wird das Elektron abgelenkt? Kehre dann das Feld um.', 'Zeigt das Feld von dir weg, wird das Elektron zuerst nach <b>unten</b> abgelenkt. Zeigt das Feld zu dir hin, nach <b>oben</b>.'],
+      ['Halte das Elektron in der Kurve an. In welchem Winkel stehen die beiden Pfeile zueinander?', 'Immer im <b>rechten Winkel</b>. Die Kraft ändert nur die Richtung, nicht das Tempo.'],
+      ['Wann ist die Kurve besonders eng?', 'Bei <b>starkem</b> Magnetfeld und <b>langsamen</b> Elektronen. Auf schnelle Elektronen wirkt zwar eine größere Kraft, sie lassen sich aber trotzdem schwerer aus der Bahn bringen.'],
+      ['Was hat das mit dem Leiter aus Teil 1 zu tun?', 'Im Leiter bewegen sich sehr viele Elektronen. Auf jedes wirkt diese Kraft. Alle zusammen schieben den ganzen Leiter zur Seite.']
+    ],
+    merke: '<ol><li>Auf <b>bewegte</b> Elektronen wirkt im Magnetfeld die <b>Lorentzkraft</b>.</li><li>Sie steht senkrecht zur Bewegung und senkrecht zum Feld.</li><li>Auf ruhende Elektronen wirkt sie nicht.</li></ol>'
+  };
+  /* ---------- Teil 3: UVW-Trainer mit der linken Hand ---------- */
+  var R = [['rechts', [1, 0, 0]], ['links', [-1, 0, 0]], ['oben', [0, 1, 0]], ['unten', [0, -1, 0]], ['hinten', [0, 0, -1]], ['vorne', [0, 0, 1]]];
+  var idx = function (v) { for (var i = 0; i < 6; i++) if (R[i][1].every(function (q, k) { return Math.abs(q - v[k]) < 0.01; })) return i; };
+  var quer = function (i, j) { return i >> 1 !== j >> 1; };
+  var C = { modus: 'ueben', art: 'kraft', T: 4, I: 0, wahl: null, geloest: false, erster: true, serie: 0, hand: false };
+  var M = function () { return idx(EM.kraft(R[C.T][1], R[C.I][1])); };
+  var gesucht = function () { return C.art === 'kraft' ? M() : C.art === 'feld' ? C.I : C.T; };
+  function aufgabe() {
+    var alt = C.T * 6 + C.I;
+    do { C.T = Math.floor(Math.random() * 6); C.I = Math.floor(Math.random() * 6); } while (!quer(C.T, C.I) || C.T * 6 + C.I === alt);
+    C.wahl = null; C.geloest = false; C.erster = true; C.hand = false;
+  }
+  function pruefe() {
+    if (C.geloest) return;
+    if (C.wahl === gesucht()) { C.geloest = true; if (C.erster && !C.hand) C.serie++; } else { C.erster = false; C.serie = 0; }
+  }
+  var RI = R.map(function (r, i) { return [i, r[0]]; }), W2 = {};
+  Object.defineProperty(W2, 'w', { get: function () { return C.wahl; }, set: function (v) { if (!C.geloest) { C.wahl = v; pruefe(); } } });
+  /* Blick auf den Raum: 28° gedreht, 22° von oben. Gibt x, y (nach unten) und die Nähe zum Betrachter. */
+  var ca = Math.cos(0.49), sa = Math.sin(0.49), cb = Math.cos(0.38), sb = Math.sin(0.38);
+  var Q = function (v) { var z1 = v[0] * sa + v[2] * ca; return [v[0] * ca - v[2] * sa, -(v[1] * cb - z1 * sb), v[1] * sb + z1 * cb]; };
+  function huelle(pt) {
+    pt = pt.slice().sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+    var halb = function (l) { var h = []; l.forEach(function (q) { while (h.length > 1 && (h[h.length - 1][0] - h[h.length - 2][0]) * (q[1] - h[h.length - 2][1]) - (h[h.length - 1][1] - h[h.length - 2][1]) * (q[0] - h[h.length - 2][0]) <= 0) h.pop(); h.push(q); }); h.pop(); return h; };
+    return halb(pt).concat(halb(pt.slice().reverse()));
+  }
+  function hand(cx, cy, g, Tv, Iv, frage) {
+    var Mv = EM.kraft(Tv, Iv), HAUT = '#F2C9A0', RAND = '#7A4B2A', teile = [];
+    var w = function (q) { var v = [0, 1, 2].map(function (k) { return q[0] * Tv[k] + q[1] * Iv[k] + q[2] * Mv[k]; }), o = Q(v); return [cx + o[0] * g, cy + o[1] * g, o[2]]; };
+    var tiefe = function (l) { return l.reduce(function (a, q) { return a + q[2]; }, 0) / l.length; };
+    var strang = function (l, br, f) {
+      var q = l.map(w), pt = q.map(function (o) { return o.slice(0, 2); });
+      teile.push([tiefe(q), EM.zug(pt, RAND, br * g + 4) + EM.zug(pt, f || HAUT, br * g)]);
+    };
+    var nagel = function (spitze, normal, br) {                                            // nur sichtbar, wenn er zu uns zeigt
+      var a = w(spitze), b = w([spitze[0] + normal[0], spitze[1] + normal[1], spitze[2] + normal[2]]), z = (b[2] - a[2]);
+      if (z > 0.25) teile.push([a[2] + 1, '<circle cx="' + p(a[0] + (b[0] - a[0]) * br * 0.3) + '" cy="' + p(a[1] + (b[1] - a[1]) * br * 0.3) + '" r="' + p(br * g * 0.3) + '" fill="#FBE6D2" stroke="' + RAND + '" stroke-width="1"/>']);
+    };
+    strang([[0, -1.75, 0], [0, -1.15, 0]], 0.62, '#0E7490');
+    var ha = [[0.3, -0.08, 0], [-0.32, -0.12, 0], [-0.26, -0.95, 0], [0.26, -0.95, 0]].map(w), hu = huelle(ha), d = 'M' + hu.map(function (o) { return p(o[0]) + ' ' + p(o[1]); }).join('L') + 'Z';
+    var fl = function (f, b) { return '<path d="' + d + '" fill="' + f + '" stroke="' + f + '" stroke-width="' + p(b) + '" stroke-linejoin="round"/>'; };
+    teile.push([tiefe(ha), fl(RAND, 0.3 * g + 4) + fl(HAUT, 0.3 * g)]);
+    strang([[0.31, -0.02, 0], [0.31, 1.0, 0]], 0.23); nagel([0.31, 0.98, 0], [0, 0, -1], 0.23);
+    strang([[0.08, 0, 0], [0.08, 0.14, 0.16], [0.08, 0.14, 1.05]], 0.23); nagel([0.08, 0.14, 1.02], [0, 1, 0], 0.23);
+    strang([[-0.14, -0.02, 0.02], [-0.14, 0.1, 0.3], [-0.14, -0.22, 0.42], [-0.14, -0.36, 0.2]], 0.21);
+    strang([[-0.33, -0.08, 0.02], [-0.33, 0.02, 0.26], [-0.33, -0.24, 0.36], [-0.33, -0.36, 0.18]], 0.19);
+    strang([[0.22, -0.82, 0.04], [0.48, -0.5, 0.08], [1.08, -0.42, 0.08]], 0.25); nagel([1.05, -0.42, 0.08], [0, 0, -1], 0.25);
+    teile.sort(function (a, b) { return a[0] - b[0]; });
+    var s = teile.map(function (q) { return q[1]; }).join('');
+    [[[1.24, -0.42, 0.08], [1.75, -0.42, 0.08], EM.ELEK, 'Elektronen'], [[0.31, 1.16, 0], [0.31, 1.68, 0], '#66717A', 'Feld'], [[0.08, 0.14, 1.22], [0.08, 0.14, 1.74], K, 'Kraft']].forEach(function (q, i) {
+      var a = w(q[0]), b = w(q[1]); s += EM.pfeil(a[0], a[1], b[0], b[1], q[2], 6) + schild(a, b, q[3], q[2], 380, 754);
+    });
+    return s;
+  }
+  function schild(a, b, text, farbe, lo, hi) {                                            // Beschriftung bleibt zwischen lo und hi
+    var dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l;
+    var br = text.length * 11.5, x = b[0] + ux * 9, y = b[1] + uy * 14 + 6;
+    if (Math.abs(ux) >= 0.35 && (ux > 0 ? x + br > hi : x - br < lo)) { x = ux > 0 ? hi - br : lo + br; y += uy < -0.05 ? -22 : 26; }
+    return '<text x="' + p(x) + '" y="' + p(y) + '" class="lbl fett" style="fill:' + farbe + ';paint-order:stroke;stroke:#fbfcfd;stroke-width:5px" text-anchor="' + (Math.abs(ux) < 0.35 ? 'middle' : ux > 0 ? 'start' : 'end') + '">' + text + '</text>';
+  }
+  function lage(cx, cy, g, zeigT, zeigI, zeigM) {
+    var ecke = function (x, y, z) { var o = Q([x, y, z]); return [cx + o[0] * g, cy + o[1] * g]; }, s = '', k = 0.95;
+    [[-k, -k], [k, -k], [k, k], [-k, k]].forEach(function (e, i, l) {
+      var n = l[(i + 1) % 4], b = '#D5DDE3';
+      s += EM.zug([ecke(e[0], -k, e[1]), ecke(n[0], -k, n[1])], b, 2) + EM.zug([ecke(e[0], k, e[1]), ecke(n[0], k, n[1])], b, 2) + EM.zug([ecke(e[0], -k, e[1]), ecke(e[0], k, e[1])], b, 2);
+    });
+    var pf = function (v, l, farbe, br, text) { var a = ecke(0, 0, 0), b = ecke(v[0] * l, v[1] * l, v[2] * l); return EM.pfeil(a[0], a[1], b[0], b[1], farbe, br) + schild(a, b, text, farbe, 6, 366); };
+    if (zeigI) {
+      var f = R[C.I][1], a1 = R[(C.I + 2) % 6][1], a2 = R[(C.I + 4) % 6][1];
+      [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(function (q) {
+        var o = [0, 1, 2].map(function (i) { return 0.5 * (q[0] * a1[i] + q[1] * a2[i]); }), a = ecke(o[0] - f[0] * 0.85, o[1] - f[1] * 0.85, o[2] - f[2] * 0.85), b = ecke(o[0] + f[0] * 0.85, o[1] + f[1] * 0.85, o[2] + f[2] * 0.85);
+        s += EM.pfeil(a[0], a[1], b[0], b[1], '#A9B3BA', 3);
+      });
+      s += pf(f, 1.15, '#66717A', 5, 'Feld');
+    }
+    if (zeigT) s += pf(R[C.T][1], 1.15, EM.ELEK, 6, 'Elektronen');
+    if (zeigM) s += pf(R[M()][1], 1.15, K, 7, 'Kraft');
+    return s + EM.elektron(cx, cy, 10);
+  }
+  var ueben = function () { return C.modus === 'ueben'; };
+  function wenn(q, f) { q.wenn = f; return q; }
+  var frei = function (feld, anderes) { return function () { if (!quer(C.T, C.I)) C[anderes] = (C[feld] + 2) % 6; }; };
+  aufgabe();
+  var teil3 = {
+    name: 'UVW-Trainer', h: 440,
+    ziel: 'Bestimme die fehlende Richtung mit deiner <b>linken Hand</b>.',
+    tipp: 'Daumen: Elektronen · Zeigefinger: Magnetfeld · Mittelfinger: Kraft. Halte alle drei Finger im rechten Winkel.',
+    weiter: 'Fertig! Wer fünfmal hintereinander ohne Hilfe richtig liegt, kann die Regel sicher.',
+    bedien: [
+      SIM.auswahl(C, 'modus', 'Was willst du machen?', [['ueben', 'Üben'], ['frei', 'Hand selbst einstellen']], function () { if (ueben()) aufgabe(); }),
+      wenn(SIM.auswahl(C, 'art', 'Gesucht ist …', [['kraft', 'die Kraft'], ['feld', 'das Magnetfeld'], ['elek', 'die Elektronenrichtung']], aufgabe), ueben),
+      wenn(SIM.auswahl(W2, 'w', 'Deine Antwort: Es zeigt nach …', RI), ueben),
+      wenn(SIM.knopf(function () { return C.geloest ? 'Nächste Aufgabe' : 'Andere Aufgabe'; }, aufgabe, 'Weiter'), ueben),
+      wenn(SIM.schalter(C, 'Hilfe', [['hand', 'Hand zeigen']]), function () { return ueben() && !C.geloest; }),
+      wenn(SIM.auswahl(C, 'T', 'Daumen (Elektronen) nach …', RI, frei('T', 'I')), function () { return !ueben(); }),
+      wenn(SIM.auswahl(C, 'I', 'Zeigefinger (Magnetfeld) nach …', RI, frei('I', 'T')), function () { return !ueben(); })
+    ],
+    bild: function () {
+      var u = ueben(), alles = !u || C.geloest, s = lage(180, 236, 112, alles || C.art !== 'elek', alles || C.art !== 'feld', alles || C.art !== 'kraft');
+      s += '<path d="M372 20V424" stroke="#e6ebef" stroke-width="2"/>' + t(16, 28, 'Der Raum', 'lbl fett', 'start') + t(388, 28, 'Die linke Hand', 'lbl fett', 'start');
+      if (alles || C.hand) s += hand(566, 236, 84, R[C.T][1], R[C.I][1]);
+      else s += t(566, 216, 'Nimm zuerst', 'lbl') + t(566, 242, 'deine eigene linke Hand.', 'lbl');
+      // Richtungsstern
+      var st = function (v, text, anker) { var o = Q(v); return EM.pfeil(322, 390, 322 + o[0] * 34, 390 + o[1] * 34, '#5f6b74', 2.4); };
+      s += st([0, 0, -1]) + st([1, 0, 0]) + st([0, 1, 0]) + t(322, 348, 'oben', 'lblk') + t(362, 376, 'hinten', 'lblk', 'middle') + t(340, 420, 'rechts', 'lblk', 'middle');
+      return s + (u ? t(16, 424, 'Serie: ' + C.serie, 'lbl fett', 'start') : '');
+    },
+    info: function () {
+      var T = R[C.T][0], I = R[C.I][0], Mm = R[M()][0];
+      if (!ueben()) return 'Elektronen nach <b>' + T + '</b>, Magnetfeld nach <b>' + I + '</b>: Die Kraft zeigt nach <b>' + Mm + '</b>.';
+      if (C.geloest) return '<span class="gut">Richtig!</span> Elektronen nach ' + T + ', Magnetfeld nach ' + I + ', Kraft nach ' + Mm + '.' + (C.serie >= 5 ? ' <span class="gut">Schon ' + C.serie + ' in Folge!</span>' : '');
+      var f = C.art === 'kraft' ? 'Die Elektronen fliegen nach <b>' + T + '</b>, das Magnetfeld zeigt nach <b>' + I + '</b>. Wohin zeigt die Kraft?'
+        : C.art === 'feld' ? 'Die Elektronen fliegen nach <b>' + T + '</b>, die Kraft zeigt nach <b>' + Mm + '</b>. Wohin zeigt das Magnetfeld?'
+        : 'Das Magnetfeld zeigt nach <b>' + I + '</b>, die Kraft nach <b>' + Mm + '</b>. Wohin fliegen die Elektronen?';
+      if (C.wahl === null) return f;
+      var g = gesucht(), rat = C.wahl === (g ^ 1) ? 'Genau die Gegenrichtung. Hast du die linke Hand genommen?' : 'Die drei Richtungen stehen senkrecht zueinander. Prüfe jeden Finger einzeln.';
+      return '<span class="nochmal">Noch nicht.</span> ' + rat + ' ' + f;
+    },
+    auftr: [
+      ['Welcher Finger steht wofür?', 'Der Reihe nach: <b>U</b>rsache = Daumen (Bewegung der Elektronen), <b>V</b>ermittlung = Zeigefinger (Magnetfeld), <b>W</b>irkung = Mittelfinger (Kraft).'],
+      ['Wie gehst du vor, wenn das Magnetfeld gesucht ist?', 'Stell zuerst den Daumen und den Mittelfinger ein. Dann zeigt der Zeigefinger von selbst in die Richtung des Magnetfelds.'],
+      ['Was passiert, wenn du aus Versehen die rechte Hand nimmst?', 'Du bekommst genau die <b>Gegenrichtung</b>. Die rechte Hand passt nur, wenn man mit der technischen Stromrichtung von + nach − arbeitet.']
+    ],
+    merke: '<b>UVW-Regel der linken Hand:</b><ol><li>Daumen: Bewegung der Elektronen (von − nach +)</li><li>Zeigefinger: Richtung des Magnetfelds (von N nach S)</li><li>Mittelfinger: Richtung der Kraft</li></ol>'
+  };
+  SIM.start({ klein: 'Physik 9b · 3.3 Kraft auf den Leiter und Lorentzkraft', titel: 'Wohin zeigt die Kraft?', teile: [teil1, teil2, teil3] });
+})();
+</script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7;color:#fff"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>

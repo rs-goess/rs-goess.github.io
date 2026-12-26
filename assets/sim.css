@@ -1,5 +1,5 @@
 /* Simulationen im Petrol-Design – gemeinsames Aussehen (herausgelöst aus p7/sim-3-3, Stand 26.12.2026).
-   Gehört zu assets/sim.js. Genutzt von den Optik-Simulationen p7/sim-4-*.html. */
+   Gehört zu assets/sim.js. Genutzt von p7/sim-4-*.html und p9/sim-3-*.html. */
 :root{--petrol:#0B3B47;--petrol2:#0E7490;--orange:#E8822A;--merke:#C2410C;--merke-hell:#FFF1E8;--dunkel:#1f2f3d;--grau:#f2f4f5;
       --gelb:#ffd23f;--gelb-hell:#FFF6D6;--text2:#55606a;--teil:#5B9BD5;--teilR:#2F6FAE}
 *{box-sizing:border-box}
