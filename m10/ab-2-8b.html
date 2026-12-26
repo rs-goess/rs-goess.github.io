@@ -35,7 +35,7 @@ window.PFAD = {
      "bild": "bilder/ab-2-8b/s1.webp",
      "top": 0,
      "y0": 2.69,
-     "y1": 19.09,
+     "y1": 19.74,
      "zeilen": []
     },
     {
@@ -55,7 +55,7 @@ window.PFAD = {
          {
           "z": "<span class=\"unter\">$P_1\\,(1\\,|\\,7{,}5)$<\/span>",
           "s": "a) Punkt P₁",
-          "tipp": "Verbinde $O$, $Q$ und $P_1$."
+          "tipp": "Verbinde $R$, $Q$ und $P_1$."
          },
          {
           "z": "$x=\\textcolor{#E8590C}{4}$ in $p$ einsetzen: $y=-0{,}5\\cdot\\textcolor{#E8590C}{4}^2+2\\cdot\\textcolor{#E8590C}{4}+6=6$",
@@ -78,7 +78,7 @@ window.PFAD = {
            "schritte": [
             {
              "k": "Grundseite",
-             "t": "$[OQ]$ liegt auf der $x$-Achse und ist immer 6 LE lang."
+             "t": "$[RQ]$ liegt auf der $x$-Achse und reicht von $-2$ bis $6$. Sie ist immer 8 LE lang."
             },
             {
              "k": "Höhe",
@@ -88,21 +88,21 @@ window.PFAD = {
           }
          },
          {
-          "z": "$g=|\\overline{OQ}|=6$ LE; $h=(-0{,}5x^2+2x+6)$ LE",
+          "z": "$g=|\\overline{RQ}|=8$ LE; $h=(-0{,}5x^2+2x+6)$ LE",
           "cls": "satz",
           "s": "b) Grundseite und Höhe",
           "tipp": "Die Höhe ist der $y$-Wert von $P_n$.",
           "p": 1
          },
          {
-          "z": "$A(x)=\\dfrac{1}{2}\\cdot6\\cdot(-0{,}5x^2+2x+6)\\ \\mathrm{FE}$",
+          "z": "$A(x)=\\dfrac{1}{2}\\cdot8\\cdot(-0{,}5x^2+2x+6)\\ \\mathrm{FE}$",
           "s": "b) Einsetzen",
           "tipp": "Der Term kommt in eine Klammer."
          },
          {
-          "z": "<span class=\"unter\">$A(x)=(-1{,}5x^2+6x+18)\\ \\mathrm{FE}$<\/span>",
+          "z": "<span class=\"unter\">$A(x)=(-2x^2+8x+24)\\ \\mathrm{FE}$<\/span>",
           "s": "b) Ausmultiplizieren",
-          "tipp": "Jeden Summanden mal 3.",
+          "tipp": "Jeden Summanden mal 4.",
           "p": 1,
           "erkl": {
            "schritte": [
@@ -129,26 +129,26 @@ window.PFAD = {
    ]
   },
   {
-   "chip": "1 c, d",
-   "name": "Aufgabe 1 c) und d) – Einsetzen und Maximum",
+   "chip": "1 c–e",
+   "name": "Aufgabe 1 c) bis e) – Einsetzen und Maximum",
    "check": {
     "frage": "c) Ergebnis prüfen: Wie groß ist der Flächeninhalt für $x=-1$?",
     "einh": "FE",
     "ok": [
-     10.5
+     14
     ],
-    "exakt": 10.5,
+    "exakt": 14,
     "bsp": "8,5",
     "fehler": [
      {
-      "w": 13.5,
+      "w": 18,
       "rel": 0.002,
-      "t": "$(-1)^2=1$, also $-1{,}5\\cdot1=-1{,}5$ und nicht $+1{,}5$."
+      "t": "$(-1)^2=1$, also $-2\\cdot1=-2$ und nicht $+2$."
      },
      {
-      "w": 22.5,
+      "w": 30,
       "rel": 0.002,
-      "t": "$6\\cdot(-1)=-6$, nicht $+6$."
+      "t": "$8\\cdot(-1)=-8$, nicht $+8$."
      }
     ]
    },
@@ -157,7 +157,7 @@ window.PFAD = {
      "bild": "bilder/ab-2-8b/s1.webp",
      "top": 0,
      "y0": 2.69,
-     "y1": 7.84,
+     "y1": 8.49,
      "zeilen": []
     },
     {
@@ -188,22 +188,22 @@ window.PFAD = {
           }
          },
          {
-          "z": "$A(-1)=[-1{,}5\\cdot(\\textcolor{#E8590C}{-1})^2+6\\cdot(\\textcolor{#E8590C}{-1})+18]\\ \\mathrm{FE}$",
+          "z": "$A(-1)=[-2\\cdot(\\textcolor{#E8590C}{-1})^2+8\\cdot(\\textcolor{#E8590C}{-1})+24]\\ \\mathrm{FE}$",
           "s": "c) Einsetzen",
           "p": 1
          },
          {
-          "z": "<span class=\"unter\">$A(-1)=10{,}5\\ \\mathrm{FE}$<\/span>",
+          "z": "<span class=\"unter\">$A(-1)=14\\ \\mathrm{FE}$<\/span>",
           "s": "c) Ergebnis",
-          "tipp": "$-1{,}5-6+18$",
+          "tipp": "$-2-8+24$",
           "p": 1
          },
          {
           "tl": "d)",
-          "z": "$a=-1{,}5<0$: Maximum; TR: $S\\,(2\\,|\\,24)$",
+          "z": "$a=-2<0$: Maximum; TR: $S\\,(2\\,|\\,32)$",
           "cls": "satz",
           "s": "d) Scheitel",
-          "tipp": "TR mit $-1{,}5$; $6$; $18$",
+          "tipp": "TR mit $-2$; $8$; $24$",
           "p": 1,
           "erkl": {
            "schritte": [
@@ -223,22 +223,24 @@ window.PFAD = {
           }
          },
          {
-          "z": "<span class=\"unter\">$A_{max}=24\\ \\mathrm{FE}$<\/span> für $x=2$",
+          "z": "<span class=\"unter\">$A_{max}=32\\ \\mathrm{FE}$<\/span> für $x=2$",
           "s": "d) Antwort",
           "tipp": "Der $y$-Wert ist der Flächeninhalt.",
           "p": 1
          },
          {
-          "z": "$x=\\textcolor{#E8590C}{2}$ in $p$: $y=-0{,}5\\cdot\\textcolor{#E8590C}{2}^2+2\\cdot\\textcolor{#E8590C}{2}+6=8$; <span class=\"unter\">$P_0\\,(2\\,|\\,8)$<\/span>",
-          "s": "d) Punkt P₀",
-          "tipp": "$x=2$ in die Parabel $p$ einsetzen.",
+          "tl": "e)",
+          "z": "Die Höhe ist beide Male der $y$-Wert von $P_n$ und für $x=2$ am größten.",
+          "cls": "satz",
+          "s": "e) Höhe",
+          "tipp": "Was ändert sich, wenn $R$ durch $O$ ersetzt wird, was bleibt gleich?",
           "p": 1
          },
          {
-          "z": "Nahe $x=-2$ und $x=6$ werden die Dreiecke beliebig klein, darum gibt es keinen kleinsten Wert.",
+          "z": "Die feste Grundseite (8 LE oder 6 LE) ist nur ein Faktor.",
           "cls": "satz",
-          "s": "d) Begründung",
-          "tipp": "Was passiert mit der Höhe, wenn $P_n$ zur $x$-Achse wandert?",
+          "s": "e) Grundseite",
+          "tipp": "Vergleiche $0{,}5\\cdot8\\cdot h$ und $0{,}5\\cdot6\\cdot h$.",
           "p": 1
          }
         ]
@@ -349,7 +351,7 @@ window.PFAD = {
      "bild": "bilder/ab-2-8b/s2.webp",
      "top": 0,
      "y0": 0.94,
-     "y1": 6.49,
+     "y1": 6.74,
      "zeilen": []
     },
     {
@@ -437,8 +439,8 @@ window.PFAD = {
     {
      "bild": "bilder/ab-2-8b/s2.webp",
      "top": 0,
-     "y0": 18.17,
-     "y1": 19.67,
+     "y0": 23.67,
+     "y1": 25.17,
      "zeilen": []
     },
     {
