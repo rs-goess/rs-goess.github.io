@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3B47">
+<title>Halbleiter – Selbstlernpfad</title>
+<link href="../assets/schriften/schriften.css" rel="stylesheet">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<script src="../assets/katex/katex.min.js"></script>
+<link rel="stylesheet" href="../assets/lernpfad.css">
+</head>
+<body>
+<noscript><p style="color:#fff;padding:20px">Für den Lernpfad muss JavaScript eingeschaltet sein.</p></noscript>
+<script src="../assets/lernpfad-labor.js"></script>
+<script src="../assets/lernpfad-labor-halbleiter.js"></script>
+<script>
+/* Physik 9b · Selbstlernpfad zu 3.12 bis 3.14 (Halbleiter). Aufbau siehe assets/lernpfad.js */
+var H = HALBLEITER;
+window.LERNPFAD = {
+  id: 'p9-halbleiter', klasse: 'Physik 9b', titel: 'Halbleiter',
+  text: 'Sechs Stationen vom Heißleiter bis zur Solarzelle. Am besten der Reihe nach. Was du schon kannst, ist schnell erledigt.',
+  stationen: [
+  { name: 'Heißleiter und Fotowiderstand', kann: 'Ich kann vorhersagen, wie Wärme und Licht den Widerstand ändern.', schritte: [
+    { art: 'wahl', check: true, frage: 'Ein Heißleiter liegt an einer festen Spannung von 5,0 V. Er wird wärmer. Was passiert?',
+      a: [{ t: 'Der Widerstand sinkt, die Stromstärke steigt.', ok: true }, { t: 'Der Widerstand steigt, die Stromstärke sinkt.', fb: 'So ist es bei einem Metalldraht. Der Heißleiter verhält sich umgekehrt.' }, { t: 'Widerstand und Stromstärke sinken.', fb: 'Die Spannung ist gleich. Was macht die Stromstärke bei kleinerem Widerstand?' }, { t: 'Nichts, denn die Spannung ist gleich geblieben.', fb: 'Die Spannung ist gleich, aber der Widerstand hängt hier von der Temperatur ab.' }],
+      warum: 'Daher der Name: Heiß leitet er besser.' },
+    { art: 'info', titel: 'Zur Erinnerung: zwei Sensoren', html: '<ul><li><b>Heißleiter:</b> Je wärmer, desto kleiner ist sein Widerstand.</li><li><b>Fotowiderstand:</b> Je heller, desto kleiner ist sein Widerstand.</li></ul><p>Bei gleicher Spannung fließt dann ein größerer Strom. Metalle verhalten sich beim Erwärmen umgekehrt.</p><div class="merk"><b>Widerstand:</b> $R = \\dfrac{U}{I}$</div>' },
+    { art: 'sortieren', frage: 'Was macht der Widerstand?', sorten: ['steigt', 'sinkt'],
+      dinge: [{ t: 'Du legst einen Heißleiter in den Kühlschrank.', s: 0, fb: 'Hier wird der Heißleiter kälter, nicht wärmer.' }, { t: 'Du hältst einen Heißleiter in der warmen Hand.', s: 1, fb: 'Er wird wärmer.' }, { t: 'Du gehst mit der Taschenlampe näher an den Fotowiderstand.', s: 1, fb: 'Es wird heller.' }, { t: 'Der Fotowiderstand liegt in der Schublade. Du schließt sie.', s: 0, fb: 'Es wird dunkler.' }, { t: 'Du erhitzt einen Eisendraht.', s: 0, fb: 'Eisen ist ein Metall und kein Halbleiter.' }] },
+    { art: 'zahl', frage: 'An einem Heißleiter liegen 6,0 V. Kalt fließen 4,0 mA, warm fließen 15 mA. Berechne den Widerstand des warmen Heißleiters.', einh: 'Ω', ok: 400,
+      fehler: [{ w: 0.4, t: 'Du hast mit 15 statt mit 0,015 gerechnet. Wandle die Stromstärke zuerst in Ampere um.' }, { w: 1500, t: 'Das ist der Widerstand im kalten Zustand.' }, { w: 90, t: 'Du hast multipliziert. Der Widerstand ist Spannung durch Stromstärke.' }, { w: 0.09, t: 'Du hast multipliziert. Der Widerstand ist Spannung durch Stromstärke.' }],
+      tipp: 'Rechne die Stromstärke in Ampere um: 15 mA = 0,015 A.', warum: 'Kalt sind es 1500 Ω, warm nur noch 400 Ω.',
+      loesung: { geg: ['$U = 6,0\\,\\mathrm{V}$', '$I = 15\\,\\mathrm{mA} = 0,015\\,\\mathrm{A}$'], ges: '$R$', re: [{ z: '$R = \\dfrac{U}{I}$' }, { z: '$R = \\dfrac{6,0\\,\\mathrm{V}}{0,015\\,\\mathrm{A}}$' }, { z: '$R = 400\\,\\Omega$' }], antwort: 'Der warme Heißleiter hat 400 Ω.' } },
+    { art: 'schreiben', frage: 'Im Gewächshaus soll ein Lüfter starten, sobald es zu warm wird. Erkläre, welcher Sensor passt und wie die Elektronik die Wärme erkennt.',
+      muster: 'Ein Heißleiter passt, denn sein Widerstand hängt von der Temperatur ab. Wird es wärmer, sinkt sein Widerstand. Bei gleicher Spannung steigt dann die Stromstärke. Ist sie groß genug, schaltet die Elektronik den Lüfter ein.',
+      punkte: ['Der Heißleiter ist der passende Sensor.', 'Wird es wärmer, sinkt sein Widerstand.', 'Die Stromstärke steigt, die Elektronik schaltet ein.'] }
+  ] },
+  { name: 'Elektronen und Löcher', kann: 'Ich kann mit freien Elektronen und Löchern erklären, warum ein Halbleiter leitet.', schritte: [
+    { art: 'wahl', check: true, frage: 'Warum sinkt der Widerstand von reinem Silizium, wenn es wärmer wird?',
+      a: [{ t: 'Es gibt mehr freie Elektronen und Löcher.', ok: true }, { t: 'Die Atome schwingen weniger.', fb: 'Beim Erwärmen schwingen die Atome stärker.' }, { t: 'Das Silizium lädt sich positiv auf.', fb: 'Es kommen keine Ladungen dazu und keine gehen weg. Der Kristall bleibt neutral.' }, { t: 'Die Spannung wird größer.', fb: 'Die Spannung gibt die Quelle vor. Sie hängt nicht vom Silizium ab.' }],
+      warum: 'Wärme löst einzelne Elektronen aus den Bindungen. Jedes hinterlässt ein Loch.' },
+    { art: 'info', titel: 'Zur Erinnerung: Eigenleitung', html: function () { return H.gitter('Si', true, true) + '<ul><li>Im kalten Halbleiter sind fast alle Elektronen in den Bindungen fest.</li><li>Wärme oder Licht löst einzelne Elektronen. Es entstehen <b>freie Elektronen</b> und gleich viele <b>Löcher</b>.</li><li>Liegt eine Spannung an, wandern die Elektronen zum Pluspol und die Löcher scheinbar zum Minuspol.</li></ul><p>Zum Ausprobieren: <a href="sim-3-12-halbleiter.html#l1" target="_blank" rel="noopener">Simulation: Eigenleitung</a></p>'; } },
+    { art: 'labor', labor: 'lochwandern', frage: 'Lass das Loch dreimal wandern.', warum: 'Die Elektronen rücken nach rechts zum Pluspol. Das Loch wandert dabei nach links zum Minuspol.' },
+    { art: 'wahl', mehr: true, frage: 'Welche Aussagen über Löcher stimmen?',
+      a: [{ t: 'Ein Loch ist eine Stelle, an der ein Elektron fehlt.', ok: true }, { t: 'In reinem Silizium gibt es gleich viele Löcher und freie Elektronen.', ok: true }, { t: 'Ein Loch ist ein positives Teilchen, das durch den Kristall fliegt.', fb: 'Ein Loch ist kein Teilchen. Es wandert nur scheinbar, weil Elektronen nachrücken.' }, { t: 'Löcher wandern zum Pluspol.', fb: 'Zum Pluspol wandern die Elektronen. Denk an die Reihe von vorhin.' }],
+      warum: 'Jedes gelöste Elektron lässt genau ein Loch zurück.' },
+    { art: 'reihe', frage: 'Die Sonne geht auf und scheint auf einen Fotowiderstand. Bringe die Sätze in die richtige Reihenfolge.',
+      saetze: ['Licht trifft auf den Fotowiderstand.', 'Elektronen lösen sich aus den Bindungen.', 'Es gibt mehr freie Elektronen und Löcher.', 'Der Widerstand sinkt.', 'Bei gleicher Spannung steigt die Stromstärke.'], tipp: 'Beginne beim Licht. Erst passiert etwas im Kristall, dann ändern sich die Messwerte.', warum: 'Beim Heißleiter läuft es genauso. Dort löst die Wärme die Elektronen.' }
+  ] },
+  { name: 'Dotieren und Grenzschicht', kann: 'Ich kann n- und p-Dotierung unterscheiden und die Grenzschicht erklären.', schritte: [
+    { art: 'wahl', check: true, frage: 'Phosphor hat 5 Außenelektronen, Silizium 4. Was zeigt das Bild?', html: function () { return H.gitter('P'); },
+      a: [{ t: 'eine n-Dotierung mit zusätzlichen freien Elektronen', ok: true }, { t: 'eine p-Dotierung, weil Phosphor mit P beginnt', fb: 'Das p steht für positiv, nicht für Phosphor. Zähle die Außenelektronen.' }, { t: 'eine n-Dotierung, der Kristall ist negativ geladen', fb: 'Phosphor bringt auch ein Proton mehr mit. Was heißt das für die Ladung?' }, { t: 'eine p-Dotierung mit zusätzlichen Löchern', fb: 'Für die vier Bindungen braucht das Atom 4 Elektronen. Phosphor hat 5.' }],
+      warum: 'Ein Elektron bleibt übrig und ist frei. Der Kristall bleibt trotzdem neutral.' },
+    { art: 'info', titel: 'Zur Erinnerung: Dotieren und pn-Übergang', html: function () { return '<div class="tab"><table><tr><th></th><th>n-Dotierung</th><th>p-Dotierung</th></tr><tr><th>Atom</th><td>Phosphor</td><td>Bor</td></tr><tr><th>außen</th><td>5 Elektronen</td><td>3 Elektronen</td></tr><tr><th>beweglich</th><td>freie Elektronen</td><td>Löcher</td></tr><tr><th>Ladung</th><td>neutral</td><td>neutral</td></tr></table></div><div class="abb">' + H.pn(26, '', 'n-Gebiet links, Grenzschicht in der Mitte, p-Gebiet rechts').replace('display:block', 'display:inline-block') + '</div><div class="merk"><b>pn-Übergang:</b> An der Grenze füllen Elektronen die Löcher. Es entsteht die <b>Grenzschicht</b> ohne freie Ladungsträger.</div><ul><li>Minuspol an n: Sie wird schmaler, Strom fließt (<b>Durchlassrichtung</b>).</li><li>Pluspol an n: Sie wird breiter, es fließt fast kein Strom (<b>Sperrrichtung</b>).</li></ul><p>Zum Ausprobieren: <a href="sim-3-12-halbleiter.html#l3" target="_blank" rel="noopener">Dotieren</a> · <a href="sim-3-13-diode.html#l1" target="_blank" rel="noopener">pn-Übergang</a></p>'; } },
+    { art: 'sortieren', frage: 'Diese Atome werden in Silizium eingebaut. Welche Dotierung entsteht?', sorten: ['n-Dotierung', 'p-Dotierung', 'keine'],
+      dinge: [{ t: 'Arsen (5 Außenelektronen)', s: 0, fb: 'Ein Elektron mehr als Silizium: Was ist dann übrig?' }, { t: 'Aluminium (3 Außenelektronen)', s: 1, fb: 'Ein Elektron weniger als Silizium: Was fehlt in einer Bindung?' }, { t: 'Germanium (4 Außenelektronen)', s: 2, fb: 'Vergleiche mit der Zahl der Außenelektronen von Silizium.' }, { t: 'Gallium (3 Außenelektronen)', s: 1, fb: 'Ein Elektron weniger als Silizium: Was fehlt in einer Bindung?' }], warum: 'Nur die Zahl der Außenelektronen zählt: mehr als 4 ergibt n, weniger als 4 ergibt p.' },
+    { art: 'wahl', frage: 'Welches Bild zeigt den pn-Übergang in Durchlassrichtung?',
+      a: [{ t: H.pn(13, 'n', 'Schmale Grenzschicht, Minuspol am n-Gebiet'), ok: true }, { t: H.pn(52, 'p', 'Breite Grenzschicht, Pluspol am n-Gebiet'), fb: 'Die breite Grenzschicht hat keine freien Ladungsträger. Hier fließt fast kein Strom.' }, { t: H.pn(13, 'p', 'Schmale Grenzschicht, Pluspol am n-Gebiet'), fb: 'Bild und Pole passen nicht zusammen. Der Pluspol zieht die Elektronen von der Grenze weg.' }],
+      warum: 'Der Minuspol am n-Gebiet schiebt die Elektronen zur Grenze. Die Grenzschicht wird schmaler.' },
+    { art: 'wahl', frage: 'An der Grenze füllen Elektronen aus dem n-Gebiet Löcher im p-Gebiet. Warum wandern nicht alle Elektronen hinüber?',
+      a: [{ t: 'Der Rand des p-Gebiets ist dann negativ und stößt weitere Elektronen ab.', ok: true }, { t: 'Im p-Gebiet sind alle Löcher gefüllt.', fb: 'Nur nahe der Grenze sind die Löcher gefüllt. Weiter innen gibt es noch viele.' }, { t: 'Die Grenzschicht ist eine Wand aus Kunststoff.', fb: 'Sie besteht auch aus Silizium. Dort fehlen nur die freien Ladungsträger.' }, { t: 'Die Elektronen sind verbraucht.', fb: 'Elektronen verschwinden nicht. Im n-Gebiet gibt es noch viele freie.' }],
+      warum: 'Diese Wirkung der Grenzschicht brauchst du bei der Solarzelle wieder.' }
+  ] },
+  { name: 'Die Diode', kann: 'Ich kann eine Diode richtig anschließen und ihre Kennlinie lesen.', schritte: [
+    { art: 'wahl', check: true, frage: 'Welche Kennlinie gehört zu einer Diode in Durchlassrichtung?',
+      a: [{ t: H.kennlinie('diode', 'Erst fast null, dann steiler Anstieg'), ok: true }, { t: H.kennlinie('gerade', 'Ursprungsgerade'), fb: 'So sieht die Kennlinie eines Konstantandrahts aus. Dort ist der Widerstand konstant.' }, { t: H.kennlinie('lampe', 'Kurve wird flacher'), fb: 'So sieht die Kennlinie einer Glühlampe aus. Ihr Widerstand steigt.' }, { t: H.kennlinie('faellt', 'fallende Gerade'), fb: 'Bei 0 V kann noch kein Strom fließen.' }],
+      warum: 'Erst ab der Schwellenspannung von etwa 0,7 V fließt merklich Strom.' },
+    { art: 'info', titel: 'Zur Erinnerung: die Diode', html: function () { return H.zeichen() + '<ul><li>Eine Diode ist ein pn-Übergang. Sie lässt Strom nur in eine Richtung durch.</li><li>In Durchlassrichtung liegt der <b>Minuspol am Strich</b> (am Ring).</li><li>Bei Silizium fließt erst ab etwa <b>0,7 V</b> merklich Strom. Das ist die Schwellenspannung.</li></ul><p>Zum Ausprobieren: <a href="sim-3-13-diode.html#l2" target="_blank" rel="noopener">Simulation: Diode und Kennlinie</a></p>'; } },
+    { art: 'labor', labor: 'diodentrainer', frage: 'Leuchtet die Lampe? Löse vier Fälle.', warum: 'Es kommt immer darauf an, ob der Minuspol am Strich liegt.' },
+    { art: 'zahl', frage: 'Eine Siliziumdiode (0,7 V) und ein kleiner Motor liegen in Reihe an 4,5 V. Die Diode ist richtig herum eingebaut. Welche Spannung bleibt für den Motor?', einh: 'V', ok: 3.8,
+      fehler: [{ w: 5.2, t: 'Du hast addiert. Der Motor kann nicht mehr bekommen, als die Quelle liefert.' }, { w: 4.5, t: 'Ein Teil der Spannung liegt schon an der Diode.' }, { w: 0.7, t: 'Das ist die Spannung an der Diode.' }],
+      tipp: 'In Reihe teilen sich Diode und Motor die Spannung der Quelle.', warum: '4,5 V − 0,7 V = 3,8 V. Dafür schützt die Diode den Motor, wenn jemand die Batterien falsch einlegt.' },
+    { art: 'wahl', frage: 'An einer Diode misst du 1,5 mA bei 0,6 V und 12 mA bei 0,7 V. Was folgt daraus?',
+      a: [{ t: 'Der Widerstand der Diode ist bei 0,7 V kleiner.', ok: true }, { t: 'Der Widerstand ist gleich, denn U und I steigen beide.', fb: 'Berechne beide Male U : I und vergleiche.' }, { t: 'Der Widerstand ist bei 0,7 V größer, denn die Spannung ist größer.', fb: 'Die Stromstärke ist viel stärker gestiegen als die Spannung. Berechne U : I.' }, { t: 'Für die Diode gilt das Gesetz von Ohm.', fb: 'Dann müsste U : I immer gleich sein.' }],
+      warum: 'Es sind 400 Ω bei 0,6 V und nur noch etwa 58 Ω bei 0,7 V. Das Gesetz von Ohm gilt nicht.' }
+  ] },
+  { name: 'LED und Gleichrichter', kann: 'Ich kann einen Vorwiderstand berechnen und erklären, was Dioden aus Wechselstrom machen.', schritte: [
+    { art: 'wahl', check: true, frage: 'Eine rote LED braucht 2,0 V. Sie soll an einer Batterie mit 6,0 V leuchten. Welche Spannung muss am Vorwiderstand liegen?', fest: true,
+      a: [{ t: '2,0 V', fb: 'Das ist die Spannung an der LED. Wie viel bleibt übrig?' }, { t: '4,0 V', ok: true }, { t: '6,0 V', fb: 'Dann bliebe für die LED nichts übrig.' }, { t: '8,0 V', fb: 'Mehr als 6,0 V liefert die Batterie nicht.' }],
+      warum: 'LED und Vorwiderstand teilen sich die 6,0 V.' },
+    { art: 'info', titel: 'Zur Erinnerung: LED und Gleichrichter', html: '<ul><li>Eine <b>LED</b> ist eine Diode, die Licht abgibt. Sie leuchtet nur in Durchlassrichtung.</li><li>Vor jede LED gehört ein <b>Vorwiderstand</b>. Sonst wird die Stromstärke zu groß.</li></ul><div class="merk"><b>So rechnet man:</b><br>1. Spannung am Widerstand = Spannung der Quelle − Spannung der LED<br>2. $R$ = Spannung am Widerstand durch Stromstärke</div><ul><li><b>Eine Diode</b> lässt nur eine Hälfte des Wechselstroms durch.</li><li>Ein <b>Gleichrichter</b> mit vier Dioden nutzt beide Hälften. Der Strom fließt dann immer in dieselbe Richtung.</li></ul><p>Zum Ausprobieren: <a href="sim-3-13-diode.html#l3" target="_blank" rel="noopener">LED mit Vorwiderstand</a> · <a href="sim-3-13-diode.html#l4" target="_blank" rel="noopener">Gleichrichter</a></p>' },
+    { art: 'zahl', frage: 'Übungsblatt, Aufgabe 2: Eine grüne LED (3,0 V; 20 mA) soll am Autoakku (12 V) leuchten. Berechne den Vorwiderstand.', einh: 'Ω', ok: 450,
+      fehler: [{ w: 600, t: 'Du hast mit 12 V gerechnet. Am Widerstand liegt nur, was die LED übrig lässt.' }, { w: 150, t: 'Du hast mit der Spannung der LED gerechnet. Gesucht ist die Spannung am Widerstand.' }, { w: 0.45, t: 'Wandle die Stromstärke zuerst in Ampere um: 20 mA = 0,020 A.' }, { w: 750, t: 'Du hast die Spannungen addiert. LED und Widerstand teilen sich die 12 V.' }],
+      tipp: 'Berechne zuerst die Spannung am Widerstand.', warum: 'Am Widerstand liegen 9 V, durch ihn fließen 20 mA.',
+      loesung: { geg: ['$U = 12\\,\\mathrm{V}$', '$U_{LED} = 3,0\\,\\mathrm{V}$', '$I = 20\\,\\mathrm{mA}$', '$\\phantom{I} = 0,020\\,\\mathrm{A}$'], ges: '$R$', re: [{ z: '$U_R = U - U_{LED}$', tipp: 'Die Spannungen in der Reihenschaltung ergeben zusammen 12 V.' }, { z: '$U_R = 12\\,\\mathrm{V} - 3,0\\,\\mathrm{V} = 9\\,\\mathrm{V}$' }, { z: '$R = \\dfrac{U_R}{I}$' }, { z: '$R = \\dfrac{9\\,\\mathrm{V}}{0,020\\,\\mathrm{A}}$' }, { z: '$R = 450\\,\\Omega$' }], antwort: 'Der Vorwiderstand muss 450 Ω haben.' } },
+    { art: 'sortieren', frage: 'Eine rote LED (2,0 V; 20 mA) wird angeschlossen. Was passiert?', sorten: ['leuchtet', 'bleibt dunkel', 'geht kaputt'],
+      dinge: [{ t: 'Strich am Minuspol, mit 150 Ω an 4,5 V', s: 0, fb: 'Die Richtung stimmt und der Vorwiderstand begrenzt den Strom.' }, { t: 'Strich am Pluspol, mit 150 Ω an 4,5 V', s: 1, fb: 'In welche Richtung lässt eine Diode den Strom durch?' }, { t: 'Strich am Minuspol, ohne Widerstand an 9,0 V', s: 2, fb: 'Was begrenzt hier die Stromstärke?' }, { t: 'zwei LEDs hintereinander, eine richtig, eine falsch herum, mit 150 Ω an 4,5 V', s: 1, fb: 'In einer Reihenschaltung müssen die Elektronen durch beide LEDs.' }] },
+    { art: 'wahl', frage: 'Eine Wechselspannung wird mit vier Dioden gleichgerichtet. Welches Diagramm zeigt die Spannung am Gerät?',
+      a: [{ t: H.ut('voll', 'nur Bögen nach oben, ohne Lücken'), ok: true }, { t: H.ut('halb', 'Bögen nach oben mit Lücken'), fb: 'So sieht es nach einer einzigen Diode aus. Vier Dioden nutzen beide Hälften.' }, { t: H.ut('sinus', 'Bögen nach oben und unten'), fb: 'So sieht die Wechselspannung vor den Dioden aus.' }, { t: H.ut('gleich', 'waagrechte Linie'), fb: 'So gleichmäßig wird es erst mit einem Kondensator.' }],
+      warum: 'Die untere Hälfte wird nach oben geklappt. Die Spannung schwankt noch, wechselt aber nie die Richtung.' }
+  ] },
+  { name: 'Die Solarzelle', kann: 'Ich kann erklären, wie aus Licht Strom wird, und die Leistung berechnen.', schritte: [
+    { art: 'wahl', check: true, frage: 'Ein eiskalter Wintertag, der Himmel ist klar. Die Sonne scheint senkrecht auf ein Solarmodul. Wie viel elektrische Energie liefert es?',
+      a: [{ t: 'viel, denn es kommt auf das Licht an', ok: true }, { t: 'fast nichts, denn es ist zu kalt', fb: 'Denk an den Versuch mit dem Föhn: Hat die Wärme den Motor angetrieben?' }, { t: 'erst viel, wenn es sich aufgewärmt hat', fb: 'Die Solarzelle nutzt nicht die Wärme. Was braucht sie wirklich?' }, { t: 'genauso wenig wie bei dichten Wolken', fb: 'Bei Wolken kommt viel weniger Licht an.' }],
+      warum: 'Die Solarzelle wandelt Strahlungsenergie in elektrische Energie um, nicht Wärme.' },
+    { art: 'info', titel: 'Zur Erinnerung: vom Licht zum Strom', html: '<ol><li>Licht löst in der Grenzschicht Elektronen. Dabei entstehen auch Löcher.</li><li>Die Grenzschicht trennt sie: Elektronen ins n-Gebiet, Löcher ins p-Gebiet.</li><li>Zwischen n- und p-Gebiet entsteht eine Spannung.</li><li>Im Stromkreis fließen die Elektronen vom n-Gebiet durch das Gerät zum p-Gebiet.</li></ol><div class="merk"><b>Viel Leistung</b> gibt es, wenn das Licht hell ist und senkrecht auftrifft. Schatten auf einem Teil bremst das ganze Modul.</div><p>In Reihe addieren sich die Spannungen, parallel die Stromstärken.</p><p>Zum Ausprobieren: <a href="sim-3-14-solarzelle.html#l1" target="_blank" rel="noopener">Strom aus Licht</a> · <a href="sim-3-14-solarzelle.html#l2" target="_blank" rel="noopener">Solar-Cup</a></p>' },
+    { art: 'reihe', frage: 'Ein Taschenrechner mit Solarzelle geht an. Bringe die Sätze in die richtige Reihenfolge.',
+      saetze: ['Licht fällt auf die Solarzelle.', 'In der Grenzschicht entstehen freie Elektronen und Löcher.', 'Die Grenzschicht schiebt die Elektronen ins n-Gebiet und die Löcher ins p-Gebiet.', 'Das n-Gebiet wird zum Minuspol, das p-Gebiet zum Pluspol.', 'Elektronen fließen durch den Taschenrechner zum p-Gebiet.'], tipp: 'Erst lösen, dann trennen. Was entsteht durch das Trennen?' },
+    { art: 'sortieren', frage: 'LED oder Solarzelle?', sorten: ['LED', 'Solarzelle', 'beide'],
+      dinge: [{ t: 'wandelt elektrische Energie in Strahlungsenergie um', s: 0, fb: 'Welches Bauteil leuchtet?' }, { t: 'wandelt Strahlungsenergie in elektrische Energie um', s: 1, fb: 'Welches Bauteil braucht Licht?' }, { t: 'enthält einen pn-Übergang', s: 2, fb: 'Beide bestehen aus einem n-Gebiet und einem p-Gebiet.' }, { t: 'braucht einen Vorwiderstand', s: 0, fb: 'Bei welchem Bauteil wird der Strom sonst zu groß?' }], warum: 'LED und Solarzelle sind Gegenstücke mit demselben Aufbau.' },
+    { art: 'zahl', frage: 'Auf ein Solarmodul treffen 500 W Strahlungsleistung. Es liefert 18 V und 5,0 A. Berechne den Wirkungsgrad in Prozent.', einh: '%', ok: 18,
+      fehler: [{ w: 90, t: 'Das ist die elektrische Leistung in Watt. Vergleiche sie jetzt mit den 500 W.' }, { w: 0.18, t: 'Der Rechenweg stimmt. Gib das Ergebnis noch in Prozent an.' }, { w: 5.6, tol: 0.06, t: 'Du hast falsch herum geteilt. Ein Wirkungsgrad ist immer kleiner als 100 %.' }],
+      tipp: 'Berechne zuerst die elektrische Leistung mit P = U · I.', warum: 'Nur 90 W von 500 W werden zu elektrischer Leistung.',
+      loesung: { geg: ['$P_{zu} = 500\\,\\mathrm{W}$', '$U = 18\\,\\mathrm{V}$', '$I = 5,0\\,\\mathrm{A}$'], ges: '$\\eta$', re: [{ z: '$P_{nutz} = U \\cdot I$' }, { z: '$P_{nutz} = 18\\,\\mathrm{V} \\cdot 5,0\\,\\mathrm{A} = 90\\,\\mathrm{W}$' }, { z: '$\\eta = \\dfrac{P_{nutz}}{P_{zu}}$' }, { z: '$\\eta = \\dfrac{90\\,\\mathrm{W}}{500\\,\\mathrm{W}} = 0,18$' }, { z: '$\\eta = 18\\,\\%$' }], antwort: 'Der Wirkungsgrad beträgt 18 %.' } },
+    { art: 'wahl', mehr: true, frage: 'Zwei gleiche Module liefern je 2,0 V und 0,12 A. Beide werden gleich hell beleuchtet. Was stimmt?',
+      a: [{ t: 'In Reihe: 4,0 V und 0,12 A', ok: true }, { t: 'Parallel: 2,0 V und 0,24 A', ok: true }, { t: 'In Reihe: 2,0 V und 0,24 A', fb: 'In Reihe gibt jedes Modul jeder Ladung noch einmal Energie mit. Welche Größe verdoppelt sich also?' }, { t: 'In Reihe ist die Leistung größer als parallel.', fb: 'Berechne beide Male P = U · I.' }],
+      warum: 'Die Leistung ist in beiden Schaltungen 0,48 W.' }
+  ] }
+  ],
+  ende: '<p>Fertig? Fülle die Tabelle „Das kann ich“ auf dem Übungsblatt noch einmal aus.</p>'
+};
+</script>
+<script src="../assets/lernpfad.js"></script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>
