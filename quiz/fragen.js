@@ -85,26 +85,22 @@ window.QUIZZE = {
   'm5-ganze-zahlen': {
     klasse: 'Mathe 5a', titel: 'Plus und Minus', text: 'Ganze Zahlen: ordnen, addieren, subtrahieren', an: false,
     fragen: [
-      { art: 'wahl', zeit: 20, f: 'Wo ist es am kältesten?',
-        a: ['−3 °C', '0 °C', '−12 °C', '7 °C'], r: 2, info: '−12 liegt auf der Zahlengeraden am weitesten links.' },
       { art: 'wahl', zeit: 25, f: 'Welche Reihe ist richtig geordnet?',
         a: ['−1 < −5 < 2', '−5 < −1 < 2', '2 < −1 < −5', '−1 < 2 < −5'], r: 1, info: 'Von links nach rechts auf der Zahlengeraden: −5, −1, 2' },
       { art: 'wahl', zeit: 20, f: 'Wie groß ist der Betrag von −17?',
         a: ['17', '−17', '0', '71'], r: 0, info: 'Der Betrag ist der Abstand zur 0 und nie negativ.' },
       { art: 'wahl', zeit: 30, f: 'Berechne: (−8) + (+5)',
         a: ['−13', '3', '13', '−3'], r: 3, info: 'Mehr kalte als warme Kugeln, also minus: 8 − 5 = 3, Ergebnis −3' },
-      { art: 'wahl', zeit: 30, f: 'Berechne: (−6) + (−7)',
-        a: ['1', '−13', '13', '−1'], r: 1, info: 'Gleiche Vorzeichen: Beträge addieren, Vorzeichen behalten.' },
-      { art: 'wahl', zeit: 30, f: 'Was ist dasselbe wie (−4) − (−9)?',
+      { art: 'wahl', zeit: 45, f: 'Was ist dasselbe wie (−4) − (−9)?',
         a: ['(−4) + (−9)', '(+4) + (+9)', '(−4) + (+9)', '(+4) − (+9)'], r: 2, info: 'Statt zu subtrahieren, addierst du die Gegenzahl: (−4) + (+9) = 5' },
-      { art: 'wahl', zeit: 30, f: 'Schreibe ohne Klammern: (−3) − (+10)',
+      { art: 'wahl', zeit: 45, f: 'Schreibe ohne Klammern: (−3) − (+10)',
         a: ['−3 − 10', '−3 + 10', '3 − 10', '3 + 10'], r: 0, info: 'Verschiedene Zeichen werden zu minus.' },
       { art: 'wahl', zeit: 30, f: 'Berechne: 12 − 30',
         a: ['18', '−18', '−42', '−22'], r: 1, info: '30 ist 18 größer als 12, also −18.' },
-      { art: 'wahl', zeit: 45, f: 'Berechne: −25 + 40 − 7',
-        a: ['22', '−72', '8', '−8'], r: 2, info: 'Von links nach rechts: −25 + 40 = 15 und 15 − 7 = 8' },
-      { art: 'wahl', zeit: 45, f: 'Tim rechnet −5 − 4 = 9. Was ist sein Fehler?',
-        a: ['Es stimmt, minus und minus ist plus.', 'Das Ergebnis ist −1.', 'Das Ergebnis ist 1.', 'Die Zeichen stehen nicht direkt nebeneinander.'], r: 3, info: '−5 − 4 = −9: Es sind −5 °C und es wird 4 Grad kälter.' }
+      { art: 'wahl', zeit: 30, f: 'Berechne: −6 − 8',
+        a: ['14', '−14', '−2', '2'], r: 1, info: '6 kalte und noch 8 kalte Kugeln sind 14 kalte, also −14.' },
+      { art: 'wahl', zeit: 60, f: 'Welche Rechnung hat ein anderes Ergebnis als die drei anderen?',
+        a: ['−9 + 4', '(−9) − (−4)', '(−9) + (+4)', '(−9) − (+4)'], r: 3, info: '(−9) − (+4) = −9 − 4 = −13, die anderen ergeben −5.' }
     ]
   },
   'm5-mal-geteilt': {
