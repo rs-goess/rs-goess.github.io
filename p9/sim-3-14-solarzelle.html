@@ -14,15 +14,15 @@
 <script src="../assets/sim-em.js"></script>
 <script src="../assets/sim-hl.js"></script>
 <script>
-/* 3.14 Solarzelle (28.06.) und Solar-Cup (30.06.). n-Gebiet oben (Lichtseite, Minuspol), p-Gebiet unten.
-   Teil 2 rechnet mit der Diodengleichung je Teilzelle; ein Modul hat vier Teilzellen in Reihe und liefert 2,0 V und 0,12 A. */
+/* 3.14 Solarzelle (28.06.) und Solar-Cup (30.06.). n-Gebiet links (Minuspol), p-Gebiet rechts, wie auf Folien und Arbeitsblatt.
+   Teil 2 rechnet mit der Diodengleichung je Teilzelle. Werte wie im Versuch: Lampe in 20 cm, 24 mA, Widerstand 50 Ω oder nur ein Messgerät. */
 (function () {
   var t = SIM.text, p = SIM.p, z = SIM.z, D = HL.draht, zu = HL.zufall;
 
   /* ---------- Teil 1: Strom aus Licht ---------- */
-  var L = 60, R = 470, N0 = 134, N1 = 190, P0 = 240, P1 = 330, MO = 650, MY = 236;          // Zelle: n-Gebiet, Grenzschicht, p-Gebiet
-  var OBEN = [[R - 30, 120], [560, 120], [560, 92], [MO, 92], [MO, MY - 34]], UNTEN = [[MO, MY + 34], [MO, 372], [265, 372], [265, P1 + 10]];
-  var A = { art: 'schritt', quelle: 'licht', hell: 70, zuS: true, st: 0, u: 1, ph: [], e: [], l: [], weg: 0, dreh: 0, uhr: 0, raus: 0, U: 0, tempo: 0, x: 265 };
+  var L = 130, R = 630, O = 100, U = 240, G0 = 270, G1 = 490, MO = 380, MY = 346;          // Zelle: n-Gebiet bis G0, Grenzschicht, p-Gebiet ab G1
+  var WEGN = [[L - 10, 170], [60, 170], [60, MY], [MO - 34, MY]], WEGP = [[MO + 34, MY], [700, MY], [700, 170], [R + 10, 170]];
+  var A = { art: 'schritt', quelle: 'licht', hell: 70, zuS: true, st: 0, u: 1, ph: [], e: [], l: [], weg: 0, dreh: 0, uhr: 0, raus: 0, U: 0, tempo: 0 };
   function leer() { A.ph = []; A.e = []; A.l = []; A.uhr = A.raus = 0; A.U = 0; A.tempo = 0; A.st = 0; A.u = 1; }
   var schritt = function () { return A.art === 'schritt'; }, lauf1 = function () { return !schritt(); };
   var licht = function () { return A.quelle === 'licht' ? A.hell / 100 : 0; };
@@ -32,20 +32,20 @@
       return false;
     }
     A.uhr -= dt;
-    if (licht() > 0 && A.uhr <= 0) { A.ph.push({ x: zu(L + 40, R - 40), y: 30, zy: zu(N1 + 12, P0 - 12) }); A.uhr = zu(0.7, 1.3) * 0.16 / licht(); }
-    A.ph = A.ph.filter(function (f) { f.y += 250 * dt; if (f.y < f.zy) return true; A.e.push({ x: f.x - 6, y: f.zy, vx: zu(-20, 20) }); A.l.push({ x: f.x + 6, y: f.zy, vx: zu(-20, 20) }); return false; });
-    [[A.e, N0 + 14, N1 - 16, -1], [A.l, P0 + 18, P1 - 14, 1]].forEach(function (q) { q[0].forEach(function (e) {
-      if (!e.oy) e.oy = zu(q[1], q[2]);
-      var d = e.oy - e.y; e.y += SIM.clamp(d, -95 * dt, 95 * dt); if (Math.abs(d) < 2) { e.da = true; e.oy = SIM.clamp(e.oy + zu(-1, 1) * 40 * dt, q[1], q[2]); }
-      e.vx += zu(-1, 1) * 300 * dt; e.vx *= 1 - 0.8 * dt; e.x += e.vx * dt;
-      if (e.x < L + 12) { e.x = L + 12; e.vx = Math.abs(e.vx); } if (e.x > R - 12) { e.x = R - 12; e.vx = -Math.abs(e.vx); }
+    if (licht() > 0 && A.uhr <= 0) { A.ph.push({ x: zu(G0 + 50, G1 - 50), y: 34, zy: zu(O + 22, U - 18) }); A.uhr = zu(0.7, 1.3) * 0.16 / licht(); }
+    A.ph = A.ph.filter(function (f) { f.y += 250 * dt; if (f.y < f.zy) return true; A.e.push({ x: f.x - 7, y: f.zy, vy: zu(-20, 20) }); A.l.push({ x: f.x + 7, y: f.zy, vy: zu(-20, 20) }); return false; });
+    [[A.e, L + 14, G0 - 14], [A.l, G1 + 14, R - 14]].forEach(function (q) { q[0].forEach(function (e) {
+      if (!e.ox) e.ox = zu(q[1], q[2]);
+      var d = e.ox - e.x; e.x += SIM.clamp(d, -150 * dt, 150 * dt); if (Math.abs(d) < 2) { e.da = true; e.ox = SIM.clamp(e.ox + zu(-1, 1) * 40 * dt, q[1], q[2]); }
+      e.vy += zu(-1, 1) * 300 * dt; e.vy *= 1 - 0.8 * dt; e.y += e.vy * dt;
+      if (e.y < O + 12) { e.y = O + 12; e.vy = Math.abs(e.vy); } if (e.y > U - 12) { e.y = U - 12; e.vy = -Math.abs(e.vy); }
     }); });
     A.raus -= dt;
     var fertig = A.e.filter(function (e) { return e.da; }), loch = A.l.filter(function (e) { return e.da; });
-    if (A.zuS) { if (A.raus <= 0 && fertig.length > 3 && loch.length > 3) { fertig.sort(function (a, b) { return b.x - a.x; }); A.e.splice(A.e.indexOf(fertig[0]), 1); A.l.splice(A.l.indexOf(loch[0]), 1); A.raus = 0.16; } }
+    if (A.zuS) { if (A.raus <= 0 && fertig.length > 3 && loch.length > 3) { fertig.sort(function (a, b) { return a.x - b.x; }); loch.sort(function (a, b) { return b.x - a.x; }); A.e.splice(A.e.indexOf(fertig[0]), 1); A.l.splice(A.l.indexOf(loch[0]), 1); A.raus = 0.16; } }
     if (fertig.length > 14 || (!licht() && !A.zuS && fertig.length && Math.random() < dt * 2)) { A.e.splice(A.e.indexOf(fertig[0]), 1); A.l.splice(A.l.indexOf(loch[0]), 1); }   // fallen wieder zusammen
     if (!licht() && A.zuS && A.raus <= 0 && fertig.length) { A.e.splice(A.e.indexOf(fertig[0]), 1); if (loch.length) A.l.splice(A.l.indexOf(loch[0]), 1); A.raus = 0.25; }
-    var h = licht(), Uz = h ? (A.zuS ? 0.3 + 0.2 * h : 0.6 + 0.035 * Math.log(h)) : 0, Tz = A.zuS && h > 0.08 ? h : 0;
+    var h = licht(), Uz = h ? (A.zuS ? 0.3 + 0.12 * h : 0.5 + 0.02 * Math.log(h)) : 0, Tz = A.zuS && h > 0.08 ? h : 0;
     A.U += (Uz - A.U) * Math.min(1, 2.2 * dt); A.tempo += (Tz - A.tempo) * Math.min(1, 2 * dt); if (A.tempo < 0.01) A.tempo = 0; if (A.U < 0.004) A.U = 0;
     A.weg += dt * 80 * A.tempo; A.dreh += dt * 620 * A.tempo;
     return true;
@@ -53,17 +53,17 @@
   function motor() {
     var s = '<circle cx="' + MO + '" cy="' + MY + '" r="34" fill="#DDE4E9" stroke="#1f2f3d" stroke-width="2.6"/><g transform="translate(' + MO + ' ' + MY + ') rotate(' + p(A.dreh % 360) + ')">', i;
     for (i = 0; i < 3; i++) s += '<path transform="rotate(' + i * 120 + ')" d="M0 0C-16 -18 -14 -48 0 -60C14 -48 8 -18 0 0Z" fill="#E8822A" stroke="#8a4a12" stroke-width="1.6" opacity=".9"/>';
-    return s + '<circle r="7" fill="#1f2f3d"/></g>' + t(MO + 46, MY + 62, 'Motor', 'lbl', 'start');
+    return s + '<circle r="7" fill="#1f2f3d"/></g>' + t(MO + 66, MY - 14, 'Motor', 'lbl', 'start');
   }
   var auf = function (pts, u) { var l = 0, i, g = 0, d; for (i = 1; i < pts.length; i++) l += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); u *= l; for (i = 1; i < pts.length; i++) { d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); if (g + d >= u || i === pts.length - 1) { var k = d ? Math.min(1, (u - g) / d) : 0; return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * k, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * k]; } g += d; } };
-  var SCHRITT = ['', '<b>1.</b> Licht trifft in der Grenzschicht auf ein gebundenes Elektron und löst es. Es entsteht ein <b>Paar</b> aus Elektron und Loch.',
-    '<b>2.</b> Die festen Ladungen der Grenzschicht <b>trennen</b> das Paar: Das Elektron wandert ins n-Gebiet, das Loch ins p-Gebiet.',
-    '<b>3.</b> Das n-Gebiet ist jetzt der <b>Minuspol</b>, das p-Gebiet der <b>Pluspol</b>. Zwischen den Anschlüssen liegt eine <b>Spannung</b>.',
-    '<b>4.</b> Der Stromkreis ist geschlossen. Das Elektron läuft durch den Motor zum p-Gebiet und füllt dort das Loch.'];
+  var SCHRITT = ['', '<b>1.</b> Licht löst in der Grenzschicht ein <b>Elektron</b>. Zurück bleibt ein <b>Loch</b>.',
+    '<b>2.</b> Die festen Ladungen <b>schieben</b> das Elektron ins n-Gebiet und das Loch ins p-Gebiet.',
+    '<b>3.</b> So entsteht eine <b>Spannung</b>: Das n-Gebiet ist der Minuspol, das p-Gebiet der Pluspol.',
+    '<b>4.</b> Der Stromkreis ist geschlossen. Das Elektron fließt durch den Motor zum p-Gebiet und füllt dort das Loch.'];
   var teil1 = {
     name: 'Strom aus Licht', h: 404,
     ziel: 'Finde heraus, wie in einer Solarzelle aus Licht elektrischer Strom wird.',
-    tipp: 'Querschnitt durch eine Solarzelle, stark vergrößert. Gezeigt sind nur die Elektronen und Löcher, die das Licht erzeugt.',
+    tipp: 'Vereinfachtes Bild, stark vergrößert. In echten Zellen liegt das dünne n-Gebiet oben, das Licht geht hindurch.',
     weiter: 'Und wie holst du möglichst viel Leistung heraus? Das untersuchst du in Teil 2.',
     start: leer,
     bedien: [
@@ -75,74 +75,78 @@
     ],
     lauf: laufA,
     bild: function () {
-      var s = '', i, zuK = schritt() ? A.st === 4 : A.zuS, a = schritt() ? 0 : licht();
+      var s = '', i, zuK = schritt() ? A.st === 4 : A.zuS, a = schritt() ? 0 : licht(), pole = schritt() ? A.st >= 3 : A.U > 0.05;
       if (A.quelle === 'foehn' && !schritt()) {
-        s += '<path d="M150 22h92l22 -8v48l-22 -8h-92a16 16 0 0 1 0 -32Z" fill="#8E3BA6" stroke="#1f2f3d" stroke-width="2"/><path d="M160 54l-14 40h24l10 -40Z" fill="#6d2c80" stroke="#1f2f3d" stroke-width="2"/>';
-        for (i = 0; i < 4; i++) s += '<path d="M' + (284 + i * 40) + ' 26q10 10 0 20t0 20t0 20" fill="none" stroke="#D8433B" stroke-width="3.5" opacity=".7"/>';
+        s += '<path d="M190 14h92l22 -8v48l-22 -8h-92a16 16 0 0 1 0 -32Z" fill="#8E3BA6" stroke="#1f2f3d" stroke-width="2"/><path d="M200 46l-12 36h22l10 -36Z" fill="#6d2c80" stroke="#1f2f3d" stroke-width="2"/>';
+        for (i = 0; i < 4; i++) s += '<path d="M' + (326 + i * 40) + ' 14q10 10 0 20t0 20t0 20" fill="none" stroke="#D8433B" stroke-width="3.5" opacity=".7"/>';
       } else if (schritt() || A.quelle === 'licht') {
-        s += SIM.flaeche([[238, 30], [292, 30], [R, N0 - 16], [L, N0 - 16]], '', 'fill="#FFD23F" opacity="' + (schritt() ? 0.35 : p((0.12 + 0.5 * a) * 100) / 100) + '"') + '<path d="M232 30q33 -36 66 0Z" fill="#4A5560" stroke="#1f2f3d" stroke-width="2"/><path d="M248 30a17 13 0 0 0 34 0Z" fill="#FFF0A8" stroke="#1f2f3d" stroke-width="1.6"/>';
+        s += SIM.flaeche([[354, 34], [406, 34], [R - 20, O], [L + 20, O]], '', 'fill="#FFD23F" opacity="' + (schritt() ? 0.35 : p((0.12 + 0.5 * a) * 100) / 100) + '"') + '<path d="M347 34q33 -36 66 0Z" fill="#4A5560" stroke="#1f2f3d" stroke-width="2"/><path d="M363 34a17 13 0 0 0 34 0Z" fill="#FFF0A8" stroke="#1f2f3d" stroke-width="1.6"/>';
       }
-      s += D(OBEN) + D(UNTEN);
-      if (!zuK) s += '<rect x="585" y="78" width="38" height="26" fill="#fbfcfd"/><path d="M582 92L616 72" stroke="' + HL.DR + '" stroke-width="3"/><circle cx="582" cy="92" r="5" fill="' + HL.DR + '"/><circle cx="624" cy="92" r="5" fill="' + HL.DR + '"/>';
-      s += '<rect x="' + L + '" y="' + N0 + '" width="' + (R - L) + '" height="' + (N1 - N0) + '" fill="#E3F1F8"/><rect x="' + L + '" y="' + N1 + '" width="' + (R - L) + '" height="' + (P0 - N1) + '" fill="#fff"/><rect x="' + L + '" y="' + P0 + '" width="' + (R - L) + '" height="' + (P1 - P0) + '" fill="#FCEEDF"/>';
-      for (i = 0; i < 9; i++) { var x = L + 25 + i * 45; if (schritt() && i === 4) continue; s += '<rect x="' + (x - 9) + '" y="' + (N1 + 3) + '" width="18" height="18" rx="4" fill="#D8433B"/><path d="M' + (x - 5) + ' ' + (N1 + 12) + 'h10m-5 -5v10" stroke="#fff" stroke-width="2.2"/><rect x="' + (x - 9) + '" y="' + (P0 - 21) + '" width="18" height="18" rx="4" fill="#1F6E99"/><path d="M' + (x - 5) + ' ' + (P0 - 12) + 'h10" stroke="#fff" stroke-width="2.2"/>'; }
-      s += '<rect x="' + L + '" y="' + N0 + '" width="' + (R - L) + '" height="' + (P1 - N0) + '" fill="none" stroke="#5f6b74" stroke-width="2"/><path d="M' + L + ' ' + N1 + 'H' + R + 'M' + L + ' ' + P0 + 'H' + R + '" stroke="#5f6b74" stroke-width="1.6" stroke-dasharray="6 5"/>';
-      for (i = 0; i < 4; i++) s += '<rect x="' + (L + 20 + i * 117) + '" y="' + (N0 - 10) + '" width="22" height="10" fill="#8b979f"/>';
-      s += '<path d="M' + (L + 20) + ' ' + (N0 - 13) + 'H' + (R - 20) + '" stroke="#8b979f" stroke-width="4"/><rect x="' + L + '" y="' + P1 + '" width="' + (R - L) + '" height="10" fill="#8b979f"/>';
-      s += t(R + 10, 168, 'n-Gebiet', 'lblk fett', 'start') + t(R + 10, 221, 'Grenzschicht', 'lblk fett', 'start') + t(R + 10, 292, 'p-Gebiet', 'lblk fett', 'start');
+      s += D(WEGN) + D(WEGP);
+      if (!zuK) s += '<rect x="181" y="' + (MY - 14) + '" width="38" height="28" fill="#fbfcfd"/><path d="M178 ' + MY + 'L212 ' + (MY - 20) + '" stroke="' + HL.DR + '" stroke-width="3"/><circle cx="178" cy="' + MY + '" r="5" fill="' + HL.DR + '"/><circle cx="220" cy="' + MY + '" r="5" fill="' + HL.DR + '"/>';
+      s += '<rect x="' + L + '" y="' + O + '" width="' + (G0 - L) + '" height="' + (U - O) + '" fill="#E3F1F8"/><rect x="' + G0 + '" y="' + O + '" width="' + (G1 - G0) + '" height="' + (U - O) + '" fill="#fff"/><rect x="' + G1 + '" y="' + O + '" width="' + (R - G1) + '" height="' + (U - O) + '" fill="#FCEEDF"/>';
+      for (i = 0; i < 4; i++) [[G0 + 18, '#D8433B', 'v-10'], [G1 - 18, '#1F6E99', '']].forEach(function (q) { var y = O + 22 + i * 32; s += '<rect x="' + (q[0] - 10) + '" y="' + (y - 10) + '" width="20" height="20" rx="4" fill="' + q[1] + '"/><path d="M' + (q[0] - 5) + ' ' + y + 'h10' + (q[2] ? 'm-5 -5v10' : '') + '" stroke="#fff" stroke-width="2.4"/>'; });
+      s += '<rect x="' + L + '" y="' + O + '" width="' + (R - L) + '" height="' + (U - O) + '" fill="none" stroke="#5f6b74" stroke-width="2"/><path d="M' + G0 + ' ' + O + 'V' + U + 'M' + G1 + ' ' + O + 'V' + U + '" stroke="#5f6b74" stroke-width="1.6" stroke-dasharray="6 5"/>';
+      s += '<rect x="' + (L - 10) + '" y="' + O + '" width="10" height="' + (U - O) + '" fill="#8b979f"/><rect x="' + R + '" y="' + O + '" width="10" height="' + (U - O) + '" fill="#8b979f"/>';
+      s += t(200, 264, 'n-Gebiet', 'lbl fett') + t(380, 264, 'Grenzschicht', 'lbl fett') + t(560, 264, 'p-Gebiet', 'lbl fett');
+      if (pole) s += t(92, 152, '−', 'lbl fett').replace('class=', 'style="font-size:34px" class=') + t(668, 152, '+', 'lbl fett').replace('class=', 'style="font-size:34px" class=');
       if (schritt()) {
-        var X = A.x, Y = (N1 + P0) / 2, u = A.u, st = A.st, e = [X - 8, Y], l = [X + 8, Y];
-        if (st === 1 && u < 0.6) s += HL.licht(X, 40 + (Y - 40) * u / 0.6, 0, 1);
-        if (st === 1 && u >= 0.6 && u < 1) s += '<circle cx="' + X + '" cy="' + Y + '" r="' + p(14 + 40 * (u - 0.6)) + '" fill="none" stroke="#FFC21A" stroke-width="5"/>';
-        if (st >= 2) { var q = st === 2 ? u : 1; e[1] = Y - (Y - 156) * q; l[1] = Y + (284 - Y) * q; }
-        if (st === 4) { var w = [e, [e[0], N0 - 13], [R - 30, N0 - 13]].concat(OBEN), w2 = [[MO, MY]].concat(UNTEN, [l]); e = u < 0.5 ? auf(w.concat([[MO, MY]]), u * 2) : auf(w2, u * 2 - 1); }
-        if (st >= 1 && (st > 1 || u >= 0.6)) { if (!(st === 4 && u >= 1)) s += HL.loch(l[0], l[1], 10) + EM.elektron(e[0], e[1], 10); }
+        var Y = 170, u = A.u, st = A.st, e = [MO - 11, Y], l = [MO + 11, Y];
+        if (st === 1 && u < 0.6) s += HL.licht(MO, 44 + (Y - 44) * u / 0.6, 0, 1);
+        if (st === 1 && u >= 0.6 && u < 1) s += '<circle cx="' + MO + '" cy="' + Y + '" r="' + p(20 + 40 * (u - 0.6)) + '" fill="none" stroke="#FFC21A" stroke-width="5"/>';
+        if (st >= 2) { var q = st === 2 ? u : 1; e[0] -= 169 * q; l[0] += 169 * q; }
+        if (st === 2 && u < 1) s += EM.pfeil(e[0] - 14, Y, e[0] - 46, Y, EM.ELEK, 4) + EM.pfeil(l[0] + 14, Y, l[0] + 46, Y, HL.OR, 4);
         s += motor();
-        if (st >= 3) s += t(R - 26, 108, '−', 'lbl fett').replace('class=', 'style="font-size:32px" class=') + t(230, 366, '+', 'lbl fett').replace('class=', 'style="font-size:30px" class=');
+        if (st === 4) e = u < 0.5 ? auf([e].concat(WEGN, [[MO, MY]]), u * 2) : auf([[MO, MY]].concat(WEGP, [l]), u * 2 - 1);
+        if (st >= 1 && (st > 1 || u >= 0.6) && !(st === 4 && u >= 1)) s += HL.loch(l[0], l[1], 10) + EM.elektron(e[0], e[1], 10);
         return s;
       }
-      if (A.tempo > 0) s += EM.kette(OBEN, A.weg, 34, 5.5) + EM.kette(UNTEN, A.weg, 34, 5.5);
+      if (A.tempo > 0) s += EM.kette(WEGN, A.weg, 34, 5.5) + EM.kette(WEGP, A.weg, 34, 5.5);
       A.ph.forEach(function (f) { s += HL.licht(f.x, f.y, 0, 1); });
       A.l.forEach(function (h) { s += HL.loch(h.x, h.y, 8); }); A.e.forEach(function (h) { s += EM.elektron(h.x, h.y, 8); });
-      if (A.U > 0.05) s += t(R - 26, 108, '−', 'lbl fett').replace('class=', 'style="font-size:32px" class=') + t(230, 366, '+', 'lbl fett').replace('class=', 'style="font-size:30px" class=');
-      return s + motor() + HL.anzeige(656, 34, 'V', z(A.U, 2) + ' V', 134);
+      return s + motor() + HL.anzeige(632, 34, 'V', z(A.U, 2) + ' V', 134);
     },
     info: function () {
-      if (schritt()) return A.st ? SCHRITT[A.st] : 'Eine Solarzelle ist ein großer <b>pn-Übergang</b>. In der Grenzschicht gibt es keine beweglichen Ladungen. Was macht das Licht dort?';
+      if (schritt()) return A.st ? SCHRITT[A.st] : 'Eine Solarzelle ist ein großer <b>pn-Übergang</b>. Links ist das n-Gebiet, rechts das p-Gebiet. Was macht das Licht in der Grenzschicht?';
       if (A.quelle === 'foehn') return 'Die Zelle wird warm, aber der Motor <b>steht</b>. Wärme allein erzeugt hier keinen Strom.';
       if (A.quelle === 'aus') return 'Ohne Licht entstehen keine neuen Elektronen und Löcher. Der Motor bleibt stehen.';
-      return A.zuS ? (licht() > 0.08 && A.hell >= 15 ? 'Strahlungsenergie wird zu elektrischer Energie, der Motor macht daraus <b>Bewegungsenergie</b>. Je heller, desto größer die Stromstärke.' : 'Bei so wenig Licht dreht sich der Motor kaum.') : 'Der Stromkreis ist offen. Die Elektronen sammeln sich im n-Gebiet. Zwischen den Anschlüssen liegen rund <b>0,6 V</b>.';
+      return A.zuS ? (licht() > 0.08 && A.hell >= 15 ? 'Strahlungsenergie wird zu elektrischer Energie, der Motor macht daraus <b>Bewegungsenergie</b>. Je heller, desto größer die Stromstärke.' : 'Bei so wenig Licht dreht sich der Motor kaum.') : 'Der Stromkreis ist offen. Die Elektronen sammeln sich im n-Gebiet. Zwischen den Anschlüssen liegen rund <b>0,5 V</b>.';
     },
     auftr: [
-      ['Geh die vier Schritte durch. Beschreibe sie danach ohne Hinsehen.', '<ol><li>Licht löst Elektronen, es entstehen Paare aus Elektron und Loch.</li><li>Die Grenzschicht trennt die Paare.</li><li>Zwischen n- und p-Gebiet entsteht eine Spannung.</li><li>Im geschlossenen Stromkreis fließen Elektronen vom n-Gebiet durch den Motor zum p-Gebiet.</li></ol>'],
+      ['Geh die vier Schritte durch. Beschreibe sie danach ohne Hinsehen.', '<ol><li>Licht löst in der Grenzschicht Elektronen. Dabei entstehen auch Löcher.</li><li>Die festen Ladungen schieben die Elektronen ins n-Gebiet und die Löcher ins p-Gebiet.</li><li>So entsteht eine Spannung.</li><li>Die Elektronen fließen durch den Motor zum p-Gebiet und füllen dort Löcher.</li></ol>'],
       ['Warum laufen die Elektronen nicht einfach durch die Grenzschicht zurück ins p-Gebiet?', 'Dort sitzen am Rand des p-Gebiets feste <b>negative</b> Ladungen. Sie stoßen die Elektronen ab. Der leichtere Weg führt außen herum durch den Motor.'],
       ['Wähle „im Betrieb“ und tausche die Lampe gegen den Föhn. Was wandelt die Solarzelle um?', 'Mit dem Föhn steht der Motor. Die Solarzelle wandelt <b>Strahlungsenergie</b> in elektrische Energie um, nicht Wärme. Eine sehr heiße Solarzelle arbeitet sogar etwas schlechter.'],
-      ['Klemme den Motor ab. Was macht die Spannung?', 'Sie steigt auf etwa <b>0,6 V</b>. Es sammeln sich so viele Elektronen im n-Gebiet, dass neue Paare gleich wieder zusammenfallen. Die Spannung wächst dann nicht weiter.'],
+      ['Klemme den Motor ab. Was macht die Spannung?', 'Sie steigt auf etwa <b>0,5 V</b>. Es sammeln sich so viele Elektronen im n-Gebiet, dass neue Paare gleich wieder zusammenfallen. Die Spannung wächst dann nicht weiter.'],
       ['Vergleiche Leuchtdiode und Solarzelle.', 'Beide sind pn-Übergänge. Die <b>LED</b> macht aus elektrischer Energie Licht, die <b>Solarzelle</b> aus Licht elektrische Energie.']
     ],
-    merke: '<ol><li>Licht erzeugt in der Solarzelle <b>Paare aus Elektronen und Löchern</b>.</li><li>Die <b>Grenzschicht</b> trennt sie: Elektronen ins n-Gebiet, Löcher ins p-Gebiet.</li><li>So entsteht eine <b>Spannung</b>. Das n-Gebiet ist der Minuspol.</li><li>Umwandlung: Strahlungsenergie → elektrische Energie</li></ol>'
+    merke: '<ol><li>Licht löst in der Grenzschicht <b>Elektronen</b>. Dabei entstehen auch <b>Löcher</b>.</li><li>Die festen Ladungen <b>schieben</b> die Elektronen ins n-Gebiet und die Löcher ins p-Gebiet.</li><li>So entsteht eine <b>Spannung</b>: n-Gebiet = Minuspol, p-Gebiet = Pluspol.</li><li>Die Elektronen fließen durch das Gerät zum p-Gebiet und füllen dort Löcher.</li></ol>'
   };
 
   /* ---------- Teil 2: Leistung ---------- */
-  /* Je Teilzelle: I = IL − I0 · (exp(U/n) − 1). Der Verbraucher ist immer so eingestellt, dass P am größten ist. Bei 100 % Licht: 0,50 V und 0,12 A. */
-  var N = 0.034, I0, IL;
-  (function () { /* I0 so wählen, dass das Leistungsmaximum genau bei 0,50 V liegt: IL + I0 = I0 · e^x · (1 + x), x = U/n */
-    var x = 0.5 / N; I0 = 0.12 / (Math.exp(x) * x); IL = I0 * (Math.exp(x) * (1 + x) - 1); })();
+  /* Je Teilzelle: I = IL − I0 · (exp(U/n) − 1), vier Teilzellen je Modul in Reihe, ohne Schutzdioden.
+     Lampe in 20 cm, senkrecht: Kurzschluss 24 mA, Leerlauf 2,0 V je Modul. */
+  var N = 0.034, IL = 0.024, I0 = IL / (Math.exp(0.5 / N) - 1);
   var uZelle = function (i, g) { return IL * g - i <= -I0 ? -99 : N * Math.log((IL * g - i) / I0 + 1); };
-  var modulU = function (i, zellen) { return zellen.reduce(function (s, g) { return s + uZelle(i, g); }, 0); };       // vier Teilzellen in Reihe, ohne Schutzdioden
-  var modulI = function (u, zellen) { var lo = -0.2, hi = 1; for (var k = 0; k < 45; k++) { var m = (lo + hi) / 2; if (modulU(m, zellen) > u) lo = m; else hi = m; } return lo; };
-  function bestes(f, hi) { var b = [0, 0, 0]; for (var k = 0; k <= 1040; k++) { var x = hi * k / 1040, y = f(x); if (x * y > b[0]) b = [x * y, x, y]; } return b; }
-  var B = { w: 0, d: 30, sch: 0, art: 'eins', reihe: [] }, speicher = {};
-  var staerke = function () { return Math.pow(30 / B.d, 2) * Math.max(0, Math.cos(B.w * Math.PI / 180)); };
-  function mess() {
-    var k = [B.w, B.d, B.sch, B.art].join(); if (speicher[k]) return speicher[k];
-    var g = staerke(), hell = [g, g, g, g], schatt = [g * (1 - B.sch), g, g, g], b, r;
-    if (g < 0.002) r = { U: 0, I: 0 };
-    else if (B.art === 'parallel') { b = bestes(function (u) { return modulI(u, schatt) + modulI(u, hell); }, 2.6); r = { U: b[1], I: b[2] }; }
-    else { b = bestes(function (i) { return modulU(i, schatt) + (B.art === 'reihe' ? modulU(i, hell) : 0); }, IL * g); r = { U: b[2], I: b[1] }; }
-    r.U = Math.round(r.U * 10) / 10; r.I = Math.round(r.I * 1000) / 1000; r.P = r.U * r.I; if (!r.P) r = { U: 0, I: 0, P: 0 }; return (speicher[k] = r);
+  var modulU = function (i, zellen) { return zellen.reduce(function (s, g) { return s + uZelle(i, g); }, 0); };
+  var modulI = function (u, zellen) { var lo = -0.1, hi = 0.2; for (var k = 0; k < 50; k++) { var m = (lo + hi) / 2; if (modulU(m, zellen) > u) lo = m; else hi = m; } return lo; };
+  /* Nullstelle einer fallenden Funktion */
+  var null0 = function (f, lo, hi) { for (var k = 0; k < 50; k++) { var m = (lo + hi) / 2; if (f(m) > 0) lo = m; else hi = m; } return lo; };
+  var B = { v: 'last', w: 0, d: 20, sch: 0, art: 'eins', reihe: [] }, speicher = {}, last = function () { return B.v === 'last'; };
+  var staerke = function () { return Math.pow(20 / B.d, 2) * Math.max(0, Math.cos(B.w * Math.PI / 180)); };
+  var st2 = function (v) { return v > 0 ? Math.max(0, 1 - Math.floor(Math.log10(v) + 1e-9)) : 0; }, rund = function (v) { return +v.toFixed(st2(v)); };
+  var zeig = function (v) { return z(v, st2(v)); };                                          // zwei sinnvolle Ziffern wie auf dem Arbeitsblatt
+  function mess() {                                                                         // U in V, I in mA, P in mW
+    var k = [B.v, B.w, B.d, B.sch, B.art].join(); if (speicher[k]) return speicher[k];
+    var g = staerke(), hell = [g, g, g, g], schatt = [g * (1 - B.sch), g, g, g], r = { U: 0, I: 0 }, i;
+    if (g > 0.002) {
+      if (last()) { i = null0(function (x) { return modulU(x, schatt) - 50 * x; }, 0, 0.1); r = { U: 50 * i, I: 1000 * i }; }
+      else if (B.art === 'eins') r = { U: modulU(0, schatt), I: 1000 * modulI(0, schatt) };
+      else if (B.art === 'reihe') r = { U: modulU(0, schatt) + modulU(0, hell), I: 1000 * null0(function (x) { return modulU(x, schatt) + modulU(x, hell); }, 0, 0.1) };
+      else r = { U: null0(function (u) { return modulI(u, schatt) + modulI(u, hell); }, 0, 2.5), I: 1000 * (modulI(0, schatt) + modulI(0, hell)) };
+    }
+    r.U = r.U < 0.02 ? 0 : rund(r.U); r.I = r.I < 0.2 ? 0 : rund(r.I); r.P = last() ? rund(r.U * r.I) : null; return (speicher[k] = r);
   }
-  var SCH = { 0: 'nichts', 0.5: 'halbe Teilzelle', 1: 'ganze Teilzelle' }, ART = { eins: '1 Modul', reihe: '2 in Reihe', parallel: '2 parallel' };
+  var ART = { eins: '1 Modul', reihe: '2 in Reihe', parallel: '2 parallel' };
   function modul(x, y, b, schatten) {
     var s = '<rect x="' + x + '" y="' + y + '" width="' + b + '" height="66" rx="4" fill="#C9D2D8" stroke="#1f2f3d" stroke-width="2"/>', k = (b - 10) / 4, i;
     for (i = 0; i < 4; i++) s += '<rect x="' + p(x + 5 + i * k + 1.5) + '" y="' + (y + 6) + '" width="' + p(k - 3) + '" height="54" fill="#1E3F73"/><path d="M' + p(x + 5 + i * k + 2) + ' ' + (y + 24) + 'h' + p(k - 4) + 'm0 18h-' + p(k - 4) + '" stroke="#8FA9CF" stroke-width="1.4"/>';
@@ -155,43 +159,52 @@
     tipp: 'Ändere immer nur eine Größe und trage den Messwert ein. Ein Modul besteht hier aus vier Teilzellen in Reihe.',
     weiter: 'Fertig! Welche drei Tipps gibst du jemandem, der eine Solaranlage aufs Dach bauen will?',
     bedien: [
+      SIM.auswahl(B, 'v', 'Versuch', [['last', 'Leistung an 50 Ω'], ['schalt', 'Schaltung']]),
+      Object.assign(SIM.auswahl(B, 'art', 'Schaltung der Module', [['eins', '1 Modul'], ['reihe', '2 in Reihe'], ['parallel', '2 parallel']]), { wenn: function () { return !last(); } }),
       SIM.regler(B, 'w', 'Modul kippen', 0, 90, 5, function (v) { return v + '°'; }, 'Licht senkrecht', 'Licht streift'),
-      SIM.regler(B, 'd', 'Abstand der Lampe', 30, 90, 5, function (v) { return v + ' cm'; }, 'nah', 'weit weg'),
+      SIM.regler(B, 'd', 'Abstand der Lampe', 20, 50, 5, function (v) { return v + ' cm'; }, 'nah', 'weit weg'),
       SIM.auswahl(B, 'sch', 'Schatten auf Modul 1', [[0, 'keiner'], [0.5, 'halbe Teilzelle'], [1, 'ganze Teilzelle']]),
-      SIM.auswahl(B, 'art', 'Schaltung', [['eins', '1 Modul'], ['reihe', '2 in Reihe'], ['parallel', '2 parallel']]),
-      SIM.knopf('Messwert eintragen', function () { var m = mess(); B.reihe.push([B.w + '°', B.d + ' cm', B.sch === 0 ? '–' : B.sch === 1 ? 'ganz' : 'halb', ART[B.art], z(m.U, 1), z(m.I, 3), z(m.P, 2)]); if (B.reihe.length > 5) B.reihe.shift(); }, 'Messreihe'),
+      SIM.knopf('Messwert eintragen', function () { var m = mess(); B.reihe.push([B.w + '°', B.d + ' cm', B.sch === 0 ? '–' : B.sch === 1 ? 'ganz' : 'halb', last() ? '1 Modul, 50 Ω' : ART[B.art], zeig(m.U), zeig(m.I), last() ? zeig(m.P) : '–']); if (B.reihe.length > 5) B.reihe.shift(); }, 'Messreihe'),
       SIM.knopf('Messreihe löschen', function () { B.reihe = []; }, 'Neu anfangen')
     ],
     bild: function () {
-      var m = mess(), s = '', a = B.w * Math.PI / 180, lx = 46, f = (B.d - 30) / 60, px = 210 + 120 * f, py = 120, g = 62, c = Math.cos(a), si = Math.sin(a);
+      var m = mess(), s = '', a = B.w * Math.PI / 180, lx = 46, f = (B.d - 20) / 30, px = 180 + 100 * f, py = 120, g = 62, c = Math.cos(a), si = Math.sin(a);
       /* Seitenansicht: Lampe links, Modul dreht sich um seine Mitte */
       var o = [px - g * si, py - g * c], u = [px + g * si, py + g * c];
-      s += t(200, 26, 'Seitenansicht', 'lbl fett') + SIM.flaeche([[lx + 14, py - 12], [px, py - 82], [px, py + 82], [lx + 14, py + 12]], '', 'fill="#FFD23F" opacity="' + p((0.5 - 0.33 * f) * 100) / 100 + '"');
+      s += t(190, 26, 'Seitenansicht', 'lbl fett') + SIM.flaeche([[lx + 14, py - 12], [px, py - 82], [px, py + 82], [lx + 14, py + 12]], '', 'fill="#FFD23F" opacity="' + p((0.5 - 0.33 * f) * 100) / 100 + '"');
       s += '<circle cx="' + lx + '" cy="' + py + '" r="20" fill="#FFF0A8" stroke="#1f2f3d" stroke-width="2.4"/><path d="M' + (lx - 38) + ' ' + (py - 12) + 'h20v24h-20Z" fill="#4A5560"/>';
       s += '<path d="M' + px + ' ' + (py - 78) + 'V' + (py + 78) + '" stroke="#5f6b74" stroke-width="1.6" stroke-dasharray="6 5"/><path d="M' + p(o[0]) + ' ' + p(o[1]) + 'L' + p(u[0]) + ' ' + p(u[1]) + '" stroke="#1E3F73" stroke-width="10" stroke-linecap="round"/><circle cx="' + px + '" cy="' + py + '" r="5" fill="#fff" stroke="#1f2f3d" stroke-width="2"/>';
       s += EM.pfeil(lx + 24, 222, px, 222, '#5f6b74', 2) + EM.pfeil(px, 222, lx + 24, 222, '#5f6b74', 2) + t((lx + 24 + px) / 2, 246, B.d + ' cm', 'lblk fett') + t(px + 72, py + 8, B.w + '°', 'lbl fett', 'start');
-      /* Vorderansicht und Messgeräte */
+      var A0 = zeig(m.I) + ' mA', V0 = zeig(m.U) + ' V';
       s += t(588, 26, 'Schaltung', 'lbl fett');
-      if (B.art === 'eins') s += D([[508, 77], [474, 77], [474, 134]]) + D([[648, 77], [700, 77], [700, 134]]) + modul(508, 44, 140, B.sch);
-      else if (B.art === 'reihe') s += D([[486, 77], [474, 77], [474, 134]]) + D([[590, 77], [610, 77]]) + D([[714, 77], [730, 77], [730, 120], [700, 120], [700, 134]]) + modul(486, 44, 104, B.sch) + modul(610, 44, 104, 0);
-      else s += D([[486, 77], [474, 77], [474, 134]]) + D([[590, 77], [599, 77], [599, 37], [730, 37], [730, 77]]) + D([[474, 126], [604, 126], [604, 77], [610, 77]]) + D([[714, 77], [730, 77], [730, 120], [700, 120], [700, 134]]) + modul(486, 44, 104, B.sch) + modul(610, 44, 104, 0);
-      s += HL.anzeige(500, 157, 'V', z(m.U, 1) + ' V', 124) + HL.anzeige(672, 157, 'A', z(m.I, 3) + ' A', 128);
-      s += t(456, 218, 'P =', 'lbl fett', 'start') + '<rect x="500" y="200" width="190" height="24" rx="6" fill="#E6EBEF"/>' + (m.P ? '<rect x="500" y="200" width="' + p(Math.max(6, 190 * m.P / 0.5)) + '" height="24" rx="6" fill="#0E7490"/>' : '') + t(752, 219, '?', 'lbl fett', 'end');
-      return s + HL.tabelle(10, 262, 740, [['Winkel', 48], ['Abstand', 148], ['Schatten', 252], ['Schaltung', 370], ['U in V', 492], ['I in A', 588], ['P in W', 686]], B.reihe, 5);
+      if (last()) {
+        s += D([[508, 77], [474, 77], [474, 228], [688, 228], [688, 77], [648, 77]]) + D([[474, 165], [616, 165], [616, 228]]) + modul(508, 44, 140, B.sch) + HL.widerstand(545, 228, '') + t(545, 234, '50 Ω', 'lblk fett');
+        s += HL.anzeige(545, 165, 'V', V0, 118) + HL.anzeige(688, 165, 'A', A0, 122);
+        var h = 168 * m.P / 30; s += '<rect x="410" y="54" width="26" height="168" rx="6" fill="#E6EBEF"/>' + (m.P ? '<rect x="410" y="' + p(222 - Math.max(4, h)) + '" width="26" height="' + p(Math.max(4, h)) + '" rx="4" fill="#0E7490"/>' : '') + t(423, 246, 'P = ?', 'lbl fett');
+      } else {
+        if (B.art === 'eins') s += D([[508, 77], [474, 77], [474, 134]]) + D([[648, 77], [700, 77], [700, 134]]) + modul(508, 44, 140, B.sch);
+        else if (B.art === 'reihe') s += D([[486, 77], [474, 77], [474, 134]]) + D([[590, 77], [610, 77]]) + D([[714, 77], [730, 77], [730, 120], [700, 120], [700, 134]]) + modul(486, 44, 104, B.sch) + modul(610, 44, 104, 0);
+        else s += D([[486, 77], [474, 77], [474, 134]]) + D([[590, 77], [599, 77], [599, 37], [730, 37], [730, 77]]) + D([[474, 126], [604, 126], [604, 77], [610, 77]]) + D([[714, 77], [730, 77], [730, 120], [700, 120], [700, 134]]) + modul(486, 44, 104, B.sch) + modul(610, 44, 104, 0);
+        s += HL.anzeige(500, 157, 'V', V0, 124) + HL.anzeige(672, 157, 'A', A0, 128) + t(500, 206, 'zuerst nur', 'lblk') + t(500, 228, 'Voltmeter', 'lblk') + t(672, 206, 'danach nur', 'lblk') + t(672, 228, 'Amperemeter', 'lblk');
+      }
+      return s + HL.tabelle(10, 262, 740, [['Winkel', 48], ['Abstand', 142], ['Schatten', 236], ['Schaltung', 368], ['U in V', 496], ['I in mA', 594], ['P in mW', 688]], B.reihe, 5);
     },
     info: function () {
       var m = mess();
-      if (!m.P) return 'Das Modul liefert fast keine Leistung.' + (B.w === 90 ? ' Das Licht streift nur noch vorbei.' : B.sch === 1 ? ' Die verdeckte Teilzelle lässt keinen Strom durch, und alle Teilzellen liegen in Reihe.' : '');
-      return 'Berechne die Leistung selbst: P = U · I = ' + z(m.U, 1) + ' V · ' + z(m.I, 3) + ' A. Zur Kontrolle: <b>Messwert eintragen</b>.';
+      if (last()) {
+        if (!m.P) return 'Das Modul liefert fast keine Leistung.' + (B.w === 90 ? ' Das Licht streift nur noch vorbei.' : B.sch === 1 ? ' Die verdeckte Teilzelle lässt kaum Strom durch, und alle Teilzellen liegen in Reihe.' : '');
+        return 'Berechne die Leistung selbst: P = U · I = ' + zeig(m.U) + ' V · ' + zeig(m.I) + ' mA. Zur Kontrolle: <b>Messwert eintragen</b>.';
+      }
+      return 'Spannung und Stromstärke sind hier <b>nacheinander</b> gemessen. Du darfst sie nicht zu einer Leistung multiplizieren. Das Amperemeter darf nur bei der Solarzelle direkt an die Quelle.';
     },
     auftr: [
-      ['Kippe das Modul in Schritten von 0° bis 90°. Wann ist die Leistung am größten?', 'Bei <b>0°</b>, wenn das Licht senkrecht auftrifft. Je schräger, desto weniger Licht trifft die Fläche. Bei 60° ist es nur noch halb so viel. Auf dem Dach hilft deshalb eine passende Neigung nach Süden.'],
-      ['Verdopple den Abstand von 30 cm auf 60 cm. Halbiert sich die Leistung?', 'Nein, sie sinkt noch stärker: auf weniger als <b>ein Viertel</b>. Das Licht verteilt sich auf die vierfache Fläche. Bei der Sonne spielt der Abstand keine Rolle, weil sie sehr weit weg ist.'],
-      ['Verdecke nur eine einzige Teilzelle. Warum ist die Wirkung so groß?', 'Die vier Teilzellen liegen <b>in Reihe</b>. Durch alle muss derselbe Strom fließen. Die verdeckte Teilzelle bremst deshalb das ganze Modul. In echten Modulen leiten zusätzliche Dioden den Strom an verdeckten Zellen vorbei.'],
-      ['Zwei Module: Was verdoppelt sich in Reihe, was parallel?', 'In <b>Reihe</b> verdoppelt sich die <b>Spannung</b>, <b>parallel</b> die <b>Stromstärke</b>. Die Leistung ist in beiden Fällen doppelt so groß.'],
-      ['Zwei Module, eines davon mit Schatten: Welche Schaltung ist günstiger?', 'Die <b>Parallelschaltung</b>. Das unverdeckte Modul liefert dort weiter Strom. In Reihe bremst das verdeckte Modul auch das andere.']
+      ['Kippe das Modul von 0° auf 30°, 60° und 90°. Wann ist die Leistung am größten?', 'Bei <b>0°</b>, wenn das Licht senkrecht auftrifft. Je schräger, desto weniger Licht trifft die Fläche.'],
+      ['Bei 60° trifft nur noch halb so viel Licht auf. Welcher Teil der Leistung bleibt übrig?', 'Nur <b>ein Viertel</b> (7,2 mW statt 29 mW). Am festen Widerstand halbieren sich U <b>und</b> I: ½ · ½ = ¼. Echte Solaranlagen passen ihren Widerstand an das Licht an. Dort bleibt etwa die Hälfte übrig.'],
+      ['Vergrößere den Abstand der Lampe von 20 cm auf 40 cm. Was passiert mit Stromstärke und Leistung?', 'Das Licht verteilt sich auf die vierfache Fläche. Die Stromstärke sinkt auf ein Viertel, die Leistung noch stärker. <b>Je heller das Licht, desto größer die Leistung.</b> Bei der Sonne spielt der Abstand keine Rolle, weil sie sehr weit weg ist.'],
+      ['Verdecke eine einzige Teilzelle ganz. Warum ist die Wirkung so groß?', 'Die vier Teilzellen liegen <b>in Reihe</b>. Durch alle fließt derselbe Strom. Ist eine Zelle verdeckt, bremst sie das ganze Modul. In echten Modulen leiten zusätzliche Dioden den Strom an verdeckten Zellen vorbei.'],
+      ['Wähle „Schaltung“. Was verdoppelt sich bei zwei Modulen in Reihe, was parallel?', 'In <b>Reihe</b> verdoppelt sich die <b>Spannung</b>, <b>parallel</b> die <b>Stromstärke</b>. Mit einem passenden Gerät liefern zwei Module in beiden Fällen die <b>doppelte Leistung</b>, zum Beispiel in voller Sonne 4,0 V · 0,12 A = 0,48 W oder 2,0 V · 0,24 A = 0,48 W.']
     ],
-    merke: '<ol><li>Die Leistung ist am größten, wenn das Licht <b>senkrecht</b> und <b>stark</b> auftrifft.</li><li>Schon ein kleiner <b>Schatten</b> kann ein ganzes Modul bremsen.</li><li><b>Reihe:</b> doppelte Spannung. <b>Parallel:</b> doppelte Stromstärke.</li><li>P = U · I</li></ol><p style="margin:6px 0 0">Vereinfacht: Der Verbraucher ist immer so eingestellt, dass die Leistung am größten ist.</p>'
+    merke: '<ol><li>Eine Solarzelle liefert am meisten, wenn das Licht <b>hell</b> ist und <b>senkrecht</b> auftrifft.</li><li>Ist eine Zelle verdeckt, <b>bremst</b> sie das ganze Modul.</li><li>Module in <b>Reihe:</b> Die Spannungen addieren sich. Module <b>parallel:</b> Die Stromstärken addieren sich.</li><li>Zwei Module liefern immer die doppelte Leistung.</li></ol>'
   };
   window.SOLAR = { B: B, mess: mess };
   SIM.start({ klein: 'Physik 9b · 3.14 Solarzelle und Solar-Cup', titel: 'Wie macht eine Solarzelle aus Licht Strom?', teile: [teil1, teil2] });

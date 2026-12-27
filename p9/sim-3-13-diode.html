@@ -291,9 +291,9 @@
       }
       /* Diagramme */
       var gx = 470, br = 250, X = function (q) { return gx + q / 2 * br; }, bild = function (y0, f, farbe) { var d = ''; for (var i = 0; i <= 100; i++) d += (i ? 'L' : 'M') + p(X(i / 50)) + ' ' + p(y0 - 58 * f(i / 50)); return '<path d="' + d + '" fill="none" stroke="' + farbe + '" stroke-width="3.5"/>'; };
-      var rahmen = function (y0, titel) { return t(gx - 8, y0 - 80, titel, 'lbl fett', 'start') + EM.pfeil(gx, y0, gx + br + 20, y0, '#5f6b74', 2) + EM.pfeil(gx, y0 + 64, gx, y0 - 70, '#5f6b74', 2) + t(gx + br + 18, y0 + 24, 'Zeit', 'lblk', 'end'); };
-      s += rahmen(120, 'Stromstärke ohne Dioden') + bild(120, welle, '#8A949C') + '<circle cx="' + p(X(E.t)) + '" cy="' + p(120 - 58 * w) + '" r="7" fill="#FFD23F" stroke="#1f2f3d" stroke-width="2.4"/>';
-      s += rahmen(316, E.art === 'led' ? 'Welche LED leuchtet wann?' : 'Stromstärke im Gerät');
+      var rahmen = function (y0, titel) { return t(gx - 8, y0 - 80, titel, 'lbl fett', 'start') + EM.pfeil(gx, y0, gx + br + 20, y0, '#5f6b74', 2) + EM.pfeil(gx, y0 + 64, gx, y0 - 70, '#5f6b74', 2) + t(gx + br + 18, y0 + 24, 't', 'lblk fett', 'end') + t(gx - 8, y0 - 54, 'U', 'lblk fett', 'end'); };
+      s += rahmen(120, E.art === 'led' ? 'Spannung an der Schaltung' : 'Spannung vor ' + (E.art === 'eine' ? 'der Diode' : 'den Dioden')) + bild(120, welle, '#8A949C') + '<circle cx="' + p(X(E.t)) + '" cy="' + p(120 - 58 * w) + '" r="7" fill="#FFD23F" stroke="#1f2f3d" stroke-width="2.4"/>';
+      s += rahmen(316, E.art === 'led' ? 'Welche LED leuchtet wann?' : 'Spannung am Gerät');
       if (!E.aus) return s + '<text x="' + (gx + 128) + '" y="' + 300 + '" text-anchor="middle" style="font-size:44px;font-weight:bold" fill="#b9c4cc">?</text>';
       if (E.art === 'led') s += bild(316, function (q) { return Math.max(0, welle(q)); }, '#E5322D') + bild(316, function (q) { return Math.min(0, welle(q)); }, '#2FA84F') + '<path d="M' + gx + ' 316H' + (gx + br) + '" stroke="#5f6b74" stroke-width="3.5"/>';
       else s += bild(316, gerade, '#0E7490');
@@ -301,16 +301,16 @@
     },
     info: function () {
       if (E.art === 'led') return 'Bei jedem Umpolen leuchtet die andere LED. Es fließt in <b>beiden</b> Richtungen Strom, aber jede LED nutzt nur eine davon.';
-      if (E.art === 'eine') return 'Die Diode lässt nur <b>eine Hälfte</b> durch. In der anderen Hälfte der Zeit bekommt das Gerät keinen Strom.';
+      if (E.art === 'eine') return 'Die Diode lässt nur <b>eine Hälfte</b> durch. In der anderen Hälfte liegt am Gerät <b>keine Spannung</b>, es fließt kein Strom.';
       return 'Egal wie die Quelle gepolt ist: Durch das Gerät laufen die Elektronen <b>immer von unten nach oben</b>. Es arbeiten jeweils zwei Dioden (gelb).';
     },
     auftr: [
       ['Zwei LEDs gegeneinander: Warum leuchten sie abwechselnd?', 'Sie sind entgegengesetzt eingebaut. Wechselt die Quelle ihre Pole, sperrt die eine und die andere lässt durch.'],
-      ['Eine Diode: Was bleibt vom Wechselstrom übrig? Skizziere, dann deck das Diagramm auf.', 'Nur <b>eine Hälfte</b> (Halbwelle). Der Strom fließt jetzt nur noch in einer Richtung, aber mit langen Pausen.'],
+      ['Eine Diode: Was bleibt vom Wechselstrom übrig? Skizziere, dann deck das Diagramm auf.', 'Nur <b>eine Hälfte</b> kommt durch, die andere fehlt. Am Gerät liegt dann keine Spannung. Der Strom fließt nur noch in einer Richtung, aber mit langen Pausen.'],
       ['Vier Dioden: Halte die Zeit an und verfolge den Weg der Elektronen vom Minuspol zum Pluspol.', 'Vom Minuspol durch die erste Diode nach <b>unten</b>, dann durch das Gerät nach <b>oben</b> und durch eine zweite Diode zum Pluspol. Nach dem Umpolen arbeiten die beiden anderen Dioden. Im Gerät bleibt die Richtung gleich.'],
-      ['Ist der Strom hinter den vier Dioden schon so gleichmäßig wie bei einer Batterie?', 'Nein. Die Richtung ist immer gleich, die Stromstärke schwankt aber noch. Im Ladegerät wird sie anschließend <b>geglättet</b> und die Spannung verkleinert.']
+      ['Ist die Spannung hinter den vier Dioden schon so gleichmäßig wie bei einer Batterie?', 'Nein. Die Richtung ist immer gleich, die Spannung schwankt aber noch. Im Ladegerät speichert ein Kondensator kurz Energie und füllt damit die Lücken.']
     ],
-    merke: '<ol><li>Bei <b>Wechselstrom</b> ändern die Elektronen ständig ihre Richtung.</li><li>Eine Diode lässt nur <b>eine Halbwelle</b> durch.</li><li>Vier Dioden (<b>Gleichrichter</b>) nutzen beide Halbwellen. Im Gerät fließt der Strom immer in dieselbe Richtung.</li></ol><p style="margin:6px 0 0">Vereinfacht: Die 0,7 V, die jede Diode selbst braucht, sind hier weggelassen.</p>'
+    merke: '<ol><li><b>Wechselstrom:</b> Die Richtung ändert sich ständig.</li><li><b>Nach einer Diode:</b> Jede zweite Hälfte fehlt.</li><li><b>Nach vier Dioden (Gleichrichter):</b> Beide Hälften kommen an, der Strom fließt immer in dieselbe Richtung.</li></ol><p style="margin:6px 0 0">Die Diagramme zeigen die Spannung. Vereinfacht: Die 0,7 V, die jede Diode selbst braucht, sind hier weggelassen.</p>'
   };
   SIM.start({ klein: 'Physik 9b · 3.13 Diode, LED und Gleichrichter', titel: 'Einbahnstraße für Elektronen: die Diode', teile: [teil1, teil2, teil3, teil4] });
 })();
