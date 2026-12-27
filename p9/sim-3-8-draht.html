@@ -106,6 +106,7 @@
     return { s: s, X: X, Y: Y };
   }
   var punkte = function (d, l, f) { return l.map(function (q) { return '<circle cx="' + p(d.X(q[0])) + '" cy="' + p(d.Y(q[1])) + '" r="5" fill="' + f + '"/>'; }).join(''); };
+  var zwei = function (v) { return z(v, v < 9.95 ? 1 : 0); };      // zwei gültige Ziffern
   function wenn(q, f) { q.wenn = f; return q; }
 
   /* ---------- Teil 1: Stöße und Widerstand ---------- */
@@ -145,7 +146,7 @@
       ['Verdopple die Spannung an Draht A. Was machen Stromstärke und Widerstand?', 'Die Stromstärke verdoppelt sich, der Widerstand <b>bleibt gleich</b>. Der Draht hat sich ja nicht verändert.'],
       ['Verfolge ein einzelnes Elektron. Fliegt es auf geradem Weg nach rechts?', 'Nein, es fliegt im <b>Zickzack</b>. Nach jedem Zusammenstoß wird es neu angetrieben. Bei jedem Stoß gibt es Energie an das Gitter ab, deshalb wird der Draht warm.']
     ],
-    merke: '<ol><li>Elektronen stoßen im Draht an Gitterionen. Das hemmt den Strom: Der Draht hat einen <b>Widerstand</b>.</li><li>Der Widerstand sagt, wie viel Spannung man für 1 A braucht: <b>R = U : I</b>, Einheit 1 Ω = 1 V : 1 A.</li><li>Gleiche Spannung, doppelter Widerstand: halbe Stromstärke.</li></ol>'
+    merke: '<ol><li>Elektronen stoßen im Draht an Gitterionen. Das hemmt den Strom: Der Draht hat einen <b>Widerstand</b>.</li><li>Der Widerstand R gibt an, wie stark ein Bauteil die Elektronen hemmt: <b>R = U : I</b>, Einheit 1 Ω = 1 V : 1 A.</li><li>Gleiche Spannung: Je größer der Widerstand, desto kleiner die Stromstärke.</li><li>Der Widerstand verbraucht keinen Strom.</li></ol>'
   });
 
   /* ---------- Teil 2: Temperatur ---------- */
@@ -198,7 +199,7 @@
       var l = P([-3.55, 0, 1.2]), r = P([3.55, 0, 1.2]), s = '', br = B.art === 'brenner', x, k, d;
       s += t(l[0], l[1] + 12, '−', 'lbl fett halo').replace('class=', 'style="font-size:40px" class=') + t(r[0], r[1] + 14, '+', 'lbl fett halo').replace('class=', 'style="font-size:40px" class=');
       s += t(16, 34, B.st, 'lbl fett halo', 'start').replace('class=', 'style="font-size:24px" class=');
-      s += messer(16, 268, 230, 'T', z(B.C) + ' °C', '#FFE0CC') + messer(16, 330, 230, 'V', z(uB(), 1) + ' V') + messer(16, 392, 230, 'A', z(iB(), 2) + ' A') + messer(16, 454, 230, 'R', z(rB(), 1) + ' Ω', '#FFF1E8');
+      s += messer(16, 268, 230, 'T', z(B.C) + ' °C', '#FFE0CC') + messer(16, 330, 230, 'V', z(uB(), 1) + ' V') + messer(16, 392, 230, 'A', z(iB(), 2) + ' A') + messer(16, 454, 230, 'R', zwei(rB()) + ' Ω', '#FFF1E8');
       if (br) {
         d = diagramm({ x: 332, y: 298, b: 400, h: 150, xm: [-100, 500, 100], ym: hoch(), xt: 'Temperatur in °C', yt: 'R in Ω' }); s += d.s;
       } else { d = diagramm({ x: 332, y: 298, b: 400, h: 150, xm: [0, 6, 1], ym: [0, 0.9, 0.3, 1], xt: 'U in V', yt: 'I in A' }); s += d.s; }
@@ -208,18 +209,18 @@
     },
     info: function () {
       var h = B.C > 60, k = B.C < 0;
-      if (B.st === 'Konstantan') return 'Konstantan mischt Kupfer und Nickel. Die Gitterionen sitzen <b>unregelmäßig</b>, die Elektronen stoßen schon kalt sehr oft an. Das stärkere Schwingen ändert daran fast nichts: R bleibt <b>fast gleich</b>.';
+      if (B.st === 'Konstantan') return 'Konstantan mischt Kupfer und Nickel. Die Gitterionen sitzen <b>unregelmäßig</b>, die Elektronen stoßen schon kalt sehr oft mit ihnen zusammen. Das stärkere Schwingen ändert daran fast nichts: R bleibt <b>fast gleich</b>.';
       if (B.st === 'Graphit') return h ? 'In warmem Graphit sind <b>mehr Elektronen</b> frei beweglich. Das überwiegt: Der Widerstand wird <b>kleiner</b>.' : 'Graphit ist kein Metall. Achte beim Erwärmen auf die <b>Zahl</b> der hellblauen Elektronen.';
-      if (B.art === 'strom') return B.U < 1.5 ? 'Kleine Spannung, kleiner Strom: Der Draht bleibt fast kalt. Erhöhe die Spannung und schau, ob I im gleichen Maß mitwächst.' : 'Der Strom heizt den Draht auf ' + z(B.C) + ' °C. Die Gitterionen schwingen stärker, R wächst auf ' + z(rB(), 1) + ' Ω. Die Kennlinie <b>knickt ab</b>.';
-      return h ? 'Heiß: Die Gitterionen schwingen <b>stärker</b>, die Elektronen stoßen <b>öfter</b> an. R wird größer, bei gleicher Spannung wird I kleiner.' : k ? 'Kalt: Die Gitterionen schwingen kaum, die Elektronen kommen gut voran. R ist klein.' : 'Vermute zuerst: Wird der Widerstand beim Erhitzen größer, kleiner oder bleibt er gleich?';
+      if (B.art === 'strom') return B.U < 1.5 ? 'Kleine Spannung, kleiner Strom: Der Draht bleibt fast kalt. Erhöhe die Spannung und schau, ob I im gleichen Maß mitwächst.' : 'Der Strom heizt den Draht auf ' + z(B.C) + ' °C. Die Gitterionen schwingen stärker, R wächst auf ' + zwei(rB()) + ' Ω. Die Kennlinie wird <b>immer flacher</b>.';
+      return h ? 'Heiß: Die Gitterionen schwingen <b>stärker</b>, die Elektronen stoßen <b>öfter</b> mit ihnen zusammen. R wird größer, bei gleicher Spannung wird I kleiner.' : k ? 'Kalt: Die Gitterionen schwingen kaum, die Elektronen kommen gut voran. R ist klein.' : 'Vermute zuerst: Wird der Widerstand beim Erhitzen größer, kleiner oder bleibt er gleich?';
     },
     auftr: [
-      ['Erhitze den Eisendraht mit dem Brenner. Beobachte Gitterionen, Zusammenstöße und Stromstärke.', 'Die Gitterionen schwingen stärker, es gibt mehr Zusammenstöße, die Stromstärke sinkt. Der Widerstand <b>wächst</b>. Metalle heißen deshalb Kaltleiter: Kalt leiten sie besser.'],
+      ['Erhitze den Eisendraht mit dem Brenner. Beobachte Gitterionen, Zusammenstöße und Stromstärke.', 'Die Gitterionen schwingen stärker, es gibt mehr Zusammenstöße, die Stromstärke sinkt. Der Widerstand <b>wächst</b>. Reine Metalle heißen deshalb Kaltleiter: Kalt leiten sie besser als heiß.'],
       ['Miss dieselben Temperaturen mit Konstantan. Was ist anders?', 'Der Widerstand bleibt <b>fast gleich</b>. Daher der Name: konstant. Konstantan ist gut geeignet, wenn der Widerstand von der Temperatur unabhängig sein soll.'],
       ['Was macht Graphit beim Erwärmen, und warum?', 'Der Widerstand <b>sinkt</b>. Beim Erwärmen werden zusätzliche Elektronen frei beweglich. Das wirkt stärker als die zusätzlichen Zusammenstöße.'],
-      ['Stelle auf „der Strom selbst“ und erhöhe die Spannung am Eisendraht Schritt für Schritt. Warum ist die Kennlinie keine Gerade?', '<ol><li>Größere Spannung, größere Stromstärke</li><li>Der Draht wird wärmer.</li><li>Die Gitterionen schwingen stärker, es gibt mehr Zusammenstöße.</li><li>Der Widerstand wächst. Die Stromstärke nimmt nicht mehr im gleichen Maß zu.</li></ol>']
+      ['Stelle auf „der Strom selbst“ und erhöhe die Spannung am Eisendraht Schritt für Schritt. Warum wird die Kennlinie immer flacher?', '<ol><li>Größere Spannung, größere Stromstärke</li><li>Der Draht wird wärmer.</li><li>Die Gitterionen schwingen stärker, es gibt mehr Zusammenstöße.</li><li>Der Widerstand wächst. Die Stromstärke nimmt nicht mehr im gleichen Maß zu.</li></ol>']
     ],
-    merke: '<ol><li><b>Metalle:</b> wärmer, stärkeres Schwingen der Gitterionen, mehr Zusammenstöße, größerer Widerstand (Kaltleiter)</li><li><b>Konstantan:</b> Widerstand fast unabhängig von der Temperatur</li><li><b>Graphit:</b> Widerstand sinkt beim Erwärmen, weil mehr Elektronen frei werden</li></ol>'
+    merke: '<ol><li><b>Reine Metalle</b> (Eisen, Kupfer, Wolfram): Die Gitterionen schwingen stärker, die Elektronen stoßen öfter mit ihnen zusammen, der Widerstand wird größer (Kaltleiter).</li><li>Das Gesetz von Ohm gilt bei Metallen nur, wenn die Temperatur gleich bleibt.</li><li><b>Konstantan:</b> Widerstand fast unabhängig von der Temperatur</li><li><b>Graphit:</b> Widerstand sinkt beim Erwärmen, weil mehr Elektronen frei werden</li></ol>'
   });
 
   /* ---------- Teil 3: Länge, Querschnitt, Material ---------- */

@@ -16,7 +16,9 @@
 <script>
 /* 3.7 Elektrische Energie und Leistung im Haushalt.
    Teil 1: W = P · t, Kosten = W · Preis. Teil 2: I = P : U je Stromkreis, die Leitung erwärmt sich mit I².
-   Die Sicherung löst im Modell bei mehr als 16 A nach wenigen Sekunden aus (echte brauchen bei kleiner Überlast Minuten).
+   Erlaubt sind 16 A. Die Sicherung verhält sich wie ein Automat B16: bis 1,13 · 16 A = 18 A schaltet sie nicht ab, darüber
+   verzögert, je größer die Stromstärke, desto schneller. Die Zeiten sind stark verkürzt (in echt oft Minuten).
+   Werte wie auf den ABs und Gerätekarten zu 3.7.
    Geräte und Leistungen stehen in G (Teil 1) und PARTY (Teil 2). */
 (function () {
   var t = SIM.text, p = SIM.p, z = SIM.z, D = '#1f2f3d', U = 230;
@@ -41,12 +43,13 @@
   /* ---------- Teil 1: Energie und Kosten ---------- */
   var G = {
     foehn: ['Föhn', 2000, 3], kocher: ['Wasserkocher', 2000, 3], tv: ['Fernseher', 100, 10], led: ['LED-Lampe', 8, 12],
-    router: ['WLAN-Router', 10, 16], handy: ['Handy-Ladegerät', 20, 8], standby: ['Altes Gerät im Standby', 5, 16]
+    router: ['WLAN-Router', 9.9, 16], handy: ['Handy-Ladegerät', 20, 8], standby: ['Altes Gerät im Standby', 5, 16]
   };
   var ZEIT = [1, 2, 3, 5, 10, 15, 20, 30, 60, 120, 180, 240, 300, 360, 480, 720, 1440];   // Minuten am Tag
   var A = { g: 'foehn', i: 3, tage: 1, preis: 35, f: '', erg: '', u: 0, lauf: false, tafel: [] };
   var zeitText = function (m) { return m < 60 ? m + ' min' : m === 1440 ? 'rund um die Uhr' : m / 60 + ' h'; };
   var P = function () { return G[A.g][1]; };
+  var watt = function () { return z(P(), P() % 1 ? 1 : 0); };
   var kWh = function () { return P() / 1000 * ZEIT[A.i] / 60 * A.tage; };
   var s3 = function (v) { return z(v, v >= 100 ? 0 : v >= 10 ? 1 : v >= 1 ? 2 : v >= 0.01 ? 3 : 4); };
   var geld = function (w) { var c = w * A.preis; return c >= 100 ? z(c / 100, 2) + ' €' : z(c, c < 0.1 ? 2 : 1) + ' ct'; };
@@ -78,7 +81,7 @@
   var teil1 = {
     name: 'Energie und Kosten', h: 432,
     ziel: 'Schätze zuerst, rechne dann: Was kostet dich ein Gerät wirklich?',
-    tipp: 'Das Messgerät zeigt sonst nur den Augenblick. Hier läuft die Zeit im Zeitraffer.',
+    tipp: 'Das Messgerät zeigt sonst nur den Augenblick. Hier läuft die Zeit im Zeitraffer. Berechnetes Modell.',
     weiter: 'Jetzt kommen viele Geräte zusammen. Wann wird es der Leitung zu viel?',
     start: zuruecksetzen,
     bedien: [
@@ -99,11 +102,11 @@
       s += '<rect x="14" y="14" width="196" height="214" rx="16" fill="#F1F4F6" stroke="#C5CED4" stroke-width="2"/>' + bild(A.g, 57, 30, 108, an);
       var nm = G[A.g][0], zwei = nm.length > 16 ? ['Altes Gerät', 'im Standby'] : [nm];
       zwei.forEach(function (q, k) { s += t(112, (zwei.length > 1 ? 160 : 170) + k * 22, q, 'lbl fett'); });
-      s += '<rect x="28" y="190" width="168" height="30" rx="6" fill="#fff" stroke="' + D + '" stroke-width="1.6"/>' + t(112, 212, U + ' V ~ · ' + P() + ' W', 'lblk zahl').replace('lblk', 'lbl');
+      s += '<rect x="28" y="190" width="168" height="30" rx="6" fill="#fff" stroke="' + D + '" stroke-width="1.6"/>' + t(112, 212, U + ' V ~ · ' + watt() + ' W', 'lblk zahl').replace('lblk', 'lbl');
       // Messgerät
       s += '<rect x="256" y="14" width="456" height="214" rx="20" fill="#fff" stroke="' + D + '" stroke-width="3"/><rect x="272" y="50" width="424" height="164" rx="10" fill="#DDE8DC" stroke="#8A949C" stroke-width="1.6"/>' + t(484, 40, 'Energiemessgerät', 'lbl fett');
       var zeile = function (y, a, b, stark) { return t(288, y, a, 'lbl', 'start') + t(680, y, b, 'lbl zahl' + (stark ? ' fett' : ''), 'end').replace('class=', 'style="font-size:' + (stark ? 27 : 21) + 'px" class='); };
-      s += zeile(78, 'Leistung P', da ? P() + ' W' : '– – –') + zeile(107, 'Stromstärke I', da ? amp(P()) + ' A' : '– – –') + zeile(136, 'Laufzeit', da ? zeit(A.u) : '– – –') + zeile(170, 'Energie W<tspan dy="5" style="font-size:15px">el</tspan>', da ? s3(w) + ' kWh' : '– – –', true) + zeile(203, 'Kosten', da ? geld(w) : '– – –', true);
+      s += zeile(78, 'Leistung P', da ? watt() + ' W' : '– – –') + zeile(107, 'Stromstärke I', da ? amp(P()) + ' A' : '– – –') + zeile(136, 'Laufzeit', da ? zeit(A.u) : '– – –') + zeile(170, 'Energie W<tspan dy="5" style="font-size:15px">el</tspan>', da ? s3(w) + ' kWh' : '– – –', true) + zeile(203, 'Kosten', da ? geld(w) : '– – –', true);
       // Vergleichstafel
       s += t(14, 262, 'Vergleichstafel', 'lbl fett', 'start');
       if (!A.tafel.length) return s + '<rect x="14" y="274" width="732" height="146" rx="12" fill="none" stroke="#C5CED4" stroke-width="2" stroke-dasharray="7 6"/>' + t(380, 340, 'Miss ein Gerät und setze es auf die Tafel.', 'lbl') + t(380, 368, 'So kannst du bis zu vier Geräte vergleichen.', 'lblk');
@@ -114,22 +117,23 @@
     },
     info: function () {
       if (A.erg && !A.u) return A.erg;
-      if (A.u >= 1) return 'W<sub>el</sub> = P · t = ' + z(P() / 1000, P() < 1000 ? 3 : 1) + ' kW · ' + (ZEIT[A.i] * A.tage % 60 ? (A.tage > 1 ? z(ZEIT[A.i] * A.tage / 60, 1) : '(' + ZEIT[A.i] + ' : 60)') : ZEIT[A.i] * A.tage / 60) + ' h = <b>' + s3(kWh()) + ' kWh</b> (' + joule(kWh() * 3.6e6) + '). Kosten: <b>' + geld(kWh()) + '</b>.';
+      if (A.u >= 1) return 'W<sub>el</sub> = P · t = ' + z(P() / 1000, P() % 1 ? 4 : P() < 1000 ? 3 : 1) + ' kW · ' + (ZEIT[A.i] * A.tage % 60 ? (A.tage > 1 ? z(ZEIT[A.i] * A.tage / 60, 1) : '(' + ZEIT[A.i] + ' : 60)') : ZEIT[A.i] * A.tage / 60) + ' h = <b>' + s3(kWh()) + ' kWh</b> (' + joule(kWh() * 3.6e6) + '). Kosten: <b>' + geld(kWh()) + '</b>.';
       if (A.lauf) return 'Die Zeit läuft im Zeitraffer. Leistung und Stromstärke bleiben gleich, die <b>Energie wächst</b> mit der Zeit.';
       return 'Schätze: Was kostet das? Rechne dann W<sub>el</sub> = P · t und trag deinen Wert ein.';
       function joule(j) { return j >= 1e6 ? s3(j / 1e6) + ' MJ' : z(j / 1e3, j < 1e4 ? 1 : 0) + ' kJ'; }
     },
     auftr: [
       ['Welche Größe bleibt gleich, während das Gerät läuft, und welche wächst?', 'Die <b>Leistung</b> bleibt gleich, die umgewandelte <b>Energie</b> wächst. Doppelte Zeit bedeutet doppelte Energie und doppelte Kosten.'],
-      ['Der kleine Router läuft das ganze Jahr, der starke Föhn 5 Minuten am Tag. Was kostet mehr? Vermute, rechne und miss.', 'Der <b>Router</b>: 0,010 kW · 8760 h = 87,6 kWh, das sind 30,66 €. Föhn: 2,0 kW · 30,4 h = 60,8 kWh, das sind 21,29 €. Eine kleine Leistung kostet viel, wenn sie sehr lange läuft.'],
+      ['Der kleine Router läuft das ganze Jahr, der starke Föhn 5 Minuten am Tag. Was kostet mehr? Vermute, rechne und miss.', 'Der <b>Router</b>: 9,9 W = 0,0099 kW, 0,0099 kW · 8760 h = 86,7 kWh, das sind rund 30 €. Föhn: 2,0 kW · 30,4 h = 60,8 kWh, das sind rund 21 €. Eine kleine Leistung kostet viel, wenn sie sehr lange läuft.'],
       ['Was kostet es, das Handy einmal eine Stunde zu laden?', '0,020 kW · 1 h = 0,020 kWh. Das kostet nur <b>0,7 ct</b>.'],
       ['Wo kannst du zu Hause am meisten sparen?', 'Bei Geräten mit <b>großer Leistung</b> (alles, was heizt) und bei Geräten, die <b>immer</b> laufen. Beides zählt, denn W<sub>el</sub> = P · t.']
     ],
-    merke: '<ol><li>Energie = Leistung · Zeit: <b>W<sub>el</sub> = P · t = U · I · t</b></li><li>Für Kilowattstunden: Leistung in kW, Zeit in h. 1 kWh = 3,6 MJ.</li><li>Kosten = Energie in kWh · Preis für 1 kWh</li></ol>'
+    merke: '<ol><li>Elektrische Arbeit ist die elektrische Energie, die ein Gerät umgewandelt hat: <b>W<sub>el</sub> = P · t = U · I · t</b></li><li>Für Kilowattstunden: Leistung in kW, Zeit in h. 1 kWh = 3,6 MJ.</li><li>Kosten = Energie in kWh · Preis für 1 kWh</li></ol>'
   };
   /* ---------- Teil 2: Sicherung ---------- */
-  var PARTY = [['topf', 'Heiztopf 1', 1800], ['topf', 'Heiztopf 2', 1800], ['topf', 'Heiztopf 3', 1800], ['kaffee', 'Kaffee', 1450], ['platte', 'Herdplatte 1', 1500], ['platte', 'Herdplatte 2', 1500], ['kette', 'Lichterkette', 12], ['box', 'Musikbox', 50]];
+  var PARTY = [['topf', 'Heiztopf 1', 1800], ['topf', 'Heiztopf 2', 1800], ['topf', 'Heiztopf 3', 1800], ['kaffee', 'Kaffee', 1450], ['platte', 'Herdplatte 1', 1500], ['platte', 'Herdplatte 2', 1500], ['kette', 'Lichterkette', 20], ['box', 'Musikanlage', 299, '1,3 A']];
   var B = { n: 1, wo: PARTY.map(function () { return 0; }), aus: [false, false, false], th: [0, 0, 0], ohne: false, watt: false, kurz: false };
+  var GRENZE = 1.13;                                             // ab dem 1,13-Fachen schaltet ein Automat B16 verzögert ab
   var last = function (k) { return PARTY.reduce(function (a, g, i) { return a + (B.wo[i] === k + 1 ? g[2] : 0); }, 0); };
   var strom = function (k) { return B.aus[k] ? 0 : last(k) / U; };
   function kreise() { B.wo = B.wo.map(function (w) { return w > B.n ? 0 : w; }); for (var k = B.n; k < 3; k++) { B.aus[k] = false; B.th[k] = 0; } }
@@ -138,8 +142,8 @@
   var fertig = function () { return B.wo.every(function (w) { return w; }) && [0, 1, 2].every(function (k) { return !B.aus[k] && last(k) / U <= 16; }); };
   var teil2 = {
     name: 'Die 16-A-Sicherung', h: 452,
-    ziel: 'Schließe die Partygeräte so an, dass keine Sicherung auslöst.',
-    tipp: 'Gerät antippen: Es wandert in den nächsten Stromkreis und danach wieder heraus. Eine ausgelöste Sicherung antippen schaltet sie wieder ein.',
+    ziel: 'Schließe die Partygeräte so an, dass in jedem Stromkreis höchstens 16 A fließen.',
+    tipp: 'Gerät antippen: Es wandert in den nächsten Stromkreis und danach wieder heraus. Eine ausgelöste Sicherung antippen schaltet sie wieder ein. Berechnetes Modell, Zeiten stark verkürzt.',
     weiter: 'Fertig! Kannst du ausrechnen, wie viel Leistung ein Stromkreis höchstens verträgt?',
     bedien: [
       SIM.auswahl(B, 'n', 'Wie viele Stromkreise gibt es?', [[1, 'einen'], [2, 'zwei'], [3, 'drei']], kreise),
@@ -155,9 +159,9 @@
     lauf: function (dt) {
       var los = false;
       for (var k = 0; k < 3; k++) {
-        var soll = Math.pow(strom(k) / 16, 2), d = (soll - B.th[k]) * (1 - Math.exp(-dt / 2.2));
+        var soll = Math.pow(strom(k) / 16, 2), d = (soll - B.th[k]) * (1 - Math.exp(-dt / (soll > B.th[k] && !B.ohne ? 6 : 2.2)));
         if (Math.abs(soll - B.th[k]) > 0.002) { B.th[k] += d; los = true; } else B.th[k] = soll;
-        if (!B.ohne && strom(k) > 16 && B.th[k] >= 1) { B.aus[k] = true; los = true; }
+        if (!B.ohne && strom(k) > 16 * GRENZE && B.th[k] >= GRENZE * GRENZE) { B.aus[k] = true; los = true; }
       }
       return los;
     },
@@ -189,7 +193,7 @@
       PARTY.forEach(function (g, j) {
         var gx = 6 + (j % 4) * 187, gy = 270 + Math.floor(j / 4) * 90, o = B.wo[j];
         s += '<g data-tipp="g' + j + '" style="cursor:pointer"><rect x="' + gx + '" y="' + gy + '" width="180" height="82" rx="12" ' + (o ? 'fill="#EAF6F9" stroke="#0E7490" stroke-width="3"' : 'class="griffRahmen"') + '/>' + bild(g[0], gx + 6, gy + 16, 50, o && !B.aus[o - 1]) +
-          t(gx + 62, gy + 35, g[1], 'lbl', 'start').replace('class=', 'style="font-size:18.5px" class=') + t(gx + 62, gy + 63, g[2] + ' W', 'lbl fett zahl', 'start') +
+          t(gx + 62, gy + 35, g[1], 'lbl', 'start').replace('class=', 'style="font-size:18.5px" class=') + t(gx + 62, gy + 63, g[3] || g[2] + ' W', 'lbl fett zahl', 'start') +
           (o ? '<circle cx="' + (gx + 160) + '" cy="' + (gy + 58) + '" r="13" fill="#0E7490"/>' + t(gx + 160, gy + 64, B.n > 1 ? o : '✓', 'lbl fett hell') : '') + '</g>';
       });
       return s;
@@ -201,18 +205,19 @@
       if (B.ohne && zu >= 0) return h > 2.2 ? '<span class="nochmal">Brandgefahr!</span> Ohne Sicherung fließen ' + z(strom(zu), 1) + ' A. Die Leitung in der Wand wird so heiß, dass sie das Haus anzünden kann.' : 'Ohne Sicherung schaltet nichts ab. Die Leitung wird immer heißer …';
       if (B.kurz) return '<span class="nochmal">Sofort aus!</span> Beim Kurzschluss berühren sich zwei blanke Drähte. Die Stromstärke wird riesig, ein <b>Elektromagnet</b> in der Sicherung schaltet sofort ab. Tippe auf die Sicherung, wenn das Kabel ersetzt ist.';
       if (aus >= 0) return last(aus) / U > 16 ? '<span class="nochmal">Die Sicherung hat ausgelöst.</span> Es würden ' + z(last(aus) / U, 1) + ' A fließen' + n(aus) + '. Steck etwas aus und tippe dann auf die Sicherung.' : 'Jetzt passt die Stromstärke. Tippe auf die Sicherung' + n(aus) + ', um sie wieder einzuschalten.';
-      if (zu >= 0) return 'Mehr als 16 A' + n(zu) + ': Die Leitung wird heiß, gleich löst die Sicherung aus.';
+      if (zu >= 0) return last(zu) / U <= 16 * GRENZE ? '<span class="nochmal">Nicht erlaubt:</span> Es fließen ' + z(last(zu) / U, 1) + ' A' + n(zu) + '. Die Sicherung schaltet bei so wenig Überlast <b>nicht</b> ab, die Leitung wird trotzdem zu warm. Verlass dich nicht auf die Sicherung, sondern rechne.' : 'Deutlich mehr als 16 A' + n(zu) + ': Die Leitung wird heiß. Nach einiger Zeit schaltet die Sicherung ab.';
       if (fertig()) return '<span class="gut">Geschafft!</span> Alle Geräte laufen und in keinem Stromkreis fließen mehr als 16 A.';
       if (!B.wo.some(function (w) { return w; })) return 'Rechne zuerst: Wie viele Heiztöpfe gehen gleichzeitig an eine Steckdosenleiste? Dann probiere es aus.';
       return 'Die Stromstärken der Geräte addieren sich in der Zuleitung. Noch bleibt alles unter 16 A.';
     },
     auftr: [
-      ['Wie viele Heiztöpfe (1800 W) schafft ein Stromkreis? Rechne zuerst.', 'I = P : U = 1800 W : 230 V = 7,8 A. Zwei Töpfe brauchen 15,7 A, das geht. Mit dem dritten wären es 23,5 A: Die Sicherung löst aus.'],
+      ['Wie viele Heiztöpfe (1800 W) schafft ein Stromkreis? Rechne zuerst.', 'I = P : U = 1800 W : 230 V = 7,8 A. Zwei Töpfe brauchen 15,7 A, das ist erlaubt. Mit dem dritten wären es 23,5 A: Die Sicherung schaltet nach einiger Zeit ab.'],
+      ['Steck zu zwei Heiztöpfen noch die Musikanlage ein. Was macht die Sicherung? Ist das erlaubt?', 'Es fließen 17,0 A. Die Sicherung schaltet <b>nicht</b> ab, erlaubt ist es trotzdem nicht: Mehr als 16 A machen die Leitung auf Dauer zu warm.'],
       ['Die Leiste hat noch freie Plätze. Darfst du dann immer noch etwas einstecken?', 'Nicht unbedingt. Es kommt auf die <b>Stromstärke</b> an, nicht auf die Zahl der Plätze.'],
-      ['Mit drei Stromkreisen schaffst du alle acht Geräte. Findest du die Verteilung?', 'Zum Beispiel: zwei Heiztöpfe, Lichterkette und Musikbox (3662 W, 15,9 A) · ein Heiztopf und eine Herdplatte (3300 W, 14,3 A) · eine Herdplatte und die Kaffeemaschine (2950 W, 12,8 A).'],
+      ['Mit drei Stromkreisen schaffst du alle acht Geräte. Findest du die Verteilung?', 'Zum Beispiel: zwei Heiztöpfe und die Lichterkette (3620 W, 15,7 A) · ein Heiztopf, eine Herdplatte und die Musikanlage (3599 W, 15,6 A) · eine Herdplatte und die Kaffeemaschine (2950 W, 12,8 A).'],
       ['Überbrücke die Sicherung (nur hier in der Simulation!). Wovor schützt sie?', 'Je größer die Stromstärke, desto heißer wird die Leitung. Die Sicherung unterbricht den Stromkreis, bevor die <b>Leitung in der Wand</b> zu heiß wird und ein Brand entsteht.']
     ],
-    merke: '<ol><li>In der Zuleitung addieren sich die Stromstärken aller Geräte.</li><li>Bei mehr als 16 A unterbricht die Sicherung den Stromkreis und schützt die Leitung vor Überhitzung.</li><li>Die Grenze: P = U · I = 230 V · 16 A = <b>3680 W</b></li></ol><p style="margin:8px 0 0">Bei kleiner Überlast erwärmt sich in der Sicherung ein Bimetall und schaltet verzögert ab, in echt oft erst nach Minuten. Bei einem Kurzschluss schaltet ein Elektromagnet sofort ab.</p>'
+    merke: '<ol><li>An einer Steckdosenleiste hat jedes Gerät 230 V. Die Stromstärken addieren sich.</li><li>Ein zu großer Strom macht die Leitung heiß. Es kann brennen.</li><li>Erlaubt sind höchstens <b>16 A</b>, also 230 V · 16 A = 3680 W, rund <b>3,7 kW</b>. Bei deutlich mehr schaltet die Sicherung ab. Sie schützt die Leitung, nicht den Menschen.</li></ol><p style="margin:8px 0 0">Etwas zu viel Strom: Ein Bimetall wird warm, biegt sich und schaltet verzögert ab, in echt oft erst nach Minuten. Kurzschluss: Ein Elektromagnet schaltet sofort ab.</p>'
   };
   SIM.start({ klein: 'Physik 9b · 3.7 Elektrische Energie und Leistung', titel: 'Strom im Haushalt', teile: [teil1, teil2] });
 })();
