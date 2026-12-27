@@ -73,7 +73,7 @@
       if (A.art === 'eins') return A.schritte ? 'Ein Elektron ist nach <b>rechts</b> gerückt, zum Pluspol. Deshalb liegt ' + INFO_L + ' jetzt weiter <b>links</b>.' : 'Links ist der Minuspol, rechts der Pluspol. Welches Elektron rückt in das Loch nach?';
       var n = Math.round(12 * menge(A.T));
       return (n ? 'Bei ' + z(A.T) + ' °C zeigt das Modell <b>' + n + ' ' + (n === 1 ? 'Paar' : 'Paare') + '</b> aus Elektron und Loch. ' : 'Bei ' + z(A.T) + ' °C ist fast jedes Elektron fest gebunden. ') +
-        (A.an ? (n ? 'Freie Elektronen wandern zum Pluspol, Löcher zum Minuspol.' : 'Es fließt fast kein Strom.') : 'Ohne Spannung bewegen sie sich ungeordnet.');
+        (A.an ? (n ? 'Freie Elektronen wandern zum Pluspol, Löcher scheinbar zum Minuspol.' : 'Es fließt fast kein Strom.') : 'Ohne Spannung bewegen sie sich ungeordnet.');
     },
     auftr: [
       ['Erwärme den Kristall langsam von −50 °C auf 100 °C. Was entsteht?', 'Die Atome schwingen stärker. Immer mehr Elektronen lösen sich aus ihrer Bindung. Jedes hinterlässt ein <b>Loch</b>. Es entstehen also immer <b>Paare</b> aus Elektron und Loch.'],
@@ -82,7 +82,7 @@
       ['Warum sinkt der Widerstand beim Erwärmen, bei einem Metall aber nicht?', 'Im Halbleiter kommen beim Erwärmen <b>viele neue bewegliche Ladungen</b> dazu. Im Metall ist die Zahl der freien Elektronen immer gleich groß. Dort stören nur die stärker schwingenden Gitterionen, der Widerstand steigt.'],
       ['Manchmal fällt ein Elektron in ein Loch. Was bedeutet das?', 'Elektron und Loch verschwinden als Paar, die Bindung ist wieder vollständig. Bei gleicher Temperatur entstehen genauso viele Paare neu, wie verschwinden.']
     ],
-    merke: '<ol><li>In einem kalten Halbleiter sind fast alle Elektronen gebunden. Er leitet sehr schlecht.</li><li>Beim Erwärmen entstehen <b>Paare aus freien Elektronen und Löchern</b>. Deshalb sinkt der Widerstand. Das heißt <b>Eigenleitung</b>.</li><li>Elektronen wandern zum Pluspol, Löcher zum Minuspol.</li></ol><p style="margin:6px 0 0">Modell: In echt gibt es bei Raumtemperatur nur ein Paar auf viele Milliarden Atome.</p>'
+    merke: '<ol><li>In einem kalten Halbleiter sind fast alle Elektronen gebunden. Er leitet sehr schlecht.</li><li>Beim Erwärmen entstehen <b>Paare aus freien Elektronen und Löchern</b>. Deshalb sinkt der Widerstand. Das heißt <b>Eigenleitung</b>.</li><li>Liegt eine Spannung an, wandern Elektronen zum Pluspol und Löcher scheinbar zum Minuspol.</li></ol><p style="margin:6px 0 0">Modell: In echt gibt es bei Raumtemperatur nur ein Paar auf viele Milliarden Atome.</p>'
   };
 
   /* ---------- Teil 2: Licht ---------- */
@@ -99,7 +99,7 @@
   var teil2 = {
     name: 'Licht', h: 410,
     ziel: 'Finde heraus, was Licht mit dem Widerstand eines Fotowiderstands macht.',
-    tipp: 'Jeder gelbe Pfeil steht für eine Portion Licht. Die Werte sind Beispiele, dein Fotowiderstand kann abweichen.',
+    tipp: 'Modell am Beispiel Silizium. Jeder gelbe Pfeil steht für eine Portion Licht. Die Werte sind Beispiele, dein Fotowiderstand kann abweichen.',
     weiter: 'Wärme und Licht machen Halbleiter leitend. In Teil 3 geht es ohne beides: mit fremden Atomen.',
     start: function () { KB.leer(); },
     bedien: [
@@ -134,7 +134,7 @@
       ['Schalte die Lampe aus. Warum bleibt der Widerstand nicht klein?', 'Die Elektronen fallen nach kurzer Zeit wieder in Löcher. Ohne Licht entstehen keine neuen Paare, also steigt der Widerstand.'],
       ['Wechsle zur Straßenlaterne. Wann schaltet sie ein, und woher weiß sie das?', 'In der Dämmerung wird der Widerstand größer als 10 kΩ. Dann schaltet eine Elektronik die Laterne ein. Der Fotowiderstand liefert nur den <b>Messwert</b>, er ist der Sensor.']
     ],
-    merke: '<ol><li>Licht löst im Halbleiter Elektronen. Es entstehen <b>Paare aus freien Elektronen und Löchern</b>.</li><li>Je heller es ist, desto <b>kleiner</b> ist der Widerstand eines Fotowiderstands (LDR).</li><li>Beim Heißleiter (NTC) macht das die Wärme, beim Fotowiderstand das Licht.</li></ol>'
+    merke: '<ol><li>Je heller es ist, desto <b>kleiner</b> ist der Widerstand eines Fotowiderstands (LDR).</li><li>Licht löst Elektronen aus den Bindungen. Im Dunkeln füllen sie die Löcher wieder.</li><li>Beim Heißleiter (NTC) macht das die Wärme, beim Fotowiderstand das Licht.</li></ol>'
   };
 
   /* ---------- Teil 3: Dotieren ---------- */
@@ -158,7 +158,7 @@
   var teil3 = {
     name: 'Dotieren', h: 404,
     ziel: 'Tausche einzelne Atome aus und finde heraus, warum der Kristall dann besser leitet.',
-    tipp: 'Tippe auf ein gestrichelt umrandetes Atom, um es auszutauschen. Die eigenen Paare des Siliziums sind hier weggelassen.',
+    tipp: 'Tippe auf ein gestrichelt umrandetes Atom, um es auszutauschen. Die wenigen eigenen Paare des Siliziums sind hier nicht gezeichnet.',
     weiter: 'Fertig! Was passiert, wenn sich ein n- und ein p-leitender Kristall berühren? Das siehst du in der <a href="sim-3-13-diode.html">Simulation zur Diode</a>.',
     start: stelleC,
     bedien: [
@@ -178,11 +178,11 @@
       return KC.lauf(dt);
     },
     bild: function () {
-      var n = Object.keys(KC.fremd).length, zu = quiz() && !C.antwort, an = C.an && !zu, s = KC.bild() + kreis(KC, an, an && n ? 1 : 0, C.weg, n * 0.22), sp = spender(bau() ? C.art : C.frage);
+      var n = Object.keys(KC.fremd).length, zu = quiz() && !C.antwort, an = C.an && !zu, s = KC.bild() + kreis(KC, an, an && n ? 1 : 0, C.weg, 0.02 + n * 0.22), sp = spender(bau() ? C.art : C.frage);
       if (bau()) ORTE.forEach(function (o) { var q = o.split(','), a = [KC.x + q[0] * KC.dx, KC.y + q[1] * KC.dy]; s += '<circle data-tipp="' + o + '" class="tippRahmen" style="' + (KC.fremd[o] ? 'fill:transparent' : '') + '" cx="' + a[0] + '" cy="' + a[1] + '" r="25"/>'; });
       if (zu) return s + t(640, 226, STOFF[C.frage][0] + ' (' + C.frage + ')', 'lbl fett') + t(640, 254, STOFF[C.frage][1] + ' Außenelektronen', 'lbl') + t(640, 300, 'Silizium (Si)', 'lblk') + t(640, 324, '4 Außenelektronen', 'lblk');
       s += t(640, 196, 'Ladung im Kristall', 'lbl fett');
-      if (!n) return s + t(640, 230, 'keine freie Ladung', 'lblk') + t(640, 330, 'zusammen: 0', 'lbl fett');
+      if (!n) return s + t(640, 230, 'eigene Paare hier', 'lblk') + t(640, 254, 'nicht gezeichnet', 'lblk') + t(640, 342, 'zusammen: 0', 'lbl fett');
       for (var i = 0; i < n; i++) {
         var x = 640 + (i - (n - 1) / 2) * 34;
         s += '<circle cx="' + x + '" cy="222" r="12" fill="' + (sp ? '#D8433B' : '#1F6E99') + '"/><text x="' + x + '" y="229" text-anchor="middle" style="font-size:21px;font-weight:bold" fill="#fff">' + (sp ? '+' : '−') + '</text>' + (sp ? EM.elektron(x, 278, 9) : HL.loch(x, 278, 9));
@@ -196,17 +196,17 @@
         if (!C.antwort) return 'In diesem Kristall sitzen Atome von <b>' + f[0] + '</b>. Wie leitet er?' + (C.runden ? ' Bisher richtig: ' + C.richtig + ' von ' + C.runden + '.' : '');
         return (ok ? '<span class="gut">Richtig.</span> ' : '<span class="nochmal">Noch nicht.</span> ') + f[0] + ' hat ' + f[1] + ' Außenelektronen. ' + (spender(C.frage) ? 'Eines ist übrig und frei: <b>n-leitend</b>.' : 'Eines fehlt, es entsteht ein Loch: <b>p-leitend</b>.') + ' Bisher richtig: ' + C.richtig + ' von ' + C.runden + '.';
       }
-      if (!n) return 'Reines Silizium: Jedes Atom hat 4 Außenelektronen, alle sind in Bindungen. Der Kristall leitet kaum.';
+      if (!n) return 'Reines Silizium: Jedes Atom hat 4 Außenelektronen, fast alle sind in Bindungen fest. Es gibt nur wenige eigene Paare aus freiem Elektron und Loch. Der Kristall leitet kaum.';
       return spender(C.art) ? 'Phosphor braucht für die Bindungen nur 4 seiner 5 Außenelektronen. Das fünfte ist <b>frei</b>. Der Kristall ist <b>n-leitend</b>.' : 'Bor hat nur 3 Außenelektronen. In einer Bindung fehlt eines, es entsteht ein <b>Loch</b>. Der Kristall ist <b>p-leitend</b>.';
     },
     auftr: [
       ['Setze ein Phosphor-Atom ein. Was passiert mit dem fünften Außenelektron?', 'Es wird für keine Bindung gebraucht und ist schon bei Raumtemperatur <b>frei beweglich</b>. Der Kristall ist <b>n-leitend</b> (n wie negativ, weil Elektronen die beweglichen Ladungen sind).'],
       ['Wechsle zu Bor. Was ist jetzt anders?', 'Bor hat ein Außenelektron zu wenig. In einer Bindung entsteht ein <b>Loch</b>. Elektronen aus Nachbarbindungen rücken nach, das Loch wandert. Der Kristall ist <b>p-leitend</b> (p wie positiv).'],
       ['Lege eine Spannung an und setze nacheinander vier Atome ein. Was zeigt das Messgerät?', 'Je mehr fremde Atome, desto mehr bewegliche Ladungen und desto <b>größer</b> die Stromstärke.'],
-      ['Ist ein n-leitender Kristall negativ geladen? Sieh dir rechts die Ladungen an.', '<b>Nein, er ist neutral.</b> Zu jedem freien Elektron gehört ein Phosphor-Atom, das jetzt einfach positiv geladen im Gitter sitzt. Zusammen ergibt das null. Beim p-leitenden Kristall ist es genauso.'],
+      ['Ist ein n-leitender Kristall negativ geladen? Sieh dir rechts die Ladungen an.', '<b>Nein, er ist neutral</b>, denn jedes eingebaute Atom ist selbst neutral. Phosphor bringt ein Elektron mehr mit, aber auch ein Proton mehr. Zu jedem freien Elektron gehört ein Phosphor-Atom, das jetzt einfach positiv geladen im Gitter sitzt. Zusammen ergibt das null. Beim p-leitenden Kristall ist es genauso.'],
       ['Wähle „Kristall erkennen“. Schaffst du fünf richtige hintereinander?', 'Zähle die Außenelektronen: <b>5</b> heißt eines übrig, also n-leitend. <b>3</b> heißt eines fehlt, also p-leitend.']
     ],
-    merke: '<ol><li><b>Dotieren</b> heißt: Man baut gezielt fremde Atome in den Halbleiter ein. Er leitet dann viel besser.</li><li><b>n-leitend:</b> Atome mit 5 Außenelektronen, freie Elektronen.</li><li><b>p-leitend:</b> Atome mit 3 Außenelektronen, bewegliche Löcher.</li><li>Der Kristall bleibt immer <b>elektrisch neutral</b>.</li></ol><p style="margin:6px 0 0">Modell: In echt reicht oft schon ein fremdes Atom auf eine Million Silizium-Atome.</p>'
+    merke: '<ol><li><b>Dotieren</b> heißt: Man baut gezielt Fremdatome in reines Silizium ein. Es leitet dann viel besser.</li><li><b>n-leitend:</b> Atome mit 5 Außenelektronen, zusätzliche freie Elektronen.</li><li><b>p-leitend:</b> Atome mit 3 Außenelektronen, zusätzliche Löcher.</li><li>Der Kristall bleibt <b>neutral</b>, denn jedes eingebaute Atom ist selbst neutral.</li></ol><p style="margin:6px 0 0">Modell: In echt reicht oft schon ein fremdes Atom auf eine Million Silizium-Atome.</p>'
   };
   SIM.start({ klein: 'Physik 9b · 3.12 Halbleiter und 3.13 Dotieren', titel: 'Was passiert in einem Halbleiter?', teile: [teil1, teil2, teil3] });
 })();

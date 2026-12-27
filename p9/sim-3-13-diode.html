@@ -95,16 +95,16 @@
     info: function () {
       if (!A.zus) return 'Beide Gebiete sind neutral: Zu jedem beweglichen Teilchen gehört eine feste Ladung im Gitter.';
       if (A.bat === 'durch') return 'Die Batterie drückt Elektronen und Löcher zur Grenze. Die Grenzschicht wird <b>schmaler</b>. Ab etwa 0,7 V fließt Strom: <b>Durchlassrichtung</b>.';
-      if (A.bat === 'sperr') return 'Die Batterie zieht Elektronen und Löcher von der Grenze weg. Die Grenzschicht wird <b>breiter</b>. Es fließt kein Strom: <b>Sperrrichtung</b>.';
+      if (A.bat === 'sperr') return 'Die Batterie zieht Elektronen und Löcher von der Grenze weg. Die Grenzschicht wird <b>breiter</b>. Es fließt fast kein Strom: <b>Sperrrichtung</b>.';
       return 'An der Grenze fallen Elektronen in Löcher. Übrig bleibt eine <b>Grenzschicht ohne bewegliche Ladungen</b>.';
     },
     auftr: [
       ['Füge die beiden Gebiete zusammen. Was passiert mit den Elektronen nahe der Grenze?', 'Sie wandern ins p-Gebiet und füllen dort Löcher. An der Grenze gibt es dann keine beweglichen Ladungen mehr. Dieser Bereich heißt <b>Grenzschicht</b>.'],
-      ['Warum wandern nicht alle Elektronen hinüber?', 'Links bleiben feste <b>positive</b> Ladungen zurück, rechts entstehen feste <b>negative</b>. Die negativen stoßen weitere Elektronen ab, die positiven halten sie zurück. Deshalb hört das Wandern von selbst auf.'],
+      ['Warum wandern nicht alle Elektronen hinüber?', 'Links bleiben feste <b>positive</b> Ladungen zurück, rechts entstehen feste <b>negative</b>. Der Rand des p-Gebiets wird also negativ und <b>schiebt weitere Elektronen zurück</b>. Deshalb hört das Wandern von selbst auf.'],
       ['Schließe den Minuspol an das n-Gebiet an. Was macht die Grenzschicht?', 'Sie wird <b>schmaler</b>, denn der Minuspol schiebt Elektronen zur Grenze und der Pluspol die Löcher. Ist die Spannung groß genug (etwa 0,7 V), fließt Strom. Die Lampe leuchtet.'],
-      ['Vertausche die Pole. Warum leuchtet die Lampe jetzt nicht?', 'Der Pluspol zieht die Elektronen aus der Grenze weg, der Minuspol die Löcher. Die Grenzschicht wird <b>breiter</b>. Ohne bewegliche Ladungen kann dort kein Strom fließen.']
+      ['Vertausche die Pole. Warum leuchtet die Lampe jetzt nicht?', 'Der Pluspol zieht die Elektronen aus der Grenze weg, der Minuspol die Löcher. Die Grenzschicht wird <b>breiter</b>. Ohne bewegliche Ladungen fließt dort fast kein Strom.']
     ],
-    merke: '<ol><li>Berühren sich n- und p-Gebiet, entsteht eine <b>Grenzschicht</b> ohne bewegliche Ladungen.</li><li><b>Durchlassrichtung:</b> Minuspol am n-Gebiet. Die Grenzschicht wird schmaler, Strom fließt.</li><li><b>Sperrrichtung:</b> Pluspol am n-Gebiet. Die Grenzschicht wird breiter, es fließt kein Strom.</li></ol>'
+    merke: '<ol><li>Berühren sich n- und p-Gebiet, entsteht eine <b>Grenzschicht</b> ohne bewegliche Ladungen.</li><li><b>Durchlassrichtung:</b> Minuspol am n-Gebiet. Die Grenzschicht wird schmaler, Strom fließt.</li><li><b>Sperrrichtung:</b> Pluspol am n-Gebiet. Die Grenzschicht wird breiter, es fließt fast kein Strom.</li></ol>'
   };
 
   /* ---------- Teil 2: Diode im Stromkreis und Kennlinie ---------- */
@@ -174,17 +174,17 @@
       }
       var m = messB();
       if (B.U === 0) return 'Stelle eine Spannung ein und beobachte Lampe und Messgeräte.';
-      if (!m.du) return '<b>Sperrrichtung:</b> Es fließt praktisch kein Strom. Die ganze Spannung von ' + z(B.U, 1) + ' V liegt an der Diode' + (B.U > 1 ? ' (der Punkt läge weiter links)' : '') + '.';
+      if (!m.du) return '<b>Sperrrichtung:</b> Es fließt fast kein Strom. Die ganze Spannung von ' + z(B.U, 1) + ' V liegt an der Diode' + (B.U > 1 ? ' (der Punkt läge weiter links)' : '') + '.';
       return m.i < 1.5 ? '<b>Durchlassrichtung</b>, aber die Spannung ist noch zu klein. Es fließt fast kein Strom.' : '<b>Durchlassrichtung:</b> Strom fließt. An der Diode liegen rund <b>0,7 V</b>, der Rest liegt an der Lampe.';
     },
     auftr: [
       ['Drehe die Diode um. In welcher Lage leuchtet die Lampe?', 'Die Lampe leuchtet, wenn der <b>Strich</b> (n-Gebiet) zum <b>Minuspol</b> zeigt. Andersherum sperrt die Diode.'],
       ['In welche Richtung laufen die Elektronen durch die Diode?', '<b>Gegen den Pfeil.</b> Der Pfeil im Schaltzeichen stammt aus der Zeit, als man den Strom von Plus nach Minus festgelegt hat.'],
-      ['Erhöhe die Spannung in 0,1-V-Schritten. Ab wann steigt die Stromstärke stark?', 'Ab etwa <b>0,7 V</b> an der Diode. Das ist die Schwellenspannung einer Silizium-Diode. Vorher ist die Stromstärke fast null.'],
+      ['Erhöhe die Spannung in 0,1-V-Schritten. Ab wann steigt die Stromstärke stark?', 'Ab etwa 0,6 V fließt ein wenig Strom, ab etwa <b>0,7 V</b> steigt er stark. Das ist die <b>Schwellenspannung</b> einer Silizium-Diode.'],
       ['Gilt für die Diode das Gesetz von Ohm?', '<b>Nein.</b> Die Kennlinie ist keine Gerade durch den Ursprung. Der Widerstand hängt stark von der Spannung ab: bei 0,6 V sind es 0,6 V : 0,0015 A = 400 Ω, bei 0,7 V nur noch 0,7 V : 0,012 A ≈ 58 Ω.'],
       ['Wähle „Leuchtet die Lampe?“ und schaffe fünf richtige hintereinander.', 'Geh vom Minuspol aus den Weg der Elektronen. Treffen sie zuerst auf den Strich, lässt die Diode sie durch. Bei zwei Dioden hintereinander müssen <b>beide</b> durchlassen.']
     ],
-    merke: '<ol><li>Eine <b>Diode</b> lässt Strom nur in einer Richtung durch.</li><li>Durchlassrichtung: Strich (n-Gebiet) am <b>Minuspol</b>. Die Elektronen laufen gegen den Pfeil.</li><li>Eine Silizium-Diode leitet erst ab etwa <b>0,7 V</b>.</li></ol>'
+    merke: '<ol><li>Eine <b>Diode</b> lässt Strom nur in einer Richtung durch.</li><li>Durchlassrichtung: Strich (n-Gebiet) am <b>Minuspol</b>. Die Elektronen laufen gegen den Pfeil.</li><li>Ab etwa 0,6 V fließt ein wenig Strom, ab etwa <b>0,7 V</b> steigt er stark: Schwellenspannung.</li></ol>'
   };
 
   /* ---------- Teil 3: LED mit Vorwiderstand ---------- */
