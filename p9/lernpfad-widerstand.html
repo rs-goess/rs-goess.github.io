@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3B47">
+<title>Leistung und Widerstand – Selbstlernpfad</title>
+<link href="../assets/schriften/schriften.css" rel="stylesheet">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<script src="../assets/katex/katex.min.js"></script>
+<link rel="stylesheet" href="../assets/lernpfad.css">
+</head>
+<body>
+<noscript><p style="color:#fff;padding:20px">Für den Lernpfad muss JavaScript eingeschaltet sein.</p></noscript>
+<script src="../assets/lernpfad-labor.js"></script>
+<script src="../assets/lernpfad-labor-widerstand.js"></script>
+<script>
+/* Physik 9b · Selbstlernpfad zu 3.6 bis 3.11 (Leistung und Widerstand). Aufbau siehe assets/lernpfad.js */
+var OM = '\\,\\Omega', RHO = '\\,\\tfrac{\\Omega \\cdot \\mathrm{mm^2}}{\\mathrm{m}}';
+window.LERNPFAD = {
+  id: 'p9-widerstand', klasse: 'Physik 9b', titel: 'Leistung und Widerstand',
+  text: 'Sechs Stationen vom Typenschild bis zum Kabel. Beginne mit der Station, bei der du am unsichersten bist. Zum Rechnen brauchst du Papier und Taschenrechner.',
+  stationen: [
+  { name: 'Leistung und Spannung', kann: 'Ich kann mit P = U · I rechnen und erklären, was die Spannung angibt.', schritte: [
+    { art: 'wahl', check: true, frage: 'Auf dem Ladegerät eines E-Scooters steht: 42 V; 2,0 A. Wie groß ist die Leistung?',
+      a: [{ t: '84 W', ok: true }, { t: '21 W', fb: 'Du hast geteilt. Mehr Spannung <b>und</b> mehr Strom bedeuten mehr Leistung.' }, { t: '44 W', fb: 'Du hast addiert. Volt und Ampere darf man nicht zusammenzählen.' }, { t: '84 V', fb: 'Der Zahlenwert stimmt. In welcher Einheit gibt man die Leistung an?' }],
+      warum: '$P = U \\cdot I = 42\\,\\mathrm{V} \\cdot 2,0\\,\\mathrm{A} = 84\\,\\mathrm{W}$' },
+    { art: 'info', titel: 'Zur Erinnerung: Spannung und Leistung', html: '<ul><li>Die <b>Spannung</b> gibt an, wie viel Energie jede Ladung überträgt: $U = \\dfrac{W}{Q}$. 230 V heißt: Jedes Coulomb überträgt 230 J.</li><li>Die <b>Leistung</b> gibt an, wie viel elektrische Energie ein Gerät in jeder Sekunde umwandelt.</li></ul><div class="merk"><b>Formel:</b> $P = U \\cdot I$ &nbsp; Einheit: 1 W = 1 V · 1 A</div><p>Umgestellt: $I = \\dfrac{P}{U}$ und $U = \\dfrac{P}{I}$</p>' },
+    { art: 'sortieren', frage: 'Welche Größe ist gemeint?', sorten: ['Spannung', 'Stromstärke', 'Leistung'],
+      dinge: [{ t: 'die Energie, die jede Ladung überträgt', s: 0, fb: 'Energie pro Ladung: Das ist Joule durch Coulomb.' }, { t: 'die Energie, die ein Gerät in jeder Sekunde umwandelt', s: 2, fb: 'Energie pro Zeit: Das ist Joule durch Sekunde.' }, { t: 'die Ladung, die in jeder Sekunde durch den Draht fließt', s: 1, fb: 'Ladung pro Zeit: Das misst ein Amperemeter.' }, { t: 'liegt an der Steckdose an, auch wenn kein Gerät eingesteckt ist', s: 0, fb: 'Ohne Gerät fließt nichts und es wird keine Energie umgewandelt. Was ist trotzdem da?' }] },
+    { art: 'zahl', frage: 'Eine Heißluftfritteuse hat 1,4 kW und wird an 230 V betrieben. Berechne die Stromstärke.', einh: 'A', ok: 6.1, tol: 0.06,
+      fehler: [{ w: 0.0061, tol: 0.0002, t: 'Du hast mit 1,4 statt mit 1400 gerechnet. Rechne zuerst Kilowatt in Watt um.' }, { w: 322, t: 'Du hast malgenommen und nicht umgerechnet. Stelle $P = U \\cdot I$ nach $I$ um.' }, { w: 0.16, tol: 0.006, t: 'Du hast falsch herum geteilt.' }, { w: 322000, t: 'Du hast malgenommen. Stelle $P = U \\cdot I$ nach $I$ um.' }],
+      tipp: 'Rechne 1,4 kW in Watt um. Stelle dann $P = U \\cdot I$ nach $I$ um.', warum: 'Das ist deutlich weniger als 16 A. Eine Steckdose schafft die Fritteuse leicht.',
+      loesung: { geg: ['$P = 1,4\\,\\mathrm{kW} = 1400\\,\\mathrm{W}$', '$U = 230\\,\\mathrm{V}$'], ges: '$I$', re: [{ z: '$P = U \\cdot I$', cmd: ':U', tipp: 'Die Stromstärke soll allein stehen. Teile durch $U$.' }, { z: '$I = \\dfrac{P}{U}$' }, { z: '$I = \\dfrac{1400\\,\\mathrm{W}}{230\\,\\mathrm{V}}$' }, { z: '$I = 6,1\\,\\mathrm{A}$' }], antwort: 'Es fließen 6,1 A.' } },
+    { art: 'wahl', frage: 'Dein Handy kann mit zwei Ladegeräten laden. A: 5,0 V; 2,0 A. B: 9,0 V; 1,0 A. Welches lädt schneller?',
+      a: [{ t: 'A, denn es hat die größere Leistung.', ok: true }, { t: 'B, denn es hat die größere Spannung.', fb: 'Die Spannung allein entscheidet nicht. Berechne bei beiden $U \\cdot I$.' }, { t: 'A, denn es hat die größere Stromstärke.', fb: 'Das Ergebnis stimmt, der Grund nicht. Ein Ladegerät mit 20 V und 1,5 A wäre noch schneller, obwohl weniger Strom fließt.' }, { t: 'Beide gleich schnell.', fb: 'Berechne bei beiden $U \\cdot I$ und vergleiche.' }],
+      warum: 'A hat 10 W, B nur 9,0 W. A überträgt in jeder Sekunde mehr Energie.' }
+  ] },
+  { name: 'Energie, Kosten, Sicherung', kann: 'Ich kann Stromkosten berechnen und entscheiden, ob eine Sicherung abschaltet.', schritte: [
+    { art: 'wahl', check: true, frage: 'Ein Fernseher mit 100 W läuft 5 Stunden. Wie viel elektrische Energie wandelt er um?',
+      a: [{ t: '0,5 kWh', ok: true }, { t: '500 kWh', fb: 'Das wären 500 <b>Watt</b>stunden. Rechne zuerst in Kilowatt um.' }, { t: '0,5 kW', fb: 'Kilowatt ist die Einheit der Leistung. Gefragt ist die Energie.' }, { t: '20 kWh', fb: 'Du hast geteilt. Je länger er läuft, desto mehr Energie wandelt er um.' }],
+      warum: '$W = P \\cdot t = 0,1\\,\\mathrm{kW} \\cdot 5\\,\\mathrm{h} = 0,5\\,\\mathrm{kWh}$' },
+    { art: 'info', titel: 'Zur Erinnerung: Energie, Kosten, Sicherung', html: '<div class="merk"><b>Elektrische Arbeit:</b> $W = P \\cdot t = U \\cdot I \\cdot t$<br>P in kW und t in h ergibt kWh. P in W und t in s ergibt J.</div><ul><li>Kosten = Energie in kWh · Preis für 1 kWh</li><li>An einer Steckdosenleiste hat jedes Gerät 230 V. Die <b>Stromstärken addieren sich</b>.</li><li>Fließen mehr als 16 A, schaltet die <b>Sicherung</b> ab. Sie schützt die Leitung vor dem Überhitzen.</li></ul><p>Zum Ausprobieren: <a href="sim-3-7-haushalt.html" target="_blank" rel="noopener">Simulation: Strom im Haushalt</a></p>' },
+    { art: 'zahl', frage: 'Ein Gaming-PC braucht 350 W und läuft jeden Tag 3,0 h. Berechne die Kosten für 30 Tage. 1 kWh kostet 0,35 Euro.', einh: 'Euro', ok: 11, tol: 0.05,
+      fehler: [{ w: 11025, tol: 30, t: 'Du hast mit 350 statt mit 0,350 gerechnet. Rechne zuerst Watt in Kilowatt um.' }, { w: 0.37, tol: 0.005, t: 'Das sind die Kosten für einen einzigen Tag.' }, { w: 31.5, tol: 0.5, t: 'Das ist die Energie in kWh. Es fehlt noch der Preis.' }, { w: 1100, tol: 3, t: 'Das sind Cent. Gefragt sind Euro.' }],
+      tipp: 'Wie viele Stunden läuft der PC in 30 Tagen? Berechne zuerst die Energie in kWh.', warum: 'In einem Jahr wären das etwa 134 Euro.',
+      loesung: { geg: ['$P = 0,350\\,\\mathrm{kW}$', '$t = 30 \\cdot 3,0\\,\\mathrm{h} = 90\\,\\mathrm{h}$'], ges: 'Kosten', re: [{ z: '$W = P \\cdot t$', tipp: 'Zuerst die Energie, dann die Kosten.' }, { z: '$W = 0,350\\,\\mathrm{kW} \\cdot 90\\,\\mathrm{h}$' }, { z: '$W = 31,5\\,\\mathrm{kWh}$' }, { z: '$31,5 \\cdot 0,35\\,€ = 11\\,€$', tipp: 'Jede Kilowattstunde kostet 0,35 Euro.' }], antwort: 'Der PC kostet in 30 Tagen etwa 11 Euro.' } },
+    { art: 'sortieren', frage: 'Alle Geräte hängen an einem Stromkreis mit 230 V. Was macht die 16-A-Sicherung?', sorten: ['bleibt an', 'schaltet ab'],
+      dinge: [{ t: 'Waffeleisen (1200 W) und Wasserkocher (2000 W)', s: 0, fb: 'Zusammen sind es 3200 W. Teile durch 230 V.' }, { t: 'zwei Heizlüfter (je 2000 W)', s: 1, fb: 'Zusammen sind es 4000 W. Teile durch 230 V.' }, { t: 'sechs Handy-Ladegeräte (je 20 W)', s: 0, fb: 'Es kommt nicht auf die Zahl der Stecker an, sondern auf die gesamte Stromstärke.' }, { t: 'Backofen (2500 W) und Kaffeemaschine (1450 W)', s: 1, fb: 'Zusammen sind es 3950 W. Teile durch 230 V.' }],
+      warum: 'Bei 230 V und 16 A ist bei 3680 W Schluss.' },
+    { art: 'wahl', frage: 'An einer Steckdosenleiste läuft ein Toaster. Du schaltest an der gleichen Leiste ein Waffeleisen ein. Die Sicherung bleibt an. Was passiert mit dem Toaster?',
+      a: [{ t: 'Er läuft genauso weiter.', ok: true }, { t: 'Er wird schwächer, weil sich der Strom aufteilt.', fb: 'Es gibt keine feste Strommenge zum Aufteilen. Durch die Leitung fließt jetzt einfach mehr Strom.' }, { t: 'Er bekommt nur noch 115 V.', fb: 'An der Leiste bekommt jedes Gerät 230 V.' }, { t: 'Er wird stärker, weil mehr Strom fließt.', fb: 'In der Leitung fließt mehr Strom, aber nicht durch den Toaster.' }],
+      warum: 'Beide Geräte haben 230 V. Nur in der gemeinsamen Leitung wird die Stromstärke größer.' }
+  ] },
+  { name: 'Der elektrische Widerstand', kann: 'Ich kann einen Widerstand aus Messwerten bestimmen und mit R = U : I rechnen.', schritte: [
+    { art: 'wahl', check: true, frage: 'Zwei Bauteile werden einzeln an 12 V angeschlossen. Durch A fließen 0,60 A, durch B nur 0,20 A. Was stimmt?',
+      a: [{ t: 'B hat den dreifachen Widerstand von A.', ok: true }, { t: 'B hat ein Drittel des Widerstands von A.', fb: 'Weniger Strom bei gleicher Spannung heißt: Die Elektronen werden stärker gehemmt.' }, { t: 'Beide haben den gleichen Widerstand, weil die Spannung gleich ist.', fb: 'Der Widerstand ist $U : I$. Die Stromstärken sind verschieden.' }, { t: 'B hat keinen Widerstand, weil kaum Strom fließt.', fb: 'Ohne Widerstand wäre die Stromstärke riesig.' }],
+      warum: 'A hat 20 Ω, B hat 60 Ω.' },
+    { art: 'info', titel: 'Zur Erinnerung: der Widerstand', html: '<p>Die Elektronen stoßen auf ihrem Weg an die <b>Gitterionen</b>. Das hemmt sie.</p><div class="merk"><b>Widerstand:</b> $R = \\dfrac{U}{I}$ &nbsp; Einheit: 1 Ω = 1 V : 1 A</div><ul><li>Bei gleicher Spannung gilt: Je größer der Widerstand, desto kleiner die Stromstärke.</li><li>Vor dem Rechnen Milliampere umrechnen: 20 mA = 0,020 A</li><li>Der <b>Leitwert</b> $G = \\dfrac{I}{U}$ ist der Kehrwert. Einheit: 1 Siemens (1 S)</li></ul><p>Zum Ausprobieren: <a href="sim-3-8-draht.html#l1" target="_blank" rel="noopener">Simulation: Im Inneren des Drahts</a></p>' },
+    { art: 'wahl', frage: 'Du willst den Widerstand eines Bauteils bestimmen. In welcher Schaltung sitzen Amperemeter und Voltmeter richtig?',
+      a: [{ t: WID.schaltung('richtig'), ok: true }, { t: WID.schaltung('vertauscht'), fb: 'Hier sind die Messgeräte vertauscht.' }, { t: WID.schaltung('reihe'), fb: 'Das Voltmeter muss parallel zum Bauteil liegen.' }, { t: WID.schaltung('parallel'), fb: 'Das Amperemeter muss in Reihe liegen. So entsteht fast ein Kurzschluss.' }],
+      warum: 'Das Amperemeter liegt in Reihe, das Voltmeter parallel zum Bauteil.' },
+    { art: 'zahl', frage: 'An einem Bauteil misst du 9,0 V und 45 mA. Berechne den Widerstand.', einh: 'Ω', ok: 200,
+      fehler: [{ w: 0.2, t: 'Du hast mit 45 statt mit 0,045 gerechnet. Rechne zuerst Milliampere in Ampere um.' }, { w: 405, t: 'Du hast malgenommen. Es gilt $R = U : I$.' }, { w: 0.005, t: 'Du hast falsch herum geteilt. Das ist der Leitwert in Siemens.' }, { w: 5, t: 'Du hast falsch herum geteilt und nicht umgerechnet.' }, { w: 20, t: 'Prüfe die Umrechnung: 45 mA = 0,045 A' }],
+      tipp: '1 A = 1000 mA. Rechne die Stromstärke zuerst in Ampere um.',
+      loesung: { geg: ['$U = 9,0\\,\\mathrm{V}$', '$I = 45\\,\\mathrm{mA} = 0,045\\,\\mathrm{A}$'], ges: '$R$', re: [{ z: '$R = \\dfrac{U}{I}$' }, { z: '$R = \\dfrac{9,0\\,\\mathrm{V}}{0,045\\,\\mathrm{A}}$' }, { z: '$R = 2,0 \\cdot 10^2' + OM + '$', tipp: 'Der Taschenrechner zeigt 200. Zwei gültige Ziffern: $2,0 \\cdot 10^2$' }], antwort: 'Das Bauteil hat einen Widerstand von 200 Ω.' } },
+    { art: 'zahl', frage: 'Die Heizung in der Heckscheibe eines Autos hat 0,80 Ω. Sie liegt an 12 V. Berechne die Stromstärke.', einh: 'A', ok: 15,
+      fehler: [{ w: 9.6, t: 'Du hast malgenommen. Stelle $R = U : I$ nach $I$ um.' }, { w: 0.067, tol: 0.001, t: 'Du hast falsch herum geteilt.' }],
+      tipp: 'Nimm $R = U : I$ zuerst mal $I$, teile dann durch $R$.', warum: 'So viel Strom wandelt in jeder Sekunde viel Energie um. Deshalb taut die Scheibe schnell.',
+      loesung: { geg: ['$R = 0,80' + OM + '$', '$U = 12\\,\\mathrm{V}$'], ges: '$I$', re: [{ z: '$R = \\dfrac{U}{I}$', cmd: '\\cdot I', tipp: '$I$ steht im Nenner. Nimm zuerst mal $I$.' }, { z: '$R \\cdot I = U$', cmd: ':R' }, { z: '$I = \\dfrac{U}{R}$' }, { z: '$I = \\dfrac{12\\,\\mathrm{V}}{0,80' + OM + '}$' }, { z: '$I = 15\\,\\mathrm{A}$' }], antwort: 'Es fließen 15 A.' } },
+    { art: 'sortieren', frage: 'Wie groß ist hier der Widerstand im Stromkreis?', sorten: ['fast null', 'riesig'],
+      dinge: [{ t: 'Der Schalter ist offen.', s: 1, fb: 'Kommen die Elektronen durch die Luft zwischen den Kontakten?' }, { t: 'Zwei blanke Drähte berühren sich.', s: 0, fb: 'Die Elektronen nehmen die Abkürzung. Kaum etwas hemmt sie.' }, { t: 'Der Glühdraht einer Lampe ist gerissen.', s: 1, fb: 'Der Stromkreis ist unterbrochen.' }, { t: 'Ein Schraubenschlüssel verbindet die Pole einer Autobatterie.', s: 0, fb: 'Dickes Metall hemmt die Elektronen kaum.' }],
+      warum: 'Widerstand fast null heißt Kurzschluss: Die Stromstärke wird gefährlich groß. Widerstand riesig heißt: Es fließt kein Strom.' }
+  ] },
+  { name: 'Kennlinien und Gesetz von Ohm', kann: 'Ich kann eine Kennlinie auswerten und sagen, ob das Gesetz von Ohm gilt.', schritte: [
+    { art: 'wahl', check: true, frage: 'Für welches Bauteil gilt das Gesetz von Ohm?',
+      a: [{ t: WID.mini('gerade'), ok: true }, { t: WID.mini('flacher'), fb: 'Die Stromstärke steigt immer weniger. Dann ist sie nicht direkt proportional zur Spannung.' }, { t: WID.mini('versetzt'), fb: 'Eine Gerade reicht nicht. Bei 0 V darf kein Strom fließen.' }, { t: WID.mini('waagrecht'), fb: 'Hier bleibt die Stromstärke gleich, obwohl die Spannung steigt.' }],
+      warum: 'Eine Gerade durch den Ursprung heißt: I ist direkt proportional zu U.' },
+    { art: 'info', titel: 'Zur Erinnerung: Definition und Gesetz', html: function () { return BILD.abb(WID.diagramm({ u: 6, us: 1, i: 0.6, is: 0.1, n: 1, linien: [{ p: KL(WID.konst), name: 'Konstantandraht', x: 4.9, y: 0.15 }, { p: KL(WID.lampe), f: '#C2410C', name: 'Glühlampe', x: 2.6, y: 0.42 }] })) + '<ul><li><b>Definition:</b> $R = U : I$ gilt für jedes Bauteil und jeden Messwert.</li><li><b>Gesetz von Ohm:</b> I ist direkt proportional zu U, der Widerstand bleibt gleich. Das gilt nur für manche Bauteile, zum Beispiel für Konstantandraht.</li><li>Bei der Glühlampe wird die Kennlinie flacher: Ihr Widerstand wird größer.</li></ul><p>Zum Ausprobieren: <a href="sim-3-9-kennlinien.html#l2" target="_blank" rel="noopener">Kennlinien-Labor</a></p>'; } },
+    { art: 'labor', labor: 'arbeitspunkt', frage: 'Rechne an der Kennlinie.', warum: 'Bei der Lampe gehört zu jeder Spannung ein anderer Widerstand, beim Konstantandraht immer der gleiche.' },
+    { art: 'zahl', frage: 'Lies ein passendes Wertepaar ab und berechne den Widerstand dieses Bauteils.', html: function () { return BILD.abb(WID.diagramm({ u: 10, us: 2, i: 0.5, is: 0.1, n: 1, linien: [{ p: [[0, 0], [10, 0.4]] }] })); }, einh: 'Ω', ok: 25, tol: 0.3,
+      fehler: [{ w: 0.04, t: 'Du hast falsch herum geteilt. Es gilt $R = U : I$.' }, { w: 20, tol: 0.4, t: 'Bei 10 V fließen nicht 0,5 A. Gehe von 10 V senkrecht nach oben bis zur Linie.' }, { w: 4, t: 'Du hast malgenommen. Es gilt $R = U : I$.' }],
+      tipp: 'Nimm einen Punkt, der genau auf dem Gitter liegt, zum Beispiel bei 10 V.', warum: 'Bei jedem anderen Punkt der Geraden kommt das Gleiche heraus.',
+      loesung: { geg: ['$U = 10\\,\\mathrm{V}$', '$I = 0,40\\,\\mathrm{A}$'], ges: '$R$', re: [{ z: '$R = \\dfrac{U}{I}$' }, { z: '$R = \\dfrac{10\\,\\mathrm{V}}{0,40\\,\\mathrm{A}}$' }, { z: '$R = 25' + OM + '$' }], antwort: 'Das Bauteil hat einen Widerstand von 25 Ω.' } },
+    { art: 'sortieren', frage: 'Gilt der Satz für jedes Bauteil oder nur, wenn das Gesetz von Ohm gilt?', sorten: ['für jedes Bauteil', 'nur beim Gesetz von Ohm'],
+      dinge: [{ t: 'Doppelte Spannung, doppelte Stromstärke.', s: 1, fb: 'Denke an die Glühlampe: von 2 V auf 4 V steigt sie nur von 0,27 A auf 0,40 A.' }, { t: 'Aus U und I kann man den Widerstand berechnen.', s: 0, fb: '$R = U : I$ ist die Definition. Sie gilt immer.' }, { t: 'Die Kennlinie ist eine Gerade durch den Ursprung.', s: 1, fb: 'Wie sieht die Kennlinie der Glühlampe aus?' }, { t: 'Kennt man R bei 6 V, kennt man R auch bei 3 V.', s: 1, fb: 'Bei der Glühlampe ändert sich R mit der Spannung.' }] }
+  ] },
+  { name: 'Temperatur und Supraleitung', kann: 'Ich kann mit den Gitterionen erklären, wie der Widerstand von der Temperatur abhängt.', schritte: [
+    { art: 'wahl', check: true, frage: 'Eine Lampe und ein langer Eisendraht liegen in Reihe an einer Batterie. Du kühlst den Draht mit Eiswasser. Was passiert?',
+      a: [{ t: 'Es fließt etwas mehr Strom.', ok: true }, { t: 'Es fließt etwas weniger Strom.', fb: 'Das passiert beim Erhitzen. Was machen die Gitterionen bei Kälte?' }, { t: 'Es ändert sich nichts, die Batterie ist die gleiche.', fb: 'Die Stromstärke hängt auch vom Widerstand ab. Der ändert sich mit der Temperatur.' }, { t: 'Der Draht wird supraleitend.', fb: 'Dafür ist Eiswasser viel zu warm.' }],
+      warum: 'Im kalten Draht schwingen die Gitterionen schwächer. Die Elektronen stoßen seltener an sie, der Widerstand ist kleiner.' },
+    { art: 'info', titel: 'Zur Erinnerung: Widerstand und Temperatur', html: '<ul><li>Metalle sind <b>Kaltleiter</b>: Kalt leiten sie besser als heiß.</li><li>Bei Konstantan bleibt der Widerstand fast gleich.</li><li>Bei Graphit wird er beim Erwärmen kleiner.</li></ul><div class="merk"><b>Supraleitung:</b> Manche Stoffe verlieren unter ihrer Sprungtemperatur den Widerstand ganz (R = 0 Ω). Dafür muss man sie ständig stark kühlen.</div><p>Zum Ausprobieren: <a href="sim-3-8-draht.html#l2" target="_blank" rel="noopener">Simulation: Draht erhitzen</a></p>' },
+    { art: 'reihe', frage: 'Du schaltest eine Glühlampe ein. Was passiert im Glühdraht? Bringe die Sätze in die richtige Reihenfolge.',
+      saetze: ['Durch den kalten Glühdraht fließt viel Strom.', 'Der Glühdraht wird sehr heiß.', 'Die Gitterionen schwingen stärker.', 'Die Elektronen stoßen öfter an die Gitterionen.', 'Der Widerstand wird größer und die Stromstärke sinkt.'], tipp: 'Beginne beim kalten Draht. Der Widerstand ändert sich erst ganz am Ende.', warum: 'Beim Einschalten ist die Stromstärke am größten. Deshalb brennen Glühlampen meist genau dann durch.' },
+    { art: 'sortieren', frage: 'Das Bauteil wird von 20 °C auf 300 °C erhitzt. Was macht sein Widerstand?', sorten: ['steigt', 'bleibt fast gleich', 'sinkt'],
+      dinge: [{ t: 'Draht aus Kupfer', s: 0, fb: 'Kupfer ist ein Metall wie Eisen.' }, { t: 'Draht aus Konstantan', s: 1, fb: 'Der Name verrät es.' }, { t: 'Mine aus Graphit', s: 2, fb: 'Seine Kennlinie wird immer steiler.' }, { t: 'Draht aus Eisen', s: 0, fb: 'Denke an den Versuch mit dem Eisendraht in der Flamme.' }] },
+    { art: 'schreiben', frage: 'In einem MRT-Gerät im Krankenhaus fließt sehr viel Strom durch supraleitende Spulen. Erkläre, warum man keine normalen Kupferspulen nimmt, und nenne einen Nachteil der Supraleitung.',
+      muster: 'In einer Kupferspule stoßen die Elektronen an die Gitterionen. Bei so viel Strom würde sie sehr heiß werden und viel Energie als Wärme abgeben. Eine supraleitende Spule hat unter der Sprungtemperatur keinen Widerstand und wird vom Strom nicht warm. Nachteil: Man muss sie ständig stark kühlen, und das ist teuer.',
+      punkte: ['Kupfer hat einen Widerstand und wird vom Strom heiß.', 'Der Supraleiter hat unter der Sprungtemperatur keinen Widerstand.', 'Nachteil: Man muss ständig stark kühlen.'] }
+  ] },
+  { name: 'Widerstandsgesetz und Dimmer', kann: 'Ich kann mit dem Widerstandsgesetz rechnen, auch mit Hin- und Rückleiter.', schritte: [
+    { art: 'wahl', check: true, frage: 'Ein Kupferdraht ist 2 m lang und hat 1 mm² Querschnitt. Welcher Kupferdraht hat den gleichen Widerstand?',
+      a: [{ t: '4 m lang, 2 mm²', ok: true }, { t: '4 m lang, 0,5 mm²', fb: 'Länger und dünner: Beides macht den Widerstand größer.' }, { t: '1 m lang, 2 mm²', fb: 'Kürzer und dicker: Beides macht den Widerstand kleiner.' }, { t: '2 m lang, 2 mm²', fb: 'Gleiche Länge, aber doppelter Querschnitt. Was macht das mit dem Widerstand?' }],
+      warum: 'Doppelte Länge verdoppelt den Widerstand, doppelter Querschnitt halbiert ihn wieder.' },
+    { art: 'info', titel: 'Zur Erinnerung: das Widerstandsgesetz', html: '<div class="merk"><b>Formel:</b> $R = \\rho \\cdot \\dfrac{l}{A}$ &nbsp; (l in m, A in mm²)</div><p>Der <b>spezifische Widerstand</b> $\\rho$ sagt, wie viel Ohm 1 m Draht mit 1 mm² Querschnitt hat.</p><div class="tab"><table><tr><th>Stoff</th><td>Kupfer</td><td>Aluminium</td><td>Eisen</td><td>Konstantan</td></tr><tr><th>$\\rho$ in $\\dfrac{\\Omega \\cdot \\mathrm{mm^2}}{\\mathrm{m}}$</th><td>0,0172</td><td>0,027</td><td>0,10</td><td>0,50</td></tr></table></div><p>In jedem Kabel gibt es einen <b>Hinleiter</b> und einen <b>Rückleiter</b>. Rechne mit der doppelten Kabellänge.</p><p>Zum Ausprobieren: <a href="sim-3-8-draht.html#l3" target="_blank" rel="noopener">Simulation: Länge, Querschnitt, Material</a></p>' },
+    { art: 'labor', labor: 'drahtwerkstatt', frage: 'Drahtwerkstatt: Erfülle drei Aufträge.', warum: 'Länge und Querschnitt wirken entgegengesetzt: 4-mal so lang und 4-mal so dick gleicht sich aus.' },
+    { art: 'zahl', frage: 'Eine Musikbox hängt an einem 10 m langen Kabel. Jede Ader ist aus Kupfer und hat 0,75 mm² Querschnitt. Berechne den Widerstand, den das Kabel im Stromkreis hat.', html: '<p class="klein">Kupfer: $\\rho = 0,0172' + RHO + '$</p>', einh: 'Ω', ok: 0.46, tol: 0.005,
+      fehler: [{ w: 0.23, tol: 0.005, t: 'Du hast nur den Hinweg gerechnet. Der Strom muss auch wieder zurück.' }, { w: 0.26, tol: 0.003, t: 'Du hast mit dem Querschnitt malgenommen. Je größer der Querschnitt, desto <b>kleiner</b> der Widerstand.' }, { w: 0.000645, tol: 0.00001, t: 'Du hast falsch eingesetzt. Die Länge steht oben, der Querschnitt unten.' }],
+      tipp: 'Wie viele Meter Kupfer durchläuft der Strom von der Anlage zur Box und zurück?',
+      loesung: { geg: ['$l = 2 \\cdot 10\\,\\mathrm{m} = 20\\,\\mathrm{m}$', '$A = 0,75\\,\\mathrm{mm^2}$', '$\\rho = 0,0172' + RHO + '$'], ges: '$R$', re: [{ z: '$R = \\rho \\cdot \\dfrac{l}{A}$' }, { z: '$R = 0,0172' + RHO + ' \\cdot \\dfrac{20\\,\\mathrm{m}}{0,75\\,\\mathrm{mm^2}}$' }, { z: '$R = 0,46' + OM + '$' }], antwort: 'Das Kabel hat im Stromkreis 0,46 Ω.' } },
+    { art: 'zahl', frage: 'Ein Starthilfekabel hat zwei Leiter aus Kupfer, jeder 3,0 m lang. Beide zusammen dürfen höchstens 0,0040 Ω haben. Berechne den nötigen Querschnitt.', html: '<p class="klein">Kupfer: $\\rho = 0,0172' + RHO + '$</p>', einh: 'mm²', ok: 26, tol: 0.25,
+      fehler: [{ w: 13, tol: 0.15, t: 'Du hast nur einen Leiter gerechnet. Der Strom fließt hin und zurück.' }, { w: 0.039, tol: 0.0005, t: 'Du hast falsch herum geteilt. Umgestellt gilt $A = \\rho \\cdot l : R$.' }, { w: 0.000413, tol: 0.00001, t: 'Du hast mit R malgenommen. Umgestellt gilt $A = \\rho \\cdot l : R$.' }],
+      tipp: 'Nimm die Formel zuerst mal $A$, teile dann durch $R$.', warum: 'Deshalb sind Starthilfekabel so dick: Beim Anlassen fließen mehrere Hundert Ampere.',
+      loesung: { geg: ['$l = 2 \\cdot 3,0\\,\\mathrm{m} = 6,0\\,\\mathrm{m}$', '$R = 0,0040' + OM + '$', '$\\rho = 0,0172' + RHO + '$'], ges: '$A$', re: [{ z: '$R = \\rho \\cdot \\dfrac{l}{A}$', cmd: '\\cdot A', tipp: '$A$ steht im Nenner. Nimm zuerst mal $A$.' }, { z: '$R \\cdot A = \\rho \\cdot l$', cmd: ':R' }, { z: '$A = \\dfrac{\\rho \\cdot l}{R}$' }, { z: '$A = \\dfrac{0,0172 \\cdot 6,0}{0,0040}\\,\\mathrm{mm^2}$' }, { z: '$A = 26\\,\\mathrm{mm^2}$' }], antwort: 'Das Kabel braucht mindestens 26 mm² Querschnitt.' } },
+    { art: 'wahl', frage: 'Du verschiebst die Klemme an deinem Dimmer so, dass weniger Draht im Stromkreis liegt. Was passiert?',
+      a: [{ t: 'Der Widerstand wird kleiner, die Lampe leuchtet heller.', ok: true }, { t: 'Der Widerstand wird größer, die Lampe leuchtet dunkler.', fb: 'Kürzerer Weg: Die Elektronen stoßen an weniger Gitterionen.' }, { t: 'Der Widerstand wird kleiner, die Lampe leuchtet dunkler.', fb: 'Der erste Teil stimmt. Was macht dann die Stromstärke?' }, { t: 'Nichts, der Draht ist ja noch der gleiche.', fb: 'Es zählt nur das Stück, durch das der Strom fließt.' }],
+      warum: 'Kürzerer Weg, kleinerer Widerstand, größere Stromstärke.' }
+  ] }
+  ],
+  ende: ''
+};
+function KL(f) { var p = [[0, 0]]; for (var u = 0.1; u <= 6.001; u += 0.1) p.push([u, f(u)]); return p; }
+</script>
+<script src="../assets/lernpfad.js"></script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>
