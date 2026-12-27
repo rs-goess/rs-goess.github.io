@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3B47">
+<title>3.8 Im Inneren des Drahts – Simulation</title>
+<link rel="stylesheet" href="../assets/sim.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237A2E8E'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23fff' stroke-width='5'/%3E%3Cpath d='M32 32 L45 19' stroke='%23FFD23F' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<noscript><p style="color:#fff;padding:16px">Für die Simulation muss JavaScript eingeschaltet sein.</p></noscript>
+<style>.seg button{padding:7px 9px}@media (max-width:480px){.seg button{padding:7px 6px}}.halo{paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}.zahl{font-variant-numeric:tabular-nums}</style>
+<script src="../assets/sim.js"></script>
+<script src="../assets/sim-em.js"></script>
+<script src="../assets/sim-3d.js"></script>
+<script>
+/* 3.8, 3.10, 3.11 „Im Inneren des Drahts“ (räumlich, siehe assets/sim-3d.js).
+   Anzeigen werden gerechnet: I = U : R, R(T) aus Tabellenwerten, R = ρ · l : A (ρ nach ISB-Tabelle 2019, in Ω·mm²/m).
+   Das Teilchenbild zeigt dazu ein Modell: Jedes Elektron springt von Stoß zu Stoß. tau = Zeit zwischen zwei Stößen,
+   drift = mittleres Vorankommen (Raumeinheiten je Sekunde). Bewegung stark verlangsamt, Schwingen übertrieben. */
+(function () {
+  var t = SIM.text, p = SIM.p, z = SIM.z, D = '#1f2f3d', T0 = 293;
+  /* ---------- Teilchenmodell: Gitterionen und Elektronen in einem Drahtstück entlang x ---------- */
+  function Draht(T, o) {                                      // o: { reihen: [[y, z]…], a, spalten, r, farben: [..], n, unordnung }
+    var g = this, a = o.a, N = o.spalten, R = o.reihen, L = (N - 1) * a / 2, ri = o.ri || 0.13, i, j;
+    g.o = o; g.gruppe = new T.Group(); g.zahl = o.n; g.stoesse = 0;
+    g.ionen = new T.InstancedMesh(new T.SphereGeometry(ri, 18, 12), new T.MeshStandardMaterial({ color: '#fff', roughness: 0.45 }), N * R.length);
+    g.elek = new T.InstancedMesh(new T.SphereGeometry(o.re || 0.07, 12, 8), D3.mat('#8FD3F4', { emissive: '#2F8FC4', emissiveIntensity: 0.5 }), o.n);
+    g.ionen.frustumCulled = g.elek.frustumCulled = false; g.gruppe.add(g.ionen, g.elek);
+    var zuf = function (k) { var x = Math.sin(k * 127.1 + 11.7) * 43758.5; return x - Math.floor(x); };
+    g.ion = [];
+    for (i = 0; i < N; i++) for (j = 0; j < R.length; j++) {
+      var k = i * R.length + j, u = o.unordnung || 0;
+      g.ion.push({ x: i * a - L + (zuf(k) - 0.5) * u, y: R[j][0] + (zuf(k + 900) - 0.5) * u, z: R[j][1] + (zuf(k + 1800) - 0.5) * u, ph: zuf(k + 77) * 6.28, w: 13 + 5 * zuf(k + 55), f: new T.Color(o.farben[o.farben.length > 1 && zuf(k + 5) < 0.45 ? 1 : 0]), blitz: 0 });
+    }
+    var hell = new T.Color('#FFD23F'), M = new T.Matrix4(), c = new T.Color(), zeit = 0;
+    var nachbarn = R.map(function (q) { return R.map(function (s, m) { return [Math.hypot(s[0] - q[0], s[1] - q[1]), m]; }).sort(function (x, y) { return x[0] - y[0]; }).slice(1, 6).map(function (s) { return s[1]; }); });
+    var richt = function () { var w = Math.random() * 6.28, h = Math.random() * 1.6 - 0.8, s = Math.sqrt(1 - h * h), d = ri + (o.re || 0.07); return [h * d, s * Math.cos(w) * d, s * Math.sin(w) * d]; };
+    var ziel = function (sp, re) {
+      if (sp < 0 || sp >= N) return [sp < 0 ? -L - a * 0.9 : L + a * 0.9, R[re][0] * 0.8, R[re][1] * 0.8];
+      var q = g.ion[sp * R.length + re], d = richt(); return [q.x + d[0], q.y + d[1], q.z + d[2]];
+    };
+    function sprung(e, B) {
+      var rein = 0;                                                 // rechts hinaus heißt links wieder herein und umgekehrt, im Mittel ohne Schlagseite
+      if (e.sp >= N || e.sp < 0) { rein = e.sp < 0 ? -1 : 1; e.sp = rein > 0 ? -1 : N; e.re = Math.floor(Math.random() * R.length); e.b = ziel(e.sp, e.re); }
+      e.a = e.b;
+      e.d = B.tau * (0.6 + 0.8 * Math.random()); e.u = 0; e.zug = B.drift > 0.01;
+      var weit = B.drift * e.d / a, s = Math.floor(weit) + (Math.random() < weit % 1 ? 1 : 0), w = Math.random();
+      s += w < 0.18 ? 1 : w < 0.36 ? -1 : 0;
+      if (rein) s = rein > 0 ? Math.max(1, s) : Math.min(-1, s);
+      var sp = Math.max(-1, Math.min(N, e.sp + s));
+      if (sp === e.sp || Math.random() < 0.6) { var nb = nachbarn[e.re]; if (nb.length) e.re = nb[Math.floor(Math.random() * nb.length)]; }
+      e.sp = sp; e.b = ziel(sp, e.re);
+    }
+    g.e = []; for (i = 0; i < o.n; i++) { var e = { sp: Math.floor(Math.random() * N), re: Math.floor(Math.random() * R.length) }; e.b = ziel(e.sp, e.re); sprung(e, { tau: 0.5, drift: 0 }); e.u = Math.random(); g.e.push(e); }
+    g.spur = [];
+    g.lauf = function (dt, B) {
+      zeit += dt;
+      g.e.forEach(function (e, k) {
+        e.u += dt / Math.min(e.d, B.tau * 1.4);
+        if (e.u >= 1) {
+          if (e.sp >= 0 && e.sp < N) { g.ion[e.sp * R.length + e.re].blitz = 1; if (k < g.zahl) g.stoesse++; }
+          sprung(e, B); if (k === 0 && Math.abs(e.a[0]) > L + 0.1) g.spur = [];
+        }
+        if (k === 0) { g.spur.push(g.ort(e)); if (g.spur.length > 260) g.spur.shift(); }
+      });
+      g.ion.forEach(function (q) { q.blitz = Math.max(0, q.blitz - dt * 4.5); });
+    };
+    g.ort = function (e) { var u = e.zug ? 0.45 * e.u + 0.55 * e.u * e.u : e.u; return [0, 1, 2].map(function (i) { return e.a[i] + (e.b[i] - e.a[i]) * u; }); };
+    g.stelle = function (amp, blitze) {
+      g.ion.forEach(function (q, k) {
+        M.makeTranslation(q.x + amp * Math.sin(zeit * q.w + q.ph), q.y + amp * Math.sin(zeit * q.w * 1.13 + q.ph * 2), q.z + amp * Math.sin(zeit * q.w * 0.91 + q.ph * 3)); g.ionen.setMatrixAt(k, M);
+        g.ionen.setColorAt(k, blitze ? c.copy(q.f).lerp(hell, Math.min(1, q.blitz * 1.3)) : q.f);
+      });
+      g.ionen.instanceMatrix.needsUpdate = true; g.ionen.instanceColor.needsUpdate = true;
+      g.e.forEach(function (e, k) { var o2 = g.ort(e); M.makeTranslation(o2[0], k < g.zahl ? o2[1] : 99, o2[2]); g.elek.setMatrixAt(k, M); });
+      g.elek.instanceMatrix.needsUpdate = true;
+    };
+    g.weg = function () { g.ionen.geometry.dispose(); g.elek.geometry.dispose(); g.ionen.dispose(); g.elek.dispose(); };
+  }
+  var GITTER = []; [-0.66, 0, 0.66].forEach(function (y) { [-0.66, 0, 0.66].forEach(function (q) { GITTER.push([y, q]); }); });
+  /* durchsichtige Hülle mit Metallstücken an beiden Enden; links Minuspol, rechts Pluspol */
+  function huelle(sz, T, l, r) {
+    var m = D3.mat('#8A949C', { metalness: 0.4 }), h = D3.glas('#B9C6CE', 0.2);
+    var g = new T.Group(); g.add(D3.stab([-l - 0.95, 0, 0], [-l, 0, 0], r, m, 40), D3.stab([l, 0, 0], [l + 0.95, 0, 0], r, m, 40), D3.stab([-l, 0, 0], [l, 0, 0], r, h, 40));
+    g.glas = h; sz.add(g); return g;
+  }
+  var messer = function (x, y, b, zeichen, wert, farbe) {
+    return '<rect x="' + x + '" y="' + y + '" width="' + b + '" height="52" rx="10" fill="#fff" stroke="' + D + '" stroke-width="2.4"/><circle cx="' + (x + 27) + '" cy="' + (y + 26) + '" r="17" fill="' + (farbe || '#EAF6F9') + '" stroke="' + D + '" stroke-width="2"/>' + t(x + 27, y + 33, zeichen, 'lbl fett') + t(x + b - 12, y + 34, wert, 'lbl fett zahl', 'end').replace('class=', 'style="font-size:24px" class=');
+  };
+  var spur = function (g, P) {
+    if (g.spur.length < 2) return '';
+    var q = P(g.spur[g.spur.length - 1]);
+    return '<path d="M' + g.spur.map(function (s) { var a = P(s); return p(a[0]) + ' ' + p(a[1]); }).join('L') + '" fill="none" stroke="#C2410C" stroke-width="3" stroke-linejoin="round" opacity=".8"/><circle cx="' + p(q[0]) + '" cy="' + p(q[1]) + '" r="10" fill="none" stroke="#C2410C" stroke-width="3.5"/>';
+  };
+  /* kleines Diagramm: c = { x, y, b, h, xm: [min, max, Schritt], ym, xt, yt }, gibt { s: SVG, X, Y } */
+  function diagramm(c) {
+    var X = function (v) { return c.x + (v - c.xm[0]) / (c.xm[1] - c.xm[0]) * c.b; }, Y = function (v) { return c.y + c.h - (v - c.ym[0]) / (c.ym[1] - c.ym[0]) * c.h; }, s = '', v, n;
+    s += '<rect x="' + (c.x - 62) + '" y="' + (c.y - 32) + '" width="' + (c.b + 84) + '" height="' + (c.h + 78) + '" rx="12" fill="#fff" stroke="#C5CED4" stroke-width="2" opacity=".96"/>';
+    n = Math.round((c.xm[1] - c.xm[0]) / c.xm[2]);
+    for (var i = 0; i <= n; i++) { v = c.xm[0] + i * c.xm[2]; s += '<path d="M' + p(X(v)) + ' ' + c.y + 'V' + (c.y + c.h) + '" stroke="#E1E6EA" stroke-width="1.5"/>' + t(X(v), c.y + c.h + 19, z(v, c.xm[3] || 0), 'lblk').replace('class=', 'style="font-size:15px" class='); }
+    n = Math.round((c.ym[1] - c.ym[0]) / c.ym[2]);
+    for (i = 0; i <= n; i++) { v = c.ym[0] + i * c.ym[2]; s += '<path d="M' + c.x + ' ' + p(Y(v)) + 'H' + (c.x + c.b) + '" stroke="#E1E6EA" stroke-width="1.5"/>' + t(c.x - 7, Y(v) + 5, z(v, c.ym[3] || 0), 'lblk', 'end').replace('class=', 'style="font-size:15px" class='); }
+    s += '<path d="M' + c.x + ' ' + (c.y - 6) + 'V' + (c.y + c.h) + 'H' + (c.x + c.b + 8) + '" fill="none" stroke="' + D + '" stroke-width="2.4"/>' + t(c.x - 54, c.y - 12, c.yt, 'lbl fett', 'start').replace('class=', 'style="font-size:17px" class=') + t(c.x + c.b + 14, c.y + c.h + 38, c.xt, 'lbl fett', 'end').replace('class=', 'style="font-size:17px" class=');
+    return { s: s, X: X, Y: Y };
+  }
+  var punkte = function (d, l, f) { return l.map(function (q) { return '<circle cx="' + p(d.X(q[0])) + '" cy="' + p(d.Y(q[1])) + '" r="5" fill="' + f + '"/>'; }).join(''); };
+  function wenn(q, f) { q.wenn = f; return q; }
+
+  /* ---------- Teil 1: Stöße und Widerstand ---------- */
+  var DR = { A: [10, 0.9], B: [20, 0.45], C: [40, 0.225] };      // R in Ω, Zeit zwischen zwei Stößen
+  var A = { U: 4, d: 'A', blitz: true, spur: false, r: false };
+  var iA = function () { return A.U / DR[A.d][0]; }, dA;
+  var teil1 = D3.teil({
+    name: 'Stöße und Widerstand', h: 440, kamera: { ziel: [0, -0.35, 0], ab: 9.6, az: -14, el: 16 },
+    ziel: 'Finde heraus, warum bei gleicher Spannung nicht durch jeden Draht gleich viel Strom fließt.',
+    tipp: 'Orange: Gitterionen, sie sitzen fest. Hellblau: Elektronen, sie wandern von − nach +. Gelb: gerade zusammengestoßen. Alles stark verlangsamt.',
+    weiter: 'Was passiert, wenn der Draht heiß wird? Das siehst du in Teil 2.',
+    bedien: [
+      SIM.regler(A, 'U', 'Spannung', 0, 6, 0.5, function (v) { return z(v, 1) + ' V'; }, 'klein', 'groß'),
+      SIM.auswahl(A, 'd', 'Draht', [['A', 'Draht A'], ['B', 'Draht B'], ['C', 'Draht C']], function () { dA && (dA.spur = []); }),
+      SIM.schalter(A, 'Anzeigen', [['blitz', 'Zusammenstöße'], ['spur', 'ein Elektron verfolgen']]),
+      SIM.schalter(A, 'Erst selbst rechnen, dann prüfen', [['r', 'R = U : I']]),
+      D3.ansichten(function () { return teil1; }, [['schräg', -14, 16], ['von der Seite', 0, 0], ['in den Draht', -62, 12]])
+    ],
+    lauf: function (dt) { if (dA) dA.lauf(dt, { tau: DR[A.d][1], drift: 0.36 * A.U * DR[A.d][1] }); return true; },
+    baue: function (sz, T) { huelle(sz, T, 3.05, 1.15); dA = new Draht(T, { reihen: GITTER, a: 0.66, spalten: 9, farben: ['#E08A4A'], n: 34 }); sz.add(dA.gruppe); },
+    stelle: function () { dA.stelle(0.035, A.blitz); },
+    ueber: function (P) {
+      var l = P([-3.55, 0, 1.2]), r = P([3.55, 0, 1.2]), s = '';
+      if (A.spur) s += spur(dA, P);
+      s += t(l[0], l[1] + 12, '−', 'lbl fett halo').replace('class=', 'style="font-size:44px" class=') + t(r[0], r[1] + 14, '+', 'lbl fett halo').replace('class=', 'style="font-size:44px" class=');
+      s += messer(16, 376, 170, 'V', z(A.U, 1) + ' V') + messer(200, 376, 190, 'A', z(iA(), 2) + ' A');
+      if (A.r) s += '<rect x="404" y="376" width="290" height="52" rx="10" fill="#FFF1E8" stroke="#C2410C" stroke-width="2.4"/>' + t(549, 410, A.U ? 'R = U : I = ' + z(DR[A.d][0]) + ' Ω' : 'R = U : I = ?', 'lbl fett zahl').replace('class=', 'style="font-size:23px" class=');
+      return s + t(16, 34, 'Draht ' + A.d, 'lbl fett', 'start').replace('class=', 'style="font-size:24px" class=');
+    },
+    info: function () {
+      if (!A.U) return 'Ohne Spannung schwirren die Elektronen ungeordnet umher. Im Mittel kommen sie <b>nicht voran</b>: Es fließt kein Strom.' + (A.r ? ' Aus 0 V und 0 A lässt sich R nicht berechnen, den Widerstand hat der Draht trotzdem.' : '');
+      return 'Die Spannung treibt die Elektronen nach rechts. ' + { A: 'In Draht A stoßen sie <b>selten</b> an Gitterionen und kommen gut voran.', B: 'In Draht B stoßen sie <b>öfter</b> an Gitterionen und werden immer wieder abgebremst.', C: 'In Draht C stoßen sie <b>ständig</b> an Gitterionen und kommen kaum voran.' }[A.d];
+    },
+    auftr: [
+      ['Stelle 4 V ein und vergleiche die drei Drähte. Was fällt dir an den Elektronen und an der Stromstärke auf?', 'Bei gleicher Spannung ist die Stromstärke verschieden: 0,40 A, 0,20 A und 0,10 A. Je <b>öfter</b> die Elektronen an Gitterionen stoßen, desto schlechter kommen sie voran und desto <b>kleiner</b> ist die Stromstärke.'],
+      ['Berechne für jeden Draht den Widerstand.', 'R = U : I. Draht A: 4,0 V : 0,40 A = <b>10 Ω</b> · Draht B: 4,0 V : 0,20 A = <b>20 Ω</b> · Draht C: 4,0 V : 0,10 A = <b>40 Ω</b>'],
+      ['Verdopple die Spannung an Draht A. Was machen Stromstärke und Widerstand?', 'Die Stromstärke verdoppelt sich, der Widerstand <b>bleibt gleich</b>. Der Draht hat sich ja nicht verändert.'],
+      ['Verfolge ein einzelnes Elektron. Fliegt es auf geradem Weg nach rechts?', 'Nein, es fliegt im <b>Zickzack</b>. Nach jedem Zusammenstoß wird es neu angetrieben. Bei jedem Stoß gibt es Energie an das Gitter ab, deshalb wird der Draht warm.']
+    ],
+    merke: '<ol><li>Elektronen stoßen im Draht an Gitterionen. Das hemmt den Strom: Der Draht hat einen <b>Widerstand</b>.</li><li>Der Widerstand sagt, wie viel Spannung man für 1 A braucht: <b>R = U : I</b>, Einheit 1 Ω = 1 V : 1 A.</li><li>Gleiche Spannung, doppelter Widerstand: halbe Stromstärke.</li></ol>'
+  });
+
+  /* ---------- Teil 2: Temperatur ---------- */
+  /* f: R(T) : R(20 °C); Metalle nach Tabellenwerten für reine Stoffe, Konstantan und Graphit genähert */
+  var TK = [200, 293, 400, 500, 600, 700, 800];
+  var ST = {
+    Eisen: { f: [0.54, 1, 1.68, 2.47, 3.42, 4.58, 5.94], tau: 0.75, farben: ['#9AA5AD'] },
+    Kupfer: { f: [0.62, 1, 1.43, 1.84, 2.26, 2.69, 3.14], tau: 0.95, farben: ['#D9824A'] },
+    Konstantan: { f: [1, 1, 1, 1, 1, 1, 1], tau: 0.24, farben: ['#D9824A', '#B9C2C8'], unordnung: 0.2 },
+    Graphit: { f: [1.05, 1, 0.946, 0.896, 0.846, 0.796, 0.746], tau: 0.3, farben: ['#5B666E'] }
+  };
+  var fak = function (st, C) { var T = C + 273, i = 1; while (i < 6 && T > TK[i]) i++; var u = (T - TK[i - 1]) / (TK[i] - TK[i - 1]), f = ST[st].f; return f[i - 1] + (f[i] - f[i - 1]) * u; };
+  var B = { st: 'Eisen', art: 'brenner', ziel: 20, C: 20, U: 1, blitz: true, pkt: {}, alt: null }, R20 = 8, UB = 4, dB, dBst = null, hB;
+  var rB = function () { return R20 * fak(B.st, B.C); }, uB = function () { return B.art === 'brenner' ? UB : B.U; }, iB = function () { return uB() / rB(); };
+  var sollC = function () { return B.art === 'brenner' ? B.ziel : 20 + Math.min(480, B.U * B.U / rB() / 0.0115); };
+  function neuB() { B.C = B.art === 'brenner' ? B.C : 20; B.alt = null; if (B.art === 'brenner') B.C = B.ziel = 20; else B.U = 1; }
+  function notiere() {                                              // Punkt im Diagramm, sobald die Temperatur steht
+    var k = B.art + B.st, x = B.art === 'brenner' ? B.ziel : B.U, l = B.pkt[k] = B.pkt[k] || {};
+    l[x] = B.art === 'brenner' ? rB() : iB();
+  }
+  /* Hochachse passend zu den Messwerten, damit auch kleine Änderungen (Graphit) sichtbar sind */
+  function hoch() { var m = rB(), k, x; for (k in ST) for (x in B.pkt['brenner' + k] || {}) m = Math.max(m, B.pkt['brenner' + k][x]); return m <= 12 ? [0, 12, 4] : m <= 30 ? [0, 30, 10] : [0, 45, 15]; }
+  var FARBE = { Eisen: '#C2410C', Kupfer: '#8E3BA6', Konstantan: '#0E7490', Graphit: '#1f2f3d' };
+  var teil2 = D3.teil({
+    name: 'Temperatur', h: 520, kamera: { ziel: [0, -1.5, 0], ab: 11.4, az: -14, el: 16 },
+    ziel: 'Beobachte, was sich im Draht ändert, wenn er heiß wird.',
+    tipp: 'Jeder Draht ist so lang gewählt, dass er bei 20 °C 8,0 Ω hat. Das Schwingen der Gitterionen ist übertrieben gezeichnet.',
+    weiter: 'Wovon hängt der Widerstand noch ab? In Teil 3 veränderst du Länge, Querschnitt und Material.',
+    bedien: [
+      SIM.auswahl(B, 'st', 'Material', [['Eisen', 'Eisen'], ['Kupfer', 'Kupfer'], ['Konstantan', 'Konstantan'], ['Graphit', 'Graphit']], neuB),
+      SIM.auswahl(B, 'art', 'Was heizt den Draht?', [['brenner', 'von außen (Brenner)'], ['strom', 'der Strom selbst']], neuB),
+      wenn(SIM.regler(B, 'ziel', 'Temperatur', -70, 500, 10, function (v) { return z(v) + ' °C'; }, 'kalt', 'heiß'), function () { return B.art === 'brenner'; }),
+      wenn(SIM.regler(B, 'U', 'Spannung', 0, 6, 0.5, function (v) { return z(v, 1) + ' V'; }, 'klein', 'groß'), function () { return B.art === 'strom'; }),
+      SIM.schalter(B, 'Anzeigen', [['blitz', 'Zusammenstöße']]),
+      SIM.knopf('Diagramm leeren', function () { B.pkt = {}; }, 'Neu messen')
+    ],
+    lauf: function (dt) {
+      var s = sollC(); B.C += (s - B.C) * (1 - Math.exp(-dt / (B.art === 'strom' ? 0.9 : 0.25)));
+      if (Math.abs(s - B.C) < 0.6) { if (B.art === 'brenner') B.C = s; notiere(); }
+      if (dB) { var f = fak(B.st, B.C), tau = ST[B.st].tau / (B.st === 'Graphit' ? 1 : f); dB.zahl = B.st === 'Graphit' ? Math.round(16 + 24 * (B.C + 70) / 570) : 30; dB.lauf(dt, { tau: tau, drift: 1.3 * iB() * (B.st === 'Graphit' ? 24 / dB.zahl : 1) }); }
+      return true;
+    },
+    baue: function (sz, T) { hB = huelle(sz, T, 3.05, 1.15); },
+    stelle: function (T) {
+      if (dBst !== B.st) { if (dB) { teil2.szene.remove(dB.gruppe); dB.weg(); } var q = ST[B.st]; dB = new Draht(T, { reihen: GITTER, a: 0.66, spalten: 9, farben: q.farben, unordnung: q.unordnung, n: 40 }); dB.zahl = 30; teil2.szene.add(dB.gruppe); dBst = B.st; }
+      hB.glas.color.set('#B9C6CE').lerp(new T.Color('#FF5A1F'), SIM.clamp((B.C - 60) / 440, 0, 1)); hB.glas.opacity = 0.2 + 0.04 * SIM.clamp((B.C - 60) / 440, 0, 1);
+      dB.stelle(0.02 + 0.17 * (B.C + 70) / 570, B.blitz);
+    },
+    ueber: function (P) {
+      var l = P([-3.55, 0, 1.2]), r = P([3.55, 0, 1.2]), s = '', br = B.art === 'brenner', x, k, d;
+      s += t(l[0], l[1] + 12, '−', 'lbl fett halo').replace('class=', 'style="font-size:40px" class=') + t(r[0], r[1] + 14, '+', 'lbl fett halo').replace('class=', 'style="font-size:40px" class=');
+      s += t(16, 34, B.st, 'lbl fett halo', 'start').replace('class=', 'style="font-size:24px" class=');
+      s += messer(16, 268, 230, 'T', z(B.C) + ' °C', '#FFE0CC') + messer(16, 330, 230, 'V', z(uB(), 1) + ' V') + messer(16, 392, 230, 'A', z(iB(), 2) + ' A') + messer(16, 454, 230, 'R', z(rB(), 1) + ' Ω', '#FFF1E8');
+      if (br) {
+        d = diagramm({ x: 332, y: 298, b: 400, h: 150, xm: [-100, 500, 100], ym: hoch(), xt: 'Temperatur in °C', yt: 'R in Ω' }); s += d.s;
+      } else { d = diagramm({ x: 332, y: 298, b: 400, h: 150, xm: [0, 6, 1], ym: [0, 0.9, 0.3, 1], xt: 'U in V', yt: 'I in A' }); s += d.s; }
+      var n = 0;
+      for (k in ST) { var li = B.pkt[B.art + k]; if (!li) continue; x = Object.keys(li).map(Number).sort(function (a, b) { return a - b; }).map(function (q) { return [q, li[q]]; }); s += punkte(d, x, FARBE[k]) + '<path d="M' + (420 + n * 90) + ' 283h12" stroke="' + FARBE[k] + '" stroke-width="7"/>' + t(420 + n * 90 + 15, 288, k, 'lblk', 'start').replace('class=', 'style="font-size:15px" class='); n++; }
+      return s + '<circle cx="' + p(d.X(br ? SIM.clamp(B.C, -100, 500) : B.U)) + '" cy="' + p(d.Y(br ? rB() : Math.min(0.9, iB()))) + '" r="9" fill="none" stroke="' + FARBE[B.st] + '" stroke-width="3"/>';
+    },
+    info: function () {
+      var h = B.C > 60, k = B.C < 0;
+      if (B.st === 'Konstantan') return 'Konstantan mischt Kupfer und Nickel. Die Gitterionen sitzen <b>unregelmäßig</b>, die Elektronen stoßen schon kalt sehr oft an. Das stärkere Schwingen ändert daran fast nichts: R bleibt <b>fast gleich</b>.';
+      if (B.st === 'Graphit') return h ? 'In warmem Graphit sind <b>mehr Elektronen</b> frei beweglich. Das überwiegt: Der Widerstand wird <b>kleiner</b>.' : 'Graphit ist kein Metall. Achte beim Erwärmen auf die <b>Zahl</b> der hellblauen Elektronen.';
+      if (B.art === 'strom') return B.U < 1.5 ? 'Kleine Spannung, kleiner Strom: Der Draht bleibt fast kalt. Erhöhe die Spannung und schau, ob I im gleichen Maß mitwächst.' : 'Der Strom heizt den Draht auf ' + z(B.C) + ' °C. Die Gitterionen schwingen stärker, R wächst auf ' + z(rB(), 1) + ' Ω. Die Kennlinie <b>knickt ab</b>.';
+      return h ? 'Heiß: Die Gitterionen schwingen <b>stärker</b>, die Elektronen stoßen <b>öfter</b> an. R wird größer, bei gleicher Spannung wird I kleiner.' : k ? 'Kalt: Die Gitterionen schwingen kaum, die Elektronen kommen gut voran. R ist klein.' : 'Vermute zuerst: Wird der Widerstand beim Erhitzen größer, kleiner oder bleibt er gleich?';
+    },
+    auftr: [
+      ['Erhitze den Eisendraht mit dem Brenner. Beobachte Gitterionen, Zusammenstöße und Stromstärke.', 'Die Gitterionen schwingen stärker, es gibt mehr Zusammenstöße, die Stromstärke sinkt. Der Widerstand <b>wächst</b>. Metalle heißen deshalb Kaltleiter: Kalt leiten sie besser.'],
+      ['Miss dieselben Temperaturen mit Konstantan. Was ist anders?', 'Der Widerstand bleibt <b>fast gleich</b>. Daher der Name: konstant. Konstantan ist gut geeignet, wenn der Widerstand von der Temperatur unabhängig sein soll.'],
+      ['Was macht Graphit beim Erwärmen, und warum?', 'Der Widerstand <b>sinkt</b>. Beim Erwärmen werden zusätzliche Elektronen frei beweglich. Das wirkt stärker als die zusätzlichen Zusammenstöße.'],
+      ['Stelle auf „der Strom selbst“ und erhöhe die Spannung am Eisendraht Schritt für Schritt. Warum ist die Kennlinie keine Gerade?', '<ol><li>Größere Spannung, größere Stromstärke</li><li>Der Draht wird wärmer.</li><li>Die Gitterionen schwingen stärker, es gibt mehr Zusammenstöße.</li><li>Der Widerstand wächst. Die Stromstärke nimmt nicht mehr im gleichen Maß zu.</li></ol>']
+    ],
+    merke: '<ol><li><b>Metalle:</b> wärmer, stärkeres Schwingen der Gitterionen, mehr Zusammenstöße, größerer Widerstand (Kaltleiter)</li><li><b>Konstantan:</b> Widerstand fast unabhängig von der Temperatur</li><li><b>Graphit:</b> Widerstand sinkt beim Erwärmen, weil mehr Elektronen frei werden</li></ol>'
+  });
+
+  /* ---------- Teil 3: Länge, Querschnitt, Material ---------- */
+  var RHO = { Kupfer: [0.0172, 4, 0.9, ['#D9824A']], Aluminium: [0.027, 3, 0.75, ['#D5DCE1']], Eisen: [0.1, 2, 0.45, ['#9AA5AD']], Konstantan: [0.5, 2, 0.2, ['#D9824A', '#B9C2C8']] };
+  var RING = { 1: [[4, 0.2]], 2: [[2, 0.12], [6, 0.38]], 3: [[3, 0.2], [9, 0.54]], 4: [[1, 0], [5, 0.33], [10, 0.68]] };
+  var C = { l: 1, n: 1, st: 'Konstantan', reihe: [], hinweis: '' }, dC, hC, kC = '', A1 = Math.PI * 0.01;    // Draht 0,2 mm: A = 0,0314 mm²
+  var rC = function (q) { q = q || C; return RHO[q.st][0] * q.l / (A1 * q.n); };
+  var ohm = function (v) { return z(v, v < 10 ? 2 : 1); }, qmm = function (n) { return z(A1 * n, n > 3 ? 3 : 4); };
+  function notiereC() {
+    var q = { l: C.l, n: C.n, st: C.st }, l = C.reihe, v = l[l.length - 1]; C.hinweis = '';
+    if (l.some(function (w) { return w.l === q.l && w.n === q.n && w.st === q.st; })) { C.hinweis = 'Diesen Messwert hast du schon. Ändere zuerst eine Größe.'; return; }
+    if (v) {
+      var ae = ['l', 'n', 'st'].filter(function (k) { return l.concat([q]).some(function (w) { return w[k] !== l[0][k]; }); });
+      if (ae.length > 1) { C.hinweis = '<span class="nochmal">Kein fairer Vergleich:</span> In dieser Messreihe ändert sich schon ' + { l: 'die Länge', n: 'der Querschnitt', st: 'das Material' }[C.was || ae[0]] + '. Halte alles andere gleich oder beginne eine neue Messreihe.'; return; }
+      C.was = ae[0];
+    }
+    l.push(q);
+  }
+  var teil3 = D3.teil({
+    name: 'Länge, Querschnitt, Material', h: 520, kamera: { ziel: [0, -1.72, 0], ab: 12, az: -16, el: 16 },
+    ziel: 'Finde heraus, wovon der Widerstand eines Drahts abhängt. Ändere immer nur <b>eine</b> Größe.',
+    tipp: 'Der Draht ist nicht maßstäblich gezeichnet. Temperatur: immer 20 °C.',
+    weiter: 'Fertig! Kannst du den Widerstand jetzt vorhersagen, bevor du misst?',
+    bedien: [
+      SIM.regler(C, 'l', 'Länge l', 0.5, 2, 0.25, function (v) { return z(v, 2) + ' m'; }, 'kurz', 'lang'),
+      SIM.auswahl(C, 'n', 'Querschnittsfläche A', [[1, '1-fach'], [2, '2-fach'], [3, '3-fach'], [4, '4-fach']]),
+      SIM.auswahl(C, 'st', 'Material', Object.keys(RHO).map(function (k) { return [k, k]; })),
+      SIM.knopf('Messwert ins Diagramm', notiereC, 'Messen'),
+      SIM.knopf('Neue Messreihe', function () { C.reihe = []; C.was = null; C.hinweis = ''; }, 'Neu anfangen')
+    ],
+    lauf: function (dt) { if (dC) dC.lauf(dt, { tau: RHO[C.st][2], drift: 1.3 * RHO[C.st][2] / C.l }); return true; },
+    baue: function () { },
+    stelle: function (T) {
+      var k = C.l + '|' + C.n + '|' + C.st;
+      if (k !== kC) {
+        var a = 0.44, sp = Math.round(C.l * 6), r = 0.42 * Math.sqrt(C.n), reihen = [];
+        RING[C.n].forEach(function (q, m) { for (var i = 0; i < q[0]; i++) { var w = 6.283 * i / q[0] + m * 0.4 + 0.5; reihen.push([q[1] * Math.cos(w), q[1] * Math.sin(w)]); } });
+        if (dC) { teil3.szene.remove(dC.gruppe, hC); dC.weg(); D3.leeren(hC); }
+        hC = huelle(teil3.szene, T, sp * a / 2, r); hC.children.slice(0, 2).forEach(function (o, i) { o.scale.y = 0.6; o.position.x += i ? -0.19 : 0.19; });
+        dC = new Draht(T, { reihen: reihen, a: a, spalten: sp, farben: RHO[C.st][3], unordnung: C.st === 'Konstantan' ? 0.1 : 0, ri: 0.085, re: 0.052, n: Math.round(8 * C.l * C.n) }); teil3.szene.add(dC.gruppe); kC = k;
+      }
+      dC.stelle(0.02, true);
+    },
+    ueber: function (P) {
+      var h = C.l * 6 * 0.44 / 2, r = 0.42 * Math.sqrt(C.n), a = P([-h, -r, 0]), b = P([h, -r, 0]), s = '', m = [P([-h - 0.57, 0, 0]), P([h + 0.57, 0, 0])], yl = Math.max(a[1], b[1]) + 20;
+      s += EM.zug([m[0], [22, 170], [22, 262]], '#5f6b74', 4) + EM.zug([m[1], [740, 170], [740, 250], [252, 250], [252, 262]], '#5f6b74', 4);
+      s += '<path d="M' + p(a[0]) + ' ' + p(yl - 8) + 'V' + p(yl + 8) + 'M' + p(a[0]) + ' ' + p(yl) + 'H' + p(b[0]) + 'M' + p(b[0]) + ' ' + p(yl - 8) + 'V' + p(yl + 8) + '" stroke="' + D + '" stroke-width="2.4" fill="none"/>' + t((a[0] + b[0]) / 2, yl + 7, 'l = ' + z(C.l, 2) + ' m', 'lbl fett zahl').replace('class=', 'style="paint-order:stroke;stroke:#fbfcfd;stroke-width:14px" class=');
+      s += t(16, 32, C.st, 'lbl fett', 'start').replace('class=', 'style="font-size:24px" class=') + t(16, 58, 'A = ' + qmm(C.n) + ' mm²', 'lbl zahl halo', 'start');
+      // Ohmmeter
+      s += '<rect x="12" y="262" width="256" height="124" rx="16" fill="#F1C40F" stroke="' + D + '" stroke-width="3"/><rect x="30" y="296" width="220" height="72" rx="8" fill="#DDE8DC" stroke="' + D + '" stroke-width="2"/>' + t(140, 287, 'Ohmmeter', 'lbl fett') + t(238, 347, ohm(rC()) + ' Ω', 'lbl fett zahl', 'end').replace('class=', 'style="font-size:40px" class=');
+      s += '<rect x="12" y="398" width="256" height="104" rx="12" fill="#fff" stroke="#C5CED4" stroke-width="2"/>' + t(26, 424, 'Spezifischer Widerstand', 'lblk', 'start') + t(26, 452, 'ρ = ' + z(RHO[C.st][0], RHO[C.st][1] === 2 ? 2 : RHO[C.st][1]) + ' Ω·mm²/m', 'lbl fett zahl', 'start') + t(26, 486, 'Drahtstärke ' + z(0.2 * Math.sqrt(C.n), 2) + ' mm', 'lblk zahl', 'start');
+      // Diagramm
+      var was = C.was || 'l', R = C.reihe.map(rC), mx = Math.max.apply(null, R.concat([rC()])), st = [0.2, 0.5, 1, 2, 5, 10, 20].filter(function (q) { return q * 4 >= mx * (was === 'st' ? 1.15 : 1); })[0], ym = [0, st * 4, st, st < 1 ? 1 : 0], d;
+      if (was === 'st') {
+        d = diagramm({ x: 356, y: 300, b: 366, h: 142, xm: [0, 4, 4, 0], ym: ym, xt: 'Material', yt: 'R in Ω' }); s += d.s.replace(/<text[^>]*>[04]<\/text>(?=<path d="M722)/, '');
+        s += '<rect x="352" y="444" width="384" height="21" fill="#fff"/>';
+        C.reihe.forEach(function (q, i) { var x = d.X(i + 0.5), y = d.Y(rC(q)); s += '<rect x="' + p(x - 24) + '" y="' + p(y) + '" width="48" height="' + p(442 - y) + '" fill="' + RHO[q.st][3][0] + '" stroke="' + D + '" stroke-width="2"/>' + t(x, 460, q.st, 'lblk').replace('class=', 'style="font-size:15px" class=') + t(x, Math.max(y - 6, 314), ohm(rC(q)), 'lblk zahl halo').replace('class=', 'style="font-size:15px" class='); });
+      } else {
+        d = diagramm({ x: 356, y: 300, b: 366, h: 142, xm: was === 'l' ? [0, 2, 0.5, 1] : [0, 4, 1, 0], ym: ym, xt: was === 'l' ? 'Länge l in m' : 'Querschnitt A (Vielfache von 0,0314 mm²)', yt: 'R in Ω' }); s += d.s;
+        s += punkte(d, C.reihe.map(function (q) { return [q[was], rC(q)]; }), '#C2410C');
+        if (C.reihe.length < 2) s += t(540, 350, C.reihe.length ? 'Ändere jetzt genau eine Größe.' : 'Noch keine Messwerte', 'lblk');
+      }
+      return s;
+    },
+    info: function () {
+      if (C.hinweis) return C.hinweis;
+      var l = C.reihe; if (l.length < 2) return l.length ? 'Erster Messwert steht. Ändere jetzt <b>eine</b> Größe und miss wieder.' : 'Entscheide zuerst: Welche Größe änderst du, welche hältst du gleich? Dann miss.';
+      if (C.was === 'l') return 'Du änderst nur die Länge. ' + (l.length > 2 ? 'Liegen die Punkte auf einer Geraden durch den Ursprung?' : 'Miss noch mindestens einen Wert.');
+      if (C.was === 'n') return 'Du änderst nur den Querschnitt. ' + (l.length > 2 ? 'Berechne R · A für jeden Punkt. Was fällt dir auf?' : 'Miss noch mindestens einen Wert.');
+      return 'Du änderst nur das Material. Vergleiche mit dem spezifischen Widerstand ρ.';
+    },
+    auftr: [
+      ['Miss Konstantan mit 0,50 m, 1,00 m und 2,00 m. Wie hängt R von der Länge ab?', '8,0 Ω, 15,9 Ω und 31,8 Ω: <b>Doppelte</b> Länge, <b>doppelter</b> Widerstand. Die Elektronen stoßen auf dem längeren Weg an doppelt so viele Gitterionen. R ist direkt proportional zu l.'],
+      ['Miss 1,00 m Konstantan mit 1-, 2- und 4-fachem Querschnitt. Wie hängt R von A ab?', '15,9 Ω, 8,0 Ω und 4,0 Ω: <b>Doppelter</b> Querschnitt, <b>halber</b> Widerstand. Es können doppelt so viele Elektronen gleichzeitig wandern. R ist indirekt proportional zu A. Zwei gleiche Drähte nebeneinander wirken genauso.'],
+      ['Vergleiche vier gleich lange und gleich dicke Drähte aus verschiedenen Materialien.', '1,00 m, 0,0314 mm²: Kupfer 0,55 Ω · Aluminium 0,86 Ω · Eisen 3,2 Ω · Konstantan 15,9 Ω. Je größer der <b>spezifische Widerstand</b> ρ, desto größer R.'],
+      ['Sag vorher: Welchen Widerstand haben 2,00 m Eisendraht mit 2-fachem Querschnitt? Prüfe dann.', 'Doppelte Länge und doppelter Querschnitt heben sich auf: Es bleiben <b>3,2 Ω</b> wie bei 1,00 m und 1-fachem Querschnitt.']
+    ],
+    merke: '<ol><li>Je länger der Draht, desto größer R: R ~ l</li><li>Je größer der Querschnitt, desto kleiner R: R ~ 1 : A</li><li>Zusammen: <b>R = ρ · l : A</b></li><li>ρ sagt, welchen Widerstand ein Draht mit 1 m Länge und 1 mm² Querschnitt hat. Eisen: 0,10 Ω.</li></ol>'
+  });
+  D3.start({ klein: 'Physik 9b · 3.8 bis 3.11 Der elektrische Widerstand', titel: 'Im Inneren des Drahts', teile: [teil1, teil2, teil3] });
+})();
+</script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7;color:#fff"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>

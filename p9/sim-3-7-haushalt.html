@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3B47">
+<title>3.7 Strom im Haushalt – Simulation</title>
+<link rel="stylesheet" href="../assets/sim.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237A2E8E'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23fff' stroke-width='5'/%3E%3Cpath d='M32 32 L45 19' stroke='%23FFD23F' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<noscript><p style="color:#fff;padding:16px">Für die Simulation muss JavaScript eingeschaltet sein.</p></noscript>
+<style>.seg button{padding:7px 9px}@media (max-width:480px){.seg button{padding:7px 6px}}.halo{paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}.zahl{font-variant-numeric:tabular-nums}</style>
+<script src="../assets/sim.js"></script>
+<script src="../assets/sim-em.js"></script>
+<script>
+/* 3.7 Elektrische Energie und Leistung im Haushalt.
+   Teil 1: W = P · t, Kosten = W · Preis. Teil 2: I = P : U je Stromkreis, die Leitung erwärmt sich mit I².
+   Die Sicherung löst im Modell bei mehr als 16 A nach wenigen Sekunden aus (echte brauchen bei kleiner Überlast Minuten).
+   Geräte und Leistungen stehen in G (Teil 1) und PARTY (Teil 2). */
+(function () {
+  var t = SIM.text, p = SIM.p, z = SIM.z, D = '#1f2f3d', U = 230;
+  /* ---------- Zeichnungen der Geräte im Feld 100 × 100 ---------- */
+  var ST = 'stroke="' + D + '" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"';
+  var F = function (d, f) { return '<path d="' + d + '" fill="' + (f || 'none') + '" ' + ST + '/>'; };
+  var BILD = {
+    foehn: function (an) { return F('M46 54L40 92H58L64 54', '#3F5560') + F('M22 22H60A19 19 0 0 1 60 60H22Z', '#0E7490') + F('M22 26L8 20V62L22 56Z', '#C9D2D8') + '<circle cx="60" cy="41" r="8" fill="#C9D2D8"/>' + (an ? '<path d="M2 30H-14M2 41H-18M2 52H-14" fill="none" stroke="#E8822A" stroke-width="3.5" stroke-linecap="round"/>' : ''); },
+    kocher: function (an) { return F('M28 26H68L74 84H22Z', '#C9D2D8') + F('M69 34C94 34 92 72 73 72') + F('M20 84H78V92H20Z', '#3F5560') + F('M34 26C34 16 62 16 62 26', '#3F5560') + '<path d="M34 46H64L67 78H31Z" fill="#9FD3EA"/>' + (an ? '<path d="M38 10c-5-6 5-8 0-15M54 10c-5-6 5-8 0-15" fill="none" stroke="#8A949C" stroke-width="3" stroke-linecap="round"/>' : ''); },
+    tv: function (an) { return F('M6 18H94V74H6Z', '#26323a') + '<path d="M12 24H88V68H12Z" fill="' + (an ? '#7CC4E6' : '#4A5860') + '"/>' + (an ? '<path d="M12 68L36 42L54 60L68 48L88 68Z" fill="#3E9B57"/>' : '') + F('M34 86H66M50 74V86'); },
+    led: function (an) { return (an ? '<circle cx="50" cy="40" r="44" fill="#FFE68A" opacity=".55"/>' : '') + F('M38 66C38 54 24 52 24 36A26 26 0 0 1 76 36C76 52 62 54 62 66Z', an ? '#FFD23F' : '#F2F4F5') + F('M38 66H62V82H38Z', '#C9D2D8') + F('M44 90H56'); },
+    router: function (an) { return F('M20 56V16M80 56V16') + F('M8 56H92V82H8Z', '#F2F4F5') + [24, 38, 52].map(function (x) { return '<circle cx="' + x + '" cy="69" r="4.5" fill="' + (an ? '#2FA84F' : '#C9D2D8') + '"/>'; }).join('') + (an ? '<path d="M36 36A20 20 0 0 1 64 36M43 45A10 10 0 0 1 57 45" fill="none" stroke="#0E7490" stroke-width="3.5" stroke-linecap="round"/>' : ''); },
+    handy: function (an) { return F('M30 6H70V84H30Z', '#26323a') + '<path d="M35 14H65V74H35Z" fill="#EAF6F9"/>' + '<path d="M42 28H58V60H42ZM47 24H53V28H47Z" fill="none" stroke="' + D + '" stroke-width="2.5"/>' + '<rect x="44" y="' + (an ? 38 : 50) + '" width="12" height="' + (an ? 20 : 8) + '" fill="#2FA84F"/>' + F('M50 84V98'); },
+    standby: function () { return F('M10 34H90V72H10Z', '#26323a') + '<path d="M18 42H58V56H18Z" fill="#4A5860"/><circle cx="76" cy="50" r="6" fill="#E33"/><circle cx="76" cy="50" r="11" fill="#E33" opacity=".25"/>' + F('M20 72V80M80 72V80'); },
+    topf: function (an) { return F('M20 34H80V82H20Z', '#C9D2D8') + F('M20 48H8M80 48H92M14 34H86') + F('M44 26H56V34H44Z', '#3F5560') + F('M20 82H80V92H20Z', '#3F5560') + (an ? '<path d="M36 18c-5-6 5-8 0-15M64 18c-5-6 5-8 0-15" fill="none" stroke="#8A949C" stroke-width="3" stroke-linecap="round"/>' : ''); },
+    platte: function (an) { return F('M8 60H92V82H8Z', '#F2F4F5') + '<ellipse cx="50" cy="56" rx="34" ry="10" fill="' + (an ? '#E8552A' : '#3F5560') + '" ' + ST + '/><circle cx="24" cy="72" r="4" fill="' + D + '"/>' + F('M16 82V90M84 82V90'); },
+    kaffee: function (an) { return F('M18 10H78V28H42V78H78V92H18Z', '#3F5560') + F('M48 44H76L72 74H52Z', '#EAF6F9') + '<path d="M51 58H73L71 72H53Z" fill="#6B4226"/>' + (an ? '<path d="M62 30V42" stroke="#6B4226" stroke-width="4"/>' : ''); },
+    kette: function (an) { return F('M4 26C28 62 72 62 96 26') + [[16, 42], [33, 52], [50, 56], [67, 52], [84, 42]].map(function (q, i) { return '<circle cx="' + q[0] + '" cy="' + (q[1] + 9) + '" r="8" fill="' + (an ? ['#FFD23F', '#E8736C', '#6CBB81', '#7CC4E6', '#FFD23F'][i] : '#F2F4F5') + '" stroke="' + D + '" stroke-width="2.5"/>'; }).join(''); },
+    box: function (an) { return F('M24 8H76V92H24Z', '#3F5560') + '<circle cx="50" cy="30" r="10" fill="#C9D2D8"/><circle cx="50" cy="64" r="19" fill="#C9D2D8"/><circle cx="50" cy="64" r="7" fill="' + D + '"/>' + (an ? '<path d="M86 36Q96 50 86 64M14 36Q4 50 14 64" fill="none" stroke="#8E3BA6" stroke-width="3.5" stroke-linecap="round"/>' : ''); }
+  };
+  var bild = function (n, x, y, g, an) { return '<g transform="translate(' + p(x) + ' ' + p(y) + ') scale(' + g / 100 + ')">' + BILD[n](an) + '</g>'; };
+  /* ---------- Teil 1: Energie und Kosten ---------- */
+  var G = {
+    foehn: ['Föhn', 2000, 3], kocher: ['Wasserkocher', 2000, 3], tv: ['Fernseher', 100, 10], led: ['LED-Lampe', 8, 12],
+    router: ['WLAN-Router', 10, 16], handy: ['Handy-Ladegerät', 20, 8], standby: ['Altes Gerät im Standby', 5, 16]
+  };
+  var ZEIT = [1, 2, 3, 5, 10, 15, 20, 30, 60, 120, 180, 240, 300, 360, 480, 720, 1440];   // Minuten am Tag
+  var A = { g: 'foehn', i: 3, tage: 1, preis: 35, f: '', erg: '', u: 0, lauf: false, tafel: [] };
+  var zeitText = function (m) { return m < 60 ? m + ' min' : m === 1440 ? 'rund um die Uhr' : m / 60 + ' h'; };
+  var P = function () { return G[A.g][1]; };
+  var kWh = function () { return P() / 1000 * ZEIT[A.i] / 60 * A.tage; };
+  var s3 = function (v) { return z(v, v >= 100 ? 0 : v >= 10 ? 1 : v >= 1 ? 2 : v >= 0.01 ? 3 : 4); };
+  var geld = function (w) { var c = w * A.preis; return c >= 100 ? z(c / 100, 2) + ' €' : z(c, c < 0.1 ? 2 : 1) + ' ct'; };
+  var amp = function (w) { var i = w / U; return z(i, i >= 1 ? 1 : i >= 0.1 ? 2 : 3); };
+  function zuruecksetzen() { A.u = 0; A.lauf = false; A.erg = ''; A.f = ''; }
+  function neuesGeraet() { A.i = G[A.g][2]; zuruecksetzen(); }
+  function pruefe() {
+    var v = parseFloat(A.f.replace(/\s/g, '').replace(',', '.')), so = kWh();
+    if (isNaN(v)) { A.erg = 'Trag zuerst deinen Wert ein.'; return; }
+    var r = v / so, nah = function (q) { return Math.abs(r / q - 1) < 0.04; };
+    if (nah(1) || Math.abs(v - so) < 0.00051 && r > 0.7 && r < 1.4) { A.erg = '<span class="gut">Richtig gerechnet!</span> Lass das Gerät jetzt laufen und vergleiche.'; return; }
+    A.erg = '<span class="nochmal">Noch nicht.</span> ' + (nah(1000) ? 'Du hast Wattstunden berechnet. Wandle die Leistung zuerst in kW um.'
+      : nah(60) ? 'Die Zeit muss in Stunden eingesetzt werden, nicht in Minuten.'
+      : nah(60000) ? 'Zwei Umrechnungen fehlen: Leistung in kW und Zeit in Stunden.'
+      : nah(3.6) || nah(3600) || nah(3600000) ? 'Das ist die Energie in Joule. Gefragt sind Kilowattstunden: 1 kWh = 3,6 MJ.'
+      : nah(1 / 365) ? 'Das wäre ein Tag. Eingestellt ist ein ganzes Jahr.'
+      : nah(365) ? 'Das wäre ein Jahr. Eingestellt ist nur ein Tag.'
+      : nah(A.preis) || nah(A.preis / 100) ? 'Das sind schon die Kosten. Gefragt ist die Energie.'
+      : 'Rechne W<sub>el</sub> = P · t mit der Leistung in kW und der Zeit in Stunden.');
+  }
+  function laufen() { A.u = 0; A.lauf = true; }
+  function merken() {
+    if (A.u < 1) return;
+    var e = { g: A.g, text: G[A.g][0], z: zeitText(ZEIT[A.i]) + (A.tage > 1 ? (ZEIT[A.i] === 1440 ? ', 1 Jahr' : ' am Tag, 1 Jahr') : ZEIT[A.i] === 1440 ? ', 1 Tag' : ''), w: kWh() };
+    if (A.tafel.some(function (q) { return q.text === e.text && q.z === e.z; })) return;
+    A.tafel.push(e); if (A.tafel.length > 4) A.tafel.shift();
+  }
+  function wenn(q, f) { q.wenn = f; return q; }
+  var teil1 = {
+    name: 'Energie und Kosten', h: 432,
+    ziel: 'Schätze zuerst, rechne dann: Was kostet dich ein Gerät wirklich?',
+    tipp: 'Das Messgerät zeigt sonst nur den Augenblick. Hier läuft die Zeit im Zeitraffer.',
+    weiter: 'Jetzt kommen viele Geräte zusammen. Wann wird es der Leitung zu viel?',
+    start: zuruecksetzen,
+    bedien: [
+      SIM.auswahl(A, 'g', 'Gerät', Object.keys(G).map(function (k) { return [k, G[k][0]]; }), neuesGeraet),
+      (function () { var r = SIM.regler(A, 'i', 'Laufzeit am Tag', 0, ZEIT.length - 1, 1, function (i) { return zeitText(ZEIT[i]); }, 'kurz', 'lang'), an = r.an; r.an = function (e) { an(e); e.querySelector('input').oninput = function () { A.i = +this.value; zuruecksetzen(); SIM.neu(); }; }; return r; })(),
+      SIM.auswahl(A, 'tage', 'Zeitraum', [[1, 'ein Tag'], [365, 'ein Jahr (365 Tage)']], zuruecksetzen),
+      { html: '<span class="lab">Deine Rechnung: Energie W<sub>el</sub></span><input class="eingabe" type="text" inputmode="decimal" autocomplete="off" aria-label="Energie in Kilowattstunden"> <b>kWh</b> <button type="button" class="knopf">Prüfen</button>',
+        an: function (e) { var i = e.querySelector('input'); i.oninput = function () { A.f = this.value; }; i.onkeydown = function (ev) { if (ev.key === 'Enter') { pruefe(); SIM.neu(); } }; e.querySelector('button').onclick = function () { pruefe(); SIM.neu(); }; },
+        neu: function (e) { var i = e.querySelector('input'); if (i.value !== A.f) i.value = A.f; } },
+      SIM.knopf('Gerät laufen lassen', laufen, 'Dann messen'),
+      wenn(SIM.knopf('Auf die Vergleichstafel', merken, 'Merken'), function () { return A.u >= 1; }),
+      SIM.regler(A, 'preis', 'Preis für 1 kWh', 25, 50, 1, function (v) { return v + ' ct'; }, 'billig', 'teuer')
+    ],
+    lauf: function (dt) { if (!A.lauf) return false; A.u = Math.min(1, A.u + dt / 1.8); if (A.u >= 1) A.lauf = false; return true; },
+    bild: function () {
+      var s = '', an = A.lauf, da = A.u > 0, w = kWh() * A.u, i;
+      s += '<path d="M206 150C236 190 232 150 262 150" fill="none" stroke="' + D + '" stroke-width="5"/>';
+      s += '<rect x="14" y="14" width="196" height="214" rx="16" fill="#F1F4F6" stroke="#C5CED4" stroke-width="2"/>' + bild(A.g, 57, 30, 108, an);
+      var nm = G[A.g][0], zwei = nm.length > 16 ? ['Altes Gerät', 'im Standby'] : [nm];
+      zwei.forEach(function (q, k) { s += t(112, (zwei.length > 1 ? 160 : 170) + k * 22, q, 'lbl fett'); });
+      s += '<rect x="28" y="190" width="168" height="30" rx="6" fill="#fff" stroke="' + D + '" stroke-width="1.6"/>' + t(112, 212, U + ' V ~ · ' + P() + ' W', 'lblk zahl').replace('lblk', 'lbl');
+      // Messgerät
+      s += '<rect x="256" y="14" width="456" height="214" rx="20" fill="#fff" stroke="' + D + '" stroke-width="3"/><rect x="272" y="50" width="424" height="164" rx="10" fill="#DDE8DC" stroke="#8A949C" stroke-width="1.6"/>' + t(484, 40, 'Energiemessgerät', 'lbl fett');
+      var zeile = function (y, a, b, stark) { return t(288, y, a, 'lbl', 'start') + t(680, y, b, 'lbl zahl' + (stark ? ' fett' : ''), 'end').replace('class=', 'style="font-size:' + (stark ? 27 : 21) + 'px" class='); };
+      s += zeile(78, 'Leistung P', da ? P() + ' W' : '– – –') + zeile(107, 'Stromstärke I', da ? amp(P()) + ' A' : '– – –') + zeile(136, 'Laufzeit', da ? zeit(A.u) : '– – –') + zeile(170, 'Energie W<tspan dy="5" style="font-size:15px">el</tspan>', da ? s3(w) + ' kWh' : '– – –', true) + zeile(203, 'Kosten', da ? geld(w) : '– – –', true);
+      // Vergleichstafel
+      s += t(14, 262, 'Vergleichstafel', 'lbl fett', 'start');
+      if (!A.tafel.length) return s + '<rect x="14" y="274" width="732" height="146" rx="12" fill="none" stroke="#C5CED4" stroke-width="2" stroke-dasharray="7 6"/>' + t(380, 340, 'Miss ein Gerät und setze es auf die Tafel.', 'lbl') + t(380, 368, 'So kannst du bis zu vier Geräte vergleichen.', 'lblk');
+      var m = Math.max.apply(null, A.tafel.map(function (q) { return q.w; }));
+      A.tafel.forEach(function (q, k) { var y = 274 + k * 38, l = Math.max(3, 260 * q.w / m); s += bild(q.g, 16, y, 32, true) + t(56, y + 23, q.text + ' <tspan class="lblk">' + q.z + '</tspan>', 'lbl', 'start') .replace('class="lbl"', 'class="lbl" style="font-size:18px"') + '<rect x="' + (746 - 104 - 260 + 40) + '" y="' + (y + 4) + '" width="' + p(l * 0.85) + '" height="26" rx="5" fill="#0E7490"/>' + t(746, y + 24, geld(q.w), 'lbl fett zahl', 'end'); });
+      return s;
+      function zeit(u) { var ges = ZEIT[A.i] * A.tage * u; return A.tage > 1 && ges >= 2880 ? z(ges / 60, 0) + ' h' : ges < 60 ? z(ges, 0) + ' min' : z(ges / 60, ges < 600 && ges % 60 ? 1 : 0) + ' h'; }
+    },
+    info: function () {
+      if (A.erg && !A.u) return A.erg;
+      if (A.u >= 1) return 'W<sub>el</sub> = P · t = ' + z(P() / 1000, P() < 1000 ? 3 : 1) + ' kW · ' + (ZEIT[A.i] * A.tage % 60 ? (A.tage > 1 ? z(ZEIT[A.i] * A.tage / 60, 1) : '(' + ZEIT[A.i] + ' : 60)') : ZEIT[A.i] * A.tage / 60) + ' h = <b>' + s3(kWh()) + ' kWh</b> (' + joule(kWh() * 3.6e6) + '). Kosten: <b>' + geld(kWh()) + '</b>.';
+      if (A.lauf) return 'Die Zeit läuft im Zeitraffer. Leistung und Stromstärke bleiben gleich, die <b>Energie wächst</b> mit der Zeit.';
+      return 'Schätze: Was kostet das? Rechne dann W<sub>el</sub> = P · t und trag deinen Wert ein.';
+      function joule(j) { return j >= 1e6 ? s3(j / 1e6) + ' MJ' : z(j / 1e3, j < 1e4 ? 1 : 0) + ' kJ'; }
+    },
+    auftr: [
+      ['Welche Größe bleibt gleich, während das Gerät läuft, und welche wächst?', 'Die <b>Leistung</b> bleibt gleich, die umgewandelte <b>Energie</b> wächst. Doppelte Zeit bedeutet doppelte Energie und doppelte Kosten.'],
+      ['Der kleine Router läuft das ganze Jahr, der starke Föhn 5 Minuten am Tag. Was kostet mehr? Vermute, rechne und miss.', 'Der <b>Router</b>: 0,010 kW · 8760 h = 87,6 kWh, das sind 30,66 €. Föhn: 2,0 kW · 30,4 h = 60,8 kWh, das sind 21,29 €. Eine kleine Leistung kostet viel, wenn sie sehr lange läuft.'],
+      ['Was kostet es, das Handy einmal eine Stunde zu laden?', '0,020 kW · 1 h = 0,020 kWh. Das kostet nur <b>0,7 ct</b>.'],
+      ['Wo kannst du zu Hause am meisten sparen?', 'Bei Geräten mit <b>großer Leistung</b> (alles, was heizt) und bei Geräten, die <b>immer</b> laufen. Beides zählt, denn W<sub>el</sub> = P · t.']
+    ],
+    merke: '<ol><li>Energie = Leistung · Zeit: <b>W<sub>el</sub> = P · t = U · I · t</b></li><li>Für Kilowattstunden: Leistung in kW, Zeit in h. 1 kWh = 3,6 MJ.</li><li>Kosten = Energie in kWh · Preis für 1 kWh</li></ol>'
+  };
+  /* ---------- Teil 2: Sicherung ---------- */
+  var PARTY = [['topf', 'Heiztopf 1', 1800], ['topf', 'Heiztopf 2', 1800], ['topf', 'Heiztopf 3', 1800], ['kaffee', 'Kaffee', 1450], ['platte', 'Herdplatte 1', 1500], ['platte', 'Herdplatte 2', 1500], ['kette', 'Lichterkette', 12], ['box', 'Musikbox', 50]];
+  var B = { n: 1, wo: PARTY.map(function () { return 0; }), aus: [false, false, false], th: [0, 0, 0], ohne: false, watt: false, kurz: false };
+  var last = function (k) { return PARTY.reduce(function (a, g, i) { return a + (B.wo[i] === k + 1 ? g[2] : 0); }, 0); };
+  var strom = function (k) { return B.aus[k] ? 0 : last(k) / U; };
+  function kreise() { B.wo = B.wo.map(function (w) { return w > B.n ? 0 : w; }); for (var k = B.n; k < 3; k++) { B.aus[k] = false; B.th[k] = 0; } }
+  var mix = function (a, b, u) { return 'rgb(' + a.map(function (v, i) { return Math.round(v + (b[i] - v) * u); }).join(',') + ')'; };
+  var farbe = function (h) { h = Math.min(4, h); return h < 1 ? mix([95, 107, 116], [214, 140, 40], h) : mix([224, 110, 30], [225, 20, 20], Math.min(1, (h - 1) / 1.4)); };
+  var fertig = function () { return B.wo.every(function (w) { return w; }) && [0, 1, 2].every(function (k) { return !B.aus[k] && last(k) / U <= 16; }); };
+  var teil2 = {
+    name: 'Die 16-A-Sicherung', h: 452,
+    ziel: 'Schließe die Partygeräte so an, dass keine Sicherung auslöst.',
+    tipp: 'Gerät antippen: Es wandert in den nächsten Stromkreis und danach wieder heraus. Eine ausgelöste Sicherung antippen schaltet sie wieder ein.',
+    weiter: 'Fertig! Kannst du ausrechnen, wie viel Leistung ein Stromkreis höchstens verträgt?',
+    bedien: [
+      SIM.auswahl(B, 'n', 'Wie viele Stromkreise gibt es?', [[1, 'einen'], [2, 'zwei'], [3, 'drei']], kreise),
+      SIM.schalter(B, 'Anzeigen', [['watt', 'Gesamtleistung']]),
+      SIM.schalter(B, 'Gedankenversuch, niemals in echt', [['ohne', 'Sicherung überbrückt']]),
+      wenn(SIM.knopf('Kurzschluss auslösen', function () { B.kurz = true; B.aus[0] = true; }, 'Defektes Kabel'), function () { return !B.ohne; }),
+      SIM.knopf('Alle Geräte ausstecken', function () { B.wo = PARTY.map(function () { return 0; }); B.aus = [false, false, false]; B.kurz = false; }, 'Neu anfangen')
+    ],
+    tippe: function (n) {
+      if (n[0] === 'g') { var i = +n.slice(1); B.wo[i] = (B.wo[i] + 1) % (B.n + 1); }
+      if (n[0] === 's') { B.aus[+n.slice(1)] = !B.aus[+n.slice(1)]; B.kurz = false; }
+    },
+    lauf: function (dt) {
+      var los = false;
+      for (var k = 0; k < 3; k++) {
+        var soll = Math.pow(strom(k) / 16, 2), d = (soll - B.th[k]) * (1 - Math.exp(-dt / 2.2));
+        if (Math.abs(soll - B.th[k]) > 0.002) { B.th[k] += d; los = true; } else B.th[k] = soll;
+        if (!B.ohne && strom(k) > 16 && B.th[k] >= 1) { B.aus[k] = true; los = true; }
+      }
+      return los;
+    },
+    bild: function () {
+      var s = '', w = 748 / B.n, k, i;
+      for (k = 0; k < B.n; k++) {
+        var x = 6 + k * w, b = w - 10, I = strom(k), h = B.th[k], f = farbe(h), aus = B.aus[k];
+        s += '<rect x="' + p(x) + '" y="6" width="' + p(b) + '" height="252" rx="14" fill="#F7F9FA" stroke="#C5CED4" stroke-width="2"/>';
+        // Leitung
+        if (h > 1.5) s += '<path d="M' + (x + 38) + ' 96V150H' + p(x + b - 22) + '" fill="none" stroke="#FF8A3D" stroke-width="' + p(12 + 5 * Math.min(3, h)) + '" opacity=".35"/>';
+        s += '<path d="M' + (x + 38) + ' 96V150H' + p(x + b - 22) + '" fill="none" stroke="' + f + '" stroke-width="7"/>';
+        // Sicherung
+        s += '<g data-tipp="s' + k + '" style="cursor:pointer"><rect class="' + (aus ? 'griffRahmen' : '') + '" fill="#fff" stroke="' + D + '" stroke-width="2.5" x="' + (x + 12) + '" y="18" width="52" height="78" rx="8"/><rect x="' + (x + 27) + '" y="' + (aus ? 56 : 28) + '" width="22" height="30" rx="4" fill="' + (B.ohne ? '#C9D2D8' : aus ? '#D62828' : '#1B7F3B') + '"/>' + (B.ohne ? '<path d="M' + (x + 38) + ' 14C' + (x + 84) + ' 24 ' + (x + 84) + ' 90 ' + (x + 38) + ' 100" fill="none" stroke="#D62828" stroke-width="5"/>' : '') + '</g>';
+        s += t(x + 74, 38, (B.n > 1 ? 'Kreis ' + (k + 1) + ' · ' : 'Sicherung ') + '16 A', 'lbl fett', 'start');
+        s += t(x + 74, 68, 'I = ' + z(I, 1) + ' A', 'lbl fett zahl', 'start').replace('class=', 'style="font-size:25px;fill:' + (I > 16 ? '#C42323' : D) + '" class=');
+        // Balken 0 bis 32 A mit Grenze bei 16 A
+        var bb = Math.min(b - 90, 330); s += '<rect x="' + (x + 74) + '" y="78" width="' + p(bb) + '" height="13" rx="6" fill="#E1E6EA"/><rect x="' + (x + 74) + '" y="78" width="' + p(bb * Math.min(1, I / 32)) + '" height="13" rx="6" fill="' + (I > 16 ? '#D62828' : '#1B7F3B') + '"/><path d="M' + p(x + 74 + bb / 2) + ' 73V96" stroke="' + D + '" stroke-width="3"/>';
+        s += t(x + 74 + bb / 2, 113, '16', 'lblk');
+        if (B.watt) s += B.n > 1 ? t(x + b - 8, 138, 'P = ' + last(k) + ' W', 'lbl zahl', 'end') : t(x + b - 16, 68, 'P = ' + last(k) + ' W', 'lbl fett zahl', 'end').replace('class=', 'style="font-size:25px" class=');
+        // Steckdosenleiste mit Geräten
+        var da = []; PARTY.forEach(function (g, j) { if (B.wo[j] === k + 1) da.push(j); });
+        var sp = B.n === 1 ? 8 : B.n === 2 ? 6 : 4, zl = Math.max(1, Math.ceil(da.length / sp)), g0 = zl > 1 ? 40 : 58;
+        s += '<path d="M' + p(x + b - 22) + ' 150V164" stroke="' + f + '" stroke-width="7"/><rect x="' + (x + 12) + '" y="162" width="' + p(b - 24) + '" height="' + 88 + '" rx="10" fill="#fff" stroke="' + D + '" stroke-width="2.5"/>';
+        if (!da.length) s += t(x + b / 2, 212, 'Steckdosenleiste', 'lblk');
+        da.forEach(function (j, q) { var sw = (b - 34) / sp, cx = x + 17 + sw * (q % sp) + sw / 2; s += bild(PARTY[j][0], cx - g0 / 2, (zl > 1 ? 165 : 176) + Math.floor(q / sp) * 42, g0, !aus); });
+        if (aus) s += t(x + b / 2 + (B.n === 1 ? 0 : 30), 141, 'ausgelöst!', 'lbl fett halo').replace('class=', 'style="fill:#C42323" class=');
+        else if (h > 2.2) s += '<path d="M' + p(x + b * 0.6) + ' 150c-14-12 2-20-2-34c14 8 24 22 14 34z" fill="#FF8A3D" stroke="#D62828" stroke-width="2"/>';
+      }
+      PARTY.forEach(function (g, j) {
+        var gx = 6 + (j % 4) * 187, gy = 270 + Math.floor(j / 4) * 90, o = B.wo[j];
+        s += '<g data-tipp="g' + j + '" style="cursor:pointer"><rect x="' + gx + '" y="' + gy + '" width="180" height="82" rx="12" ' + (o ? 'fill="#EAF6F9" stroke="#0E7490" stroke-width="3"' : 'class="griffRahmen"') + '/>' + bild(g[0], gx + 6, gy + 16, 50, o && !B.aus[o - 1]) +
+          t(gx + 62, gy + 35, g[1], 'lbl', 'start').replace('class=', 'style="font-size:18.5px" class=') + t(gx + 62, gy + 63, g[2] + ' W', 'lbl fett zahl', 'start') +
+          (o ? '<circle cx="' + (gx + 160) + '" cy="' + (gy + 58) + '" r="13" fill="#0E7490"/>' + t(gx + 160, gy + 64, B.n > 1 ? o : '✓', 'lbl fett hell') : '') + '</g>';
+      });
+      return s;
+    },
+    info: function () {
+      var k, zu = -1, aus = -1, h = 0;
+      for (k = 0; k < B.n; k++) { if (B.aus[k]) aus = k; else if (last(k) / U > 16) zu = k; h = Math.max(h, B.th[k]); }
+      var n = function (q) { return B.n > 1 ? ' in Kreis ' + (q + 1) : ''; };
+      if (B.ohne && zu >= 0) return h > 2.2 ? '<span class="nochmal">Brandgefahr!</span> Ohne Sicherung fließen ' + z(strom(zu), 1) + ' A. Die Leitung in der Wand wird so heiß, dass sie das Haus anzünden kann.' : 'Ohne Sicherung schaltet nichts ab. Die Leitung wird immer heißer …';
+      if (B.kurz) return '<span class="nochmal">Sofort aus!</span> Beim Kurzschluss berühren sich zwei blanke Drähte. Die Stromstärke wird riesig, ein <b>Elektromagnet</b> in der Sicherung schaltet sofort ab. Tippe auf die Sicherung, wenn das Kabel ersetzt ist.';
+      if (aus >= 0) return last(aus) / U > 16 ? '<span class="nochmal">Die Sicherung hat ausgelöst.</span> Es würden ' + z(last(aus) / U, 1) + ' A fließen' + n(aus) + '. Steck etwas aus und tippe dann auf die Sicherung.' : 'Jetzt passt die Stromstärke. Tippe auf die Sicherung' + n(aus) + ', um sie wieder einzuschalten.';
+      if (zu >= 0) return 'Mehr als 16 A' + n(zu) + ': Die Leitung wird heiß, gleich löst die Sicherung aus.';
+      if (fertig()) return '<span class="gut">Geschafft!</span> Alle Geräte laufen und in keinem Stromkreis fließen mehr als 16 A.';
+      if (!B.wo.some(function (w) { return w; })) return 'Rechne zuerst: Wie viele Heiztöpfe gehen gleichzeitig an eine Steckdosenleiste? Dann probiere es aus.';
+      return 'Die Stromstärken der Geräte addieren sich in der Zuleitung. Noch bleibt alles unter 16 A.';
+    },
+    auftr: [
+      ['Wie viele Heiztöpfe (1800 W) schafft ein Stromkreis? Rechne zuerst.', 'I = P : U = 1800 W : 230 V = 7,8 A. Zwei Töpfe brauchen 15,7 A, das geht. Mit dem dritten wären es 23,5 A: Die Sicherung löst aus.'],
+      ['Die Leiste hat noch freie Plätze. Darfst du dann immer noch etwas einstecken?', 'Nicht unbedingt. Es kommt auf die <b>Stromstärke</b> an, nicht auf die Zahl der Plätze.'],
+      ['Mit drei Stromkreisen schaffst du alle acht Geräte. Findest du die Verteilung?', 'Zum Beispiel: zwei Heiztöpfe, Lichterkette und Musikbox (3662 W, 15,9 A) · ein Heiztopf und eine Herdplatte (3300 W, 14,3 A) · eine Herdplatte und die Kaffeemaschine (2950 W, 12,8 A).'],
+      ['Überbrücke die Sicherung (nur hier in der Simulation!). Wovor schützt sie?', 'Je größer die Stromstärke, desto heißer wird die Leitung. Die Sicherung unterbricht den Stromkreis, bevor die <b>Leitung in der Wand</b> zu heiß wird und ein Brand entsteht.']
+    ],
+    merke: '<ol><li>In der Zuleitung addieren sich die Stromstärken aller Geräte.</li><li>Bei mehr als 16 A unterbricht die Sicherung den Stromkreis und schützt die Leitung vor Überhitzung.</li><li>Die Grenze: P = U · I = 230 V · 16 A = <b>3680 W</b></li></ol><p style="margin:8px 0 0">Bei kleiner Überlast erwärmt sich in der Sicherung ein Bimetall und schaltet verzögert ab, in echt oft erst nach Minuten. Bei einem Kurzschluss schaltet ein Elektromagnet sofort ab.</p>'
+  };
+  SIM.start({ klein: 'Physik 9b · 3.7 Elektrische Energie und Leistung', titel: 'Strom im Haushalt', teile: [teil1, teil2] });
+})();
+</script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7;color:#fff"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>

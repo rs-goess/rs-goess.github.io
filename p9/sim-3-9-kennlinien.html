@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3B47">
+<title>3.9 Kennlinien-Labor – Simulation</title>
+<link rel="stylesheet" href="../assets/sim.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237A2E8E'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23fff' stroke-width='5'/%3E%3Cpath d='M32 32 L45 19' stroke='%23FFD23F' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<noscript><p style="color:#fff;padding:16px">Für die Simulation muss JavaScript eingeschaltet sein.</p></noscript>
+<style>.seg button{padding:7px 9px}@media (max-width:480px){.seg button{padding:7px 6px}}.halo{paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}.zahl{font-variant-numeric:tabular-nums}</style>
+<script src="../assets/sim.js"></script>
+<script src="../assets/sim-em.js"></script>
+<script>
+/* 3.9 Kennlinien-Labor.
+   Konstantandraht 1 m, 0,2 mm: R = ρ · l : A = 0,50 · 1 : 0,0314 = 15,9 Ω. Glühlampe 6 V/0,5 A: Wolframdraht, gerechnet aus
+   U · I = Strahlung + Wärmeleitung und R ~ T^1,2. Graphit, Kupfer, Eisen und dickere Konstantandrähte: eigene Messreihen von
+   Herrn Gößmann (24/25), dazwischen glatt ergänzt. */
+(function () {
+  var t = SIM.text, p = SIM.p, z = SIM.z, D = '#1f2f3d';
+  /* ---------- Kennlinien ---------- */
+  function glatt(xs, ys) {                                      // monotone kubische Kurve durch Messpunkte
+    var n = xs.length, d = [], m = [], i;
+    for (i = 0; i < n - 1; i++) d.push((ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]));
+    m[0] = d[0]; m[n - 1] = d[n - 2];
+    for (i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : 2 * d[i - 1] * d[i] / (d[i - 1] + d[i]);
+    return function (x) { var k = 0; while (k < n - 2 && x > xs[k + 1]) k++; var h = xs[k + 1] - xs[k], s = (x - xs[k]) / h, a = s * s, b = a * s; return (2 * b - 3 * a + 1) * ys[k] + (b - 2 * a + s) * h * m[k] + (3 * a - 2 * b) * ys[k + 1] + (b - a) * h * m[k + 1]; };
+  }
+  function lampe(U) {
+    if (U <= 0) return 0;
+    var TH = 2500, RH = 12, lo = 293, hi = 3200, T, R, i, st = 2.85 / (Math.pow(TH, 4) - Math.pow(293, 4)), le = 0.15 / (TH - 293);
+    for (i = 0; i < 50; i++) { T = (lo + hi) / 2; R = RH * Math.pow(T / TH, 1.2); if (U * U / R > st * (Math.pow(T, 4) - Math.pow(293, 4)) + le * (T - 293)) lo = T; else hi = T; }
+    return U / R;
+  }
+  var RK = 0.5 / (Math.PI * 0.01), ZE = [0, 2, 4, 6, 8, 10];
+  var KL = {
+    draht: { name: 'Konstantandraht', f: '#0E7490', I: function (U) { return U / RK; } },
+    lampe: { name: 'Glühlampe', f: '#C2410C', I: lampe },
+    graphit: { name: 'Graphitmine', f: '#8E3BA6', I: glatt(ZE, [0, 0.2, 0.5, 0.8, 1.2, 1.9]) }
+  };
+  /* Diagramm mit Gitter: c = { x, y, b, h, xm: [max, Schritt], ym: [max, Schritt, Stellen] } */
+  function diagramm(c) {
+    var X = function (v) { return c.x + v / c.xm[0] * c.b; }, Y = function (v) { return c.y + c.h - v / c.ym[0] * c.h; }, s = '<rect x="' + c.x + '" y="' + c.y + '" width="' + c.b + '" height="' + c.h + '" fill="#fff"/>', i, v;
+    for (i = 0; i <= Math.round(c.xm[0] / c.xm[1]); i++) { v = i * c.xm[1]; s += '<path d="M' + p(X(v)) + ' ' + c.y + 'V' + (c.y + c.h) + '" stroke="#DDE3E7" stroke-width="1.5"/>' + t(X(v), c.y + c.h + 20, z(v), 'lblk zahl'); }
+    for (i = 0; i <= Math.round(c.ym[0] / c.ym[1]); i++) { v = i * c.ym[1]; s += '<path d="M' + c.x + ' ' + p(Y(v)) + 'H' + (c.x + c.b) + '" stroke="#DDE3E7" stroke-width="1.5"/>' + t(c.x - 8, Y(v) + 6, z(v, c.ym[2]), 'lblk zahl', 'end'); }
+    s += EM.pfeil(c.x, c.y + c.h, c.x, c.y - 18, D, 2.6) + EM.pfeil(c.x, c.y + c.h, c.x + c.b + 18, c.y + c.h, D, 2.6) + t(c.x + 10, c.y - 8, c.yt || 'I in A', 'lbl fett', 'start') + t(c.x + c.b + 16, c.y + c.h + 41, c.xt || 'U in V', 'lbl fett', 'end');
+    return { s: s, X: X, Y: Y, kurve: function (f, bis, farbe, w, mehr) { for (var q = [], k = 0; k <= 60; k++) { var u = bis * k / 60; q.push(p(X(u)) + ' ' + p(Y(f(u)))); } return '<path d="M' + q.join('L') + '" fill="none" stroke="' + farbe + '" stroke-width="' + (w || 3.5) + '" stroke-linecap="round" ' + (mehr || '') + '/>'; } };
+  }
+  var kreuz = function (x, y, f) { return '<path d="M' + p(x - 7) + ' ' + p(y - 7) + 'l14 14m0 -14l-14 14" stroke="' + f + '" stroke-width="3.6" stroke-linecap="round"/>'; };
+
+  /* ---------- Teil 1: Messen ---------- */
+  var A = { b: 'draht', U: 0, m: { draht: {}, lampe: {} }, linie: false, weg: 0 };
+  var FEHLER = {}; ['draht', 'lampe'].forEach(function (k) { FEHLER[k] = [0, 1, 2, 3, 4, 5, 6].map(function () { return 1 + (Math.random() - 0.5) * 0.03; }); });   // kleine Messabweichung
+  var iA = function (b, U) { return Math.round(KL[b].I(U) * FEHLER[b][U] * 100) / 100; };
+  var zahl = function (b) { return Object.keys(A.m[b]).length; };
+  var teil1 = {
+    name: 'Kennlinie messen', h: 476,
+    ziel: 'Miss für beide Leiter die Stromstärke bei 0 V bis 6 V. Was passiert bei doppelter Spannung?',
+    tipp: 'Konstantandraht: 1,00 m lang, 0,2 mm dick. Glühlampe: 6 V/0,5 A. Kleine Messabweichungen sind normal.',
+    weiter: 'Welcher Leiter hat einen festen Widerstand? Das rechnest du in Teil 2 nach.',
+    bedien: [
+      SIM.auswahl(A, 'b', 'Leiter im Stromkreis', [['draht', 'Konstantandraht'], ['lampe', 'Glühlampe']], function () { A.U = 0; }),
+      SIM.regler(A, 'U', 'Spannung am Netzgerät', 0, 6, 1, function (v) { return z(v, 1) + ' V'; }, '0 V', '6 V'),
+      SIM.knopf('Messwert eintragen', function () { A.m[A.b][A.U] = iA(A.b, A.U); }, 'Messen'),
+      SIM.schalter(A, 'Erst selbst überlegen, wie die Linie verläuft', [['linie', 'Kennlinien einzeichnen']]),
+      SIM.knopf('Alle Messwerte löschen', function () { A.m = { draht: {}, lampe: {} }; A.linie = false; }, 'Neu anfangen')
+    ],
+    lauf: function (dt) { if (!A.U) return false; A.weg += dt * (8 + 130 * iA(A.b, A.U)); return true; },
+    bild: function () {
+      var s = '', I = iA(A.b, A.U), l = '#5f6b74', kreis = [[60, 214], [60, 62], [312, 62], [312, 304], [60, 304], [60, 284]], hell = A.b === 'lampe' ? Math.min(1, Math.pow(A.U / 6, 1.6)) : 0, k, U;
+      s += EM.zug(kreis, l, 4) + EM.zug([[312, 122], [206, 122], [206, 262], [312, 262]], l, 3);
+      if (A.U) s += EM.kette(kreis, A.weg, 26, 5);
+      // Netzgerät, Minuspol oben
+      s += '<rect x="12" y="188" width="100" height="112" rx="10" fill="#3F5560" stroke="' + D + '" stroke-width="3"/><rect x="22" y="214" width="80" height="36" rx="5" fill="#DDE8DC"/>' + t(62, 240, z(A.U, 1) + ' V', 'lbl fett zahl') + t(62, 208, '−', 'lbl fett hell') + t(62, 288, '+', 'lbl fett hell') + t(12, 330, 'Netzgerät', 'lblk', 'start');
+      // Messgeräte
+      var mess = function (x, y, zei, wert, w) { return '<rect x="' + (x - w / 2) + '" y="' + (y - 30) + '" width="' + w + '" height="60" rx="12" fill="#fff" stroke="' + D + '" stroke-width="3"/>' + t(x, y - 8, zei, 'lblk fett') + t(x, y + 18, wert, 'lbl fett zahl').replace('class=', 'style="font-size:23px" class='); };
+      s += mess(186, 62, 'A', z(I, 2) + ' A', 98) + mess(206, 192, 'V', z(A.U, 1) + ' V', 86);
+      // Leiter
+      if (A.b === 'draht') { s += '<rect x="286" y="136" width="52" height="112" fill="#fbfcfd"/><path d="M312 122V140' + [0, 1, 2, 3, 4, 5].map(function (i) { return 'L' + (i % 2 ? 296 : 328) + ' ' + (149 + i * 17); }).join('') + 'L312 246V262" fill="none" stroke="#B98A55" stroke-width="5" stroke-linejoin="round"/>'; }
+      else s += (hell ? '<circle cx="312" cy="192" r="' + p(34 + 26 * hell) + '" fill="#FFD23F" opacity="' + p(hell * 0.55 * 10) / 10 + '"/>' : '') + '<circle cx="312" cy="192" r="28" fill="' + (hell > 0.05 ? '#FFF3B8' : '#fff') + '" stroke="' + D + '" stroke-width="3.5"/><path d="M292 172L332 212M332 172L292 212" stroke="' + (hell > 0.05 ? '#E8822A' : D) + '" stroke-width="3.5"/>';
+      s += t(338, 330, KL[A.b].name, 'lbl fett', 'end');
+      // Diagramm
+      var d = diagramm({ x: 420, y: 42, b: 300, h: 250, xm: [6, 1], ym: [0.6, 0.1, 1] }); s += d.s;
+      ['draht', 'lampe'].forEach(function (b) {
+        if (A.linie && zahl(b) > 3) s += d.kurve(KL[b].I, Math.max.apply(null, Object.keys(A.m[b]).map(Number)), KL[b].f, 3);
+        for (U in A.m[b]) s += kreuz(d.X(+U), d.Y(A.m[b][U]), KL[b].f);
+      });
+      if (A.U) s += '<path d="M' + p(d.X(A.U)) + ' ' + p(d.Y(0)) + 'V' + p(d.Y(I)) + 'H' + p(d.X(0)) + '" fill="none" stroke="#8A949C" stroke-width="1.8" stroke-dasharray="5 5"/>';
+      // Tabelle
+      var x0 = 14, y0 = 352, sp = 74, z0 = 214;
+      s += '<rect x="' + x0 + '" y="' + y0 + '" width="732" height="112" rx="8" fill="#fff" stroke="#8A949C" stroke-width="2"/>';
+      [1, 2].forEach(function (i) { s += '<path d="M' + x0 + ' ' + (y0 + i * 37.3) + 'H746" stroke="#8A949C" stroke-width="1.5"/>'; });
+      ['U in V', 'I in A, Draht', 'I in A, Lampe'].forEach(function (q, i) { s += t(x0 + 12, y0 + 26 + i * 37.3, q, 'lbl fett', 'start').replace('class=', 'style="fill:' + [D, KL.draht.f, KL.lampe.f][i] + '" class='); });
+      for (k = 0; k < 7; k++) { var x = z0 + k * sp + 10; s += '<path d="M' + (z0 + k * sp - 10) + ' ' + y0 + 'v112" stroke="#8A949C" stroke-width="1.5"/>' + t(x + 17, y0 + 26, z(k, 1), 'lbl fett zahl'); ['draht', 'lampe'].forEach(function (b, i) { if (A.m[b][k] !== undefined) s += t(x + 17, y0 + 63 + i * 37.3, z(A.m[b][k], 2), 'lbl zahl'); }); }
+      return s;
+    },
+    info: function () {
+      var n = zahl(A.b), g = zahl('draht') > 5 && zahl('lampe') > 5;
+      if (g) return '<span class="gut">Beide Messreihen stehen.</span> Beschreibe den Unterschied der beiden Linien in einem Satz.';
+      if (A.linie && zahl('draht') < 4 && zahl('lampe') < 4) return 'Für eine Kennlinie brauchst du mindestens vier Messwerte.';
+      if (A.m[A.b][A.U] !== undefined) return n > 6 ? 'Die Messreihe ist fertig. Wechsle jetzt den Leiter.' : 'Eingetragen: ' + z(A.U, 1) + ' V und ' + z(A.m[A.b][A.U], 2) + ' A. Stell die nächste Spannung ein.';
+      return A.U ? 'Lies Spannung und Stromstärke ab und trag den Messwert ein.' : 'Vermute zuerst: Doppelte Spannung, doppelte Stromstärke? Gilt das für beide Leiter?';
+    },
+    auftr: [
+      ['Miss den Konstantandraht. Wie ändert sich die Stromstärke, wenn du die Spannung von 2 V auf 4 V verdoppelst?', 'Sie <b>verdoppelt</b> sich auch, von etwa 0,13 A auf 0,25 A.'],
+      ['Miss die Glühlampe. Verdoppelt sich auch hier die Stromstärke?', 'Nein. Von 2 V auf 4 V steigt sie nur von etwa 0,29 A auf 0,41 A. Doppelt wären 0,58 A.'],
+      ['Beschreibe die beiden Kennlinien.', 'Draht: eine <b>Gerade durch den Ursprung</b>, I ist direkt proportional zu U. Glühlampe: Die Linie steigt am Anfang steil und wird dann <b>immer flacher</b>.']
+    ],
+    merke: '<ol><li>Eine <b>Kennlinie</b> zeigt, wie die Stromstärke von der Spannung abhängt.</li><li>Gerade durch den Ursprung: I ~ U</li><li>Gebogene Linie: I ist nicht direkt proportional zu U.</li></ol>'
+  };
+
+  /* ---------- Teil 2: Auswerten ---------- */
+  var B = { b: 'draht', U: 2, r: false, ohm: null, gesehen: {} };
+  var iB = function (U) { return KL[B.b].I(U); };
+  var fertig2 = function () { return Object.keys(B.gesehen).length > 3; };
+  var ohmsch = function () { return B.b === 'draht'; };
+  function merkeU() { if (B.r) B.gesehen[B.U] = true; }
+  var teil2 = {
+    name: 'Gesetz von Ohm', h: 440,
+    ziel: 'Berechne U : I an mehreren Stellen. Bleibt der Wert gleich?',
+    tipp: 'Punkt auf der Kennlinie ziehen oder den Regler benutzen.',
+    weiter: 'Kannst du Kennlinien auch dem richtigen Material zuordnen? Üben in Teil 3.',
+    bedien: [
+      SIM.auswahl(B, 'b', 'Leiter', [['draht', 'Konstantandraht'], ['lampe', 'Glühlampe'], ['graphit', 'Graphitmine']], function () { B.gesehen = {}; B.ohm = null; merkeU(); }),
+      (function () { var r = SIM.regler(B, 'U', 'Spannung', 1, 6, 1, function (v) { return z(v, 1) + ' V'; }, '1 V', '6 V'), an = r.an; r.an = function (e) { an(e); e.querySelector('input').oninput = function () { B.U = +this.value; merkeU(); SIM.neu(); }; }; return r; })(),
+      (function () { var r = SIM.schalter(B, 'Erst selbst rechnen, dann prüfen', [['r', 'R = U : I anzeigen']]), an = r.an; r.an = function (e) { an(e); var b = e.querySelector('button'), alt = b.onclick; b.onclick = function () { alt.call(b); merkeU(); SIM.neu(); }; }; return r; })(),
+      SIM.auswahl(B, 'ohm', 'Dein Urteil: Gilt hier das Gesetz von Ohm?', [[true, 'ja'], [false, 'nein']])
+    ],
+    zieh: function (n, x) { B.U = SIM.clamp(Math.round((x - 66) / 380 * 6), 1, 6); merkeU(); },
+    bild: function () {
+      var d = diagramm({ x: 66, y: 44, b: 380, h: 320, xm: [6, 1], ym: [0.8, 0.1, 1] }), s = d.s, k = KL[B.b], I = iB(B.U), x = d.X(B.U), y = d.Y(I), u;
+      s += d.kurve(function (v) { return v * I / B.U; }, 6 * Math.min(1, 0.8 / (6 * I / B.U)), '#8A949C', 2, 'stroke-dasharray="7 6"');
+      s += d.kurve(k.I, 6, k.f, 4.5) + '<path d="M' + p(x) + ' ' + p(d.Y(0)) + 'V' + p(y) + 'H' + p(d.X(0)) + '" fill="none" stroke="' + D + '" stroke-width="1.8" stroke-dasharray="4 5"/>';
+      s += '<g data-zieh="punkt"><circle cx="' + p(x) + '" cy="' + p(y) + '" r="26" fill="transparent"/><circle cx="' + p(x) + '" cy="' + p(y) + '" r="10" fill="' + k.f + '" stroke="#fff" stroke-width="3"/></g>';
+      s += '<rect x="488" y="16" width="260" height="128" rx="12" fill="#fff" stroke="#C5CED4" stroke-width="2"/>' + t(504, 44, k.name, 'lbl fett', 'start').replace('class=', 'style="fill:' + k.f + '" class=') + t(504, 74, 'U = ' + z(B.U, 1) + ' V', 'lbl zahl', 'start') + t(622, 74, 'I = ' + z(I, 2) + ' A', 'lbl zahl', 'start');
+      s += t(504, 122, B.r ? 'U : I = ' + z(B.U / I, 1) + ' Ω' : 'U : I = ?', 'lbl fett zahl', 'start').replace('class=', 'style="font-size:27px" class=');
+      var e = diagramm({ x: 536, y: 188, b: 180, h: 176, xm: [6, 1], ym: [20, 5, 0], yt: 'R in Ω' }); s += e.s;
+      if (B.r) for (u in B.gesehen) s += kreuz(e.X(+u), e.Y(+u / iB(+u)), k.f);
+      else s += t(626, 270, 'erst rechnen', 'lblk');
+      return s;
+    },
+    info: function () {
+      if (B.ohm !== null) {
+        if (B.ohm === ohmsch()) return '<span class="gut">Richtig.</span> ' + (ohmsch() ? 'U : I ist überall gleich, der Widerstand ist <b>konstant</b>. Das Gesetz von Ohm gilt.' : 'U : I ändert sich, der Widerstand ist <b>nicht konstant</b>. Das Gesetz von Ohm gilt nicht. Berechnen darfst du R = U : I trotzdem an jeder Stelle.');
+        return '<span class="nochmal">Schau noch einmal hin.</span> Vergleiche U : I bei 2 V und bei 6 V.';
+      }
+      if (!B.r) return 'Lies U und I ab und berechne U : I. Mach das an mindestens drei Stellen.';
+      return fertig2() ? 'Vergleiche die Werte im kleinen Diagramm. Fäll dann dein Urteil.' : 'Verschiebe den Punkt und schau, ob sich R ändert.';
+    },
+    auftr: [
+      ['Berechne U : I für den Draht bei 2 V, 4 V und 6 V. Was fällt dir auf?', 'Du bekommst immer rund <b>16 Ω</b>. Der Widerstand ist konstant.'],
+      ['Mach dasselbe mit der Glühlampe. Was ist anders?', 'U : I wächst von etwa 7 Ω bei 2 V auf 12 Ω bei 6 V. Der Glühdraht wird heiß, deshalb nimmt sein Widerstand zu.'],
+      ['Welchen Verlauf hat die Graphitmine?', 'Die Kennlinie wird <b>steiler</b>. U : I sinkt von 10 Ω bei 2 V auf 7,5 Ω bei 6 V.'],
+      ['Darfst du R = U : I auch bei der Glühlampe verwenden?', 'Ja. R = U : I ist die <b>Definition</b> des Widerstands und gilt immer. Das <b>Gesetz von Ohm</b> sagt mehr: U : I ist bei jeder Spannung gleich. Das trifft auf die Glühlampe nicht zu.']
+    ],
+    merke: '<ol><li><b>Definition:</b> R = U : I gilt für jeden Leiter an jeder Stelle der Kennlinie.</li><li><b>Gesetz von Ohm:</b> Bei konstanter Temperatur ist I direkt proportional zu U, also ist R <b>konstant</b>.</li><li>Man erkennt es an der Geraden durch den Ursprung.</li></ol>'
+  };
+
+  /* ---------- Teil 3: Trainer ---------- */
+  var ST = {
+    Kupfer: { bis: 5, I: glatt([0, 1, 2, 3, 4, 5], [0, 1.3, 2.5, 3.3, 3.8, 3.9]) },
+    Eisen: { bis: 10, I: glatt(ZE, [0, 0.43, 0.76, 1.0, 1.16, 1.22]) },
+    Konstantan: { bis: 10, I: null },
+    Graphit: { bis: 10, I: glatt(ZE, [0, 0.2, 0.5, 0.8, 1.2, 1.9]) }
+  };
+  var NAMEN = Object.keys(ST), GRUND = {
+    Kupfer: 'Die Linie knickt ab, weil der Draht heiß wird. Kupfer leitet am besten, deshalb verläuft sie am steilsten.',
+    Eisen: 'Die Linie knickt ab, weil der Draht heiß wird. Eisen leitet schlechter als Kupfer, deshalb verläuft sie flacher.',
+    Konstantan: 'Die Linie ist eine Gerade durch den Ursprung. Der Widerstand bleibt gleich, auch wenn der Draht warm wird.',
+    Graphit: 'Die Linie wird immer steiler. Der Widerstand von Graphit sinkt beim Erwärmen.'
+  };
+  var C = { art: 'mat', serie: 0, plan: NAMEN.slice(), i: 0, wahl: null, erster: true, geloest: false, fehl: null, tab: null, urteil: null };
+  var misch = function (l) { l = l.slice(); for (var i = l.length - 1; i > 0; i--) { var k = Math.floor(Math.random() * (i + 1)), h = l[i]; l[i] = l[k]; l[k] = h; } return l; };
+  function aufgabe() {
+    var alt = C.plan[C.i], altT = C.tab && C.tab.soll; C.wahl = C.urteil = C.fehl = null; C.erster = true; C.geloest = false;
+    if (C.art === 'mat') { C.plan = misch(NAMEN); do { C.i = Math.floor(Math.random() * 4); } while (C.plan[C.i] === alt); var r = [4.3, 3.5, 2.8][Math.floor(Math.random() * 3)]; ST.Konstantan.I = function (U) { return U / r; }; return; }
+    var soll; do { soll = ['gleich', 'steigt', 'sinkt'][Math.floor(Math.random() * 3)]; } while (soll === altT);
+    var R0 = [4, 5, 10, 20][Math.floor(Math.random() * 4)], g = soll === 'gleich' ? 0 : soll === 'steigt' ? 0.18 : -0.11;
+    C.tab = { soll: soll, w: [1, 2, 3, 4, 5].map(function (U) { return [U, Math.round(U / (R0 * (1 + g * (U - 1))) * 100) / 100]; }) };
+  }
+  function werte(richtig, text) {
+    if (C.geloest) return;
+    if (richtig) { C.geloest = true; C.fehl = null; if (C.erster) C.serie++; } else { C.erster = false; C.serie = 0; C.fehl = text; }
+  }
+  function pruefMat() {
+    var so = C.plan[C.i]; if (C.geloest) { C.wahl = so; return; }
+    werte(C.wahl === so, { Kupfer: so === 'Eisen' ? 'Beide knicken ab. Vergleiche, welche der beiden Linien steiler ist.' : 'Kupfer wird heiß, sein Widerstand wächst. Die Linie müsste abknicken.', Eisen: so === 'Kupfer' ? 'Beide knicken ab. Welches Metall leitet besser?' : 'Eisen wird heiß, sein Widerstand wächst. Die Linie müsste abknicken.', Konstantan: 'Bei Konstantan bleibt der Widerstand gleich. Ist diese Linie eine Gerade?', Graphit: 'Bei Graphit sinkt der Widerstand beim Erwärmen. Die Linie müsste immer steiler werden.' }[C.wahl]);
+  }
+  function pruefTab() { if (C.geloest) { C.urteil = C.tab.soll; return; } werte(C.urteil === C.tab.soll, 'Berechne U : I für die erste und für die letzte Spalte und vergleiche.'); }
+  function wenn(q, f) { q.wenn = f; return q; }
+  var mat = function () { return C.art === 'mat'; };
+  aufgabe();
+  var teil3 = {
+    name: 'Trainer', h: 440,
+    ziel: 'Ordne Kennlinien dem Material zu und beurteile Messreihen.',
+    tipp: 'Kupfer, Eisen und Graphit sind echte Messreihen aus dem Unterricht. Kupfer- und Eisendraht sind gleich lang und gleich dick.',
+    weiter: 'Fertig! Fünf richtige Antworten hintereinander? Dann kannst du Kennlinien sicher lesen.',
+    bedien: [
+      SIM.auswahl(C, 'art', 'Was willst du üben?', [['mat', 'Material zuordnen'], ['tab', 'Messreihe beurteilen']], aufgabe),
+      wenn(SIM.auswahl(C, 'wahl', 'Diese Kennlinie gehört zu …', NAMEN.map(function (n) { return [n, n]; }), pruefMat), mat),
+      wenn(SIM.auswahl(C, 'urteil', 'Der Widerstand …', [['gleich', 'bleibt gleich'], ['steigt', 'steigt'], ['sinkt', 'sinkt']], pruefTab), function () { return !mat(); }),
+      SIM.knopf(function () { return C.geloest ? 'Nächste Aufgabe' : 'Andere Aufgabe'; }, aufgabe, 'Weiter')
+    ],
+    bild: function () {
+      var s = '', i;
+      if (mat()) {
+        var d = diagramm({ x: 66, y: 44, b: 520, h: 330, xm: [10, 1], ym: [4, 0.5, 1] }); s += d.s;
+        var li = NAMEN.map(function (n) { return n; });
+        li.sort(function (a) { return a === C.plan[C.i] ? 1 : -1; }).forEach(function (n) {
+          var q = ST[n], an = n === C.plan[C.i], e = [d.X(q.bis), d.Y(q.I(q.bis))], b = 'ABCD'[C.plan.indexOf(n)];
+          s += d.kurve(q.I, q.bis, an ? '#C2410C' : '#8A949C', an ? 6 : 3) + '<circle cx="' + p(e[0] + 22) + '" cy="' + p(e[1]) + '" r="16" fill="' + (an ? '#C2410C' : '#8A949C') + '"/>' + t(e[0] + 22, e[1] + 7, b, 'lbl fett hell') + (C.geloest ? t(n === 'Kupfer' ? e[0] + 46 : e[0] + 44, e[1] + 6, n, 'lbl fett halo', 'start') : '');
+        });
+      } else {
+        s += t(40, 90, 'Messreihe an einem unbekannten Leiter', 'lbl fett', 'start') + '<rect x="40" y="110" width="680" height="' + (C.geloest ? 168 : 112) + '" rx="8" fill="#fff" stroke="#8A949C" stroke-width="2"/>';
+        var ze = [['U in V', 0, 1], ['I in A', 1, 2]]; if (C.geloest) ze.push(['U : I in Ω', 2, 1]);
+        ze.forEach(function (q, k) { if (k) s += '<path d="M40 ' + (110 + k * 56) + 'H720" stroke="#8A949C" stroke-width="1.5"/>'; s += t(56, 146 + k * 56, q[0], 'lbl fett', 'start').replace('class=', 'style="font-size:22px" class='); C.tab.w.forEach(function (w, c) { s += t(246 + c * 104, 146 + k * 56, z(q[1] === 2 ? w[0] / w[1] : w[q[1]], q[2]), 'lbl zahl' + (k === 2 ? ' fett' : '')).replace('class=', 'style="font-size:22px" class='); }); });
+        for (i = 0; i < 5; i++) s += '<path d="M' + (194 + i * 104) + ' 110v' + (C.geloest ? 168 : 112) + '" stroke="#8A949C" stroke-width="1.5"/>';
+        s += t(40, 330, 'Bleibt der Widerstand gleich, steigt er oder sinkt er?', 'lbl', 'start') + t(40, 358, 'Gilt hier das Gesetz von Ohm?', 'lbl', 'start');
+      }
+      return s + t(748, mat() ? 420 : 40, 'Serie: ' + C.serie, 'lbl fett', 'end').replace('x="748"', 'x="' + (mat() ? 748 : 700) + '"');
+    },
+    info: function () {
+      var lob = C.serie >= 5 ? ' <span class="gut">Schon ' + C.serie + ' in Folge!</span>' : '';
+      if (C.geloest) return '<span class="gut">Richtig!</span> ' + (mat() ? GRUND[C.plan[C.i]] : { gleich: 'U : I ist überall gleich. Das Gesetz von Ohm <b>gilt</b>.', steigt: 'U : I wird immer größer. Das Gesetz von Ohm gilt <b>nicht</b>. So verhält sich zum Beispiel eine Glühlampe.', sinkt: 'U : I wird immer kleiner. Das Gesetz von Ohm gilt <b>nicht</b>. So verhält sich zum Beispiel Graphit.' }[C.tab.soll]) + lob;
+      if (C.fehl) return '<span class="nochmal">Noch nicht.</span> ' + C.fehl;
+      return mat() ? 'Zu welchem Material gehört die <b>orange Kennlinie ' + 'ABCD'[C.i] + '</b>?' : 'Berechne U : I und entscheide dann.';
+    },
+    auftr: [
+      ['Woran erkennst du Konstantan sofort?', 'An der <b>Geraden</b> durch den Ursprung. Sein Widerstand ändert sich beim Erwärmen fast nicht.'],
+      ['Wie unterscheidest du Kupfer und Eisen?', 'Beide Linien knicken ab. Bei gleicher Länge und gleicher Dicke hat Kupfer den kleineren Widerstand, seine Linie verläuft also <b>steiler</b>.'],
+      ['Wie prüfst du an einer Tabelle, ob das Gesetz von Ohm gilt?', 'Berechne <b>U : I</b> für mehrere Wertepaare. Kommt immer (fast) dasselbe heraus, gilt es.']
+    ],
+    merke: '<ol><li>Gerade durch den Ursprung: R bleibt gleich (Konstantan)</li><li>Linie wird flacher: R steigt (Metalle wie Kupfer und Eisen)</li><li>Linie wird steiler: R sinkt (Graphit)</li></ol>'
+  };
+  SIM.start({ klein: 'Physik 9b · 3.9 Kennlinien und Gesetz von Ohm', titel: 'Kennlinien-Labor', teile: [teil1, teil2, teil3] });
+})();
+</script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7;color:#fff"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>
