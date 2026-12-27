@@ -323,10 +323,10 @@ function Box(cfg) {
 
 /* ---------------- Zeichnen der Teilchen ---------------- */
 function Ansicht(box, par) {
-  // Hintergrund: Wasser (blau, leichte Wellen) und Eiswürfel (hellblau) hinter den Teilchen
-  const gWasser = el('path', { d: '', fill: '#DCEEFB', opacity: 0 }, par);
+  // Hintergrund: nur Umrisse (Eiswürfel, Wasseroberfläche), innen weiß – zwischen den Teilchen ist nichts
+  const gWasser = el('path', { d: '', fill: '#fff', opacity: 0 }, par);
   const gWelle = el('path', { d: '', fill: 'none', stroke: '#8CC3EC', 'stroke-width': 2.2, opacity: 0 }, par);
-  const gEis = el('rect', { x: 0, y: 0, width: 0, height: 0, rx: 7, fill: '#EAF6FD', stroke: '#A9D3EA', 'stroke-width': 2, opacity: 0 }, par);
+  const gEis = el('rect', { x: 0, y: 0, width: 0, height: 0, rx: 7, fill: '#fff', stroke: '#A9D3EA', 'stroke-width': 2, opacity: 0 }, par);
   const gGlanz = el('path', { d: '', fill: 'none', stroke: '#fff', 'stroke-width': 3, 'stroke-linecap': 'round', opacity: 0 }, par);
   let pegel = null, phase = 0, tAlt = performance.now();
   function hintergrund() {
