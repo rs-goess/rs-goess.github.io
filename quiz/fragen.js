@@ -741,9 +741,9 @@ window.QUIZZE = {
       { art: 'wahl', zeit: 20, f: 'Ein Siliziumkristall ist mit Phosphor n-dotiert. Wie ist er insgesamt geladen?',
         a: ['neutral', 'negativ', 'positiv', 'Das hängt vom Licht ab.'], r: 0,
         info: 'Phosphor bringt ein Elektron mehr mit, aber auch ein Proton mehr.' },
-      { art: 'schaetzen', zeit: 25, f: 'Ab welcher Spannung lässt eine Siliziumdiode merklich Strom durch?',
+      { art: 'schaetzen', zeit: 25, f: 'Ab welcher Spannung steigt der Strom durch eine Siliziumdiode stark an?',
         wert: 0.7, einheit: 'V', spanne: 0.7,
-        info: 'Die Schwellenspannung liegt bei etwa 0,7 V. Davor fließt fast kein Strom.' },
+        info: 'Ab 0,6 V fließt wenig Strom, ab etwa 0,7 V steigt er stark. Das ist die Schwellenspannung.' },
       { art: 'schaetzen', bild: 'sonnenblume', zeit: 25, f: 'Wie viel Prozent der Strahlungsenergie macht ein modernes Solarmodul auf dem Dach zu elektrischer Energie?',
         wert: 22, einheit: '%', spanne: 30,
         info: 'Es sind etwa 22 %. Der Rest wird vor allem zu Wärme.' }
