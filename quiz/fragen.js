@@ -735,7 +735,7 @@ window.QUIZZE = {
         info: 'Der Widerstand ist direkt proportional zur Länge.' },
       { art: 'schaetzen', zeit: 60, f: 'Rückblick: Ein Föhn mit 1800 W läuft 10 Minuten. Wie viele kWh braucht er?',
         wert: 0.3, einheit: 'kWh', spanne: 0.3,
-        info: 'E = P · t = 1,8 kW · {1|6} h = 0,30 kWh' },
+        info: '*W* = *P* · *t* = 1,8 kW · {1|6} h = 0,30 kWh' },
       { art: 'wahl', bild: 'nabenmotor', zeit: 25, f: 'Rückblick: Welches Teil polt im Gleichstrommotor den Strom in der Spule um?',
         a: ['der Dauermagnet', 'der Stator', 'die Batterie', 'der Kommutator'], r: 3,
         info: 'Nach jeder halben Umdrehung schaltet er um. Eine Diode könnte das nicht, sie sperrt nur.' }
