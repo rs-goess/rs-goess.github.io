@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3B47">
+<title>3.12 Halbleiter – Simulation</title>
+<link rel="stylesheet" href="../assets/sim.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237A2E8E'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23fff' stroke-width='5'/%3E%3Cpath d='M32 32 L45 19' stroke='%23FFD23F' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<noscript><p style="color:#fff;padding:16px">Für die Simulation muss JavaScript eingeschaltet sein.</p></noscript>
+<script src="../assets/sim.js"></script>
+<script src="../assets/sim-em.js"></script>
+<script src="../assets/sim-hl.js"></script>
+<script>
+/* 3.12 Halbleiter (10.06., 14.06.) und 3.13 Dotieren (16.06.). Das Gitter mit Elektronen und Löchern steht in assets/sim-hl.js.
+   Modell: Die Zahl der gezeigten Paare ist nur ein Bild für „wenige“ und „viele“. In echt kommt auf sehr viele Millionen Atome ein Paar. */
+(function () {
+  var t = SIM.text, p = SIM.p, z = SIM.z, D = HL.draht, INFO_L = 'das <b>Loch</b>';
+  /* Stromkreis um den Kristall: Minuspol links, Pluspol rechts */
+  function kreis(K, an, tempo, weg, wert) {
+    var k = K.kante, u = 372, m = (k[2] + k[3]) / 2, li = [[230, u], [24, u], [24, m], [k[0], m]], re = [[k[1], 88], [578, 88]], re2 = [[702, 88], [742, 88], [742, u], [322, u]];
+    var s = D(li) + D(re) + D(re2) + '<rect x="' + (k[0] - 10) + '" y="' + k[2] + '" width="10" height="' + (k[3] - k[2]) + '" fill="#8b979f"/><rect x="' + k[1] + '" y="' + k[2] + '" width="10" height="' + (k[3] - k[2]) + '" fill="#8b979f"/>';
+    if (tempo > 0) s += EM.kette(li, weg, 34, 5) + EM.kette(re, weg, 34, 5) + EM.kette(re2, weg, 34, 5);
+    if (an) s += EM.batterie(276, u, 'r');
+    else s += '<path d="M230 ' + u + 'L314 ' + (u - 26) + '" stroke="' + HL.DR + '" stroke-width="3"/><circle cx="230" cy="' + u + '" r="5" fill="' + HL.DR + '"/><circle cx="322" cy="' + u + '" r="5" fill="' + HL.DR + '"/>';
+    return s + HL.zeiger(640, 88, an ? wert : 0, 'Stromstärke');
+  }
+  var gitter = { spalten: 7, zeilen: 5, x: 82, y: 58, dx: 66, dy: 62 };
+
+  /* ---------- Teil 1: Eigenleitung ---------- */
+  var A = { T: 20, an: false, art: 'viele', metall: true, weg: 0 }, KA = HL.kristall(gitter);
+  var menge = function (T) { return Math.exp((T - 100) / 45); };                    // Anteil der Paare, 1 bei 100 °C
+  function stelleA() {
+    KA.leer(); KA.still = KA.fest = KA.gerade = A.art === 'eins'; KA.gross = A.art === 'eins' ? 10 : 7.5; KA.hopp = A.art === 'eins' ? 1.1 : 0.45;
+    if (A.art === 'eins') { var b = KA.b.findIndex(function (q) { return q.a[1] === 2 && q.b[1] === 2 && q.a[0] === 4; }); KA.lochBei(b); A.schritte = 0; }
+  }
+  var teil1 = {
+    name: 'Eigenleitung', h: 404,
+    ziel: 'Finde heraus, warum Silizium warm besser leitet als kalt.',
+    tipp: 'Zwischen zwei Silizium-Atomen halten zwei Elektronen die Bindung. Große hellblaue Teilchen sind frei. Leere orange Kreise sind Löcher.',
+    weiter: 'Wärme kann Elektronen lösen. Schafft das auch Licht?',
+    start: stelleA,
+    bedien: [
+      SIM.auswahl(A, 'art', 'Ansicht', [['viele', 'ganzer Kristall'], ['eins', 'ein Loch, Schritt für Schritt']], stelleA),
+      Object.assign(SIM.regler(A, 'T', 'Temperatur', -50, 100, 5, function (v) { return z(v) + ' °C'; }, 'kalt', 'heiß'), { wenn: function () { return A.art === 'viele'; } }),
+      Object.assign(SIM.knopf(function () { return A.an ? 'Spannung ausschalten' : 'Spannung anlegen'; }, function () { A.an = !A.an; }, 'Stromkreis'), { wenn: function () { return A.art === 'viele'; } }),
+      Object.assign(SIM.knopf('Nächstes Elektron rückt nach', function () { if (KA.zu.length) return; KA.schritt(); A.schritte++; }, 'Vermute zuerst: Wohin wandert das Loch?'), { wenn: function () { return A.art === 'eins'; } }),
+      Object.assign(SIM.schalter(A, 'Im Diagramm', [['metall', 'mit Metall vergleichen']]), { wenn: function () { return A.art === 'viele'; } })
+    ],
+    lauf: function (dt) {
+      var eins = A.art === 'eins';
+      KA.feld = eins || A.an ? 1 : 0; KA.paare = Math.round(12 * menge(A.T)); KA.zittern = eins ? 0.4 : 0.6 + 3 * (A.T + 50) / 150;
+      if (!eins && A.an) A.weg += dt * 70 * menge(A.T);
+      return KA.lauf(dt);
+    },
+    bild: function () {
+      if (A.art === 'eins') {
+        var s = KA.bild(), k = KA.kante;
+        s += '<rect x="' + (k[0] - 10) + '" y="' + k[2] + '" width="10" height="' + (k[3] - k[2]) + '" fill="#8b979f"/><rect x="' + k[1] + '" y="' + k[2] + '" width="10" height="' + (k[3] - k[2]) + '" fill="#8b979f"/>' + t(24, 192, '−', 'lbl fett').replace('class=', 'style="font-size:34px" class=') + t(538, 192, '+', 'lbl fett').replace('class=', 'style="font-size:34px" class=');
+        s += t(650, 110, 'Elektronen', 'lbl fett') + EM.pfeil(590, 134, 710, 134, EM.ELEK, 7) + t(650, 214, 'Loch', 'lbl fett') + EM.pfeil(710, 238, 590, 238, HL.OR, 7);
+        return s + t(280, 376, A.schritte ? 'nachgerückt: ' + A.schritte + (A.schritte === 1 ? ' Elektron' : ' Elektronen') : 'Dem Loch fehlt ein Elektron.', 'lbl');
+      }
+      var m = menge(A.T), gx = 566, gy = 326, X = function (T) { return gx + (T + 50) * 1.02; }, d = '', q;
+      for (q = -50; q <= 100; q += 5) d += (q > -50 ? 'L' : 'M') + p(X(q)) + ' ' + p(gy - 118 * Math.exp(-(q + 50) / 45));
+      var y = gy - 118 * Math.exp(-(A.T + 50) / 45);
+      return KA.bild() + kreis(KA, A.an, A.an && m > 0.05 ? m : 0, A.weg, m * 0.92) + HL.achsen(gx, gy, 150, 118, 'Temperatur', 'Widerstand') +
+        (A.metall ? '<path d="M' + X(-50) + ' ' + (gy - 26) + 'L' + X(100) + ' ' + (gy - 46) + '" stroke="#8A949C" stroke-width="2.5" stroke-dasharray="7 5"/>' + t(X(98), gy - 54, 'Metall', 'lblk', 'end') : '') +
+        '<path d="' + d + '" fill="none" stroke="#0E7490" stroke-width="3.5"/><circle cx="' + p(X(A.T)) + '" cy="' + p(y) + '" r="8" fill="#FFD23F" stroke="#1f2f3d" stroke-width="2.5"/>';
+    },
+    info: function () {
+      if (A.art === 'eins') return A.schritte ? 'Ein Elektron ist nach <b>rechts</b> gerückt, zum Pluspol. Deshalb liegt ' + INFO_L + ' jetzt weiter <b>links</b>.' : 'Links ist der Minuspol, rechts der Pluspol. Welches Elektron rückt in das Loch nach?';
+      var n = Math.round(12 * menge(A.T));
+      return (n ? 'Bei ' + z(A.T) + ' °C zeigt das Modell <b>' + n + ' ' + (n === 1 ? 'Paar' : 'Paare') + '</b> aus Elektron und Loch. ' : 'Bei ' + z(A.T) + ' °C ist fast jedes Elektron fest gebunden. ') +
+        (A.an ? (n ? 'Freie Elektronen wandern zum Pluspol, Löcher zum Minuspol.' : 'Es fließt fast kein Strom.') : 'Ohne Spannung bewegen sie sich ungeordnet.');
+    },
+    auftr: [
+      ['Erwärme den Kristall langsam von −50 °C auf 100 °C. Was entsteht?', 'Die Atome schwingen stärker. Immer mehr Elektronen lösen sich aus ihrer Bindung. Jedes hinterlässt ein <b>Loch</b>. Es entstehen also immer <b>Paare</b> aus Elektron und Loch.'],
+      ['Lege eine Spannung an. Wohin wandern die Elektronen, wohin die Löcher?', 'Die freien Elektronen wandern zum <b>Pluspol</b>. Die Löcher wandern zum <b>Minuspol</b>, also entgegengesetzt.'],
+      ['Wähle „ein Loch, Schritt für Schritt“. Was bewegt sich wirklich?', 'Es bewegen sich nur <b>Elektronen</b>. Eines rückt in das Loch nach und hinterlässt an seinem alten Platz ein neues Loch. Das sieht so aus, als würde das Loch wandern. Beim Rollenspiel mit den Stühlen ist es genauso.'],
+      ['Warum sinkt der Widerstand beim Erwärmen, bei einem Metall aber nicht?', 'Im Halbleiter kommen beim Erwärmen <b>viele neue bewegliche Ladungen</b> dazu. Im Metall ist die Zahl der freien Elektronen immer gleich groß. Dort stören nur die stärker schwingenden Gitterionen, der Widerstand steigt.'],
+      ['Manchmal fällt ein Elektron in ein Loch. Was bedeutet das?', 'Elektron und Loch verschwinden als Paar, die Bindung ist wieder vollständig. Bei gleicher Temperatur entstehen genauso viele Paare neu, wie verschwinden.']
+    ],
+    merke: '<ol><li>In einem kalten Halbleiter sind fast alle Elektronen gebunden. Er leitet sehr schlecht.</li><li>Beim Erwärmen entstehen <b>Paare aus freien Elektronen und Löchern</b>. Deshalb sinkt der Widerstand. Das heißt <b>Eigenleitung</b>.</li><li>Elektronen wandern zum Pluspol, Löcher zum Minuspol.</li></ol><p style="margin:6px 0 0">Modell: In echt gibt es bei Raumtemperatur nur ein Paar auf viele Milliarden Atome.</p>'
+  };
+
+  /* ---------- Teil 2: Licht ---------- */
+  var B = { art: 'lampe', an: true, d: 60, h: 3.5, werte: [], weg: 0 }, KB = HL.kristall({ spalten: 7, zeilen: 4, x: 82, y: 166, dx: 66, dy: 55, licht: true, zittern: 1.1, wechsel: 1.6 });
+  /* Beispielwerte: Taschenlampe 50 cd, Fotowiderstand 10 kΩ bei 10 lx, im Dunkeln 1 MΩ */
+  var lux = function () { return B.art === 'lampe' ? (B.an ? 50 / Math.pow(B.d / 100, 2) : 0) : Math.pow(10, B.h); };
+  var ohm = function () { return Math.min(1e6, 50000 * Math.pow(Math.max(lux(), 1e-6), -0.7)); };
+  var zeigR = function (R) { return R >= 999999 ? '1000 kΩ' : R >= 99500 ? z(R / 1000) + ' kΩ' : R >= 9950 ? z(R / 1000, 0) + ' kΩ' : R >= 1000 ? z(R / 1000, 1) + ' kΩ' : z(Math.round(R / 10) * 10) + ' Ω'; };
+  var paareB = function () { return lux() < 0.02 ? 0 : Math.round(SIM.clamp(1 + 2.7 * Math.log10(1 + lux()), 1, 13)); };
+  var TAG = function (h) { return h < 0 ? 'Nacht' : h < 1.6 ? 'Dämmerung' : h < 3.3 ? 'trüber Tag' : 'heller Tag'; };
+  function laterne(x, y, an) {
+    return (an ? '<path d="M' + (x - 34) + ' ' + (y + 6) + 'L' + (x - 84) + ' ' + (y + 128) + 'H' + (x + 16) + 'L' + (x - 6) + ' ' + (y + 6) + 'Z" fill="#FFD23F" opacity=".42"/>' : '') + '<path d="M' + (x + 44) + ' ' + (y + 128) + 'V' + (y + 4) + 'Q' + (x + 44) + ' ' + (y - 14) + ' ' + (x + 20) + ' ' + (y - 14) + 'H' + (x - 6) + '" fill="none" stroke="#4A5560" stroke-width="7"/><path d="M' + (x - 38) + ' ' + (y + 6) + 'L' + (x - 30) + ' ' + (y - 16) + 'H' + (x - 4) + 'L' + (x - 2) + ' ' + (y + 6) + 'Z" fill="' + (an ? '#FFE27A' : '#cfd6db') + '" stroke="#1f2f3d" stroke-width="2.4"/><path d="M' + (x - 92) + ' ' + (y + 128) + 'H' + (x + 72) + '" stroke="#8b979f" stroke-width="3"/>';
+  }
+  var teil2 = {
+    name: 'Licht', h: 410,
+    ziel: 'Finde heraus, was Licht mit dem Widerstand eines Fotowiderstands macht.',
+    tipp: 'Jeder gelbe Pfeil steht für eine Portion Licht. Die Werte sind Beispiele, dein Fotowiderstand kann abweichen.',
+    weiter: 'Wärme und Licht machen Halbleiter leitend. In Teil 3 geht es ohne beides: mit fremden Atomen.',
+    start: function () { KB.leer(); },
+    bedien: [
+      SIM.auswahl(B, 'art', 'Versuch', [['lampe', 'Taschenlampe'], ['tag', 'Straßenlaterne']]),
+      Object.assign(SIM.knopf(function () { return B.an ? 'Lampe ausschalten' : 'Lampe einschalten'; }, function () { B.an = !B.an; }, 'Der Raum ist dunkel'), { wenn: function () { return B.art === 'lampe'; } }),
+      Object.assign(SIM.regler(B, 'd', 'Abstand der Taschenlampe', 10, 100, 5, function (v) { return v + ' cm'; }, 'nah', 'weit weg'), { wenn: function () { return B.art === 'lampe'; } }),
+      Object.assign(SIM.knopf(function () { return B.werte.length >= 4 ? 'Messwerte löschen' : 'Messwert eintragen'; }, function () { if (B.werte.length >= 4) B.werte = []; else B.werte.push([B.an ? B.d + ' cm' : 'dunkel', zeigR(ohm())]); }, 'Messreihe'), { wenn: function () { return B.art === 'lampe'; } }),
+      Object.assign(SIM.regler(B, 'h', 'Tageslicht', -1.5, 4.5, 0.1, TAG, 'Nacht', 'Mittag'), { wenn: function () { return B.art === 'tag'; } })
+    ],
+    lauf: function (dt) { KB.paare = paareB(); KB.feld = 0.6; KB.lichtY = B.art === 'lampe' ? 100 : 40; return KB.lauf(dt); },
+    bild: function () {
+      var k = KB.kante, s = '', y, lx = lux();
+      if (B.art === 'lampe') {
+        y = 62 - (B.d - 10) * 0.42;
+        if (B.an) s += SIM.flaeche([[256, y + 40], [304, y + 40], [k[1], k[2]], [k[0], k[2]]], '', 'fill="#FFD23F" opacity="' + p(SIM.clamp(0.75 - B.d / 180, 0.2, 0.7) * 10) / 10 + '"');
+        s += '<path d="M268 ' + (y - 24) + 'H292V' + (y + 18) + 'L306 ' + (y + 40) + 'H254L268 ' + (y + 18) + 'Z" fill="#4A5560" stroke="#1f2f3d" stroke-width="2"/><rect x="254" y="' + (y + 34) + '" width="52" height="7" fill="' + (B.an ? '#FFF0A8' : '#cfd6db') + '"/>' + t(330, 44, B.an ? 'Abstand ' + B.d + ' cm' : 'Lampe aus', 'lbl', 'start');
+      } else {
+        var h = SIM.clamp((B.h + 1.5) / 6, 0, 1);
+        s += '<rect x="' + k[0] + '" y="14" width="' + (k[1] - k[0]) + '" height="' + (k[2] - 14) + '" rx="6" fill="hsl(205,' + Math.round(35 + 35 * h) + '%,' + Math.round(22 + 60 * h) + '%)"/><circle cx="' + p(k[0] + 40 + 180 * h) + '" cy="' + p(104 - 56 * h) + '" r="22" fill="' + (h > 0.35 ? '#FFD23F' : '#E9EDF2') + '"/>' + t(k[1] - 16, 44, TAG(B.h), h > 0.55 ? 'lbl fett' : 'lbl fett hell', 'end');
+      }
+      var m = 248; s += D([[k[0], m], [24, m], [24, 388], [600, 388], [600, 84]]) + D([[k[1], m], [560, m], [560, 84]]) + '<rect x="' + (k[0] - 10) + '" y="' + k[2] + '" width="10" height="' + (k[3] - k[2]) + '" fill="#8b979f"/><rect x="' + k[1] + '" y="' + k[2] + '" width="10" height="' + (k[3] - k[2]) + '" fill="#8b979f"/>' + KB.bild();
+      s += HL.anzeige(650, 62, 'Ω', zeigR(ohm()), 204) + t(280, 378, 'Fotowiderstand (stark vergrößert)', 'lblk');
+      return s + (B.art === 'lampe' ? HL.tabelle(612, 160, 142, [['Abstand', 38], ['R', 104]], B.werte, 4) : laterne(692, 210, ohm() > 10000) + t(686, 368, ohm() > 10000 ? 'Laterne an' : 'Laterne aus', 'lbl fett'));
+    },
+    info: function () {
+      if (B.art === 'tag') return ohm() > 10000 ? 'Es ist zu dunkel, der Widerstand ist groß. Ab 10 kΩ schaltet die Elektronik die Laterne <b>ein</b>.' : 'Das Licht löst viele Elektronen, der Widerstand ist klein. Die Laterne bleibt <b>aus</b>.';
+      return B.an ? 'Das Licht löst Elektronen aus ihren Bindungen. Der Widerstand beträgt <b>' + zeigR(ohm()) + '</b>.' : 'Im Dunkeln gibt es fast keine freien Elektronen. Der Widerstand ist mit rund <b>1000 kΩ</b> sehr groß.';
+    },
+    auftr: [
+      ['Miss den Widerstand im Dunkeln, bei 100 cm, bei 50 cm und bei 10 cm. Was fällt dir auf?', 'Je <b>näher</b> die Lampe, desto <b>kleiner</b> der Widerstand. Im Dunkeln ist er sehr groß.'],
+      ['Was macht das Licht im Kristall?', 'Eine Portion Licht löst ein Elektron aus seiner Bindung. Es entsteht ein <b>Paar</b> aus freiem Elektron und Loch, wie beim Erwärmen. Mehr bewegliche Ladungen bedeuten einen kleineren Widerstand.'],
+      ['Schalte die Lampe aus. Warum bleibt der Widerstand nicht klein?', 'Die Elektronen fallen nach kurzer Zeit wieder in Löcher. Ohne Licht entstehen keine neuen Paare, also steigt der Widerstand.'],
+      ['Wechsle zur Straßenlaterne. Wann schaltet sie ein, und woher weiß sie das?', 'In der Dämmerung wird der Widerstand größer als 10 kΩ. Dann schaltet eine Elektronik die Laterne ein. Der Fotowiderstand liefert nur den <b>Messwert</b>, er ist der Sensor.']
+    ],
+    merke: '<ol><li>Licht löst im Halbleiter Elektronen. Es entstehen <b>Paare aus freien Elektronen und Löchern</b>.</li><li>Je heller es ist, desto <b>kleiner</b> ist der Widerstand eines Fotowiderstands (LDR).</li><li>Beim Heißleiter (NTC) macht das die Wärme, beim Fotowiderstand das Licht.</li></ol>'
+  };
+
+  /* ---------- Teil 3: Dotieren ---------- */
+  var STOFF = { P: ['Phosphor', 5], As: ['Arsen', 5], B: ['Bor', 3], Al: ['Aluminium', 3] }, ORTE = ['1,1', '4,1', '2,3', '5,3'];
+  var C = { art: 'P', modus: 'bau', an: false, weg: 0, frage: null, antwort: null, richtig: 0, runden: 0 }, KC = HL.kristall(Object.assign({ fest: true, zittern: 1 }, gitter));
+  var spender = function (s) { return STOFF[s][1] === 5; };
+  function rein(o) {                                                                  // Fremdatom einsetzen: freies Elektron oder Loch entsteht
+    KC.fremd[o] = C.modus === 'bau' ? C.art : C.frage;
+    var q = o.split(','), x = KC.x + q[0] * KC.dx, y = KC.y + q[1] * KC.dy;
+    if (spender(KC.fremd[o])) KC.elektron(x + 24, y + 22);
+    else KC.lochBei(KC.b.findIndex(function (b) { return b.a[0] === +q[0] && b.a[1] === +q[1] && b.b[0] === +q[0] + 1; }));
+  }
+  function stelleC() { KC.leer(); KC.fremd = {}; if (C.modus === 'quiz') neueFrage(); }
+  function neueFrage() { var l = Object.keys(STOFF).filter(function (s) { return s !== C.frage; }); C.frage = l[Math.floor(Math.random() * l.length)]; C.antwort = null; KC.leer(); KC.fremd = {}; ORTE.slice(0, 3).forEach(function (o) { KC.fremd[o] = C.frage; }); }
+  var bau = function () { return C.modus === 'bau'; }, quiz = function () { return !bau(); };
+  var antwortKnopf = function () {
+    return { html: '<span class="lab">Wie leitet dieser Kristall?</span><button type="button" class="knopf">n-leitend</button><button type="button" class="knopf">p-leitend</button><button type="button" class="knopf">Neuer Kristall</button>', wenn: quiz,
+      an: function (e) { e.querySelectorAll('button').forEach(function (b, i) { b.onclick = function () { if (i === 2) neueFrage(); else { C.antwort = i === 0 ? 'n' : 'p'; C.runden++; if ((i === 0) === spender(C.frage)) C.richtig++; var l = Object.keys(KC.fremd); KC.leer(); l.forEach(rein); } SIM.neu(); }; }); },
+      neu: function (e) { e.querySelectorAll('button').forEach(function (b, i) { b.disabled = i < 2 ? !!C.antwort : !C.antwort; }); } };
+  };
+  var teil3 = {
+    name: 'Dotieren', h: 404,
+    ziel: 'Tausche einzelne Atome aus und finde heraus, warum der Kristall dann besser leitet.',
+    tipp: 'Tippe auf ein gestrichelt umrandetes Atom, um es auszutauschen. Die eigenen Paare des Siliziums sind hier weggelassen.',
+    weiter: 'Fertig! Was passiert, wenn sich ein n- und ein p-leitender Kristall berühren? Das siehst du in der <a href="sim-3-13-diode.html">Simulation zur Diode</a>.',
+    start: stelleC,
+    bedien: [
+      SIM.auswahl(C, 'modus', 'Modus', [['bau', 'selbst dotieren'], ['quiz', 'Kristall erkennen']], stelleC),
+      Object.assign(SIM.auswahl(C, 'art', 'Fremdes Atom', [['P', 'Phosphor (5 Außenelektronen)'], ['B', 'Bor (3 Außenelektronen)']], stelleC), { wenn: bau }),
+      antwortKnopf(),
+      Object.assign(SIM.knopf(function () { return C.an ? 'Spannung ausschalten' : 'Spannung anlegen'; }, function () { C.an = !C.an; }, 'Stromkreis'), { wenn: function () { return bau() || C.antwort; } }),
+      Object.assign(SIM.knopf('Wieder reines Silizium', stelleC, 'Neu anfangen'), { wenn: bau })
+    ],
+    tippe: function (o) {
+      if (!bau()) return;
+      if (KC.fremd[o]) { delete KC.fremd[o]; if (spender(C.art)) KC.e.pop(); else { var h = KC.l.pop(); KC.zu = KC.zu.filter(function (q) { return q.h !== h; }); } } else rein(o);
+    },
+    lauf: function (dt) {
+      var n = Object.keys(KC.fremd).length, zu = quiz() && !C.antwort; KC.feld = C.an && !zu ? 1 : 0; KC.zeigeLadung = !zu;
+      if (C.an && !zu) C.weg += dt * 17 * n;
+      return KC.lauf(dt);
+    },
+    bild: function () {
+      var n = Object.keys(KC.fremd).length, zu = quiz() && !C.antwort, an = C.an && !zu, s = KC.bild() + kreis(KC, an, an && n ? 1 : 0, C.weg, n * 0.22), sp = spender(bau() ? C.art : C.frage);
+      if (bau()) ORTE.forEach(function (o) { var q = o.split(','), a = [KC.x + q[0] * KC.dx, KC.y + q[1] * KC.dy]; s += '<circle data-tipp="' + o + '" class="tippRahmen" style="' + (KC.fremd[o] ? 'fill:transparent' : '') + '" cx="' + a[0] + '" cy="' + a[1] + '" r="25"/>'; });
+      if (zu) return s + t(640, 226, STOFF[C.frage][0] + ' (' + C.frage + ')', 'lbl fett') + t(640, 254, STOFF[C.frage][1] + ' Außenelektronen', 'lbl') + t(640, 300, 'Silizium (Si)', 'lblk') + t(640, 324, '4 Außenelektronen', 'lblk');
+      s += t(640, 196, 'Ladung im Kristall', 'lbl fett');
+      if (!n) return s + t(640, 230, 'keine freie Ladung', 'lblk') + t(640, 330, 'zusammen: 0', 'lbl fett');
+      for (var i = 0; i < n; i++) {
+        var x = 640 + (i - (n - 1) / 2) * 34;
+        s += '<circle cx="' + x + '" cy="222" r="12" fill="' + (sp ? '#D8433B' : '#1F6E99') + '"/><text x="' + x + '" y="229" text-anchor="middle" style="font-size:21px;font-weight:bold" fill="#fff">' + (sp ? '+' : '−') + '</text>' + (sp ? EM.elektron(x, 278, 9) : HL.loch(x, 278, 9));
+      }
+      return s + t(640, 254, 'fest im Gitter', 'lblk') + t(640, 308, sp ? 'freie Elektronen' : 'Löcher', 'lblk') + t(640, 342, 'zusammen: 0', 'lbl fett');
+    },
+    info: function () {
+      var n = Object.keys(KC.fremd).length;
+      if (quiz()) {
+        var f = STOFF[C.frage], ok = (C.antwort === 'n') === spender(C.frage);
+        if (!C.antwort) return 'In diesem Kristall sitzen Atome von <b>' + f[0] + '</b>. Wie leitet er?' + (C.runden ? ' Bisher richtig: ' + C.richtig + ' von ' + C.runden + '.' : '');
+        return (ok ? '<span class="gut">Richtig.</span> ' : '<span class="nochmal">Noch nicht.</span> ') + f[0] + ' hat ' + f[1] + ' Außenelektronen. ' + (spender(C.frage) ? 'Eines ist übrig und frei: <b>n-leitend</b>.' : 'Eines fehlt, es entsteht ein Loch: <b>p-leitend</b>.') + ' Bisher richtig: ' + C.richtig + ' von ' + C.runden + '.';
+      }
+      if (!n) return 'Reines Silizium: Jedes Atom hat 4 Außenelektronen, alle sind in Bindungen. Der Kristall leitet kaum.';
+      return spender(C.art) ? 'Phosphor braucht für die Bindungen nur 4 seiner 5 Außenelektronen. Das fünfte ist <b>frei</b>. Der Kristall ist <b>n-leitend</b>.' : 'Bor hat nur 3 Außenelektronen. In einer Bindung fehlt eines, es entsteht ein <b>Loch</b>. Der Kristall ist <b>p-leitend</b>.';
+    },
+    auftr: [
+      ['Setze ein Phosphor-Atom ein. Was passiert mit dem fünften Außenelektron?', 'Es wird für keine Bindung gebraucht und ist schon bei Raumtemperatur <b>frei beweglich</b>. Der Kristall ist <b>n-leitend</b> (n wie negativ, weil Elektronen die beweglichen Ladungen sind).'],
+      ['Wechsle zu Bor. Was ist jetzt anders?', 'Bor hat ein Außenelektron zu wenig. In einer Bindung entsteht ein <b>Loch</b>. Elektronen aus Nachbarbindungen rücken nach, das Loch wandert. Der Kristall ist <b>p-leitend</b> (p wie positiv).'],
+      ['Lege eine Spannung an und setze nacheinander vier Atome ein. Was zeigt das Messgerät?', 'Je mehr fremde Atome, desto mehr bewegliche Ladungen und desto <b>größer</b> die Stromstärke.'],
+      ['Ist ein n-leitender Kristall negativ geladen? Sieh dir rechts die Ladungen an.', '<b>Nein, er ist neutral.</b> Zu jedem freien Elektron gehört ein Phosphor-Atom, das jetzt einfach positiv geladen im Gitter sitzt. Zusammen ergibt das null. Beim p-leitenden Kristall ist es genauso.'],
+      ['Wähle „Kristall erkennen“. Schaffst du fünf richtige hintereinander?', 'Zähle die Außenelektronen: <b>5</b> heißt eines übrig, also n-leitend. <b>3</b> heißt eines fehlt, also p-leitend.']
+    ],
+    merke: '<ol><li><b>Dotieren</b> heißt: Man baut gezielt fremde Atome in den Halbleiter ein. Er leitet dann viel besser.</li><li><b>n-leitend:</b> Atome mit 5 Außenelektronen, freie Elektronen.</li><li><b>p-leitend:</b> Atome mit 3 Außenelektronen, bewegliche Löcher.</li><li>Der Kristall bleibt immer <b>elektrisch neutral</b>.</li></ol><p style="margin:6px 0 0">Modell: In echt reicht oft schon ein fremdes Atom auf eine Million Silizium-Atome.</p>'
+  };
+  SIM.start({ klein: 'Physik 9b · 3.12 Halbleiter und 3.13 Dotieren', titel: 'Was passiert in einem Halbleiter?', teile: [teil1, teil2, teil3] });
+})();
+</script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7;color:#fff"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>

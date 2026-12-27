@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3B47">
+<title>3.13 Diode – Simulation</title>
+<link rel="stylesheet" href="../assets/sim.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237A2E8E'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23fff' stroke-width='5'/%3E%3Cpath d='M32 32 L45 19' stroke='%23FFD23F' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
+</head>
+<body>
+<noscript><p style="color:#fff;padding:16px">Für die Simulation muss JavaScript eingeschaltet sein.</p></noscript>
+<script src="../assets/sim.js"></script>
+<script src="../assets/sim-em.js"></script>
+<script src="../assets/sim-hl.js"></script>
+<script>
+/* 3.13 pn-Übergang (17.06.), Diode (21.06.), LED (23.06.), Gleichrichter (24.06.). Überall n-Gebiet links, p-Gebiet rechts.
+   Der Pfeil im Schaltzeichen zeigt vom p- zum n-Gebiet, also gegen die Elektronen. Bewegung stark verlangsamt, nicht maßstäblich. */
+(function () {
+  var t = SIM.text, p = SIM.p, z = SIM.z, D = HL.draht;
+
+  /* ---------- Teil 1: pn-Übergang ---------- */
+  var SP = [24, 72, 120, 168, 216, 264], ZE = [96, 146, 196, 246], MI = 380, RAND = 292, BREIT = { ohne: 98, durch: 10, sperr: 194 };
+  var A = { zus: false, bat: 'ohne', w: 0, e: [], l: [], weg: 0, uhr: 0, takt: 0 };
+  function neuA() { A.w = 0; A.bat = 'ohne'; A.e = []; A.l = []; A.uhr = 0; SP.forEach(function (x) { ZE.forEach(function (y) { A.e.push(teilchen(MI - x, y)); A.l.push(teilchen(MI + x, y)); }); }); }
+  function teilchen(x, y) { return { x: x + HL.zufall(-14, 14), y: y + HL.zufall(-14, 14), vx: 0, vy: 0 }; }
+  var frei = function (w) { return SP.filter(function (x) { return x > w; }).length * 4; };   // Ladungen außerhalb der Grenzschicht, je Seite
+  var naechstes = function (l) { var b = null; l.forEach(function (e) { if (!e.ziel && !e.fest && !e.raus && (!b || Math.abs(e.x - MI) < Math.abs(b.x - MI))) b = e; }); return b; };
+  var aussen = function (l) { var b = null; l.forEach(function (e) { if (!e.ziel && !e.fest && !e.raus && (!b || Math.abs(e.x - MI) > Math.abs(b.x - MI))) b = e; }); return b; };
+  function treffen() { var e = naechstes(A.e), h = naechstes(A.l); if (e && h) { e.ziel = h; h.fest = true; } }
+  function laufA(dt) {
+    var ziel = A.zus ? BREIT[A.bat] : 0, soll, rest = function (l) { return l.filter(function (e) { return !e.ziel && !e.fest && !e.raus; }).length; };
+    A.w += SIM.clamp(ziel - A.w, -70 * dt, 70 * dt); soll = frei(A.w);
+    A.uhr -= dt; A.takt -= dt;
+    if (A.uhr <= 0) {
+      if (rest(A.e) > soll) { if (A.bat === 'sperr') { aussen(A.e).raus = true; aussen(A.l).raus = true; } else treffen(); A.uhr = 0.09; }
+      else if (rest(A.e) < soll) { A.e.push({ x: MI - RAND + 4, y: HL.zufall(80, 262), vx: 60, vy: 0 }); A.l.push({ x: MI + RAND - 4, y: HL.zufall(80, 262), vx: -60, vy: 0 }); A.uhr = 0.09; }
+    }
+    if (A.bat === 'durch' && A.w < 24) { A.weg += dt * 62; if (A.takt <= 0) { treffen(); A.takt = 0.42; } }
+    [[A.e, -1], [A.l, 1]].forEach(function (q) {
+      q[0].forEach(function (e) {
+        if (e.ziel) { var dx = e.ziel.x - e.x, dy = e.ziel.y - e.y, d = Math.hypot(dx, dy), v = 190 * dt; if (d <= v) e.weg = e.ziel.weg = true; else { e.x += dx / d * v; e.y += dy / d * v; } return; }
+        if (e.fest) return;
+        if (e.raus) { e.x += q[1] * 260 * dt; if (Math.abs(e.x - MI) > RAND + 4) e.weg = true; return; }
+        e.vx += HL.zufall(-1, 1) * 700 * dt - e.vx * 1.4 * dt; e.vy += HL.zufall(-1, 1) * 700 * dt - e.vy * 1.4 * dt;
+        e.x += (e.vx + (A.bat === 'durch' ? -q[1] * 26 : 0)) * dt; e.y += e.vy * dt;
+        var a = Math.abs(e.x - MI), in0 = A.w + 9;
+        if (a < in0) { e.x += q[1] * Math.min(in0 - a, 150 * dt); if (e.vx * q[1] < 0) e.vx = -e.vx; }
+        if (a > RAND - 9) { e.x = MI + q[1] * (RAND - 9); if (e.vx * q[1] > 0) e.vx = -e.vx; }
+        if (e.y < 78) { e.y = 78; e.vy = Math.abs(e.vy); } if (e.y > 264) { e.y = 264; e.vy = -Math.abs(e.vy); }
+      });
+    });
+    A.e = A.e.filter(function (e) { return !e.weg; }); A.l = A.l.filter(function (e) { return !e.weg; });
+    return true;
+  }
+  function ionen(v) {
+    var s = '';
+    SP.forEach(function (x) { ZE.forEach(function (y) { [-1, 1].forEach(function (q) {
+      var auf = A.zus && x < A.w, f = q < 0 ? '#D8433B' : '#1F6E99', X = MI + q * (x + v);
+      s += '<g opacity="' + (auf ? 1 : 0.3) + '"><rect x="' + p(X - 10) + '" y="' + (y - 10) + '" width="20" height="20" rx="4" fill="' + (auf ? f : '#fff') + '" stroke="' + f + '" stroke-width="1.8"/><path d="M' + p(X - 5) + ' ' + y + 'H' + p(X + 5) + (q < 0 ? 'M' + p(X) + ' ' + (y - 5) + 'V' + (y + 5) : '') + '" stroke="' + (auf ? '#fff' : f) + '" stroke-width="2.4"/></g>';
+    }); }); });
+    return s;
+  }
+  var strom = function () { return A.bat === 'durch' && A.w < 24; };
+  var teil1 = {
+    name: 'pn-Übergang', h: 430,
+    ziel: 'Finde heraus, was an der Grenze zwischen n- und p-Gebiet passiert.',
+    tipp: 'Kästchen mit + und − sitzen fest im Gitter. Bewegen können sich nur die Elektronen (blau) und die Löcher (leere orange Kreise).',
+    weiter: 'So ein Bauteil heißt Diode. In Teil 2 baust du sie in einen Stromkreis ein.',
+    start: function () { A.zus = false; neuA(); },
+    bedien: [
+      SIM.knopf(function () { return A.zus ? 'Wieder trennen' : 'n- und p-Gebiet zusammenfügen'; }, function () { A.zus = !A.zus; neuA(); }, 'Vermute zuerst: Was passiert an der Grenze?'),
+      Object.assign(SIM.auswahl(A, 'bat', 'Batterie', [['ohne', 'keine'], ['durch', 'Minuspol am n-Gebiet'], ['sperr', 'Pluspol am n-Gebiet']]), { wenn: function () { return A.zus; } })
+    ],
+    lauf: laufA,
+    bild: function () {
+      var v = A.zus ? 0 : 26, li = MI - RAND, re = MI + RAND, s = '', u = 382, hell = strom() ? 1 : 0;
+      if (A.bat !== 'ohne') {
+        var du = A.bat === 'durch', w1 = [[380 - 54, u], [40, u], [40, 171], [li - 10, 171]], w2 = [[re + 10, 171], [720, 171], [720, u], [434, u]];
+        s += D(w1) + D(w2) + EM.batterie(380, u, du ? 'r' : 'l');
+        if (strom()) s += EM.kette(w1, A.weg, 34, 5) + EM.kette(w2, A.weg, 34, 5);
+        s += HL.lampe(590, u, hell, 19);
+      }
+      s += '<rect x="' + (li - v) + '" y="66" width="' + RAND + '" height="210" fill="#E3F1F8"/><rect x="' + (MI + v) + '" y="66" width="' + RAND + '" height="210" fill="#FCEEDF"/>';
+      if (A.zus && A.w > 2) s += '<rect x="' + p(MI - A.w) + '" y="66" width="' + p(2 * A.w) + '" height="210" fill="#fff" stroke="#5f6b74" stroke-width="1.6" stroke-dasharray="6 5"/>';
+      s += '<rect x="' + (li - v) + '" y="66" width="' + RAND + '" height="210" fill="none" stroke="#5f6b74" stroke-width="2"/><rect x="' + (MI + v) + '" y="66" width="' + RAND + '" height="210" fill="none" stroke="#5f6b74" stroke-width="2"/>';
+      if (A.zus) s += '<rect x="' + (li - 10) + '" y="66" width="10" height="210" fill="#8b979f"/><rect x="' + re + '" y="66" width="10" height="210" fill="#8b979f"/>';
+      s += ionen(v);
+      A.l.forEach(function (h) { s += HL.loch(h.x + v, h.y, 8); });
+      A.e.forEach(function (e) { s += EM.elektron(e.x - v, e.y, 8); });
+      s += t(MI - 190 - v, 50, 'n-Gebiet', 'lbl fett') + t(MI + 190 + v, 50, 'p-Gebiet', 'lbl fett');
+      if (A.zus) s += HL.diode(380, 34, 180, { gr: 0.9 }) + (A.w > 5 ? '<path d="M' + p(MI - A.w) + ' 288v8H' + p(MI + A.w) + 'v-8" fill="none" stroke="#5f6b74" stroke-width="2"/>' : '') + t(380, 322, A.bat === 'durch' && A.w < 24 ? 'Grenzschicht fast weg' : 'Grenzschicht', 'lbl fett');
+      return s;
+    },
+    info: function () {
+      if (!A.zus) return 'Beide Gebiete sind neutral: Zu jedem beweglichen Teilchen gehört eine feste Ladung im Gitter.';
+      if (A.bat === 'durch') return 'Die Batterie drückt Elektronen und Löcher zur Grenze. Die Grenzschicht wird <b>schmaler</b>. Ab etwa 0,7 V fließt Strom: <b>Durchlassrichtung</b>.';
+      if (A.bat === 'sperr') return 'Die Batterie zieht Elektronen und Löcher von der Grenze weg. Die Grenzschicht wird <b>breiter</b>. Es fließt kein Strom: <b>Sperrrichtung</b>.';
+      return 'An der Grenze fallen Elektronen in Löcher. Übrig bleibt eine <b>Grenzschicht ohne bewegliche Ladungen</b>.';
+    },
+    auftr: [
+      ['Füge die beiden Gebiete zusammen. Was passiert mit den Elektronen nahe der Grenze?', 'Sie wandern ins p-Gebiet und füllen dort Löcher. An der Grenze gibt es dann keine beweglichen Ladungen mehr. Dieser Bereich heißt <b>Grenzschicht</b>.'],
+      ['Warum wandern nicht alle Elektronen hinüber?', 'Links bleiben feste <b>positive</b> Ladungen zurück, rechts entstehen feste <b>negative</b>. Die negativen stoßen weitere Elektronen ab, die positiven halten sie zurück. Deshalb hört das Wandern von selbst auf.'],
+      ['Schließe den Minuspol an das n-Gebiet an. Was macht die Grenzschicht?', 'Sie wird <b>schmaler</b>, denn der Minuspol schiebt Elektronen zur Grenze und der Pluspol die Löcher. Ist die Spannung groß genug (etwa 0,7 V), fließt Strom. Die Lampe leuchtet.'],
+      ['Vertausche die Pole. Warum leuchtet die Lampe jetzt nicht?', 'Der Pluspol zieht die Elektronen aus der Grenze weg, der Minuspol die Löcher. Die Grenzschicht wird <b>breiter</b>. Ohne bewegliche Ladungen kann dort kein Strom fließen.']
+    ],
+    merke: '<ol><li>Berühren sich n- und p-Gebiet, entsteht eine <b>Grenzschicht</b> ohne bewegliche Ladungen.</li><li><b>Durchlassrichtung:</b> Minuspol am n-Gebiet. Die Grenzschicht wird schmaler, Strom fließt.</li><li><b>Sperrrichtung:</b> Pluspol am n-Gebiet. Die Grenzschicht wird breiter, es fließt kein Strom.</li></ol>'
+  };
+
+  /* ---------- Teil 2: Diode im Stromkreis und Kennlinie ---------- */
+  /* Kennlinie durch 0,5 V 0,2 mA · 0,6 V 1,5 mA · 0,7 V 12 mA · 0,75 V 35 mA · 0,8 V 100 mA (Werte der Stunde 21.06.), dazwischen Exponentialkurve */
+  var STUETZ = [[0.4, 0.027], [0.5, 0.2], [0.6, 1.5], [0.7, 12], [0.75, 35], [0.8, 100]];
+  function strommA(u) {
+    if (u <= 0) return 0; if (u < 0.4) return 0.027 * (Math.exp(u * 20) - 1) / (Math.exp(8) - 1);
+    for (var i = 1; i < STUETZ.length; i++) if (u <= STUETZ[i][0] || i === STUETZ.length - 1) { var a = STUETZ[i - 1], b = STUETZ[i]; return a[1] * Math.pow(b[1] / a[1], (u - a[0]) / (b[0] - a[0])); }
+  }
+  function kreisD(U, R) { var lo = 0, hi = Math.min(U, 0.85); for (var i = 0; i < 40; i++) { var m = (lo + hi) / 2; if (strommA(m) > (U - m) / R * 1000) hi = m; else lo = m; } return lo; }
+  /* Quelle unten: pol 1 = Minuspol links. dir 1 = Ring (n-Gebiet) links. Elektronen laufen vom Minuspol zum n-Gebiet. */
+  var B = { modus: 'mess', U: 0, pol: 1, dir: 1, punkte: {}, linie: false, weg: 0, r: null, antwort: null, ok: 0, alle: 0 };
+  var messB = function () { var du = B.pol * B.dir > 0, u = du ? kreisD(B.U, 100) : -B.U; return { du: du, u: u, i: du ? strommA(u) : 0 }; };
+  function merkPunkt() { var m = messB(); B.punkte[(m.du ? '' : '-') + B.U] = [m.u, m.i]; }
+  function frageB() { var alt = JSON.stringify(B.r); do { B.r = { pol: Math.random() < 0.5 ? 1 : -1, d: [Math.random() < 0.5 ? 1 : -1] }; if (Math.random() < 0.4) B.r.d.push(Math.random() < 0.6 ? B.r.d[0] : -B.r.d[0]); } while (JSON.stringify(B.r) === alt); B.antwort = null; }
+  var leuchtet = function () { return B.r.d.every(function (d) { return d * B.r.pol > 0; }); };
+  var WEG = [[166, 350], [50, 350], [50, 90], [390, 90], [390, 350], [274, 350]];
+  var quizB = function () { return B.modus === 'quiz'; }, messM = function () { return !quizB(); };
+  var teil2 = {
+    name: 'Diode und Kennlinie', h: 404,
+    ziel: 'Miss, wann eine Diode Strom durchlässt und ab welcher Spannung.',
+    tipp: 'Der Strich im Schaltzeichen ist das n-Gebiet. Auf dem Bauteil zeigt ihn ein Ring. Tippe die Diode an, um sie umzudrehen.',
+    weiter: 'Manche Dioden leuchten, wenn Strom fließt. Aber Vorsicht: Sie gehen leicht kaputt.',
+    start: function () { if (!B.r) frageB(); },
+    bedien: [
+      SIM.auswahl(B, 'modus', 'Modus', [['mess', 'messen'], ['quiz', 'Leuchtet die Lampe?']]),
+      Object.assign(SIM.regler(B, 'U', 'Spannung am Netzgerät', 0, 4.5, 0.1, function (v) { return z(v, 1) + ' V'; }, '0 V', '4,5 V'), { wenn: messM }),
+      Object.assign(SIM.auswahl(B, 'pol', 'Minuspol des Netzgeräts', [[1, 'links'], [-1, 'rechts']]), { wenn: messM }),
+      Object.assign(SIM.schalter(B, 'Diagramm', [['linie', 'ganze Kennlinie zeigen']]), { wenn: messM }),
+      Object.assign(SIM.knopf('Messpunkte löschen', function () { B.punkte = {}; }, 'Neu messen'), { wenn: messM }),
+      { html: '<span class="lab">Leuchtet die Lampe?</span><button type="button" class="knopf">ja</button><button type="button" class="knopf">nein</button><button type="button" class="knopf">Neue Schaltung</button>', wenn: quizB,
+        an: function (e) { e.querySelectorAll('button').forEach(function (b, i) { b.onclick = function () { if (i === 2) frageB(); else { B.antwort = i === 0 ? 'ja' : 'nein'; B.alle++; if ((i === 0) === leuchtet()) B.ok++; } SIM.neu(); }; }); },
+        neu: function (e) { e.querySelectorAll('button').forEach(function (b, i) { b.disabled = i < 2 ? !!B.antwort : !B.antwort; }); } }
+    ],
+    tippe: function () { if (messM()) B.dir = -B.dir; },
+    lauf: function (dt) {
+      if (quizB()) { if (B.antwort && leuchtet()) { B.weg += dt * 60 * B.r.pol; return true; } return false; }
+      var m = messB(); if (m.i < 0.05) return false; B.weg += dt * B.pol * (6 + m.i * 2); return true;
+    },
+    bild: function () {
+      var s = D(WEG), q = quizB(), m = q ? null : messB(), an = q ? B.antwort && leuchtet() : m.i >= 0.05, pol = q ? B.r.pol : B.pol;
+      if (an) s += EM.kette(WEG, B.weg, 34, 5.5);
+      s += EM.batterie(220, 350, pol > 0 ? 'r' : 'l') + HL.lampe(390, 220, q ? (an ? 1 : 0) : SIM.clamp(m.i / 38, 0, 1), 22);
+      if (q) {
+        var o = B.r.d.length > 1 ? [150, 290] : [220];
+        o.forEach(function (x, i) { s += '<rect x="' + (x - 34) + '" y="66" width="68" height="48" fill="#fbfcfd"/>' + HL.diode(x, 90, B.r.d[i] > 0 ? 180 : 0, { gr: 1.15 }); });
+        s += t(590, 150, B.antwort ? (leuchtet() ? 'Die Lampe leuchtet.' : 'Die Lampe bleibt aus.') : 'Leuchtet die Lampe?', 'lbl fett') + t(590, 196, 'Bisher richtig: ' + B.ok + ' von ' + B.alle, 'lbl');
+        return s;
+      }
+      merkPunkt();
+      var y = 176; s += D([[130, 90], [130, y], [156, y]]) + D([[310, 90], [310, y], [284, y]]) + HL.anzeige(220, y, 'V', z(Math.round(m.u * 100) / 100 || 0, 2) + ' V');
+      s += HL.anzeige(80, 262, 'A', z(m.i, m.i < 9.95 ? 1 : 0) + ' mA') + t(220, 306, z(B.U, 1) + ' V', 'lbl fett') + t(356, 226, 'Lampe', 'lblk', 'end');
+      s += '<rect data-tipp="diode" class="tippRahmen" x="170" y="54" width="100" height="72" rx="10"/>' + HL.diode(220, 90, B.dir > 0 ? 180 : 0, { gr: 1.2 }) + t(220, 42, 'Diode umdrehen: antippen', 'lblk');
+      /* Diagramm: Spannung −1 bis 0,85 V, Stromstärke 0 bis 40 mA */
+      var X = function (u) { return 640 + u * 112; }, Y = function (i) { return 320 - i * 5.6; }, d = '', u;
+      s += '<path d="M' + X(-1) + ' 320H' + X(0) + '" stroke="#5f6b74" stroke-width="2"/>' + EM.pfeil(640, 320, 752, 320, '#5f6b74', 2) + EM.pfeil(640, 320, 640, 72, '#5f6b74', 2) + t(632, 70, 'I in mA', 'lblk', 'end') + t(752, 382, 'U an der Diode in V', 'lblk', 'end');
+      [10, 20, 30, 40].forEach(function (i) { s += '<path d="M640 ' + Y(i) + 'H740" stroke="#E1E7EB" stroke-width="1.4"/>' + t(632, Y(i) + 6, i, 'lblk', 'end'); });
+      [-1, -0.5, 0, 0.5].forEach(function (v) { s += '<path d="M' + X(v) + ' 316v8" stroke="#5f6b74" stroke-width="2"/>' + t(X(v), 346, z(v, v % 1 ? 1 : 0), 'lblk'); });
+      if (B.linie) { for (u = 0; u <= 0.7565; u += 0.01) d += 'L' + p(X(u)) + ' ' + p(Y(strommA(u))); s += '<path d="M' + X(-1) + ' 320' + d + '" fill="none" stroke="#0E7490" stroke-width="3"/>'; }
+      Object.keys(B.punkte).forEach(function (k) { var q = B.punkte[k]; s += '<circle cx="' + p(X(Math.max(-1, q[0]))) + '" cy="' + p(Y(q[1])) + '" r="4.5" fill="#0E7490"/>'; });
+      return s + '<circle cx="' + p(X(Math.max(-1, m.u))) + '" cy="' + p(Y(m.i)) + '" r="8" fill="#FFD23F" stroke="#1f2f3d" stroke-width="2.5"/>';
+    },
+    info: function () {
+      if (quizB()) {
+        if (!B.antwort) return 'Suche den Minuspol. Von dort laufen die Elektronen los. Kommen sie durch' + (B.r.d.length > 1 ? ' beide Dioden?' : ' die Diode?');
+        return ((B.antwort === 'ja') === leuchtet() ? '<span class="gut">Richtig.</span> ' : '<span class="nochmal">Noch nicht.</span> ') + (leuchtet() ? 'Die Elektronen kommen am Strich an und laufen <b>gegen die Pfeilrichtung</b> durch.' : 'Mindestens eine Diode ist in <b>Sperrrichtung</b>: Die Elektronen kommen an der Pfeilseite an.');
+      }
+      var m = messB();
+      if (B.U === 0) return 'Stelle eine Spannung ein und beobachte Lampe und Messgeräte.';
+      if (!m.du) return '<b>Sperrrichtung:</b> Es fließt praktisch kein Strom. Die ganze Spannung von ' + z(B.U, 1) + ' V liegt an der Diode' + (B.U > 1 ? ' (der Punkt läge weiter links)' : '') + '.';
+      return m.i < 1.5 ? '<b>Durchlassrichtung</b>, aber die Spannung ist noch zu klein. Es fließt fast kein Strom.' : '<b>Durchlassrichtung:</b> Strom fließt. An der Diode liegen rund <b>0,7 V</b>, der Rest liegt an der Lampe.';
+    },
+    auftr: [
+      ['Drehe die Diode um. In welcher Lage leuchtet die Lampe?', 'Die Lampe leuchtet, wenn der <b>Strich</b> (n-Gebiet) zum <b>Minuspol</b> zeigt. Andersherum sperrt die Diode.'],
+      ['In welche Richtung laufen die Elektronen durch die Diode?', '<b>Gegen den Pfeil.</b> Der Pfeil im Schaltzeichen stammt aus der Zeit, als man den Strom von Plus nach Minus festgelegt hat.'],
+      ['Erhöhe die Spannung in 0,1-V-Schritten. Ab wann steigt die Stromstärke stark?', 'Ab etwa <b>0,7 V</b> an der Diode. Das ist die Schwellenspannung einer Silizium-Diode. Vorher ist die Stromstärke fast null.'],
+      ['Gilt für die Diode das Gesetz von Ohm?', '<b>Nein.</b> Die Kennlinie ist keine Gerade durch den Ursprung. Der Widerstand hängt stark von der Spannung ab: bei 0,6 V sind es 0,6 V : 0,0015 A = 400 Ω, bei 0,7 V nur noch 0,7 V : 0,012 A ≈ 58 Ω.'],
+      ['Wähle „Leuchtet die Lampe?“ und schaffe fünf richtige hintereinander.', 'Geh vom Minuspol aus den Weg der Elektronen. Treffen sie zuerst auf den Strich, lässt die Diode sie durch. Bei zwei Dioden hintereinander müssen <b>beide</b> durchlassen.']
+    ],
+    merke: '<ol><li>Eine <b>Diode</b> lässt Strom nur in einer Richtung durch.</li><li>Durchlassrichtung: Strich (n-Gebiet) am <b>Minuspol</b>. Die Elektronen laufen gegen den Pfeil.</li><li>Eine Silizium-Diode leitet erst ab etwa <b>0,7 V</b>.</li></ol>'
+  };
+
+  /* ---------- Teil 3: LED mit Vorwiderstand ---------- */
+  var LED = { rot: ['#E5322D', 2], gruen: ['#2FA84F', 3], blau: ['#2E6BE6', 3] };
+  var C = { U: 9, f: 'rot', R: 390, pol: 1, an: false, kaputt: false, weg: 0 };
+  /* bei 20 mA genau die Nennspannung, sonst 10 Ω Innenwiderstand */
+  function messC() {
+    var uf = LED[C.f][1], i = C.an && !C.kaputt && C.pol > 0 ? Math.max(0, (C.U - uf + 0.2) / (C.R + 10)) : 0, ur = i * C.R;
+    return { i: i * 1000, ur: ur, ul: C.an ? C.U - ur : 0 };
+  }
+  function pruefe() { if (messC().i > 60) C.kaputt = true; }
+  var wechsel = function () { if (C.U > 5) C.pol = 1; pruefe(); };
+  var teil3 = {
+    name: 'LED mit Vorwiderstand', h: 404,
+    ziel: 'Schließe die LED so an, dass sie hell leuchtet und nicht kaputtgeht.',
+    tipp: 'Die LED verträgt höchstens 20 mA. Rechne den Vorwiderstand aus, bevor du einschaltest.',
+    weiter: 'Eine Diode sperrt in einer Richtung. Was macht sie dann mit Wechselstrom?',
+    bedien: [
+      SIM.knopf(function () { return C.kaputt ? 'Neue LED einsetzen' : C.an ? 'Ausschalten' : 'Einschalten'; }, function () { if (C.kaputt) { C.kaputt = false; C.an = false; } else { C.an = !C.an; pruefe(); } }, 'Stromkreis'),
+      SIM.auswahl(C, 'R', 'Vorwiderstand', [[0, 'ohne'], [125, '125 Ω'], [150, '150 Ω'], [350, '350 Ω'], [390, '390 Ω']], wechsel),
+      SIM.auswahl(C, 'U', 'Spannung der Quelle', [[4.5, '4,5 V'], [9, '9,0 V']], wechsel),
+      SIM.auswahl(C, 'f', 'Farbe der LED', [['rot', 'rot (2,0 V)'], ['gruen', 'grün (3,0 V)'], ['blau', 'blau (3,0 V)']], function () { C.kaputt = false; C.an = false; }),
+      Object.assign(SIM.auswahl(C, 'pol', 'Strich der LED am', [[1, 'Minuspol'], [-1, 'Pluspol']], pruefe), { wenn: function () { return C.U < 5; } })
+    ],
+    lauf: function (dt) { var i = messC().i; if (!i) return false; C.weg += dt * C.pol * (14 + i * 2); return true; },
+    bild: function () {
+      var m = messC(), s = D(WEG), f = LED[C.f][0];
+      if (m.i) s += EM.kette(WEG, C.weg, 34, 5.5);
+      s += EM.batterie(220, 350, C.pol > 0 ? 'r' : 'l') + t(220, 306, z(C.U, 1) + ' V', 'lbl fett');
+      s += HL.diode(130, 90, 180, { gr: 1.2, led: f, hell: m.i / 20, kaputt: C.kaputt }) + t(130, 158, C.kaputt ? 'LED kaputt' : 'LED', C.kaputt ? 'lbl fett' : 'lbl');
+      s += C.R ? HL.widerstand(300, 90, 'R = ' + C.R + ' Ω') : t(300, 72, 'kein Vorwiderstand', 'lblk');
+      s += HL.anzeige(80, 228, 'A', z(m.i) + ' mA');
+      if (!C.an && !C.kaputt) s += '<rect x="376" y="196" width="28" height="50" fill="#fbfcfd"/><path d="M390 246L416 202" stroke="' + HL.DR + '" stroke-width="3"/><circle cx="390" cy="246" r="5" fill="' + HL.DR + '"/><circle cx="390" cy="196" r="5" fill="' + HL.DR + '"/>';
+      /* Spannungen als Balken */
+      var y0 = 330, h = 27, q = C.U * h, X = [476, 610];
+      s += t(610, 50, 'So teilt sich die Spannung auf', 'lbl fett');
+      s += '<rect x="' + X[0] + '" y="' + (y0 - q) + '" width="80" height="' + q + '" fill="#F4E3A1" stroke="#1f2f3d" stroke-width="2"/>' + t(X[0] + 40, y0 - q / 2 + 7, z(C.U, 1) + ' V', 'lbl fett') + t(X[0] + 40, y0 + 28, 'Quelle', 'lblk') + '<path d="M470 ' + y0 + 'H745" stroke="#5f6b74" stroke-width="2"/>';
+      if (C.an && !C.kaputt) {
+        var a = m.ul * h, b = m.ur * h, dunkel = m.i ? f : '#8b979f';
+        s += '<rect x="' + X[1] + '" y="' + p(y0 - a) + '" width="80" height="' + p(a) + '" fill="' + dunkel + '" opacity=".8"/>' + t(X[1] + 40, y0 - a / 2 + 7, z(m.ul, 1) + ' V', 'lbl fett hell') + t(X[1] + 88, y0 - a / 2 + 7, 'LED', 'lbl', 'start');
+        if (b > 1) s += '<rect x="' + X[1] + '" y="' + p(y0 - a - b) + '" width="80" height="' + p(b) + '" fill="#DDE4E9"/>' + t(X[1] + 40, y0 - a - b / 2 + 7, z(m.ur, 1) + ' V', 'lbl fett') + t(X[1] + 88, y0 - a - b / 2 + 7, 'R', 'lbl', 'start');
+        s += '<rect x="' + X[1] + '" y="' + p(y0 - a - b) + '" width="80" height="' + p(a + b) + '" fill="none" stroke="#1f2f3d" stroke-width="2"/>';
+      }
+      return s + t(X[1] + 40, y0 + 28, 'LED und R', 'lblk');
+    },
+    info: function () {
+      var m = messC(), i = Math.round(m.i), uf = LED[C.f][1];
+      if (C.kaputt) return '<span class="nochmal">Die LED ist kaputt.</span> ' + (C.R ? 'Die Stromstärke war viel zu groß.' : 'Ohne Vorwiderstand begrenzt fast nichts die Stromstärke. Sie wurde viel zu groß.');
+      if (!C.an) return 'Die LED braucht ' + z(uf, 1) + ' V. Wie viel Spannung muss am Vorwiderstand liegen, und wie groß muss er bei 20 mA sein?';
+      if (!m.i) return 'Die LED ist falsch herum eingebaut und <b>sperrt</b>. Viele LEDs halten in Sperrrichtung nur etwa 5 V aus. Deshalb darfst du nur bei 4,5 V umpolen.';
+      return 'An der LED liegen ' + z(m.ul, 1) + ' V, am Vorwiderstand ' + z(m.ur, 1) + ' V. Es fließen <b>' + i + ' mA</b>. ' + (i > 20 ? '<span class="nochmal">Das ist zu viel, die LED geht bald kaputt.</span>' : i >= 19 ? '<span class="gut">Das passt genau.</span>' : i >= 13 ? '<span class="gut">Das ist sicher, die LED leuchtet gut.</span>' : 'Das ist sicher, die LED leuchtet aber schwächer.');
+    },
+    auftr: [
+      ['Berechne den Vorwiderstand für die rote LED an 9,0 V bei 20 mA. Prüfe dann.', 'Am Widerstand liegen 9,0 V − 2,0 V = <b>7,0 V</b>. Dann ist R = 7,0 V : 0,020 A = <b>350 Ω</b>. Im Handel nimmt man den nächstgrößeren üblichen Wert, 390 Ω.'],
+      ['Schließe die LED ohne Vorwiderstand an. Was passiert?', 'Die Stromstärke wird viel zu groß, die LED wird zerstört. Oberhalb der Schwellenspannung steigt die Stromstärke einer Diode sehr steil an.'],
+      ['Wechsle die Quelle auf 4,5 V. Welcher Vorwiderstand passt zur roten LED?', '4,5 V − 2,0 V = 2,5 V. R = 2,5 V : 0,020 A = <b>125 Ω</b>. Mit 150 Ω ist man auf der sicheren Seite.'],
+      ['Tausche Rot gegen Blau, ohne sonst etwas zu ändern. Was ändert sich an den Balken?', 'Die blaue LED braucht 3,0 V. Für den Widerstand bleibt weniger übrig, also wird auch die Stromstärke kleiner. Beide Spannungen ergeben zusammen immer die <b>Spannung der Quelle</b>.']
+    ],
+    merke: '<ol><li>Eine <b>LED</b> ist eine Diode, die in Durchlassrichtung leuchtet.</li><li>Sie braucht immer einen <b>Vorwiderstand</b>, sonst wird die Stromstärke zu groß.</li><li>U<sub>Quelle</sub> = U<sub>LED</sub> + U<sub>R</sub>. Daraus folgt: R = (U<sub>Quelle</sub> − U<sub>LED</sub>) : I</li></ol>'
+  };
+
+  /* ---------- Teil 4: Gleichrichter ---------- */
+  var E = { art: 'led', t: 0.12, lauf: true, aus: false, weg: 0, wg: 0 };
+  Object.defineProperty(E, 'zeit', { get: function () { return Math.round(E.t * 100); }, set: function (v) { E.t = v / 100; E.lauf = false; } });
+  var welle = function (x) { return Math.sin(2 * Math.PI * x); };
+  var gerade = function (x) { var w = welle(x); return E.art === 'eine' ? Math.max(0, w) : E.art === 'vier' ? Math.abs(w) : w; };
+  var quelle = function (x, y, w, quer) {   /* Wechselspannungsquelle; w > 0: links − */
+    var pl = '+', mi = '−', a = Math.abs(w) < 0.06 ? ['', ''] : w > 0 ? [mi, pl] : [pl, mi];
+    return '<circle cx="' + x + '" cy="' + y + '" r="24" fill="#fff" stroke="#1f2f3d" stroke-width="2.6"/><path d="M' + (x - 13) + ' ' + y + 'q6.5 -13 13 0t13 0" fill="none" stroke="#1f2f3d" stroke-width="2.6"/>' + t(x - 42, y - 10, a[0], 'lbl fett').replace('class=', 'style="font-size:28px" class=') + t(x + 42, y - 10, a[1], 'lbl fett').replace('class=', 'style="font-size:28px" class=');
+  };
+  function geraet(x, y, i) {
+    return '<rect x="' + (x - 24) + '" y="' + (y - 38) + '" width="48" height="76" rx="8" fill="#2B3A44"/><rect x="' + (x - 18) + '" y="' + (y - 29) + '" width="36" height="55" rx="2" fill="' + (i > 0.06 ? 'rgb(' + Math.round(70 + 60 * i) + ',' + Math.round(120 + 110 * i) + ',' + Math.round(80 + 40 * i) + ')' : '#5a6872') + '"/><path d="M' + (x + 3) + ' ' + (y - 19) + 'l-11 19h8l-3 15l11 -19h-8z" fill="' + (i > 0.06 ? '#FFD23F' : '#8b979f') + '"/>';
+  }
+  var teil4 = {
+    name: 'Wechselstrom und Ladegerät', h: 420,
+    ziel: 'Finde heraus, wie Dioden aus Wechselstrom Gleichstrom machen.',
+    tipp: 'Die Zeit läuft hier sehr langsam. In der Steckdose wechselt der Strom 100-mal pro Sekunde die Richtung.',
+    weiter: 'Fertig! Ein pn-Übergang kann noch mehr: In der <a href="sim-3-14-solarzelle.html">Solarzelle</a> macht er aus Licht Strom.',
+    bedien: [
+      SIM.auswahl(E, 'art', 'Schaltung', [['led', 'zwei LEDs gegeneinander'], ['eine', 'eine Diode'], ['vier', 'vier Dioden']], function () { E.aus = false; }),
+      SIM.knopf(function () { return E.lauf ? 'Zeit anhalten' : 'Zeit laufen lassen'; }, function () { E.lauf = !E.lauf; }, 'Zeit'),
+      SIM.regler(E, 'zeit', 'Zeitpunkt selbst einstellen', 0, 200, 1, function () { return ''; }, 'Anfang', 'Ende'),
+      SIM.schalter(E, 'Skizziere zuerst deine Vermutung', [['aus', 'Diagramm hinter den Dioden zeigen']])
+    ],
+    lauf: function (dt) { if (!E.lauf) return false; E.t = (E.t + dt * 0.16) % 2; E.weg += dt * 95 * welle(E.t); E.wg += dt * 95 * Math.abs(welle(E.t)); return true; },
+    bild: function () {
+      var w = welle(E.t), a = Math.abs(w) > 0.06, li = w > 0, s = '', we, y = 376;   // li: Minuspol der Quelle links
+      if (E.art === 'vier') {
+        /* Raute: links L und rechts R Wechselspannung, oben + , unten − ; Dioden zeigen nach oben (+) hin */
+        var L = [80, 200], R = [350, 200], O = [215, 80], U = [215, 320], ar = Math.atan2(120, 135) * 180 / Math.PI;
+        var q1 = [[191, y], [36, y], [36, 200], L], q2 = [R, [394, 200], [394, y], [239, y]], last = [U, O];
+        s += D(q1) + D(q2) + D([L, O, R]) + D([L, U, R]) + D(last);
+        if (a) { s += EM.kette(li ? q1.concat([U]) : q2.slice().reverse().concat([U]), E.wg, 30, 5.5) + EM.kette(last, E.wg, 30, 5.5) + EM.kette(li ? [O].concat(q2) : [O].concat(q1.slice().reverse()), E.wg, 30, 5.5); }
+        var di = function (P, Q, w0, an) { return HL.diode((P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2, p(w0), { gr: 0.95, farbe: an && a ? '#FFE27A' : '#fff' }); };
+        s += di(L, O, -ar, !li) + di(R, O, 180 + ar, li) + di(U, L, 180 + ar, li) + di(U, R, -ar, !li);
+        s += geraet(215, 200, Math.abs(w)) + t(236, 72, '+', 'lbl fett', 'start') + t(238, 346, '−', 'lbl fett', 'start') + quelle(215, y, w);
+      } else if (E.art === 'eine') {
+        we = [[191, y], [50, y], [50, 100], [380, 100], [380, y], [239, y]];
+        s += D(we) + (li && a ? EM.kette(we, E.weg, 30, 5.5) : '') + HL.diode(215, 100, 180, { gr: 1.25 }) + geraet(380, 235, li ? w : 0) + quelle(215, y, w) + t(215, 58, a ? (li ? 'lässt durch' : 'sperrt') : '', 'lbl fett');
+      } else {
+        we = [[191, y], [50, y], [50, 130], [110, 130]]; var we2 = [[320, 130], [380, 130], [380, y], [239, y]], o1 = [[110, 130], [110, 80], [320, 80], [320, 130]], o2 = [[110, 130], [110, 180], [320, 180], [320, 130]];
+        s += D(we) + D(we2) + D(o1) + D(o2) + (a ? EM.kette(we.concat((li ? o1 : o2).slice(1), we2.slice(1)), E.weg, 30, 5.5) : '');
+        s += HL.diode(215, 80, 180, { gr: 1.1, led: '#E5322D', hell: li && a ? w : 0 }) + HL.diode(215, 180, 0, { gr: 1.1, led: '#2FA84F', hell: !li && a ? -w : 0 }) + '<rect x="366" y="226" width="28" height="70" fill="#fff" stroke="#1f2f3d" stroke-width="2.6"/>' + t(356, 268, 'R', 'lbl', 'end') + quelle(215, y, w);
+      }
+      /* Diagramme */
+      var gx = 470, br = 250, X = function (q) { return gx + q / 2 * br; }, bild = function (y0, f, farbe) { var d = ''; for (var i = 0; i <= 100; i++) d += (i ? 'L' : 'M') + p(X(i / 50)) + ' ' + p(y0 - 58 * f(i / 50)); return '<path d="' + d + '" fill="none" stroke="' + farbe + '" stroke-width="3.5"/>'; };
+      var rahmen = function (y0, titel) { return t(gx - 8, y0 - 80, titel, 'lbl fett', 'start') + EM.pfeil(gx, y0, gx + br + 20, y0, '#5f6b74', 2) + EM.pfeil(gx, y0 + 64, gx, y0 - 70, '#5f6b74', 2) + t(gx + br + 18, y0 + 24, 'Zeit', 'lblk', 'end'); };
+      s += rahmen(120, 'Stromstärke ohne Dioden') + bild(120, welle, '#8A949C') + '<circle cx="' + p(X(E.t)) + '" cy="' + p(120 - 58 * w) + '" r="7" fill="#FFD23F" stroke="#1f2f3d" stroke-width="2.4"/>';
+      s += rahmen(316, E.art === 'led' ? 'Welche LED leuchtet wann?' : 'Stromstärke im Gerät');
+      if (!E.aus) return s + '<text x="' + (gx + 128) + '" y="' + 300 + '" text-anchor="middle" style="font-size:44px;font-weight:bold" fill="#b9c4cc">?</text>';
+      if (E.art === 'led') s += bild(316, function (q) { return Math.max(0, welle(q)); }, '#E5322D') + bild(316, function (q) { return Math.min(0, welle(q)); }, '#2FA84F') + '<path d="M' + gx + ' 316H' + (gx + br) + '" stroke="#5f6b74" stroke-width="3.5"/>';
+      else s += bild(316, gerade, '#0E7490');
+      return s + '<circle cx="' + p(X(E.t)) + '" cy="' + p(316 - 58 * gerade(E.t)) + '" r="7" fill="#FFD23F" stroke="#1f2f3d" stroke-width="2.4"/>';
+    },
+    info: function () {
+      if (E.art === 'led') return 'Bei jedem Umpolen leuchtet die andere LED. Es fließt in <b>beiden</b> Richtungen Strom, aber jede LED nutzt nur eine davon.';
+      if (E.art === 'eine') return 'Die Diode lässt nur <b>eine Hälfte</b> durch. In der anderen Hälfte der Zeit bekommt das Gerät keinen Strom.';
+      return 'Egal wie die Quelle gepolt ist: Durch das Gerät laufen die Elektronen <b>immer von unten nach oben</b>. Es arbeiten jeweils zwei Dioden (gelb).';
+    },
+    auftr: [
+      ['Zwei LEDs gegeneinander: Warum leuchten sie abwechselnd?', 'Sie sind entgegengesetzt eingebaut. Wechselt die Quelle ihre Pole, sperrt die eine und die andere lässt durch.'],
+      ['Eine Diode: Was bleibt vom Wechselstrom übrig? Skizziere, dann deck das Diagramm auf.', 'Nur <b>eine Hälfte</b> (Halbwelle). Der Strom fließt jetzt nur noch in einer Richtung, aber mit langen Pausen.'],
+      ['Vier Dioden: Halte die Zeit an und verfolge den Weg der Elektronen vom Minuspol zum Pluspol.', 'Vom Minuspol durch die erste Diode nach <b>unten</b>, dann durch das Gerät nach <b>oben</b> und durch eine zweite Diode zum Pluspol. Nach dem Umpolen arbeiten die beiden anderen Dioden. Im Gerät bleibt die Richtung gleich.'],
+      ['Ist der Strom hinter den vier Dioden schon so gleichmäßig wie bei einer Batterie?', 'Nein. Die Richtung ist immer gleich, die Stromstärke schwankt aber noch. Im Ladegerät wird sie anschließend <b>geglättet</b> und die Spannung verkleinert.']
+    ],
+    merke: '<ol><li>Bei <b>Wechselstrom</b> ändern die Elektronen ständig ihre Richtung.</li><li>Eine Diode lässt nur <b>eine Halbwelle</b> durch.</li><li>Vier Dioden (<b>Gleichrichter</b>) nutzen beide Halbwellen. Im Gerät fließt der Strom immer in dieselbe Richtung.</li></ol><p style="margin:6px 0 0">Vereinfacht: Die 0,7 V, die jede Diode selbst braucht, sind hier weggelassen.</p>'
+  };
+  SIM.start({ klein: 'Physik 9b · 3.13 Diode, LED und Gleichrichter', titel: 'Einbahnstraße für Elektronen: die Diode', teile: [teil1, teil2, teil3, teil4] });
+})();
+</script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+<footer class="recht" style="text-align:center;font-size:12.5px;line-height:1.5;margin:26px 12px 14px;opacity:.7;color:#fff"><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></footer>
+</body>
+</html>
