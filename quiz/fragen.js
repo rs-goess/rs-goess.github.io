@@ -535,7 +535,7 @@ window.QUIZZE = {
     ]
   },
   'p9-ottomotor': {
-    klasse: 'Physik 9b', titel: 'Der Ottomotor', text: 'Vier Takte, Kolben, Energie', titelbild: 'motocross', an: false,
+    klasse: 'Physik 9b', titel: 'Der Ottomotor', text: 'Vier Takte, Kolben, Antrieb', titelbild: 'motocross', an: false,
     fragen: [
       { art: 'wahl', bild: 'motorschnitt', zeit: 25, f: 'In welcher Reihenfolge arbeitet der Ottomotor?',
         a: ['Ansaugen, Arbeiten, Verdichten, Ausstoßen', 'Ansaugen, Verdichten, Arbeiten, Ausstoßen', 'Verdichten, Ansaugen, Arbeiten, Ausstoßen', 'Ansaugen, Verdichten, Ausstoßen, Arbeiten'], r: 1,
@@ -546,9 +546,9 @@ window.QUIZZE = {
       { art: 'schaetzen', bild: 'motocross', zeit: 35, f: 'Die Kurbelwelle dreht sich 3000-mal pro Minute. Bei jeder zweiten Umdrehung zündet es. Wie viele Zündungen hat ein Zylinder pro Sekunde?',
         wert: 25, einheit: 'Zündungen', spanne: 1, log: true,
         info: '3000 Umdrehungen pro Minute sind 50 pro Sekunde. Bei jeder zweiten zündet es, also 25-mal pro Sekunde.' },
-      { art: 'wahl', bild: 'zuendkerzen', zeit: 25, f: 'Wie wird die Energie im Ottomotor umgewandelt?',
-        a: ['chemische → innere → Bewegungsenergie', 'Bewegungs- → innere → chemische Energie', 'innere → chemische → Bewegungsenergie', 'elektrische → chemische → innere Energie'], r: 0,
-        info: 'Im Benzin steckt chemische Energie. Das heiße Gas hat innere Energie und bewegt den Kolben.' },
+      { art: 'wahl', bild: 'zuendkerzen', zeit: 30, f: 'In welchem Takt treibt der Kolben den Motor an und warum?',
+        a: ['Ansaugen: Das Gemisch zieht ihn nach unten.', 'Verdichten: Er presst das Gemisch zusammen.', 'Arbeiten: Das heiße Gas schiebt ihn nach unten.', 'Ausstoßen: Die Abgase schieben ihn nach oben.'], r: 2,
+        info: 'Nach der Zündung steigt der Druck stark. Das heiße Gas schiebt den Kolben nach unten. In den anderen Takten muss der Kolben bewegt werden.' },
       { art: 'wahl', bild: 'motorraum', zeit: 20, f: 'Ein Motor hat vier Zylinder. Wie viele davon sind gerade im Takt „Arbeiten“?',
         a: ['keiner', 'genau einer', 'genau zwei', 'alle vier'], r: 1,
         info: 'Die Zylinder zünden nacheinander, zum Beispiel in der Reihenfolge 1, 3, 4, 2.' }
