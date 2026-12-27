@@ -66,22 +66,20 @@ window.QUIZZE = {
   'm5-groessen': {
     klasse: 'Mathe 5a', titel: 'Größen-Check', text: 'Längen und Massen', an: false,
     fragen: [
-      { art: 'wahl', zeit: 20, f: 'Wie schwer ist eine Tafel Schokolade?',
-        a: ['1 g', '100 g', '1 kg', '10 kg'], r: 1, info: '100 g ist ein gutes Vergleichsmaß: Zehn Tafeln wiegen 1 kg.' },
-      { art: 'wahl', zeit: 30, f: 'Wandle um: 3 kg 40 g',
-        a: ['340 g', '3400 g', '3040 g', '30 040 g'], r: 2, info: '3 kg = 3000 g, dazu 40 g: 3040 g' },
       { art: 'wahl', zeit: 30, f: 'Wandle um: 2 m 5 cm',
         a: ['2,05 m', '2,5 m', '25 cm', '2,005 m'], r: 0, info: '1 m = 100 cm, also sind 5 cm = 0,05 m.' },
-      { art: 'schaetzen', zeit: 45, f: 'Ein Auto wiegt 1,4 t. Wie viel kg sind das?',
-        wert: 1400, einheit: 'kg', spanne: 1300, info: '1 t = 1000 kg, also 1,4 t = 1400 kg.' },
-      { art: 'wahl', zeit: 45, f: 'Berechne: 1,2 km − 350 m',
-        a: ['850 km', '1165 m', '870 m', '850 m'], r: 3, info: 'Erst gleiche Einheit: 1200 m − 350 m = 850 m' },
       { art: 'wahl', zeit: 30, f: 'Welche Masse ist am größten?',
         a: ['4500 g', '0,5 kg', '4,05 kg', '4 kg 5 g'], r: 0, info: 'In g: 4500 g, 500 g, 4050 g und 4005 g' },
-      { art: 'schaetzen', zeit: 60, f: 'Ein Heft wiegt 150 g. Wie viel g wiegen 24 Hefte?',
-        wert: 3600, einheit: 'g', spanne: 2000, info: '24 · 150 g = 3600 g = 3,6 kg' },
-      { art: 'wahl', zeit: 45, f: 'Ein Brett ist 2 m lang. Wie viele Stücke mit 25 cm bekommst du?',
-        a: ['4', '50', '8', '12'], r: 2, info: '200 cm : 25 cm = 8' }
+      { art: 'wahl', zeit: 45, f: 'Berechne: 1,2 km − 350 m',
+        a: ['850 km', '652 m', '670 m', '850 m'], r: 3, info: 'Erst gleiche Einheit: 1200 m − 350 m = 850 m' },
+      { art: 'wahl', zeit: 40, f: 'Berechne: 4 kg : 500 g',
+        a: ['8 g', '8', '8 kg', '80'], r: 1, info: '500 g passen 8-mal in 4 kg. Gezählt wird ohne Einheit.' },
+      { art: 'wahl', zeit: 40, f: 'Berechne: 4 kg : 8',
+        a: ['500', '2 kg', '500 g', '50 g'], r: 2, info: '4 kg werden auf 8 verteilt: 4000 g : 8 = 500 g. Jeder Teil ist eine Masse.' },
+      { art: 'wahl', zeit: 40, f: 'Welches Ergebnis ist eine Zahl ohne Einheit?',
+        a: ['12 kg : 4', '4 · 3 kg', '12 kg − 3 kg', '12 kg : 3 kg'], r: 3, info: '3 kg passen 4-mal in 12 kg. Alle anderen Ergebnisse sind Massen.' },
+      { art: 'wahl', zeit: 30, f: 'Ein Auto wiegt 1,4 t. Wie viel kg sind das?',
+        a: ['140 kg', '1400 kg', '1004 kg', '14 000 kg'], r: 1, info: '1 t = 1000 kg, also 1,4 t = 1400 kg.' }
     ]
   },
   'm5-ganze-zahlen': {
