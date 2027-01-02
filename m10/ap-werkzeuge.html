@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AP-Werkzeuge Mathe</title>
+<meta name="description" content="Übe für die Abschlussprüfung Mathe II: zwölf Werkzeuge in fünf Stufen, mit Tipp und Lösung Zeile für Zeile.">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<style>
+@font-face{font-family:'Barlow';font-weight:400;font-style:normal;font-display:swap;src:url(../assets/schriften/barlow-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:400;font-style:italic;font-display:swap;src:url(../assets/schriften/barlow-latin-400-italic.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:500;font-style:normal;font-display:swap;src:url(../assets/schriften/barlow-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:600;font-style:normal;font-display:swap;src:url(../assets/schriften/barlow-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:700;font-style:normal;font-display:swap;src:url(../assets/schriften/barlow-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Semi Condensed';font-weight:600;font-style:normal;font-display:swap;src:url(../assets/schriften/barlow-semi-condensed-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Semi Condensed';font-weight:700;font-style:normal;font-display:swap;src:url(../assets/schriften/barlow-semi-condensed-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Semi Condensed';font-weight:800;font-style:normal;font-display:swap;src:url(../assets/schriften/barlow-semi-condensed-latin-800-normal.woff2) format('woff2')}
+
+:root{color-scheme:light;--wand:#ffd02b;--loch:#dfa800;--kante:#b88700;--tinte:#1f1c14;--blatt:#fff;--leise:#5b5646;--linie:#e2ddcd;--rand:#8d8672;--feld:#fff;--flaeche:#f6f2e4;--strich:#1f1c14;--akzent:#0d55a6;--akzent2:#0a4282;--auf-akzent:#fff;--zweit:#c4320a;--fokus:#0d55a6;--gut:#1a7a43;--gut-hell:#dcf4e4;--schlecht:#b5301b;--schlecht-hell:#fde8e2;--tipp-hell:#fff0b8;--weg:#0d4a91;--link:#0d55a6;--r:8px}
+/* Übungsteil, in allen drei Entwürfen gleich bedienbar. Farben kommen vom Entwurf. */
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:16px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--fokus);outline-offset:2px}
+::selection{background:var(--akzent);color:var(--auf-akzent)}
+.weg{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.katex{font-size:1.08em}
+.auft .katex,.tt .katex,.auft1 p .katex,.bsp .katex{white-space:nowrap}
+.auft{margin:0 0 12px;font-size:18px;line-height:1.5;max-width:36em;text-wrap:pretty}
+.fo{font-size:25px;margin:16px 0 18px;overflow-x:auto;overflow-y:hidden;padding:4px 0}
+.skizze{display:block;width:100%;height:auto;margin:6px 0 16px;overflow:visible}
+.li,.bo{stroke:var(--strich);stroke-width:1.8;fill:none;stroke-linecap:round}.vd{stroke-dasharray:5 5;stroke-width:1.3}.ach{stroke-dasharray:9 4 2 4;stroke-width:1.1}
+.fl{fill:var(--flaeche);stroke:var(--strich);stroke-width:1.8;stroke-linejoin:round}.ohne{stroke:none}
+.bo{stroke-width:1.3}.pu{fill:var(--strich)}.tx{paint-order:stroke;stroke:var(--blatt);stroke-width:4px;stroke-linejoin:round;fill:var(--tinte);font-size:15px;font-style:italic}.tx.ma{font-style:normal;font-weight:600}.tx.kl{font-size:14px;font-style:normal}
+.gi{stroke:var(--linie);stroke-width:1}.ax{stroke:var(--strich);stroke-width:1.6;fill:none}.gr{fill:none;stroke:var(--akzent);stroke-width:2.8}.g1{stroke:var(--zweit)}
+.kn{fill:var(--flaeche);stroke:var(--strich);stroke-width:1.4}.hg{fill:var(--blatt)}
+.fds{display:flex;flex-wrap:wrap;gap:12px 10px;align-items:center;margin-bottom:14px}
+.fd{display:inline-flex;align-items:center;gap:8px;font-size:18px}
+.ein{display:inline-flex;border:2px solid var(--rand);border-radius:var(--r);background:var(--feld);overflow:hidden}
+.ein:focus-within{border-color:var(--fokus)}
+.ein input{width:92px;height:46px;border:0;background:none;padding:0 12px;font-size:19px;font-variant-numeric:tabular-nums;outline:0}
+.ein:has(.ja),.bruch .ja{border-color:var(--gut)}.ein:has(.nein),.bruch .nein{border-color:var(--schlecht)}
+.vz{display:none;width:44px;border:0;border-right:1px solid var(--rand);background:var(--flaeche);font-size:20px}
+@media(pointer:coarse){.vz{display:block}.ein:has(.vz) input{width:74px}}
+.bruch{display:inline-grid;gap:5px;position:relative}
+.bruch input{width:84px;height:44px;text-align:center;border:2px solid var(--rand);border-radius:var(--r);background:var(--feld);font-size:19px}
+.bruch input+input{margin-top:5px}.bruch::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;border-top:2px solid var(--tinte)}
+.klein{font-size:15px;color:var(--leise);margin:0 0 8px}
+.haupt{min-height:50px;padding:10px 24px;border:0;border-radius:var(--r);background:var(--akzent);color:var(--auf-akzent);font-weight:700;font-size:18px;transition:transform .14s ease-out,background .14s}
+.haupt:active,.hi button:active,.wahl button:active{transform:scale(.97)}
+@media(hover:hover){.haupt:hover{background:var(--akzent2)}.hi button:hover,.wahl button:hover:enabled{border-color:var(--tinte)}}
+.wahl{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));margin-bottom:8px}
+.wahl button{min-height:58px;padding:8px 14px;border:2px solid var(--rand);border-radius:var(--r);background:var(--feld);font-size:19px;text-align:left;transition:transform .14s ease-out}
+.wahl .ja{border-color:var(--gut);background:var(--gut-hell)}.wahl .nein{border-color:var(--schlecht);opacity:.6}
+.rm{margin:0 0 14px;padding:0;font-size:17px;line-height:1.5;max-width:38em}
+.rm:empty{display:none}.rm:not(:empty){padding:12px 14px;border-radius:var(--r);background:var(--flaeche)}
+.rm.gut{background:var(--gut-hell);font-weight:700}.rm.falsch{background:var(--schlecht-hell)}.rm.tipp{background:var(--tipp-hell)}
+.zl{list-style:none;margin:14px 0 0;padding:0;font-size:18px;color:var(--weg)}
+.zl:empty{margin:0}
+.zl li{display:flex;flex-wrap:wrap;gap:2px 22px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--linie);overflow-x:auto;overflow-y:hidden;animation:zeile .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes zeile{from{opacity:.2;transform:translateY(-5px)}}
+.cmd{color:var(--leise)}
+.hi{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.hi button{min-height:44px;padding:8px 16px;border:1.5px solid var(--rand);border-radius:var(--r);background:none;font-weight:600;font-size:16px;transition:transform .14s ease-out}
+.wt{margin-top:2px}
+.apl{list-style:none;margin:0;padding:0}
+.apl li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 16px;padding:5px 0;border-top:1px solid var(--linie);font-size:16px;line-height:1.4}
+.apl li>span:first-child{flex:1 1 260px}.ln{display:flex;gap:16px}.ln a{display:inline-block;padding:10px 0;color:var(--link);text-underline-offset:3px;font-weight:600}
+.auft:focus{outline:0}.st{stroke:var(--tinte);stroke-width:3}
+.tr{margin:-4px 0 14px;font-size:15px;color:var(--leise)}
+.zw{margin:0 0 14px;border:0;font-size:17px}.zw summary{cursor:pointer;padding:10px 0;color:var(--link);font-weight:600;font-size:16px}.zw p{margin:2px 0 0}
+.kdo{grid-template-columns:repeat(auto-fit,minmax(96px,1fr));margin-top:16px}.kdo button{text-align:center;padding:8px 6px}
+.zl+.wahl{margin-top:16px}.zl .cmd{white-space:nowrap}
+.frage{display:inline-flex;flex-wrap:wrap;align-items:center;gap:0 14px;font-weight:600}
+.rz{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:0 0 16px;font-weight:600}.rb{display:flex;gap:5px}.rb i{width:26px;height:8px;background:var(--flaeche);box-shadow:inset 0 0 0 1.5px var(--rand)}.rb .an{background:var(--gut);box-shadow:none}.rb .mit{background:var(--tipp-hell)}.rb .jetzt{box-shadow:inset 0 0 0 2px var(--tinte)}
+.rw{margin:14px 0 0;color:var(--leise)}h2.auft{font-size:27px;line-height:1.2}
+.hi .haupt{min-height:50px;border:0;background:var(--akzent);font-weight:700}
+.wf{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.wf button{min-height:46px;padding:8px 14px;border:2px solid var(--rand);border-radius:var(--r);background:var(--feld);font-weight:600;font-size:16px;text-align:left}.wf .ja{border-color:var(--gut);background:var(--gut-hell)}.wf .nein{opacity:.55;border-color:var(--schlecht)}
+.wr{margin:6px 0;font-size:16px}.wr:empty{display:none}.plan{margin:4px 0 18px;padding:14px 0 8px;border-top:1px solid var(--linie);border-bottom:1px solid var(--linie)}.plan h3{margin:0 0 4px}.plan p{margin:0}.plan .apl li:first-child{border-top:0}
+.wzeig{border:0;background:none;padding:10px 0;min-height:44px;color:var(--link);font-weight:600;text-decoration:underline;text-underline-offset:3px;text-align:left}
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+body{margin:0;background:var(--wand);color:var(--tinte);font:17px/1.5 Barlow,system-ui,sans-serif}
+.innen{width:100%;max-width:1080px;margin:0 auto;padding:0 18px}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;text-wrap:balance;margin:0;line-height:1.1}
+h1{font-size:clamp(33px,7.5vw,48px);font-weight:800;letter-spacing:-.01em}
+.kopf{padding:26px 0 18px}.kopf p{margin:8px 0 0;font-size:18px;max-width:34em}
+.wand{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 8px;padding:0 0 34px;list-style:none;margin:0}
+@media(min-width:720px){.wand{grid-template-columns:repeat(6,minmax(0,1fr));gap:34px 18px}}
+.wand button{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;border:0;background:none;padding:6px 2px;border-radius:10px;text-align:center}
+.wz{width:min(100%,92px);aspect-ratio:1;color:var(--loch);filter:drop-shadow(0 1.5px 0 #ffe68a) drop-shadow(0 -1.5px 0 var(--kante));transition:transform .18s cubic-bezier(.2,.8,.2,1)}
+.hat .wz{color:#1f2a44;filter:drop-shadow(0 4px 4px rgba(90,60,0,.45))}
+.wand button:active .wz{transform:scale(.95)}
+@media(hover:hover){.wand button:hover .wz{transform:translateY(-3px)}}
+.wand b{font:700 17px/1.15 "Barlow Semi Condensed",sans-serif;margin:10px 0 8px;hyphens:auto;min-height:2.3em;display:grid;place-items:start center}
+/* Steckplätze wie im Bohrersatz: je Stufe ein größeres Loch */
+.bits{display:flex;align-items:center;gap:5px;margin-top:auto;height:20px}
+.bits i{border-radius:50%;background:var(--loch);box-shadow:inset 0 1.5px 0 var(--kante)}
+.bits i:nth-child(1){width:9px;height:9px}.bits i:nth-child(2){width:11px;height:11px}.bits i:nth-child(3){width:13px;height:13px}.bits i:nth-child(4){width:15px;height:15px}.bits i:nth-child(5){width:18px;height:18px}
+.bits .an{background:#1f2a44;box-shadow:none}
+.brett{background:var(--blatt);padding:30px 0 50px}
+.brett h2{font-size:29px;font-weight:800}.brett>.innen>p{margin:8px 0 18px;max-width:38em}
+.aufg{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));column-gap:36px}
+.aufg button{display:grid;grid-template-columns:1fr auto;gap:4px 14px;width:100%;min-height:68px;align-items:center;padding:13px 0;border:0;border-top:1px solid var(--linie);background:none;text-align:left}
+.aufg b{font-weight:600;font-size:18px;line-height:1.3}.aufg small{font-size:15px;color:var(--leise)}
+.aufg .mw{display:flex;gap:6px;grid-row:1/3;grid-column:2}
+.mini{width:38px;height:38px;display:grid;place-items:center;border-radius:6px;background:var(--flaeche)}.mini .wz{width:27px;filter:none;color:#c9bf9f}.mini.hat{background:var(--wand)}.mini.hat .wz{color:#1f2a44}
+.zur{display:inline-flex;align-items:center;gap:8px;border:0;background:none;font-weight:700;min-height:46px;padding:0;margin:10px 0 0;text-decoration:underline;text-underline-offset:4px}
+.zur svg{width:16px}
+.wk{display:flex;align-items:center;gap:18px;padding:10px 0 24px}.wk .wz{width:84px;flex:none}.wk p{margin:6px 0 0;line-height:1.4;max-width:30em}
+@media(min-width:720px){.wk .wz{width:120px}}
+.leiter{list-style:none;margin:0;padding:0}
+.leiter button{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:2px 14px;align-items:center;width:100%;min-height:76px;padding:12px 0;border:0;border-top:1px solid var(--linie);background:none;text-align:left}
+.leiter .bsp{font-size:19px;line-height:1.35}.leiter small{display:block;font-size:15px;color:var(--leise)}.leiter .los{font-weight:700;color:var(--link)}
+.leiter .pu2{justify-self:center;border-radius:50%;background:#d9d2bb}.leiter .an .pu2{background:#1f2a44}
+@media(hover:hover){.leiter button:hover,.aufg button:hover{border-top-color:var(--tinte)}}
+.zwei{display:grid;gap:36px}.zwei>*{min-width:0}
+@media(min-width:900px){.zwei{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:64px}}
+.reihe{display:flex;gap:8px;margin:0 0 24px;flex-wrap:wrap}
+.reihe button{flex:1 1 54px;max-width:96px;min-height:50px;border:2px solid var(--rand);border-radius:var(--r);background:none;font-weight:700;font-size:16px;padding:4px}
+.reihe [aria-current]{background:#1f2a44;border-color:#1f2a44;color:#fff}.reihe .an:not([aria-current]){border-color:var(--gut);color:var(--gut)}
+.stand{margin:24px 0 0;padding-top:14px;border-top:1px solid var(--linie);color:var(--leise)}
+.mel{margin-top:16px;padding:16px;background:var(--wand);border-radius:var(--r);display:flex;flex-wrap:wrap;gap:12px;align-items:center}.mel p{margin:0;flex:1 1 220px}.mel b{font:800 21px "Barlow Semi Condensed"}
+.brett h3{font-size:22px;font-weight:700;margin-bottom:10px}
+.apl+button,.mehr{border:0;background:none;color:var(--link);font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:46px;padding:0}
+footer{background:var(--blatt);border-top:1px solid var(--linie);padding:18px 0 34px;font-size:15px;color:var(--leise)}footer button{border:0;background:none;color:var(--link);font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0;margin-right:20px}
+.zehn{display:inline-flex;align-items:center;gap:14px;min-height:56px;margin:16px 0 0;padding:8px 20px;border:0;border-radius:var(--r);background:#1f2a44;color:#fff;font:700 20px "Barlow Semi Condensed",sans-serif;text-align:left;transition:transform .14s ease-out}.zehn:active{transform:scale(.97)}.zehn{white-space:nowrap}.zehn small{white-space:normal;font:500 16px/1.25 Barlow,sans-serif}
+.brett h3.tl{margin:26px 0 8px}.mini.fz{font:700 20px "Barlow Semi Condensed",sans-serif;color:var(--leise)}
+.fri{font:600 14px Barlow,sans-serif;text-decoration:underline;text-underline-offset:3px;margin-bottom:4px}
+.suche{display:flex;align-items:center;gap:10px;height:54px;margin:12px 0 26px;padding:0 16px;max-width:520px;background:#fff;border-radius:var(--r)}.suche svg{flex:none;width:21px}.suche input{flex:1;height:100%;border:0;background:none;font-size:18px;outline:0}.suche input::placeholder{color:var(--leise)}.suche:focus-within{outline:3px solid var(--fokus);outline-offset:2px}
+.zehn{margin-top:18px}
+.treffer{list-style:none;margin:0 0 34px;padding:0;max-width:640px}.treffer button{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:0 14px;width:100%;min-height:68px;padding:9px 0;border:0;border-top:1px solid var(--kante);background:none;text-align:left}.treffer li:last-child button{border-bottom:1px solid var(--kante)}
+.treffer .wz{width:40px;filter:none;color:#1f2a44}.treffer b{display:block;font:700 20px/1.2 "Barlow Semi Condensed",sans-serif}.treffer small{font-size:15px}.treffer .apz{font:800 18px "Barlow Semi Condensed",sans-serif;text-align:center}.leer{margin:0 0 34px;font-size:18px}
+/* Prüfungsbogen: Streifen so breit wie die Punkte */
+.streif{display:flex;gap:2px;height:22px;margin:0 0 8px}.streif i{background:var(--flaeche);box-shadow:inset 0 0 0 1px #c9c2a8}.streif .ja{background:#1f2a44;box-shadow:none}.streif .reif{background:linear-gradient(var(--wand),var(--wand)) 0 100%/100% 45% no-repeat var(--flaeche)}.streif .neu{margin-left:6px}
+.pz_{display:flex;justify-content:space-between;gap:12px;margin:0 0 8px;font-weight:600}.brett>.innen>p.pz_{max-width:none;margin:0 0 8px}.streif+.pk_:empty+.haupt{margin-top:12px}.pk_{margin:0 0 18px;font-size:16px;color:var(--leise)}
+.brett>.innen>p.pk_:empty{display:none}
+.bogen{max-width:760px}.teil{margin:36px 0 0;font-size:17px;font-weight:600;color:var(--leise)}
+.afg{padding:20px 0 6px}.afg h2{font-size:26px;margin-bottom:8px}.afg>p{margin:0 0 8px;max-width:40em}.afg .katex{white-space:nowrap}
+.ta{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:4px 10px;width:100%;min-height:56px;padding:14px 0;border:0;border-top:1px solid var(--linie);background:none;text-align:left;align-items:start}
+.ta .nr{font-weight:700}.ta .pt{min-width:42px;padding:3px 7px;border:1.5px solid var(--tinte);border-radius:4px;text-align:center;font-size:15px;font-weight:600}.ta.ja .pt{background:#1f2a44;border-color:#1f2a44;color:#fff}.ta.reif .pt{background:var(--wand)}
+.ta .mw{grid-column:2/4;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:15px;color:var(--leise)}.ta .mw:empty{display:none}.ta .mw>span{display:inline-flex;align-items:center;gap:6px}.ta .mini{width:28px;height:28px}.ta .mini .wz{width:20px}
+@media(hover:hover){.ta:hover{border-top-color:var(--tinte)}.treffer button:hover b{text-decoration:underline;text-underline-offset:4px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<footer><div class="innen"><button type="button" id="bsp" hidden>Beispielstand zeigen</button><button type="button" id="leeren">Stand löschen</button><br>Dein Stand bleibt nur auf diesem Gerät. Ein anderes Gerät oder ein gelöschter Browserverlauf fängt wieder bei null an.<br><a href="../impressum.html" style="color:inherit">Impressum</a> · <a href="../datenschutz.html" style="color:inherit">Datenschutz</a></div></footer>
+<script src="../assets/katex/katex.min.js"></script>
+<script>
+{
+// aus ap_mathe2.json (AP Mathe II ab 2023). Erzeugt von bauap.py
+const AP_STAT = {"gl": [8, 23, 14], "ei": [5, 6, 5], "te": [8, 15, 9], "pz": [8, 21, 11], "pa": [8, 18, 9], "py": [7, 11, 9], "tr": [8, 23, 17], "sk": [8, 16, 12], "fl": [8, 19, 12], "vo": [8, 17, 13], "ba": [8, 28, 12]};
+const AP_PRE = "https://www.isb.bayern.de/fileadmin/user_upload/Realschule/Leistungserhebungen/Abschlusspruefung/Mathematik/";
+const AP_Q = {"2023-HT": ["2023/2023_mii_ht.pdf", "2023/2023_mii_ht_l.pdf"], "2023-NT": ["2023/2023_mii_nt.pdf", "2023/2023_mii_nt_l.pdf"], "2024-HT": ["2024/2024_mii_ht.pdf", "2024/2024_mii_ht_l.pdf"], "2024-NT": ["2024/2024_mii_nt.pdf", "2024/2024_mii_nt_l.pdf"], "2025-HT": ["2025/2025_mii_ht.pdf", "2025/2025_mii_ht_l.pdf"], "2025-NT": ["2025/2025_mii_nt.pdf", "2025/2025_mii_nt_l.pdf"], "2026-HT": ["2026/2026_mii_ht.pdf", "2026/2026_mii_ht_l.pdf"], "2026-NT": ["2026/2026_mii_nt.pdf", "2026/2026_mii_nt_l.pdf"]};
+const AP = [
+["2023-HT-A1", 3.5, ["Rechtwinkliges Dreieck berechnen", "Fläche von Dreieck oder Viereck berechnen"], ["fl", "tr"], 1],
+["2023-HT-A2.1", 1.0, ["Parabelgleichung aufstellen oder umformen"], ["pa"], 0],
+["2023-HT-A2.2", 1.0, ["Scheitel, Symmetrieachse oder Wertemenge angeben"], [], 1],
+["2023-HT-A3.1", 1.5, ["Möglichkeiten zählen"], [], 1],
+["2023-HT-A3.2", 1.0, ["Wahrscheinlichkeit oder Anteil berechnen"], ["ba"], 0],
+["2023-HT-A3.3", 1.0, ["Wahrscheinlichkeit oder Anteil berechnen"], ["ba"], 0],
+["2023-HT-A3.4", 2.0, ["Baumdiagramm ergänzen oder zeichnen"], ["ba"], 0],
+["2023-HT-B1.1", 2.0, ["Figur maßstäblich zeichnen"], [], 1],
+["2023-HT-B1.2", 2.0, ["Beliebiges Dreieck berechnen"], ["sk"], 0],
+["2023-HT-B1.3", 2.0, ["Kreisbogen oder Umfang berechnen", "Anteil oder Vergleich in Prozent"], ["pz"], 1],
+["2023-HT-B2", 4.0, ["Maße im Axialschnitt berechnen", "Volumen eines Rotationskörpers berechnen"], ["vo"], 1],
+["2023-HT-B3.1", 4.0, ["Parabelgleichung aufstellen oder umformen", "Parabel oder Gerade zeichnen"], ["ei"], 1],
+["2023-HT-B3.2", 2.0, ["Figuren zu einem x ins Koordinatensystem einzeichnen"], [], 1],
+["2023-HT-B3.3", 3.0, ["Für welche x gibt es die Figur?"], ["gl"], 0],
+["2023-HT-B3.4", 1.0, ["Streckenlänge in x aufstellen"], ["te"], 0],
+["2023-HT-B3.5", 3.0, ["Größten oder kleinsten Wert bestimmen", "Fläche von Dreieck oder Viereck berechnen"], ["fl", "pa"], 0],
+["2023-HT-B3.6", 2.5, ["Winkel im Koordinatensystem berechnen"], [], 2],
+["2023-HT-B4.1", 4.0, ["Schrägbild zeichnen", "Strecke oder Winkel im Körper (rechtwinklig)"], ["py", "tr"], 1],
+["2023-HT-B4.2", 4.0, ["Im Schrägbild ergänzen", "Strecke oder Winkel im Körper (beliebiges Dreieck)"], ["sk"], 2],
+["2023-HT-B4.3", 3.0, ["Volumen in x aufstellen"], ["te", "vo"], 1],
+["2023-HT-B4.4", 3.0, ["x zu einer Bedingung berechnen"], ["gl", "pz", "vo"], 0],
+["2023-HT-B4.5", 2.0, ["Zeigen und begründen"], ["vo"], 0],
+["2023-NT-A1.1", 1.0, ["Scheitel, Symmetrieachse oder Wertemenge angeben"], ["pa"], 0],
+["2023-NT-A1.2", 1.5, ["Parabel oder Gerade zeichnen"], ["pa"], 1],
+["2023-NT-A2", 2.0, ["Quadratische Gleichung ohne Sachbezug lösen"], ["gl"], 0],
+["2023-NT-A3", 3.0, ["Rechtwinkliges Dreieck berechnen"], ["gl"], 1],
+["2023-NT-A4.1", 1.0, ["Möglichkeiten zählen"], [], 1],
+["2023-NT-A4.2", 1.0, ["Wahrscheinlichkeit oder Anteil berechnen"], ["ba"], 0],
+["2023-NT-A4.3", 1.0, ["Wahrscheinlichkeit oder Anteil berechnen"], ["ba"], 1],
+["2023-NT-B1.1", 2.5, ["Baumdiagramm ergänzen oder zeichnen"], ["ba", "pz"], 0],
+["2023-NT-B1.2", 1.5, ["Wahrscheinlichkeit oder Anteil berechnen"], ["ba", "gl"], 0],
+["2023-NT-B1.3", 1.0, ["Wahrscheinlichkeit oder Anteil berechnen"], ["pz"], 0],
+["2023-NT-B2.1", 2.0, ["Figuren zu einem x ins Koordinatensystem einzeichnen"], [], 2],
+["2023-NT-B2.2", 1.0, ["Streckenlänge in x aufstellen"], ["te"], 0],
+["2023-NT-B2.3", 3.0, ["x zu einer Bedingung berechnen"], ["gl", "py"], 0],
+["2023-NT-B3.1", 3.5, ["Figur maßstäblich zeichnen", "Rechtwinkliges Dreieck berechnen"], ["py"], 2],
+["2023-NT-B3.2", 4.0, ["Rechtwinkliges Dreieck berechnen", "Beliebiges Dreieck berechnen"], ["sk", "tr"], 1],
+["2023-NT-B3.3", 2.0, ["Fläche von Dreieck oder Viereck berechnen"], ["fl"], 0],
+["2023-NT-B3.4", 1.0, ["Zeichnung ergänzen"], [], 1],
+["2023-NT-B3.5", 2.5, ["Beliebiges Dreieck berechnen", "Kreisbogen oder Umfang berechnen"], ["sk"], 1],
+["2023-NT-B3.6", 3.0, ["Kreissektor und Restflächen berechnen", "Anteil oder Vergleich in Prozent"], ["fl", "pz"], 1],
+["2023-NT-B4.1", 4.0, ["Schrägbild zeichnen", "Strecke oder Winkel im Körper (rechtwinklig)"], ["py", "tr"], 1],
+["2023-NT-B4.2", 4.0, ["Im Schrägbild ergänzen", "Strecke oder Winkel im Körper (beliebiges Dreieck)"], ["sk"], 1],
+["2023-NT-B4.3", 4.0, ["Volumen von Pyramide oder Prisma berechnen", "Anteil oder Vergleich in Prozent"], ["pz", "tr", "vo"], 0],
+["2023-NT-B4.4", 2.0, ["x zu einer Bedingung berechnen"], ["gl"], 0],
+["2023-NT-B4.5", 2.0, ["x zu einer Bedingung berechnen"], [], 1],
+["2024-HT-A1.1", 2.0, ["Parabelgleichung aufstellen oder umformen"], ["pa"], 1],
+["2024-HT-A1.2", 1.0, ["Geradengleichung aufstellen"], [], 1],
+["2024-HT-A2.1", 1.5, ["Im Schrägbild ergänzen"], [], 1],
+["2024-HT-A2.2", 1.0, ["Term umformen"], ["te"], 0],
+["2024-HT-A3", 4.0, ["Volumen mit Schätzung bestimmen", "Volumen eines Rotationskörpers berechnen"], ["vo"], 1],
+["2024-HT-A4", 2.0, ["Zeigen und begründen"], ["py"], 0],
+["2024-HT-B1.1", 2.5, ["Baumdiagramm ergänzen oder zeichnen"], ["ba"], 0],
+["2024-HT-B1.2", 2.0, ["Wahrscheinlichkeit oder Anteil berechnen"], ["ba"], 0],
+["2024-HT-B1.3", 2.0, ["Wahrscheinlichkeit oder Anteil berechnen"], ["ba", "pz"], 0],
+["2024-HT-B2.1", 4.0, ["Maße im Axialschnitt berechnen", "Volumen eines Rotationskörpers berechnen"], ["vo"], 1],
+["2024-HT-B2.2", 1.0, ["Netz erkennen"], [], 1],
+["2024-HT-B3.1", 5.0, ["Parabelgleichung aufstellen oder umformen", "Parabel oder Gerade zeichnen"], ["gl", "pa"], 1],
+["2024-HT-B3.2", 2.0, ["Figuren zu einem x ins Koordinatensystem einzeichnen"], [], 1],
+["2024-HT-B3.3", 1.0, ["Streckenlänge in x aufstellen"], ["te"], 0],
+["2024-HT-B3.4", 2.5, ["Größten oder kleinsten Wert bestimmen", "Fläche von Dreieck oder Viereck berechnen"], ["fl", "pa"], 0],
+["2024-HT-B3.5", 1.5, ["Winkel im Koordinatensystem berechnen"], [], 2],
+["2024-HT-B3.6", 3.0, ["Zeigen und begründen", "x zu einer Bedingung berechnen"], ["gl", "tr"], 0],
+["2024-HT-B4.1", 3.0, ["Figur maßstäblich zeichnen"], [], 1],
+["2024-HT-B4.2", 4.0, ["Zeigen und begründen", "Beliebiges Dreieck berechnen"], ["sk"], 1],
+["2024-HT-B4.3", 4.0, ["Beliebiges Dreieck berechnen", "Kreisbogen oder Umfang berechnen"], ["sk"], 2],
+["2024-HT-B4.4", 3.0, ["Zeichnung ergänzen", "Abstand oder kürzeste Strecke berechnen", "Kreissektor und Restflächen berechnen"], ["tr"], 2],
+["2024-HT-B4.5", 2.0, ["Fläche von Dreieck oder Viereck berechnen", "Anteil oder Vergleich in Prozent"], ["fl", "pz"], 0],
+["2024-NT-A1.1", 2.0, ["Baumdiagramm ergänzen oder zeichnen"], ["ba"], 0],
+["2024-NT-A1.2", 2.0, ["Wahrscheinlichkeit oder Anteil berechnen"], ["ba"], 0],
+["2024-NT-A2", 2.0, ["Volumen von Pyramide oder Prisma berechnen"], ["gl", "vo"], 0],
+["2024-NT-A3", 1.5, ["Parabel oder Gerade zeichnen"], [], 1],
+["2024-NT-A4", 2.0, ["Scheitel, Symmetrieachse oder Wertemenge angeben"], ["pa"], 0],
+["2024-NT-A5", 2.0, ["Kreisbogen oder Umfang berechnen", "Zeigen und begründen"], ["te"], 1],
+["2024-NT-B1.1", 1.0, ["Prozentsatz und Faktor zuordnen"], ["pz"], 1],
+["2024-NT-B1.2", 1.5, ["Wertetabelle und Graph"], [], 2],
+["2024-NT-B1.3", 1.5, ["Funktionswert berechnen"], [], 1],
+["2024-NT-B1.4", 2.5, ["Zeitpunkt mit Logarithmus berechnen"], [], 1],
+["2024-NT-B2.1", 1.5, ["Baumdiagramm ergänzen oder zeichnen"], ["ba", "pz"], 0],
+["2024-NT-B2.2", 1.0, ["Wahrscheinlichkeit oder Anteil berechnen"], ["ba", "gl"], 0],
+["2024-NT-B2.3", 2.0, ["Wahrscheinlichkeit oder Anteil berechnen"], ["ba"], 0],
+["2024-NT-B3.1", 3.5, ["Figur maßstäblich zeichnen", "Beliebiges Dreieck berechnen"], ["sk"], 2],
+["2024-NT-B3.2", 2.0, ["Zeichnung ergänzen", "Rechtwinkliges Dreieck berechnen"], ["tr"], 1],
+["2024-NT-B3.3", 3.5, ["Zeichnung ergänzen", "Zeigen und begründen", "Rechtwinkliges Dreieck berechnen"], [], 3],
+["2024-NT-B3.4", 2.5, ["Beliebiges Dreieck berechnen", "Fläche von Dreieck oder Viereck berechnen"], ["fl", "sk"], 0],
+["2024-NT-B3.5", 3.0, ["Kreissektor und Restflächen berechnen", "Zeichnung ergänzen"], ["gl", "pz"], 2],
+["2024-NT-B4.1", 4.5, ["Schrägbild zeichnen", "Strecke oder Winkel im Körper (rechtwinklig)"], ["py", "tr"], 1],
+["2024-NT-B4.2", 3.0, ["Im Schrägbild ergänzen", "Für welche x gibt es die Figur?"], [], 1],
+["2024-NT-B4.3", 3.0, ["Flächeninhalt oder Umfang in x aufstellen"], ["fl", "te"], 1],
+["2024-NT-B4.4", 4.0, ["Volumen von Pyramide oder Prisma berechnen", "Anteil oder Vergleich in Prozent"], ["ei", "pz", "vo"], 1],
+["2024-NT-B4.5", 2.0, ["Zeigen und begründen"], [], 1],
+["2025-HT-A1.1", 2.0, ["Wahrscheinlichkeit oder Anteil berechnen"], ["ba", "pz"], 0],
+["2025-HT-A1.2", 1.0, ["Wahrscheinlichkeit oder Anteil berechnen"], ["pz"], 0],
+["2025-HT-A2.1", 2.0, ["Parabelgleichung aufstellen oder umformen"], ["gl", "pa"], 0],
+["2025-HT-A2.2", 1.5, ["Parabel oder Gerade zeichnen"], ["pa"], 1],
+["2025-HT-A2.3", 1.0, ["Parabelgleichung aufstellen oder umformen"], ["pa"], 0],
+["2025-HT-A3", 2.0, ["Scheitel, Symmetrieachse oder Wertemenge angeben"], ["pa"], 0],
+["2025-HT-A4", 2.0, ["Zeigen und begründen"], [], 1],
+["2025-HT-B1.1", 2.0, ["Baumdiagramm ergänzen oder zeichnen"], ["ba"], 0],
+["2025-HT-B1.2", 2.0, ["Wahrscheinlichkeit oder Anteil berechnen"], ["ba"], 0],
+["2025-HT-B1.3", 1.0, ["Wahrscheinlichkeit oder Anteil berechnen"], ["ba"], 0],
+["2025-HT-B2.1", 1.0, ["Prozentsatz und Faktor zuordnen"], ["pz"], 1],
+["2025-HT-B2.2", 2.0, ["Funktionswert berechnen"], [], 1],
+["2025-HT-B2.3", 2.0, ["Zeitpunkt mit Logarithmus berechnen"], [], 1],
+["2025-HT-B2.4", 1.0, ["Prozentsatz und Faktor zuordnen"], [], 1],
+["2025-HT-B3.1", 3.0, ["Figur maßstäblich zeichnen", "Zeigen und begründen"], [], 2],
+["2025-HT-B3.2", 3.0, ["Beliebiges Dreieck berechnen"], ["sk"], 1],
+["2025-HT-B3.3", 2.0, ["Rechtwinkliges Dreieck berechnen", "Fläche von Dreieck oder Viereck berechnen"], ["fl", "tr"], 0],
+["2025-HT-B3.4", 3.0, ["Zeichnung ergänzen", "Rechtwinkliges Dreieck berechnen", "Zeigen und begründen"], ["tr"], 1],
+["2025-HT-B3.5", 2.0, ["Flächeninhalt oder Umfang in x aufstellen"], ["te"], 1],
+["2025-HT-B3.6", 2.5, ["x zu einer Bedingung berechnen"], ["gl"], 0],
+["2025-HT-B4.1", 4.0, ["Schrägbild zeichnen", "Strecke oder Winkel im Körper (rechtwinklig)"], ["py", "tr"], 1],
+["2025-HT-B4.2", 4.0, ["Im Schrägbild ergänzen", "Strecke oder Winkel im Körper (beliebiges Dreieck)", "Fläche von Dreieck oder Viereck berechnen"], ["fl", "sk"], 1],
+["2025-HT-B4.3", 4.0, ["Volumen in x aufstellen", "Größten oder kleinsten Wert bestimmen"], ["te", "tr", "vo"], 0],
+["2025-HT-B4.4", 2.5, ["x zu einer Bedingung berechnen", "Für welche x gibt es die Figur?"], ["gl"], 0],
+["2025-HT-B4.5", 1.5, ["Zeigen und begründen"], ["vo"], 0],
+["2025-NT-A1.1", 2.5, ["Baumdiagramm ergänzen oder zeichnen"], ["ba", "pz"], 0],
+["2025-NT-A1.2", 2.0, ["Wahrscheinlichkeit oder Anteil berechnen"], ["ba", "gl"], 0],
+["2025-NT-A2.1", 2.0, ["Zufallsversuch beschreiben"], ["ba"], 0],
+["2025-NT-A2.2", 1.0, ["Wahrscheinlichkeit oder Anteil berechnen"], ["ba"], 0],
+["2025-NT-A3.1", 1.0, ["Zeigen und begründen"], [], 1],
+["2025-NT-A3.2", 1.0, ["Zeigen und begründen"], [], 1],
+["2025-NT-A3.3", 2.0, ["Fläche von Dreieck oder Viereck berechnen"], ["fl"], 1],
+["2025-NT-B1.1", 2.0, ["Figur maßstäblich zeichnen"], [], 1],
+["2025-NT-B1.2", 2.5, ["Beliebiges Dreieck berechnen"], ["sk"], 1],
+["2025-NT-B1.3", 1.5, ["Zeichnung ergänzen", "Zeigen und begründen"], [], 2],
+["2025-NT-B2.1", 1.0, ["Prozentsatz und Faktor zuordnen"], ["pz"], 1],
+["2025-NT-B2.2", 2.0, ["Funktionswert berechnen"], ["pz"], 1],
+["2025-NT-B2.3", 2.0, ["Zeitpunkt mit Logarithmus berechnen"], [], 1],
+["2025-NT-B3.1", 4.0, ["Parabelgleichung aufstellen oder umformen", "Parabel oder Gerade zeichnen"], ["ei"], 1],
+["2025-NT-B3.2", 2.0, ["Figuren zu einem x ins Koordinatensystem einzeichnen"], [], 1],
+["2025-NT-B3.3", 3.0, ["Streckenlänge in x aufstellen", "Größten oder kleinsten Wert bestimmen"], ["pa", "te"], 0],
+["2025-NT-B3.4", 2.0, ["Zeigen und begründen", "Fläche von Dreieck oder Viereck berechnen"], ["fl"], 1],
+["2025-NT-B3.5", 3.0, ["x zu einer Bedingung berechnen"], ["gl", "tr"], 0],
+["2025-NT-B3.6", 1.0, ["Koordinaten eines Punkts in x angeben"], ["ei"], 0],
+["2025-NT-B4.1", 2.0, ["Schrägbild zeichnen"], [], 1],
+["2025-NT-B4.2", 3.0, ["Strecke oder Winkel im Körper (rechtwinklig)", "Strecke oder Winkel im Körper (beliebiges Dreieck)"], ["py", "sk", "tr"], 0],
+["2025-NT-B4.3", 2.5, ["Im Schrägbild ergänzen", "Begründen, ob ein Wert möglich ist"], ["fl"], 1],
+["2025-NT-B4.4", 3.0, ["Im Schrägbild ergänzen", "Abstand oder kürzeste Strecke berechnen"], ["tr"], 1],
+["2025-NT-B4.5", 4.0, ["Im Schrägbild ergänzen", "Volumen in x aufstellen"], ["te", "vo"], 2],
+["2025-NT-B4.6", 2.0, ["Volumen von Pyramide oder Prisma berechnen", "x zu einer Bedingung berechnen"], ["gl", "vo"], 0],
+["2026-HT-A1", 2.0, ["Schrägbild zeichnen"], [], 1],
+["2026-HT-A2.1", 2.5, ["Parabelgleichung aufstellen oder umformen", "Geradengleichung aufstellen"], ["pa"], 2],
+["2026-HT-A2.2", 1.0, ["Parabelgleichung aufstellen oder umformen"], ["pa"], 0],
+["2026-HT-A3", 2.0, ["Baumdiagramm ergänzen oder zeichnen"], ["ba"], 0],
+["2026-HT-A4", 3.5, ["Volumen mit Schätzung bestimmen", "Volumen eines Rotationskörpers berechnen"], ["vo"], 2],
+["2026-HT-B1.1", 2.5, ["Baumdiagramm ergänzen oder zeichnen"], ["ba", "pz"], 0],
+["2026-HT-B1.2", 2.5, ["Wahrscheinlichkeit oder Anteil berechnen"], ["ba", "gl"], 0],
+["2026-HT-B2.1", 4.0, ["Maße im Axialschnitt berechnen", "Volumen eines Rotationskörpers berechnen"], ["vo"], 1],
+["2026-HT-B2.2", 2.0, ["Masse berechnen"], [], 1],
+["2026-HT-B3.1", 4.0, ["Parabelgleichung aufstellen oder umformen", "Parabel oder Gerade zeichnen"], ["ei"], 1],
+["2026-HT-B3.2", 2.0, ["Figuren zu einem x ins Koordinatensystem einzeichnen"], [], 2],
+["2026-HT-B3.3", 3.0, ["Für welche x gibt es die Figur?"], ["gl"], 0],
+["2026-HT-B3.4", 4.0, ["Flächeninhalt oder Umfang in x aufstellen", "Begründen, ob ein Wert möglich ist"], ["fl", "pa", "te"], 0],
+["2026-HT-B3.5", 2.0, ["Zeigen und begründen", "Fläche von Dreieck oder Viereck berechnen"], ["fl"], 1],
+["2026-HT-B4.1", 2.0, ["Figur maßstäblich zeichnen"], [], 1],
+["2026-HT-B4.2", 3.0, ["Rechtwinkliges Dreieck berechnen", "Beliebiges Dreieck berechnen"], ["sk", "tr"], 0],
+["2026-HT-B4.3", 3.0, ["Rechtwinkliges Dreieck berechnen", "Fläche von Dreieck oder Viereck berechnen"], ["fl", "tr"], 0],
+["2026-HT-B4.4", 2.5, ["Zeichnung ergänzen", "Rechtwinkliges Dreieck berechnen"], [], 2],
+["2026-HT-B4.5", 1.0, ["Zeichnung ergänzen"], [], 1],
+["2026-HT-B4.6", 4.0, ["Abstand oder kürzeste Strecke berechnen", "Kreissektor und Restflächen berechnen", "Anteil oder Vergleich in Prozent"], ["pz", "tr"], 2],
+["2026-NT-A1.1", 1.0, ["Figuren zu einem x ins Koordinatensystem einzeichnen"], [], 2],
+["2026-NT-A1.2", 3.0, ["Fläche von Dreieck oder Viereck berechnen"], [], 1],
+["2026-NT-A2.1", 2.0, ["Baumdiagramm ergänzen oder zeichnen"], ["ba"], 0],
+["2026-NT-A2.2", 3.0, ["Wahrscheinlichkeit oder Anteil berechnen"], ["ba"], 0],
+["2026-NT-A3", 2.0, ["Zeigen und begründen"], ["pa"], 0],
+["2026-NT-B1.1", 2.0, ["Beliebiges Dreieck berechnen", "Rechtwinkliges Dreieck berechnen"], ["sk", "tr"], 0],
+["2026-NT-B1.2", 2.0, ["Zeichnung ergänzen", "Abstand oder kürzeste Strecke berechnen"], ["tr"], 1],
+["2026-NT-B1.3", 2.5, ["Kreissektor und Restflächen berechnen"], ["fl"], 2],
+["2026-NT-B2.1", 2.0, ["Maße im Axialschnitt berechnen"], ["py"], 1],
+["2026-NT-B2.2", 3.0, ["Oberfläche eines Rotationskörpers berechnen"], [], 1],
+["2026-NT-B3.1", 3.0, ["Parabelgleichung aufstellen oder umformen", "Parabel oder Gerade zeichnen"], ["ei", "gl"], 1],
+["2026-NT-B3.2", 2.0, ["Figuren zu einem x ins Koordinatensystem einzeichnen"], [], 2],
+["2026-NT-B3.3", 4.0, ["Streckenlänge in x aufstellen", "Begründen, ob ein Wert möglich ist"], ["gl", "py", "te"], 1],
+["2026-NT-B3.4", 3.0, ["Flächeninhalt oder Umfang in x aufstellen", "Größten oder kleinsten Wert bestimmen"], ["fl", "pa"], 0],
+["2026-NT-B3.5", 2.5, ["Figuren zu einem x ins Koordinatensystem einzeichnen", "Koordinaten eines Punkts in x angeben"], ["te"], 2],
+["2026-NT-B4.1", 4.0, ["Schrägbild zeichnen", "Strecke oder Winkel im Körper (rechtwinklig)"], ["py", "tr"], 1],
+["2026-NT-B4.2", 2.0, ["Im Schrägbild ergänzen", "Strecke oder Winkel im Körper (beliebiges Dreieck)"], ["sk"], 1],
+["2026-NT-B4.3", 2.0, ["Im Schrägbild ergänzen", "Abstand oder kürzeste Strecke berechnen"], ["tr"], 1],
+["2026-NT-B4.4", 1.5, ["Im Schrägbild ergänzen"], [], 1],
+["2026-NT-B4.5", 3.0, ["Volumen in x aufstellen"], ["fl", "te", "vo"], 1],
+["2026-NT-B4.6", 3.0, ["Begründen, ob ein Wert möglich ist"], ["gl", "pz", "vo"], 0]
+];
+// Aufgabenvorrat: 12 Werkzeuge mit je 5 Stufen, dazu Aufgaben im AP-Stil.
+// Jede Aufgabe: { t Text, fig, ein Eingabefelder | wahl Antworten, tipp, sch Lösungszeilen [Zeile, Kommando], feh typische Fehler }
+let zufall = Math.random;
+const r = (a, b) => a + Math.floor(zufall() * (b - a + 1));
+const aus = a => a[r(0, a.length - 1)];
+const rn = (a, b) => { let n; do n = r(a, b); while (!n); return n; };
+const rund = (x, n = 2) => { const p = 10 ** n; return Math.sign(x) * Math.round(Math.abs(x) * p + 1e-7) / p || 0; };
+const T = String.raw;
+// Zahl für die Formel: Dezimalkomma, echtes Minus
+const K = (x, n = 2) => String(rund(x, n)).replace('.', '{,}');
+const K2 = x => rund(x).toFixed(2).replace('.', '{,}');
+const kl = x => x < 0 ? `(${K(x)})` : K(x);
+const S = x => x < 0 ? `- ${K(-x)}` : `+ ${K(x)}`;
+const ko = (a, v) => a === 1 ? v : a === -1 ? '-' + v : K(a) + v;      // Koeffizient vor Variable
+const Sk = (a, v) => a === 0 ? '' : (a < 0 ? '- ' : '+ ') + (Math.abs(a) === 1 ? v : K(Math.abs(a)) + v);
+const poly = (a, b, c) => [a ? ko(a, 'x^2') : '', b ? (a ? Sk(b, 'x') : ko(b, 'x')) : '', c ? (a || b ? S(c) : K(c)) : ''].filter(Boolean).join(' ') || '0';
+const grad = Math.PI / 180;
+const ggt = (a, b) => b ? ggt(b, a % b) : a;
+const fr = (a, b) => T`\frac{${a}}{${b}}`;
+const frk = (a, b) => { const g = ggt(a, b); return b / g === 1 ? String(a / g) : fr(a / g, b / g); };
+const len = s => T`|\overline{${s}}|`;
+const cm = T`\,\mathrm{cm}`, cm2 = T`\,\mathrm{cm^2}`, cm3 = T`\,\mathrm{cm^3}`, LE = T`\,\mathrm{LE}`, FE = T`\,\mathrm{FE}`;
+const misch = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = r(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* ---------- Skizzen ---------- */
+const svg = (w, h, inhalt, alt) => `<svg class="skizze" viewBox="0 0 ${w} ${h}" role="img" aria-label="${alt}" style="max-width:${Math.round(w * 1.15)}px">${inhalt}</svg>`;
+const li = (a, b, k = '') => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" class="li ${k}"/>`;
+const tx = (x, y, s, k = '') => `<text x="${x}" y="${y}" class="tx ${k}" text-anchor="middle">${s}</text>`;
+const de = (x, n = 2) => String(rund(x, n)).replace('.', ',').replace('-', '−');
+// Punkt im Abstand d auf dem Winkel w (Grad, mathematisch)
+const weg = (p, w, d) => [p[0] + d * Math.cos(w * grad), p[1] - d * Math.sin(w * grad)];
+const wi = (a, b) => Math.atan2(a[1] - b[1], b[0] - a[0]) / grad;
+function winkelbogen(p, q1, q2, rad, text) {
+  let a = wi(p, q1), b = wi(p, q2); while (b < a) b += 360; if (b - a > 180) { [a, b] = [b, a + 360]; }
+  const s = weg(p, a, rad), e = weg(p, b, rad), m = weg(p, (a + b) / 2, rad > 26 && b - a > 62 ? rad * .62 : rad + 14);
+  return `<path d="M${s} A${rad} ${rad} 0 0 0 ${e}" class="bo"/>` + (text ? tx(m[0], m[1] + 5, text, 'kl') : '');
+}
+// Dreieck aus drei Bildpunkten, Beschriftung der Seiten außen
+function dreieck(P, namen, seiten, winkel, alt, rw) {
+  const m = [(P[0][0] + P[1][0] + P[2][0]) / 3, (P[0][1] + P[1][1] + P[2][1]) / 3];
+  let s = `<polygon points="${P.join(' ')}" class="fl"/>`;
+  winkel.forEach((w, i) => { if (w) s += winkelbogen(P[i], P[(i + 1) % 3], P[(i + 2) % 3], 34, w); });
+  if (rw !== undefined) { const p = P[rw]; s += winkelbogen(p, P[(rw + 1) % 3], P[(rw + 2) % 3], 20, ''); const w1 = wi(p, P[(rw + 1) % 3]), w2 = wi(p, P[(rw + 2) % 3]); let d = (w2 - w1 + 540) % 360 - 180; const q = weg(p, w1 + d / 2, 11); s += `<circle cx="${q[0]}" cy="${q[1]}" r="2" class="pu"/>`; }
+  namen.forEach((n, i) => { const d = Math.hypot(P[i][0] - m[0], P[i][1] - m[1]); s += tx(P[i][0] + (P[i][0] - m[0]) / d * 15, P[i][1] + (P[i][1] - m[1]) / d * 15 + 5, n); });
+  seiten.forEach((n, i) => { if (!n) return; const a = P[i], b = P[(i + 1) % 3], q = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; let nx = b[1] - a[1], ny = a[0] - b[0]; const d = Math.hypot(nx, ny); if (nx * (q[0] - m[0]) + ny * (q[1] - m[1]) < 0) { nx = -nx; ny = -ny; } const weit = 12 + Math.abs(nx / d) * (n.length * 3.6); s += tx(q[0] + nx / d * weit, q[1] + ny / d * weit + 5, n, 'ma'); });
+  return svg(300, 200, s, alt);
+}
+// rechtwinkliges Dreieck, k = [Hypotenuse, Gegenkathete, Ankathete], Winkel w am ersten Eckpunkt
+// Lage: n = Namen [Winkel, Gegenecke, rechter Winkel], d = Drehung, m = gespiegelt
+const lage = () => ({ n: aus(['ABC', 'BCA', 'CAB', 'BAC', 'ACB', 'CBA']).split(''), d: aus([0, 0, 90, 180, 270, 25, -30, 150]), m: r(0, 1) });
+const sn = (p, q) => [p, q].sort().join('');
+const WN = { A: [T`\alpha`, 'α'], B: [T`\beta`, 'β'], C: [T`\gamma`, 'γ'] };
+function rwDreieck(a, b, k, w, alt, { n = ['A', 'B', 'C'], d = 0, m = 0 } = {}) {
+  const co = Math.cos(d * grad), si = Math.sin(d * grad), R = [[0, 0], [b, a], [b, 0]].map(([x, y]) => { if (m) x = -x; return [x * co - y * si, x * si + y * co]; });
+  const xs = R.map(p => p[0]), ys = R.map(p => p[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), br = Math.max(...xs) - x0, ho = Math.max(...ys) - y0, f = Math.min(200 / br, 135 / ho);
+  return dreieck(R.map(p => [50 + (200 - br * f) / 2 + (p[0] - x0) * f, 165 - (p[1] - y0) * f].map(v => Math.round(v * 100) / 100)), n, k, [w, '', ''], alt, 2);
+}
+const rechter = (p, q1, q2) => { const w1 = wi(p, q1), d = (wi(p, q2) - w1 + 540) % 360 - 180, q = weg(p, w1 + d / 2, 9); return winkelbogen(p, q1, q2, 17, '') + `<circle cx="${q[0]}" cy="${q[1]}" r="1.8" class="pu"/>`; };
+function allgDreieck(c, b, al, seiten, winkel, alt) { // A links, B rechts, Winkel bei A
+  const C = [b * Math.cos(al * grad), b * Math.sin(al * grad)], x0 = Math.min(0, C[0]), br = Math.max(c, C[0]) - x0, f = Math.min(200 / br, 135 / C[1]);
+  const X = p => [50 + (p[0] - x0) * f, 168 - p[1] * f];
+  return dreieck([X([0, 0]), X([c, 0]), X(C)], ['A', 'B', 'C'], seiten, winkel, alt);
+}
+// Koordinatensystem mit Graphen
+function graph(fs, x0, x1, y0, y1, alt, punkte = [], { strecke, hoch } = {}) {
+  const e = Math.min(300 / (x1 - x0), 26), w = (x1 - x0) * e, h = (y1 - y0) * e, X = x => (x - x0) * e, Y = y => (y1 - y) * e;
+  let s = '';
+  for (let i = x0; i <= x1; i++) s += `<line x1="${X(i)}" y1="0" x2="${X(i)}" y2="${h}" class="gi"/>`;
+  for (let i = y0; i <= y1; i++) s += `<line x1="0" y1="${Y(i)}" x2="${w}" y2="${Y(i)}" class="gi"/>`;
+  s += `<path d="M0 ${Y(0)}H${w - 2}m-7 -4l7 4l-7 4M${X(0)} ${h}V2m-4 7l4 -7l4 7" class="ax"/>` + tx(w - 8, Y(0) + 17, 'x', 'kl') + tx(X(0) - 11, 13, 'y', 'kl') + tx(X(1), Y(0) + (hoch ? -6 : 15), '1', 'kl') + tx(X(0) - 9, Y(1) + 5, '1', 'kl');
+  fs.forEach((f, n) => { let d = '', an = false; for (let x = x0; x <= x1 + .001; x += .05) { const y = f(x); if (y < y0 || y > y1) { an = false; continue; } d += `${an ? 'L' : 'M'}${X(x).toFixed(1)} ${Y(y).toFixed(1)}`; an = true; } s += `<path d="${d}" class="gr g${n}"/>`; });
+  if (strecke) s += li([X(strecke[0]), Y(strecke[1])], [X(strecke[0]), Y(strecke[2])], 'st');
+  punkte.forEach(p => s += `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="3.5" class="pu"/>` + tx(X(p[0]) + (p[3] || 12), Y(p[1]) + (p[4] || -8), p[2]));
+  return svg(w, h, s, alt);
+}
+// Baumdiagramm zweistufig: aeste = [[name, wkt, [[name, wkt], …]], …]
+function baum(aeste, alt) {
+  let s = '', y = 22; const st = [24, 108];
+  const gesamt = aeste.reduce((a, b) => a + b[2].length, 0), h = gesamt * 44 + 4; let erg = '';
+  st[1] = h / 2;
+  aeste.forEach(([n, p, kinder]) => {
+    const ys = kinder.map(() => { const v = y; y += 44; return v; }), my = (ys[0] + ys[ys.length - 1]) / 2;
+    s += li([st[0], st[1]], [118, my]) + marke((st[0] + 118) / 2, (st[1] + my) / 2, p);
+    kinder.forEach(([kn, kp], i) => { s += li([146, my], [248, ys[i]]) + marke(197, (my + ys[i]) / 2, kp) + tx(266, ys[i] + 5, kn); });
+    erg += `<circle cx="132" cy="${my}" r="15" class="kn"/>` + tx(132, my + 5, n);
+  });
+  return svg(290, h, s + erg + `<circle cx="${st[0]}" cy="${st[1]}" r="4" class="pu"/>`, alt);
+}
+const marke = (x, y, t) => `<rect x="${x - t.length * 4 - 5}" y="${y - 11}" width="${t.length * 8 + 10}" height="21" class="hg"/>` + tx(x, y + 5, t, 'ma');
+// Pyramide im Schrägbild: [AC] auf der Schrägbildachse, q = 0,5, ω = 45°
+function pyramide(ac, bd, hh, k = {}) {
+  const f = Math.min(200 / ac, 190 / hh), u = 22 + hh * f, A = [45, u], C = [45 + ac * f, u], M = [45 + ac * f / 2, u], v = bd / 4 * f * Math.SQRT1_2;
+  const B = [M[0] - v, M[1] + v], D = [M[0] + v, M[1] - v], Sp = [M[0], 22];
+  return svg(300, Math.round(B[1] + 26), `<polygon points="${[A, B, C, Sp].join(' ')}" class="fl ohne"/>` + li(A, D, 'vd') + li(D, C, 'vd') + li(D, Sp, 'vd') + li(A, C, 'vd') + li(B, D, 'vd') + li(M, Sp, 'vd') + li(A, B) + li(B, C) + li(A, Sp) + li(C, Sp) + li(B, Sp)
+    + tx(A[0] - 13, A[1] + 5, 'A') + tx(B[0] - 4, B[1] + 18, 'B') + tx(C[0] + 13, C[1] + 5, 'C') + tx(D[0] + 9, D[1] - 7, 'D') + tx(Sp[0], Sp[1] - 8, 'S') + tx(M[0] - 11, M[1] - 4, 'M') + (k.w ? winkelbogen(C, Sp, A, 30, k.w) : ''), 'Schrägbild der Pyramide ABCDS mit der Höhe MS');
+}
+function koerper(art, R, h1, h2) { // Axialschnitt: Zylinder mit Kegel oder Halbkugel darauf
+  const ges = h1 + (h2 || 0), f = Math.min(150 / (2 * R), 150 / ges), m = 150, u = 178, l = m - R * f, re = m + R * f, o = u - h1 * f;
+  let s = '';
+  if (art === 'zk') s = `<polygon points="${[[l, u], [re, u], [re, o], [m, o - h2 * f], [l, o]].join(' ')}" class="fl"/>` + li([l, o], [re, o], 'vd') + tx(re + 32, (u + o) / 2 + 5, de(h1) + ' cm', 'ma') + tx(re + 32, o - h2 * f / 2 + 5, de(h2) + ' cm', 'ma') + li([m, u], [m, o - h2 * f], 'ach');
+  if (art === 'zyl') s = `<polygon points="${[[l, u], [re, u], [re, o], [l, o]].join(' ')}" class="fl"/>` + li([m, u], [m, o], 'ach') + tx(re + 32, (u + o) / 2 + 5, de(h1) + ' cm', 'ma');
+  if (art === 'keg') s = `<polygon points="${[[l, u], [re, u], [m, o]].join(' ')}" class="fl"/>` + li([m, u], [m, o], 'ach') + tx(m + 30, (u + o) / 2 + 24, de(h1) + ' cm', 'ma');
+  return svg(300, 212, s + tx((m + re) / 2, u + 20, de(R) + ' cm', 'ma') + `<circle cx="${m}" cy="${u}" r="2.5" class="pu"/>`, 'Axialschnitt des Körpers');
+}
+
+/* ---------- Bausteine für Eingaben ---------- */
+const x1 = (w, n) => [{ l: '$x =$', w, n }];
+const xx = (a, b) => [{ l: '$x_1 =$', w: a }, { l: '$x_2 =$', w: b }];
+const VZ = 'Achte auf das Vorzeichen.';
+// Lösungsformel mit Zahlen
+const lf = (a, b, c) => { const d = b * b - 4 * a * c; return [
+  T`$x_{1/2} = \frac{${K(-b)} \pm \sqrt{${kl(b)}^2 - 4 \cdot ${kl(a)} \cdot ${kl(c)}}}{2 \cdot ${kl(a)}} = \frac{${K(-b)} \pm \sqrt{${K(d, 4)}}}{${K(2 * a)}}$`]; };
+
+// Falsche Rechenschritte zum richtigen Kommando c in der Zeile z
+const kdo = (z, c) => {
+  if (c.includes('sqrt')) return [[': 2', 'Ein Quadrat heißt „mal sich selbst“, nicht „mal $2$“. Rückgängig macht es die Wurzel.'], [T`-\,2`, 'Die $2$ ist hier hochgestellt. Ein Quadrat macht die Wurzel rückgängig.']];
+  if (c.includes('b^2 - c^2')) return [[T`+\,b^2 + c^2`, '$b^2$ und $c^2$ stehen mit Plus da. Plus wird durch Minus rückgängig gemacht.'], [T`: (b^2 + c^2)`, '$b^2$ und $c^2$ sind addiert, nicht malgenommen.']];
+  const X = c.replace(/^(:|-|\\cdot)\s*(\\,)?\s*/, ''), bruch = z.match(/\\frac\{1\}\{(\d)\}/);
+  if (c[0] === ':') return [[T`\cdot\,` + X, `Mal wird durch Geteilt rückgängig gemacht.`], [X === '(-2bc)' ? T`+\,2bc` : T`-\,` + X, `$${X.replace(/^\((.*)\)$/, '$1')}$ ist malgenommen, nicht addiert. Also teilen.`]];
+  if (c[0] === '-') return [[T`+\,` + X, 'Plus wird durch Minus rückgängig gemacht.'], [': ' + X, `$${X}$ ist addiert, nicht malgenommen. Also abziehen.`]];
+  return bruch ? [[': ' + X, `$\\frac{1}{${X}}$ heißt „durch $${X}$“. Das macht „mal $${X}$“ rückgängig.`], [T`-\,\frac{1}{${X}}`, `$\\frac{1}{${X}}$ ist malgenommen, nicht addiert.`]] : [[': ' + X, `$${X}$ steht im Nenner. „Geteilt durch“ wird durch „mal“ rückgängig gemacht.`], [T`-\,` + X, 'Hier wird geteilt, nicht addiert.']];
+};
+
+/* ---------- Werkzeuge ---------- */
+const WERK = [
+{ id: 'gl', n: 'Gleichung lösen', g: 'Rechnen', e: 'Gesucht ist x. Das x steckt in einer Gleichung.', such: 'gleichungen umstellen auflösen x ausrechnen mitternachtsformel lösungsformel quadratisch linear', code: ['lgl', 'qgl', 'bgl', 'wgl'], s: [
+  { kl: '6/7', n: 'Ein Schritt', b: '$x + 7 = 12$', m() {
+    const a = r(2, 9), x = r(2, 12); if (r(0, 1)) { const v = aus([1, -1]), b = x + v * a; return { t: `Löse die Gleichung.`, f: `$x ${S(v * a)} = ${K(b)}$`, ein: x1(x), tipp: `Was musst du auf beiden Seiten tun, damit links nur noch $x$ steht?`, sch: [[`$x ${S(v * a)} = ${K(b)}$`, S(-v * a)], [`$x = ${K(x)}$`]], feh: [[b + v * a, `Du hast auf der rechten Seite ${v > 0 ? 'addiert' : 'subtrahiert'}. Nimm die Umkehrung: ${v > 0 ? 'minus' : 'plus'} ${a}.`]] }; }
+    return { t: 'Löse die Gleichung.', f: `$${a}x = ${a * x}$`, ein: x1(x), tipp: `$${a}x$ heißt $${a} \\cdot x$. Wie machst du „mal ${a}“ rückgängig?`, sch: [[`$${a}x = ${a * x}$`, `: ${a}`], [`$x = ${x}$`]], feh: [[a * x - a, `$${a}x$ bedeutet $${a} \\cdot x$, nicht $${a} + x$. Also teilen.`]] }; } },
+  { kl: '7', n: 'Zwei Schritte', b: '$3x - 5 = 10$', m() {
+    const a = aus([2, 3, 4, 5, -2, -3]), x = rn(-6, 8), b = rn(-9, 9), c = a * x + b;
+    return { t: 'Löse die Gleichung.', f: `$${ko(a, 'x')} ${S(b)} = ${K(c)}$`, ein: x1(x), tipp: `Erst die Zahl ohne $x$ auf die andere Seite bringen, dann durch die Zahl vor $x$ teilen.`, sch: [[`$${ko(a, 'x')} ${S(b)} = ${K(c)}$`, S(-b)], [`$${ko(a, 'x')} = ${K(c - b)}$`, `: ${kl(a)}`], [`$x = ${K(x)}$`]], feh: [[-x, VZ + ` Du teilst durch $${K(a)}$.`], [(c + b) / a, `Beim ersten Schritt die Umkehrung nehmen: $${S(-b)}$ auf beiden Seiten.`], [c - b - a, `$${ko(a, 'x')}$ heißt $${K(a)} \\cdot x$. Im letzten Schritt teilen, nicht abziehen.`]] }; } },
+  { kl: '8', n: 'Klammer und x auf beiden Seiten', b: '$2(x + 3) = 5x - 9$', m() {
+    let a, b, c, x, d; do { a = aus([2, 3, 4, -2]); b = rn(-5, 5); c = rn(-4, 6); x = rn(-5, 6); d = a * (x + b) - c * x; } while (a === c || Math.abs(d) > 30 || !d || Math.abs(a - c) === 1 && r(0, 2));
+    const k = a - c, rs = d - a * b;
+    return { t: 'Löse die Gleichung.', f: `$${K(a)}(x ${S(b)}) = ${ko(c, 'x')} ${S(d)}$`, ein: x1(x), tipp: 'Zuerst die Klammer ausmultiplizieren. Dann alle $x$ auf eine Seite und alle Zahlen auf die andere.', sch: [[`$${K(a)}(x ${S(b)}) = ${ko(c, 'x')} ${S(d)}$`], [`$${ko(a, 'x')} ${S(a * b)} = ${ko(c, 'x')} ${S(d)}$`, Sk(-c, 'x')], [`$${ko(k, 'x')} ${S(a * b)} = ${K(d)}$`, S(-a * b)], ...(k === 1 ? [] : [[`$${ko(k, 'x')} = ${K(rs)}$`, `: ${kl(k)}`]]), [`$x = ${K(x)}$`]], feh: [[(d - b) / k, `Die Zahl vor der Klammer gehört zu beiden Teilen: auch $${K(a)} \\cdot ${kl(b)}$.`], [-x, VZ]] }; } },
+  { kl: '9/10', n: 'Quadratisch ohne Lösungsformel', b: '$2x^2 - 18 = 0$', m() {
+    if (r(0, 1)) { const a = aus([2, 3, .5, -1]), q = r(2, 9), c = rn(-6, 6), e = a * q * q + c; return { t: 'Löse die Gleichung. Gib beide Lösungen an.', f: `$${ko(a, 'x^2')} ${S(c)} = ${K(e)}$`, ein: xx(-q, q), menge: 1, tipp: 'Es gibt nur $x^2$ und Zahlen. Stelle nach $x^2$ um und ziehe dann die Wurzel.', sch: [[`$${ko(a, 'x^2')} ${S(c)} = ${K(e)}$`, S(-c)], [`$${ko(a, 'x^2')} = ${K(e - c)}$`, `: ${kl(a)}`], [`$x^2 = ${q * q}$`, T`\sqrt{\phantom{x}}`], [`$x_1 = -${q}$ und $x_2 = ${q}$`]], feh: [[q * q, 'Zum Schluss noch die Wurzel ziehen.']] }; }
+    const q = rn(-8, 8), a = aus([1, 2, 3, -1]); return { t: 'Löse die Gleichung. Gib beide Lösungen an.', f: `$${poly(a, -a * q, 0)} = 0$`, ein: xx(0, q), menge: 1, tipp: 'In beiden Teilen steckt ein $x$. Klammere es aus.', sch: [[`$${poly(a, -a * q, 0)} = 0$`], [`$x \\cdot (${poly(0, a, -a * q)}) = 0$`], [`Ein Produkt ist null, wenn ein Faktor null ist: $x = 0$ oder $${poly(0, a, -a * q)} = 0$`], [`$x_1 = 0$ und $x_2 = ${K(q)}$`]], feh: [[-q, `${VZ} Setze zur Probe $x = ${K(-q)}$ ein.`]] }; } },
+  { kl: 'AP', n: 'Quadratisch in der AP', b: '$-x^2 + 5x + 6 = 10$', m() {
+    let p, q; do { p = r(-4, 5); q = r(-2, 8); } while (p >= q || !(p + q) || !(p * q));
+    const a = aus([-.5, -1, -.25, .5]), b = -a * (p + q), c0 = a * p * q, ziel = a < 0 ? r(3, 12) : r(3, 12), c = c0 + ziel;
+    if (!c) return this.m();
+    const d = b * b - 4 * a * c0;
+    return { t: `Der Flächeninhalt der Dreiecke $A_nB_nC_n$ ist $A(x) = (${poly(a, b, c)})${FE}$. Für welche Werte von $x$ beträgt er $${ziel}${FE}$?`, ein: xx(p, q), menge: 1, tr: 1, tipp: `Setze den Term gleich $${ziel}$. Bringe dann alles auf eine Seite, sodass rechts $0$ steht.`, sch: [[`$${poly(a, b, c)} = ${ziel}$`, S(-ziel)], [`$${poly(a, b, c0)} = 0$`], ...lf(a, b, c0).map(z => [z]), [`$x_1 = ${K(p)}$ und $x_2 = ${K(q)}$`]], feh: [[rund((-b + Math.sqrt(Math.max(0, b * b - 4 * a * c))) / (2 * a)), `Du hast den Term gleich $0$ gesetzt. Er soll aber $${ziel}$ sein.`], [-p, VZ + ` In der Formel steht $-b$.`]] }; } }] },
+
+{ id: 'fu', n: 'Formel umstellen', g: 'Rechnen', e: 'Die gesuchte Größe steht nicht allein auf einer Seite der Formel.', such: 'formeln umformen auflösen nach variable umstellen', code: [], s: [
+  ['6/7', 'Ein Schritt', '$A = a \\cdot b$ nach $b$', [
+    ['s = v \\cdot t', 't', T`t = \frac{s}{v}`, [['t = s \\cdot v', 'Mal wird durch Geteilt rückgängig gemacht.'], ['t = s - v', '$v$ und $t$ sind malgenommen, nicht addiert.'], [T`t = \frac{v}{s}`, 'Geteilt wird durch $v$, nicht durch $s$.']], [['s = v \\cdot t', ': v']]],
+    ['d = 2 \\cdot r', 'r', T`r = \frac{d}{2}`, [['r = 2 \\cdot d', 'Mal wird durch Geteilt rückgängig gemacht.'], ['r = d - 2', '$2$ und $r$ sind malgenommen. Also teilen.'], [T`r = \frac{2}{d}`, 'Geteilt wird durch $2$, nicht durch $d$.']], [['d = 2 \\cdot r', ': 2']]],
+    ['A = a \\cdot b', 'b', T`b = \frac{A}{a}`, [[T`b = A \cdot a`, 'Mal wird durch Geteilt rückgängig gemacht.'], ['b = A - a', '$a$ und $b$ sind malgenommen, nicht addiert.'], [T`b = \frac{a}{A}`, 'Geteilt wird durch $a$, nicht durch $A$.']], [['A = a \\cdot b', ': a']]],
+    ['u = 4 \\cdot a', 'a', T`a = \frac{u}{4}`, [['a = u - 4', '$4$ und $a$ sind malgenommen. Also teilen.'], ['a = 4 \\cdot u', 'Mal wird durch Geteilt rückgängig gemacht.'], [T`a = \frac{4}{u}`, 'Geteilt wird durch $4$, nicht durch $u$.']], [['u = 4 \\cdot a', ': 4']]],
+    ['V = G \\cdot h', 'h', T`h = \frac{V}{G}`, [['h = V \\cdot G', 'Mal wird durch Geteilt rückgängig gemacht.'], ['h = V - G', '$G$ und $h$ sind malgenommen, nicht addiert.'], [T`h = \frac{G}{V}`, 'Geteilt wird durch $G$, nicht durch $V$.']], [['V = G \\cdot h', ': G']]],
+    [T`\alpha + \beta = 90^\circ`, T`\beta`, T`\beta = 90^\circ - \alpha`, [[T`\beta = 90^\circ + \alpha`, 'Plus wird durch Minus rückgängig gemacht.'], [T`\beta = \alpha - 90^\circ`, 'Reihenfolge beachten: von $90^\\circ$ wird $\\alpha$ abgezogen.'], [T`\beta = \frac{90^\circ}{\alpha}`, 'Hier wird addiert, nicht malgenommen.']], [[T`\alpha + \beta = 90^\circ`, T`-\,\alpha`]]]]],
+  ['8', 'Zwei Schritte', '$y = m \\cdot x + t$ nach $x$', [
+    ['y = m \\cdot x + t', 'm', T`m = \frac{y - t}{x}`, [[T`m = \frac{y}{x} - t`, 'Zuerst $t$ wegbringen, dann alles durch $x$ teilen.'], ['m = y - t - x', '$m$ und $x$ sind malgenommen. Also teilen.'], [T`m = \frac{y + t}{x}`, '$+\\,t$ wird durch $-\\,t$ rückgängig gemacht.']], [['y = m \\cdot x + t', '-\\,t'], ['y - t = m \\cdot x', ': x']]],
+    ['u = 2a + c', 'a', T`a = \frac{u - c}{2}`, [['a = u - c - 2', '$2a$ heißt $2 \\cdot a$. Im letzten Schritt teilen.'], [T`a = \frac{u}{2} - c`, 'Beim Teilen durch $2$ auch $c$ teilen.'], [T`a = \frac{u + c}{2}`, '$+\\,c$ wird durch $-\\,c$ rückgängig gemacht.']], [['u = 2a + c', '-\\,c'], ['u - c = 2a', ': 2']]],
+    ['u = 2a + 2b', 'a', T`a = \frac{u - 2b}{2}`, [[T`a = u - 2b - 2`, '$2a$ heißt $2 \\cdot a$. Im letzten Schritt teilen.'], [T`a = \frac{u}{2} - 2b`, 'Beim Teilen durch $2$ auch $2b$ teilen.'], [T`a = \frac{u + 2b}{2}`, '$+\\,2b$ wird durch $-\\,2b$ rückgängig gemacht.']], [['u = 2a + 2b', '-\\,2b'], ['u - 2b = 2a', ': 2']]],
+    ['y = m \\cdot x + t', 'x', T`x = \frac{y - t}{m}`, [[T`x = \frac{y}{m} - t`, 'Zuerst $t$ wegbringen, dann alles durch $m$ teilen.'], ['x = y - t - m', '$m$ und $x$ sind malgenommen. Also teilen.'], [T`x = \frac{y + t}{m}`, '$+\\,t$ wird durch $-\\,t$ rückgängig gemacht.']], [['y = m \\cdot x + t', '-\\,t'], ['y - t = m \\cdot x', ': m']]],
+    [T`\alpha + 2\beta = 180^\circ`, T`\beta`, T`\beta = \frac{180^\circ - \alpha}{2}`, [[T`\beta = 180^\circ - \alpha - 2`, '$2\\beta$ heißt $2 \\cdot \\beta$. Im letzten Schritt teilen.'], [T`\beta = \frac{180^\circ + \alpha}{2}`, 'Plus wird durch Minus rückgängig gemacht.'], [T`\beta = 90^\circ - \alpha`, 'Beim Teilen durch $2$ auch $\\alpha$ teilen.']], [[T`\alpha + 2\beta = 180^\circ`, T`-\,\alpha`], [T`2\beta = 180^\circ - \alpha`, ': 2']]]]],
+  ['9', 'Mit Bruch', '$A = \\frac{1}{2} \\cdot g \\cdot h$ nach $h$', [
+    [T`A = \frac{1}{2} \cdot e \cdot f`, 'e', T`e = \frac{2 \cdot A}{f}`, [[T`e = \frac{A}{2 \cdot f}`, '$\\frac{1}{2}$ wird durch „mal $2$“ rückgängig gemacht.'], [T`e = 2 \cdot A \cdot f`, '„mal $f$“ wird durch „geteilt durch $f$“ rückgängig gemacht.'], ['e = 2 \\cdot A - f', '$e$ und $f$ sind malgenommen, nicht addiert.']], [[T`A = \frac{1}{2} \cdot e \cdot f`, T`\cdot\,2`], ['2 \\cdot A = e \\cdot f', ': f']]],
+    [T`A = \frac{1}{2} \cdot g \cdot h`, 'h', T`h = \frac{2 \cdot A}{g}`, [[T`h = \frac{A}{2 \cdot g}`, '$\\frac{1}{2}$ wird durch „mal $2$“ rückgängig gemacht.'], [T`h = 2 \cdot A \cdot g`, '„mal $g$“ wird durch „geteilt durch $g$“ rückgängig gemacht.'], [T`h = \frac{A \cdot g}{2}`, 'Beide Schritte sind vertauscht: erst mal $2$, dann durch $g$.']], [[T`A = \frac{1}{2} \cdot g \cdot h`, T`\cdot\,2`], ['2 \\cdot A = g \\cdot h', ': g']]],
+    [T`V = \frac{1}{3} \cdot G \cdot h`, 'h', T`h = \frac{3 \cdot V}{G}`, [[T`h = \frac{V}{3 \cdot G}`, '$\\frac{1}{3}$ wird durch „mal $3$“ rückgängig gemacht.'], [T`h = 3 \cdot V \cdot G`, '„mal $G$“ wird durch „geteilt durch $G$“ rückgängig gemacht.'], [T`h = \frac{V - G}{3}`, 'Hier wird nur malgenommen. Abziehen hilft nicht.']], [[T`V = \frac{1}{3} \cdot G \cdot h`, T`\cdot\,3`], ['3 \\cdot V = G \\cdot h', ': G']]],
+    [T`A = \frac{1}{2} \cdot (a + c) \cdot h`, 'h', T`h = \frac{2 \cdot A}{a + c}`, [[T`h = \frac{2 \cdot A}{a} + c`, 'Durch die ganze Klammer teilen: $a + c$ bleibt zusammen.'], [T`h = \frac{A}{2 \cdot (a + c)}`, '$\\frac{1}{2}$ wird durch „mal $2$“ rückgängig gemacht.'], ['h = 2 \\cdot A - (a + c)', 'Klammer und $h$ sind malgenommen. Also teilen.']], [[T`A = \frac{1}{2} \cdot (a + c) \cdot h`, T`\cdot\,2`], ['2 \\cdot A = (a + c) \\cdot h', ': (a + c)']]]]],
+  ['9/10', 'Mit Quadrat', '$V = r^2 \\cdot \\pi \\cdot h$ nach $r$', [
+    [T`V = \frac{1}{3} \cdot r^2 \cdot \pi \cdot h`, 'r', T`r = \sqrt{\frac{3 \cdot V}{\pi \cdot h}}`, [[T`r = \sqrt{\frac{V}{3 \cdot \pi \cdot h}}`, '$\\frac{1}{3}$ wird durch „mal $3$“ rückgängig gemacht.'], [T`r = \frac{3 \cdot V}{\pi \cdot h}`, 'Das ist $r^2$. Es fehlt noch die Wurzel.'], [T`r = \frac{3 \cdot V}{2 \cdot \pi \cdot h}`, 'Das Quadrat wird durch die Wurzel rückgängig gemacht, nicht durch Halbieren.']], [[T`V = \frac{1}{3} \cdot r^2 \cdot \pi \cdot h`, T`\cdot\,3`], [T`3 \cdot V = r^2 \cdot \pi \cdot h`, T`: (\pi \cdot h)`], [T`\frac{3 \cdot V}{\pi \cdot h} = r^2`, T`\sqrt{\phantom{x}}`]]],
+    ['a^2 + b^2 = c^2', 'a', 'a = \\sqrt{c^2 - b^2}', [['a = \\sqrt{c^2 + b^2}', 'Plus wird durch Minus rückgängig gemacht.'], ['a = c - b', 'Die Wurzel aus einer Differenz darf man nicht einzeln ziehen.'], ['a = c^2 - b^2', 'Zum Schluss fehlt noch die Wurzel.']], [['a^2 + b^2 = c^2', '-\\,b^2'], ['a^2 = c^2 - b^2', T`\sqrt{\phantom{x}}`]]],
+    [T`V = r^2 \cdot \pi \cdot h`, 'r', T`r = \sqrt{\frac{V}{\pi \cdot h}}`, [[T`r = \frac{V}{\pi \cdot h}`, 'Das ist $r^2$. Es fehlt noch die Wurzel.'], [T`r = \frac{\sqrt{V}}{\pi \cdot h}`, 'Die Wurzel geht über den ganzen Bruch.'], [T`r = \sqrt{V \cdot \pi \cdot h}`, 'Mal wird durch Geteilt rückgängig gemacht.']], [[T`V = r^2 \cdot \pi \cdot h`, T`: (\pi \cdot h)`], [T`\frac{V}{\pi \cdot h} = r^2`, T`\sqrt{\phantom{x}}`]]],
+    [T`A = r^2 \cdot \pi`, 'r', T`r = \sqrt{\frac{A}{\pi}}`, [[T`r = \frac{A}{\pi}`, 'Das ist $r^2$. Es fehlt noch die Wurzel.'], [T`r = \sqrt{A} - \pi`, '$\\pi$ ist malgenommen. Also teilen.'], [T`r = \frac{A}{2\pi}`, 'Das Quadrat wird durch die Wurzel rückgängig gemacht, nicht durch Halbieren.']], [[T`A = r^2 \cdot \pi`, T`: \pi`], [T`\frac{A}{\pi} = r^2`, T`\sqrt{\phantom{x}}`]]]]],
+  ['AP', 'Trigonometrie-Formeln', '$a^2 = b^2 + c^2 - 2bc \\cdot \\cos\\alpha$ nach $\\cos\\alpha$', [
+    [T`\tan\alpha = \frac{a}{b}`, 'b', T`b = \frac{a}{\tan\alpha}`, [[T`b = a \cdot \tan\alpha`, '$b$ steht im Nenner. Erst mal $b$, dann durch $\\tan\\alpha$.'], [T`b = \frac{\tan\alpha}{a}`, 'Nach „mal $b$“ steht da $b \\cdot \\tan\\alpha = a$. Durch was teilst du?'], [T`b = a - \tan\alpha`, 'Hier wird geteilt, nicht addiert.']], [[T`\tan\alpha = \frac{a}{b}`, T`\cdot\,b`], [T`b \cdot \tan\alpha = a`, T`: \tan\alpha`]]],
+    [T`A = \frac{1}{2} \cdot b \cdot c \cdot \sin\alpha`, 'c', T`c = \frac{2 \cdot A}{b \cdot \sin\alpha}`, [[T`c = \frac{A}{2 \cdot b \cdot \sin\alpha}`, '$\\frac{1}{2}$ wird durch „mal $2$“ rückgängig gemacht.'], [T`c = \frac{2 \cdot A}{b} \cdot \sin\alpha`, 'Auch durch $\\sin\\alpha$ wird geteilt.'], [T`c = 2 \cdot A - b \cdot \sin\alpha`, 'Hier wird nur malgenommen. Also teilen.']], [[T`A = \frac{1}{2} \cdot b \cdot c \cdot \sin\alpha`, T`\cdot\,2`], [T`2 \cdot A = b \cdot c \cdot \sin\alpha`, T`: (b \cdot \sin\alpha)`]]],
+    [T`\sin\alpha = \frac{a}{c}`, 'c', T`c = \frac{a}{\sin\alpha}`, [[T`c = a \cdot \sin\alpha`, '$c$ steht im Nenner. Erst mal $c$, dann durch $\\sin\\alpha$.'], [T`c = \frac{\sin\alpha}{a}`, 'Nach „mal $c$“ steht da $c \\cdot \\sin\\alpha = a$. Durch was teilst du?'], [T`c = a - \sin\alpha`, 'Hier wird geteilt, nicht addiert.']], [[T`\sin\alpha = \frac{a}{c}`, T`\cdot\,c`], [T`c \cdot \sin\alpha = a`, T`: \sin\alpha`]]],
+    [T`\frac{a}{\sin\alpha} = \frac{b}{\sin\beta}`, 'a', T`a = \frac{b \cdot \sin\alpha}{\sin\beta}`, [[T`a = \frac{b}{\sin\alpha \cdot \sin\beta}`, '$\\sin\\alpha$ steht im Nenner: mit „mal $\\sin\\alpha$“ wegbringen.'], [T`a = \frac{b \cdot \sin\beta}{\sin\alpha}`, 'Die beiden Winkel sind vertauscht.'], [T`a = \frac{\sin\alpha \cdot \sin\beta}{b}`, '$b$ steht schon im Zähler und bleibt dort.']], [[T`\frac{a}{\sin\alpha} = \frac{b}{\sin\beta}`, T`\cdot\,\sin\alpha`]]],
+    [T`a^2 = b^2 + c^2 - 2bc \cdot \cos\alpha`, T`\cos\alpha`, T`\cos\alpha = \frac{b^2 + c^2 - a^2}{2bc}`, [[T`\cos\alpha = \frac{a^2 - b^2 - c^2}{2bc}`, 'Du teilst durch $-2bc$. Dadurch drehen sich im Zähler alle Vorzeichen.'], [T`\cos\alpha = \frac{a^2}{b^2 + c^2 - 2bc}`, '$2bc$ gehört nur zu $\\cos\\alpha$. Es darf nicht mit $b^2 + c^2$ zusammengefasst werden.'], [T`\cos\alpha = b^2 + c^2 - a^2 - 2bc`, '$2bc$ und $\\cos\\alpha$ sind malgenommen. Also teilen.']], [[T`a^2 = b^2 + c^2 - 2bc \cdot \cos\alpha`, T`-\,b^2 - c^2`], [T`a^2 - b^2 - c^2 = -2bc \cdot \cos\alpha`, T`: (-2bc)`]]]]]
+].map(([k, n, b, L]) => ({ kl: k, n, b, zahl: L.length, m(nr) { const [f, v, ok, x, sch] = nr === undefined ? aus(L) : L[nr % L.length], zeilen = [...sch.map(([a, c]) => [`$${a}$`, c]), [`$${ok}$`]];
+    // abwechselnd: den nächsten Schritt selbst wählen oder die fertige Formel erkennen
+    if (nr === undefined && r(0, 2)) return { t: `Stelle die Formel nach $${v}$ um. Was machst du auf beiden Seiten?`, f: `$${f}$`, schritte: sch.map(([a, c]) => misch([{ t: c, ok: 1 }, ...kdo(a, c).map(([t, h]) => ({ t, h }))])), tipp: `$${v}$ soll am Ende allein stehen. Was ist sonst noch auf dieser Seite, und wie ist es mit $${v}$ verbunden?`, sch: zeilen };
+    return { t: `Stelle die Formel nach $${v}$ um. Welches Ergebnis stimmt?`, f: `$${f}$`, wahl: misch([{ t: `$${ok}$`, ok: 1 }, ...x.map(([t, h]) => ({ t: `$${t}$`, h }))]), tipp: `$${v}$ soll allein stehen. Mache die Rechenschritte in umgekehrter Reihenfolge rückgängig.`, sch: zeilen }; } })) },
+
+{ id: 'ei', n: 'Einsetzen', g: 'Rechnen', e: 'Eine Zahl oder ein Punkt ist gegeben und gehört in den Term oder die Gleichung.', such: 'punkt einsetzen koordinaten wert berechnen b und c bestimmen gleichungssystem', code: ['einsetzen', 'punkte', 'lgs'], s: [
+  { kl: '6/7', n: 'Zahl in einen Term', b: '$4x - 3$ für $x = 5$', m() { const a = r(2, 9), b = rn(-9, 9), x = r(2, 9); return { t: `Berechne den Wert des Terms für $x = ${x}$.`, f: `$${a}x ${S(b)}$`, ein: [{ l: 'Wert:', w: a * x + b }], tipp: `Schreibe statt $x$ die Zahl $${x}$. $${a}x$ heißt $${a} \\cdot x$.`, sch: [[`$${a} \\cdot ${x} ${S(b)}$`], [`$= ${a * x} ${S(b)} = ${K(a * x + b)}$`]], feh: [[+(String(a) + x) + b, `$${a}x$ heißt $${a} \\cdot ${x}$, nicht $${a}${x}$.`], [a * (x + b), 'Punkt vor Strich.']] }; } },
+  { kl: '8', n: 'Negative Zahl und Quadrat', b: '$-x^2 + 2x$ für $x = -3$', m() { const a = aus([-1, -1, 2, -2]), b = rn(-4, 4), c = rn(-6, 6), x = r(-5, -2), w = a * x * x + b * x + c; return { t: `Berechne den Wert des Terms für $x = ${K(x)}$.`, f: `$${poly(a, b, c)}$`, ein: [{ l: 'Wert:', w }], tipp: `Setze $${K(x)}$ mit Klammer ein. Zuerst das Quadrat, dann Punkt vor Strich.`, sch: [[`$${ko(a, '')}${Math.abs(a) === 1 ? '' : ' \\cdot '}(${K(x)})^2 ${S(b)} \\cdot (${K(x)}) ${S(c)}$`], ...(Math.abs(a) === 1 ? [] : [[`$= ${K(a)} \\cdot ${x * x} ${S(b * x)} ${S(c)}$`]]), [`$= ${K(a * x * x)} ${S(b * x)} ${S(c)} = ${K(w)}$`]], feh: [[-a * x * x + b * x + c, `$(${K(x)})^2 = ${x * x}$. Das Vorzeichen vor dem $x^2$ kommt erst danach dazu.`], [a * x * x - b * x + c, `Auch beim mittleren Teil ist $x$ negativ: $${K(b)} \\cdot (${K(x)})$.`]] }; } },
+  { kl: '8/9', n: 'Punkt in die Gerade', b: 'P(3|1) auf $y = 2x + t$', m() { const m = aus([2, 3, -1, -2, .5, -.5]), x = Math.abs(m) < 1 ? aus([2, 4, -4, -2, 6]) : rn(-4, 5), t = rn(-6, 6), y = m * x + t; return { t: `Die Gerade $g$ mit $y = ${ko(m, 'x')} + t$ geht durch den Punkt $P(${K(x)}|${K(y)})$. Berechne $t$.`, ein: [{ l: '$t =$', w: t }], tipp: 'Die erste Koordinate ist $x$, die zweite ist $y$. Setze beide ein.', sch: [[`$${K(y)} = ${K(m)} \\cdot ${kl(x)} + t$`], [`$${K(y)} = ${K(m * x)} + t$`, S(-m * x)], [`$t = ${K(t)}$`]], feh: [[x - m * y, '$x$ und $y$ sind vertauscht. Bei $P(x|y)$ steht $x$ vorne.'], [y + m * x, VZ + ' Beim Umstellen die Umkehrung nehmen.']] }; } },
+  { kl: '10', n: 'Punkt in die Parabel', b: 'P(2|7) auf $y = x^2 + bx - 1$', m() { const a = aus([1, -1, .5]), x = a === .5 ? aus([2, 4, -2, -4]) : aus([1, 2, 3, -2, -3, 4]), b = rn(-5, 5), c = rn(-6, 6), y = a * x * x + b * x + c; if (r(0, 1)) return { t: `Die Parabel $p$ mit $y = ${ko(a, 'x^2')} ${Sk(b, 'x')} + c$ geht durch $P(${K(x)}|${K(y)})$. Berechne $c$.`, ein: [{ l: '$c =$', w: c }], tipp: 'Setze $x$ und $y$ des Punkts ein. Dann ist nur noch $c$ unbekannt.', sch: [[`$${K(y)} = ${ko(a, '')}${Math.abs(a) === 1 ? '' : ' \\cdot '}${kl(x)}^2 ${S(b)} \\cdot ${kl(x)} + c$`], [`$${K(y)} = ${K(a * x * x + b * x)} + c$`, a * x * x + b * x ? S(-(a * x * x + b * x)) : ''], [`$c = ${K(c)}$`]], feh: [[y - (-a * x * x + b * x), 'Rechne beim Quadrat noch einmal nach.'], [y + a * x * x + b * x, VZ]] };
+    return { t: `Die Parabel $p$ mit $y = ${ko(a, 'x^2')} + bx ${S(c)}$ geht durch $P(${K(x)}|${K(y)})$. Berechne $b$.`, ein: [{ l: '$b =$', w: b }], tipp: 'Setze $x$ und $y$ des Punkts ein. Dann ist nur noch $b$ unbekannt.', sch: [[`$${K(y)} = ${ko(a, '')}${Math.abs(a) === 1 ? '' : ' \\cdot '}${kl(x)}^2 + b \\cdot ${kl(x)} ${S(c)}$`], [`$${K(y)} = ${K(a * x * x)} ${Sk(x, 'b')} ${S(c)}$`, `${S(-a * x * x)} ${S(-c)}`], ...(x === 1 ? [] : [[`$${K(b * x)} = ${ko(x, 'b')}$`, `: ${kl(x)}`]]), [`$b = ${K(b)}$`]], feh: [[-b, VZ], ...(x !== 1 ? [[b * x, `Das ist noch $${ko(x, 'b')}$. Teile durch $${K(x)}$.`]] : [])] }; } },
+  { kl: 'AP', n: 'Zwei Punkte: b und c', b: '$y = -0{,}5x^2 + bx + c$ durch P und Q', m() { const a = aus([-.5, .5, -.25, 1, -1]); let p, q; do { p = r(-4, 0) ; q = r(1, 6); if (a === .5 || a === -.5) { p = aus([-4, -2, 0]); q = aus([2, 4, 6]); } if (a === -.25) { p = aus([-4, 0, -2]); q = aus([2, 4, 6]); } } while (p === q); const b = rn(-4, 4), c = rn(-5, 5), f = x => a * x * x + b * x + c, y1 = f(p), y2 = f(q), k1 = y1 - a * p * p, k2 = y2 - a * q * q;
+    return { t: `Die Parabel $p$ mit der Gleichung $y = ${ko(a, 'x^2')} + bx + c$ verläuft durch $P(${K(p)}|${K(y1)})$ und $Q(${K(q)}|${K(y2)})$. Berechne $b$ und $c$.`, ein: [{ l: '$b =$', w: b }, { l: '$c =$', w: c }], tr: 1, tipp: 'Jeder Punkt liefert eine Gleichung. Dann hast du zwei Gleichungen mit $b$ und $c$.', sch: p === 0
+      ? [[`$P$ einsetzen: $${K(y1)} = ${K(a)} \\cdot 0^2 + b \\cdot 0 + c$, also $c = ${K(c)}$`], [`$Q$ einsetzen: $${K(y2)} = ${K(a * q * q)} + ${ko(q, 'b')} ${S(c)}$`, `${S(-a * q * q)} ${S(-c)}`], [`$${K(b * q)} = ${ko(q, 'b')}$`, `: ${q}`], [`$b = ${K(b)}$ und $c = ${K(c)}$`]]
+      : [[`$P$ einsetzen: $${K(y1)} = ${K(a * p * p)} ${Sk(p, 'b')} + c$, also $\\text{I: } ${K(k1)} = ${ko(p, 'b')} + c$`], [`$Q$ einsetzen: $${K(y2)} = ${K(a * q * q)} ${Sk(q, 'b')} + c$, also $\\text{II: } ${K(k2)} = ${ko(q, 'b')} + c$`], [`$\\text{II} - \\text{I: } ${K(k2 - k1)} = ${ko(q - p, 'b')}$`, q - p === 1 ? '' : `: ${q - p}`], [`$b = ${K(b)}$`], [`In II: $${K(k2)} = ${K(q * b)} + c$, also $c = ${K(c)}$`]], feh: [[-b, VZ, 0], [-c, VZ, 1], [c, '$b$ und $c$ sind vertauscht. $b$ steht vor dem $x$.', 0], [b, '$b$ und $c$ sind vertauscht. $c$ ist die Zahl ohne $x$.', 1]] }; } }] },
+
+{ id: 'te', n: 'Terme vereinfachen', g: 'Rechnen', e: 'In der Aufgabe steht „in Abhängigkeit von x“, oder eine Klammer muss weg.', such: 'klammern auflösen ausmultiplizieren zusammenfassen binomische formel oben minus unten streckenlänge', code: ['term', 'strx'], s: [
+  { kl: '7', n: 'Zusammenfassen', b: '$5x + 3 - 2x + 4$', m() { const a = r(2, 9), b = rn(-9, 9), c = rn(-8, 8), d = rn(-9, 9); if (a + c === 0 || b + d === 0) return this.m(); return { t: 'Fasse zusammen. Das Vorzeichen gehört mit ins Feld.', f: `$${ko(a, 'x')} ${S(b)} ${Sk(c, 'x')} ${S(d)}$`, ein: [{ l: '$=$', w: a + c, n: '$\\cdot\\, x \\;+$' }, { l: '', w: b + d }], tipp: 'Rechne die Teile mit $x$ zusammen und die Zahlen ohne $x$ zusammen.', sch: [[`$${ko(a, 'x')} ${Sk(c, 'x')} ${S(b)} ${S(d)}$`], [`$= ${poly(0, a + c, b + d)}$`]], feh: [[a - c, VZ, 0], [b - d, VZ, 1]] }; } },
+  { kl: '8', n: 'Klammer ausmultiplizieren', b: '$-3(2x - 4)$', m() { const a = aus([2, 3, 4, 5, -2, -3, -4]), b = rn(-6, 6), c = rn(-7, 7); return { t: 'Löse die Klammer auf. Das Vorzeichen gehört mit ins Feld.', f: `$${K(a)}(${ko(b, 'x')} ${S(c)})$`, ein: [{ l: '$=$', w: a * b, n: '$\\cdot\\, x \\;+$' }, { l: '', w: a * c }], tipp: 'Die Zahl vor der Klammer wird mit jedem Teil in der Klammer malgenommen.', sch: [[`$${K(a)} \\cdot ${b < 0 ? `(${ko(b, 'x')})` : ko(b, 'x')} + ${kl(a)} \\cdot ${kl(c)}$`], [`$= ${poly(0, a * b, a * c)}$`]], feh: [[c, `Auch die zweite Zahl mal $${K(a)}$ nehmen.`, 1], [-a * c, 'Minus mal Minus gibt Plus, Minus mal Plus gibt Minus.', 1], [-a * b, 'Minus mal Minus gibt Plus, Minus mal Plus gibt Minus.', 0]] }; } },
+  { kl: '8', n: 'Minus vor der Klammer', b: '$(5x + 1) - (2x - 3)$', m() { const a = rn(-4, 8), b = rn(-7, 7), c = rn(-5, 6), d = rn(-7, 7); if (a === c || b === d) return this.m(); return { t: 'Löse die Klammern auf und fasse zusammen.', f: `$(${ko(a, 'x')} ${S(b)}) - (${ko(c, 'x')} ${S(d)})$`, ein: [{ l: '$=$', w: a - c, n: '$\\cdot\\, x \\;+$' }, { l: '', w: b - d }], tipp: 'Steht ein Minus vor der Klammer, drehen sich darin alle Vorzeichen um.', sch: [[`$${ko(a, 'x')} ${S(b)} ${Sk(-c, 'x')} ${S(-d)}$`], [`$= ${poly(0, a - c, b - d)}$`]], feh: [[b + d, 'Das Minus vor der Klammer dreht auch das zweite Vorzeichen um.', 1], [a + c, 'Das Minus vor der Klammer dreht das Vorzeichen um.', 0]] }; } },
+  { kl: '8/9', n: 'Binomische Formeln', b: '$(x - 4)^2$', m() { const b = rn(-9, 9); return { t: 'Löse die Klammer auf. Das Vorzeichen gehört mit ins Feld.', f: `$(x ${S(b)})^2$`, ein: [{ l: '$= x^2 +$', w: 2 * b, n: '$\\cdot\\, x \\;+$' }, { l: '', w: b * b }], tipp: '$(a + b)^2 = a^2 + 2ab + b^2$. Der mittlere Teil wird gern vergessen.', sch: [[`$x^2 ${b < 0 ? '-' : '+'} 2 \\cdot x \\cdot ${Math.abs(b)} + ${Math.abs(b)}^2$`], [`$= ${poly(1, 2 * b, b * b)}$`]], feh: [[b, 'In der Mitte steht das Doppelte: $2 \\cdot a \\cdot b$.', 0], [-2 * b, VZ, 0], [-b * b, 'Ein Quadrat ist nie negativ.', 1], [2 * b, 'Hinten steht das Quadrat, nicht das Doppelte.', 1], [0, 'Der mittlere Teil ist nicht null.', 0]] }; } },
+  { kl: 'AP', n: 'Strecke: oben minus unten', b: '$|\\overline{A_nB_n}|$ in Abhängigkeit von $x$', m() { let a, b, c, m, t, D; do { a = aus([.5, .25, 1]); b = rn(-4, 3); c = rn(-5, 2); m = aus([.5, -.5, 1, -1]); t = r(1, 6); D = (m - b) ** 2 + 4 * a * (t - c); } while (m === b || t === c || D < 9 || D > 80); return { t: `Die Punkte $A_n$ liegen auf der Parabel $p$ mit $y = ${poly(a, b, c)}$, die Punkte $B_n$ auf der Geraden $g$ mit $y = ${ko(m, 'x')} ${S(t)}$. $A_n$ und $B_n$ haben dieselbe Abszisse $x$, $B_n$ liegt oberhalb von $A_n$. Stelle ${'$' + len('A_nB_n') + '$'} in Abhängigkeit von $x$ dar.`, ein: [{ l: `$${len('A_nB_n')}(x) =$`, w: -a, n: '$\\cdot\\, x^2 \\;+$' }, { l: '', w: m - b, n: '$\\cdot\\, x \\;+$' }, { l: '', w: t - c, n: '$\\mathrm{LE}$' }], tipp: 'Oberer $y$-Wert minus unterer $y$-Wert. Setze den unteren Term in eine Klammer.', sch: [[`$${len('A_nB_n')}(x) = y_{B_n} - y_{A_n}$`], [`$= [${ko(m, 'x')} ${S(t)} - (${poly(a, b, c)})]${LE}$`], [`$= (${ko(m, 'x')} ${S(t)} ${poly(-a, -b, -c).replace(/^(?!-)/, '+ ')})${LE}$`], [`$= (${poly(-a, m - b, t - c)})${LE}$`]], feh: [[a, 'Du hast unten minus oben gerechnet, oder die Klammer fehlt.', 0], [m + b, 'Das Minus vor der Klammer dreht auch dieses Vorzeichen um.', 1], [t + c, 'Das Minus vor der Klammer dreht auch dieses Vorzeichen um.', 2]] }; } }] },
+
+{ id: 'pz', n: 'Prozentrechnung', g: 'Rechnen', e: 'Ein Anteil in % ist gegeben oder gesucht.', such: 'prozent anteil rabatt wachstum faktor um wie viel prozent größer kleiner', code: ['proz'], s: [
+  { kl: '6', n: 'Prozentwert', b: '$30\\,\\%$ von 250 €', m() { const p = aus([5, 10, 15, 20, 25, 30, 40, 60, 75]), G = aus([40, 60, 80, 120, 150, 200, 250, 300, 400]); return { t: `Wie viel sind $${p}\\,\\%$ von ${G} €?`, ein: [{ l: '', w: p * G / 100, n: '€' }], tipp: `Erst $1\\,\\%$ ausrechnen, dann mal $${p}$.`, sch: [[`$1\\,\\%$ von ${G} € sind $${G} : 100 = ${K(G / 100)}$ €.`], [`$${p}\\,\\%$ sind $${p} \\cdot ${K(G / 100)}$ € $= ${K(p * G / 100)}$ €.`]], feh: [[G - p * G / 100, 'Das ist der Rest. Gefragt ist der Anteil selbst.'], [G / p, 'Prozent heißt „von hundert“: erst durch 100, dann mal.']] }; } },
+  { kl: '6', n: 'Prozentsatz und Grundwert', b: '12 von 48 sind … %', m() { const p = aus([5, 10, 15, 20, 25, 30, 40, 45, 60, 75, 80]), G = aus([20, 40, 60, 80, 120, 200, 300, 500]), W = p * G / 100; if (r(0, 1)) return { t: `${de(W)} von ${G} Jugendlichen kommen mit dem Rad. Wie viel Prozent sind das?`.replace(/^(\d+),\d+/, '$1'), skip: W % 1, ein: [{ l: '', w: p, n: '%' }], tipp: 'Teil durch Ganzes, dann mal 100.', sch: [[`$${fr(K(W), G)} = ${K(W / G)}$`], [`$${K(W / G)} = ${p}\\,\\%$`]], feh: [[W / G, 'Das ist der Anteil als Dezimalzahl. Mal 100 ergibt Prozent.'], [rund(G / W), 'Teil durch Ganzes, nicht umgekehrt.']] }; return { t: `$${p}\\,\\%$ sind ${de(W)} €. Wie viel sind $100\\,\\%$?`, skip: W < 1, ein: [{ l: '', w: G, n: '€' }], tipp: `Rechne zuerst auf $1\\,\\%$ zurück: durch $${p}$ teilen.`, sch: [[`$1\\,\\%$ sind $${K(W)} : ${p} = ${K(G / 100)}$ €.`], [`$100\\,\\%$ sind $${K(G / 100)} \\cdot 100 = ${G}$ €.`]], feh: [[W * p / 100, `Du hast $${p}\\,\\%$ von ${de(W)} € berechnet. ${de(W)} € sind aber schon die $${p}\\,\\%$.`]] }; } },
+  { kl: '7/8', n: 'Rabatt und Aufschlag', b: '80 € werden um $15\\,\\%$ billiger', m() { const p = aus([5, 10, 15, 20, 25, 30, 40]), G = aus([40, 60, 80, 120, 160, 200, 240, 300]), v = aus([1, -1]), w = G * (100 + v * p) / 100; return { t: `Ein Paar Schuhe kostet ${G} €. Der Preis wird um $${p}\\,\\%$ ${v > 0 ? 'erhöht' : 'gesenkt'}. Was kosten die Schuhe jetzt?`, ein: [{ l: '', w, n: '€' }], tipp: `Der neue Preis sind $100\\,\\% ${v > 0 ? '+' : '-'} ${p}\\,\\%$ vom alten.`, sch: [[`$100\\,\\% ${v > 0 ? '+' : '-'} ${p}\\,\\% = ${100 + v * p}\\,\\%$`], [`$${G} \\cdot ${K((100 + v * p) / 100)} = ${K(w)}$, also ${de(w)} €`]], feh: [[G * p / 100, `Das ist nur die Änderung. Rechne sie noch ${v > 0 ? 'dazu' : 'ab'}.`], [G * (100 - v * p) / 100, `Der Preis wird ${v > 0 ? 'höher' : 'niedriger'}.`], [G + v * p, `$${p}\\,\\%$ sind nicht ${p} €.`]] }; } },
+  { kl: '10', n: 'Wachstumsfaktor', b: 'Faktor $0{,}97$ heißt …', m() { const p = aus([2, 3, 4, 5, 7, 8, 12, 15, 20]), v = aus([1, -1]), q = 1 + v * p / 100; if (r(0, 1)) return { t: `In einer Funktion steht $y = 500 \\cdot ${K(q)}^x$ ($x$ in Jahren). Um wie viel Prozent ${v > 0 ? 'wächst' : 'sinkt'} $y$ jedes Jahr?`, ein: [{ l: '', w: p, n: '%' }], tipp: 'Der Faktor $1$ heißt: bleibt gleich. Wie weit ist der Faktor von $1$ weg?', sch: [[v > 0 ? `$${K(q)} - 1 = ${K(p / 100)}$` : `$1 - ${K(q)} = ${K(p / 100)}$`], [`$${K(p / 100)} = ${p}\\,\\%$`]], feh: [[rund(q * 100), 'Das ist der neue Wert in Prozent. Gefragt ist die Änderung.'], [p * 10, `$${K(q)}$ sind Hundertstel, nicht Zehntel.`]] }; return { t: `Ein Bestand ${v > 0 ? 'wächst' : 'sinkt'} jedes Jahr um $${p}\\,\\%$. Mit welchem Faktor wird jedes Jahr malgenommen?`, ein: [{ l: 'Faktor:', w: q, exakt: 1 }], tipp: `Am Ende des Jahres sind es $100\\,\\% ${v > 0 ? '+' : '-'} ${p}\\,\\%$.`, sch: [[`$100\\,\\% ${v > 0 ? '+' : '-'} ${p}\\,\\% = ${100 + v * p}\\,\\%$`], [`$${100 + v * p}\\,\\% = ${K(q)}$`]], feh: [[p / 100, 'Mit diesem Faktor bliebe nur die Änderung übrig.'], [1 + v * p / 10, `$${p}\\,\\%$ sind $${K(p / 100)}$.`]] }; } },
+  { kl: 'AP', n: 'Um wie viel Prozent?', b: '$V_1 = 120$, $V_2 = 84$: um … % kleiner', m() { const A = r(60, 190) + aus([.4, .5, .8, .25]), v = aus([-1, -1, 1]), B = rund(A * (1 + v * r(12, 55) / 100), 1), p = rund((B - A) / A * 100 * v); return { t: `Die Pyramide $ABCDS$ hat das Volumen $${K(A)}${cm3}$, die Pyramide $ABCDS_1$ das Volumen $${K(B)}${cm3}$. Um wie viel Prozent ist das Volumen von $ABCDS_1$ ${v < 0 ? 'kleiner' : 'größer'} als das von $ABCDS$?`, ein: [{ l: '', w: p, n: '%' }], tr: 1, rd: 1, tipp: 'Unterschied durch den Wert, mit dem verglichen wird. Der steht hinter „als“.', sch: [[`Unterschied: $${v < 0 ? `${K(A)} - ${K(B)}` : `${K(B)} - ${K(A)}`} = ${K((B - A) * v)}$`], [`$\\frac{${K((B - A) * v)}}{${K(A)}} \\approx ${K((B - A) * v / A, 4)}$`], [`Also um rund $${K2(p)}\\,\\%$ ${v < 0 ? 'kleiner' : 'größer'}.`]], feh: [[rund(B / A * 100), 'Das ist der Anteil. Gefragt ist der Unterschied zu $100\\,\\%$.'], [rund((B - A) * v / B * 100), 'Durch den falschen Wert geteilt. Verglichen wird mit dem Wert hinter „als“.']] }; } }] },
+
+{ id: 'pa', n: 'Parabel und Scheitel', g: 'Graphen', e: 'Der Scheitel ist gegeben oder gesucht, oder es geht um „am größten“ oder „am kleinsten“.', such: 'parabel scheitelpunkt scheitelpunktsform allgemeine form maximum minimum größter wert extremwert', code: ['sform', 'extr'], s: [
+  { kl: '10', n: 'Scheitel am Graphen', b: 'Scheitel aus dem Bild ablesen', m() { const a = aus([1, -1, .5, -.5]), xs = r(-3, 3), ys = a > 0 ? r(-3, 1) : r(-1, 3); return { t: 'Lies den Scheitelpunkt $S$ der Parabel ab.', fig: graph([x => a * (x - xs) ** 2 + ys], -6, 6, -5, 5, 'Parabel im Koordinatensystem'), ein: [{ l: '$S($', w: xs, n: '$|$' }, { l: '', w: ys, n: '$)$' }], tipp: 'Der Scheitel ist der tiefste oder höchste Punkt. Erst nach rechts oder links zählen, dann nach oben oder unten.', sch: [[`Die Parabel ist nach ${a > 0 ? 'oben' : 'unten'} offen, der Scheitel ist der ${a > 0 ? 'tiefste' : 'höchste'} Punkt.`], [`$S(${K(xs)}|${K(ys)})$`]], feh: [[ys, 'Zuerst kommt $x$ (rechts oder links), dann $y$.', 0], [-xs, VZ, 0], [-ys, VZ, 1]] }; } },
+  { kl: '10', n: 'Scheitel aus der Gleichung', b: '$y = 2(x - 3)^2 + 1$', m() { const a = aus([1, 2, -1, .5, -.5, -2]), xs = rn(-7, 7), ys = rn(-8, 8); return { t: 'Gib den Scheitelpunkt der Parabel an.', f: `$y = ${ko(a, '')}(x ${S(-xs)})^2 ${S(ys)}$`, ein: [{ l: '$S($', w: xs, n: '$|$' }, { l: '', w: ys, n: '$)$' }], tipp: 'Vergleiche mit $y = a(x - x_S)^2 + y_S$. In der Klammer steht ein Minus.', sch: [[`$y = a(x - x_S)^2 + y_S$`], [`$x_S = ${K(xs)}$, denn in der Klammer steht $x ${S(-xs)}$`], [`$S(${K(xs)}|${K(ys)})$`]], feh: [[-xs, 'In der Klammer dreht sich das Vorzeichen um: $x - x_S$.', 0], [-ys, 'Hinter der Klammer bleibt das Vorzeichen.', 1]] }; } },
+  { kl: '10', n: 'In die allgemeine Form', b: '$y = (x - 2)^2 + 3$ ausmultiplizieren', m() { const a = aus([1, -1, 2, .5]), xs = a === .5 ? aus([2, 4, -2, -4]) : rn(-5, 5), ys = rn(-6, 6), b = -2 * a * xs, c = a * xs * xs + ys; return { t: 'Bringe die Gleichung in die allgemeine Form.', f: `$y = ${ko(a, '')}(x ${S(-xs)})^2 ${S(ys)}$`, ein: [{ l: `$y = ${ko(a, 'x^2')} +$`, w: b, n: '$\\cdot\\, x \\;+$' }, { l: '', w: c }], tipp: 'Zuerst die binomische Formel, dann die Zahl vor der Klammer, dann die Zahlen zusammenfassen.', sch: [[`$y = ${ko(a, '')}${a === 1 ? '' : '('}${poly(1, -2 * xs, xs * xs)}${a === 1 ? '' : ')'} ${S(ys)}$`], ...(a === 1 ? [] : [[`$y = ${poly(a, b, a * xs * xs)} ${S(ys)}$`]]), [`$y = ${poly(a, b, c)}$`]], feh: [[-b, VZ, 0], [b / 2, 'In der Mitte der binomischen Formel steht das Doppelte.', 0], ...(a !== 1 ? [[xs * xs + ys, `Die Zahl $${K(a)}$ auch mit der letzten Zahl in der Klammer malnehmen.`, 1]] : [[xs * xs, `Die $${K(ys)}$ hinter der Klammer fehlt noch.`, 1]])] }; } },
+  { kl: '10', n: 'Scheitel berechnen', b: '$y = x^2 - 6x + 5$', m() { const a = aus([1, -1, 2, .5, -.5]), xs = rn(-5, 5), ys = rn(-7, 7), b = -2 * a * xs, c = a * xs * xs + ys; if (!c) return this.m(); return { t: 'Berechne den Scheitelpunkt der Parabel.', f: `$y = ${poly(a, b, c)}$`, ein: [{ l: '$S($', w: xs, n: '$|$' }, { l: '', w: ys, n: '$)$' }], tipp: '$x_S = -\\frac{b}{2a}$. Danach $x_S$ in die Gleichung einsetzen.', sch: [[`$x_S = -\\frac{b}{2a} = -\\frac{${K(b)}}{2 \\cdot ${kl(a)}} = ${K(xs)}$`], [`$y_S = ${ko(a, '')}${Math.abs(a) === 1 ? '' : ' \\cdot '}${kl(xs)}^2 ${S(b)} \\cdot ${kl(xs)} ${S(c)} = ${K(ys)}$`], [`$S(${K(xs)}|${K(ys)})$`]], feh: [[-xs, 'In der Formel steht ein Minus: $x_S = -\\frac{b}{2a}$.', 0], [b / 2 / a * -2, 'Durch $2a$ teilen, nicht nur durch $a$.', 0], [c, '$y_S$ ist nicht die letzte Zahl. Setze $x_S$ ein.', 1]] }; } },
+  { kl: 'AP', n: 'Größter oder kleinster Wert', b: 'Für welches $x$ ist $|\\overline{A_nB_n}|$ maximal?', m() { const v = aus([1, 1, -1]), a = -v * aus([.5, .25, 1, .5]), xs = Math.abs(a) === .25 ? aus([2, 4, 6, -2]) : Math.abs(a) === 1 ? aus([.5, 1.5, 2.5, 2, 3]) : aus([1, 2, 3, 4, -1]), ys = v > 0 ? r(4, 9) : r(1, 5), b = rund(-2 * a * xs, 4), c = rund(a * xs * xs + ys, 4), term = `${ko(a, 'x^2')} ${Sk(b, 'x')} ${c < 0 ? '-' : '+'} ${K(Math.abs(c), 4)}`, w = v > 0 ? 'längsten' : 'kürzesten';
+    return { t: `Für die Strecken $[A_nB_n]$ gilt: $${len('A_nB_n')}(x) = (${term})${LE}$. Für welches $x$ ist die Strecke am ${w}, und wie lang ist sie dann?`, ein: [{ l: '$x =$', w: xs }, { l: 'Länge:', w: ys, n: '$\\mathrm{LE}$' }], tr: 1, tipp: `Der Term gehört zu einer Parabel, die nach ${v > 0 ? 'unten' : 'oben'} offen ist. Am Scheitel ist der Wert am ${v > 0 ? 'größten' : 'kleinsten'}.`, sch: [[`$x = -\\frac{b}{2a} = -\\frac{${K(b, 4)}}{2 \\cdot ${kl(a)}} = ${K(xs)}$`], [`$${ko(a, '')}${Math.abs(a) === 1 ? '' : ' \\cdot '}${kl(xs)}^2 ${S(b)} \\cdot ${kl(xs)} ${c < 0 ? '-' : '+'} ${K(Math.abs(c), 4)} = ${K(ys)}$`], [`Für $x = ${K(xs)}$ ist die Strecke am ${w}: $${K(ys)}${LE}$.`]], feh: [[-xs, 'In der Formel steht ein Minus.', 0], [ys, '$x$ sagt, wo die gesuchte Strecke liegt. Die Länge kommt ins zweite Feld.', 0]] }; } }] },
+
+{ id: 'py', n: 'Satz des Pythagoras', g: 'Figuren', e: 'Rechter Winkel und zwei bekannte Seiten.', such: 'pythagoras hypotenuse kathete seite im rechtwinkligen dreieck', code: ['pyth'], s: [
+  { kl: '9', n: 'Quadrate und Wurzeln', b: '$\\sqrt{9 + 16}$', m() { const [a, b, c] = aus([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17], [9, 12, 15]]), p = r(0, 1); return p ? { t: 'Berechne.', f: `$\\sqrt{${a}^2 + ${b}^2}$`, ein: [{ l: '$=$', w: c }], tipp: 'Erst die Quadrate, dann addieren, zum Schluss die Wurzel.', sch: [[`$\\sqrt{${a * a} + ${b * b}}$`], [`$= \\sqrt{${c * c}} = ${c}$`]], feh: [[a + b, 'Die Wurzel darfst du erst am Ende ziehen, nicht aus jedem Teil.']] } : { t: 'Berechne.', f: `$\\sqrt{${c}^2 - ${b}^2}$`, ein: [{ l: '$=$', w: a }], tipp: 'Erst die Quadrate, dann subtrahieren, zum Schluss die Wurzel.', sch: [[`$\\sqrt{${c * c} - ${b * b}}$`], [`$= \\sqrt{${a * a}} = ${a}$`]], feh: [[c - b, 'Die Wurzel darfst du erst am Ende ziehen, nicht aus jedem Teil.']] }; } },
+  { kl: '9', n: 'Längste Seite', b: 'Katheten 6 cm und 8 cm', m() { const a = r(3, 9), b = r(4, 12), c = Math.hypot(a, b); return { t: `Berechne die Länge der Seite $[AB]$. Runde auf zwei Stellen nach dem Komma.`, fig: rwDreieck(a, b, ['?', a + ' cm', b + ' cm'], '', `Rechtwinkliges Dreieck ABC, rechter Winkel bei C, BC ${a} cm, AC ${b} cm`, { ...lage(), n: undefined }), ein: [{ l: `$${len('AB')} =$`, w: rund(c), n: 'cm' }], tr: 1, rd: 1, tipp: '$[AB]$ liegt gegenüber vom rechten Winkel. Sie ist die Hypotenuse.', sch: [[`$${len('AB')}^2 = ${len('AC')}^2 + ${len('BC')}^2$`], [`$${len('AB')} = \\sqrt{${b}^2 + ${a}^2}${cm} = \\sqrt{${a * a + b * b}}${cm}$`], [`$${len('AB')} ${c % 1 ? '\\approx ' + K2(c) : '= ' + c}${cm}$`]], feh: [[a + b, 'Seiten darf man nicht einfach addieren. Erst quadrieren.'], [a * a + b * b, 'Zum Schluss fehlt noch die Wurzel.'], [rund(Math.sqrt(Math.abs(b * b - a * a))), 'Gesucht ist die Hypotenuse, also addieren.']] }; } },
+  { kl: '9', n: 'Kurze Seite', b: 'Hypotenuse 10 cm, Kathete 6 cm', m() { const a = r(3, 9), c = a + r(2, 7), b = Math.sqrt(c * c - a * a); return { t: 'Berechne die Länge der Seite $[AC]$. Runde auf zwei Stellen nach dem Komma.', fig: rwDreieck(a, b, [c + ' cm', a + ' cm', '?'], '', `Rechtwinkliges Dreieck ABC, rechter Winkel bei C, AB ${c} cm, BC ${a} cm`, { ...lage(), n: undefined }), ein: [{ l: `$${len('AC')} =$`, w: rund(b), n: 'cm' }], tr: 1, rd: 1, tipp: 'Die Hypotenuse kennst du schon. Dann wird subtrahiert.', sch: [[`$${len('AC')}^2 + ${len('BC')}^2 = ${len('AB')}^2$`], [`$${len('AC')} = \\sqrt{${c}^2 - ${a}^2}${cm} = \\sqrt{${c * c - a * a}}${cm}$`], [`$${len('AC')} ${b % 1 ? '\\approx ' + K2(b) : '= ' + b}${cm}$`]], feh: [[rund(Math.hypot(a, c)), `Die Seite mit ${c} cm ist schon die Hypotenuse. Also abziehen.`], [c - a, 'Seiten darf man nicht einfach subtrahieren. Erst quadrieren.'], [c * c - a * a, 'Zum Schluss fehlt noch die Wurzel.']] }; } },
+  { kl: '9/10', n: 'Dreieck selbst finden', b: 'Höhe im gleichschenkligen Dreieck', m() { const g = aus([6, 8, 10, 12, 14]), s = g / 2 + r(3, 9), h = Math.sqrt(s * s - g * g / 4), f = Math.min(200 / g, 140 / h), P = [[150 - g * f / 2, 168], [150 + g * f / 2, 168], [150, 168 - h * f]]; return { t: `Das Dreieck $ABC$ ist gleichschenklig mit der Basis $[AB]$. Berechne die Höhe $[MC]$.`, fig: dreieck(P, ['A', 'B', 'C'], [g + ' cm', s + ' cm', s + ' cm'], ['', '', ''], `Gleichschenkliges Dreieck, Basis ${g} cm, Schenkel ${s} cm`).replace('</svg>', li([150, 168], P[2], 'vd') + rechter([150, 168], P[1], P[2]) + tx(138, 161, 'M') + '</svg>'), ein: [{ l: `$${len('MC')} =$`, w: rund(h), n: 'cm' }], tr: 1, rd: 1, tipp: 'Die Höhe halbiert die Basis. Betrachte das rechtwinklige Dreieck $AMC$.', sch: [[`$${len('AM')} = ${g}${cm} : 2 = ${g / 2}${cm}$`], [`$${len('MC')} = \\sqrt{${s}^2 - ${g / 2}^2}${cm} = \\sqrt{${s * s - g * g / 4}}${cm}$`], [`$${len('MC')} ${h % 1 ? '\\approx ' + K2(h) : '= ' + h}${cm}$`]], feh: [[rund(Math.sqrt(Math.abs(s * s - g * g))), 'Nimm nur die halbe Basis.'], [rund(Math.hypot(s, g / 2)), 'Der Schenkel ist die Hypotenuse. Also abziehen.']] }; } },
+  { kl: 'AP', n: 'Im Körper', b: 'Seitenkante einer Pyramide', m() { const ac = aus([8, 10, 12, 9, 11]), bd = aus([6, 8, 10]), h = r(7, 12), c = Math.hypot(ac / 2, h); return { t: `Die Raute $ABCD$ mit $${len('AC')} = ${ac}${cm}$ und $${len('BD')} = ${bd}${cm}$ ist die Grundfläche der Pyramide $ABCDS$. Die Spitze $S$ liegt senkrecht über dem Diagonalenschnittpunkt $M$ mit $${len('MS')} = ${h}${cm}$. Berechne $${len('AS')}$.`, fig: pyramide(ac, bd, h), ein: [{ l: `$${len('AS')} =$`, w: rund(c), n: 'cm' }], tr: 1, rd: 1, tipp: 'Suche im Schrägbild ein rechtwinkliges Dreieck mit der Seite $[AS]$.', sch: [[`Dreieck $AMS$ mit rechtem Winkel bei $M$ und $${len('AM')} = ${K(ac / 2)}${cm}$`], [`$${len('AS')} = \\sqrt{${K(ac / 2)}^2 + ${h}^2}${cm}$`], [`$${len('AS')} ${c % 1 ? '\\approx ' + K2(c) : '= ' + c}${cm}$`]], feh: [[rund(Math.hypot(ac, h)), `$[AM]$ ist nur halb so lang wie $[AC]$.`], [rund(Math.hypot(bd / 2, h)), 'Das ist die Kante $[BS]$. Für $[AS]$ brauchst du $[AM]$.']] }; } }] },
+
+{ id: 'tr', n: 'Sinus, Kosinus, Tangens', g: 'Figuren', e: 'Rechter Winkel, dazu ein Winkel und eine Seite oder zwei Seiten.', such: 'sinus kosinus tangens trigonometrie winkel berechnen gegenkathete ankathete rechtwinklig', code: ['trig'], s: [
+  { kl: '9', n: 'Seiten benennen', b: 'Wo liegt die Gegenkathete?', zahl: 3, m(nr) { const L = lage(), [W, G, R] = L.n, [w, wu] = WN[W], i = nr === undefined ? r(0, 2) : nr % 3, N = [`die Gegenkathete von $${w}$`, `die Ankathete von $${w}$`, 'die Hypotenuse'], S3 = [sn(G, R), sn(W, R), sn(W, G)], H = [`$[${S3[0]}]$ liegt gegenüber von $${w}$, das ist die Gegenkathete.`, `$[${S3[1]}]$ liegt an $${w}$ und am rechten Winkel, das ist die Ankathete.`, `$[${S3[2]}]$ liegt gegenüber vom rechten Winkel, das ist die Hypotenuse.`];
+    return { t: `Welche Seite ist ${N[i]}?`, fig: rwDreieck(r(4, 8), r(6, 11), ['', '', ''], wu, `Rechtwinkliges Dreieck ABC, rechter Winkel bei ${R}, Winkel ${wu} bei ${W}`, L), wahl: misch([0, 1, 2]).map(j => ({ t: `$[${S3[j]}]$`, ok: j === i, h: H[j] })), tipp: `Hypotenuse: gegenüber vom rechten Winkel. Gegenkathete: gegenüber vom Winkel $${w}$. Ankathete: an $${w}$ dran.`, sch: [[H[i]]] }; } },
+  { kl: '9', n: 'Sinus, Kosinus oder Tangens?', b: 'Welches Verhältnis passt?', zahl: 3, m(nr) { const L = lage(), [W, G, R] = L.n, [w, wu] = WN[W], a = r(4, 8), b = r(6, 11), i = nr === undefined ? r(0, 2) : nr % 3, [g, k, h] = [sn(G, R), sn(W, R), sn(W, G)].map(len), F = [`\\sin${w} = \\frac{${g}}{${h}}`, `\\cos${w} = \\frac{${k}}{${h}}`, `\\tan${w} = \\frac{${g}}{${k}}`], geg = [['?', a + ' cm', ''], ['?', '', b + ' cm'], ['', '?', b + ' cm']][i];
+    return { t: `Der Winkel $${w}$ und eine Seite sind bekannt, die Seite mit dem Fragezeichen ist gesucht. Welche Formel hilft?`, fig: rwDreieck(a, b, geg, wu, `Rechtwinkliges Dreieck ABC, rechter Winkel bei ${R}, mit einer bekannten und einer gesuchten Seite`, L), wahl: F.map((f, j) => ({ t: `$${f}$`, ok: j === i, h: 'In dieser Formel kommt eine Seite vor, die weder gegeben noch gesucht ist.' })), tipp: 'Bestimme, welche zwei Seiten vorkommen: Gegenkathete, Ankathete oder Hypotenuse.', sch: [[['Es kommen Gegenkathete und Hypotenuse vor.', 'Es kommen Ankathete und Hypotenuse vor.', 'Es kommen Gegenkathete und Ankathete vor.'][i]], [`$${F[i]}$`]] }; } },
+  { kl: '9', n: 'Seite berechnen', b: '$\\alpha = 35^\\circ$, Hypotenuse 9 cm', m() {
+    // 0, 1, 2: Seite steht im Zähler (malnehmen); 3, 4: Hypotenuse gesucht (teilen)
+    const L = lage(), [W, G, R] = L.n, al = r(25, 62), i = r(0, 4), g = r(5, 13), F = ['sin', 'cos', 'tan', 'sin', 'cos'][i], f = x => Math[F](x), mal = i < 3, w = mal ? g * f(al * grad) : g / f(al * grad);
+    const hy = [g, g, g / Math.cos(al * grad), w, w][i], a = hy * Math.sin(al * grad), b = hy * Math.cos(al * grad), N = [sn(W, G), sn(G, R), sn(W, R)], zi = [1, 2, 1, 0, 0][i], gi = [0, 0, 2, 1, 2][i], k = ['', '', '']; k[zi] = '?'; k[gi] = g + ' cm';
+    const z = len(N[zi]), Fa = `\\${F} ${al}^\\circ`, G_ = `${g}${cm}`, andere = { sin: 'cos', cos: 'sin', tan: 'sin' }[F], fa = Math[andere](al * grad);
+    return { t: `Berechne $${z}$. Runde auf zwei Stellen nach dem Komma.`, fig: rwDreieck(a, b, k, al + '°', `Rechtwinkliges Dreieck ABC, rechter Winkel bei ${R}, Winkel bei ${W} ${al}°, ${N[gi]} ${g} cm`, L), ein: [{ l: `$${z} =$`, w: rund(w), n: 'cm' }], tr: 1, rd: 1, tipp: 'Welche zwei Seiten kommen vor? Danach wählst du Sinus, Kosinus oder Tangens.',
+      sch: [...(mal ? [[`$${Fa} = \\frac{${z}}{${G_}}$`, `\\cdot\\,${G_}`], [`$${z} = ${G_} \\cdot ${Fa}$`]] : [[`$${Fa} = \\frac{${G_}}{${z}}$`, `\\cdot\\,${z}`], [`$${z} \\cdot ${Fa} = ${G_}$`, `: ${Fa}`], [`$${z} = \\frac{${G_}}{${Fa}}$`]]), [`$${z} \\approx ${K2(w)}${cm}$`]],
+      feh: [[rund(mal ? g / f(al * grad) : g * f(al * grad)), mal ? 'Die gesuchte Seite steht im Zähler. Dann wird malgenommen, nicht geteilt.' : 'Die gesuchte Seite steht im Nenner. Dann wird am Ende geteilt.'], [rund(mal ? g * fa : g / fa), i === 2 ? 'Die Hypotenuse kommt hier nicht vor. Nimm den Tangens.' : `Falsches Verhältnis: Liegt $[${N[i < 2 ? zi : gi]}]$ gegenüber vom Winkel oder am Winkel?`], [rund(mal ? g * f(al) : g / f(al)), 'Dein Taschenrechner steht nicht auf Grad (DEG).']] }; } },
+  { kl: '9', n: 'Winkel berechnen', b: 'Katheten 5 cm und 8 cm', m() { const L = lage(), [W, G, R] = L.n, [w, wu] = WN[W], i = r(0, 2), a = r(4, 8), b = r(5, 11), H = Math.ceil(Math.hypot(a, b)), F = ['sin', 'cos', 'tan'][i], z = i === 1 ? b : a, n = i === 2 ? b : H, al = Math['a' + F](z / n) / grad, k = [i < 2 ? H + ' cm' : '', i === 1 ? '' : a + ' cm', i === 0 ? '' : b + ' cm'];
+    const A = i === 1 ? H * Math.sin(al * grad) : a, B = i === 0 ? H * Math.cos(al * grad) : b; return { t: `Berechne den Winkel $${w}$. Runde auf zwei Stellen nach dem Komma.`, fig: rwDreieck(A, B, k, wu, `Rechtwinkliges Dreieck ABC, rechter Winkel bei ${R}, zwei Seiten bekannt, Winkel ${wu} bei ${W} gesucht`, L), ein: [{ l: `$${w} =$`, w: rund(al), n: '°' }], tr: 1, rd: 1, tipp: 'Verhältnis aufstellen, dann mit der Umkehrtaste ($\\sin^{-1}$, $\\cos^{-1}$ oder $\\tan^{-1}$) den Winkel holen.', sch: [[`$\\${F} ${w} = ${fr(z + cm, n + cm)}$`], [`$${w} = \\${F}^{-1}\\left(${fr(z, n)}\\right)$`], [`$${w} \\approx ${K2(al)}^\\circ$`]], feh: [[rund(90 - al), `Das ist der andere spitze Winkel bei $${G}$.`], [rund(al * grad), 'Dein Taschenrechner steht nicht auf Grad (DEG).'], [rund(z / n), 'Das ist erst das Verhältnis. Jetzt die Umkehrtaste.']] }; } },
+  { kl: 'AP', n: 'Winkel im Körper', b: 'Winkel $SCA$ in der Pyramide', m() { const ac = aus([8, 10, 12, 9, 11]), bd = aus([6, 8, 10]), h = r(7, 12), al = Math.atan(h / (ac / 2)) / grad; return { t: `In der Pyramide $ABCDS$ liegt $S$ senkrecht über dem Mittelpunkt $M$ der Diagonale $[AC]$. Es gilt: $${len('AC')} = ${ac}${cm}$ und $${len('MS')} = ${h}${cm}$. Berechne das Maß $\\gamma$ des Winkels $SCA$.`, fig: pyramide(ac, bd, h, { w: 'γ' }), ein: [{ l: '$\\gamma =$', w: rund(al), n: '°' }], tr: 1, rd: 1, tipp: 'Das Dreieck $MCS$ hat bei $M$ einen rechten Winkel. Welche zwei Seiten kennst du?', sch: [[`Dreieck $MCS$ mit $${len('MC')} = ${ac}${cm} : 2 = ${K(ac / 2)}${cm}$`], [`$\\tan \\gamma = \\frac{${len('MS')}}{${len('MC')}} = ${fr(h + cm, K(ac / 2) + cm)}$`], [`$\\gamma \\approx ${K2(al)}^\\circ$`]], feh: [[rund(Math.atan(h / ac) / grad), '$[MC]$ ist nur halb so lang wie $[AC]$.'], [rund(90 - al), 'Das ist der Winkel bei $S$. Gegenkathete durch Ankathete, nicht umgekehrt.']] }; } }] },
+
+{ id: 'sk', n: 'Sinussatz und Kosinussatz', g: 'Figuren', e: 'Das Dreieck hat keinen rechten Winkel.', such: 'sinussatz kosinussatz beliebiges dreieck allgemeines dreieck winkelsumme', code: ['sins', 'coss'], s: [
+  { kl: '7', n: 'Dritter Winkel', b: '$\\alpha = 50^\\circ$, $\\beta = 65^\\circ$', m() { const a = r(30, 75), b = r(35, 85), c = 180 - a - b, x = 8 * Math.sin(b * grad) / Math.sin(c * grad); return { t: 'Berechne den Winkel $\\gamma$.', fig: allgDreieck(8, x, a, ['', '', ''], [a + '°', b + '°', 'γ'], `Dreieck ABC mit Winkel ${a}° bei A und ${b}° bei B`), ein: [{ l: '$\\gamma =$', w: c, n: '°' }], tipp: 'Alle drei Winkel im Dreieck sind zusammen $180^\\circ$.', sch: [[`$\\gamma = 180^\\circ - ${a}^\\circ - ${b}^\\circ$`], [`$\\gamma = ${c}^\\circ$`]], feh: [[a + b, 'Das ist die Summe der beiden anderen. Zieh sie von $180^\\circ$ ab.'], [360 - a - b, 'Im Dreieck sind es $180^\\circ$, im Viereck $360^\\circ$.']] }; } },
+  { kl: '10', n: 'Welcher Satz passt?', b: 'Sinussatz oder Kosinussatz?', zahl: 4, m(nr) { const i = nr === undefined ? r(0, 3) : nr % 4, F = [[['7 cm', '', '6 cm'], ['52°', '', ''], 'kos', 'Zwei Seiten und der Winkel dazwischen.', 'Kein Gegenpaar aus Seite und Winkel ist bekannt.'], [['7 cm', '5,8 cm', '6 cm'], ['α', '', ''], 'kos', 'Alle drei Seiten sind bekannt, ein Winkel ist gesucht.', 'Ohne einen bekannten Winkel gibt es kein Gegenpaar.'], [['7 cm', '?', ''], ['52°', '', '73°'], 'sin', 'Die Seite $[AB]$ und ihr Gegenwinkel bei $C$ sind bekannt.', 'Dafür müssten zwei Seiten bekannt sein.'], [['', '5,8 cm', '?'], ['52°', '55°', ''], 'sin', 'Die Seite $[BC]$ und ihr Gegenwinkel bei $A$ sind bekannt.', 'Dafür müssten zwei Seiten bekannt sein.']], [s, w, ok, gr, f] = F[i]; if (i === 0) s[1] = '?'; return { t: 'Gesucht ist das Fragezeichen oder $\\alpha$. Mit welchem Satz fängst du an?', fig: allgDreieck(7, 6, 52, s, w, 'Dreieck ABC ohne rechten Winkel'), wahl: [{ t: 'Sinussatz', ok: ok === 'sin', h: f }, { t: 'Kosinussatz', ok: ok === 'kos', h: f }], tipp: 'Sinussatz: Du kennst eine Seite und den Winkel gegenüber. Kosinussatz: zwei Seiten mit dem Winkel dazwischen oder alle drei Seiten.', sch: [[gr], [ok === 'sin' ? 'Also Sinussatz.' : 'Also Kosinussatz.']] }; } },
+  { kl: '10', n: 'Seite mit dem Sinussatz', b: '$\\frac{a}{\\sin\\alpha} = \\frac{c}{\\sin\\gamma}$', m() { const al = r(38, 72), be = r(40, 75), ga = 180 - al - be; if (ga === 90) return this.m(); const c = r(5, 12), a = c * Math.sin(al * grad) / Math.sin(ga * grad), b = c * Math.sin(be * grad) / Math.sin(ga * grad); return { t: `Berechne $${len('BC')}$. Runde auf zwei Stellen nach dem Komma.`, fig: allgDreieck(c, b, al, [c + ' cm', '?', ''], [al + '°', '', ga + '°'], `Dreieck ABC, AB ${c} cm, Winkel bei A ${al}°, bei C ${ga}°`), ein: [{ l: `$${len('BC')} =$`, w: rund(a), n: 'cm' }], tr: 1, rd: 1, tipp: '$[AB]$ liegt gegenüber von $C$, $[BC]$ liegt gegenüber von $A$.', sch: [[`$\\frac{${len('BC')}}{\\sin ${al}^\\circ} = \\frac{${c}${cm}}{\\sin ${ga}^\\circ}$`, `\\cdot\\,\\sin ${al}^\\circ`], [`$${len('BC')} = \\frac{${c}${cm} \\cdot \\sin ${al}^\\circ}{\\sin ${ga}^\\circ}$`], [`$${len('BC')} \\approx ${K2(a)}${cm}$`]], feh: [[rund(c * Math.sin(ga * grad) / Math.sin(al * grad)), 'Die Winkel sind vertauscht. Jede Seite gehört zu ihrem Gegenwinkel.'], [rund(b), 'Das ist $[AC]$.'], [rund(c * Math.sin(al) / Math.sin(ga)), 'Dein Taschenrechner steht nicht auf Grad (DEG).']] }; } },
+  { kl: '10', n: 'Seite mit dem Kosinussatz', b: 'Zwei Seiten und der Winkel dazwischen', m() { const al = aus([r(40, 80), r(100, 125)]), b = r(4, 9), c = r(6, 11), a = Math.sqrt(b * b + c * c - 2 * b * c * Math.cos(al * grad)); return { t: `Berechne $${len('BC')}$. Runde auf zwei Stellen nach dem Komma.`, fig: allgDreieck(c, b, al, [c + ' cm', '?', b + ' cm'], [al + '°', '', ''], `Dreieck ABC, AB ${c} cm, AC ${b} cm, Winkel bei A ${al}°`), ein: [{ l: `$${len('BC')} =$`, w: rund(a), n: 'cm' }], tr: 1, rd: 1, tipp: 'Quadrate der beiden Seiten addieren, dann $2 \\cdot$ Seite $\\cdot$ Seite $\\cdot \\cos$ abziehen.', sch: [[`$${len('BC')}^2 = ${len('AC')}^2 + ${len('AB')}^2 - 2 \\cdot ${len('AC')} \\cdot ${len('AB')} \\cdot \\cos ${al}^\\circ$`], [`$${len('BC')} = \\sqrt{${b}^2 + ${c}^2 - 2 \\cdot ${b} \\cdot ${c} \\cdot \\cos ${al}^\\circ}${cm}$`], [`$${len('BC')} \\approx ${K2(a)}${cm}$`]], feh: [[rund(Math.hypot(b, c)), 'Das wäre Pythagoras. Hier fehlt der Teil mit dem Kosinus.'], [rund(a * a), 'Zum Schluss fehlt noch die Wurzel.'], [rund(Math.sqrt(Math.abs((b * b + c * c - 2 * b * c) * Math.cos(al * grad)))), 'Der Kosinus gehört nur zum letzten Teil. Tippe alles in einer Zeile ein.'], [rund(Math.sqrt(b * b + c * c - 2 * b * c * Math.cos(al))), 'Dein Taschenrechner steht nicht auf Grad (DEG).']] }; } },
+  { kl: 'AP', n: 'Winkel mit dem Kosinussatz', b: 'Alle drei Seiten bekannt', m() { let a, b, c, q; do { a = r(5, 12); b = r(4, 10); c = r(6, 12); q = (b * b + c * c - a * a) / (2 * b * c); } while (Math.abs(q) > .8 || Math.abs(q) < .05 || a * a + c * c === b * b || a * a + b * b === c * c); const al = Math.acos(q) / grad; return { t: `Für das Dreieck $ABC$ gilt: $${len('AB')} = ${c}${cm}$, $${len('BC')} = ${a}${cm}$ und $${len('AC')} = ${b}${cm}$. Berechne das Maß $\\alpha$ des Winkels $BAC$.`, fig: allgDreieck(c, b, al, [c + ' cm', a + ' cm', b + ' cm'], ['α', '', ''], 'Dreieck ABC mit drei bekannten Seiten'), ein: [{ l: '$\\alpha =$', w: rund(al), n: '°' }], tr: 1, rd: 1, tipp: 'Die Seite gegenüber von $\\alpha$ steht allein: $a^2 = b^2 + c^2 - 2bc \\cdot \\cos\\alpha$. Dann nach $\\cos\\alpha$ umstellen.', sch: [[`$${a}^2 = ${b}^2 + ${c}^2 - 2 \\cdot ${b} \\cdot ${c} \\cdot \\cos\\alpha$`], [`$\\cos\\alpha = \\frac{${b}^2 + ${c}^2 - ${a}^2}{2 \\cdot ${b} \\cdot ${c}} = ${fr(K(b * b + c * c - a * a), 2 * b * c)}$`], [`$\\alpha \\approx ${K2(al)}^\\circ$`]], feh: [[rund(180 - al), 'Im Zähler sind die Vorzeichen vertauscht: $b^2 + c^2 - a^2$.'], [rund(Math.acos((a * a + c * c - b * b) / (2 * a * c)) / grad), 'Das ist der Winkel bei $B$. Gegenüber von $\\alpha$ liegt $[BC]$.'], [rund(q), 'Das ist erst der Kosinus. Jetzt die Umkehrtaste.']] }; } }] },
+
+{ id: 'fl', n: 'Flächen berechnen', g: 'Figuren', e: 'Gefragt ist der Flächeninhalt.', such: 'fläche flächeninhalt dreieck trapez drachen raute rechteck fe', code: ['fldr', 'flsin'], s: [
+  { kl: '5/6', n: 'Rechteck', b: '8 cm lang, 5 cm breit', m() { const a = r(4, 12), b = r(3, 9); if (a === b) return this.m(); if (r(0, 1)) return { t: `Ein Rechteck ist ${a} cm lang und ${b} cm breit. Berechne den Flächeninhalt.`, ein: [{ l: '$A =$', w: a * b, n: 'cm²' }], tipp: 'Länge mal Breite.', sch: [[`$A = ${a}${cm} \\cdot ${b}${cm}$`], [`$A = ${a * b}${cm2}$`]], feh: [[2 * a + 2 * b, 'Das ist der Umfang. Gefragt ist die Fläche.'], [a + b, 'Länge und Breite werden malgenommen.']] }; return { t: `Ein Rechteck hat den Flächeninhalt ${a * b} cm². Es ist ${a} cm lang. Wie breit ist es?`, ein: [{ l: '$b =$', w: b, n: 'cm' }], tipp: 'Länge mal Breite gibt die Fläche. Rechne rückwärts.', sch: [[`$${a * b}${cm2} = ${a}${cm} \\cdot b$`, `: ${a}${cm}`], [`$b = ${b}${cm}$`]], feh: [[a * b - a, 'Rückwärts zu „mal“ ist „geteilt“.'], [a * a * b, 'Rückwärts zu „mal“ ist „geteilt“.']] }; } },
+  { kl: '6', n: 'Dreieck', b: 'Grundseite 8 cm, Höhe 5 cm', m() { const g = r(5, 14), h = r(3, 9), f = Math.min(200 / g, 135 / h), x0 = 150 - g * f / 2, s = x0 + aus([.15, .3, .7, .88]) * g * f, P = [[x0, 165], [x0 + g * f, 165], [s, 165 - h * f]]; return { t: 'Berechne den Flächeninhalt des Dreiecks.', fig: dreieck(P, ['A', 'B', 'C'], [g + ' cm', '', ''], ['', '', ''], `Dreieck mit Grundseite ${g} cm und Höhe ${h} cm`).replace('</svg>', li([s, 165], P[2], 'vd') + rechter([s, 165], s < 150 ? P[1] : P[0], P[2]) + marke(s, 165 - (165 - P[2][1]) * .45, h + ' cm') + '</svg>'), ein: [{ l: '$A =$', w: g * h / 2, n: 'cm²' }], tipp: 'Halbe Grundseite mal Höhe.', sch: [[`$A = \\frac{1}{2} \\cdot g \\cdot h = \\frac{1}{2} \\cdot ${g}${cm} \\cdot ${h}${cm}$`], [`$A = ${K(g * h / 2)}${cm2}$`]], feh: [[g * h, 'Das wäre das Rechteck. Das Dreieck ist halb so groß.'], [g + h, 'Grundseite und Höhe werden malgenommen.']] }; } },
+  { kl: '6', n: 'Trapez und Drachen', b: '$A = \\frac{1}{2} \\cdot (a + c) \\cdot h$', m() { if (r(0, 1)) { const a = r(8, 14), c = r(3, 7), h = r(3, 8); return { t: `Im Trapez $ABCD$ sind $[AB]$ und $[CD]$ parallel. Es gilt: $${len('AB')} = ${a}${cm}$, $${len('CD')} = ${c}${cm}$ und die Höhe $h = ${h}${cm}$. Berechne den Flächeninhalt.`, ein: [{ l: '$A =$', w: (a + c) * h / 2, n: 'cm²' }], tipp: 'Die beiden parallelen Seiten addieren, mal Höhe, davon die Hälfte.', sch: [[`$A = \\frac{1}{2} \\cdot (${a}${cm} + ${c}${cm}) \\cdot ${h}${cm}$`], [`$A = \\frac{1}{2} \\cdot ${a + c}${cm} \\cdot ${h}${cm} = ${K((a + c) * h / 2)}${cm2}$`]], feh: [[(a + c) * h, 'Die Hälfte fehlt noch.'], [a + c * h / 2, 'Erst die Klammer ausrechnen.'], [a * c * h / 2, 'Die parallelen Seiten werden addiert.']] }; }
+      const e = r(5, 14), f = r(4, 11); return { t: `Ein Drachenviereck hat die Diagonalen ${e} cm und ${f} cm. Berechne den Flächeninhalt.`, ein: [{ l: '$A =$', w: e * f / 2, n: 'cm²' }], tipp: 'Halbes Produkt der beiden Diagonalen.', sch: [[`$A = \\frac{1}{2} \\cdot e \\cdot f = \\frac{1}{2} \\cdot ${e}${cm} \\cdot ${f}${cm}$`], [`$A = ${K(e * f / 2)}${cm2}$`]], feh: [[e * f, 'Die Hälfte fehlt noch.']] }; } },
+  { kl: '10', n: 'Dreieck mit Sinus', b: '$A = \\frac{1}{2} \\cdot b \\cdot c \\cdot \\sin\\alpha$', m() { const al = aus([r(35, 80), r(100, 130)]), b = r(4, 9), c = r(6, 12), A = b * c * Math.sin(al * grad) / 2; return { t: 'Berechne den Flächeninhalt. Runde auf zwei Stellen nach dem Komma.', fig: allgDreieck(c, b, al, [c + ' cm', '', b + ' cm'], [al + '°', '', ''], `Dreieck ABC, AB ${c} cm, AC ${b} cm, Winkel dazwischen ${al}°`), ein: [{ l: '$A =$', w: rund(A), n: 'cm²' }], tr: 1, rd: 1, tipp: 'Zwei Seiten und der Winkel dazwischen sind bekannt. Dann brauchst du keine Höhe.', sch: [[`$A = \\frac{1}{2} \\cdot ${c}${cm} \\cdot ${b}${cm} \\cdot \\sin ${al}^\\circ$`], [`$A \\approx ${K2(A)}${cm2}$`]], feh: [[b * c / 2, 'Der Sinus des Winkels fehlt. Die Seiten stehen nicht senkrecht aufeinander.'], [rund(2 * A), 'Die Hälfte fehlt noch.'], [rund(b * c * Math.sin(al) / 2), 'Dein Taschenrechner steht nicht auf Grad (DEG).'], [rund(b * c * Math.cos(al * grad) / 2), 'Hier steht der Sinus, nicht der Kosinus.']] }; } },
+  { kl: 'AP', n: 'Fläche in Abhängigkeit von x', b: '$A(x) = …\\,\\mathrm{FE}$', m() { const a = aus([-.5, -1, -.25]), b = rn(-3, 5), c = r(2, 9), h = aus([2, 4, 6]); return { t: `Die Punkte $A_n$ und $B_n$ liegen übereinander, es gilt $${len('A_nB_n')}(x) = (${poly(a, b, c)})${LE}$. Die Abszisse der Punkte $C_n$ ist stets um $${h}$ größer als die Abszisse $x$ der Punkte $A_n$. Stelle den Flächeninhalt der Dreiecke $A_nB_nC_n$ in Abhängigkeit von $x$ dar.`, ein: [{ l: '$A(x) =$', w: a * h / 2, n: '$\\cdot\\, x^2 \\;+$' }, { l: '', w: b * h / 2, n: '$\\cdot\\, x \\;+$' }, { l: '', w: c * h / 2, n: '$\\mathrm{FE}$' }], tipp: `Nimm $[A_nB_n]$ als Grundseite. Die Höhe liegt waagrecht und ist immer $${h}${LE}$ lang.`, sch: [[`$A(x) = \\frac{1}{2} \\cdot ${len('A_nB_n')}(x) \\cdot h$`], [`$A(x) = \\frac{1}{2} \\cdot (${poly(a, b, c)}) \\cdot ${h}${FE}$`], [`$A(x) = (${poly(a * h / 2, b * h / 2, c * h / 2)})${FE}$`]], feh: [[a * h, 'Die Hälfte fehlt noch.', 0], ...(h === 2 ? [] : [[c, `Auch die letzte Zahl malnehmen.`, 2]])] }; } }] },
+
+{ id: 'vo', n: 'Volumen berechnen', g: 'Körper', e: 'Gefragt ist, wie viel in einen Körper hineinpasst.', such: 'volumen rauminhalt quader prisma pyramide kegel zylinder kugel körper rotationskörper', code: ['vpyr', 'vprism', 'vrot'], s: [
+  { kl: '5/6', n: 'Quader', b: '6 cm, 4 cm und 3 cm', m() { const a = r(3, 9), b = r(2, 7), c = r(2, 8); return { t: `Ein Quader ist ${a} cm lang, ${b} cm breit und ${c} cm hoch. Berechne das Volumen.`, ein: [{ l: '$V =$', w: a * b * c, n: 'cm³' }], tipp: 'Länge mal Breite mal Höhe.', sch: [[`$V = ${a}${cm} \\cdot ${b}${cm} \\cdot ${c}${cm}$`], [`$V = ${a * b * c}${cm3}$`]], feh: [[2 * (a * b + b * c + a * c), 'Das ist die Oberfläche. Gefragt ist das Volumen.'], [a + b + c, 'Die drei Längen werden malgenommen.'], [a * b, 'Das ist erst die Grundfläche. Die Höhe fehlt noch.']] }; } },
+  { kl: '10', n: 'Prisma', b: 'Grundfläche mal Höhe', m() { const g = r(4, 10), h = r(3, 8), k = r(5, 12), G = g * h / 2; return { t: `Die Grundfläche eines Prismas ist ein Dreieck mit der Grundseite ${g} cm und der zugehörigen Höhe ${h} cm. Das Prisma ist ${k} cm hoch. Berechne das Volumen.`, ein: [{ l: '$V =$', w: G * k, n: 'cm³' }], tipp: 'Zuerst die Grundfläche (Dreieck), dann mal Körperhöhe.', sch: [[`$G = \\frac{1}{2} \\cdot ${g}${cm} \\cdot ${h}${cm} = ${K(G)}${cm2}$`], [`$V = G \\cdot h = ${K(G)}${cm2} \\cdot ${k}${cm} = ${K(G * k)}${cm3}$`]], feh: [[g * h * k, 'Die Grundfläche ist ein Dreieck. Da fehlt die Hälfte.'], [rund(G * k / 3), 'Das Drittel gibt es nur bei Körpern mit Spitze.']] }; } },
+  { kl: '10', n: 'Pyramide', b: '$V = \\frac{1}{3} \\cdot G \\cdot h$', m() { const e = aus([6, 8, 9, 10, 12]), f = aus([5, 6, 7, 8]), h = r(5, 12), V = e * f / 2 * h / 3; return { t: `Die Grundfläche der Pyramide $ABCDS$ ist eine Raute mit $${len('AC')} = ${e}${cm}$ und $${len('BD')} = ${f}${cm}$. Die Höhe ist $${len('MS')} = ${h}${cm}$. Berechne das Volumen.`, fig: pyramide(e, f, h), ein: [{ l: '$V =$', w: rund(V), n: 'cm³' }], tr: 1, rd: V % 1 ? 1 : 0, tipp: 'Die Raute rechnest du mit den Diagonalen: halbes Produkt. Dann ein Drittel mal $G$ mal $h$.', sch: [[`$G = \\frac{1}{2} \\cdot ${e}${cm} \\cdot ${f}${cm} = ${K(e * f / 2)}${cm2}$`], [`$V = \\frac{1}{3} \\cdot ${K(e * f / 2)}${cm2} \\cdot ${h}${cm}$`], [`$V ${Math.abs(V * 100 % 1) < 1e-6 ? '= ' + K(V) : '\\approx ' + K2(V)}${cm3}$`]], feh: [[rund(V * 3), 'Der Körper hat eine Spitze: Das Drittel fehlt.'], [rund(V * 2), 'Die Hälfte bei der Grundfläche fehlt.'], [rund(V * 6), 'Es fehlen die Hälfte bei der Grundfläche und das Drittel.']] }; } },
+  { kl: '10', n: 'Zylinder und Kegel', b: '$V = \\frac{1}{3} \\cdot r^2 \\cdot \\pi \\cdot h$', m() { const R = r(2, 6), h = r(4, 11), k = r(0, 1), V = R * R * Math.PI * h / (k ? 3 : 1); return { t: `Das Bild zeigt den Axialschnitt eines ${k ? 'Kegels' : 'Zylinders'}. Berechne das Volumen. Runde auf zwei Stellen nach dem Komma.`, fig: koerper(k ? 'keg' : 'zyl', R, h), ein: [{ l: '$V =$', w: rund(V), n: 'cm³' }], tr: 1, rd: 1, tipp: k ? 'Kegel: ein Drittel mal $r^2 \\cdot \\pi \\cdot h$.' : 'Grundfläche ist ein Kreis: $r^2 \\cdot \\pi$. Dann mal Höhe.', sch: [[`$V = ${k ? '\\frac{1}{3} \\cdot ' : ''}r^2 \\cdot \\pi \\cdot h$`], [`$V = ${k ? '\\frac{1}{3} \\cdot ' : ''}(${R}${cm})^2 \\cdot \\pi \\cdot ${h}${cm}$`], [`$V \\approx ${K2(V)}${cm3}$`]], feh: [[rund(k ? V * 3 : V / 3), k ? 'Der Kegel hat eine Spitze: Das Drittel fehlt.' : 'Das Drittel gibt es nur beim Kegel.'], [rund(V * 4), 'Du hast den Durchmesser genommen. In der Formel steht der Radius.'], ...(R !== 2 ? [[rund(V / R * 2), '$r^2$ heißt $r \\cdot r$, nicht $2 \\cdot r$.']] : [])] }; } },
+  { kl: 'AP', n: 'Zusammengesetzter Körper', b: 'Zylinder mit Kegel darauf', m() { const R = aus([1.5, 2, 2.5, 3, 3.5, 4]), h = r(3, 8), k = r(2, 6), V = R * R * Math.PI * (h + k / 3); return { t: `Der Axialschnitt zeigt einen Körper aus einem Zylinder und einem aufgesetzten Kegel. Berechne das Volumen des Körpers.`, fig: koerper('zk', R, h, k), ein: [{ l: '$V =$', w: rund(V), n: 'cm³', tol: .06 }], tr: 1, rd: 1, tipp: 'Zerlege den Körper. Beide Teile haben denselben Radius.', sch: [[`$V = V_{Zyl} + V_{Keg} = r^2 \\cdot \\pi \\cdot h_1 + \\frac{1}{3} \\cdot r^2 \\cdot \\pi \\cdot h_2$`], [`$V = \\left(${K(R)}^2 \\cdot \\pi \\cdot ${h} + \\frac{1}{3} \\cdot ${K(R)}^2 \\cdot \\pi \\cdot ${k}\\right)${cm3}$`], [`$V \\approx ${K2(V)}${cm3}$`]], feh: [[rund(R * R * Math.PI * (h + k)), 'Beim Kegel fehlt das Drittel.'], [rund(R * R * Math.PI * (h + k) / 3), 'Das Drittel gilt nur für den Kegel, nicht für den Zylinder.'], [rund(V * 4), 'Du hast den Durchmesser genommen. In der Formel steht der Radius.']] }; } }] },
+
+{ id: 'ba', n: 'Baumdiagramm und Pfadregeln', g: 'Zufall', e: 'Ein Zufallsversuch läuft in mehreren Stufen ab.', such: 'wahrscheinlichkeit baum pfadregel zufall ziehen ohne zurücklegen urne', code: ['baum', 'pfad', 'laplace', 'gegen'], s: [
+  { kl: '9', n: 'Günstige durch mögliche', b: '3 rote von 8 Kugeln', m() { const a = r(2, 7), b = r(2, 9); return { t: `In einem Beutel sind ${a} rote und ${b} blaue Kugeln. Du ziehst eine Kugel, ohne hinzusehen. Wie groß ist die Wahrscheinlichkeit für Rot?`, ein: [{ l: '$P =$', w: a / (a + b), bruch: [a, a + b] }], tipp: 'Günstige Kugeln durch alle Kugeln.', sch: [[`Alle Kugeln: $${a} + ${b} = ${a + b}$`], [`$P(\\text{rot}) = ${fr(a, a + b)}${ggt(a, a + b) > 1 ? ' = ' + frk(a, a + b) : ''}$`]], feh: [[a / b, 'Unten stehen alle Kugeln, nicht nur die blauen.'], [b / (a + b), 'Das ist die Wahrscheinlichkeit für Blau.']] }; } },
+  { kl: '10', n: 'Fehlenden Ast ergänzen', b: 'Äste an einem Knoten ergeben 1', m() { const n = r(5, 11), a = r(2, n - 2); return { t: 'Welche Wahrscheinlichkeit gehört an den Ast mit dem Fragezeichen?', fig: baum([['R', `${a}/${n}`, [['R', `${a}/${n}`], ['B', `${n - a}/${n}`]]], ['B', '?', [['R', `${a}/${n}`], ['B', `${n - a}/${n}`]]]], 'Baumdiagramm mit zwei Stufen, ein Ast fehlt'), ein: [{ l: '$P =$', w: (n - a) / n, bruch: [n - a, n] }], tipp: 'Alle Äste, die von einem Punkt ausgehen, ergeben zusammen $1$.', sch: [[`$1 - ${fr(a, n)}$`], [`$= ${fr(n - a, n)}$`]], feh: [[a / n, 'Das ist der andere Ast. Zusammen müssen sie $1$ ergeben.']] }; } },
+  { kl: '10', n: 'Ein Pfad: malnehmen', b: 'Zweimal Rot, mit Zurücklegen', m() { const n = r(5, 10), a = r(2, n - 2), f = r(0, 1), z = f ? a * (n - a) : a * a; return { t: `In einer Urne sind ${a} rote und ${n - a} blaue Kugeln. Es wird zweimal gezogen, die Kugel kommt jedes Mal zurück. Wie groß ist die Wahrscheinlichkeit für ${f ? 'zuerst Rot, dann Blau' : 'zweimal Rot'}?`, fig: baum([['R', `${a}/${n}`, [['R', `${a}/${n}`], ['B', `${n - a}/${n}`]]], ['B', `${n - a}/${n}`, [['R', `${a}/${n}`], ['B', `${n - a}/${n}`]]]], 'Baumdiagramm mit zwei Stufen'), ein: [{ l: '$P =$', w: z / n / n, bruch: [z, n * n] }], tipp: 'Entlang eines Pfads werden die Wahrscheinlichkeiten malgenommen.', sch: [[`$P = ${fr(a, n)} \\cdot ${fr(f ? n - a : a, n)}$`], [`$P = ${fr(z, n * n)}${ggt(z, n * n) > 1 ? ' = ' + frk(z, n * n) : ''}$`]], feh: [[(a + (f ? n - a : a)) / n, 'Entlang des Pfads malnehmen, nicht addieren.'], ...(f ? [[2 * z / n / n, 'Die Reihenfolge ist festgelegt. Es passt nur ein Pfad.']] : [])] }; } },
+  { kl: '10', n: 'Zwei Pfade, ohne Zurücklegen', b: 'Genau eine rote Kugel', m() { const a = r(2, 6), b = r(2, 6), n = a + b, z = 2 * a * b, N = n * (n - 1); return { t: `In einer Urne sind ${a} rote und ${b} blaue Kugeln. Es werden nacheinander zwei Kugeln ohne Zurücklegen gezogen. Wie groß ist die Wahrscheinlichkeit für genau eine rote Kugel?`, fig: baum([['R', `${a}/${n}`, [['R', `${a - 1}/${n - 1}`], ['B', `${b}/${n - 1}`]]], ['B', `${b}/${n}`, [['R', `${a}/${n - 1}`], ['B', `${b - 1}/${n - 1}`]]]], 'Baumdiagramm ohne Zurücklegen'), ein: [{ l: '$P =$', w: z / N, bruch: [z, N] }], tipp: 'Zwei Pfade passen: erst Rot, dann Blau, und umgekehrt. Entlang des Pfads malnehmen, am Ende addieren.', sch: [[`$P = ${fr(a, n)} \\cdot ${fr(b, n - 1)} + ${fr(b, n)} \\cdot ${fr(a, n - 1)}$`], [`$P = ${fr(a * b, N)} + ${fr(a * b, N)} = ${fr(z, N)}${ggt(z, N) > 1 ? ' = ' + frk(z, N) : ''}$`]], feh: [[a * b / N, 'Es gibt noch einen zweiten passenden Pfad.'], [2 * a * b / n / n, 'Ohne Zurücklegen ist beim zweiten Zug eine Kugel weniger da.']] }; } },
+  { kl: 'AP', n: 'Anteil p gesucht', b: 'Ausschussanteil in Werk B', m() { const A = aus([.6, .7, .8, .75]), q = aus([.05, .1, .02, .04]), p = aus([.05, .1, .15, .2, .25]); if (p === q) return this.m(); const g = rund(A * q + (1 - A) * p, 5), B = rund(1 - A); return { t: `Werk A stellt $${K(A * 100)}\\,\\%$ der Lampen her, Werk B den Rest. In Werk A sind $${K(q * 100)}\\,\\%$ der Lampen defekt, in Werk B sind es $p\\,\\%$. Insgesamt sind $${K(g * 100, 3)}\\,\\%$ aller Lampen defekt. Berechne $p$.`, fig: baum([['A', de(A * 100) + ' %', [['D', de(q * 100) + ' %'], ['H', de(100 - q * 100) + ' %']]], ['B', de(B * 100) + ' %', [['D', 'p %'], ['H', '?']]]], 'Baumdiagramm: Werk A oder B, dann defekt (D) oder heil (H)'), ein: [{ l: '$p =$', w: rund(p * 100) }], tr: 1, tipp: 'Zwei Pfade führen zu „defekt“. Zusammen ergeben sie den Gesamtanteil. Das ist eine Gleichung für $p$.', sch: [[`$${K(A)} \\cdot ${K(q)} + ${K(B)} \\cdot \\frac{p}{100} = ${K(g, 5)}$`], [`$${K(A * q, 5)} + ${K(B)} \\cdot \\frac{p}{100} = ${K(g, 5)}$`, `-\\,${K(A * q, 5)}`], [`$${K(B)} \\cdot \\frac{p}{100} = ${K(g - A * q, 5)}$`, `: ${K(B)}`], [`$\\frac{p}{100} = ${K(p)}$`, '\\cdot\\,100'], [`$p = ${K(p * 100)}$`]], feh: [[p, 'Das ist der Anteil als Dezimalzahl. Gesucht ist die Zahl vor dem Prozentzeichen.'], [rund((g - q) / 1 * 100), 'Werk A macht nur einen Teil der Lampen aus. Den Ast vorher malnehmen.']] }; } }] }
+];
+
+/* ---------- Übungsprüfung im AP-Stil (eigene Aufgaben) ---------- */
+const BD = Math.sqrt(117 - 108 * Math.cos(70 * grad)), CD = BD * Math.sin(40 * grad) / Math.sin(95 * grad);
+const viereck = (() => { const A = [30, 176], f = 24, P = (p, w, d) => weg(p, w, d * f), B = P(A, 0, 9), D = P(A, 70, 6), w = wi(D, B), C = P(D, w + 45, CD);
+  return svg(300, 205, `<polygon points="${[A, B, C, D].join(' ')}" class="fl"/>` + li(B, D, 'vd') + winkelbogen(A, B, D, 34, '70°') + winkelbogen(C, D, B, 34, '95°') + winkelbogen(B, D, C, 42, '40°') + tx(A[0] - 12, A[1] + 8, 'A') + tx(B[0] + 12, B[1] + 8, 'B') + tx(C[0] + 12, C[1] - 4, 'C') + tx(D[0] - 10, D[1] - 6, 'D') + tx((A[0] + B[0]) / 2, 196, '9 cm', 'ma') + tx((A[0] + D[0]) / 2 - 22, (A[1] + D[1]) / 2, '6 cm', 'ma'), 'Viereck ABCD mit der Diagonalen BD'); })();
+const baumAP = baum([['R', '4/10', [['R', '3/9'], ['B', '6/9']]], ['B', '6/10', [['R', '4/9'], ['B', '5/9']]]], 'Baumdiagramm: zwei Kugeln ohne Zurücklegen');
+const PRUEF = [
+{ nr: 'A1', teil: 'A', thema: 'Parabeln', k: 'Parabel und Gleichung', text: '', u: [
+  { id: 'A1.1', n: 'Scheitel angeben', fa: 'gl py pz', p: 1, w: [['pa', 2]], t: 'Gib den Scheitelpunkt der Parabel mit der Gleichung $y = 2(x + 3)^2 - 5$ an.', ein: [{ l: '$S($', w: -3, n: '$|$' }, { l: '', w: -5, n: '$)$' }], tipp: 'In der Klammer steht $x - x_S$.', sch: [['$y = a(x - x_S)^2 + y_S$'], ['$S(-3|-5)$']], feh: [[3, 'In der Klammer dreht sich das Vorzeichen um.', 0]] },
+  { id: 'A1.2', n: 'Quadratische Gleichung', fa: 'pa pz fl', p: 2, w: [['gl', 5]], t: 'Löse die Gleichung $0{,}5x^2 - x - 4 = 0$.', ein: xx(-2, 4), menge: 1, tipp: 'Lösungsformel. Oder erst mal $2$, damit die Zahlen schöner werden.', sch: [['$0{,}5x^2 - x - 4 = 0$', '\\cdot\\,2'], ['$x^2 - 2x - 8 = 0$'], [T`$x_{1/2} = \frac{2 \pm \sqrt{(-2)^2 - 4 \cdot 1 \cdot (-8)}}{2 \cdot 1} = \frac{2 \pm 6}{2}$`], ['$x_1 = -2$ und $x_2 = 4$']], feh: [[2, VZ], [-4, VZ]] }] },
+{ nr: 'A2', teil: 'A', thema: 'Körper', k: 'Rotationskörper', text: 'Der Axialschnitt zeigt einen Körper aus einem Zylinder und einem aufgesetzten Kegel.', fig: koerper('zk', 3, 4, 5), u: [
+  { id: 'A2', n: 'Volumen ohne Taschenrechner', fa: 'fl py pz', p: 3, w: [['vo', 5]], t: 'Berechne das Volumen des Körpers. Gib es als Vielfaches von $\\pi$ an.', ein: [{ l: '$V =$', w: 51, n: '$\\cdot\\,\\pi\\;\\mathrm{cm^3}$' }], tipp: 'Zylinder und Kegel einzeln rechnen und $\\pi$ stehen lassen.', sch: [[`$V_{Zyl} = 3^2 \\cdot \\pi \\cdot 4${cm3} = 36\\pi${cm3}$`], [`$V_{Keg} = \\frac{1}{3} \\cdot 3^2 \\cdot \\pi \\cdot 5${cm3} = 15\\pi${cm3}$`], [`$V = 51\\pi${cm3}$`]], feh: [[81, 'Beim Kegel fehlt das Drittel.'], [160.22, 'Gib nur die Zahl vor $\\pi$ an.']] }] },
+{ nr: 'B1', teil: 'B', thema: 'Parabeln', k: 'Parabel und Gerade', text: 'Die Parabel $p$ hat die Gleichung $y = -0{,}5x^2 + bx + c$ und verläuft durch $P(-2|-3)$ und $Q(4|3)$. Die Gerade $g$ hat die Gleichung $y = 0{,}5x - 1$. Die Punkte $A_n$ auf $p$ und $B_n$ auf $g$ haben dieselbe Abszisse $x$. Für $-1{,}70 < x < 4{,}70$ liegt $A_n$ oberhalb von $B_n$. Das Bild zeigt die Strecke $[A_1B_1]$ für $x = 3$.', fig: graph([x => -.5 * x * x + 2 * x + 3, x => .5 * x - 1], -4, 7, -4, 6, 'Parabel p und Gerade g im Koordinatensystem, dazwischen die senkrechte Strecke A1B1 bei x = 3', [[3, 4.5, 'A₁', 16, -4], [3, .5, 'B₁', 15, 20]], { strecke: [3, 4.5, .5], hoch: 1 }), u: [
+  { id: 'B1.1', n: 'b und c berechnen', fa: 'fl py te', p: 3, w: [['ei', 5], ['gl', 2]], t: 'Berechne $b$ und $c$.', ein: [{ l: '$b =$', w: 2 }, { l: '$c =$', w: 3 }], tipp: 'Jeder Punkt liefert eine Gleichung.', sch: [['$P$ einsetzen: $-3 = -2 - 2b + c$, also $\\text{I: } -1 = -2b + c$'], ['$Q$ einsetzen: $3 = -8 + 4b + c$, also $\\text{II: } 11 = 4b + c$'], ['$\\text{II} - \\text{I: } 12 = 6b$', ': 6'], ['$b = 2$'], ['In II: $11 = 8 + c$, also $c = 3$']], feh: [] },
+  { id: 'B1.2', n: 'Strecke in Abhängigkeit von x', fa: 'gl fl py', p: 2, w: [['te', 5]], zw: ['B1.1', '$p: y = -0{,}5x^2 + 2x + 3$'], t: 'Stelle ' + `$${len('A_nB_n')}$` + ' in Abhängigkeit von $x$ dar.', ein: [{ l: `$${len('A_nB_n')}(x) =$`, w: -.5, n: '$\\cdot\\, x^2 \\;+$' }, { l: '', w: 1.5, n: '$\\cdot\\, x \\;+$' }, { l: '', w: 4, n: '$\\mathrm{LE}$' }], tipp: 'Oberer $y$-Wert minus unterer $y$-Wert, der untere in Klammern.', sch: [[`$${len('A_nB_n')}(x) = [-0{,}5x^2 + 2x + 3 - (0{,}5x - 1)]${LE}$`], [`$= (-0{,}5x^2 + 2x + 3 - 0{,}5x + 1)${LE}$`], [`$= (-0{,}5x^2 + 1{,}5x + 4)${LE}$`]], feh: [[2.5, 'Das Minus vor der Klammer dreht das Vorzeichen um.', 1], [2, 'Minus Minus $1$ ergibt Plus $1$.', 2]] },
+  { id: 'B1.3', n: 'Längste Strecke', fa: 'gl fl py', p: 2, w: [['pa', 5]], zw: ['B1.2', `$${len('A_nB_n')}(x) = (-0{,}5x^2 + 1{,}5x + 4)${LE}$`], t: 'Für welches $x$ ist die Strecke $[A_nB_n]$ am längsten, und wie lang ist sie dann?', ein: [{ l: '$x =$', w: 1.5 }, { l: 'Länge:', w: 5.13, n: '$\\mathrm{LE}$' }], tr: 1, rd: 1, tipp: 'Gesucht ist der Scheitel des Terms.', sch: [[T`$x = -\frac{b}{2a} = -\frac{1{,}5}{2 \cdot (-0{,}5)} = 1{,}5$`], ['$-0{,}5 \\cdot 1{,}5^2 + 1{,}5 \\cdot 1{,}5 + 4 = 5{,}125$'], [`Für $x = 1{,}5$ ist die Strecke am längsten, rund $5{,}13${LE}$.`]], feh: [[-1.5, 'In der Formel steht ein Minus.', 0]] },
+  { id: 'B1.4', n: 'x zu einer Fläche', fa: 'pa py pz', p: 3, w: [['fl', 5], ['gl', 5]], zw: ['B1.2', `$${len('A_nB_n')}(x) = (-0{,}5x^2 + 1{,}5x + 4)${LE}$`], t: 'Die Abszisse der Punkte $C_n$ ist stets um $3$ größer als die Abszisse $x$ der Punkte $A_n$. Für welche $x$ hat das Dreieck $A_nB_nC_n$ den Flächeninhalt $7{,}5${FE}$?'.replace('${FE}', FE), ein: xx(1, 2), menge: 1, tr: 1, tipp: 'Fläche aufstellen: $[A_nB_n]$ ist die Grundseite, die Höhe ist $3$. Dann gleich $7{,}5$ setzen.', sch: [[`$A(x) = \\frac{1}{2} \\cdot (-0{,}5x^2 + 1{,}5x + 4) \\cdot 3${FE} = (-0{,}75x^2 + 2{,}25x + 6)${FE}$`], ['$-0{,}75x^2 + 2{,}25x + 6 = 7{,}5$', '-\\,7{,}5'], ['$-0{,}75x^2 + 2{,}25x - 1{,}5 = 0$'], [T`$x_{1/2} = \frac{-2{,}25 \pm \sqrt{2{,}25^2 - 4 \cdot (-0{,}75) \cdot (-1{,}5)}}{2 \cdot (-0{,}75)} = \frac{-2{,}25 \pm 0{,}75}{-1{,}5}$`], ['$x_1 = 1$ und $x_2 = 2$']], feh: [] }] },
+{ nr: 'B2', teil: 'B', thema: 'Figuren', k: 'Viereck', text: 'Die Skizze zeigt das Viereck $ABCD$.', fig: viereck, u: [
+  { id: 'B2.1', n: 'Diagonale', fa: 'py tr fl', p: 2, w: [['sk', 4]], t: `Berechne $${len('BD')}$.`, ein: [{ l: `$${len('BD')} =$`, w: rund(BD), n: 'cm' }], tr: 1, rd: 1, tipp: 'Betrachte nur das Dreieck $ABD$: zwei Seiten und der Winkel dazwischen.', sch: [[`$${len('BD')} = \\sqrt{9^2 + 6^2 - 2 \\cdot 9 \\cdot 6 \\cdot \\cos 70^\\circ}${cm}$`], [`$${len('BD')} \\approx ${K2(BD)}${cm}$`]], feh: [[10.82, 'Das wäre Pythagoras. Bei $A$ ist aber kein rechter Winkel.']] },
+  { id: 'B2.2', n: 'Seite im Dreieck', fa: 'py tr fl', p: 2, w: [['sk', 3]], zw: ['B2.1', `$${len('BD')} \\approx 8{,}95${cm}$`], t: `Berechne $${len('CD')}$.`, ein: [{ l: `$${len('CD')} =$`, w: rund(CD), n: 'cm', tol: .016 }], tr: 1, rd: 1, tipp: 'Im Dreieck $BCD$ kennst du die Seite $[BD]$ und ihren Gegenwinkel.', sch: [[T`$\frac{${len('CD')}}{\sin 40^\circ} = \frac{8{,}95${cm}}{\sin 95^\circ}$`, T`\cdot\,\sin 40^\circ`], [`$${len('CD')} = \\frac{8{,}95${cm} \\cdot \\sin 40^\\circ}{\\sin 95^\\circ} \\approx ${K2(CD)}${cm}$`]], feh: [[rund(8.95 * Math.sin(95 * grad) / Math.sin(40 * grad)), 'Die Winkel sind vertauscht.']] },
+  { id: 'B2.3', n: 'Flächeninhalt', fa: 'py vo pz', p: 3, w: [['fl', 4], ['sk', 1]], zw: ['B2.1 und B2.2', `$${len('BD')} \\approx 8{,}95${cm}$, $${len('CD')} \\approx 5{,}77${cm}$`], t: `Berechne den Flächeninhalt des Vierecks.`, ein: [{ l: '$A =$', w: rund(27 * Math.sin(70 * grad) + .5 * 8.95 * 5.77 * Math.sin(45 * grad)), n: 'cm²', tol: .05 }], tr: 1, rd: 1, tipp: 'Zerlege das Viereck in zwei Dreiecke. Für das rechte brauchst du den Winkel bei $D$.', sch: [[T`$\sphericalangle BDC = 180^\circ - 95^\circ - 40^\circ = 45^\circ$`], [`$A_{ABD} = \\frac{1}{2} \\cdot 9 \\cdot 6 \\cdot \\sin 70^\\circ${cm2} \\approx ${K2(27 * Math.sin(70 * grad))}${cm2}$`], [`$A_{BCD} = \\frac{1}{2} \\cdot 8{,}95 \\cdot 5{,}77 \\cdot \\sin 45^\\circ${cm2} \\approx ${K2(.5 * 8.95 * 5.77 * Math.sin(45 * grad))}${cm2}$`], [`$A \\approx ${K2(27 * Math.sin(70 * grad) + .5 * 8.95 * 5.77 * Math.sin(45 * grad))}${cm2}$`]], feh: [[25.37, 'Das ist nur das Dreieck $ABD$.'], [18.26, 'Das ist nur das Dreieck $BCD$.']] }] },
+{ nr: 'B3', teil: 'B', thema: 'Körper', k: 'Pyramide', text: `Die Raute $ABCD$ mit $${len('AC')} = 12${cm}$ und $${len('BD')} = 8${cm}$ ist die Grundfläche der Pyramide $ABCDS$. Die Spitze $S$ liegt senkrecht über dem Diagonalenschnittpunkt $M$ mit $${len('MS')} = 9${cm}$.`, fig: pyramide(12, 8, 9), u: [
+  { id: 'B3.1', n: 'Seitenkante', fa: 'tr sk vo', p: 2, w: [['py', 5]], t: `Berechne $${len('AS')}$.`, ein: [{ l: `$${len('AS')} =$`, w: 10.82, n: 'cm' }], tr: 1, rd: 1, tipp: 'Das Dreieck $AMS$ hat bei $M$ einen rechten Winkel.', sch: [[`$${len('AS')} = \\sqrt{6^2 + 9^2}${cm}$`], [`$${len('AS')} \\approx 10{,}82${cm}$`]], feh: [[15, '$[AM]$ ist nur halb so lang wie $[AC]$.'], [9.85, 'Das ist die Kante $[BS]$.']] },
+  { id: 'B3.2', n: 'Winkel in der Pyramide', fa: 'sk vo py', p: 2, w: [['tr', 5]], t: 'Berechne das Maß des Winkels $SCA$.', ein: [{ l: T`$\sphericalangle SCA =$`, w: 56.31, n: '°' }], tr: 1, rd: 1, tipp: 'Dreieck $MCS$: Gegenkathete $[MS]$, Ankathete $[MC]$.', sch: [[T`$\tan \sphericalangle SCA = \frac{9${cm}}{6${cm}}$`], [T`$\sphericalangle SCA \approx 56{,}31^\circ$`]], feh: [[36.87, '$[MC]$ ist nur halb so lang wie $[AC]$.'], [33.69, 'Das ist der Winkel bei $S$.']] },
+  { id: 'B3.3', n: 'Volumen', fa: 'tr py pz', p: 2, w: [['vo', 3]], t: 'Berechne das Volumen der Pyramide.', ein: [{ l: '$V =$', w: 144, n: 'cm³' }], tr: 1, tipp: 'Grundfläche: halbes Produkt der Diagonalen.', sch: [[`$G = \\frac{1}{2} \\cdot 12${cm} \\cdot 8${cm} = 48${cm2}$`], [`$V = \\frac{1}{3} \\cdot 48${cm2} \\cdot 9${cm} = 144${cm3}$`]], feh: [[432, 'Das Drittel fehlt.'], [288, 'Die Hälfte bei der Grundfläche fehlt.']] },
+  { id: 'B3.4', n: 'Um wie viel Prozent?', fa: 'vo py ba', p: 2, w: [['pz', 5]], t: `Eine zweite Pyramide hat das Volumen $93{,}6${cm3}$. Um wie viel Prozent ist es kleiner als das Volumen der Pyramide $ABCDS$?`, zw: ['B3.3', `$V = 144${cm3}$`], ein: [{ l: '', w: 35, n: '%' }], tr: 1, tipp: 'Unterschied durch den Wert hinter „als“.', sch: [['$144 - 93{,}6 = 50{,}4$'], [T`$\frac{50{,}4}{144} = 0{,}35$`], ['Also um $35\\,\\%$ kleiner.']], feh: [[65, 'Das ist der Anteil. Gefragt ist der Unterschied.'], [53.85, 'Durch den falschen Wert geteilt.']] }] },
+{ nr: 'B4', teil: 'B', thema: 'Zufall', k: 'Zweimal ziehen', text: 'In einer Urne sind 4 rote und 6 blaue Kugeln. Es werden nacheinander zwei Kugeln ohne Zurücklegen gezogen.', fig: baumAP, u: [
+  { id: 'B4.1', n: 'Zweimal Rot', fa: 'pz fl gl', p: 2, w: [['ba', 3]], t: 'Wie groß ist die Wahrscheinlichkeit für zwei rote Kugeln?', ein: [{ l: '$P =$', w: 12 / 90, bruch: [12, 90] }], tipp: 'Entlang des Pfads malnehmen.', sch: [[T`$P = \frac{4}{10} \cdot \frac{3}{9}$`], [T`$P = \frac{12}{90} = \frac{2}{15}$`]], feh: [[16 / 100, 'Ohne Zurücklegen ist beim zweiten Zug eine rote Kugel weniger da.'], [.4 + 1 / 3, 'Malnehmen, nicht addieren.']] },
+  { id: 'B4.2', n: 'Genau einmal Rot', fa: 'pz fl gl', p: 2, w: [['ba', 4]], t: 'Wie groß ist die Wahrscheinlichkeit für genau eine rote Kugel?', ein: [{ l: '$P =$', w: 48 / 90, bruch: [48, 90] }], tipp: 'Zwei Pfade passen.', sch: [[T`$P = \frac{4}{10} \cdot \frac{6}{9} + \frac{6}{10} \cdot \frac{4}{9}$`], [T`$P = \frac{48}{90} = \frac{8}{15}$`]], feh: [[24 / 90, 'Es gibt noch einen zweiten passenden Pfad.']] }] }
+];
+PRUEF.forEach(q => q.u.forEach(u => u.tr = q.teil === 'B' ? 1 : 0));
+const PUNKTE = PRUEF.reduce((a, q) => a + q.u.reduce((b, u) => b + u.p, 0), 0);
+const SUCH = {"gl": ["plus minus mal durch", "", "klammern auflösen", "wurzel ausklammern quadratische gleichung", "mitternachtsformel lösungsformel quadratische gleichung flächeninhalt"], "fu": ["", "", "", "wurzel satz des pythagoras kreis radius", "kosinussatz sinussatz"], "ei": ["wert termwert", "minus hoch potenz", "gerade y-achsenabschnitt t", "parabel b c", "parabelgleichung aufstellen gleichungssystem"], "te": ["gleichartige", "klammern auflösen klammer", "klammern auflösen minusklammer", "klammern quadrat", "streckenlänge funktionale abhängigkeit klammern"], "pz": ["dreisatz anteil", "dreisatz", "billiger teurer mehrwertsteuer", "wachstum zerfall exponential zunahme abnahme", "vergleich volumen"], "pa": ["ablesen", "scheitelpunktsform scheitelform", "klammern ausmultiplizieren binomische", "scheitelpunkt quadratische ergänzung", "extremwert maximum minimum längste kürzeste strecke größter kleinster"], "py": ["", "hypotenuse", "kathete", "höhe gleichschenklig basis", "pyramide kante diagonale"], "tr": ["gegenkathete ankathete hypotenuse", "verhältnis", "länge", "winkelmaß", "pyramide neigungswinkel"], "sk": ["winkelsumme", "", "", "", "winkelmaß"], "fl": ["länge breite", "höhe grundseite", "parallelen diagonalen raute viereck höhe", "zwei seiten und winkel", "funktionale abhängigkeit"], "vo": ["", "grundfläche höhe säule", "spitze höhe", "kreis radius rotationskörper", "rotationskörper axialschnitt"], "ba": ["laplace", "ast", "mit zurücklegen pfadregel", "ohne zurücklegen summenregel", "ausschuss unbekannt prozent"]};
+const werk = id => WERK.find(w => w.id === id);
+/* ---------- Gemeinsamer Übungsteil ---------- */
+const $ = (s, e = document) => e.querySelector(s), $$ = (s, e = document) => [...e.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const formel = t => { t = t.replace(/\(([^()|]*)\|([^()|]*)\)/g, '($1\\,|\\,{$2})'); try { return katex.renderToString(t, { throwOnError: false, strict: 'ignore' }); } catch (e) { return `<i>${esc(t)}</i>`; } };
+const tex = s => (s || '').split('$').map((t, i) => i % 2 ? formel(t) : t).join('');
+// Lernstand nur im eigenen Gerät: w Punkte je Stufe, z letzter Erfolg, ap 1 mit Hilfe, 2 allein, wz Werkzeugfrage beantwortet
+const Stand = key => {
+  const leer = () => ({ w: {}, z: {}, ap: {}, wz: {} }), TAG = 864e5; let d = leer(), probe = false;
+  const laden = () => { d = leer(); try { Object.assign(d, JSON.parse(localStorage.getItem(key) || '{}')); } catch (e) { } }; laden();
+  return {
+    get d() { return d; }, get probe() { return probe; },
+    sichern() { if (!probe) try { localStorage.setItem(key, JSON.stringify(d)); } catch (e) { } },
+    punkte: (w, s) => (d.w[w] || [])[s - 1] || 0,
+    fertig(w, s) { return this.punkte(w, s) >= 3; },
+    hoechste(w) { return [5, 4, 3, 2, 1].find(s => this.fertig(w, s)) || 0; },
+    plus(w, s) { const a = d.w[w] = d.w[w] || [0, 0, 0, 0, 0]; a[s - 1] = Math.min(3, a[s - 1] + 1); d.z[w] = Date.now(); this.sichern(); },
+    minus(w, s) { const a = d.w[w]; if (a && a[s - 1] > 2) { a[s - 1] = 2; this.sichern(); } },
+    // Wer eine höhere Stufe schafft, braucht die leichteren nicht mehr
+    kann(w, s) { return this.hoechste(w) >= s; },
+    naechste(w) { return Math.min(5, this.hoechste(w) + 1); },
+    // nach einer Woche ohne das Werkzeug kommt eine Kontrollaufgabe
+    faellig(w) { return this.hoechste(w) > 0 && Date.now() - (d.z[w] || 0) > 7 * TAG; },
+    ap(id, allein) { d.ap[id] = allein || d.ap[id] === 2 ? 2 : 1; this.sichern(); },
+    leeren() { d = leer(); this.sichern(); },
+    beispiel() { probe = true; const t = Date.now(); d = leer(); d.w = { gl: [3, 3, 3, 3, 1], fu: [3, 3, 0, 0, 0], ei: [3, 3, 3, 3, 3], te: [3, 3, 3, 1, 0], pz: [3, 3, 3, 0, 0], pa: [3, 3, 1, 0, 0], py: [3, 3, 3, 3, 3], tr: [3, 3, 2, 0, 0], fl: [3, 3, 0, 0, 0], vo: [3, 3, 3, 0, 0], ba: [3, 3, 3, 0, 0] }; Object.keys(d.w).forEach(w => d.z[w] = t); d.z.pz = t - 9 * TAG; d.ap = { 'B1.1': 2, 'B3.1': 2, 'B3.3': 1 }; d.wz = { 'B1.1': 1, 'B3.1': 1, 'B3.3': 1 }; },
+    beenden() { probe = false; laden(); },
+    // fünf gemischte Aufgaben: erst Fälliges, dann Angefangenes, dann Neues
+    mischung() {
+      const m = a => a.map(x => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]), ids = WERK.map(w => w.id), f = m(ids.filter(w => this.faellig(w))).slice(0, 2), an = m(ids.filter(w => !f.includes(w) && this.hoechste(w) && this.hoechste(w) < 5)).slice(0, 3), ne = m(ids.filter(w => !f.includes(w) && !this.hoechste(w))), rest = m(ids.filter(w => this.hoechste(w) === 5 && !f.includes(w)));
+      return m([...f.map(w => [w, this.hoechste(w), 'k']), ...an.map(w => [w, this.naechste(w)]), ...ne.map(w => [w, this.punkte(w, 1) ? 1 : 2]), ...rest.map(w => [w, 5, 'k'])].slice(0, 5));
+    }
+  };
+};
+// Löschen erst nach einer zweiten Bestätigung
+const loeschen = (b, tun) => { b.onclick = () => { const s = document.createElement('span'); s.className = 'frage'; s.setAttribute('role', 'alert'); s.innerHTML = 'Alles Geübte löschen? <button type="button">Ja, löschen</button><button type="button">Nein, behalten</button>'; b.hidden = true; b.after(s); const [ja, nein] = $$('button', s), zu = () => { s.remove(); b.hidden = false; b.focus(); }; ja.onclick = () => { zu(); tun(); }; nein.onclick = zu; nein.focus(); }; };
+const beispielKnopf = (b, S, tun) => { const t = () => b.textContent = S.probe ? 'Beispielstand beenden' : 'Beispielstand zeigen'; b.onclick = () => { S.probe ? S.beenden() : S.beispiel(); t(); tun(); }; t(); };
+const neu = (() => { const zuletzt = {}; return (w, s) => { const st = werk(w).s[s - 1]; let a, nr, key, i = 0; do { a = st.m(); key = (a.t + a.f + (a.fig || '')); i++; } while ((a.skip || key === zuletzt[w + s]) && i < 40); zuletzt[w + s] = key; return a; }; })();
+const zahl = s => { s = s.trim().replace(/^[a-zαβγA-Z]+[₁₂12]?\s*=\s*/, '').replace(/\s*(cm[²³23]?|€|euro|%|°|grad|le|fe)$/i, '').replace(/[−–]/g, '-').replace(/\s/g, '').replace(',', '.'); const b = s.match(/^(-?\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/); if (b) return +b[2] ? b[1] / b[2] : NaN; return /^[+-]?(\d+\.?\d*|\.\d+)$/.test(s) ? +s : NaN; };
+let lfd = 0;
+// Hinweis in den sichtbaren Bereich holen, auch bei offener Handytastatur
+const sichtbar = e => setTimeout(() => { const v = window.visualViewport, h = v ? v.height : innerHeight, k = e.getBoundingClientRect(), o = v ? v.offsetTop : 0; if (k.bottom > o + h - 10) scrollBy(0, k.bottom - o - h + 14); else if (k.top < o + 8) scrollBy(0, k.top - o - 60); }, 60);
+// Zeigt eine Aufgabe an. fertig({ ok, allein }) wird einmal je Aufgabe gerufen.
+function trainer(host, a, { fertig = () => { }, weiter, weiterText = 'Nächste Aufgabe' }) {
+  const id = 'a' + (++lfd); let zeile = 0, hilfe = false, falsch = 0, zu = false;
+  const einh = n => n && n.includes('$') ? tex(n) : esc(n || ''), S = a.schritte;
+  const feld = (e, i) => e.bruch
+    ? `<span class="fd">${tex(e.l)}<span class="bruch"><input id="${id}z" inputmode="numeric" autocomplete="off" aria-label="Zähler"><input id="${id}n" inputmode="numeric" autocomplete="off" aria-label="Nenner"></span></span>`
+    : `<span class="fd"><label for="${id}${i}">${e.l ? tex(e.l) : `<span class="weg">Ergebnis</span>`}</label><span class="ein">${/cm|%|€|°/.test(e.n || '') ? '' : '<button type="button" class="vz" aria-label="Vorzeichen ändern">±</button>'}<input id="${id}${i}" inputmode="decimal" autocomplete="off" enterkeyhint="done"></span><span class="eh">${einh(e.n)}</span></span>`;
+  const knoepfe = (L, k) => L.map((w, i) => `<button type="button" data-i="${i}">${k ? formel('|\\,' + w.t) : tex(w.t)}</button>`).join('');
+  const RM = '<p class="rm" role="status"></p>', ZL = '<ol class="zl"></ol>';
+  host.innerHTML = `<div class="auf"><p class="auft" tabindex="-1">${tex(a.t)}</p>${a.zw ? `<details class="zw"><summary>Ergebnis von ${a.zw[0]} zeigen</summary><p>${tex(a.zw[1])}</p></details>` : ''}${a.f && !S ? `<div class="fo">${tex(a.f)}</div>` : ''}${a.fig || ''}${a.ein ? `<p class="tr">${a.tr ? 'Mit Taschenrechner' : 'Ohne Taschenrechner'}</p>` : ''}</div>
+  ${S ? ZL : ''}${a.wahl || S ? `<div class="wahl ${S ? 'kdo' : ''}" role="group" aria-label="Antworten">${S ? '' : knoepfe(a.wahl)}</div>${RM}`
+      : `<form class="ant" autocomplete="off">${a.menge ? '<p class="klein">Die Reihenfolge ist egal.</p>' : ''}<div class="fds">${a.ein.map(feld).join('')}</div>${RM}<button class="haupt pr">Prüfen</button></form>`}
+  ${S ? '' : ZL}
+  <div class="hi"><button type="button" class="h1">Tipp</button><button type="button" class="h2">${S ? 'Schritt zeigen' : 'Erste Zeile zeigen'}</button><button type="button" class="h3" hidden>Ganze Lösung</button></div>
+  <button type="button" class="haupt wt" hidden>${weiterText}</button>`;
+  if (a.f && !S && !a.sch[0][1] && a.sch[0][0] === a.f) zeile = 1;
+  const rm = $('.rm', host), sag = (t, k) => { rm.className = 'rm ' + k; rm.innerHTML = t; if (t) sichtbar(rm); };
+  const ende = ok => {
+    if (zu) return; zu = true; $$('.ant input,.ant button,.wahl button', host).forEach(e => e.disabled = true); const p = $('.pr', host); if (p) p.hidden = true; $('.h1', host).hidden = true; if (S) $('.h2', host).hidden = true;
+    if (ok && !S && zeile < a.sch.length) { $('.h2', host).hidden = true; $('.h3', host).hidden = false; $('.h3', host).textContent = 'Lösungsweg ansehen'; }
+    if (weiter) { const w = $('.wt', host); w.hidden = false; w.onclick = () => { weiter(); setTimeout(() => { const t = $('.auft'); if (t) t.focus({ preventScroll: true }); }, 40); }; }
+    fertig({ ok, allein: ok && !hilfe && !falsch });
+  };
+  const li_ = (z, c) => $('.zl', host).insertAdjacentHTML('beforeend', `<li><span>${tex(z)}</span>${c ? `<span class="cmd">${formel('|\\,' + c)}</span>` : ''}</li>`);
+  const zeig = alle => {
+    do { li_(...a.sch[zeile]); zeile++; } while (alle && zeile < a.sch.length);
+    $('.h2', host).textContent = 'Nächste Zeile'; $('.h3', host).hidden = zeile >= a.sch.length;
+    if (zeile >= a.sch.length) { $('.h2', host).hidden = true; if (!zu) { ende(false); sag('Rechne den Weg im Heft nach. Dann versuch eine ähnliche Aufgabe allein.', 'neutral'); } }
+  };
+  const richtig = () => { ende(true); sag(aus2(['Stimmt.', 'Richtig.', 'Passt genau.']) + (hilfe ? ' Die nächste schaffst du ohne Hilfe.' : falsch ? ' Die nächste sitzt gleich beim ersten Mal.' : ''), 'gut'); };
+  $('.h1', host).onclick = () => { hilfe = true; sag('<b>Tipp:</b> ' + tex(a.tipp), 'tipp'); };
+  if (S) { // Kommandostrich: je Zeile den Rechenschritt wählen
+    const malen = () => { $('.wahl', host).innerHTML = knoepfe(S[zeile], 1); $$('.wahl button', host).forEach(b => b.onclick = () => { const w = S[zeile][b.dataset.i]; if (w.ok) return vor(); falsch++; b.classList.add('nein'); b.disabled = true; sag('Noch nicht. ' + tex(w.h), 'falsch'); }); };
+    const vor = gezeigt => { $('.zl li:last-child', host).insertAdjacentHTML('beforeend', `<span class="cmd">${formel('|\\,' + a.sch[zeile][1])}</span>`); zeile++; li_(a.sch[zeile][0]); if (zeile < S.length) { malen(); sag(gezeigt ? '' : 'Passt. Und jetzt?', gezeigt ? '' : 'gut'); if (!gezeigt) $('.wahl button', host).focus({ preventScroll: true }); } else { $('.wahl', host).hidden = true; if (gezeigt) { ende(false); sag('Schreib den Weg ins Heft. Dann versuch die nächste Formel allein.', 'neutral'); } else richtig(); } };
+    li_(a.sch[0][0]); malen(); $('.h2', host).onclick = () => { hilfe = true; vor(true); }; return;
+  }
+  $('.h2', host).onclick = () => { hilfe = true; zeig(false); };
+  $('.h3', host).onclick = () => { if (!zu) hilfe = true; zeig(true); };
+  if (a.wahl) { $$('.wahl button', host).forEach(b => b.onclick = () => { const w = a.wahl[b.dataset.i]; if (w.ok) { b.classList.add('ja'); richtig(); } else { falsch++; b.classList.add('nein'); b.disabled = true; sag('Noch nicht. ' + tex(w.h), 'falsch'); } }); return; }
+  // Hinweis nur, wenn die falsche Zahl genau zu einem typischen Fehler passt
+  const typisch = L => { const t = [...new Set(L.map(f => f[1]))]; return t.length === 1 ? t[0] : ''; };
+  $$('.vz', host).forEach(b => b.onclick = () => { const i = b.nextElementSibling; i.value = /^[-−]/.test(i.value) ? i.value.slice(1) : '−' + i.value; i.focus(); });
+  $('form', host).onsubmit = ev => {
+    ev.preventDefault(); if (zu) return; const F = $$('.fds input', host); F.forEach(f => f.classList.remove('nein', 'ja'));
+    if (a.ein[0].bruch) { const [z, n] = F.map(f => zahl(f.value)); if (isNaN(z) || isNaN(n) || !n) return sag('Trage oben und unten eine Zahl ein.', 'neutral'); const v = z / n; if (Math.abs(v - a.ein[0].w) < 1e-9) return richtig(); falsch++; F.forEach(f => f.classList.add('nein')); const h = typisch((a.feh || []).filter(f => Math.abs(f[0] - v) < 1e-9)); return sag('Noch nicht. ' + (h ? tex(h) : v > 1 ? 'Eine Wahrscheinlichkeit ist nie größer als 1.' : 'Hol dir einen Tipp oder die erste Zeile.'), 'falsch'); }
+    const v = F.map(f => zahl(f.value)), leer = v.findIndex(isNaN); if (leer >= 0) { F[leer].focus({ preventScroll: true }); return sag(F[leer].value.trim() ? 'Das ist keine Zahl. Schreibe zum Beispiel −2,5.' : a.ein.length > 1 ? 'Fülle alle Felder aus.' : 'Trage dein Ergebnis ein.', 'neutral'); }
+    const tol = e => e.tol || (a.rd ? .0101 : 1e-6), ist = (e, x) => Math.abs(e.w - x) <= tol(e);
+    let ok = a.ein.map((e, i) => ist(e, v[i])); if (a.menge) { const um = ist(a.ein[0], v[1]) && ist(a.ein[1], v[0]); if (um) ok = [true, true]; else if (!ok.every(Boolean)) ok = v.map((x, i) => a.ein.some(e => ist(e, x)) && !(i && v[0] === v[1])); }
+    if (ok.every(Boolean)) { F.forEach(f => f.classList.add('ja')); return richtig(); }
+    falsch++; F.forEach((f, i) => f.classList.add(ok[i] ? 'ja' : 'nein'));
+    let h; v.forEach((x, i) => { if (!ok[i] && !h) h = typisch((a.feh || []).filter(f => (f[2] === undefined || f[2] === i) && Math.abs(f[0] - x) <= (a.rd ? .0101 : .006))); });
+    const nah = !h && a.rd && v.some((x, i) => !ok[i] && Math.abs(x - a.ein[i].w) < .06);
+    const f = F[ok.indexOf(false)]; f.focus({ preventScroll: true }); f.select();
+    sag('Noch nicht. ' + (h ? tex(h) : nah ? 'Fast. Runde erst ganz am Ende auf zwei Stellen nach dem Komma.' : ok.some(Boolean) ? 'Das grün umrandete Feld passt schon.' : falsch > 1 ? 'Schau dir die erste Zeile an und rechne von dort weiter.' : 'Rechne noch einmal nach oder hol dir einen Tipp.'), 'falsch');
+  };
+}
+// „10 Minuten üben“: fünf gemischte Aufgaben mit Abschluss. Das Werkzeug wird erst nach der Aufgabe genannt.
+function runde(host, S, { zurueck }) {
+  const L = S.mischung(), E = []; let n = 0;
+  const los = () => {
+    if (n >= L.length) {
+      host.innerHTML = `<h2 class="auft" tabindex="-1">Fertig für heute: ${E.filter(Boolean).length} von ${L.length} ohne Hilfe</h2><ul class="apl">${L.map(([w, s], i) => `<li><span><b>${werk(w).n}</b>, Stufe ${s}${E[i] ? ', ohne Hilfe' : ''}</span><span class="ln"><a href="#${w}-${s}">${E[i] ? 'weiter üben' : 'noch mal üben'}</a></span></li>`).join('')}</ul><div class="hi"><button type="button" class="haupt" data-noch>Noch fünf</button><button type="button" data-aus>Aufhören</button></div>`;
+      $('[data-noch]', host).onclick = () => { runde(host, S, { zurueck }); scrollTo(0, 0); }; $('[data-aus]', host).onclick = zurueck; scrollTo(0, 0); return;
+    }
+    const [w, s, k] = L[n]; host.innerHTML = `<p class="rz"><span>Aufgabe ${n + 1} von ${L.length}</span><span class="rb" aria-hidden="true">${L.map((_, i) => `<i class="${i < n ? E[i] ? 'an' : 'mit' : i === n ? 'jetzt' : ''}"></i>`).join('')}</span></p><div class="ra"></div><p class="rw" hidden></p>`;
+    trainer($('.ra', host), neu(w, s), { weiterText: n + 1 < L.length ? 'Nächste Aufgabe' : 'Ergebnis ansehen', weiter: () => { n++; los(); scrollTo(0, 0); }, fertig: e => { E[n] = e.allein; if (e.allein) S.plus(w, s); else if (k) S.minus(w, s); const p = $('.rw', host); p.hidden = false; p.innerHTML = `Das Werkzeug war: <b>${werk(w).n}</b>, Stufe ${s}`; } });
+  }; los();
+}
+// Vor der AP-Aufgabe selbst überlegen, welches Werkzeug passt. danach() zeigt die Liste der Werkzeuge.
+function werkzeugfrage(host, u, S, danach) {
+  const soll = u.w.filter(x => x[1] > 1).map(x => x[0]), da = new Set(), fertig = () => { S.d.wz[u.id] = 1; S.sichern(); danach(); };
+  if (S.d.wz[u.id] || S.d.ap[u.id]) return danach();
+  const L = [...soll, ...u.fa.split(' ')].sort((a, b) => werk(a).n.localeCompare(werk(b).n, 'de'));
+  host.innerHTML = `<h3>Welches Werkzeug brauchst du?</h3><p>${soll.length > 1 ? 'Es sind zwei.' : 'Lies die Aufgabe und tippe eins an.'}</p><div class="wf">${L.map(w => `<button type="button" data-w="${w}">${werk(w).n}</button>`).join('')}</div><p class="wr" role="status"></p><button type="button" class="wzeig">Ich weiß es nicht, zeig es mir</button>`;
+  $('.wzeig', host).onclick = fertig;
+  $$('[data-w]', host).forEach(b => b.onclick = () => { const w = b.dataset.w, r = $('.wr', host); b.disabled = true; if (soll.includes(w)) { da.add(w); b.classList.add('ja'); if (da.size === soll.length) return fertig(); r.textContent = 'Stimmt. Eins fehlt noch.'; } else { b.classList.add('nein'); r.innerHTML = `Das passt hier nicht. ${werk(w).n} nimmst du so: ${tex(werk(w).e)}`; } });
+}
+// erst planen, dann rechnen: Platz zwischen Aufgabe und Eingabe
+const planPlatz = () => { const e = document.createElement('div'); e.className = 'plan'; $('#tr .ant').before(e); return e; };
+// Adresse: #gl-5/b1-4 merkt sich, von welcher AP-Aufgabe man kommt
+const apId = u => u.id.toLowerCase().replace('.', '-');
+const weg_ = () => { const m = location.hash.match(/^#([a-z]{2})-([1-5])(?:\/([ab]\d(?:-\d)?))?$/); return m && werk(m[1]) ? { w: m[1], s: +m[2], von: AUFG.find(u => apId(u) === m[3]) } : null; };
+const AUFG = PRUEF.flatMap(q => q.u.map(u => ({ ...u, q })));
+const aus2 = a => a[Math.floor(Math.random() * a.length)];
+const klasse = k => k === 'AP' ? 'AP-Niveau' : 'Klasse ' + k.replace('/', ' oder ');
+// Echte AP-Teilaufgaben zu einem Werkzeug, mit Link zum ISB
+const apName = id => { const [j, t, n] = id.split('-'); return [`${j} ${t === 'HT' ? 'Haupttermin' : 'Nachtermin'}`, n, AP_Q[j + '-' + t].map(u => AP_PRE + u)]; };
+const apListe = (w, max = 99) => AP.filter(x => x[3].includes(w)).reverse().slice(0, max).map(x => { const [p, n, q] = apName(x[0]); return `<li><span><b>${p}, ${n}</b> ${x[2].join(', ')}</span><span class="ln"><a href="${q[0]}" target="_blank" rel="noopener">Angabe</a> <a href="${q[1]}" target="_blank" rel="noopener">Lösung</a></span></li>`; }).join('');
+
+// Silhouetten für die Werkzeugwand, 100 × 100. Löcher über evenodd.
+const ICON = {
+  gl: '<path d="M46 14a5 5 0 0 1 8 0l1 5 29 6-1 6-28-5v50h13a6 6 0 0 1 6 6v6H26v-6a6 6 0 0 1 6-6h13V25l-28 6-1-6 29-6z"/><path d="M20 26l15 33H5zm0 11l-8 18h16zM80 26l15 33H65zm0 11l-8 18h16z"/><path d="M5 60h30a15 13 0 0 1-30 0zM65 60h30a15 13 0 0 1-30 0z"/>',
+  fu: '<path d="M69 8a23 23 0 0 0-22 31L11 75a10 10 0 0 0 14 14l36-36A23 23 0 0 0 92 26L77 41l-14-4-4-14L74 9a23 23 0 0 0-5-1zM18 78a5 5 0 1 1 0 9 5 5 0 0 1 0-9z"/>',
+  ei: '<path d="M9 13h82a5 5 0 0 1 5 5v5a5 5 0 0 1-3 4L59 55v28l-18 10V55L7 27a5 5 0 0 1-3-4v-5a5 5 0 0 1 5-5zm7 9l10 8h48l10-8z"/>',
+  te: '<path d="M27 7l25 41L73 7c8 8 8 15 4 23L60 58l6 10a16 16 0 1 1-10 6l-5-9-6 9a16 16 0 1 1-10-6l7-11L23 30c-4-8-4-15 4-23zM31 73a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm38 0a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/>',
+  pz: '<path d="M16 8h60l-4 12h6a18 18 0 0 1 0 36h-8l-4 32a6 6 0 0 1-6 5H29a6 6 0 0 1-6-5zm55 23l-2 14h8a7 7 0 0 0 0-14zM30 24v5h14v-5zm1 14v5h20v-5zm2 14v5h14v-5zm1 14v5h20v-5z"/>',
+  pa: '<path d="M10 8h80a4 4 0 0 1 4 4v76a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4V12a4 4 0 0 1 4-4zm9 10c6 76 56 76 62 0h-8c-6 56-40 56-46 0zM20 76a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/>',
+  py: '<path d="M12 6h17v65h65v17a5 5 0 0 1-5 5H12a5 5 0 0 1-5-5V11a5 5 0 0 1 5-5zm8 13v3h9v-3zm0 13v3h9v-3zm0 13v3h9v-3zm0 13v3h9v-3zm22 13v9h3v-9zm13 0v9h3v-9zm13 0v9h3v-9zm13 0v9h3v-9z"/>',
+  tr: '<path d="M50 20a5 5 0 0 1 4 2l43 50a4 4 0 0 1-3 7H6a4 4 0 0 1-3-7l43-50a5 5 0 0 1 4-2zm0 17L26 65h15a9 9 0 0 1 18 0h15z"/>',
+  sk: '<path d="M45 4h10v10a11 11 0 0 1 5 17l24 54 1 10-8-6-24-54a11 11 0 0 1-6 0L23 89l-8 6 1-10 24-54a11 11 0 0 1 5-17zm5 15a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/><path d="M29 62c14 7 28 7 42 0l3 6c-16 8-32 8-48 0z"/>',
+  fl: '<path d="M38 12a32 32 0 0 1 32 32v24h26v12H38a34 34 0 0 1 0-68zm0 14a19 19 0 1 0 0 38 19 19 0 0 0 0-38zm0 10a9 9 0 1 1 0 18 9 9 0 0 1 0-18zm38 32v6h4v-6zm9 0v6h4v-6z"/>',
+  vo: '<path d="M27 5h42l8 7-7 3v68h12a5 5 0 0 1 5 5v6H13v-6a5 5 0 0 1 5-5h12V13zm12 16v5h14v-5zm0 14v5h20v-5zm0 14v5h14v-5zm0 14v5h20v-5z"/>',
+  ba: '<path d="M14 46l32-26 4 5-32 26zM18 49l32 26-4 5-32-26zM50 20l34-10 2 6-34 10zM50 26l36 6-1 6-36-6zM52 68l34-6 1 6-35 6zM52 76l34 9-2 6-34-9z"/><path d="M14 40a10 10 0 1 1 0 20 10 10 0 0 1 0-20zM50 13a10 10 0 1 1 0 20 10 10 0 0 1 0-20zM50 67a10 10 0 1 1 0 20 10 10 0 0 1 0-20zM87 5a8 8 0 1 1 0 16 8 8 0 0 1 0-16zM87 28a8 8 0 1 1 0 16 8 8 0 0 1 0-16zM87 56a8 8 0 1 1 0 16 8 8 0 0 1 0-16zM87 80a8 8 0 1 1 0 16 8 8 0 0 1 0-16z" fill-rule="nonzero"/>'
+};
+const icon = id => `<svg class="wz" viewBox="0 0 100 100" aria-hidden="true" fill="currentColor" fill-rule="evenodd">${ICON[id]}</svg>`;
+
+const S_ = Stand('ap-werkzeuge'), app = $('#app'), U = AUFG;
+const pfeil = '<svg viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2L2 8l6 6"/></svg>';
+const GR = [9, 11, 13, 15, 18];
+const bits = id => `<span class="bits" aria-hidden="true">${[1, 2, 3, 4, 5].map(s => `<i class="${S_.kann(id, s) ? 'an' : ''}"></i>`).join('')}</span>`;
+const kurz = { tr: 'Sinus, Kosinus, Tangens', sk: 'Sinus- und Kosinussatz', pa: 'Parabel und Scheitel', ba: 'Baum&shy;diagramm', py: 'Pythagoras', te: 'Terme verein&shy;fachen', fl: 'Flächen', vo: 'Volumen', pz: 'Prozent' };
+const bereit = u => u.w.every(([w, s]) => S_.kann(w, s));
+const geh = h => { if (location.hash === h) zeigen(); else location.hash = h; };
+const pkt = u => `${u.p} ${u.p > 1 ? 'Punkte' : 'Punkt'}`, geloest = u => S_.d.ap[u.id] === 2, reif = u => !geloest(u) && bereit(u), summe = f => U.filter(f).reduce((a, u) => a + u.p, 0);
+const streifen = () => { const p = summe(geloest), q = summe(reif); return `<p class="pz_"><span>Ohne Hilfe gelöst</span><span>${p} von ${PUNKTE} Punkten</span></p><div class="streif" role="img" aria-label="${p} von ${PUNKTE} Punkten ohne Hilfe gelöst, für ${q} weitere hast du alle Werkzeuge">${PRUEF.map((g, j) => U.filter(u => u.q === g).map((u, i) => `<i class="${geloest(u) ? 'ja' : reif(u) ? 'reif' : ''} ${j && !i ? 'neu' : ''}" style="flex:${u.p}"></i>`).join('')).join('')}</div><p class="pk_">${q ? `Gelb: Für weitere ${q} Punkte hast du schon alle Werkzeuge.` : ''}</p>`; };
+const lupe = '<svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="9.5" cy="9.5" r="6.5"/><path d="M14.5 14.5L20 20"/></svg>';
+// Suche: Treffer führen auf die passende Stufe oder AP-Aufgabe
+function suchen(q) {
+  q = q.toLowerCase().trim(); const teile = q.split(/\s+/).filter(t => t.length > 1), drin = (x, t) => x.includes(t) || t.length > 5 && x.includes(t.slice(0, -2)); if (!teile.length) return null;
+  const oben = x => [x.n, x.such, x.g, kurz[x.id] || ''].join(' ').replace(/&shy;/g, '').toLowerCase(), st = (x, i) => (' ' + x.s[i].n + ' ' + SUCH[x.id][i]).toLowerCase();
+  const T = WERK.flatMap(x => x.s.map((y, i) => ({ x, y, i }))).filter(t => teile.some(k => drin(st(t.x, t.i), k)) && teile.every(k => drin(st(t.x, t.i) + ' ' + oben(t.x), k))), rang = t => teile.filter(k => st(t.x, t.i).includes(' ' + k.slice(0, -1))).length * 2 + teile.filter(k => t.x.such.includes(k)).length; T.sort((a, b) => rang(b) - rang(a));
+  const G = WERK.filter(x => !T.some(t => t.x === x) && teile.every(k => drin(oben(x), k))), P = U.filter(u => teile.every(k => drin((u.n + ' ' + u.q.k + ' ' + u.q.thema).toLowerCase(), k)));
+  const z = (h, bild, n, k, r) => `<li><button type="button" data-h="#${h}">${bild}<span><b>${n}</b><small>${k}</small></span><small>${r}</small></button></li>`;
+  const L = [...G.map(x => z(x.id, icon(x.id), x.n, 'alle fünf Stufen', '')), ...T.map(t => z(`${t.x.id}-${t.i + 1}`, icon(t.x.id), t.y.n, `${t.x.n}, Stufe ${t.i + 1}`, S_.kann(t.x.id, t.i + 1) ? 'geschafft' : klasse(t.y.kl))), ...P.map(u => z('ap-' + apId(u), '<span class="apz">AP</span>', u.n, `Übungsprüfung ${u.id}`, pkt(u)))];
+  return L.length ? `<ul class="treffer">${L.join('')}</ul>` : '<p class="leer">Dazu gibt es noch nichts. Probiere ein anderes Wort, zum Beispiel „Dreieck“ oder „Klammer“.</p>';
+}
+function wand() {
+  const leer = !WERK.some(w => S_.hoechste(w.id));
+  app.innerHTML = `<div class="innen"><a class="zur" href="./" style="color:inherit">${pfeil}Mathe 10c</a><header class="kopf"><h1>Hol dir deine Werkzeuge</h1><p>${leer ? 'Diese zwölf kommen in der AP immer wieder dran. Tippe eins an und übe es, bis es dir gehört.' : 'Dunkel heißt: gehört dir. Die Punkte zeigen, wie weit du bist.'}</p><button type="button" class="zehn" data-h="#mix">10 Minuten üben <small>fünf gemischte Aufgaben</small></button></header>
+  <label class="suche">${lupe}<span class="weg">Suchen</span><input id="suche" type="search" placeholder="Klammern, Kegel, Scheitel …" autocomplete="off"></label><div id="erg" aria-live="polite"></div>
+  <ul class="wand" id="wand">${WERK.map(w => `<li><button type="button" data-h="#${w.id}" class="${S_.hoechste(w.id) ? 'hat' : ''}" aria-label="${w.n}, ${S_.hoechste(w.id) ? `Stufe ${S_.hoechste(w.id)} von 5 geschafft` : 'noch nicht geübt'}">${icon(w.id)}<b><span>${kurz[w.id] || w.n}</span></b>${S_.faellig(w.id) ? '<span class="fri">auffrischen</span>' : ''}${bits(w.id)}</button></li>`).join('')}</ul></div>
+  <section class="brett"><div class="innen"><h2>Reicht das schon für die Prüfung?</h2><p>Eine kurze Übungsprüfung mit ${PUNKTE} Punkten im Stil der AP. Jede Aufgabe führt dich zu dem Werkzeug, das dir noch fehlt.</p>${streifen()}<button type="button" class="haupt" data-h="#pruefung">Übungsprüfung öffnen</button></div></section>`;
+  const f = $('#suche'), los = () => { const h = suchen(f.value); $('#erg').innerHTML = h || ''; $('#wand').hidden = !!h; try { history.replaceState({ q: f.value }, ''); } catch (e) { } }; f.oninput = los; if (history.state && history.state.q) { f.value = history.state.q; los(); }
+}
+function bogen() {
+  let t = '';
+  app.innerHTML = `<div class="innen">${zurueck('#wand', 'Zur Wand')}<header class="kopf" style="padding-top:8px"><h1>Übungsprüfung</h1><p>Tippe eine Teilaufgabe an. Überlege zuerst, welches Werkzeug sie braucht.</p></header></div><section class="brett"><div class="innen bogen_"><div class="bogen">${streifen()}${PRUEF.map(q => { const k = q.teil !== t ? `<p class="teil">Teil ${q.teil}, ${q.teil === 'A' ? 'ohne' : 'mit'} Taschenrechner</p>` : ''; t = q.teil;
+    return `${k}<section class="afg"><h2>${q.nr} ${q.k}</h2>${q.text ? `<p>${tex(q.text)}</p>` : ''}${q.fig || ''}${U.filter(u => u.q === q).map(u => { const auf = S_.d.wz[u.id] || S_.d.ap[u.id]; return `<button type="button" class="ta ${geloest(u) ? 'ja' : reif(u) ? 'reif' : ''}" data-h="#ap-${apId(u)}" id="z-${apId(u)}"><span class="nr">${u.id.includes('.') ? u.id.slice(1) : ''}</span><span>${tex(u.t)}</span><span class="pt">${u.p} P</span><span class="mw">${geloest(u) ? '<span>gelöst</span>' : S_.d.ap[u.id] ? '<span>mit Hilfe gelöst</span>' : ''}${auf ? u.w.map(([w, s]) => `<span><span class="mini ${S_.kann(w, s) ? 'hat' : ''}">${icon(w)}</span>${werk(w).n}</span>`).join('') : reif(u) ? '<span>Du hast alles dafür</span>' : ''}</span></button>`; }).join('')}</section>`; }).join('')}</div></div></section>`;
+}
+const zurueck = (h, t) => `<button type="button" class="zur" data-h="${h}">${pfeil}${t}</button>`;
+function leiter(id) {
+  const w = werk(id), t = AP_STAT[id], nx = S_.naechste(id);
+  app.innerHTML = `<div class="innen">${zurueck('#wand', 'Zur Wand')}<header class="wk ${S_.hoechste(id) ? 'hat' : ''}">${icon(id)}<div><h1>${w.n}</h1><p><b>So erkennst du es:</b> ${tex(w.e)}</p></div></header></div>
+  <section class="brett"><div class="innen zwei"><div><h2>Wo fängst du an?</h2><p>Geh von oben nach unten. Starte bei der ersten Aufgabe, die du nicht sicher kannst.</p><ol class="leiter">${w.s.map((s, i) => `<li><button type="button" data-h="#${id}-${i + 1}" class="${S_.kann(id, i + 1) ? 'an' : ''}"><span class="pu2" style="width:${GR[i] + 6}px;height:${GR[i] + 6}px"></span><span><span class="bsp">${tex(s.b)}</span><small>Stufe ${i + 1}: ${s.n}, ${klasse(s.kl)}</small></span><span class="los">${S_.faellig(id) && i + 1 === S_.hoechste(id) ? 'auffrischen' : S_.kann(id, i + 1) ? 'geschafft' : i + 1 === nx && nx > 1 ? 'weiter' : 'üben'}</span></button></li>`).join('')}</ol></div>
+  <aside>${t ? `<h3>Echte AP-Aufgaben damit</h3><p>Seit 2023 in ${t[0]} von 8 Prüfungen.</p><ul class="apl">${apListe(id, 5)}</ul><button type="button" id="alle">Alle ${t[1]} zeigen</button>` : '<h3>Steckt fast überall drin</h3><p>Umstellen brauchst du bei Flächen, Körpern und im Dreieck. Eigene Aufgaben dazu gibt es in der AP nicht.</p>'}</aside></div></section>`;
+  const a = $('#alle'); if (a) a.onclick = () => { a.previousElementSibling.innerHTML = apListe(id); a.remove(); };
+}
+let schwach = 0, letzte = '';
+function ueben(id, s, von) {
+  const w = werk(id), zs = von ? '/' + apId(von) : '', ziel = von && von.w.find(x => x[0] === id); schwach = 0;
+  app.innerHTML = `<div class="innen">${von ? zurueck('#ap-' + apId(von), 'Zur AP-Aufgabe ' + von.id) : zurueck('#' + id, w.n)}<header class="kopf" style="padding-top:8px"><h1>${w.s[s - 1].n}</h1></header></div><section class="brett"><div class="innen"><div class="reihe" role="group" aria-label="Stufe wählen">${[1, 2, 3, 4, 5].map(i => `<button type="button" data-h="#${id}-${i}${zs}" ${i === s ? 'aria-current="true"' : ''} class="${S_.kann(id, i) ? 'an' : ''}">Stufe ${i}</button>`).join('')}</div><div id="tr"></div><div id="mel" aria-live="polite"></div><p class="stand" id="stand"></p></div></section>`;
+  const stand = () => { const n = S_.punkte(id, s); $('#stand').textContent = `${klasse(w.s[s - 1].kl)}. ` + (n >= 3 ? 'Diese Stufe hast du geschafft.' : `Noch ${3 - n} ohne Hilfe, dann gehört dir Stufe ${s}.`); };
+  const auf = () => { $('#mel').innerHTML = ''; stand(); trainer($('#tr'), neu(id, s), { weiter: () => { auf(); $('.reihe').scrollIntoView(); }, fertig: e => {
+    const vor = S_.fertig(id, s); if (e.allein) { S_.plus(id, s); schwach = 0; } else schwach++; stand();
+    const m = (t, k, h) => { $('#mel').innerHTML = `<div class="mel"><p>${t}</p><button type="button" class="haupt" data-h="${h}">${k}</button></div>`; };
+    if (!vor && S_.fertig(id, s)) { ziel && s >= ziel[1] ? m(`<b>Das reicht für ${von.id}.</b>`, `Zu ${von.id} ${von.n}`, '#ap-' + apId(von)) : s < 5 ? m(`<b>Stufe ${s} gehört dir.</b>`, `Weiter mit Stufe ${s + 1}`, `#${id}-${s + 1}${zs}`) : m('<b>Werkzeug komplett.</b> Jetzt ab in die AP-Aufgaben.', 'Zur Übungsprüfung', '#pruefung'); $$('.reihe button')[s - 1].classList.add('an'); }
+    else if (schwach >= (von ? 1 : 2) && s > 1) { m('Hakt es noch? Eine Stufe leichter hilft oft.', `Stufe ${s - 1} üben`, `#${id}-${s - 1}${zs}`); schwach = 0; } } }); };
+  auf();
+}
+function ap(x) {
+  const u = U.find(y => apId(y) === x); if (!u) return wand(); letzte = apId(u);
+  app.innerHTML = `<div class="innen">${zurueck('#pruefung', 'Zur Übungsprüfung')}<header class="kopf" style="padding-top:8px"><h1>${u.id} ${u.n}</h1></header></div><section class="brett"><div class="innen zwei"><div id="tr"></div><aside id="wl"></aside></div></section>`;
+  trainer($('#tr'), { ...u, t: (u.q.text + ' ' + u.t).trim(), fig: u.q.fig }, { weiter: () => geh('#ap-' + apId(U[(U.indexOf(u) + 1) % U.length])), fertig: e => { if (e.ok) S_.ap(u.id, e.allein); } });
+  const pl = innerWidth < 900 ? planPlatz() : $('#wl');
+  werkzeugfrage(pl, u, S_, () => { pl.innerHTML = `<h3>Diese Werkzeuge brauchst du</h3><ul class="apl">${u.w.map(([w, s]) => `<li><span><b>${werk(w).n}</b>, Stufe ${s}${S_.kann(w, s) ? ', hast du' : ''}</span><span class="ln"><a href="#${w}-${s}/${apId(u)}">Nur das üben</a></span></li>`).join('')}</ul>`; });
+}
+function mix() {
+  app.innerHTML = `<div class="innen">${zurueck('#wand', 'Zur Wand')}<header class="kopf" style="padding-top:8px"><h1>10 Minuten üben</h1></header></div><section class="brett"><div class="innen" id="tr"></div></section>`;
+  runde($('#tr'), S_, { zurueck: () => geh('#wand') });
+}
+function zeigen() { const h = location.hash.slice(1), m = weg_(); scrollTo(0, 0); if (h === 'mix') mix(); else if (h === 'pruefung') { bogen(); const z = letzte && $('#z-' + letzte); if (z) z.scrollIntoView({ block: 'center' }); letzte = ''; } else if (h.startsWith('ap-')) ap(h.slice(3)); else if (m) ueben(m.w, m.s, m.von); else if (werk(h)) leiter(h); else wand(); }
+document.addEventListener('click', e => { const b = e.target.closest('[data-h]'); if (b) geh(b.dataset.h); });
+addEventListener('hashchange', zeigen);
+loeschen($('#leeren'), () => { S_.leeren(); geh('#wand'); }); if (/beispiel/.test(location.search)) { $('#bsp').hidden = false; beispielKnopf($('#bsp'), S_, () => geh('#wand')); }
+zeigen();
+}
+</script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+</body>
+</html>
