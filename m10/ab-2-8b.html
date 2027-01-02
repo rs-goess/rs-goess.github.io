@@ -25,7 +25,7 @@ window.PFAD = {
    "chip": "Start",
    "start": true,
    "titel": "3.06 AB: Flächen in Abhängigkeit von x",
-   "html": "<p>Mit <span class=\"mini\" style=\"background:var(--petrol2);color:#fff\">Nächster Schritt<\/span> erscheint die Lösung <b>Zeile für Zeile<\/b> in Blau.<\/p><ol class=\"start\"><li>Rechne zuerst <b>selbst<\/b>.<\/li><li>Hängst du fest? <span class=\"mini\" style=\"background:var(--gelb)\">Tipp<\/span> hilft beim nächsten Schritt.<\/li><li><span class=\"mini\" style=\"background:var(--orange);color:#fff\">Glühbirne<\/span> erklärt eine schwierige Stelle.<\/li><\/ol><div class=\"box\"><b>So geht es:<\/b> Punkt mit $x$ angeben, Flächenformel aufschreiben, Längen als Terme einsetzen, zusammenfassen, Scheitel mit dem TR bestimmen, Antwortsatz.<\/div><div class=\"box\"><b>Farben beim Einsetzen:<\/b> <b style=\"color:#E8590C\">orange<\/b> = $x$-Wert, <b style=\"color:#2B8A3E\">grün<\/b> = $y$-Wert.<\/div><div class=\"box\">📱 Am Handy: <b>quer halten<\/b> oder die <b>Lupe<\/b> nehmen.<\/div>"
+   "html": "<p>Mit <span class=\"mini\" style=\"background:var(--petrol2);color:#fff\">Nächster Schritt<\/span> erscheint die Lösung <b>Zeile für Zeile<\/b> in Blau.<\/p><ol class=\"start\"><li>Rechne zuerst <b>selbst<\/b>.<\/li><li>Hängst du fest? <span class=\"mini\" style=\"background:var(--gelb)\">Tipp<\/span> hilft beim nächsten Schritt.<\/li><li><span class=\"mini\" style=\"background:var(--orange);color:#fff\">Glühbirne<\/span> erklärt eine schwierige Stelle.<\/li><\/ol><div class=\"box\"><b>So geht es:<\/b> Punkt mit $x$ angeben, Flächenformel aufschreiben, Längen als Terme einsetzen, zusammenfassen, Scheitel mit dem TR bestimmen, Antwortsatz.<br><b>Flächeninhalt gegeben?<\/b> Term gleich der Zahl setzen und die Gleichung lösen.<\/div><div class=\"box\"><b>Farben beim Einsetzen:<\/b> <b style=\"color:#E8590C\">orange<\/b> = $x$-Wert, <b style=\"color:#2B8A3E\">grün<\/b> = $y$-Wert.<\/div><div class=\"box\">📱 Am Handy: <b>quer halten<\/b> oder die <b>Lupe<\/b> nehmen.<\/div>"
   },
   {
    "chip": "1 a, b",
@@ -35,7 +35,7 @@ window.PFAD = {
      "bild": "bilder/ab-2-8b/s1.webp",
      "top": 0,
      "y0": 2.69,
-     "y1": 19.74,
+     "y1": 19.54,
      "zeilen": []
     },
     {
@@ -130,25 +130,25 @@ window.PFAD = {
   },
   {
    "chip": "1 c–e",
-   "name": "Aufgabe 1 c) bis e) – Einsetzen und Maximum",
+   "name": "Aufgabe 1 c) bis e) – Maximum und gegebener Flächeninhalt",
    "check": {
-    "frage": "c) Ergebnis prüfen: Wie groß ist der Flächeninhalt für $x=-1$?",
-    "einh": "FE",
+    "frage": "d) Ergebnis prüfen: Ein passender Wert ist $x=-1$. Wie lautet der andere?",
+    "einh": "",
     "ok": [
-     14
+     5
     ],
-    "exakt": 14,
-    "bsp": "8,5",
+    "exakt": 5,
+    "bsp": "8",
     "fehler": [
      {
-      "w": 18,
+      "w": 1,
       "rel": 0.002,
-      "t": "$(-1)^2=1$, also $-2\\cdot1=-2$ und nicht $+2$."
+      "t": "Vorzeichen prüfen: $-b=-8$, und du teilst durch $2\\cdot(-2)=-4$."
      },
      {
-      "w": 30,
+      "w": -5,
       "rel": 0.002,
-      "t": "$8\\cdot(-1)=-8$, nicht $+8$."
+      "t": "Vorzeichen prüfen: $(-8-12):(-4)$ ist positiv."
      }
     ]
    },
@@ -157,7 +157,7 @@ window.PFAD = {
      "bild": "bilder/ab-2-8b/s1.webp",
      "top": 0,
      "y0": 2.69,
-     "y1": 8.49,
+     "y1": 8.39,
      "zeilen": []
     },
     {
@@ -168,41 +168,9 @@ window.PFAD = {
         "zeilen": [
          {
           "tl": "c)",
-          "z": "$x=\\textcolor{#E8590C}{-1}$ in $A(x)$ einsetzen",
-          "cls": "satz",
-          "s": "c) Ansatz",
-          "tipp": "Negative Zahlen in Klammern.",
-          "erkl": {
-           "schritte": [
-            {
-             "k": "Klammern setzen",
-             "t": "Negative Zahlen immer mit Klammer einsetzen.",
-             "f": "$(-4)^2=16$"
-            },
-            {
-             "k": "Minus mal minus",
-             "t": "Ist $c$ negativ, wird der hintere Teil positiv.",
-             "f": "$-4\\cdot1\\cdot(-12)=+48$"
-            }
-           ]
-          }
-         },
-         {
-          "z": "$A(-1)=[-2\\cdot(\\textcolor{#E8590C}{-1})^2+8\\cdot(\\textcolor{#E8590C}{-1})+24]\\ \\mathrm{FE}$",
-          "s": "c) Einsetzen",
-          "p": 1
-         },
-         {
-          "z": "<span class=\"unter\">$A(-1)=14\\ \\mathrm{FE}$<\/span>",
-          "s": "c) Ergebnis",
-          "tipp": "$-2-8+24$",
-          "p": 1
-         },
-         {
-          "tl": "d)",
           "z": "$a=-2<0$: Maximum; TR: $S\\,(2\\,|\\,32)$",
           "cls": "satz",
-          "s": "d) Scheitel",
+          "s": "c) Scheitel",
           "tipp": "TR mit $-2$; $8$; $24$",
           "p": 1,
           "erkl": {
@@ -224,8 +192,60 @@ window.PFAD = {
          },
          {
           "z": "<span class=\"unter\">$A_{max}=32\\ \\mathrm{FE}$<\/span> für $x=2$",
-          "s": "d) Antwort",
+          "s": "c) Antwort",
           "tipp": "Der $y$-Wert ist der Flächeninhalt.",
+          "p": 1
+         },
+         {
+          "tl": "d)",
+          "z": "$-2x^2+8x+24=14$",
+          "s": "d) Ansatz",
+          "tipp": "Gegeben ist der Flächeninhalt, gesucht ist $x$. Setze den Term gleich 14.",
+          "p": 1,
+          "cmd": "-\\,14"
+         },
+         {
+          "z": "$-2x^2+8x+10=0$",
+          "s": "d) Ordnen",
+          "tipp": "Rechts muss 0 stehen."
+         },
+         {
+          "z": "$D=8^2-4\\cdot(-2)\\cdot10=144$",
+          "s": "d) Diskriminante",
+          "tipp": "$D=b^2-4ac$",
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Ordnen",
+             "t": "Rechts muss 0 stehen.",
+             "f": "$ax^2+bx+c=0$"
+            },
+            {
+             "k": "Ablesen",
+             "t": "$a$, $b$ und $c$ immer mit Vorzeichen."
+            },
+            {
+             "k": "Diskriminante",
+             "f": "$D=b^2-4ac$"
+            },
+            {
+             "k": "Einsetzen",
+             "t": "Steht in der Merkhilfe.",
+             "f": "$x_{1/2}=\\dfrac{-b\\pm\\sqrt{D}}{2a}$"
+            }
+           ]
+          }
+         },
+         {
+          "z": "$x_{1/2}=\\dfrac{-8\\pm12}{-4}$",
+          "s": "d) Einsetzen",
+          "tipp": "$\\sqrt{144}=12$"
+         },
+         {
+          "z": "<span class=\"unter\">$x_1=-1;\\ x_2=5$<\/span>",
+          "s": "d) Lösungen",
+          "tipp": "Liegen beide Werte zwischen $-2$ und $6$?",
           "p": 1
          },
          {
@@ -234,7 +254,19 @@ window.PFAD = {
           "cls": "satz",
           "s": "e) Höhe",
           "tipp": "Was ändert sich, wenn $R$ durch $O$ ersetzt wird, was bleibt gleich?",
-          "p": 1
+          "p": 1,
+          "erkl": {
+           "schritte": [
+            {
+             "k": "Grundseite",
+             "t": "$[RQ]$ liegt auf der $x$-Achse und reicht von $-2$ bis $6$. Sie ist immer 8 LE lang."
+            },
+            {
+             "k": "Höhe",
+             "t": "Die Höhe steht senkrecht auf der Grundseite. Sie reicht von der $x$-Achse bis $P_n$ und ist so lang wie der $y$-Wert von $P_n$."
+            }
+           ]
+          }
          },
          {
           "z": "Die feste Grundseite (8 LE oder 6 LE) ist nur ein Faktor.",
@@ -258,7 +290,7 @@ window.PFAD = {
      "bild": "bilder/ab-2-8b/s2.webp",
      "top": 0,
      "y0": 0.94,
-     "y1": 17.84,
+     "y1": 17.79,
      "zeilen": []
     },
     {
@@ -351,7 +383,7 @@ window.PFAD = {
      "bild": "bilder/ab-2-8b/s2.webp",
      "top": 0,
      "y0": 0.94,
-     "y1": 6.74,
+     "y1": 6.64,
      "zeilen": []
     },
     {
@@ -440,7 +472,7 @@ window.PFAD = {
      "bild": "bilder/ab-2-8b/s2.webp",
      "top": 0,
      "y0": 23.67,
-     "y1": 25.17,
+     "y1": 25.07,
      "zeilen": []
     },
     {

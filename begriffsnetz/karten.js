@@ -16,7 +16,7 @@
 window.KARTEN = {
 
   'zaun': {
-    klasse: 'm10', titel: 'Zaun und Fläche', typ: 'wirkung', ab: '2027-01-11',
+    klasse: 'm10', titel: 'Zaun und Fläche', typ: 'wirkung', ab: '2027-01-25',
     frage: 'Wird die Fläche immer größer, wenn das Rechteck länger wird?',
     bedingung: '20 m Zaun, der Umfang bleibt also gleich.',
     start: 'l',
