@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F7FA">
+<title>Begriffsnetz</title>
+<link rel="stylesheet" href="../assets/schriften/schriften.css">
+<link rel="stylesheet" href="../assets/katex/katex.min.css">
+<link rel="stylesheet" href="netz.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2316171D'/%3E%3Cpath d='M20 20L44 44' stroke='%23fff' stroke-width='5'/%3E%3Crect x='9' y='12' width='24' height='15' rx='4' fill='%23FFD23F'/%3E%3Crect x='31' y='37' width='24' height='15' rx='4' fill='%236FC3F2'/%3E%3C/svg%3E">
+</head>
+<body>
+<main id="start" hidden>
+  <a class="heim" id="heim" href="../">Zur Klasse</a>
+  <h1>Begriffsnetz</h1>
+  <p class="vor">Verbinde Begriffe mit Pfeilen und schreib an jeden Pfeil, was die beiden miteinander zu tun haben.</p>
+  <div id="liste"></div>
+  <details class="eigen" id="eigen">
+    <summary>Eigenes Netz anlegen</summary>
+    <form id="eigenform">
+      <label>Frage <input name="frage" maxlength="120" placeholder="Was hat … mit … zu tun?"></label>
+      <label>Begriffe, einer je Zeile <textarea name="begriffe" rows="6" required placeholder="Quadrat&#10;Raute&#10;Rechteck"></textarea></label>
+      <small>Der erste Begriff liegt schon im Feld. Formeln und Brüche zwischen zwei Dollarzeichen: $\frac{3}{4}$</small>
+      <label class="haken"><input type="checkbox" name="wirkung"> Pfeile mit + und − (Wirkung testen)</label>
+      <button class="knopf voll">Netz öffnen</button>
+    </form>
+  </details>
+  <p class="fuss">Dein Netz bleibt nur auf diesem Gerät. <a href="../impressum.html">Impressum</a> · <a href="../datenschutz.html">Datenschutz</a></p>
+</main>
+
+<div id="arbeit" hidden>
+  <header class="oben">
+    <button class="knopf rund" id="zurueck" aria-label="Zur Übersicht"><svg viewBox="0 0 20 20"><path d="M12.5 4l-6 6 6 6"/></svg></button>
+    <div class="frage"><h2 id="frage"></h2><p id="bedingung"></p></div>
+    <div class="werkzeug">
+      <button class="knopf" id="rueck">Rückgängig</button>
+      <button class="knopf" id="ordnen">Ordnen</button>
+      <button class="knopf" id="tipp">Tipp</button>
+      <button class="knopf" id="saetze">Sätze</button>
+      <button class="knopf" id="musterknopf">Lösung</button>
+      <button class="knopf" id="teilen">Teilen</button>
+      <button class="knopf" id="leeren">Neu</button>
+    </div>
+  </header>
+  <div id="feld" aria-label="Netz">
+    <div id="welt"><svg id="linien" aria-hidden="true"><defs>
+      <marker id="spitze" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L11 6L1 11z"/></marker>
+      <marker id="spitzean" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L11 6L1 11z"/></marker>
+    </defs><g id="pfade"></g></svg><div id="schilder"></div><div id="knoten"></div></div>
+  </div>
+  <div id="aktion" hidden></div>
+  <div id="meldung" role="status" aria-live="polite"></div>
+  <footer id="unten"><div id="leiste"></div><div id="schritte" hidden></div></footer>
+</div>
+
+<dialog id="dlg"></dialog>
+<script src="../assets/katex/katex.min.js"></script>
+<script src="../quiz/qrcode.js"></script>
+<script src="karten.js"></script>
+<script src="netz.js"></script>
+<script data-goatcounter="https://goess-met.goatcounter.com/count" async src="../assets/count.js"></script>
+</body>
+</html>
