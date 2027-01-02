@@ -121,21 +121,21 @@ window.QUIZZE = {
   'm6-rationale': {
     klasse: 'Mathe 6c', titel: 'Exit-Quiz: Rationale Zahlen', text: 'Ordnen und Rechnen mit Minuszahlen', an: false,
     fragen: [
-      { art: 'wahl', zeit: 20, f: 'Welche Zahl ist größer?',
-        a: ['−1,3', '−1,25', 'Beide sind gleich.'], r: 1, info: '−1,25 liegt auf der Zahlengeraden weiter rechts.' },
+      { art: 'wahl', zeit: 20, f: 'Welche Zahl ist am größten?',
+        a: ['−1,4', '−1,3', '−1,25', '−1,15'], r: 3, info: '−1,15 liegt auf der Zahlengeraden am weitesten rechts.' },
       { art: 'wahl', zeit: 30, f: 'Berechne: −0,8 + 1,5',
         a: ['−2,3', '−0,7', '2,3', '0,7'], r: 3, info: 'Von −0,8 aus gehst du 1,5 nach rechts, über die 0 hinweg.' },
       { art: 'wahl', zeit: 30, f: 'Berechne: −0,3 · 0,4',
         a: ['−0,12', '−1,2', '0,12', '0,1'], r: 0, info: 'Verschiedene Vorzeichen: Das Ergebnis ist negativ. Zwei Nachkommastellen.' },
       { art: 'wahl', zeit: 35, f: 'Berechne: −2,4 : (−0,6)',
         a: ['−4', '0,4', '4', '−0,4'], r: 2, info: 'Gleiche Vorzeichen: Das Ergebnis ist positiv. 24 : 6 = 4' },
-      { art: 'wahl', zeit: 35, f: 'Rechne geschickt: 4 · (−7,3) · 25',
+      { art: 'wahl', zeit: 45, f: 'Rechne geschickt: 4 · (−7,3) · 25',
         a: ['−73', '−730', '730', '−7300'], r: 1, info: 'Erst 4 · 25 = 100, dann 100 · (−7,3) = −730.' },
       { art: 'wahl', zeit: 20, f: 'Wie groß ist der Betrag von −3,75?',
         a: ['−3,75', '0', '3,75', '4'], r: 2, info: 'Der Betrag ist der Abstand von der 0.' },
       { art: 'wahl', zeit: 30, f: 'Berechne: −1,5 − 2,5',
         a: ['−4', '1', '4', '−1'], r: 0, info: 'Von −1,5 aus gehst du noch 2,5 nach links.' },
-      { art: 'wahl', zeit: 30, f: 'Es hat −2 °C. In der Nacht wird es 5,5 °C kälter. Wie kalt ist es dann?',
+      { art: 'wahl', zeit: 45, f: 'Es hat −2 °C. In der Nacht wird es 5,5 °C kälter. Wie kalt ist es dann?',
         a: ['3,5 °C', '−3,5 °C', '7,5 °C', '−7,5 °C'], r: 3, info: '−2 − 5,5 = −7,5' }
     ]
   },
